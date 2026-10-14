@@ -1,7 +1,9 @@
 #!/usr/bin/env node
 /**
  * Translates the catalogs (D12): sends every message a catalog is missing to the Claude API, checks
- * what comes back, and writes it into that catalog's `msgstr`. Only what is missing is ever sent — an
+ * what comes back, and writes it into that catalog's `msgstr`. There are two catalogs, the app's
+ * (`src/locales`) and the sign-in code email's (`supabase/templates/locales`), and every mode runs
+ * over both unless `--catalog` names one. Only what is missing is ever sent — an
  * empty `msgstr`, which is how `lingui extract` leaves a new or changed English message — so every run
  * after the first costs only the messages changed since. `sr-Latn` is never sent: it is regenerated
  * from `sr-Cyrl` on every run, so it must never be edited by hand.
@@ -11,7 +13,8 @@
  *   node scripts/translate.mjs                  glossary entries still missing, then translations
  *   node scripts/translate.mjs --review         back-translates and compares; writes the review report
  *
- *   --locale <tag>               only this catalog (repeatable)
+ *   --catalog app|email          only this catalog (repeatable)
+ *   --locale <tag>               only this language (repeatable)
  *   --force <id> [--note <text>] translate a message again, though it has a translation (repeatable)
  *   --message <id>               with --review: review only these messages (repeatable)
  *
@@ -50,10 +53,17 @@ import {
 import { toLatin } from './translate/serbian.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const LOCALES_DIR = path.join(ROOT, 'src/locales');
-const GLOSSARY = path.join(LOCALES_DIR, 'glossary.json');
-const REVIEW_JSON = path.join(ROOT, 'ai/tasks/29-languages/translation-review.json');
-const REVIEW_MD = path.join(ROOT, 'ai/tasks/29-languages/translation-review.md');
+const GLOSSARY = path.join(ROOT, 'src/locales/glossary.json');
+
+/**
+ * Each catalog: where its `.po` files live, which rules its requests carry (`prompts.mjs`), and
+ * where its review is written. The email's messages are few and its rules differ: it is a Go
+ * template whose code is read as the first six-digit run (`icu.mjs`).
+ */
+const CATALOGS = {
+  app: { dir: 'src/locales', kind: 'app', review: 'ai/tasks/29-languages/translation-review' },
+  email: { dir: 'supabase/templates/locales', kind: 'email', review: 'ai/tasks/29-languages/translation-review-email' },
+};
 
 /** Set explicitly: this model's default effort is `medium`, and its thinking cannot be turned off. */
 const MODEL = 'claude-opus-5-5';
@@ -78,6 +88,7 @@ const { values: args } = parseArgs({
     'dry-run': { type: 'boolean', default: false },
     'glossary-only': { type: 'boolean', default: false },
     review: { type: 'boolean', default: false },
+    catalog: { type: 'string', multiple: true, default: [] },
     locale: { type: 'string', multiple: true, default: [] },
     force: { type: 'string', multiple: true, default: [] },
     note: { type: 'string' },
@@ -86,10 +97,29 @@ const { values: args } = parseArgs({
 });
 
 const read = (file) => readFileSync(file, 'utf8');
-const catalogPath = (locale) => path.join(LOCALES_DIR, locale, 'messages.po');
 
-const english = readCatalog(read(catalogPath('en')));
-const englishById = new Map(english.map((entry) => [entry.id, entry]));
+/** A catalog's English and its paths. `label` names a request or a locale in the report, the app's
+ * as before and the email's with its catalog's name. */
+function loadCatalog(name) {
+  const { dir, kind, review } = CATALOGS[name];
+  const poPath = (locale) => path.join(ROOT, dir, locale, 'messages.po');
+  const english = readCatalog(read(poPath('en')));
+  return {
+    name,
+    kind,
+    poPath,
+    english,
+    englishById: new Map(english.map((entry) => [entry.id, entry])),
+    reviewJson: path.join(ROOT, `${review}.json`),
+    reviewMd: path.join(ROOT, `${review}.md`),
+    label: (what, locale) => [what, name === 'app' ? '' : name, locale].filter(Boolean).join(' '),
+  };
+}
+
+for (const name of args.catalog) if (!CATALOGS[name]) fail(`Not a catalog: ${name}. There are ${Object.keys(CATALOGS).join(' and ')}.`);
+const catalogs = (args.catalog.length ? [...new Set(args.catalog)] : Object.keys(CATALOGS)).map(loadCatalog);
+/** The app's English is the glossary's context, whichever catalogs a run translates. */
+const appEnglish = (catalogs.find(({ name }) => name === 'app') ?? loadCatalog('app')).english;
 const allTargets = targetLocales(read(path.join(ROOT, 'src/i18n/locales.ts')));
 
 for (const locale of args.locale) {
@@ -97,7 +127,9 @@ for (const locale of args.locale) {
   if (!allTargets.includes(locale)) fail(`Not a translated catalog: ${locale}`);
 }
 if (args.note && args.force.length === 0) fail('--note goes with --force.');
-for (const id of [...args.force, ...args.message]) if (!englishById.has(id)) fail(`No message with id ${id}.`);
+for (const id of [...args.force, ...args.message]) {
+  if (!catalogs.some(({ englishById }) => englishById.has(id))) fail(`No message with id ${id}.`);
+}
 
 const targets = args.locale.length ? allTargets.filter((locale) => args.locale.includes(locale)) : allTargets;
 const glossary = existsSync(GLOSSARY) ? JSON.parse(read(GLOSSARY)) : {};
@@ -108,19 +140,19 @@ function fail(message) {
 }
 
 /** The target catalog's entries, held to the English: a catalog out of step needs extracting first. */
-function targetCatalog(locale) {
-  const entries = readCatalog(read(catalogPath(locale)));
+function targetCatalog(catalog, locale) {
+  const entries = readCatalog(read(catalog.poPath(locale)));
   const ids = new Set(entries.map(({ id }) => id));
-  if (entries.length !== english.length || english.some(({ id }) => !ids.has(id))) {
-    fail(`${locale}/messages.po does not hold the English catalog's messages: run npm run i18n:extract.`);
+  if (entries.length !== catalog.english.length || catalog.english.some(({ id }) => !ids.has(id))) {
+    fail(`${path.relative(ROOT, catalog.poPath(locale))} does not hold the English catalog's messages: run npm run i18n:extract.`);
   }
   return entries;
 }
 
 /** What a locale's run sends: every empty `msgstr`, and anything forced. In the English's order. */
-function wanted(locale) {
-  const empty = new Set(targetCatalog(locale).filter(({ translation }) => translation === '').map(({ id }) => id));
-  return english.map(({ id }) => id).filter((id) => empty.has(id) || args.force.includes(id));
+function wanted(catalog, locale) {
+  const empty = new Set(targetCatalog(catalog, locale).filter(({ translation }) => translation === '').map(({ id }) => id));
+  return catalog.english.map(({ id }) => id).filter((id) => empty.has(id) || args.force.includes(id));
 }
 
 // --- The API -----------------------------------------------------------------------------------
@@ -226,7 +258,7 @@ async function fillGlossary() {
   const missing = targets.filter((locale) => !glossary[locale]);
   const failures = [];
   await warmThenPool(missing, async (locale) => {
-    const { data, failure } = await ask(`glossary ${locale}`, glossarySystem(english), glossaryRequest(locale), SCHEMAS.glossary);
+    const { data, failure } = await ask(`glossary ${locale}`, glossarySystem(appEnglish), glossaryRequest(locale), SCHEMAS.glossary);
     const terms = data && Object.fromEntries(data.terms.map(({ term, translation }) => [term, translation]));
     if (failure || TERMS.some(([term]) => !terms[term])) {
       failures.push(`${locale}: ${failure ?? 'a fixed term is missing'}`);
@@ -252,11 +284,11 @@ function printTone() {
 
 // --- Translation -------------------------------------------------------------------------------
 
-/** Each locale's outcome, for the run report. */
+/** Each catalog's and locale's outcome, for the run report. */
 const outcomes = new Map();
 
 /** Validates each returned translation of `ids`: the accepted, and the rejected with complaints. */
-function check(locale, ids, data) {
+function check(catalog, locale, ids, data) {
   const returned = new Map();
   for (const { id, translation } of data.translations) if (ids.includes(id) && !returned.has(id)) returned.set(id, translation);
 
@@ -269,8 +301,8 @@ function check(locale, ids, data) {
       rejected.push({ id, translation: '', errors: ['No translation was returned for this id.'] });
       continue;
     }
-    const { source, comments } = englishById.get(id);
-    const result = validate({ locale, source, translation, comments });
+    const { source, comments, context } = catalog.englishById.get(id);
+    const result = validate({ locale, source, translation, comments, email: catalog.kind === 'email', context });
     if (result.errors.length) {
       rejected.push({ id, translation, errors: result.errors });
     } else {
@@ -281,28 +313,30 @@ function check(locale, ids, data) {
   return { accepted, rejected, flags };
 }
 
-async function translateLocale(locale, system) {
-  const ids = wanted(locale);
-  const outcome = { asked: ids.length, written: 0, rejected: [], flags: [], failure: null };
-  outcomes.set(locale, outcome);
+async function translateLocale(catalog, locale, system) {
+  const ids = wanted(catalog, locale);
+  const outcome = { catalog, locale, asked: ids.length, written: 0, rejected: [], flags: [], failure: null };
+  outcomes.set(`${catalog.name} ${locale}`, outcome);
   if (ids.length === 0) return;
 
   const notes = new Map(args.note ? args.force.map((id) => [id, args.note]) : []);
-  const first = await ask(`translate ${locale}`, system, translationRequest(locale, glossary[locale], ids, notes), SCHEMAS.translations);
+  const request = translationRequest(locale, glossary[locale], ids, notes);
+  const first = await ask(catalog.label('translate', locale), system, request, SCHEMAS.translations);
   if (first.failure) {
     outcome.failure = first.failure;
     return;
   }
-  const result = check(locale, ids, first.data);
+  const result = check(catalog, locale, ids, first.data);
 
   if (result.rejected.length) {
     const retryIds = result.rejected.map(({ id }) => id);
-    const second = await ask(`retry ${locale}`, system, retryRequest(locale, glossary[locale], result.rejected), SCHEMAS.translations);
+    const retry = retryRequest(locale, glossary[locale], result.rejected);
+    const second = await ask(catalog.label('retry', locale), system, retry, SCHEMAS.translations);
     if (second.failure) {
       outcome.rejected = result.rejected;
       outcome.failure = `the follow-up: ${second.failure}`;
     } else {
-      const retried = check(locale, retryIds, second.data);
+      const retried = check(catalog, locale, retryIds, second.data);
       for (const [id, translation] of retried.accepted) result.accepted.set(id, translation);
       result.flags.push(...retried.flags);
       outcome.rejected = retried.rejected;
@@ -312,33 +346,37 @@ async function translateLocale(locale, system) {
   outcome.flags = result.flags;
   outcome.written = result.accepted.size;
   if (result.accepted.size) {
-    writeFileSync(catalogPath(locale), writeTranslations(read(catalogPath(locale)), result.accepted));
+    writeFileSync(catalog.poPath(locale), writeTranslations(read(catalog.poPath(locale)), result.accepted));
   }
 }
 
 /** `sr-Latn` from `sr-Cyrl`, every message, overwriting: it is generated, never translated. */
-function regenerateSerbianLatin() {
-  const cyrillic = readCatalog(read(catalogPath('sr-Cyrl')));
+function regenerateSerbianLatin(catalog) {
+  const cyrillic = readCatalog(read(catalog.poPath('sr-Cyrl')));
   const latin = new Map(cyrillic.map(({ id, translation }) => [id, translation === '' ? '' : toLatin(translation)]));
-  const before = read(catalogPath('sr-Latn'));
+  const before = read(catalog.poPath('sr-Latn'));
   const after = writeTranslations(before, latin);
-  if (after !== before) writeFileSync(catalogPath('sr-Latn'), after);
+  if (after !== before) writeFileSync(catalog.poPath('sr-Latn'), after);
   return [...latin.values()].filter((text) => text !== '').length;
 }
 
 // --- The review --------------------------------------------------------------------------------
 
-function loadReview() {
-  return existsSync(REVIEW_JSON) ? JSON.parse(read(REVIEW_JSON)) : { rounds: [] };
+function loadReview(catalog) {
+  return existsSync(catalog.reviewJson) ? JSON.parse(read(catalog.reviewJson)) : { rounds: [] };
 }
 
-async function reviewLocale(locale, round) {
-  const translated = readCatalog(read(catalogPath(locale))).filter(
-    ({ id, translation }) => translation !== '' && (args.message.length === 0 || args.message.includes(id))
-  );
+/** The messages a review of `catalog` reads: the `--message` IDs it holds, or all of them. */
+function reviewed(catalog) {
+  return catalog.english.map(({ id }) => id).filter((id) => args.message.length === 0 || args.message.includes(id));
+}
+
+async function reviewLocale(catalog, locale, round) {
+  const ids = new Set(reviewed(catalog));
+  const translated = readCatalog(read(catalog.poPath(locale))).filter(({ id, translation }) => translation !== '' && ids.has(id));
   if (translated.length === 0) return;
 
-  const back = await ask(`back ${locale}`, backSystem(), backRequest(locale, translated), SCHEMAS.back);
+  const back = await ask(catalog.label('back', locale), backSystem(catalog.kind), backRequest(locale, translated), SCHEMAS.back);
   if (back.failure) {
     round.failures[locale] = `back-translation: ${back.failure}`;
     return;
@@ -346,7 +384,8 @@ async function reviewLocale(locale, round) {
   const backById = new Map(back.data.back.map(({ id, english: text }) => [id, text]));
   const items = translated.map(({ id, translation }) => ({ id, translation, back: backById.get(id) ?? '' }));
 
-  const compared = await ask(`compare ${locale}`, compareSystem(english), compareRequest(locale, items), SCHEMAS.flags);
+  const compare = compareSystem(catalog.english, catalog.kind);
+  const compared = await ask(catalog.label('compare', locale), compare, compareRequest(locale, items), SCHEMAS.flags);
   if (compared.failure) {
     round.failures[locale] = `comparison: ${compared.failure}`;
     return;
@@ -356,7 +395,7 @@ async function reviewLocale(locale, round) {
     reviewed: items.map(({ id }) => id),
     flags: compared.data.flags
       .filter(({ id }) => itemById.has(id))
-      .map(({ id, reason }) => ({ id, source: englishById.get(id).source, ...itemById.get(id), reason })),
+      .map(({ id, reason }) => ({ id, source: catalog.englishById.get(id).source, ...itemById.get(id), reason })),
   };
 }
 
@@ -380,12 +419,12 @@ function reviewState(review) {
   return state;
 }
 
-function renderReview(review) {
+function renderReview(catalog, review) {
   const state = reviewState(review);
   const lines = [
-    '# Translation review',
+    catalog.name === 'app' ? '# Translation review' : `# Translation review: the ${catalog.name} catalog`,
     '',
-    'Each catalog was back-translated into English by a request that never saw the English, then a second request compared the back-translation with the source and flagged changes of meaning. Written by `node scripts/translate.mjs --review`, from `translation-review.json`; do not edit by hand.',
+    `Each catalog was back-translated into English by a request that never saw the English, then a second request compared the back-translation with the source and flagged changes of meaning. Written by \`node scripts/translate.mjs --review\`, from \`${path.basename(catalog.reviewJson)}\`; do not edit by hand.`,
     '',
     `Rounds: ${review.rounds.map((round, i) => `${i + 1} (${round.at}${round.messages ? `, ${round.messages} messages` : ''})`).join(', ')}.`,
     '',
@@ -403,7 +442,7 @@ function renderReview(review) {
     lines.push('', `## ${locale}`);
     for (const [id, { history }] of flagged) {
       lines.push('', `### \`${id}\` — ${history.at(-1).cleared ? `fixed (round ${history.at(-1).round})` : 'open'}`, '');
-      lines.push(`- **English:** ${JSON.stringify(englishById.get(id).source)}`);
+      lines.push(`- **English:** ${JSON.stringify(catalog.englishById.get(id).source)}`);
       for (const step of history) {
         if (step.cleared) {
           lines.push(`- **Round ${step.round}:** no longer flagged.`);
@@ -443,11 +482,6 @@ async function dryRun() {
   const placeholder = { address: 'informal (example)', example: 'An example sentence in that language.', terms: Object.fromEntries(TERMS.map(([term]) => [term, term])) };
   const fullGlossary = Object.fromEntries(allTargets.map((locale) => [locale, glossary[locale] ?? placeholder]));
 
-  const allEnglish = await countTokens('Count.', JSON.stringify(english.map(({ source }) => source)), SCHEMAS.back);
-  const allChars = english.reduce((sum, { source }) => sum + source.length, 0);
-  const englishTokens = (ids) => Math.round((allEnglish * ids.reduce((sum, id) => sum + englishById.get(id).source.length, 0)) / allChars);
-  const estimateOutput = (ids) => 2 * (2 * englishTokens(ids) + 15 * ids.length);
-
   const priced = (phase, locales, system, user, schema, output) => async () => {
     if (locales.length === 0) return;
     const prefix = await countTokens(system, '.', schema);
@@ -465,43 +499,59 @@ async function dryRun() {
   };
 
   const missingGlossary = targets.filter((locale) => !glossary[locale]);
-  await priced('glossary', missingGlossary, glossarySystem(english), glossaryRequest, SCHEMAS.glossary, () => 3000)();
+  await priced('glossary', missingGlossary, glossarySystem(appEnglish), glossaryRequest, SCHEMAS.glossary, () => 3000)();
 
-  const toTranslate = targets.map((locale) => [locale, wanted(locale)]).filter(([, ids]) => ids.length);
-  const idsOf = new Map(toTranslate);
-  await priced(
-    'translation',
-    toTranslate.map(([locale]) => locale),
-    translationSystem(english, fullGlossary),
-    (locale) => translationRequest(locale, fullGlossary[locale], idsOf.get(locale)),
-    SCHEMAS.translations,
-    (locale) => estimateOutput(idsOf.get(locale))
-  )();
+  for (const catalog of catalogs) {
+    const { english, englishById } = catalog;
+    const phase = (what) => (catalog.name === 'app' ? what : `${catalog.name}: ${what}`);
+    const allEnglish = await countTokens('Count.', JSON.stringify(english.map(({ source }) => source)), SCHEMAS.back);
+    const allChars = english.reduce((sum, { source }) => sum + source.length, 0);
+    const englishTokens = (ids) => Math.round((allEnglish * ids.reduce((sum, id) => sum + englishById.get(id).source.length, 0)) / allChars);
+    const estimateOutput = (ids) => 2 * (2 * englishTokens(ids) + 15 * ids.length);
+    // The comparison writes few flags but thinks over every message: about 8,000 tokens for the
+    // app's 285 messages in step 4, scaled down for a smaller set.
+    const compareOutput = (ids) => Math.min(8000, 2000 + 20 * ids.length);
 
-  // The review reads every message of a catalog, translated by then: priced from the English.
-  const all = english.map(({ id }) => id);
-  const translatedTokens = 2 * englishTokens(all) + 15 * all.length;
-  const backSys = await countTokens(backSystem(), '.', SCHEMAS.back);
-  const compareSys = await countTokens(compareSystem(english), '.', SCHEMAS.flags);
-  const review = targets.length;
-  rows.push({
-    phase: 'review: back-translation',
-    requests: review,
-    input: review * (backSys + translatedTokens),
-    output: review * estimateOutput(all) * 0.6,
-    dollars: (review * ((backSys + translatedTokens) * price.input + estimateOutput(all) * 0.6 * price.output)) / 1e6,
-  });
-  rows.push({
-    phase: 'review: comparison',
-    requests: review,
-    input: review * (compareSys + 2 * translatedTokens),
-    output: review * 8000,
-    dollars:
-      (compareSys * price.cacheWrite + (review - 1) * compareSys * price.cacheRead + review * (2 * translatedTokens * price.input + 8000 * price.output)) / 1e6,
-  });
+    const toTranslate = targets.map((locale) => [locale, wanted(catalog, locale)]).filter(([, ids]) => ids.length);
+    const idsOf = new Map(toTranslate);
+    await priced(
+      phase('translation'),
+      toTranslate.map(([locale]) => locale),
+      translationSystem(english, fullGlossary, catalog.kind),
+      (locale) => translationRequest(locale, fullGlossary[locale], idsOf.get(locale)),
+      SCHEMAS.translations,
+      (locale) => estimateOutput(idsOf.get(locale))
+    )();
 
-  console.log('Missing per catalog:');
-  for (const locale of targets) console.log(`  ${locale.padEnd(8)} ${String(wanted(locale).length).padStart(4)}`);
+    // The review reads every message of a catalog, translated by then: priced from the English.
+    const all = reviewed(catalog);
+    if (all.length === 0) continue;
+    const translatedTokens = 2 * englishTokens(all) + 15 * all.length;
+    const backSys = await countTokens(backSystem(catalog.kind), '.', SCHEMAS.back);
+    const compareSys = await countTokens(compareSystem(english, catalog.kind), '.', SCHEMAS.flags);
+    const review = targets.length;
+    rows.push({
+      phase: phase('review: back-translation'),
+      requests: review,
+      input: review * (backSys + translatedTokens),
+      output: review * estimateOutput(all) * 0.6,
+      dollars: (review * ((backSys + translatedTokens) * price.input + estimateOutput(all) * 0.6 * price.output)) / 1e6,
+    });
+    rows.push({
+      phase: phase('review: comparison'),
+      requests: review,
+      input: review * (compareSys + 2 * translatedTokens),
+      output: review * compareOutput(all),
+      dollars:
+        (compareSys * price.cacheWrite +
+          (review - 1) * compareSys * price.cacheRead +
+          review * (2 * translatedTokens * price.input + compareOutput(all) * price.output)) /
+        1e6,
+    });
+
+    console.log(`Missing per catalog, ${catalog.name}:`);
+    for (const locale of targets) console.log(`  ${locale.padEnd(8)} ${String(wanted(catalog, locale).length).padStart(4)}`);
+  }
   console.log(`\nPriced for ${MODEL} at $${price.input} in, $${price.output} out, $${price.cacheWrite} cache write, $${price.cacheRead} cache read per million tokens.`);
   console.log('Input is counted; output is an estimate (see dryRun in the script).\n');
   console.log('| phase | requests | input tokens | output tokens (est.) | dollars (est.) |\n|---|---|---|---|---|');
@@ -529,25 +579,28 @@ function printUsage() {
 }
 
 function printOutcomes() {
-  console.log('\n| locale | asked | written | rejected | flagged | failure |\n|---|---|---|---|---|---|');
-  for (const [locale, outcome] of outcomes) {
-    console.log(`| ${locale} | ${outcome.asked} | ${outcome.written} | ${outcome.rejected.length} | ${outcome.flags.length} | ${outcome.failure ?? ''} |`);
+  console.log('\n| catalog | locale | asked | written | rejected | flagged | failure |\n|---|---|---|---|---|---|---|');
+  for (const { catalog, locale, ...outcome } of outcomes.values()) {
+    console.log(`| ${catalog.name} | ${locale} | ${outcome.asked} | ${outcome.written} | ${outcome.rejected.length} | ${outcome.flags.length} | ${outcome.failure ?? ''} |`);
   }
-  for (const [locale, outcome] of outcomes) {
-    for (const { id, translation, errors } of outcome.rejected) {
-      console.log(`rejected ${locale} ${id} ${JSON.stringify(translation)}: ${errors.join(' ')}`);
+  for (const { catalog, locale, rejected, flags } of outcomes.values()) {
+    for (const { id, translation, errors } of rejected) {
+      console.log(`rejected ${catalog.label('', locale)} ${id} ${JSON.stringify(translation)}: ${errors.join(' ')}`);
     }
-    for (const { id, translation, flag } of outcome.flags) {
-      console.log(`flagged ${locale} ${id} ${JSON.stringify(translation)} (${JSON.stringify(englishById.get(id).source)}): ${flag}`);
+    for (const { id, translation, flag } of flags) {
+      const source = JSON.stringify(catalog.englishById.get(id).source);
+      console.log(`flagged ${catalog.label('', locale)} ${id} ${JSON.stringify(translation)} (${source}): ${flag}`);
     }
   }
 }
 
 function printMissing() {
-  console.log('\nStill missing:');
-  for (const locale of [...allTargets, 'sr-Latn']) {
-    const missing = readCatalog(read(catalogPath(locale))).filter(({ translation }) => translation === '').length;
-    console.log(`  ${locale.padEnd(8)} ${String(missing).padStart(4)}`);
+  for (const catalog of catalogs) {
+    console.log(`\nStill missing, ${catalog.name}:`);
+    for (const locale of [...allTargets, 'sr-Latn']) {
+      const missing = readCatalog(read(catalog.poPath(locale))).filter(({ translation }) => translation === '').length;
+      console.log(`  ${locale.padEnd(8)} ${String(missing).padStart(4)}`);
+    }
   }
 }
 
@@ -556,16 +609,26 @@ function printMissing() {
 if (args['dry-run']) {
   await dryRun();
 } else if (args.review) {
-  const review = loadReview();
-  const round = { at: new Date().toISOString().slice(0, 10), messages: args.message.length || undefined, locales: {}, failures: {} };
-  await warmThenPool(targets, (locale) => reviewLocale(locale, round));
-  review.rounds.push(round);
-  writeFileSync(REVIEW_JSON, `${JSON.stringify(review, null, 2)}\n`);
-  writeFileSync(REVIEW_MD, renderReview(review));
+  const rounds = [];
+  for (const catalog of catalogs) {
+    // A `--message` review of messages this catalog does not hold leaves its report alone.
+    if (reviewed(catalog).length === 0) continue;
+    const review = loadReview(catalog);
+    const round = { at: new Date().toISOString().slice(0, 10), messages: args.message.length || undefined, locales: {}, failures: {} };
+    await warmThenPool(targets, (locale) => reviewLocale(catalog, locale, round));
+    review.rounds.push(round);
+    writeFileSync(catalog.reviewJson, `${JSON.stringify(review, null, 2)}\n`);
+    writeFileSync(catalog.reviewMd, renderReview(catalog, review));
+    rounds.push([catalog, round]);
+  }
   printUsage();
-  for (const [locale, failure] of Object.entries(round.failures)) console.log(`review failed ${locale}: ${failure}`);
-  for (const [locale, { reviewed, flags }] of Object.entries(round.locales)) console.log(`reviewed ${locale}: ${reviewed.length} messages, ${flags.length} flagged`);
-  if (Object.keys(round.failures).length) process.exitCode = 1;
+  for (const [catalog, round] of rounds) {
+    for (const [locale, failure] of Object.entries(round.failures)) console.log(`review failed ${catalog.label('', locale)}: ${failure}`);
+    for (const [locale, { reviewed: ids, flags }] of Object.entries(round.locales)) {
+      console.log(`reviewed ${catalog.label('', locale)}: ${ids.length} messages, ${flags.length} flagged`);
+    }
+    if (Object.keys(round.failures).length) process.exitCode = 1;
+  }
 } else {
   const glossaryFailures = await fillGlossary();
   for (const failure of glossaryFailures) console.log(`glossary failed ${failure}`);
@@ -574,10 +637,12 @@ if (args['dry-run']) {
     printUsage();
     if (glossaryFailures.length) process.exitCode = 1;
   } else {
-    const system = translationSystem(english, orderedGlossary());
-    await warmThenPool(targets, (locale) => translateLocale(locale, system));
-    const latin = regenerateSerbianLatin();
-    console.log(`\nsr-Latn: ${latin} messages transliterated from sr-Cyrl.`);
+    for (const catalog of catalogs) {
+      const system = translationSystem(catalog.english, orderedGlossary(), catalog.kind);
+      await warmThenPool(targets, (locale) => translateLocale(catalog, locale, system));
+      const latin = regenerateSerbianLatin(catalog);
+      console.log(`\n${catalog.name} sr-Latn: ${latin} messages transliterated from sr-Cyrl.`);
+    }
     execFileSync('npm', ['run', 'i18n:compile'], { cwd: ROOT, stdio: 'inherit' });
     printUsage();
     printOutcomes();

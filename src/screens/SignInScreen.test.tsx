@@ -165,7 +165,7 @@ it('requests a code and moves to the code phase', async () => {
 
   expect(auth.signInWithOtp).toHaveBeenCalledWith({
     email: 'shopper@example.com',
-    options: { shouldCreateUser: true },
+    options: { shouldCreateUser: true, data: { locale: 'en' } },
   });
   expect(screen.getByText('Check your email')).toBeOnTheScreen();
 });

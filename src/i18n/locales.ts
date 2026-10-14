@@ -51,6 +51,11 @@ export const SUPPORTED_LOCALES: { ios: readonly string[]; android: readonly stri
 
 const SUPPORTED: ReadonlySet<string> = new Set(LOCALES);
 
+/** Whether `tag` is one of the shipped catalogs — never `pseudo`, which only a dev build can show. */
+export function isAppLocale(tag: string): tag is AppLocale {
+  return SUPPORTED.has(tag);
+}
+
 /**
  * The catalog for the device's languages, in the order the person ranked them: the first that maps
  * to a catalog wins, and with none, English. There is no cross-language fallback — Bosnian does not

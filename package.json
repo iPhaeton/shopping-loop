@@ -60,7 +60,7 @@
     "kb:audit": "node scripts/kb-audit.mjs",
     "i18n:extract": "lingui extract --clean",
     "i18n:compile": "lingui compile --typescript",
-    "i18n:check": "node scripts/i18n-check.mjs"
+    "i18n:check": "node scripts/i18n-check.mjs && node scripts/build-email.mjs --check"
   },
   "jest": {
     "preset": "jest-expo",

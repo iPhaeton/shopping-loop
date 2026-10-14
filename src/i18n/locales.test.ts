@@ -1,5 +1,5 @@
 import appJson from '../../app.json';
-import { LOCALES, pickLocale, SUPPORTED_LOCALES } from './locales';
+import { isAppLocale, LOCALES, pickLocale, SUPPORTED_LOCALES } from './locales';
 
 /** A device locale as expo-localization reports it, reduced to the two fields `pickLocale` reads. */
 function device(languageCode: string | null, languageScriptCode: string | null = null) {
@@ -53,4 +53,9 @@ it("app.json's supportedLocales match locales.ts", () => {
     android: [...SUPPORTED_LOCALES.android],
   });
   expect(SUPPORTED_LOCALES.android).toEqual(LOCALES);
+});
+
+it('isAppLocale accepts the shipped catalogs only', () => {
+  expect(LOCALES.every(isAppLocale)).toBe(true);
+  expect(['pseudo', 'pt', 'sr', 'no', ''].some(isAppLocale)).toBe(false);
 });

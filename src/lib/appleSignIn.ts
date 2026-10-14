@@ -9,6 +9,7 @@ import { CryptoDigestAlgorithm, digestStringAsync, randomUUID } from 'expo-crypt
 
 import { serverMessage } from './serverMessages';
 import { supabase } from './supabase';
+import { saveUserMetadata } from './userMetadata';
 
 /**
  * This file is the one importer of `expo-apple-authentication`, as `googleSignIn.ts` is of Google's
@@ -161,5 +162,5 @@ function isCancel(error: unknown): boolean {
 async function saveSuggestedName({ fullName }: AppleAuthenticationCredential) {
   const name = fullName ? formatFullName(fullName).trim() : '';
   if (!name) return;
-  await supabase.auth.updateUser({ data: { full_name: name } });
+  await saveUserMetadata({ full_name: name });
 }

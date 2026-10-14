@@ -10,6 +10,12 @@
  * Flags (written, but listed in the run report):
  *   4. it is identical to the English, which has words to translate;
  *   5. it is longer than a translator comment's "about N characters".
+ * The sign-in code email's catalog (`email: true`) is also rejected for:
+ *   6. two opening braces: the email is a Go template, and `{{` would open an action in it;
+ *   7. a run of six digits: Maestro and the seed script read the code as the first six-digit run in
+ *      the email's text;
+ *   8. an ASCII apostrophe in the subject: `config.toml` holds the subject as a TOML literal string,
+ *      which cannot contain one.
  */
 
 import { parse } from '@messageformat/parser';
@@ -85,17 +91,28 @@ function hasWords(tokens) {
   return /\p{L}/u.test(text.replace(TAG, ''));
 }
 
+/** Rejections 6–8, for the email's catalog. */
+function emailErrors(translation, context) {
+  const errors = [];
+  if (translation.includes('{{')) errors.push('It contains "{{", which opens a Go template action in the email.');
+  if (/\d{6}/.test(translation)) errors.push('It contains a six-digit number, which would be read as the sign-in code.');
+  if (context === 'subject' && translation.includes("'")) {
+    errors.push("The subject contains an ASCII apostrophe ('): write the typographic one (’).");
+  }
+  return errors;
+}
+
 /**
- * @param {{ locale: string, source: string, translation: string, comments?: string[] }} message
+ * @param {{ locale: string, source: string, translation: string, comments?: string[], email?: boolean, context?: string | null }} message
  * @returns {{ errors: string[], flags: string[] }}
  */
-export function validate({ locale, source, translation, comments = [] }) {
+export function validate({ locale, source, translation, comments = [], email = false, context = null }) {
   const english = tryParse(source);
   if (english.error) throw new Error(`The English does not parse: ${source}`);
   const translated = tryParse(translation);
   if (translated.error) return { errors: [`It does not parse as ICU MessageFormat: ${translated.error}`], flags: [] };
 
-  const errors = [];
+  const errors = email ? emailErrors(translation, context) : [];
   const want = shape(english.tokens);
   const got = shape(translated.tokens);
 

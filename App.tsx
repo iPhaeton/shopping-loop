@@ -11,6 +11,7 @@ import { NotificationsProvider } from './src/state/NotificationsContext';
 import { SessionProvider, useSession } from './src/state/SessionContext';
 import { SortProvider } from './src/state/SortContext';
 import { ThemeProvider, useTheme } from './src/state/ThemeContext';
+import { useAccountLocale } from './src/state/useAccountLocale';
 
 /**
  * The native launch screen stays up until the app's first screen is fully drawn — `hideSplash`
@@ -35,6 +36,7 @@ export default function App() {
         <ThemeProvider>
           <SortProvider>
             <SessionProvider>
+              <AccountLocale />
               <ListsForSignedInUser>
                 <ThemedStatusBar />
                 <RootNavigator />
@@ -45,6 +47,12 @@ export default function App() {
       </SafeAreaProvider>
     </I18nProvider>
   );
+}
+
+/** Saves the app's language on the signed-in account, for the sign-in code email. Draws nothing. */
+function AccountLocale() {
+  useAccountLocale();
+  return null;
 }
 
 /** Dark icons on the day sky, light ones on the night sky. */

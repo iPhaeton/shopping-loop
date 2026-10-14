@@ -6,14 +6,21 @@
  */
 
 /**
- * The 19 catalogs the model writes, in `LOCALES` order: every catalog but the English source and
- * `sr-Latn`, which is transliterated from `sr-Cyrl`. Read from `src/i18n/locales.ts`'s text, since
- * a Node script cannot import TypeScript.
+ * Every catalog the app ships, English first, in `LOCALES` order. Read from `src/i18n/locales.ts`'s
+ * text, since a Node script cannot import TypeScript.
  */
-export function targetLocales(localesSource) {
+export function shippedLocales(localesSource) {
   const list = /export const LOCALES = \[([\s\S]*?)\] as const;/.exec(localesSource);
   if (!list) throw new Error('LOCALES not found in src/i18n/locales.ts');
-  return [...list[1].matchAll(/'([^']+)'/g)].map(([, tag]) => tag).filter((tag) => tag !== 'en' && tag !== 'sr-Latn');
+  return [...list[1].matchAll(/'([^']+)'/g)].map(([, tag]) => tag);
+}
+
+/**
+ * The 19 catalogs the model writes, in `LOCALES` order: every catalog but the English source and
+ * `sr-Latn`, which is transliterated from `sr-Cyrl`.
+ */
+export function targetLocales(localesSource) {
+  return shippedLocales(localesSource).filter((tag) => tag !== 'en' && tag !== 'sr-Latn');
 }
 
 /** Each target as the model is told it: the language, and the variant where there is a choice. */
@@ -89,6 +96,21 @@ Rules:
 - Use the language's own punctuation and quotation marks.
 - Return only the translations, one for each id asked for, in the JSON format required.`;
 
+const EMAIL_TRANSLATION_RULES = `You translate the email ShoppingLoop sends with a sign-in code, from English. ${APP}
+
+The email goes to whoever asks for a code on the Sign in screen, before they are signed in. The English catalog below lists every message of the email: its id, its context (which block of the email it fills), the notes written for translators, the source file, and the English as a JSON string. Each request names a language and the ids to translate. Translate only those, using the whole catalog as context.
+
+Rules:
+- Write as Apple's own account emails do in that language: short, plain and friendly, with the form of address the glossary records for the language. Use the glossary's terms for its fixed terms, every time.
+- {email} is the address the code was sent to, inserted as typed: never inflect it or build a sentence that needs it in another case.
+- The messages are ICU MessageFormat. Keep every placeholder ({email}, {address}) and every tag (<0>...</0>) exactly as written. <0>{address}</0> is the support address, shown as a link: keep it whole.
+- Write plain text: no HTML, no entities, no line breaks. The email's HTML is built around your text.
+- Never write two opening braces in a row, and never a number of six or more digits: the email is a Go template, and the sign-in code is found as the first six-digit number in it.
+- In ICU an ASCII apostrophe (') next to a brace starts a quoted literal and can swallow a placeholder, and the subject cannot hold one at all. Write the typographic apostrophe (’) instead wherever your language uses one.
+- Never translate ShoppingLoop or support@shopping-loop.com.
+- Use the language's own punctuation and quotation marks.
+- Return only the translations, one for each id asked for, in the JSON format required.`;
+
 const GLOSSARY_RULES = `You prepare a translation glossary for ShoppingLoop's user interface. ${APP}
 
 The English catalog below lists every message the app shows, with notes for translators. For the language a request names, record:
@@ -99,9 +121,12 @@ The English catalog below lists every message the app shows, with notes for tran
 Fixed terms:
 ${TERMS.map(([term, sense]) => `- ${term}: ${sense}`).join('\n')}`;
 
-/** The cached system text of a translation request: the rules, the glossary, the English catalog. */
-export function translationSystem(entries, glossary) {
-  return `${TRANSLATION_RULES}
+/**
+ * The cached system text of a translation request: the rules, the glossary, the English catalog.
+ * `kind` is the catalog's: the app's interface, or the sign-in code email.
+ */
+export function translationSystem(entries, glossary, kind = 'app') {
+  return `${kind === 'email' ? EMAIL_TRANSLATION_RULES : TRANSLATION_RULES}
 
 # Glossary
 ${JSON.stringify(glossary, null, 2)}
@@ -155,20 +180,20 @@ export function glossaryRequest(locale) {
   return `Language: ${LANGUAGES[locale]} (${locale}).`;
 }
 
-const BACK_RULES = `You translate the user interface of ShoppingLoop back into English. ${APP}
+const backRules = (kind) => `You translate the ${kind === 'email' ? 'sign-in code email' : 'user interface'} of ShoppingLoop back into English. ${APP}
 
 Each request gives messages in one language, by id. Translate each into English as literally as reads naturally, so its meaning can be checked: keep what it says, add nothing, and do not improve it. The messages are ICU MessageFormat: keep placeholders ({name}) and tags (<0>) as they are, keep the plural and select structure, and translate the text of every case.`;
 
-const COMPARE_RULES = `You check translations of ShoppingLoop's user interface. ${APP}
+const compareRules = (kind) => `You check translations of ShoppingLoop's ${kind === 'email' ? 'sign-in code email' : 'user interface'}. ${APP}
 
 The English catalog below lists every message with its id and the notes its translators were given. Each request gives, for one language, messages by id: the translation, and an English back-translation made without seeing the original. Compare each back-translation with the original English and flag only a change of meaning: something added, lost or different — another action, role, number, person or state, a statement where the English asks, a different tone toward the reader — or a gendered past tense or adjective for a person a message is about (the app does not know anyone's gender). Do not flag synonyms, word order, a sentence capitalised and punctuated where the English is lowercase server text, or ambiguity that comes only from the back-translation. Give each flag a one-sentence reason. Return no entry for a message that is fine.`;
 
-export function backSystem() {
-  return BACK_RULES;
+export function backSystem(kind = 'app') {
+  return backRules(kind);
 }
 
-export function compareSystem(entries) {
-  return `${COMPARE_RULES}
+export function compareSystem(entries, kind = 'app') {
+  return `${compareRules(kind)}
 
 # The English catalog
 ${catalogText(entries)}`;

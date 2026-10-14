@@ -79,3 +79,29 @@ it('reads the length hint and the plural categories', () => {
   expect([...pluralCategories('sl')].sort()).toEqual(['few', 'one', 'other', 'two']);
   expect([...pluralCategories('sr-Cyrl')].sort()).toEqual(['few', 'one', 'other']);
 });
+
+describe("the sign-in code email's catalog also rejects", () => {
+  const email = (translation: string, context = 'intro') =>
+    validate({ locale: 'fr', source: 'Enter this code in the app:', translation, email: true, context }).errors;
+
+  it('two opening braces, which open a Go template action', () => {
+    expect(email("Saisissez '{{' ce code :")).toEqual(['It contains "{{", which opens a Go template action in the email.']);
+  });
+
+  it('a six-digit number, which would be read as the code', () => {
+    expect(email('Saisissez ce code : 123456')).toEqual(['It contains a six-digit number, which would be read as the sign-in code.']);
+    expect(email('Saisissez ce code dans les 3600 secondes :')).toEqual([]);
+  });
+
+  it('an ASCII apostrophe in the subject only', () => {
+    expect(email("Votre code d'accès", 'subject')).toEqual([
+      "The subject contains an ASCII apostrophe ('): write the typographic one (’).",
+    ]);
+    expect(email('Votre code d’accès', 'subject')).toEqual([]);
+    expect(email("Saisissez le code dans l'app :")).toEqual([]);
+  });
+
+  it('none of these in the app catalog', () => {
+    expect(check('fr', 'Enter this code in the app:', 'Code 123456 :').errors).toEqual([]);
+  });
+});

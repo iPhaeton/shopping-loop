@@ -250,14 +250,17 @@ otp_expiry = 3600
 # content_path = "./supabase/templates/password_changed_notification.html"
 
 # The stock templates send a magic link, which verifyOtp cannot accept. Both are overridden with
-# one that renders {{ .Token }}: GoTrue picks `confirmation` for a brand-new user and `magic_link`
-# for a returning one, and signInWithOtp({ shouldCreateUser: true }) hits both paths.
+# one that renders {{ .Token }}. Under autoconfirm GoTrue sends `magic_link` to new and returning
+# users alike. `confirmation` stays wired so that turning confirmations on never ships a link.
+# Both `subject` lines are written by scripts/build-email.mjs, from the email's catalog, and so is
+# the template. Never edit either by hand. Each one chooses its text by the account's saved
+# language, `.Data.locale`.
 [auth.email.template.confirmation]
-subject = "Your ShoppingLoop sign-in code"
+subject = '{{ $l := or .Data.locale "en" }}{{ if eq $l "de" }}Dein Anmeldecode für ShoppingLoop{{ else if eq $l "fr" }}Votre code de connexion ShoppingLoop{{ else if eq $l "es" }}Tu código para iniciar sesión en ShoppingLoop{{ else if eq $l "it" }}Il tuo codice di accesso a ShoppingLoop{{ else if eq $l "pt-PT" }}O seu código para iniciar sessão na ShoppingLoop{{ else if eq $l "sv" }}Din inloggningskod för ShoppingLoop{{ else if eq $l "nb" }}Påloggingskoden din for ShoppingLoop{{ else if eq $l "fi" }}ShoppingLoop-kirjautumiskoodisi{{ else if eq $l "pl" }}Twój kod logowania do ShoppingLoop{{ else if eq $l "cs" }}Váš přihlašovací kód pro ShoppingLoop{{ else if eq $l "sk" }}Váš prihlasovací kód pre ShoppingLoop{{ else if eq $l "sl" }}Vaša koda za prijavo v ShoppingLoop{{ else if eq $l "hr" }}Vaš kôd za prijavu u ShoppingLoop{{ else if eq $l "hu" }}A ShoppingLoop bejelentkezési kódod{{ else if eq $l "sr-Cyrl" }}Ваш код за пријаву на ShoppingLoop{{ else if eq $l "sr-Latn" }}Vaš kod za prijavu na ShoppingLoop{{ else if eq $l "be" }}Ваш код для ўваходу ў ShoppingLoop{{ else if eq $l "ru" }}Ваш код для входа в ShoppingLoop{{ else if eq $l "uk" }}Ваш код для входу в ShoppingLoop{{ else if eq $l "bg" }}Вашият код за вход в ShoppingLoop{{ else }}Your ShoppingLoop sign-in code{{ end }}'
 content_path = "./supabase/templates/otp-code.html"
 
 [auth.email.template.magic_link]
-subject = "Your ShoppingLoop sign-in code"
+subject = '{{ $l := or .Data.locale "en" }}{{ if eq $l "de" }}Dein Anmeldecode für ShoppingLoop{{ else if eq $l "fr" }}Votre code de connexion ShoppingLoop{{ else if eq $l "es" }}Tu código para iniciar sesión en ShoppingLoop{{ else if eq $l "it" }}Il tuo codice di accesso a ShoppingLoop{{ else if eq $l "pt-PT" }}O seu código para iniciar sessão na ShoppingLoop{{ else if eq $l "sv" }}Din inloggningskod för ShoppingLoop{{ else if eq $l "nb" }}Påloggingskoden din for ShoppingLoop{{ else if eq $l "fi" }}ShoppingLoop-kirjautumiskoodisi{{ else if eq $l "pl" }}Twój kod logowania do ShoppingLoop{{ else if eq $l "cs" }}Váš přihlašovací kód pro ShoppingLoop{{ else if eq $l "sk" }}Váš prihlasovací kód pre ShoppingLoop{{ else if eq $l "sl" }}Vaša koda za prijavo v ShoppingLoop{{ else if eq $l "hr" }}Vaš kôd za prijavu u ShoppingLoop{{ else if eq $l "hu" }}A ShoppingLoop bejelentkezési kódod{{ else if eq $l "sr-Cyrl" }}Ваш код за пријаву на ShoppingLoop{{ else if eq $l "sr-Latn" }}Vaš kod za prijavu na ShoppingLoop{{ else if eq $l "be" }}Ваш код для ўваходу ў ShoppingLoop{{ else if eq $l "ru" }}Ваш код для входа в ShoppingLoop{{ else if eq $l "uk" }}Ваш код для входу в ShoppingLoop{{ else if eq $l "bg" }}Вашият код за вход в ShoppingLoop{{ else }}Your ShoppingLoop sign-in code{{ end }}'
 content_path = "./supabase/templates/otp-code.html"
 
 [auth.sms]

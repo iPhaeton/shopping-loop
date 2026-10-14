@@ -1,3 +1,4 @@
+import { i18n } from '@lingui/core';
 import { t } from '@lingui/core/macro';
 import type { Session } from '@supabase/supabase-js';
 import {
@@ -11,6 +12,7 @@ import {
   type ReactNode,
 } from 'react';
 
+import { isAppLocale } from '../i18n/locales';
 import { clearCachedLists } from '../lib/listCache';
 import type { Result as ApiResult } from '../lib/listsApi';
 import { clearCachedName, readCachedName, writeCachedName } from '../lib/nameCache';
@@ -330,10 +332,15 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const requestCode = useCallback(async (email: string): Promise<Result> => {
+    const locale = i18n.locale;
     const { error } = await supabase.auth.signInWithOtp({
       email: email.trim(),
-      // Sign-in and sign-up are the same path, so there is no separate registration screen.
-      options: { shouldCreateUser: true },
+      // Sign-in and sign-up are the same path, so there is no separate registration screen. `data`
+      // becomes a new account's `user_metadata` before its first email is rendered, so that email is
+      // already in the app's language (`supabase/templates/otp-code.html` reads `locale`). GoTrue
+      // ignores it for an account that exists: that email follows the language the account's last
+      // session saved (`useAccountLocale`).
+      options: { shouldCreateUser: true, ...(isAppLocale(locale) && { data: { locale } }) },
     });
     return { error: error ? serverMessage(error) : null };
   }, []);

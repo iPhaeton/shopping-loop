@@ -1,0 +1,44 @@
+msgid ""
+msgstr ""
+"POT-Creation-Date: 2026-10-14 15:34+0200\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: @lingui/cli\n"
+"Language: es\n"
+
+#. For someone who did not ask for a code: nothing happens unless the code is entered in the app.
+#: supabase/templates/otp-code.messages.ts
+msgctxt "safety"
+msgid "If you didn't ask for it, you can ignore this email. No one can sign in without the code."
+msgstr "Si no lo has solicitado, puedes ignorar este correo. Nadie puede iniciar sesión sin el código."
+
+#. Below the code. The code works for one hour: write the time in words.
+#: supabase/templates/otp-code.messages.ts
+msgctxt "expiry"
+msgid "The code expires in one hour."
+msgstr "El código caduca en una hora."
+
+#. The email's last line, in small print. <0>{address}</0> is the support email address, shown as a link: keep it exactly as written.
+#: supabase/templates/otp-code.messages.ts
+msgctxt "footer"
+msgid "This email was sent by ShoppingLoop. Questions? Write to <0>{address}</0>."
+msgstr "ShoppingLoop te ha enviado este correo. ¿Tienes alguna pregunta? Escribe a <0>{address}</0>."
+
+#. The email's first sentence. {email} is the address the code was asked for, inserted as typed. The six-digit code follows on a line of its own.
+#: supabase/templates/otp-code.messages.ts
+msgctxt "intro"
+msgid "We got a request to sign in to ShoppingLoop with {email}. Enter this code in the app:"
+msgstr "Hemos recibido una solicitud para iniciar sesión en ShoppingLoop con {email}. Introduce este código en la app:"
+
+#. The sign-in code email's heading, at the top of the email. In English it is the subject's text.
+#: supabase/templates/otp-code.messages.ts
+msgctxt "heading"
+msgid "Your ShoppingLoop sign-in code"
+msgstr "Tu código para iniciar sesión en ShoppingLoop"
+
+#. The sign-in code email's subject line, as an inbox lists it. Plain text.
+#: supabase/templates/otp-code.messages.ts
+msgctxt "subject"
+msgid "Your ShoppingLoop sign-in code"
+msgstr "Tu código para iniciar sesión en ShoppingLoop"

@@ -46,3 +46,6 @@ yarn-error.*
 
 # Mockup harness: tokens.json is regenerated from src/theme.ts on every render
 ai/ux/source/tokens.json
+
+# The email catalog compiles with the app's, but scripts/build-email.mjs reads its .po files instead
+supabase/templates/locales/*/messages.ts
