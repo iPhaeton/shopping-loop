@@ -400,7 +400,7 @@ msgstr "Anuluj usuwanie konta"
 #. VoiceOver only: the Cancel button under the name being edited.
 #: src/screens/AccountScreen.tsx
 msgid "Cancel editing name"
-msgstr "Anuluj edycję nazwy"
+msgstr "Anuluj edycję imienia"
 
 #. Under the title when a search finds nothing.
 #: src/lib/searchCopy.ts
@@ -415,7 +415,7 @@ msgstr "Sprawdź pocztę e-mail"
 #. The browser tab's title on web while a new account picks the name other people see.
 #: src/navigation/RootNavigator.tsx
 msgid "Choose a name"
-msgstr "Wybierz nazwę"
+msgstr "Wybierz imię"
 
 #. VoiceOver only: the × button in the search field, which empties it.
 #: src/components/SearchField.tsx
@@ -575,7 +575,7 @@ msgstr "Edytuj"
 #. VoiceOver only: the Edit button beside the name.
 #: src/screens/AccountScreen.tsx
 msgid "Edit name"
-msgstr "Edytuj nazwę"
+msgstr "Edytuj imię"
 
 #. Label (noun) above the account's email address.
 #. Label (noun) above the account's email address.
@@ -745,7 +745,7 @@ msgstr "Moje listy"
 #: src/components/UserAutocomplete.tsx
 #: src/screens/AccountScreen.tsx
 msgid "Name"
-msgstr "Nazwa"
+msgstr "Imię"
 
 #. Under the title before the person has any list. "Groceries" is an example name for a shopping list.
 #: src/screens/ListsScreen.tsx
@@ -948,12 +948,12 @@ msgstr "Tutaj pojawią się osoby, które zablokujesz w Powiadomieniach."
 #. Title of the screen where a new account chooses the name other people see. Not a list's name.
 #: src/screens/SetNameScreen.tsx
 msgid "Pick a name"
-msgstr "Wybierz nazwę"
+msgstr "Wybierz imię"
 
 #. A refusal from the server when a name is saved empty, under the name field on Set name and Account. The English is the database's own words, lowercase with no full stop: write a natural sentence, capitalised and punctuated as your language's UI would be.
 #: src/lib/serverMessages.ts
 msgid "please enter a name"
-msgstr "Wpisz nazwę."
+msgstr "Wpisz imię."
 
 #. Under the search field on a list this person can only read.
 #: src/screens/ListDetailScreen.tsx
@@ -1188,7 +1188,7 @@ msgstr "Sortuj według stanu wykonania"
 #. Placeholder of the field on the Sharing screen where an owner looks up someone to invite. Fits about 22 characters (20 in Cyrillic) beside the Invite button.
 #: src/components/UserAutocomplete.tsx
 msgid "Start typing a name"
-msgstr "Zacznij wpisywać nazwę"
+msgstr "Zacznij wpisywać imię"
 
 #. A refusal from the server on the Sharing screen: the person being invited deleted their account meanwhile. The English is the database's own words, lowercase with no full stop: write a natural sentence, capitalised and punctuated as your language's UI would be.
 #: src/lib/serverMessages.ts
@@ -1218,7 +1218,7 @@ msgstr "Ta lista jest w koszu. Przywrócić ją i zachować Twoją zmianę?"
 #. A refusal from the server when another account already uses this name, under the name field on Set name and Account. The English is the database's own words, lowercase with no full stop: write a natural sentence, capitalised and punctuated as your language's UI would be.
 #: src/lib/serverMessages.ts
 msgid "that name is taken"
-msgstr "Ta nazwa jest już zajęta."
+msgstr "To imię jest już zajęte."
 
 #. A refusal from the server on the Sharing screen: the member whose role was changed, or who was removed, has already left. The English is the database's own words, lowercase with no full stop: write a natural sentence, capitalised and punctuated as your language's UI would be.
 #: src/lib/serverMessages.ts
@@ -1445,7 +1445,7 @@ msgstr "Aby zmienić, kto ma dostęp, potrzebujesz połączenia z internetem."
 #. Shown when saving a new name failed for lack of a connection.
 #: src/screens/AccountScreen.tsx
 msgid "You need a connection to change your name."
-msgstr "Aby zmienić nazwę, potrzebujesz połączenia z internetem."
+msgstr "Aby zmienić imię, potrzebujesz połączenia z internetem."
 
 #. Shown when deleting the account failed for lack of a connection.
 #: src/screens/AccountScreen.tsx
@@ -1465,7 +1465,7 @@ msgstr "Aby zobaczyć powiadomienia, potrzebujesz połączenia z internetem."
 #. Shown when saving the name failed for lack of a connection.
 #: src/screens/SetNameScreen.tsx
 msgid "You need a connection to set your name."
-msgstr "Aby ustawić nazwę, potrzebujesz połączenia z internetem."
+msgstr "Aby ustawić imię, potrzebujesz połączenia z internetem."
 
 #. Shown when unblocking someone failed for lack of a connection.
 #: src/screens/BlockedPeopleScreen.tsx
@@ -1504,7 +1504,7 @@ msgstr "Twoje konto zostało usunięte."
 #: src/screens/AccountScreen.tsx
 #: src/screens/SetNameScreen.tsx
 msgid "Your name"
-msgstr "Twoja nazwa"
+msgstr "Twoje imię"
 
 #. VoiceOver only: a sort order, reverse alphabetical.
 #. VoiceOver only: a sort order, reverse alphabetical.
