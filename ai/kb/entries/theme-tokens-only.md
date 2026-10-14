@@ -5,7 +5,7 @@ type: convention
 status: current
 tags: [styling, theme, fonts, contrast]
 sources: [ai/tasks/1/implementation-log-step-1.md, ai/tasks/2/implementation-log-step-2.md, ai/tasks/20-ux/description-step-1.md, ai/tasks/20-ux/implementation-log-step-1.md, ai/tasks/20-ux/implementation-log-step-2.md, ai/tasks/20-ux/implementation-log-step-3.md, ai/tasks/20-ux/implementation-log-step-4.md, ai/tasks/20-ux/description-step-5.md, ai/tasks/20-ux/implementation-log-step-5.md, src/state/bands.test.ts, src/theme.test.ts]
-last_verified: 2026-09-29
+last_verified: 2026-10-14
 verify: for k in $(sed -n '/^export type Palette = {/,/^};/p' src/theme.ts | grep -oE '^  [a-zA-Z]+:' | tr -d ' :'); do grep -rqE "colors\.$k\b" src --include='*.ts' --include='*.tsx' --exclude=theme.ts --exclude='*.test.*' || exit 1; done; for g in fonts spacing radius; do for k in $(sed -n "/^export const $g = {/,/^};/p" src/theme.ts | grep -oE '^  [a-zA-Z]+:' | tr -d ' :'); do grep -rqE "$g\.$k\b" src --include='*.ts' --include='*.tsx' --exclude=theme.ts --exclude='*.test.*' || exit 1; done; done; test -z "$(grep -rnE '#[0-9a-fA-F]{3,8}|rgba?\(' src --include='*.ts' --include='*.tsx' | grep -v src/theme.ts)" && test "$(grep -rl 'StyleSheet.create' src --include='*.tsx' | grep -v '\.test\.')" = src/state/ThemeContext.tsx && ! grep -rq 'fontWeight' src --include='*.tsx' && ! grep -rqE "from '@expo-google-fonts/[a-z0-9-]+'" src && ! grep -q 'export const colors' src/theme.ts && grep -q "(\['text', 'textSecondary', 'error', 'primary'\] as const)" src/theme.test.ts
 related: [queries-go-through-a11y-labels, theme-reaches-native-surfaces, recycled-text-input-keeps-letter-spacing, phone-is-the-product, theme-provider-suites-fake-the-clock]
 indexed: false

@@ -5,9 +5,9 @@ type: convention
 status: current
 tags: [supabase, auth, testing, architecture]
 sources: [ai/tasks/2/implementation-log-step-2.md, ai/tasks/3/implementation-log-step-1.md, ai/tasks/5-supabase-cloud/implementation-log-step-1.md, ai/tasks/7-list-sharing/implementation-log-step-1.md, ai/tasks/7-list-sharing/implementation-log-step-2.md, ai/tasks/8-realtime/implementation-log-step-1.md, ai/tasks/11-pagination/implementation-log-step-1.md, ai/tasks/13-google-sign-in/implementation-log-step-2.md, ai/tasks/17-user-names/implementation-log-step-1.md, ai/tasks/18-share-by-name/implementation-log-step-1.md, ai/tasks/19-remove-oneself/implementation-log-step-1.md, ai/tasks/20-ux/implementation-log-step-1.md, ai/tasks/20-ux/implementation-log-step-3.md, ai/tasks/23-list-limits/implementation-log-step-2.md, ai/tasks/24-search-and-sort/implementation-log-step-2.md, ai/tasks/24-search-and-sort/implementation-log-step-3.md, ai/tasks/26-apple-sign-in/implementation-log-step-3.md, 9421c3c, src/lib/supabase.ts, src/lib/limits.ts, src/state/SessionContext.test.tsx, src/lib/listsApi.test.ts, src/lib/listsChannel.ts, src/lib/membersApi.ts, src/lib/profileApi.ts]
-last_verified: 2026-10-09
-verify: test -z "$(grep -rn "from '@supabase/supabase-js'" src --include='*.ts' --include='*.tsx' | grep -v '^src/lib/supabase.ts:' | grep -v 'import type')" && for f in $(grep -rl '<ListsProvider' src --include='*.test.tsx'); do grep -q "jest.mock('../lib/listsChannel'" "$f" || exit 1; done && for f in src/state/SessionContext.test.tsx src/screens/AccountScreen.test.tsx src/screens/SharingScreen.test.tsx src/screens/SetNameScreen.test.tsx; do grep -q "jest.mock('../lib/profileApi'" "$f" || exit 1; done && grep -q "import { supabase } from './supabase';" src/lib/profileApi.ts && grep -q "error.name !== 'FunctionsHttpError'" src/lib/profileApi.ts && grep -q "from '../lib/membersApi'" src/components/UserAutocomplete.tsx && for f in $(ls src/components/*.ts src/components/*.tsx | grep -v 'UserAutocomplete' | grep -v '\.test\.'); do ! grep -q "from '../lib/" "$f" || exit 1; done && grep -q "import { listLimitSentence } from '../lib/limits';" src/screens/ListsScreen.tsx && ! grep -qE "from '\./(listsApi|supabase)'" src/lib/limits.ts && test -z "$(grep -H "from '../lib/listsApi'" src/screens/*.tsx | grep -v '\.test\.tsx:' | grep -v ':import type ')"
-related: [writes-retry-from-an-outbox, supabase-local-stack, supabase-target-picked-at-runtime, realtime-is-a-nudge-to-a-per-user-inbox, rntl-14-api-changes, component-suite-earned-by-owned-logic]
+last_verified: 2026-10-14
+verify: test -z "$(grep -rn "from '@supabase/supabase-js'" src --include='*.ts' --include='*.tsx' | grep -v '^src/lib/supabase.ts:' | grep -v 'import type')" && for f in $(grep -rl '<ListsProvider' src --include='*.test.tsx'); do grep -q "jest.mock('../lib/listsChannel'" "$f" || exit 1; done && for f in src/state/SessionContext.test.tsx src/screens/AccountScreen.test.tsx src/screens/SharingScreen.test.tsx src/screens/SetNameScreen.test.tsx; do grep -q "jest.mock('../lib/profileApi'" "$f" || exit 1; done && grep -q "import { supabase } from './supabase';" src/lib/profileApi.ts && grep -q "error.name !== 'FunctionsHttpError'" src/lib/profileApi.ts && grep -q "from '../lib/membersApi'" src/components/UserAutocomplete.tsx && for f in $(ls src/components/*.ts src/components/*.tsx | grep -v 'UserAutocomplete' | grep -v '\.test\.'); do ! grep -q "from '../lib/" "$f" || exit 1; done && grep -q "import { listLimitSentence } from '../lib/limits';" src/screens/ListsScreen.tsx && ! grep -qE "from '\./(listsApi|supabase)'" src/lib/limits.ts src/lib/serverMessages.ts && test -z "$(grep -H "from '../lib/listsApi'" src/screens/*.tsx | grep -v '\.test\.tsx:' | grep -v ':import type ')"
+related: [user-metadata-writes-are-serialized, server-messages-recognised-on-the-phone, writes-retry-from-an-outbox, supabase-local-stack, supabase-target-picked-at-runtime, realtime-is-a-nudge-to-a-per-user-inbox, rntl-14-api-changes, component-suite-earned-by-owned-logic]
 ---
 
 [src/lib/supabase.ts](../../../src/lib/supabase.ts) creates the client and is the only file under
@@ -90,14 +90,12 @@ skips it only because none of its cases ever emit a non-null session to the list
 outside `supabase.ts`, so it checks `error.name !== 'FunctionsHttpError'` instead. Do the same for
 any supabase-js error class a query module needs to recognise.
 
-**Not every module beside it is a seam to mock, though.** `src/lib/outbox.ts` and
-`src/lib/listCache.ts` are plain modules under `lib/` too, but the list suites let them run for real
-against AsyncStorage's own jest mock — faking them would fake away the thing under test. Mock the
-module that owns a *network* call; let the ones that own disk run.
+**Not every module beside it is a seam to mock, though.** `src/lib/outbox.ts` and `listCache.ts`
+run for real in the list suites, against AsyncStorage's own jest mock — faking them would fake away
+the thing under test. Mock the module that owns a *network* call; let the ones that own disk run.
 
-**`sessionStorage` is exported by name** rather than passed inline as `storage: AsyncStorage`,
-because it is the seam a biometric unlock would replace — a keystore-gated blob with nothing else in
-the app changing ([persistence-isolated-to-provider](persistence-isolated-to-provider.md), superseded).
+**`sessionStorage` is exported by name**, not passed inline, because it is the seam a biometric unlock
+would replace ([persistence-isolated-to-provider](persistence-isolated-to-provider.md), superseded).
 
 **Configuration that needs *testing* moves out, one module down.** `pickTarget()` — which Supabase
 URL and key to use — cannot be tested inside `supabase.ts`, because a suite importing that file
@@ -109,12 +107,14 @@ Config that is only *set* belongs in `supabase.ts`; config that is *decided* bel
 mocks `../lib/listsApi` with a factory, and `supabase.ts` throws at import without env, so
 `jest.requireActual` is no way round it. A constant or sentence a screen read from `listsApi` would be
 the factory's copy, and a test asserting it would assert the mock against itself. So the limits
-(`MAX_OWNED_LISTS`, `MAX_LISTS`, `MAX_ITEMS`, the SQLSTATEs and the three sentences) live in
-[src/lib/limits.ts](../../../src/lib/limits.ts), which imports neither, not beside `MAX_ROWS`;
-`humanize` and `ListsScreen` read them there, as does Notifications when `acceptInvitation` rephrases a
-limit refusal. `src/lib/searchCopy.ts` is the same kind of
-module, reusing `limits.ts`' exported `grouped`. The `verify:` keeps screens to type imports from
-`listsApi` and `limits.ts` free of both modules.
+(`MAX_OWNED_LISTS`, `MAX_LISTS`, `MAX_ITEMS`, the SQLSTATEs and the three sentence functions) live in
+[src/lib/limits.ts](../../../src/lib/limits.ts), which imports neither; `humanize`, `ListsScreen` and
+Notifications read them there. [src/lib/serverMessages.ts](../../../src/lib/serverMessages.ts) — which
+every query module, both sign-in modules and `SessionContext` call to show a server error in the active
+language — and `searchCopy.ts` are the same kind of module. The `verify:` keeps screens to type imports
+from `listsApi` and `limits.ts` and `serverMessages.ts` free of both modules.
 
 **What to do:** need Supabase anywhere new in `src/`? Import from `../lib/supabase`, and put anything
 that needs configuring — storage, realtime, a service client — in that file, not at the call site.
+`auth.updateUser` goes through [src/lib/userMetadata.ts](../../../src/lib/userMetadata.ts), never inline
+([user-metadata-writes-are-serialized](user-metadata-writes-are-serialized.md)).

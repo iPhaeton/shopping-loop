@@ -1,0 +1,78 @@
+---
+id: translation-workflow
+title: Translations — extract, translate only the empty `msgstr`s and only on the owner's go-ahead (paid, `--dry-run` first), compile and commit; `sr-Latn` is generated, the glossary is the owner's, and some odd-looking translations are kept on purpose
+type: convention
+status: current
+tags: [i18n, lingui, translation, tooling, cost]
+sources: [ai/tasks/29-languages/implementation-log-step-1.md, ai/tasks/29-languages/implementation-log-step-4.md, ai/tasks/29-languages/implementation-log-step-5.md, ai/tasks/29-languages/implementation-log-step-6.md, 3a8145b, 1564530, 14bb94b, 7a05a9d, 42ed80b, d151e7f, 1b1ded3, ai/tasks/29-languages/implementation-log-step-7.md, 43e5195]
+last_verified: 2026-10-14
+indexed: false
+verify: grep -q '"i18n:check": "node scripts/i18n-check.mjs && node scripts/build-email.mjs --check"' package.json && grep -q "fail('sr-Latn is generated from sr-Cyrl" scripts/translate.mjs && grep -q "'dry-run': { type: 'boolean'" scripts/translate.mjs && grep -q 'EMAIL_TRANSLATION_RULES' scripts/translate/prompts.mjs && grep -q 'supabase/templates/locales/\*/messages.ts' .gitignore && node -e "const g=require('./src/locales/glossary.json'); process.exit(g.cs.address.startsWith('formal') && g.hu.address.startsWith('informal') && g.ru.address.includes('Вы') && g.de.terms.writer==='Autor' && Object.keys(g.de.terms).length===14 ? 0 : 1)" && grep -q 'NMVMEI\\":\[\\"Активные\\"\]' src/locales/ru/messages.ts && grep -q 'LtI9AS\\":\[\\"Уладальнік\\"\]' src/locales/be/messages.ts && grep -q '6YtxFj\\":\[\\"Imię\\"\]' src/locales/pl/messages.ts && grep -q 'm1pcIJ\\":\[\\"To imię jest już zajęte.\\"\]' src/locales/pl/messages.ts
+related: [lingui-message-conventions]
+---
+
+How a message gets from source code into 20 languages. How to *write* a message so that it
+translates well: [lingui-message-conventions](lingui-message-conventions.md).
+
+## The loop
+
+1. `npm run i18n:extract`. An edited English sentence is a **new** message, because the English
+   is the id, so its `msgstr` is empty in every catalog. A comment-only edit keeps the id and
+   keeps the translations.
+2. `node scripts/translate.mjs` sends only entries whose `msgstr` is empty, plus any
+   `--force <id>`. `--catalog app|email` picks a catalog (the default is both).
+3. `npm run i18n:compile` (`--typescript`), then **commit the compiled catalogs**. `npm run i18n:check`
+   (`scripts/i18n-check.mjs && scripts/build-email.mjs --check`) checks both halves.
+
+**`i18n:check` is the only guard against raw ICU on screen**, together with the smoke test. Lingui's
+runtime `compileMessage` **swallows** parse errors and shows the message's raw source.
+
+## Money and credentials
+
+- **Spend money only on the owner's go-ahead.** Run `--dry-run` first: it calls `countTokens` only,
+  which is free. For scale, a full 285-message × 19-locale run cost $9.21, and a full review $7.96.
+- **The owner runs paid commands in their own terminal.**
+- **Credentials:** the SDK finds an `ant auth login` profile or `ANTHROPIC_API_KEY` itself.
+  **Never put the key in `.env`.**
+- **A free dry run of the whole pipeline:** use `node --import <register.mjs>` with a `resolve` hook
+  that maps `@anthropic-ai/sdk` to a stand-in.
+
+## Fixing a translation
+
+`--locale <tag>` (repeatable) `--force <id> --note "<reason>"`. **`--note` applies to every ID
+forced in that run**, so group the commands by note.
+
+- **`sr-Latn` is generated.** Every run rewrites all of it from `sr-Cyrl`
+  (`scripts/translate/serbian.mjs`), and the script refuses `--locale sr-Latn`. Never edit it by
+  hand: fix `sr-Cyrl`, then run the script.
+- **`src/locales/glossary.json` holds the owner's decisions.** Per locale it has a form of address
+  with an example, and 14 fixed terms. The owner decided on 2026-10-13: cs is formal (the model had
+  chosen informal), hu is informal, ru uses a capitalised `Вы`, and de's writer is `Autor`. Changing
+  a term or the tone means a `--force` on every message the term or tone touches.
+
+## Kept on purpose — a later review must not "fix" these
+
+- **The owner's own picks:** ru `NMVMEI` "Активные" and be `LtI9AS` "Уладальнік". The Belarusian one
+  is knowingly cut to "Уладаль…" on Sharing member rows (91 px in 84). **Any `--force` of those IDs
+  in those locales undoes the owner's choice.**
+- **Polish: a person's name is "imię", a thing's is "nazwa".** The owner hand-edited the 11 `pl`
+  messages about a person's name (`43e5195`) — `6YtxFj`, `q8yluz`, `Oxyd5f`, `2j4Igv`, `pZIqot`,
+  `oLJk58`, `bNDFR9`, `vnvXuL`, `m1pcIJ`, `BmGAIC`, `oCecht` ("Name", "Your name", "that name is
+  taken"…; text in [step 7's log](../../../ai/tasks/29-languages/implementation-log-step-7.md)
+  § Still owed). "nazwa" stays for lists and items ("Nazwa listy", "Sortuj według nazwy"). The
+  glossary has no "name" term, so nothing steers the model: **a `--force` of these IDs in `pl`
+  undoes the edit.**
+- **Review flags left standing:** 22 in step 5 and 9 in step 4, each listed with its reason in
+  [step 5's log](../../../ai/tasks/29-languages/implementation-log-step-5.md) (§ The review's flags)
+  and [step 4's](../../../ai/tasks/29-languages/implementation-log-step-4.md) (§ Kept). Examples:
+  - the "Yes, …" confirm buttons drop "everywhere", "Yes" or "my account";
+  - the To Do sort labels name the group that is shown first;
+  - it/sk "You joined" are `Accettato`/`Prijatá`, because the literal forms are a gendered past
+    tense.
+
+## The email catalog
+
+The sign-in code email has its own catalog under `supabase/templates/locales/`, with its own rules
+(`EMAIL_TRANSLATION_RULES`), rejections, and review report (`translation-review-email.{json,md}`).
+The glossary is still the app's. Its compiled `messages.ts` are gitignored, because
+`scripts/build-email.mjs` reads the `.po` files directly.

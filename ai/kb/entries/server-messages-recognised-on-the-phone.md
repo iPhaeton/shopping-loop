@@ -1,0 +1,57 @@
+---
+id: server-messages-recognised-on-the-phone
+title: Server error text is translated on the phone by recognising it in serverMessages.ts — SQLSTATE plus exact text, Edge Function code, GoTrue code — and a reworded raise fails its test; unrecognised text stays English
+type: decision
+status: current
+tags: [i18n, lingui, errors, supabase, auth]
+sources: [ai/tasks/29-languages/implementation-log-step-3.md, 2c0d4df, src/lib/serverMessages.ts, src/lib/serverMessages.test.ts]
+last_verified: 2026-10-14
+verify: grep -q 'return recognise(failure) ?? failure.message;' src/lib/serverMessages.ts && grep -q "^export const SESSION_REVOKED_MESSAGE = 'this device has been signed out';" src/lib/serverMessages.ts && grep -q 'has every message it raises either mapped or listed as never shown, and nothing else' src/lib/serverMessages.test.ts && grep -q "has every code they answer with mapped" src/lib/serverMessages.test.ts && grep -q 'import { SESSION_REVOKED_MESSAGE, serverMessage } from' src/lib/listsApi.ts && grep -q 'serverMessage(error)' src/state/SessionContext.tsx
+related: [session-revoked-write-redirects, session-still-valid-guards-writes]
+indexed: false
+---
+
+The server answers in English, and nothing it sends carries a stable message id. So
+[src/lib/serverMessages.ts](../../../src/lib/serverMessages.ts) recognises a failure and swaps in the
+catalog's text for the active language:
+
+- **The database** by SQLSTATE **plus exact text.** Every permission refusal is `42501`, so the code
+  alone says nothing; the text is what tells the refusals apart.
+- **An Edge Function** by its `code` alone. Each code has one message, written in this repo.
+- **GoTrue** by its `code`, plus the text's shape where the text carries a number (the seconds left
+  before another code may be requested, which becomes a plural) or where one code covers unrelated
+  texts.
+
+`serverMessage(failure)` is `recognise(failure) ?? failure.message`: **text it does not recognise
+stays English, as it arrived (D11)**, never a generic fallback. Every `error.message` passthrough in
+`src/lib/*Api.ts`, `SessionContext` and the sign-in modules calls `serverMessage`.
+
+**Numbers come from the code, never parsed out of the database's text.** The limits in a limit
+message come from `limits.ts`, so the English output equals the raw text exactly, `1,000` included.
+Only GoTrue's seconds are read from its text, because that number exists nowhere else.
+
+**A reworded or new `raise`, or a new Edge Function `FAILURES` code, fails
+`serverMessages.test.ts`.** Its drift test reads the migrations and the functions and needs every
+pair either mapped or listed in `NOT_DISPLAYED`, which holds what is raised but never shown.
+`SESSION_REVOKED_MESSAGE` lives here and is in `NOT_DISPLAYED`: `resultFor` compares the **raw**
+text with it before anything is translated, because a translated message would never match
+([session-revoked-write-redirects](session-revoked-write-redirects.md)). The fix for a red test is to
+add or update the mapping, then extract and compile the catalogs. Never loosen the test.
+
+**GoTrue v2.196.0, as provoked locally (2026-10-13)** — `AUTH_SAMPLES` in the module lists them:
+
+- `otp_expired` / "Token has expired or is invalid" covers a wrong code, a malformed code and an
+  expired one alike.
+- `validation_failed` / "Unable to validate email address: invalid format" for an address that is
+  not one (`a@b` passes).
+- `over_email_send_rate_limit` / "For security purposes, you can only request this after N
+  seconds." The same code also answers "Email rate limit exceeded", which has no number and stays
+  English.
+- `over_request_rate_limit` and the hourly email limit **cannot be provoked locally** (no
+  rate-limit header, 360,000 emails an hour), so both are unmapped and show as they arrive.
+- Concurrent OTP requests slip past `max_frequency`. Do not expect the rate-limit message from a
+  race.
+
+**A failed fetch shows raw library text.** It has no code, so `serverMessage` returns it unchanged:
+web shows `Failed to fetch`, and iOS says `Network request failed`, both in English in every
+language.

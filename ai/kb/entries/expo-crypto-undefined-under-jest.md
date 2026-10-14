@@ -5,7 +5,7 @@ type: gotcha
 status: current
 tags: [testing, jest, expo, ids]
 sources: [ai/tasks/3/implementation-log-step-1.md, ai/tasks/4-offline-support/implementation-log-step-1.md, ai/tasks/5-supabase-cloud/implementation-log-step-1.md, ai/tasks/13-google-sign-in/implementation-log-step-2.md, ai/tasks/20-ux/implementation-log-step-3.md, ai/tasks/21-expo-sdk-57/implementation-log-step-1.md, ai/tasks/20-ux/implementation-log-step-5.md, jest.setup.ts, src/lib/ids.ts]
-last_verified: 2026-10-07
+last_verified: 2026-10-14
 verify: grep -q "jest.mock('expo-crypto'" jest.setup.ts && grep -q "jest.mock('@react-native-async-storage/async-storage'" jest.setup.ts && grep -q "jest.mock('react-native-safe-area-context'" jest.setup.ts && grep -q '"<rootDir>/jest.setup.ts"' package.json && grep -q 'digestStringAsync' jest.setup.ts && ! grep -q 'expo-apple-authentication' jest.setup.ts && ! grep -q 'expo-device' jest.setup.ts && grep -q "jest.mock('expo-device'" src/lib/supabaseTarget.test.ts && ! grep -qE 'react-native-svg|expo-blur' jest.setup.ts
 related: [ids-minted-outside-reducer, writes-retry-from-an-outbox, list-cache-holds-acknowledged-rows, supabase-target-picked-at-runtime]
 indexed: false
@@ -66,7 +66,9 @@ too: the suites mock `../lib/appleSignIn`, its one importer, whole. **Not
 every native module needs a decision here at all** — `react-native-svg`, added the same step, needed
 no `jest.setup.ts` entry: `jest-expo`'s native-module mocking covers it well enough that the full
 suite passes rendering real `<Svg>` trees. Task 20 step 5's `expo-blur` needed none either, though
-four screen suites render its `BlurView` through `Card`.
+four screen suites render its `BlurView` through `Card`. The file's Lingui setup — the `en`
+catalog activated, `@lingui/react` given a provider-less fallback — is not a native mock and not
+this entry's subject.
 
 **What to do:** keep [src/lib/ids.ts](../../../src/lib/ids.ts) as the single call site of
 `randomUUID`, so this stays a one-line problem. A further native module used in code under test needs

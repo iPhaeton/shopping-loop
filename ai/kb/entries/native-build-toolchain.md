@@ -4,8 +4,8 @@ title: A native dev build works end to end on both platforms — `npm run ios`/`
 type: environment
 status: current
 tags: [environment, verification, expo, ios, android, java, xcode, cocoapods, signing, apple-developer]
-sources: [README.md, ai/marketing/app-naming-candidates.md, app.json, package.json, ai/suggestions/social-sign-in.md, ai/suggestions/otp-biometric-auth.md, ai/tasks/1/implementation-log-step-1.md, ai/tasks/2/implementation-log-step-2.md, ai/tasks/3/implementation-log-step-1.md, ai/tasks/5-supabase-cloud/implementation-log-step-1.md, ai/tasks/6-custom-smtp/implementation-log-step-2.md, ai/tasks/13-google-sign-in/plan-step-1.md, ai/tasks/13-google-sign-in/implementation-log-step-1.md, ai/tasks/13-google-sign-in/implementation-log-step-2.md, ai/tasks/20-ux/implementation-log-step-1.md, ai/tasks/21-expo-sdk-57/implementation-log-step-1.md, ai/docs/xcode-27-report-2026-09-27.md, ai/tasks/22-sticky-headers/implementation-log-step-2.md, ai/tasks/20-ux/implementation-log-step-5.md, ai/tasks/20-ux/implementation-log-step-6.md, ai/tasks/24-search-and-sort/implementation-log-step-3.md, ai/tasks/26-apple-sign-in/implementation-log-step-2.md, ai/tasks/26-apple-sign-in/implementation-log-step-3.md, b15d384, 9421c3c, ai/tasks/28-invitations/implementation-log-step-3.md, 5ab9b85, ai/tasks/28-invitations/implementation-log-step-4.md, 0508f98]
-last_verified: 2026-10-09
+sources: [README.md, ai/marketing/app-naming-candidates.md, app.json, package.json, ai/suggestions/social-sign-in.md, ai/suggestions/otp-biometric-auth.md, ai/tasks/1/implementation-log-step-1.md, ai/tasks/2/implementation-log-step-2.md, ai/tasks/3/implementation-log-step-1.md, ai/tasks/5-supabase-cloud/implementation-log-step-1.md, ai/tasks/6-custom-smtp/implementation-log-step-2.md, ai/tasks/13-google-sign-in/plan-step-1.md, ai/tasks/13-google-sign-in/implementation-log-step-1.md, ai/tasks/13-google-sign-in/implementation-log-step-2.md, ai/tasks/20-ux/implementation-log-step-1.md, ai/tasks/21-expo-sdk-57/implementation-log-step-1.md, ai/docs/xcode-27-report-2026-09-27.md, ai/tasks/22-sticky-headers/implementation-log-step-2.md, ai/tasks/20-ux/implementation-log-step-5.md, ai/tasks/20-ux/implementation-log-step-6.md, ai/tasks/24-search-and-sort/implementation-log-step-3.md, ai/tasks/26-apple-sign-in/implementation-log-step-2.md, ai/tasks/26-apple-sign-in/implementation-log-step-3.md, b15d384, 9421c3c, ai/tasks/28-invitations/implementation-log-step-3.md, 5ab9b85, ai/tasks/28-invitations/implementation-log-step-4.md, 0508f98, ai/tasks/29-languages/implementation-log-step-1.md, 3a8145b]
+last_verified: 2026-10-14
 verify: xcode-select -p | grep -q Xcode.app && xcrun simctl list devices available | grep -q 'iPhone 18 Pro (' && test -x ~/Library/Android/sdk/platform-tools/adb && test -x ~/Library/Android/sdk/emulator/emulator && command -v pod >/dev/null && grep -q '"expo-dev-client"' package.json && test "$(node -p "require('./app.json').expo.ios.bundleIdentifier")" = com.shoppingloop.app && test "$(node -p "require('./app.json').expo.android.package")" = com.shoppingloop.app && grep -q '"android": "expo run:android"' package.json && grep -q '"ios": "expo run:ios"' package.json && test -x /opt/homebrew/opt/openjdk/bin/java && /opt/homebrew/opt/openjdk/bin/java -version 2>&1 | grep -qE '"(1[7-9]|[2-9][0-9])' && (! test -f android/app/build.gradle || grep -q "storeFile file('debug.keystore')" android/app/build.gradle) && defaults read com.apple.dt.Xcode IDEProvisioningTeamByIdentifier | grep -q 'teamID = YZ75T58P4Z;' && security find-identity -v -p codesigning | grep -q '"Apple Development: ' && grep -q 'return !_env.env.CI;' node_modules/expo/node_modules/@expo/cli/build/src/start/server/metro/instantiateMetro.js && env -u LANG -u LC_ALL -u LC_CTYPE /opt/homebrew/opt/ruby/bin/ruby -e 'exit(Encoding.default_external == Encoding::UTF_8 ? 1 : 0)'
 related: [expo-sdk-version, ios-device-build-skips-provisioning-flags, ios-scene-support-is-opt-in, supabase-local-stack, supabase-target-picked-at-runtime, shoppingloop-is-the-visible-name-only, suggestions-are-proposals, expo-crypto-undefined-under-jest, scope-boundaries, google-native-signin-library-gaps, maestro-drives-the-native-ui, dev-client-draws-over-the-app, phone-is-the-product, theme-reaches-native-surfaces, jest-cold-cache-timeouts]
 ---
@@ -18,8 +18,8 @@ the product and visual sign-off happens on these builds
 | target | command | what backs it |
 |---|---|---|
 | web | `npm run web` | dev server at http://localhost:8081; Playwright MCP is allowlisted for driving it |
-| iOS simulator, dev build | `npm run ios -- --device "iPhone 18 Pro"` | **Xcode 27.0 with only the iOS 27.0 runtime** (26.x is deleted), CocoaPods 1.17.0. **The iPhone 17e is gone** (by 2026-09-30); the phones left are the iPhone 18 Pro, 18 Pro Max, Air and 17. The 18 Pro holds a Debug dev client built 2026-09-30, with `expo-blur` and the splash, and is the one prepared for Maestro. The 18 Pro Max has not been run |
-| Android emulator, dev build | `npm run android` | SDK, platform-tools, emulator, one AVD (`Pixel_10`, API 37, arm64 Google Play); last built on SDK 57 on 2026-09-27, so **the installed dev client predates `expo-blur` and `expo-splash-screen`** (task 20 step 5), and in task 24 step 3 it booted but never brought up a JS target — **rebuild it before any Android check** |
+| iOS simulator, dev build | `npm run ios -- --device "iPhone 18 Pro"` | **Xcode 27.0 with only the iOS 27.0 runtime** (26.x is deleted), CocoaPods 1.17.0 (`brew install cocoapods`; system Ruby 2.6.10 is too old). **The iPhone 17e is gone** (by 2026-09-30); the phones left are the iPhone 18 Pro, 18 Pro Max, Air and 17. The 18 Pro holds a Debug dev client the user built on 2026-10-13, with `expo-localization`, and is the one prepared for Maestro. The 18 Pro Max has not been run |
+| Android emulator, dev build | `npm run android` | SDK, platform-tools, emulator, one AVD (`Pixel_10`, API 37, arm64 Google Play); last built on SDK 57 on 2026-09-27, so **the installed dev client predates `expo-blur`, `expo-splash-screen` and `expo-localization`**, and in task 24 step 3 it booted but never brought up a JS target — **rebuild it before any Android check** |
 | Expo Go | — | **cannot run this app on any SDK** since task 13: `src/lib/googleSignIn.ts` loads a native module Expo Go lacks |
 | physical device | `npm run ios -- --device` | signed with the paid team below. One iPhone 13 ("iPhone (153)", iOS 27.0.1) is registered and runs the dev build; its Supabase is whatever the Metro serving it picks ([supabase-target-picked-at-runtime](supabase-target-picked-at-runtime.md)). A new device, entitlement or expired profile needs one hand-run `xcodebuild -allowProvisioningUpdates`, by the user ([ios-device-build-skips-provisioning-flags](ios-device-build-skips-provisioning-flags.md)) |
 
@@ -66,7 +66,6 @@ started. **The Android Gradle Plugin needs Java 17+, and plain `java` resolved t
 
 **What is set up:**
 
-- **CocoaPods** — `brew install cocoapods` (not `sudo gem install`; system Ruby 2.6.10 is too old).
 - **A paid Apple Developer Program membership** since 2026-10-04 — individual team "ILYA
   BOHASLAUCHYK", ID `YZ75T58P4Z`. Xcode is signed in to it (paid, not a free personal team), the
   keychain holds a valid "Apple Development" identity, and the generated `ios/` project already
@@ -76,6 +75,10 @@ started. **The Android Gradle Plugin needs Java 17+, and plain `java` resolved t
   hyphen dropped because Android package segments must be Java identifiers. A separate decision from
   [shoppingloop-is-the-visible-name-only](shoppingloop-is-the-visible-name-only.md);
   `ai/marketing/app-naming-candidates.md`'s "nothing blocks a rename" is stale.
+- **`app.json`'s `expo-localization` plugin lists the same 21 `supportedLocales` for iOS and
+  Android** — what puts `CFBundleLocalizations` in the iOS build. It is native config: a dev client
+  built before it lacks the list. **The iOS tags are unverified** — nobody has opened the app's
+  language list in Settings.
 - **`ios/` and `android/`** exist from `npx expo prebuild`, gitignored and regenerable — still the
   managed workflow, scene wiring included ([ios-scene-support-is-opt-in](ios-scene-support-is-opt-in.md)).
 - **The debug keystore survives `prebuild --clean`**, though `build.gradle` suggests otherwise.
@@ -91,26 +94,25 @@ The repo lives in Dropbox with nothing heavy excluded (`com.dropbox.ignored` is 
 re-syncing a clean prebuild (~2 GB) held the load at 25–120 for hours. Check `uptime` and Dropbox
 before blaming the app.
 
-**The 8 GB Mac cannot reliably run the iOS 27 simulator beside the Docker stack** — task 28 lost
-two steps' simulator runs to it. At Docker Desktop's default 4.1 GB the XCUITest driver timed out
-and the Docker VM crashed once (host ports dead; `npx supabase stop && npx supabase start` brought
-it back, data intact). At 2.5 GB, booted headless, it still thrashed: `diskimagesiod` I/O plus
-first-boot daemons, load 140–220 for 5+ min, `simctl shutdown` ~10 min. **Lowering Docker alone is
-not enough**, and no working recipe is recorded yet.
+**Agents do not build the iOS dev client on this 8 GB Mac — the user does.** In task 29,
+`npx expo run:ios --device "iPhone 18 Pro" --no-bundler` drove the load to 160 at the pod targets
+and the Mac had to be restarted; the user then built and installed it. The iOS 27 simulator beside
+the Docker stack thrashes too: at Docker Desktop's default 4.1 GB the XCUITest driver timed out and
+the Docker VM crashed once (`npx supabase stop && npx supabase start` brought it back, data
+intact); at 2.5 GB, headless, load 140–220 for 5+ min. **Lowering Docker alone is not enough**, and
+no working recipe is recorded. Under that load `simctl spawn … defaults read`, `simctl terminate`,
+`simctl openurl` and `simctl io … screenshot` each hung over a minute at 0% CPU while `simctl
+bootstatus` still answered — a hung `simctl` is the machine, not the app.
 
-**What has been proven on a device:**
+**Proven on a device:** native Google sign-in on Android's `Pixel_10` against local (task 13); on
+iOS 27, OTP sign-in against local (Maestro reading Mailpit) and every screen. A completed Google
+sign-in on iOS is not recorded ([google-native-signin-library-gaps](google-native-signin-library-gaps.md)).
 
-- Android: a real Google account completed native sign-in on `Pixel_10` against local (task 13).
-- iOS: OTP sign-in against local, driven by Maestro reading Mailpit, and every screen, on iOS 27.
-  A completed Google sign-in on iOS is not recorded ([google-native-signin-library-gaps](google-native-signin-library-gaps.md)).
-
-**Still absent:**
-
-- **`eas`** — not on PATH nor via `npx eas`. Defer it until a feature needs a TestFlight or App
-  Store build; a physical-device dev build goes through Xcode's signing (`npm run ios -- --device`).
-- **A Release build beyond the simulator's** (`npx expo run:ios --configuration Release`, for
-  cold-start frames — [theme-reaches-native-surfaces](theme-reaches-native-surfaces.md)), and **a
-  production sign-in from any device** — see [supabase-local-stack](supabase-local-stack.md).
+**Still absent:** **`eas`** (not on PATH nor via `npx eas`; defer it until a TestFlight or App
+Store build is needed — a device dev build goes through Xcode's signing), **a Release build beyond
+the simulator's** (`npx expo run:ios --configuration Release`, for cold-start frames —
+[theme-reaches-native-surfaces](theme-reaches-native-surfaces.md)), and **a production sign-in from
+any device** ([supabase-local-stack](supabase-local-stack.md)).
 
 **`verify:`** asserts presence on this machine, plus two behaviours: Expo CLI disables the watcher
 under `CI`, and Ruby falls back to non-UTF-8 with no locale (once not, drop the locale bullet).

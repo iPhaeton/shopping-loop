@@ -5,7 +5,7 @@ type: gotcha
 status: current
 tags: [auth, google-sign-in, ios, android]
 sources: [ai/tasks/13-google-sign-in/implementation-log-step-2.md, ai/tasks/15-session-revocation/implementation-log-step-2.md, src/lib/googleSignIn.ts, supabase/config.toml]
-last_verified: 2026-09-20
+last_verified: 2026-10-14
 verify: grep -q "skip_nonce_check = true" supabase/config.toml && grep -q "iosClientId:" src/lib/googleSignIn.ts && for f in $(grep -rl 'SessionProvider' src --include='*.test.tsx'); do grep -q "jest.mock('../lib/googleSignIn'" "$f" || exit 1; done
 related: [supabase-client-module-boundary, native-build-toolchain, scope-boundaries]
 indexed: false

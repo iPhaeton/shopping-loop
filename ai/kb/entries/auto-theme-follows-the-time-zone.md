@@ -5,7 +5,7 @@ type: decision
 status: current
 tags: [theme, time, hermes, intl, privacy, scope]
 sources: [ai/tasks/20-ux/description-step-2.md, ai/tasks/20-ux/implementation-log-step-2.md, ai/tasks/21-expo-sdk-57/implementation-log-step-1.md]
-last_verified: 2026-09-27
+last_verified: 2026-10-14
 verify: grep -q "DEFAULT: ThemePreference = 'auto'" src/lib/themePreference.ts && ! grep -qiE 'location' package.json app.json && grep -q "'Europe/Oslo': \[59.92, 10.75\]" src/lib/zoneCoords.ts && grep -q "'Iceland': \[64.15, -21.85\]" src/lib/zoneCoords.ts && ! grep -qE "^  '(UTC|UCT|GMT[^']*|Zulu|Universal|Greenwich|Etc/[^']*)':" src/lib/zoneCoords.ts && ! grep -qE 'get(Hours|Minutes|Date|Day|Month|FullYear|TimezoneOffset)\(' src/lib/sun.ts
 related: [scope-boundaries, theme-reaches-native-surfaces, theme-provider-suites-fake-the-clock, metro-inspector-reads-live-app-state, phone-is-the-product]
 indexed: false

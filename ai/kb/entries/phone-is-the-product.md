@@ -4,10 +4,10 @@ title: The product is the phone app — web is where flows are tested, never wha
 type: constraint
 status: current
 tags: [product, verification, web, ios, android, design]
-sources: [ai/tasks/20-ux/description-step-1.md, ai/tasks/20-ux/implementation-log-step-1.md, ai/tasks/20-ux/implementation-log-step-3.md, ai/tasks/20-ux/implementation-log-step-4.md, ai/tasks/20-ux/implementation-log-step-5.md, ai/tasks/20-ux/description-step-6.md, ai/tasks/20-ux/implementation-log-step-6.md, ai/tasks/21-expo-sdk-57/implementation-log-step-1.md, ai/tasks/24-search-and-sort/implementation-log-step-1.md, ai/tasks/24-search-and-sort/implementation-log-step-3.md, ai/tasks/25-account-deletion/implementation-log-step-1.md, ai/tasks/26-apple-sign-in/implementation-log-step-1.md, ai/tasks/26-apple-sign-in/implementation-log-step-2.md, b4cafe0, b15d384, d58a9cf, 962533c, a7416fd, 3ccf224, ai/tasks/28-invitations/implementation-log-step-2.md, ai/tasks/28-invitations/implementation-log-step-4.md, d82484d, 0508f98]
-last_verified: 2026-10-09
+sources: [ai/tasks/20-ux/description-step-1.md, ai/tasks/20-ux/implementation-log-step-1.md, ai/tasks/20-ux/implementation-log-step-3.md, ai/tasks/20-ux/implementation-log-step-4.md, ai/tasks/20-ux/implementation-log-step-5.md, ai/tasks/20-ux/description-step-6.md, ai/tasks/20-ux/implementation-log-step-6.md, ai/tasks/21-expo-sdk-57/implementation-log-step-1.md, ai/tasks/24-search-and-sort/implementation-log-step-1.md, ai/tasks/24-search-and-sort/implementation-log-step-3.md, ai/tasks/25-account-deletion/implementation-log-step-1.md, ai/tasks/26-apple-sign-in/implementation-log-step-1.md, ai/tasks/26-apple-sign-in/implementation-log-step-2.md, b4cafe0, b15d384, d58a9cf, 962533c, a7416fd, 3ccf224, ai/tasks/28-invitations/implementation-log-step-2.md, ai/tasks/28-invitations/implementation-log-step-4.md, d82484d, 0508f98, ai/tasks/29-languages/implementation-log-step-2.md, ai/tasks/29-languages/implementation-log-step-3.md, ai/tasks/29-languages/implementation-log-step-5.md, ai/tasks/29-languages/implementation-log-step-6.md, d151e7f]
+last_verified: 2026-10-14
 verify: ! grep -q accessibilityState node_modules/react-native-web/dist/modules/createDOMProps/index.js && ! grep -qE 'accessibilityValue([^A-Za-z]|$)' node_modules/react-native-web/dist/modules/createDOMProps/index.js && grep -q "Platform.OS === 'web'" src/state/ThemeContext.tsx && ! grep -rq 'linking={' src --include='*.tsx' && grep -q 'stopColor={colors.bandRim} stopOpacity={0.2}' src/components/Band.tsx && grep -q 'stopColor={colors.bandRim} stopOpacity={0.2}' src/components/Horizon.tsx && grep -q 'color & 0x00ffffff | alpha << 24' node_modules/react-native-svg/lib/module/lib/extract/extractGradient.js && grep -q 'bandAt(colors, index)' src/components/ItemRow.tsx && grep -q "from '../../../src/theme.ts'" ai/ux/source/tokens.mjs
-related: [maestro-drives-the-native-ui, list-headers-are-pinned-and-opaque, native-build-toolchain, theme-reaches-native-surfaces, supabase-local-stack, queries-go-through-a11y-labels, scope-boundaries, absolute-decoration-needs-pointer-events-on-its-wrapper, flatlist-footer-absent-when-list-is-empty, svg-percent-size-frozen-on-ios, screens-take-navigation-props, search-fold-fallbacks-ship]
+related: [maestro-drives-the-native-ui, list-headers-are-pinned-and-opaque, native-build-toolchain, theme-reaches-native-surfaces, supabase-local-stack, queries-go-through-a11y-labels, scope-boundaries, absolute-decoration-needs-pointer-events-on-its-wrapper, flatlist-footer-absent-when-list-is-empty, svg-percent-size-frozen-on-ios, screens-take-navigation-props, search-fold-fallbacks-ship, languages-are-checked-on-web]
 ---
 
 **Since task 20 step 1: the product is the phone app** — iOS and Android, portrait — by the user's
@@ -28,14 +28,16 @@ shadows, safe areas, overscroll, and anything native-only — `Appearance.setCol
 
 **Where visual sign-off happens: the iOS simulator only.** No step since task 20 step 5 has been
 checked on the `Pixel_10` emulator, and task 25 rules it out for every step ("only on iPhone").
-The **iPhone 17e**, exactly the mockups' 1170×2532 @3x (390×844 pt), **is gone from this Mac**.
-The prepared simulator, Maestro's too, is the **iPhone 18 Pro**: 1206×2622 @3x (402×874 pt), so a
-screenshot no longer overlays a mockup pixel for pixel — compare by measure: it sits **~15.3 pt
-lower throughout**, and with that offset taken out relative geometry matches to ≤ 0.4 pt. The
+The prepared simulator, Maestro's too, is the **iPhone 18 Pro**: 1206×2622 @3x (402×874 pt), not
+the mockups' 390×844 pt, so compare by measure: a shot sits **~15.3 pt lower throughout**, and with
+that offset taken out relative geometry matches to ≤ 0.4 pt. The
 **iPhone 18 Pro Max** has never been run, by the user's decision. Screenshots under
 `ai/tasks/*/screenshots/` come from the simulator, not the browser. **Shoot only the screens a step
 changed** — the user's standing rule, not `shoot-all.sh`'s full tours. How to reach each screen:
 [maestro-drives-the-native-ui](maestro-drives-the-native-ui.md).
+**Task 29 is the one exception; the rule stands.** Its languages were signed off **on web**, in
+Chromium at the iPhone 13's 390×844, by the user's override (2026-10-14), and are **unverified on
+any phone** — what is owed: [languages-are-checked-on-web](languages-are-checked-on-web.md).
 
 **Android is behind** — the user skipped it from task 20 step 5 on (the `expo-blur` build filled
 the disk; the installed dev client predates it, [native-build-toolchain](native-build-toolchain.md)).
@@ -111,10 +113,7 @@ the bright edge from those shots.** The rim's brightness is `stopOpacity={0.2}` 
 - The page is blank white before the theme gate opens, even at Night.
 - The browser's own blue focus ring.
 
-**Checking the phone design on web catches its own bugs, not just fallback needs** — ones RNTL
-cannot see, found only by driving the browser DOM: a tap-eating layering bug
-([absolute-decoration-needs-pointer-events-on-its-wrapper](absolute-decoration-needs-pointer-events-on-its-wrapper.md)),
-a seam below a short list
-([flatlist-footer-absent-when-list-is-empty](flatlist-footer-absent-when-list-is-empty.md)), and an
-unpositioned RNW text input that a `Card`'s absolute blur layer painted over (hence `TextField`'s
-`position: 'relative'`, a no-op on native).
+**Driving the browser DOM catches real bugs RNTL cannot see**, not just fallback needs:
+[absolute-decoration-needs-pointer-events-on-its-wrapper](absolute-decoration-needs-pointer-events-on-its-wrapper.md),
+[flatlist-footer-absent-when-list-is-empty](flatlist-footer-absent-when-list-is-empty.md), and
+`TextField`'s `position: 'relative'` (a no-op on native; a `Card`'s blur painted over the input).
