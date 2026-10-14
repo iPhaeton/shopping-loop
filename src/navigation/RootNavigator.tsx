@@ -139,7 +139,7 @@ function screensFor(state: Exclude<AuthState, { status: 'loading' }>) {
             name="Lists"
             component={ListsScreen}
             options={{
-              title: t({ comment: "Title (heading) of the app's main screen, which shows every list of the person's.", message: 'My Lists' }),
+              title: t({ comment: "Title (heading) of the app's main screen, which shows every list of the person's. Set large beside three round buttons: fits about 10 characters (9 in Cyrillic), so a plain 'Lists' is fine where 'My Lists' runs longer.", message: 'My Lists' }),
               headerShown: false,
             }}
           />
@@ -180,7 +180,7 @@ function screensFor(state: Exclude<AuthState, { status: 'loading' }>) {
             component={BlockedPeopleScreen}
             options={{
               title: t({
-                comment: 'The Blocked people screen: its title, and the buttons that open it from Account and Notifications.',
+                comment: "The Blocked people screen: its title, and the buttons that open it from Account and Notifications. Fits about 15 characters (13 in Cyrillic): the screen's title is set large.",
                 message: 'Blocked people',
               }),
               headerShown: false,

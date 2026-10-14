@@ -213,7 +213,7 @@ export function BlockedPeopleScreen({ navigation }: BlockedPeopleScreenProps) {
         ListHeaderComponent={
           <ScreenHeader
             title={t({
-              comment: 'The Blocked people screen: its title, and the buttons that open it from Account and Notifications.',
+              comment: "The Blocked people screen: its title, and the buttons that open it from Account and Notifications. Fits about 15 characters (13 in Cyrillic): the screen's title is set large.",
               message: 'Blocked people',
             })}
             onBack={() => navigation.goBack()}

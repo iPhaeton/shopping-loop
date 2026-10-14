@@ -40,7 +40,7 @@ export function ShowDeletedToggle({
       accessibilityRole="switch"
       accessibilityState={{ checked }}
       accessibilityLabel={t({
-        comment: 'A switch that shows only the deleted lists or items (the bin) instead of the live ones. Its label sits beside it on the screen.',
+        comment: 'A switch that shows only the deleted lists or items (the bin) instead of the live ones. Its label sits beside it on the screen. Fits about 17 characters (14 in Cyrillic): a drawing of the sun and birds sits to its right.',
         message: 'Show deleted',
       })}
       onPress={() => onChange(!checked)}
@@ -50,7 +50,7 @@ export function ShowDeletedToggle({
         <View style={[styles.knob, checked && styles.knobChecked]} />
       </View>
       <Text style={styles.label}>
-        <Trans comment="A switch that shows only the deleted lists or items (the bin) instead of the live ones. Its label sits beside it on the screen.">
+        <Trans comment="A switch that shows only the deleted lists or items (the bin) instead of the live ones. Its label sits beside it on the screen. Fits about 17 characters (14 in Cyrillic): a drawing of the sun and birds sits to its right.">
           Show deleted
         </Trans>
       </Text>

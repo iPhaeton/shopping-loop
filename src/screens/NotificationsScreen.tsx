@@ -417,7 +417,7 @@ export function NotificationsScreen({ navigation }: NotificationsScreenProps) {
                   running === 'block'
                     ? t({ comment: 'The Block button while the block is being sent. Fits about 12 characters.', message: 'Blocking…' })
                     : t({
-                        comment: 'Button (verb) in a confirm: blocks the person who sent the invitation. Fits about 12 characters, half of a row.',
+                        comment: 'Button (verb) in a confirm: blocks the person who sent the invitation. Fits about 12 characters (11 in Cyrillic), half of a row.',
                         message: 'Block',
                       })
                 }
@@ -513,7 +513,7 @@ export function NotificationsScreen({ navigation }: NotificationsScreenProps) {
             right={
               <PillButton
                 label={t({
-                  comment: 'The Blocked people screen: its title, and the buttons that open it from Account and Notifications.',
+                  comment: "The Blocked people screen: its title, and the buttons that open it from Account and Notifications. Fits about 15 characters (13 in Cyrillic): the screen's title is set large.",
                   message: 'Blocked people',
                 })}
                 onPress={() => navigation.navigate('BlockedPeople')}

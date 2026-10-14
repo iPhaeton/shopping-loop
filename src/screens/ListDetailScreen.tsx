@@ -386,7 +386,7 @@ export function ListDetailScreen({ navigation, route }: ListDetailScreenProps) {
                 <PillButton
                   label={t({ comment: 'VoiceOver only: the Rename button in a list\'s header.', message: 'Rename list' })}
                   visibleLabel={t({
-                    comment: "Button (verb) in a list's header: renames the list. Fits about 10 characters, one of the header's buttons.",
+                    comment: "Button (verb) in a list's header: renames the list. Fits about 10 characters (9 in Cyrillic): it shares the header with Share and two round buttons, and the two words together fit about 19 characters (16 in Cyrillic).",
                     message: 'Rename',
                   })}
                   onPress={() => setRenaming((open) => !open)}
@@ -398,7 +398,7 @@ export function ListDetailScreen({ navigation, route }: ListDetailScreenProps) {
                   message: 'Share list',
                 })}
                 visibleLabel={t({
-                  comment: 'Button (verb): shares something through the system share sheet, or opens who a list is shared with. Fits about 10 characters.',
+                  comment: "Button (verb): shares something through the system share sheet, or opens who a list is shared with. Fits about 9 characters (8 in Cyrillic): in a list's header it shares the row with Rename and two round buttons, the two words together about 19 characters (16 in Cyrillic).",
                   message: 'Share',
                 })}
                 onPress={() => navigation.navigate('Sharing', { listId })}

@@ -333,7 +333,7 @@ msgstr ""
 msgid "as an owner"
 msgstr ""
 
-#. Appearance picker option: switches between the light and dark themes at sunrise and sunset. Fits about 9 characters, one of three equal segments.
+#. Appearance picker option: switches between the light and dark themes at sunrise and sunset. Fits about 8 characters, one of three equal segments.
 #: src/screens/AccountScreen.tsx
 msgid "Auto"
 msgstr ""
@@ -347,7 +347,7 @@ msgstr ""
 msgid "Back"
 msgstr ""
 
-#. Button (verb) in a confirm: blocks the person who sent the invitation. Fits about 12 characters, half of a row.
+#. Button (verb) in a confirm: blocks the person who sent the invitation. Fits about 12 characters (11 in Cyrillic), half of a row.
 #: src/screens/NotificationsScreen.tsx
 msgid "Block"
 msgstr ""
@@ -357,10 +357,10 @@ msgstr ""
 msgid "Block {name}"
 msgstr ""
 
-#. The Blocked people screen: its title, and the buttons that open it from Account and Notifications.
-#. The Blocked people screen: its title, and the buttons that open it from Account and Notifications.
-#. The Blocked people screen: its title, and the buttons that open it from Account and Notifications.
-#. The Blocked people screen: its title, and the buttons that open it from Account and Notifications.
+#. The Blocked people screen: its title, and the buttons that open it from Account and Notifications. Fits about 15 characters (13 in Cyrillic): the screen's title is set large.
+#. The Blocked people screen: its title, and the buttons that open it from Account and Notifications. Fits about 15 characters (13 in Cyrillic): the screen's title is set large.
+#. The Blocked people screen: its title, and the buttons that open it from Account and Notifications. Fits about 15 characters (13 in Cyrillic): the screen's title is set large.
+#. The Blocked people screen: its title, and the buttons that open it from Account and Notifications. Fits about 15 characters (13 in Cyrillic): the screen's title is set large.
 #: src/navigation/RootNavigator.tsx
 #: src/screens/AccountScreen.tsx
 #: src/screens/BlockedPeopleScreen.tsx
@@ -630,7 +630,7 @@ msgstr ""
 msgid "Invited"
 msgstr ""
 
-#. Under the name of someone invited to a list. {age} is how long ago, a whole phrase such as "5 min ago" or "just now". Avoid a participle that shows the gender of the person invited: their gender is unknown.
+#. Under the name of someone invited to a list. {age} is how long ago, a whole phrase such as "5 min ago" or "just now". Avoid a participle that shows the gender of the person invited: their gender is unknown. Keep it to about 14 characters before the age: it sits beside a role badge.
 #: src/screens/SharingScreen.tsx
 msgid "Invited {age}"
 msgstr ""
@@ -732,8 +732,8 @@ msgstr ""
 msgid "Marks this item as not done"
 msgstr ""
 
-#. Title (heading) of the app's main screen, which shows every list of the person's.
-#. Title (heading) of the app's main screen, which shows every list of the person's.
+#. Title (heading) of the app's main screen, which shows every list of the person's. Set large beside three round buttons: fits about 10 characters (9 in Cyrillic), so a plain 'Lists' is fine where 'My Lists' runs longer.
+#. Title (heading) of the app's main screen, which shows every list of the person's. Set large beside three round buttons: fits about 10 characters (9 in Cyrillic), so a plain 'Lists' is fine where 'My Lists' runs longer.
 #: src/navigation/RootNavigator.tsx
 #: src/screens/ListsScreen.tsx
 msgid "My Lists"
@@ -924,8 +924,14 @@ msgctxt "badge"
 msgid "owner"
 msgstr ""
 
-#. Role picker option (noun): a member who can also rename, share and delete the list. Fits about 7 characters: the picker is three equal segments in a narrow space.
+#. Role picker option (noun) on a member row: a member who can also rename, share and delete the list. Fits about 9 characters (8 in Cyrillic): one of three equal segments.
 #: src/components/RolePicker.tsx
+msgid "Owner"
+msgstr ""
+
+#. Role picker option (noun) beside the invite field: a member who can also rename, share and delete the list. Fits about 6 characters (5 in Cyrillic): one of three segments of the narrowest picker. A short word; abbreviate with a period only if the language has none.
+#: src/components/RolePicker.tsx
+msgctxt "short"
 msgid "Owner"
 msgstr ""
 
@@ -960,8 +966,14 @@ msgctxt "badge"
 msgid "reader"
 msgstr ""
 
-#. Role picker option (noun): a member who can only see the list. Fits about 7 characters: the picker is three equal segments in a narrow space.
+#. Role picker option (noun) on a member row: a member who can only see the list. Fits about 9 characters (8 in Cyrillic): one of three equal segments.
 #: src/components/RolePicker.tsx
+msgid "Reader"
+msgstr ""
+
+#. Role picker option (noun) beside the invite field: a member who can only see the list. Fits about 6 characters (5 in Cyrillic): one of three segments of the narrowest picker. A short word; abbreviate with a period only if the language has none.
+#: src/components/RolePicker.tsx
+msgctxt "short"
 msgid "Reader"
 msgstr ""
 
@@ -980,7 +992,7 @@ msgstr ""
 msgid "Removing…"
 msgstr ""
 
-#. Button (verb) in a list's header: renames the list. Fits about 10 characters, one of the header's buttons.
+#. Button (verb) in a list's header: renames the list. Fits about 10 characters (9 in Cyrillic): it shares the header with Share and two round buttons, and the two words together fit about 19 characters (16 in Cyrillic).
 #: src/screens/ListDetailScreen.tsx
 msgid "Rename"
 msgstr ""
@@ -1024,7 +1036,7 @@ msgstr ""
 msgid "Save"
 msgstr ""
 
-#. Button: saves the name being edited. Fits about 12 characters, half of a row of two buttons.
+#. Button: saves the name being edited. Fits about 11 characters, half of a row of two buttons.
 #: src/screens/AccountScreen.tsx
 msgid "Save name"
 msgstr ""
@@ -1074,8 +1086,8 @@ msgstr ""
 msgid "Set {name} to writer"
 msgstr ""
 
-#. Button (verb): shares something through the system share sheet, or opens who a list is shared with. Fits about 10 characters.
-#. Button (verb): shares something through the system share sheet, or opens who a list is shared with. Fits about 10 characters.
+#. Button (verb): shares something through the system share sheet, or opens who a list is shared with. Fits about 9 characters (8 in Cyrillic): in a list's header it shares the row with Rename and two round buttons, the two words together about 19 characters (16 in Cyrillic).
+#. Button (verb): shares something through the system share sheet, or opens who a list is shared with. Fits about 9 characters (8 in Cyrillic): in a list's header it shares the row with Rename and two round buttons, the two words together about 19 characters (16 in Cyrillic).
 #: src/screens/AccountScreen.tsx
 #: src/screens/ListDetailScreen.tsx
 msgid "Share"
@@ -1108,8 +1120,8 @@ msgstr ""
 msgid "Sharing"
 msgstr ""
 
-#. A switch that shows only the deleted lists or items (the bin) instead of the live ones. Its label sits beside it on the screen.
-#. A switch that shows only the deleted lists or items (the bin) instead of the live ones. Its label sits beside it on the screen.
+#. A switch that shows only the deleted lists or items (the bin) instead of the live ones. Its label sits beside it on the screen. Fits about 17 characters (14 in Cyrillic): a drawing of the sun and birds sits to its right.
+#. A switch that shows only the deleted lists or items (the bin) instead of the live ones. Its label sits beside it on the screen. Fits about 17 characters (14 in Cyrillic): a drawing of the sun and birds sits to its right.
 #: src/components/ShowDeletedToggle.tsx
 msgid "Show deleted"
 msgstr ""
@@ -1136,7 +1148,7 @@ msgstr ""
 msgid "Sign out"
 msgstr ""
 
-#. Button: signs out of every device at once. A full-width button.
+#. Button: signs out of every device at once. A full-width button. Fits about 30 characters.
 #: src/screens/AccountScreen.tsx
 msgid "Sign out of all devices"
 msgstr ""
@@ -1173,7 +1185,7 @@ msgstr ""
 msgid "Sort by to do"
 msgstr ""
 
-#. Placeholder of the field on the Sharing screen where an owner looks up someone to invite.
+#. Placeholder of the field on the Sharing screen where an owner looks up someone to invite. Fits about 22 characters (20 in Cyrillic) beside the Invite button.
 #: src/components/UserAutocomplete.tsx
 msgid "Start typing a name"
 msgstr ""
@@ -1280,7 +1292,7 @@ msgstr ""
 msgid "To do first"
 msgstr ""
 
-#. Sort button: items still to do go first. Fits about 10 characters, one of three equal buttons.
+#. Sort button: items still to do go first. Fits about 11 characters (10 in Cyrillic), one of three equal buttons: anything longer is cut off.
 #: src/components/SortButtons.tsx
 msgid "To Do First"
 msgstr ""
@@ -1295,7 +1307,7 @@ msgstr ""
 msgid "To do last"
 msgstr ""
 
-#. Sort button (lit): items still to do go last, so done items come first. Fits about 10 characters, one of three equal buttons.
+#. Sort button (lit): items still to do go last, so done items come first. Fits about 11 characters (10 in Cyrillic), one of three equal buttons: anything longer is cut off.
 #: src/components/SortButtons.tsx
 msgid "To Do Last"
 msgstr ""
@@ -1371,17 +1383,23 @@ msgctxt "badge"
 msgid "writer"
 msgstr ""
 
-#. Role picker option (noun): a member who can add, tick off and rename items. Fits about 7 characters: the picker is three equal segments in a narrow space.
+#. Role picker option (noun) on a member row: a member who can add, tick off and rename items. Fits about 9 characters (8 in Cyrillic): one of three equal segments.
 #: src/components/RolePicker.tsx
 msgid "Writer"
 msgstr ""
 
-#. Button: confirms deleting the account. Shares a row with Cancel.
+#. Role picker option (noun) beside the invite field: a member who can add, tick off and rename items. Fits about 6 characters (5 in Cyrillic): one of three segments of the narrowest picker. A short word; abbreviate with a period only if the language has none.
+#: src/components/RolePicker.tsx
+msgctxt "short"
+msgid "Writer"
+msgstr ""
+
+#. Button: confirms deleting the account. Shares a row with Cancel. Fits about 20 characters (16 in Cyrillic).
 #: src/screens/AccountScreen.tsx
 msgid "Yes, delete my account"
 msgstr ""
 
-#. Button: confirms signing out of every device. Shares a row with Cancel.
+#. Button: confirms signing out of every device. Shares a row with Cancel. Fits about 20 characters (16 in Cyrillic).
 #: src/screens/AccountScreen.tsx
 msgid "Yes, sign out everywhere"
 msgstr ""

@@ -87,7 +87,7 @@ export function AccountScreen({ navigation }: AccountScreenProps) {
       value: 'auto',
       title: t({
         comment:
-          'Appearance picker option: switches between the light and dark themes at sunrise and sunset. Fits about 9 characters, one of three equal segments.',
+          'Appearance picker option: switches between the light and dark themes at sunrise and sunset. Fits about 8 characters, one of three equal segments.',
         message: 'Auto',
       }),
     },
@@ -95,7 +95,7 @@ export function AccountScreen({ navigation }: AccountScreenProps) {
   const appearanceLabel = (choice: ThemePreference) =>
     appearances.find((option) => option.value === choice)?.title ?? choice;
   const saveNameLabel = t({
-    comment: 'Button: saves the name being edited. Fits about 12 characters, half of a row of two buttons.',
+    comment: 'Button: saves the name being edited. Fits about 11 characters, half of a row of two buttons.',
     message: 'Save name',
   });
 
@@ -248,7 +248,7 @@ export function AccountScreen({ navigation }: AccountScreenProps) {
                       message: 'Share email address',
                     })}
                     visibleLabel={t({
-                      comment: 'Button (verb): shares something through the system share sheet, or opens who a list is shared with. Fits about 10 characters.',
+                      comment: "Button (verb): shares something through the system share sheet, or opens who a list is shared with. Fits about 9 characters (8 in Cyrillic): in a list's header it shares the row with Rename and two round buttons, the two words together about 19 characters (16 in Cyrillic).",
                       message: 'Share',
                     })}
                     onPress={() => void Share.share({ message: email }).catch(() => {})}
@@ -362,7 +362,7 @@ export function AccountScreen({ navigation }: AccountScreenProps) {
           <Card style={[styles.card, styles.pillCard]}>
             <PillButton
               label={t({
-                comment: 'The Blocked people screen: its title, and the buttons that open it from Account and Notifications.',
+                comment: "The Blocked people screen: its title, and the buttons that open it from Account and Notifications. Fits about 15 characters (13 in Cyrillic): the screen's title is set large.",
                 message: 'Blocked people',
               })}
               size="lg"
@@ -380,7 +380,7 @@ export function AccountScreen({ navigation }: AccountScreenProps) {
 
             {!confirming ? (
               <PillButton
-                label={t({ comment: 'Button: signs out of every device at once. A full-width button.', message: 'Sign out of all devices' })}
+                label={t({ comment: 'Button: signs out of every device at once. A full-width button. Fits about 30 characters.', message: 'Sign out of all devices' })}
                 size="lg"
                 tone="danger"
                 disabled={pendingDelete}
@@ -411,7 +411,7 @@ export function AccountScreen({ navigation }: AccountScreenProps) {
                     visibleLabel={
                       pendingEverywhere
                         ? t({ comment: 'The confirm button while every device is being signed out.', message: 'Signing out…' })
-                        : t({ comment: 'Button: confirms signing out of every device. Shares a row with Cancel.', message: 'Yes, sign out everywhere' })
+                        : t({ comment: 'Button: confirms signing out of every device. Shares a row with Cancel. Fits about 20 characters (16 in Cyrillic).', message: 'Yes, sign out everywhere' })
                     }
                     variant="danger"
                     size="md"
@@ -461,7 +461,7 @@ export function AccountScreen({ navigation }: AccountScreenProps) {
                     visibleLabel={
                       pendingDelete
                         ? t({ comment: 'The confirm button while the account is being deleted.', message: 'Deleting…' })
-                        : t({ comment: 'Button: confirms deleting the account. Shares a row with Cancel.', message: 'Yes, delete my account' })
+                        : t({ comment: 'Button: confirms deleting the account. Shares a row with Cancel. Fits about 20 characters (16 in Cyrillic).', message: 'Yes, delete my account' })
                     }
                     variant="danger"
                     size="md"

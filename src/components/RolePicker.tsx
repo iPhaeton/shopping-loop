@@ -21,31 +21,55 @@ type Props = {
 export function RolePicker({ value, labelFor, disabled = false, track, size, onChange }: Props) {
   const { t } = useLingui();
   // Declaration order, weakest first — the same order the database's enum is written in. Built in
-  // render, so the titles are in the language active now.
+  // render, so the titles are in the language active now. The `small` picker has a third less room
+  // per segment than a member row's, so it carries its own `short` names: English reads the same,
+  // and a language whose word does not fit there still keeps the whole word on the member rows.
+  const small = size === 'small';
   const roles: SegmentedOption<Role>[] = [
     {
       value: 'reader',
-      title: t({
-        comment:
-          'Role picker option (noun): a member who can only see the list. Fits about 7 characters: the picker is three equal segments in a narrow space.',
-        message: 'Reader',
-      }),
+      title: small
+        ? t({
+            context: 'short',
+            comment:
+              'Role picker option (noun) beside the invite field: a member who can only see the list. Fits about 6 characters (5 in Cyrillic): one of three segments of the narrowest picker. A short word; abbreviate with a period only if the language has none.',
+            message: 'Reader',
+          })
+        : t({
+            comment:
+              'Role picker option (noun) on a member row: a member who can only see the list. Fits about 9 characters (8 in Cyrillic): one of three equal segments.',
+            message: 'Reader',
+          }),
     },
     {
       value: 'writer',
-      title: t({
-        comment:
-          'Role picker option (noun): a member who can add, tick off and rename items. Fits about 7 characters: the picker is three equal segments in a narrow space.',
-        message: 'Writer',
-      }),
+      title: small
+        ? t({
+            context: 'short',
+            comment:
+              'Role picker option (noun) beside the invite field: a member who can add, tick off and rename items. Fits about 6 characters (5 in Cyrillic): one of three segments of the narrowest picker. A short word; abbreviate with a period only if the language has none.',
+            message: 'Writer',
+          })
+        : t({
+            comment:
+              'Role picker option (noun) on a member row: a member who can add, tick off and rename items. Fits about 9 characters (8 in Cyrillic): one of three equal segments.',
+            message: 'Writer',
+          }),
     },
     {
       value: 'owner',
-      title: t({
-        comment:
-          'Role picker option (noun): a member who can also rename, share and delete the list. Fits about 7 characters: the picker is three equal segments in a narrow space.',
-        message: 'Owner',
-      }),
+      title: small
+        ? t({
+            context: 'short',
+            comment:
+              'Role picker option (noun) beside the invite field: a member who can also rename, share and delete the list. Fits about 6 characters (5 in Cyrillic): one of three segments of the narrowest picker. A short word; abbreviate with a period only if the language has none.',
+            message: 'Owner',
+          })
+        : t({
+            comment:
+              'Role picker option (noun) on a member row: a member who can also rename, share and delete the list. Fits about 9 characters (8 in Cyrillic): one of three equal segments.',
+            message: 'Owner',
+          }),
     },
   ];
 

@@ -83,11 +83,11 @@ function describe(
           todo === 'last'
             ? t({
                 comment:
-                  'Sort button (lit): items still to do go last, so done items come first. Fits about 10 characters, one of three equal buttons.',
+                  'Sort button (lit): items still to do go last, so done items come first. Fits about 11 characters (10 in Cyrillic), one of three equal buttons: anything longer is cut off.',
                 message: 'To Do Last',
               })
             : t({
-                comment: 'Sort button: items still to do go first. Fits about 10 characters, one of three equal buttons.',
+                comment: 'Sort button: items still to do go first. Fits about 11 characters (10 in Cyrillic), one of three equal buttons: anything longer is cut off.',
                 message: 'To Do First',
               }),
         value:

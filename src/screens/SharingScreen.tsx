@@ -563,7 +563,7 @@ export function SharingScreen({ navigation, route }: SharingScreenProps) {
                               <Text style={styles.invitedAge}>
                                 {t({
                                   comment:
-                                    'Under the name of someone invited to a list. {age} is how long ago, a whole phrase such as "5 min ago" or "just now". Avoid a participle that shows the gender of the person invited: their gender is unknown.',
+                                    'Under the name of someone invited to a list. {age} is how long ago, a whole phrase such as "5 min ago" or "just now". Avoid a participle that shows the gender of the person invited: their gender is unknown. Keep it to about 14 characters before the age: it sits beside a role badge.',
                                   message: `Invited ${age}`,
                                 })}
                               </Text>

@@ -252,7 +252,7 @@ export function ListsScreen({ navigation }: ListsScreenProps) {
       </View>
       <View style={[styles.titleRow, { paddingTop: insets.top + spacing.lg }]}>
         <Text accessibilityRole="header" style={styles.title}>
-          <Trans comment="Title (heading) of the app's main screen, which shows every list of the person's.">My Lists</Trans>
+          <Trans comment="Title (heading) of the app's main screen, which shows every list of the person's. Set large beside three round buttons: fits about 10 characters (9 in Cyrillic), so a plain 'Lists' is fine where 'My Lists' runs longer.">My Lists</Trans>
         </Text>
         {/* Three round 36pt buttons (task 28, D7): the mode button, the bell, and the person. Glyphs
             only, so each says what it is through its label alone — `Account` kept from the pill. */}

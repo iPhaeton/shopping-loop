@@ -6014,6 +6014,762 @@
         }
       },
       "failures": {}
+    },
+    {
+      "at": "2026-10-14",
+      "messages": 20,
+      "locales": {
+        "de": {
+          "reviewed": [
+            "R9Khdg",
+            "CJkEfx",
+            "PT8soR",
+            "XlCBZo",
+            "tVx8Zw",
+            "LtI9AS",
+            "4cS_j8",
+            "LFV8r6",
+            "2wxgft",
+            "Acf6vF",
+            "Z8lGw6",
+            "LjZ75T",
+            "eFB9sk",
+            "bNDFR9",
+            "NMVMEI",
+            "iImVrZ",
+            "eZjYb8",
+            "cjFHI9",
+            "dfBVKc",
+            "eU-GxK"
+          ],
+          "flags": [
+            {
+              "id": "PT8soR",
+              "source": "Blocked people",
+              "translation": "Blockiert",
+              "back": "Blocked",
+              "reason": "\"Blockiert\" (\"Blocked\") drops \"people\": the screen title and button no longer say they are about blocked people and read as a state."
+            }
+          ]
+        },
+        "it": {
+          "reviewed": [
+            "R9Khdg",
+            "CJkEfx",
+            "PT8soR",
+            "XlCBZo",
+            "tVx8Zw",
+            "LtI9AS",
+            "4cS_j8",
+            "LFV8r6",
+            "2wxgft",
+            "Acf6vF",
+            "Z8lGw6",
+            "LjZ75T",
+            "eFB9sk",
+            "bNDFR9",
+            "NMVMEI",
+            "iImVrZ",
+            "eZjYb8",
+            "cjFHI9",
+            "dfBVKc",
+            "eU-GxK"
+          ],
+          "flags": []
+        },
+        "pt-PT": {
+          "reviewed": [
+            "R9Khdg",
+            "CJkEfx",
+            "PT8soR",
+            "XlCBZo",
+            "tVx8Zw",
+            "LtI9AS",
+            "4cS_j8",
+            "LFV8r6",
+            "2wxgft",
+            "Acf6vF",
+            "Z8lGw6",
+            "LjZ75T",
+            "eFB9sk",
+            "bNDFR9",
+            "NMVMEI",
+            "iImVrZ",
+            "eZjYb8",
+            "cjFHI9",
+            "dfBVKc",
+            "eU-GxK"
+          ],
+          "flags": []
+        },
+        "es": {
+          "reviewed": [
+            "R9Khdg",
+            "CJkEfx",
+            "PT8soR",
+            "XlCBZo",
+            "tVx8Zw",
+            "LtI9AS",
+            "4cS_j8",
+            "LFV8r6",
+            "2wxgft",
+            "Acf6vF",
+            "Z8lGw6",
+            "LjZ75T",
+            "eFB9sk",
+            "bNDFR9",
+            "NMVMEI",
+            "iImVrZ",
+            "eZjYb8",
+            "cjFHI9",
+            "dfBVKc",
+            "eU-GxK"
+          ],
+          "flags": [
+            {
+              "id": "eU-GxK",
+              "source": "Yes, sign out everywhere",
+              "translation": "Sí, cerrar sesiones",
+              "back": "Yes, close sessions",
+              "reason": "\"Sí, cerrar sesiones\" (\"Yes, close sessions\") drops \"everywhere\", so the button no longer says it signs out every device rather than just this one."
+            }
+          ]
+        },
+        "fr": {
+          "reviewed": [
+            "R9Khdg",
+            "CJkEfx",
+            "PT8soR",
+            "XlCBZo",
+            "tVx8Zw",
+            "LtI9AS",
+            "4cS_j8",
+            "LFV8r6",
+            "2wxgft",
+            "Acf6vF",
+            "Z8lGw6",
+            "LjZ75T",
+            "eFB9sk",
+            "bNDFR9",
+            "NMVMEI",
+            "iImVrZ",
+            "eZjYb8",
+            "cjFHI9",
+            "dfBVKc",
+            "eU-GxK"
+          ],
+          "flags": []
+        },
+        "nb": {
+          "reviewed": [
+            "R9Khdg",
+            "CJkEfx",
+            "PT8soR",
+            "XlCBZo",
+            "tVx8Zw",
+            "LtI9AS",
+            "4cS_j8",
+            "LFV8r6",
+            "2wxgft",
+            "Acf6vF",
+            "Z8lGw6",
+            "LjZ75T",
+            "eFB9sk",
+            "bNDFR9",
+            "NMVMEI",
+            "iImVrZ",
+            "eZjYb8",
+            "cjFHI9",
+            "dfBVKc",
+            "eU-GxK"
+          ],
+          "flags": []
+        },
+        "sv": {
+          "reviewed": [
+            "R9Khdg",
+            "CJkEfx",
+            "PT8soR",
+            "XlCBZo",
+            "tVx8Zw",
+            "LtI9AS",
+            "4cS_j8",
+            "LFV8r6",
+            "2wxgft",
+            "Acf6vF",
+            "Z8lGw6",
+            "LjZ75T",
+            "eFB9sk",
+            "bNDFR9",
+            "NMVMEI",
+            "iImVrZ",
+            "eZjYb8",
+            "cjFHI9",
+            "dfBVKc",
+            "eU-GxK"
+          ],
+          "flags": []
+        },
+        "fi": {
+          "reviewed": [
+            "R9Khdg",
+            "CJkEfx",
+            "PT8soR",
+            "XlCBZo",
+            "tVx8Zw",
+            "LtI9AS",
+            "4cS_j8",
+            "LFV8r6",
+            "2wxgft",
+            "Acf6vF",
+            "Z8lGw6",
+            "LjZ75T",
+            "eFB9sk",
+            "bNDFR9",
+            "NMVMEI",
+            "iImVrZ",
+            "eZjYb8",
+            "cjFHI9",
+            "dfBVKc",
+            "eU-GxK"
+          ],
+          "flags": [
+            {
+              "id": "eU-GxK",
+              "source": "Yes, sign out everywhere",
+              "translation": "Kirjaa kaikki ulos",
+              "back": "Sign out all",
+              "reason": "The translation drops the \"Yes,\" confirmation and the \"everywhere\" (all devices) sense; \"Kirjaa kaikki ulos\" reads as signing out everyone rather than signing this account out on every device."
+            }
+          ]
+        },
+        "pl": {
+          "reviewed": [
+            "R9Khdg",
+            "CJkEfx",
+            "PT8soR",
+            "XlCBZo",
+            "tVx8Zw",
+            "LtI9AS",
+            "4cS_j8",
+            "LFV8r6",
+            "2wxgft",
+            "Acf6vF",
+            "Z8lGw6",
+            "LjZ75T",
+            "eFB9sk",
+            "bNDFR9",
+            "NMVMEI",
+            "iImVrZ",
+            "eZjYb8",
+            "cjFHI9",
+            "dfBVKc",
+            "eU-GxK"
+          ],
+          "flags": [
+            {
+              "id": "Z8lGw6",
+              "source": "Share",
+              "translation": "Wyślij",
+              "back": "Send",
+              "reason": "The English \"Share\" became \"Send\", a different action from sharing or opening who has access to the list."
+            },
+            {
+              "id": "NMVMEI",
+              "source": "To Do First",
+              "translation": "Do kupienia",
+              "back": "To buy",
+              "reason": "\"To buy\" drops \"first\", so the label no longer says this sorts to-do items to the top and could read as a filter."
+            },
+            {
+              "id": "iImVrZ",
+              "source": "To Do Last",
+              "translation": "Kupione",
+              "back": "Bought",
+              "reason": "\"Bought\" drops the sense of putting to-do items last (done items first), so the label no longer reads as a sort order and could read as a filter."
+            }
+          ]
+        },
+        "cs": {
+          "reviewed": [
+            "R9Khdg",
+            "CJkEfx",
+            "PT8soR",
+            "XlCBZo",
+            "tVx8Zw",
+            "LtI9AS",
+            "4cS_j8",
+            "LFV8r6",
+            "2wxgft",
+            "Acf6vF",
+            "Z8lGw6",
+            "LjZ75T",
+            "eFB9sk",
+            "bNDFR9",
+            "NMVMEI",
+            "iImVrZ",
+            "eZjYb8",
+            "cjFHI9",
+            "dfBVKc",
+            "eU-GxK"
+          ],
+          "flags": []
+        },
+        "sk": {
+          "reviewed": [
+            "R9Khdg",
+            "CJkEfx",
+            "PT8soR",
+            "XlCBZo",
+            "tVx8Zw",
+            "LtI9AS",
+            "4cS_j8",
+            "LFV8r6",
+            "2wxgft",
+            "Acf6vF",
+            "Z8lGw6",
+            "LjZ75T",
+            "eFB9sk",
+            "bNDFR9",
+            "NMVMEI",
+            "iImVrZ",
+            "eZjYb8",
+            "cjFHI9",
+            "dfBVKc",
+            "eU-GxK"
+          ],
+          "flags": [
+            {
+              "id": "NMVMEI",
+              "source": "To Do First",
+              "translation": "Nehotové",
+              "back": "Not done",
+              "reason": "\"Not done\" drops the ordering (\"first\"), so the sort button reads like a filter that shows only unfinished items rather than putting them first."
+            },
+            {
+              "id": "iImVrZ",
+              "source": "To Do Last",
+              "translation": "Hotové",
+              "back": "Done",
+              "reason": "\"Done\" drops the ordering (\"last\" for to-do items), so the sort button reads like a filter that shows only done items rather than putting them first."
+            }
+          ]
+        },
+        "sl": {
+          "reviewed": [
+            "R9Khdg",
+            "CJkEfx",
+            "PT8soR",
+            "XlCBZo",
+            "tVx8Zw",
+            "LtI9AS",
+            "4cS_j8",
+            "LFV8r6",
+            "2wxgft",
+            "Acf6vF",
+            "Z8lGw6",
+            "LjZ75T",
+            "eFB9sk",
+            "bNDFR9",
+            "NMVMEI",
+            "iImVrZ",
+            "eZjYb8",
+            "cjFHI9",
+            "dfBVKc",
+            "eU-GxK"
+          ],
+          "flags": []
+        },
+        "hr": {
+          "reviewed": [
+            "R9Khdg",
+            "CJkEfx",
+            "PT8soR",
+            "XlCBZo",
+            "tVx8Zw",
+            "LtI9AS",
+            "4cS_j8",
+            "LFV8r6",
+            "2wxgft",
+            "Acf6vF",
+            "Z8lGw6",
+            "LjZ75T",
+            "eFB9sk",
+            "bNDFR9",
+            "NMVMEI",
+            "iImVrZ",
+            "eZjYb8",
+            "cjFHI9",
+            "dfBVKc",
+            "eU-GxK"
+          ],
+          "flags": [
+            {
+              "id": "NMVMEI",
+              "source": "To Do First",
+              "translation": "Neobavljeno",
+              "back": "Not done",
+              "reason": "The English sorts unfinished items to the top, but \"Neobavljeno\" (\"Not done\") is just a state label and drops the \"first\" ordering, so it no longer says what the sort does."
+            }
+          ]
+        },
+        "hu": {
+          "reviewed": [
+            "R9Khdg",
+            "CJkEfx",
+            "PT8soR",
+            "XlCBZo",
+            "tVx8Zw",
+            "LtI9AS",
+            "4cS_j8",
+            "LFV8r6",
+            "2wxgft",
+            "Acf6vF",
+            "Z8lGw6",
+            "LjZ75T",
+            "eFB9sk",
+            "bNDFR9",
+            "NMVMEI",
+            "iImVrZ",
+            "eZjYb8",
+            "cjFHI9",
+            "dfBVKc",
+            "eU-GxK"
+          ],
+          "flags": [
+            {
+              "id": "PT8soR",
+              "source": "Blocked people",
+              "translation": "Letiltottak",
+              "back": "Blocked (by them)",
+              "reason": "\"Letiltottak\" means people who blocked you (\"they blocked\"), not the people you have blocked."
+            },
+            {
+              "id": "LjZ75T",
+              "source": "Show deleted",
+              "translation": "Törölt elemek",
+              "back": "Deleted items",
+              "reason": "The switch label names only deleted items, but on the Lists screen it shows deleted lists."
+            },
+            {
+              "id": "eU-GxK",
+              "source": "Yes, sign out everywhere",
+              "translation": "Igen, mindenhonnan",
+              "back": "Yes, from everywhere",
+              "reason": "\"Yes, from everywhere\" drops the sign-out action, so the button no longer says what it confirms."
+            }
+          ]
+        },
+        "sr-Cyrl": {
+          "reviewed": [
+            "R9Khdg",
+            "CJkEfx",
+            "PT8soR",
+            "XlCBZo",
+            "tVx8Zw",
+            "LtI9AS",
+            "4cS_j8",
+            "LFV8r6",
+            "2wxgft",
+            "Acf6vF",
+            "Z8lGw6",
+            "LjZ75T",
+            "eFB9sk",
+            "bNDFR9",
+            "NMVMEI",
+            "iImVrZ",
+            "eZjYb8",
+            "cjFHI9",
+            "dfBVKc",
+            "eU-GxK"
+          ],
+          "flags": [
+            {
+              "id": "NMVMEI",
+              "source": "To Do First",
+              "translation": "Неготово",
+              "back": "Not done",
+              "reason": "The sort button now reads as a 'Not done' state or filter and loses the meaning that to-do items are put first."
+            },
+            {
+              "id": "iImVrZ",
+              "source": "To Do Last",
+              "translation": "Готово",
+              "back": "Done",
+              "reason": "The sort button now reads as a 'Done' state or filter and loses the meaning that to-do items go last."
+            }
+          ]
+        },
+        "be": {
+          "reviewed": [
+            "R9Khdg",
+            "CJkEfx",
+            "PT8soR",
+            "XlCBZo",
+            "tVx8Zw",
+            "LtI9AS",
+            "4cS_j8",
+            "LFV8r6",
+            "2wxgft",
+            "Acf6vF",
+            "Z8lGw6",
+            "LjZ75T",
+            "eFB9sk",
+            "bNDFR9",
+            "NMVMEI",
+            "iImVrZ",
+            "eZjYb8",
+            "cjFHI9",
+            "dfBVKc",
+            "eU-GxK"
+          ],
+          "flags": [
+            {
+              "id": "2wxgft",
+              "source": "Rename",
+              "translation": "Назва",
+              "back": "Name",
+              "reason": "The translation is the noun \"Name\" rather than the verb \"Rename\", so the button no longer names the action of renaming the list."
+            },
+            {
+              "id": "eU-GxK",
+              "source": "Yes, sign out everywhere",
+              "translation": "Так, выйсці",
+              "back": "Yes, sign out",
+              "reason": "\"Yes, sign out\" drops \"everywhere\", losing the distinction between signing out of every device and signing out of this one only."
+            }
+          ]
+        },
+        "ru": {
+          "reviewed": [
+            "R9Khdg",
+            "CJkEfx",
+            "PT8soR",
+            "XlCBZo",
+            "tVx8Zw",
+            "LtI9AS",
+            "4cS_j8",
+            "LFV8r6",
+            "2wxgft",
+            "Acf6vF",
+            "Z8lGw6",
+            "LjZ75T",
+            "eFB9sk",
+            "bNDFR9",
+            "NMVMEI",
+            "iImVrZ",
+            "eZjYb8",
+            "cjFHI9",
+            "dfBVKc",
+            "eU-GxK"
+          ],
+          "flags": [
+            {
+              "id": "2wxgft",
+              "source": "Rename",
+              "translation": "Изменить",
+              "back": "Edit",
+              "reason": "\"Изменить\" means \"Edit\", a general edit rather than the specific action of renaming the list."
+            },
+            {
+              "id": "Z8lGw6",
+              "source": "Share",
+              "translation": "Передать",
+              "back": "Transfer",
+              "reason": "\"Передать\" means \"Transfer/hand over\", which suggests handing over the list or ownership rather than sharing it."
+            },
+            {
+              "id": "NMVMEI",
+              "source": "To Do First",
+              "translation": "Не куплено",
+              "back": "Not bought",
+              "reason": "\"Not bought\" drops the sort order (\"first\") and reads as a filter or state rather than a sort that puts to-do items first."
+            },
+            {
+              "id": "iImVrZ",
+              "source": "To Do Last",
+              "translation": "Куплено",
+              "back": "Bought",
+              "reason": "\"Bought\" drops the sort order (\"last\") and reads as a filter or state rather than a sort that puts to-do items last."
+            },
+            {
+              "id": "dfBVKc",
+              "source": "Yes, delete my account",
+              "translation": "Удалить аккаунт",
+              "back": "Delete account",
+              "reason": "The confirming \"Yes, … my\" is lost, so the button reads as a plain \"Delete account\" action instead of an explicit confirmation."
+            }
+          ]
+        },
+        "uk": {
+          "reviewed": [
+            "R9Khdg",
+            "CJkEfx",
+            "PT8soR",
+            "XlCBZo",
+            "tVx8Zw",
+            "LtI9AS",
+            "4cS_j8",
+            "LFV8r6",
+            "2wxgft",
+            "Acf6vF",
+            "Z8lGw6",
+            "LjZ75T",
+            "eFB9sk",
+            "bNDFR9",
+            "NMVMEI",
+            "iImVrZ",
+            "eZjYb8",
+            "cjFHI9",
+            "dfBVKc",
+            "eU-GxK"
+          ],
+          "flags": [
+            {
+              "id": "2wxgft",
+              "source": "Rename",
+              "translation": "Змінити",
+              "back": "Change",
+              "reason": "\"Змінити\" (Change) is a vaguer action than renaming the list and could be read as editing the list in general."
+            },
+            {
+              "id": "NMVMEI",
+              "source": "To Do First",
+              "translation": "Невиконані",
+              "back": "Not done",
+              "reason": "\"Невиконані\" (Not done) drops the idea of putting to-do items first, so the sort button reads like a filter that shows only unfinished items."
+            },
+            {
+              "id": "iImVrZ",
+              "source": "To Do Last",
+              "translation": "Виконані",
+              "back": "Done",
+              "reason": "\"Виконані\" (Done) drops the ordering of to-do items last, so the sort button reads like a filter that shows only done items."
+            },
+            {
+              "id": "dfBVKc",
+              "source": "Yes, delete my account",
+              "translation": "Так, видалити",
+              "back": "Yes, delete",
+              "reason": "The confirm button drops \"my account\", so it no longer names what is being deleted."
+            }
+          ]
+        },
+        "bg": {
+          "reviewed": [
+            "R9Khdg",
+            "CJkEfx",
+            "PT8soR",
+            "XlCBZo",
+            "tVx8Zw",
+            "LtI9AS",
+            "4cS_j8",
+            "LFV8r6",
+            "2wxgft",
+            "Acf6vF",
+            "Z8lGw6",
+            "LjZ75T",
+            "eFB9sk",
+            "bNDFR9",
+            "NMVMEI",
+            "iImVrZ",
+            "eZjYb8",
+            "cjFHI9",
+            "dfBVKc",
+            "eU-GxK"
+          ],
+          "flags": [
+            {
+              "id": "NMVMEI",
+              "source": "To Do First",
+              "translation": "Оставащи",
+              "back": "Remaining",
+              "reason": "\"Remaining\" drops the idea of putting to-do items first, so the label can read as a filter that shows only remaining items rather than a sort order."
+            },
+            {
+              "id": "iImVrZ",
+              "source": "To Do Last",
+              "translation": "Отметнати",
+              "back": "Checked off",
+              "reason": "\"Checked off\" drops the idea of putting to-do items last, so the label can read as a filter that shows only checked items rather than a sort order."
+            },
+            {
+              "id": "dfBVKc",
+              "source": "Yes, delete my account",
+              "translation": "Изтрий акаунта",
+              "back": "Delete the account",
+              "reason": "The confirming \"Yes,\" is lost, so the final confirm button reads as a plain command, unlike its sibling \"Yes, sign out everywhere\"."
+            }
+          ]
+        }
+      },
+      "failures": {}
+    },
+    {
+      "at": "2026-10-14",
+      "messages": 4,
+      "locales": {
+        "de": {
+          "reviewed": [
+            "PT8soR",
+            "2wxgft",
+            "cjFHI9",
+            "eU-GxK"
+          ],
+          "flags": []
+        },
+        "sl": {
+          "reviewed": [
+            "PT8soR",
+            "2wxgft",
+            "cjFHI9",
+            "eU-GxK"
+          ],
+          "flags": []
+        },
+        "hu": {
+          "reviewed": [
+            "PT8soR",
+            "2wxgft",
+            "cjFHI9",
+            "eU-GxK"
+          ],
+          "flags": [
+            {
+              "id": "eU-GxK",
+              "source": "Yes, sign out everywhere",
+              "translation": "Igen, kijelentkezem",
+              "back": "Yes, I'll sign out",
+              "reason": "The translation drops \"everywhere\", so the button no longer says it signs out every device, only that the person will sign out."
+            }
+          ]
+        },
+        "be": {
+          "reviewed": [
+            "PT8soR",
+            "2wxgft",
+            "cjFHI9",
+            "eU-GxK"
+          ],
+          "flags": [
+            {
+              "id": "2wxgft",
+              "source": "Rename",
+              "translation": "Змяніць",
+              "back": "Change",
+              "reason": "\"Change\" loses the specific action of renaming the list and could be read as editing the list in general."
+            },
+            {
+              "id": "eU-GxK",
+              "source": "Yes, sign out everywhere",
+              "translation": "Так, выйсці",
+              "back": "Yes, leave",
+              "reason": "\"Yes, leave\" drops \"everywhere\", so it no longer says that every device will be signed out."
+            }
+          ]
+        }
+      },
+      "failures": {}
     }
   ]
 }

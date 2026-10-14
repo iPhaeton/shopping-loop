@@ -24,7 +24,7 @@ describe('readCatalog', () => {
   });
 
   it('reads contexts, translator comments and references', () => {
-    expect(english.filter(({ context }) => context !== null)).toHaveLength(5);
+    expect(english.filter(({ context }) => context !== null)).toHaveLength(8);
     const separator = english.find(({ source }) => source === ', ');
     expect(separator?.comments[0]).toMatch(/^VoiceOver only/);
     expect(separator?.references).toEqual(['src/i18n/spokenList.ts']);

@@ -93,7 +93,7 @@ export function UserAutocomplete({
         value={value}
         onChangeText={onChangeText}
         placeholder={t({
-          comment: 'Placeholder of the field on the Sharing screen where an owner looks up someone to invite.',
+          comment: 'Placeholder of the field on the Sharing screen where an owner looks up someone to invite. Fits about 22 characters (20 in Cyrillic) beside the Invite button.',
           message: 'Start typing a name',
         })}
         accessibilityLabel={t({
