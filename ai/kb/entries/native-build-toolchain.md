@@ -4,9 +4,9 @@ title: A native dev build works end to end on both platforms — `npm run ios`/`
 type: environment
 status: current
 tags: [environment, verification, expo, ios, android, java, xcode, cocoapods, signing, apple-developer]
-sources: [README.md, ai/marketing/app-naming-candidates.md, app.json, package.json, ai/suggestions/social-sign-in.md, ai/suggestions/otp-biometric-auth.md, ai/tasks/1/implementation-log-step-1.md, ai/tasks/2/implementation-log-step-2.md, ai/tasks/3/implementation-log-step-1.md, ai/tasks/5-supabase-cloud/implementation-log-step-1.md, ai/tasks/6-custom-smtp/implementation-log-step-2.md, ai/tasks/13-google-sign-in/plan-step-1.md, ai/tasks/13-google-sign-in/implementation-log-step-1.md, ai/tasks/13-google-sign-in/implementation-log-step-2.md, ai/tasks/20-ux/implementation-log-step-1.md, ai/tasks/21-expo-sdk-57/implementation-log-step-1.md, ai/docs/xcode-27-report-2026-09-27.md, ai/tasks/22-sticky-headers/implementation-log-step-2.md, ai/tasks/20-ux/implementation-log-step-5.md, ai/tasks/20-ux/implementation-log-step-6.md, ai/tasks/24-search-and-sort/implementation-log-step-3.md, ai/tasks/26-apple-sign-in/implementation-log-step-2.md, ai/tasks/26-apple-sign-in/implementation-log-step-3.md, b15d384, 9421c3c, ai/tasks/28-invitations/implementation-log-step-3.md, 5ab9b85, ai/tasks/28-invitations/implementation-log-step-4.md, 0508f98, ai/tasks/29-languages/implementation-log-step-1.md, 3a8145b]
-last_verified: 2026-10-14
-verify: xcode-select -p | grep -q Xcode.app && xcrun simctl list devices available | grep -q 'iPhone 18 Pro (' && test -x ~/Library/Android/sdk/platform-tools/adb && test -x ~/Library/Android/sdk/emulator/emulator && command -v pod >/dev/null && grep -q '"expo-dev-client"' package.json && test "$(node -p "require('./app.json').expo.ios.bundleIdentifier")" = com.shoppingloop.app && test "$(node -p "require('./app.json').expo.android.package")" = com.shoppingloop.app && grep -q '"android": "expo run:android"' package.json && grep -q '"ios": "expo run:ios"' package.json && test -x /opt/homebrew/opt/openjdk/bin/java && /opt/homebrew/opt/openjdk/bin/java -version 2>&1 | grep -qE '"(1[7-9]|[2-9][0-9])' && (! test -f android/app/build.gradle || grep -q "storeFile file('debug.keystore')" android/app/build.gradle) && defaults read com.apple.dt.Xcode IDEProvisioningTeamByIdentifier | grep -q 'teamID = YZ75T58P4Z;' && security find-identity -v -p codesigning | grep -q '"Apple Development: ' && grep -q 'return !_env.env.CI;' node_modules/expo/node_modules/@expo/cli/build/src/start/server/metro/instantiateMetro.js && env -u LANG -u LC_ALL -u LC_CTYPE /opt/homebrew/opt/ruby/bin/ruby -e 'exit(Encoding.default_external == Encoding::UTF_8 ? 1 : 0)'
+sources: [README.md, ai/marketing/app-naming-candidates.md, app.json, package.json, ai/suggestions/social-sign-in.md, ai/suggestions/otp-biometric-auth.md, ai/tasks/1/implementation-log-step-1.md, ai/tasks/2/implementation-log-step-2.md, ai/tasks/3/implementation-log-step-1.md, ai/tasks/5-supabase-cloud/implementation-log-step-1.md, ai/tasks/6-custom-smtp/implementation-log-step-2.md, ai/tasks/13-google-sign-in/plan-step-1.md, ai/tasks/13-google-sign-in/implementation-log-step-1.md, ai/tasks/13-google-sign-in/implementation-log-step-2.md, ai/tasks/20-ux/implementation-log-step-1.md, ai/tasks/21-expo-sdk-57/implementation-log-step-1.md, ai/docs/xcode-27-report-2026-09-27.md, ai/tasks/22-sticky-headers/implementation-log-step-2.md, ai/tasks/20-ux/implementation-log-step-5.md, ai/tasks/20-ux/implementation-log-step-6.md, ai/tasks/24-search-and-sort/implementation-log-step-3.md, ai/tasks/26-apple-sign-in/implementation-log-step-2.md, ai/tasks/26-apple-sign-in/implementation-log-step-3.md, b15d384, 9421c3c, ai/tasks/28-invitations/implementation-log-step-3.md, 5ab9b85, ai/tasks/28-invitations/implementation-log-step-4.md, 0508f98, ai/tasks/29-languages/implementation-log-step-1.md, 3a8145b, ai/suggestions/app-store-release-free.md]
+last_verified: 2026-10-17
+verify: xcode-select -p | grep -q Xcode.app && xcrun simctl list devices available | grep -q 'iPhone 18 Pro (' && test -x ~/Library/Android/sdk/platform-tools/adb && test -x ~/Library/Android/sdk/emulator/emulator && command -v pod >/dev/null && grep -q '"expo-dev-client"' package.json && test "$(node -p "require('./app.json').expo.ios.bundleIdentifier")" = com.shoppingloop.app && test "$(node -p "require('./app.json').expo.android.package")" = com.shoppingloop.app && grep -q '"android": "expo run:android"' package.json && grep -q '"ios": "expo run:ios"' package.json && test -x /opt/homebrew/opt/openjdk/bin/java && /opt/homebrew/opt/openjdk/bin/java -version 2>&1 | grep -qE '"(1[7-9]|[2-9][0-9])' && (! test -f android/app/build.gradle || grep -q "storeFile file('debug.keystore')" android/app/build.gradle) && defaults read com.apple.dt.Xcode IDEProvisioningTeamByIdentifier | grep -q 'teamID = YZ75T58P4Z;' && security find-identity -v -p codesigning | grep -q '"Apple Development: ' && grep -q 'return !_env.env.CI;' node_modules/expo/node_modules/@expo/cli/build/src/start/server/metro/instantiateMetro.js && env -u LANG -u LC_ALL -u LC_CTYPE /opt/homebrew/opt/ruby/bin/ruby -e 'exit(Encoding.default_external == Encoding::UTF_8 ? 1 : 0)' && test -x ~/.nvm/versions/node/v24.11.0/bin/eas && ! test -f eas.json && ! grep -q '"projectId"' app.json
 related: [expo-sdk-version, ios-device-build-skips-provisioning-flags, ios-scene-support-is-opt-in, supabase-local-stack, supabase-target-picked-at-runtime, shoppingloop-is-the-visible-name-only, suggestions-are-proposals, expo-crypto-undefined-under-jest, scope-boundaries, google-native-signin-library-gaps, maestro-drives-the-native-ui, dev-client-draws-over-the-app, phone-is-the-product, theme-reaches-native-surfaces, jest-cold-cache-timeouts]
 ---
 
@@ -23,9 +23,8 @@ the product and visual sign-off happens on these builds
 | Expo Go | — | **cannot run this app on any SDK** since task 13: `src/lib/googleSignIn.ts` loads a native module Expo Go lacks |
 | physical device | `npm run ios -- --device` | signed with the paid team below. One iPhone 13 ("iPhone (153)", iOS 27.0.1) is registered and runs the dev build; its Supabase is whatever the Metro serving it picks ([supabase-target-picked-at-runtime](supabase-target-picked-at-runtime.md)). A new device, entitlement or expired profile needs one hand-run `xcodebuild -allowProvisioningUpdates`, by the user ([ios-device-build-skips-provisioning-flags](ios-device-build-skips-provisioning-flags.md)) |
 
-`xcode-select -p` is `/Applications/Xcode.app/Contents/Developer`; `ANDROID_HOME` is
-`~/Library/Android/sdk`, exported from `~/.zshrc`. Reprobe devices (`adb devices`, `xcrun simctl
-list`) rather than trusting a list here. Driving either app's UI: [maestro-drives-the-native-ui](maestro-drives-the-native-ui.md).
+`ANDROID_HOME` (`~/Library/Android/sdk`) is exported from `~/.zshrc`. Reprobe devices (`adb
+devices`, `xcrun simctl list`) rather than trust a list here. UI: [maestro-drives-the-native-ui](maestro-drives-the-native-ui.md).
 
 **Start Metro with no `CI` in its environment.** Under `CI=1` or `CI=true`, Expo CLI turns Metro's
 watcher off ("reloads are disabled"): no edit reaches the app, and a before/after made by swapping
@@ -108,12 +107,14 @@ bootstatus` still answered — a hung `simctl` is the machine, not the app.
 iOS 27, OTP sign-in against local (Maestro reading Mailpit) and every screen. A completed Google
 sign-in on iOS is not recorded ([google-native-signin-library-gaps](google-native-signin-library-gaps.md)).
 
-**Still absent:** **`eas`** (not on PATH nor via `npx eas`; defer it until a TestFlight or App
-Store build is needed — a device dev build goes through Xcode's signing), **a Release build beyond
-the simulator's** (`npx expo run:ios --configuration Release`, for cold-start frames —
-[theme-reaches-native-surfaces](theme-reaches-native-surfaces.md)), and **a production sign-in from
-any device** ([supabase-local-stack](supabase-local-stack.md)).
+**EAS.** `eas-cli` 25.1.1 is at `~/.nvm/versions/node/v24.11.0/bin/eas` — off PATH under any other
+Node — logged in as Expo account `ilya_bohaslauchyk` (Owner). **No `eas init` has run** (no
+`eas.json`, no `projectId` in `app.json`); it creates the Expo project, so it waits for release setup.
 
-**`verify:`** asserts presence on this machine, plus two behaviours: Expo CLI disables the watcher
-under `CI`, and Ruby falls back to non-UTF-8 with no locale (once not, drop the locale bullet).
-README's Running section predates `expo run:*`; trust this entry over it.
+**Still absent:** a Release build beyond the simulator's, for cold-start frames
+([theme-reaches-native-surfaces](theme-reaches-native-surfaces.md)), and a production sign-in from
+any device ([supabase-local-stack](supabase-local-stack.md)).
+
+**`verify:`** asserts presence on this machine and that no `eas init` has run, plus two behaviours:
+Expo CLI disables the watcher under `CI`, and Ruby falls back to non-UTF-8 with no locale (once not,
+drop the locale bullet). README's Running section predates `expo run:*`; trust this entry over it.
