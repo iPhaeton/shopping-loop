@@ -65,8 +65,8 @@ You need an email address (or a Google or Apple account) to have an account, and
 to use the app. Without them, we can't provide the service. Everything else you add is up to you.
 
 **What we don't do.** ShoppingLoop is free, and there is nothing to buy in it. We don't show ads,
-track you across other apps or websites, or sell your data, and the app contains no analytics or
-advertising tools. The app doesn't ask for your location, contacts, photos or camera, and it
+track you across other apps or websites, or sell your data, and the app contains no advertising
+tools. The app doesn't ask for your location, contacts, photos or camera, and it
 sends no push notifications. The Auto theme estimates daylight from your device's time zone, and
 it does this on the device.
 
@@ -84,18 +84,29 @@ it does this on the device.
     Ireland (EU).
   - **Resend**: sends sign-in code emails and our replies to support email.
   - **Cloudflare**: hosts this website and forwards email sent to support@shopping-loop.com.
-  - **Google (Gmail)**: the mailbox where support email is kept.
 - **Independent controllers**, which use your data under their own privacy policies:
   - **Apple**: the App Store and Sign in with Apple, if you use it.
-  - **Google**: Sign in with Google, if you use it.
+  - **Google**: Sign in with Google, if you use it, and Gmail, where email sent to
+    support@shopping-loop.com is kept.
 - **Public authorities**, when the law requires us to share data.
 
 ## Transfers outside the European Economic Area
 
 Resend, Cloudflare and Google are US companies. Supabase is too, but it stores your account and
-lists in the EU. When data reaches the US or another country outside the EEA, it is protected by
-the EU–US Data Privacy Framework, where the provider is certified, or by the European
-Commission's Standard Contractual Clauses. Write to us for a copy of the safeguards.
+lists in the EU. Not every country outside the European Economic Area (EEA) protects personal data
+as strongly as EU law does, so the GDPR allows data to go there only with an extra safeguard. We
+rely on one of two:
+
+- **The EU–US Data Privacy Framework.** The European Commission has decided that US companies
+  certified under it protect personal data well enough. You can check whether a company is
+  certified on the [official list](https://www.dataprivacyframework.gov/list).
+- **Standard Contractual Clauses.** These are model contract terms written by the European
+  Commission, in which a provider promises to protect your data to EU standards. They are built
+  into our providers' data processing agreements. The text is published on
+  [EUR-Lex](https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32021D0914).
+
+To see the safeguard that covers a particular provider, write to support@shopping-loop.com and we
+will send you a copy.
 
 ## How long we keep data
 

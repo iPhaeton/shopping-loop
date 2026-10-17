@@ -69,7 +69,7 @@ własnego uznania.
 
 **Czego nie robimy.** ShoppingLoop jest bezpłatny i nie można w nim niczego kupić. Nie wyświetlamy
 reklam, nie śledzimy Cię w innych aplikacjach ani na stronach internetowych i nie sprzedajemy
-Twoich danych. Aplikacja nie zawiera narzędzi analitycznych ani reklamowych. Nie prosi o dostęp do
+Twoich danych. Aplikacja nie zawiera narzędzi reklamowych. Nie prosi o dostęp do
 lokalizacji, kontaktów, zdjęć ani aparatu i nie wysyła powiadomień push. Motyw „Auto” szacuje
 porę dnia na podstawie strefy czasowej urządzenia i robi to na samym urządzeniu.
 
@@ -91,20 +91,30 @@ porę dnia na podstawie strefy czasowej urządzenia i robi to na samym urządzen
     technicznej.
   - **Cloudflare**: utrzymuje tę stronę i przekazuje pocztę wysłaną na
     support@shopping-loop.com.
-  - **Google (Gmail)**: skrzynka, w której przechowywana jest korespondencja z pomocą techniczną.
 - **Odrębni administratorzy**, którzy przetwarzają Twoje dane na podstawie własnych polityk
   prywatności:
   - **Apple**: App Store oraz logowanie przez Apple, jeśli z niego korzystasz.
-  - **Google**: logowanie przez Google, jeśli z niego korzystasz.
+  - **Google**: logowanie przez Google, jeśli z niego korzystasz, oraz Gmail, w którym
+    przechowywana jest poczta wysłana na support@shopping-loop.com.
 - **Organy publiczne**, gdy wymaga tego prawo.
 
 ## Przekazywanie danych poza Europejski Obszar Gospodarczy
 
 Resend, Cloudflare i Google to firmy amerykańskie. Supabase również, ale Twoje konto i listy
-przechowuje w UE. Gdy dane trafiają do USA lub innego państwa spoza EOG, chroni je Ramy ochrony
-danych UE–USA (EU–US Data Privacy Framework), jeśli dostawca ma certyfikację, albo standardowe
-klauzule umowne zatwierdzone przez Komisję Europejską. Kopię zabezpieczeń prześlemy na Twoją
-prośbę.
+przechowuje w UE. Nie wszystkie państwa spoza Europejskiego Obszaru Gospodarczego (EOG) chronią
+dane osobowe tak skutecznie jak prawo UE, dlatego RODO pozwala przekazywać tam dane tylko
+z dodatkowym zabezpieczeniem. Korzystamy z jednego z dwóch:
+
+- **Ramy ochrony danych UE–USA (EU–US Data Privacy Framework).** Komisja Europejska uznała, że
+  amerykańskie firmy z certyfikacją w ramach tego programu odpowiednio chronią dane osobowe. To,
+  czy firma ma certyfikację, sprawdzisz na [oficjalnej liście](https://www.dataprivacyframework.gov/list).
+- **Standardowe klauzule umowne.** To wzorcowe postanowienia umowne przygotowane przez Komisję
+  Europejską, w których dostawca zobowiązuje się chronić Twoje dane zgodnie ze standardami UE.
+  Są częścią umów powierzenia przetwarzania danych zawartych z naszymi dostawcami. Ich treść jest
+  opublikowana w [EUR-Lex](https://eur-lex.europa.eu/legal-content/PL/TXT/?uri=CELEX:32021D0914).
+
+Jeśli chcesz zobaczyć zabezpieczenie dotyczące konkretnego dostawcy, napisz na
+support@shopping-loop.com, a prześlemy Ci jego kopię.
 
 ## Jak długo przechowujemy dane
 
