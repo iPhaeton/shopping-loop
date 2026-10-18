@@ -1,0 +1,14 @@
+-- The nightly job that calls `public.purge_sign_in_history()`.
+--
+-- Its own file for the reason 20260910000001_purge_schedule.sql gives: a migration is applied as one
+-- transaction, and a statement the target refuses rolls back only its own file. Kept apart, a refused
+-- schedule costs the schedule and nothing else, and the purge can still be run by hand. Remember the
+-- price that file names too: an unapplied migration wedges every later `db push`.
+--
+-- 03:40 GMT, five minutes after `purge-notifications`, so the three purges never share a minute.
+-- Scheduling an existing job name upserts it, so this is safe to re-run. The job runs as `postgres`,
+-- which owns the function.
+--
+-- A refused DELETE on `auth.audit_log_entries` fails here at run time, not at `db push` (the previous
+-- migration explains why). Check `cron.job_run_details` the day after deploying.
+select cron.schedule('purge-sign-in-history', '40 3 * * *', $$select public.purge_sign_in_history()$$);

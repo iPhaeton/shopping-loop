@@ -52,11 +52,23 @@ aby przy usuwaniu Twojego konta poprosić Apple o odebranie ShoppingLoop dostęp
 Apple ID.
 Podstawa prawna: art. 6 ust. 1 lit. b RODO.
 
-**Sesje logowania i logi techniczne.** Chodzi o adres IP, rodzaj urządzenia lub przeglądarki oraz
-czas logowania i korzystania z usługi. Używamy ich, aby chronić Twoje konto, umożliwić Ci
-wylogowanie się ze wszystkich urządzeń oraz wykrywać i naprawiać błędy.
-Podstawa prawna: nasz prawnie uzasadniony interes, czyli bezpieczeństwo i sprawne działanie usługi
-(art. 6 ust. 1 lit. f RODO).
+**Sesje logowania.** Dla każdego urządzenia, na którym korzystasz z konta, nasz system logowania
+przechowuje Twój adres IP oraz rodzaj urządzenia lub przeglądarki. Dzięki temu możesz wylogować się
+ze wszystkich urządzeń naraz.
+
+**Historia logowania.** Nasz system logowania zapisuje każde założenie konta, prośbę o kod
+logowania, zalogowanie, wylogowanie i połączenie konta Google lub Apple, każdą zmianę danych
+zapisanych przy koncie (na przykład języka aplikacji), a także każde odnowienie logowania przez
+aplikację, co dzieje się mniej więcej raz na godzinę, gdy z niej korzystasz. Każdy wpis zawiera
+Twój adres e-mail, adres IP i czas. Może też zawierać imię i nazwisko przekazane przez Google lub
+Apple, a przy połączeniu konta także Twój identyfikator konta w Google lub Apple. Używamy jej do
+wyjaśniania podejrzanych logowań i nadużyć kont.
+
+**Logi techniczne.** Supabase zapisuje każde zapytanie aplikacji do naszych serwerów wraz z Twoim
+adresem IP i czasem. Używamy ich do wykrywania i naprawiania błędów.
+
+Podstawa prawna dla tych trzech: nasz prawnie uzasadniony interes, czyli bezpieczeństwo Twojego
+konta i sprawne działanie usługi (art. 6 ust. 1 lit. f RODO).
 
 **Wiadomości wysłane do pomocy technicznej.** Chodzi o Twój adres e-mail i treść wiadomości.
 Podstawa prawna: art. 6 ust. 1 lit. b RODO, gdy wiadomość dotyczy Twojego konta lub usługi,
@@ -130,7 +142,21 @@ support@shopping-loop.com, a prześlemy Ci jego kopię.
   tracą ją również pozostali członkowie. Listy, które mają innego właściciela, zostają u niego.
   Pozycje dodane przez Ciebie do cudzych list zostają na tych listach, bo należą do listy, a nie do
   Ciebie. Przy koncie logowanym przez Apple najpierw unieważniamy token Apple, a potem go usuwamy.
-- **Logi techniczne i kopie zapasowe:** do 7 dni.
+  Wymienione poniżej zapisy mają własne okresy przechowywania i nie są usuwane razem z kontem:
+  historia logowania, logi techniczne, zapisy e-maili, kopie zapasowe i korespondencja z pomocą
+  techniczną.
+- **Sesje logowania:** do wylogowania na danym urządzeniu, wylogowania ze wszystkich urządzeń albo
+  usunięcia konta.
+- **Historia logowania:** 12 miesięcy. Każdy wpis jest trwale usuwany 12 miesięcy po zapisaniu.
+  Wpisy nie są usuwane razem z kontem: wpisy o Twoich wcześniejszych logowaniach, z adresem e-mail
+  i adresami IP, zostają, dopóki nie minie 12 miesięcy od ich zapisania.
+- **Logi techniczne:** do 7 dni, w Supabase.
+- **Wysłane przez nas e-maile:** Resend przechowuje każdy e-mail wysłany w naszym imieniu, w tym
+  kody logowania i nasze odpowiedzi na wiadomości do pomocy technicznej, razem z adresem odbiorcy
+  i informacją o doręczeniu, przez 30 dni.
+- **Poczta wysłana do pomocy technicznej:** Cloudflare przechowuje nadawcę, odbiorcę, czas
+  i informację, czy wiadomość została przekazana dalej, przez 30 dni.
+- **Kopie zapasowe:** do 7 dni.
 - **Korespondencja z pomocą techniczną:** do 2 lat od ostatniej wiadomości. Dłużej tylko wtedy, gdy
   jest potrzebna do ustalenia, dochodzenia lub obrony roszczeń.
 

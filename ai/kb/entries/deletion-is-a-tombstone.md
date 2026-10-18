@@ -4,10 +4,10 @@ title: Deleting stamps `deleted_at` and leaves the row — the bin's first page 
 type: decision
 status: current
 tags: [supabase, postgres, persistence, state, deletion, ui]
-sources: [ai/tasks/9-deletion/implementation-log-step-1.md, ai/tasks/11-pagination/implementation-log-step-1.md, ai/tasks/11-pagination/implementation-log-step-2.md, ai/tasks/14-account-screen/implementation-log-step-1.md, ai/tasks/23-list-limits/implementation-log-step-1.md, ai/tasks/23-list-limits/implementation-log-step-2.md, ai/tasks/24-search-and-sort/description-step-2.md, ai/tasks/24-search-and-sort/implementation-log-step-2.md, ai/tasks/24-search-and-sort/implementation-log-step-3.md, ai/suggestions/deletion.md, supabase/migrations/20260910000000_deletion.sql, supabase/migrations/20260910000001_purge_schedule.sql, ai/tasks/25-account-deletion/implementation-log-step-2.md, src/state/listsReducer.ts, src/lib/listsApi.ts, src/state/usePaging.ts, ai/tasks/28-invitations/implementation-log-step-1.md, 47965d5, supabase/migrations/20261008000000_invitations.sql, supabase/migrations/20261008000001_purge_notifications_schedule.sql]
-last_verified: 2026-10-09
+sources: [ai/tasks/9-deletion/implementation-log-step-1.md, ai/tasks/11-pagination/implementation-log-step-1.md, ai/tasks/11-pagination/implementation-log-step-2.md, ai/tasks/14-account-screen/implementation-log-step-1.md, ai/tasks/23-list-limits/implementation-log-step-1.md, ai/tasks/23-list-limits/implementation-log-step-2.md, ai/tasks/24-search-and-sort/description-step-2.md, ai/tasks/24-search-and-sort/implementation-log-step-2.md, ai/tasks/24-search-and-sort/implementation-log-step-3.md, ai/suggestions/deletion.md, supabase/migrations/20260910000000_deletion.sql, supabase/migrations/20260910000001_purge_schedule.sql, ai/tasks/25-account-deletion/implementation-log-step-2.md, src/state/listsReducer.ts, src/lib/listsApi.ts, src/state/usePaging.ts, ai/tasks/28-invitations/implementation-log-step-1.md, 47965d5, supabase/migrations/20261008000000_invitations.sql, supabase/migrations/20261008000001_purge_notifications_schedule.sql, ai/tasks/30-sign-in-history-retention/implementation-log-step-1.md]
+last_verified: 2026-10-18
 verify: grep -q 'return liveItems(list).filter' src/state/listsReducer.ts && grep -q 'liveLists(lists)' src/screens/ListsScreen.tsx && grep -q 'liveItems(list)' src/screens/ListDetailScreen.tsx && grep -q 'binLists(lists)' src/screens/ListsScreen.tsx && grep -q 'binItems(list)' src/screens/ListDetailScreen.tsx && grep -q 'binned > 0 || showDeleted' src/screens/ListsScreen.tsx && grep -q 'inBin > 0 || showDeleted' src/screens/ListDetailScreen.tsx && grep -q 'loaded && !showDeleted && arranged && list.nextLive !== null' src/screens/ListDetailScreen.tsx && grep -q "const shownQuery = binned ? '' : query;" src/screens/ListDetailScreen.tsx && ! grep -qE 'bin:items|live:items' src/lib/listsApi.ts && grep -q "fetchItems(listId, 'live', null)" src/state/usePaging.ts && grep -q "fetchItems(listId, 'bin', null)" src/state/usePaging.ts && test "$(grep -rl 'function public.my_memberships' supabase/migrations)" = supabase/migrations/20260907000000_list_sharing.sql && ! grep -A8 'function public.my_memberships' supabase/migrations/20260907000000_list_sharing.sql | grep -q deleted_at && test "$(grep -c 'deleted_at <= cutoff' supabase/migrations/20260910000000_deletion.sql)" = 2 && ! grep -q 'cron.schedule' supabase/migrations/20260910000000_deletion.sql && grep -q "cron.schedule('purge-deleted'" supabase/migrations/20260910000001_purge_schedule.sql && test "$(grep -c 'where created_at <= cutoff' supabase/migrations/20261008000000_invitations.sql)" = 2 && ! grep -q 'cron.schedule' supabase/migrations/20261008000000_invitations.sql && grep -q "cron.schedule('purge-notifications', '35 3 \* \* \*'" supabase/migrations/20261008000001_purge_notifications_schedule.sql
-related: [keyset-paging-in-the-order-shown, writes-can-land-on-a-tombstone, list-data-scoped-by-rls, read-rooted-at-list-members, list-cache-holds-acknowledged-rows, server-stamps-done-at, realtime-is-a-nudge-to-a-per-user-inbox, scope-boundaries, supabase-local-stack, limit-checks-pass-an-applied-resend, delete-account-locks-then-removes-sole-owned-lists]
+related: [sign-in-history-purged-at-12-months, keyset-paging-in-the-order-shown, writes-can-land-on-a-tombstone, list-data-scoped-by-rls, read-rooted-at-list-members, list-cache-holds-acknowledged-rows, server-stamps-done-at, realtime-is-a-nudge-to-a-per-user-inbox, scope-boundaries, supabase-local-stack, limit-checks-pass-an-applied-resend, delete-account-locks-then-removes-sole-owned-lists]
 ---
 
 **Deleting deletes nothing.** `lists` and `items` each grew a `deleted_at
@@ -18,7 +18,8 @@ run nightly as `postgres` on tombstones older than 30 days
 which hard-deletes every list a departing account solely owns, binned or not
 ([delete-account-locks-then-removes-sole-owned-lists](delete-account-locks-then-removes-sole-owned-lists.md)) — never a
 user's delete of a list or item. Invitations and notifications are never tombstoned; a second
-nightly job hard-deletes them by age (below).
+nightly job hard-deletes them by age (below), and a third prunes GoTrue's sign-in history, which is
+not list data and outlives account deletion ([sign-in-history-purged-at-12-months](sign-in-history-purged-at-12-months.md)).
 
 The choice was the user's: a write to a deleted thing matches a row that is *visibly* deleted rather
 than being indistinguishable from a refusal ([writes-can-land-on-a-tombstone](writes-can-land-on-a-tombstone.md));
@@ -111,10 +112,9 @@ cascades to every invitation, notification and block of the departing account, e
 independent, which is correct and confusing enough to have earned a line of copy on the binned-list
 screen. Each bin's first page is fetched even while hidden — **bounded**, not minimised, on purpose:
 the switch reads it to decide whether to render, and it keeps the bin readable offline.
-**The purge has never run on cloud, and neither migration has been pushed there** —
-`create extension pg_cron` is the one statement that may be refused
-([supabase-local-stack](supabase-local-stack.md)). Nothing has yet read `cron.job_run_details` after
-a real run; that failure is silent and slow, so check it after deploying and again a week later.
+**No purge has been seen to run on cloud** — `create extension pg_cron` is the one statement that
+may be refused ([supabase-local-stack](supabase-local-stack.md)), and a failure is silent and slow:
+read `cron.job_run_details` after deploying and again a week later.
 
 The `verify:` asserts what a refactor would quietly undo: the live/bin helpers, bin mode's guards,
-both streams on open, a tombstone-free `my_memberships()`, `<=` in both purges, both schedules split.
+both streams on open, a tombstone-free `my_memberships()`, `<=` in both list purges, both schedules split.

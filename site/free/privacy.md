@@ -51,11 +51,22 @@ Legal basis: Art. 6(1)(b) GDPR.
 when you delete your account, we can tell Apple to remove ShoppingLoop's access to your Apple ID.
 Legal basis: Art. 6(1)(b) GDPR.
 
-**Sign-in sessions and technical logs.** This means your IP address, the type of device or
-browser, and the times you sign in and use the service. We use them to keep your account secure,
-to let you sign out of all your devices, and to find and fix faults.
-Legal basis: our legitimate interest in keeping the service secure and working
-(Art. 6(1)(f) GDPR).
+**Sign-in sessions.** For each device you use your account on, our sign-in system keeps your IP
+address and the type of device or browser. This is what lets you sign out of all your devices at
+once.
+
+**Sign-in history.** Our sign-in system keeps a record each time you sign up, ask for a sign-in
+code, sign in, sign out or connect a Google or Apple account, each time the details stored with
+your account change (such as the app's language), and each time the app renews your sign-in, which
+happens about once an hour while you use it. Each record holds your email address, your IP address
+and the time. It may also hold the name Google or Apple gave us and, for a connected account, your
+account ID at Google or Apple. We use it to look into suspicious sign-ins and misuse of accounts.
+
+**Technical logs.** Supabase logs every request the app makes to our servers, with your IP address
+and the time. We use them to find and fix faults.
+
+Legal basis for these three: our legitimate interest in keeping your account secure and the
+service working (Art. 6(1)(f) GDPR).
 
 **Messages you send to support.** This means your email address and what you write.
 Legal basis: Art. 6(1)(b) GDPR when your message is about your account or the service, and
@@ -121,8 +132,20 @@ will send you a copy.
   block you made. Every list you are the only owner of is also deleted, including shared ones, so
   their other members lose them too. Lists with another owner stay with that owner. Items you
   added to other people's lists stay in those lists, because they belong to the list, not to you.
-  If you signed in with Apple, we revoke the Apple token first, then delete it.
-- **Technical logs and backups:** up to 7 days.
+  If you signed in with Apple, we revoke the Apple token first, then delete it. The records listed
+  below keep their own periods and aren't deleted with your account: the sign-in history,
+  technical logs, email records, backups and support email.
+- **Sign-in sessions:** until you sign out on that device, sign out of all devices, or delete your
+  account.
+- **Sign-in history:** 12 months. Each record is erased 12 months after it's made. It isn't
+  deleted when you delete your account: records of your past sign-ins, with your email address and
+  IP addresses, stay until they're 12 months old.
+- **Technical logs:** up to 7 days, at Supabase.
+- **Records of emails we send:** Resend keeps each email it sends for us, including sign-in codes
+  and our replies to support, with its recipient and whether it was delivered, for 30 days.
+- **Records of email sent to support:** Cloudflare keeps the sender, the recipient, the time and
+  whether each message was forwarded, for 30 days.
+- **Backups:** up to 7 days.
 - **Support email:** up to 2 years after the last message. We keep it longer only if we need it
   to establish or defend a legal claim.
 
