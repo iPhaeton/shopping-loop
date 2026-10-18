@@ -1,6 +1,6 @@
 # Regulamin
 
-ShoppingLoop · Ostatnia aktualizacja: [[TODO: data publikacji]]
+ShoppingLoop · Ostatnia aktualizacja: 18.10.2026
 
 English version: [Terms of Use](/terms)
 
