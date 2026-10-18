@@ -5,7 +5,7 @@ ShoppingLoop · Last updated: [[TODO: publication date]]
 Polska wersja: [Regulamin](/pl/terms)
 
 These terms are the rules for using ShoppingLoop's account and sync service (the "service").
-The English and Polish versions say the same thing. If they ever differ, the Polish version
+The English and Polish versions say the same thing. If they ever differ, the English version
 applies.
 
 ## 1. Who provides the service

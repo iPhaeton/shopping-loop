@@ -1,7 +1,7 @@
 # Support
 
 Need help with ShoppingLoop? Write to **support@shopping-loop.com**. We answer in English or
-Polish, usually within [[TODO: typical reply time, e.g. 2 working days]].
+Polish, usually within 2 weeks.
 
 To help us help you, tell us the email address on your account, what you were doing, and what
 happened. A screenshot helps too.

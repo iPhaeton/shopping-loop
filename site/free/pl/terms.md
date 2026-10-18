@@ -5,7 +5,7 @@ ShoppingLoop · Ostatnia aktualizacja: [[TODO: data publikacji]]
 English version: [Terms of Use](/terms)
 
 Ten regulamin określa zasady korzystania z usługi konta i synchronizacji ShoppingLoop („usługa”).
-Wersja polska i angielska mają tę samą treść. W razie rozbieżności rozstrzyga wersja polska.
+Wersja polska i angielska mają tę samą treść. W razie rozbieżności rozstrzyga wersja angielska.
 
 ## 1. Kto świadczy usługę
 
