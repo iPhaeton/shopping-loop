@@ -180,22 +180,29 @@ Masz prawo do:
 - **usunięcia** danych. W aplikacji wybierz Konto → Usuń konto albo napisz do nas;
 - **ograniczenia** przetwarzania;
 - **sprzeciwu** wobec przetwarzania opartego na naszym prawnie uzasadnionym interesie;
-- **przenoszenia danych**. Napisz do nas, a prześlemy Twoje listy w popularnym formacie
+- **przenoszenia danych**, czyli otrzymania przekazanych nam danych w popularnym formacie
   nadającym się do odczytu maszynowego;
 - **wniesienia skargi do organu nadzorczego**: w Polsce do Prezesa Urzędu Ochrony Danych
   Osobowych (ul. Stawki 2, 00-193 Warszawa, [uodo.gov.pl](https://uodo.gov.pl)) albo do organu
   w państwie UE, w którym mieszkasz lub pracujesz.
 
-Aby skorzystać z tych praw, napisz na support@shopping-loop.com, najlepiej z adresu e-mail
-przypisanego do konta, żebyśmy mogli potwierdzić, że to Ty. Odpowiadamy w ciągu miesiąca.
+Aby skorzystać z tych praw, napisz na support@shopping-loop.com. Dla ochrony Twoich danych
+rozpatrujemy tylko żądania, które możemy powiązać z Twoim kontem: odpowiadamy wyłącznie na adres
+e-mail przypisany do konta i tylko na ten adres wysyłamy kopię danych. Jeśli napiszesz z innego
+adresu, najpierw poprosimy o potwierdzenie z adresu przypisanego do konta. Kopia obejmuje listy,
+na których jesteś, ale nie adresy e-mail innych członków. Odpowiadamy w ciągu miesiąca.
 
 Nie podejmujemy wobec Ciebie decyzji opartych wyłącznie na zautomatyzowanym przetwarzaniu i nie
 stosujemy profilowania.
 
 ## Dzieci
 
-ShoppingLoop nie jest przeznaczony dla dzieci poniżej 16 lat. Jeśli uważasz, że dziecko poniżej
-16 lat przekazało nam swoje dane, daj nam znać, a je usuniemy.
+ShoppingLoop nie jest przeznaczony dla dzieci poniżej 16 lat. Jeśli Twoje dziecko poniżej 16 lat
+ma konto, najszybciej usuniesz je w aplikacji na jego urządzeniu: Konto → Usuń konto. Możesz też do nas
+napisać. Konto usuwamy tylko wtedy, gdy żądanie zostanie potwierdzone z adresu e-mail przypisanego
+do konta, bo usunięcie konta usuwa też każdą listę, której to konto jest jedynym właścicielem, dla
+wszystkich jej członków. Jeśli w inny sposób dowiemy się, że konto należy do dziecka poniżej
+16 lat, możemy je zamknąć.
 
 ## Bezpieczeństwo
 

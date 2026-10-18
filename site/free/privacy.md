@@ -170,21 +170,27 @@ You have the right to:
 - **erase** it. In the app, go to Account → Delete account, or write to us;
 - **restrict** how we use it;
 - **object** to uses based on our legitimate interest;
-- **data portability**: write to us and we will send your lists in a common, machine-readable
-  format;
+- **data portability**: to receive the data you gave us in a common, machine-readable format;
 - **complain to a supervisory authority**: in Poland, the President of the Personal Data
   Protection Office (Prezes Urzędu Ochrony Danych Osobowych, ul. Stawki 2, 00-193 Warszawa,
   [uodo.gov.pl](https://uodo.gov.pl)), or the authority in the EU country where you live or work.
 
-To use these rights, write to support@shopping-loop.com, preferably from the email address on
-your account so we can confirm it's you. We answer within one month.
+To use these rights, write to support@shopping-loop.com. To protect your data, we act only on
+requests we can tie to your account: we reply only to the email address on your account, and we
+send a copy of your data only there. If you write from a different address, we first ask you to
+confirm from the account's address. A copy covers the lists you're on, but not other members'
+email addresses. We answer within one month.
 
 We make no decisions about you by automated means alone, and we don't profile you.
 
 ## Children
 
-ShoppingLoop is not meant for children under 16. If you believe a child under 16 has given us
-their data, tell us and we will delete it.
+ShoppingLoop is not meant for children under 16. If your child under 16 has an account, the
+quickest way to remove it is in the app on their device: Account → Delete account. You can also
+write to us. We delete an account only when the request is confirmed from the account's email
+address, because deleting an account also deletes every list it alone owns, for everyone on that
+list. If it becomes clear to us in another way that an account belongs to a child under 16, we may
+close it.
 
 ## Security
 
