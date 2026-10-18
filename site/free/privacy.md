@@ -12,6 +12,7 @@ use, why we use it, who else receives it, and what you can do about it.
 The controller of your personal data under the EU General Data Protection Regulation (GDPR) is
 **Ilya Bohaslauchyk**, a private individual in Poland, who makes and runs ShoppingLoop as a free,
 non-commercial project.
+
 Email: support@shopping-loop.com
 
 In this policy, "we" and "us" mean Ilya Bohaslauchyk. We have not appointed a data protection
@@ -21,14 +22,17 @@ officer. Write to support@shopping-loop.com about anything in this policy.
 
 **Your email address.** We use it to create your account, send you sign-in codes, and tell you
 about important changes to the service.
+
 Legal basis: performing our agreement with you (Art. 6(1)(b) GDPR).
 
 **Your display name.** You choose it after your first sign-in. Other users use it to find you
 and invite you to lists, and it is shown to the people on your lists.
+
 Legal basis: Art. 6(1)(b) GDPR.
 
 **Your app language.** We save the language the app is shown in, so that your sign-in emails
 arrive in the same language.
+
 Legal basis: Art. 6(1)(b) GDPR.
 
 **Information from Google or Apple, if you sign in with them.** Google sends us your email
@@ -36,19 +40,23 @@ address, your name and a link to your profile picture. Apple sends your email ad
 private relay address, if you choose to hide yours) and, the first time only, your name. Our
 sign-in system stores what they send with your account. The app uses only the name, and only to
 suggest a display name.
+
 Legal basis: Art. 6(1)(b) GDPR.
 
 **Your lists.** This means list names, items, whether an item is done, when lists and items were
 created, completed or deleted, who is on each list, and what role each person has.
+
 Legal basis: Art. 6(1)(b) GDPR.
 
 **Invitations, notifications and blocks.** This means who invited whom to which list and with
 what role, whether the invitation was accepted or declined, the notifications the app shows you
 and whether you have read them, and the people you have blocked.
+
 Legal basis: Art. 6(1)(b) GDPR.
 
 **An Apple sign-in token, if you sign in with Apple.** We keep the token Apple issues so that,
 when you delete your account, we can tell Apple to remove ShoppingLoop's access to your Apple ID.
+
 Legal basis: Art. 6(1)(b) GDPR.
 
 **Sign-in sessions.** For each device you use your account on, our sign-in system keeps your IP
@@ -69,6 +77,7 @@ Legal basis for these three: our legitimate interest in keeping your account sec
 service working (Art. 6(1)(f) GDPR).
 
 **Messages you send to support.** This means your email address and what you write.
+
 Legal basis: Art. 6(1)(b) GDPR when your message is about your account or the service, and
 otherwise our legitimate interest in answering you (Art. 6(1)(f) GDPR).
 
@@ -203,6 +212,7 @@ so if you find a problem, please tell us at support@shopping-loop.com.
 
 shopping-loop.com uses no cookies for analytics, advertising or tracking. Cloudflare, which
 serves the site, processes your IP address to deliver pages and protect the site from attacks.
+
 Legal basis: our legitimate interest in running a secure website (Art. 6(1)(f) GDPR).
 
 ## Changes to this policy

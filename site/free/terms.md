@@ -12,6 +12,7 @@ applies.
 
 **Ilya Bohaslauchyk**, a private individual in Poland, makes and runs ShoppingLoop as a free,
 non-commercial project, not as a business.
+
 Email: support@shopping-loop.com
 
 In these terms, "we" and "us" mean Ilya Bohaslauchyk, and "you" means the person using the

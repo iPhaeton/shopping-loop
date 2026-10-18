@@ -12,6 +12,7 @@ shopping-loop.com, w jakim celu, kto jeszcze je otrzymuje i jakie masz prawa.
 Administratorem Twoich danych osobowych w rozumieniu RODO (Rozporządzenia Parlamentu
 Europejskiego i Rady (UE) 2016/679) jest **Ilya Bohaslauchyk**, osoba prywatna mieszkająca
 w Polsce, która tworzy i prowadzi ShoppingLoop jako bezpłatny, niekomercyjny projekt.
+
 E-mail: support@shopping-loop.com
 
 W tej polityce „my” oznacza wskazanego wyżej administratora. Nie wyznaczyliśmy inspektora ochrony danych.
@@ -21,14 +22,17 @@ We wszystkich sprawach dotyczących tej polityki pisz na support@shopping-loop.c
 
 **Twój adres e-mail.** Używamy go, aby założyć Ci konto, wysyłać kody logowania i informować
 o ważnych zmianach w usłudze.
+
 Podstawa prawna: wykonanie zawartej z Tobą umowy (art. 6 ust. 1 lit. b RODO).
 
 **Twoja nazwa wyświetlana.** Wybierasz ją po pierwszym zalogowaniu. Inni użytkownicy wyszukują Cię
 po niej, aby zaprosić Cię do listy, i widzą ją osoby na Twoich listach.
+
 Podstawa prawna: art. 6 ust. 1 lit. b RODO.
 
 **Język aplikacji.** Zapisujemy język, w którym wyświetla się aplikacja, aby e-maile z kodami
 logowania przychodziły w tym samym języku.
+
 Podstawa prawna: art. 6 ust. 1 lit. b RODO.
 
 **Dane od Google lub Apple, jeśli logujesz się przez nich.** Google przekazuje nam Twój adres
@@ -36,20 +40,24 @@ e-mail, imię i nazwisko oraz link do zdjęcia profilowego. Apple przekazuje Tw�
 adres przekierowujący, jeśli wybierzesz ukrycie swojego) oraz, tylko za pierwszym razem, imię
 i nazwisko. Nasz system logowania zapisuje te dane przy Twoim koncie. Aplikacja używa tylko imienia
 i nazwiska, i to wyłącznie jako podpowiedzi nazwy wyświetlanej.
+
 Podstawa prawna: art. 6 ust. 1 lit. b RODO.
 
 **Twoje listy.** Chodzi o nazwy list, pozycje na listach, to, czy pozycja jest odhaczona, kiedy
 listy i pozycje utworzono, odhaczono lub usunięto, kto jest na każdej liście i jaką ma rolę.
+
 Podstawa prawna: art. 6 ust. 1 lit. b RODO.
 
 **Zaproszenia, powiadomienia i blokady.** Chodzi o to, kto kogo zaprosił, do jakiej listy i w jakiej
 roli, czy zaproszenie przyjęto, czy odrzucono, jakie powiadomienia pokazuje Ci aplikacja i które z nich są
 już przeczytane, a także kogo blokujesz.
+
 Podstawa prawna: art. 6 ust. 1 lit. b RODO.
 
 **Token logowania Apple, jeśli logujesz się przez Apple.** Przechowujemy token wydany przez Apple,
 aby przy usuwaniu Twojego konta poprosić Apple o odebranie ShoppingLoop dostępu do Twojego
 Apple ID.
+
 Podstawa prawna: art. 6 ust. 1 lit. b RODO.
 
 **Sesje logowania.** Dla każdego urządzenia, na którym korzystasz z konta, nasz system logowania
@@ -71,6 +79,7 @@ Podstawa prawna dla tych trzech: nasz prawnie uzasadniony interes, czyli bezpiec
 konta i sprawne działanie usługi (art. 6 ust. 1 lit. f RODO).
 
 **Wiadomości wysłane do pomocy technicznej.** Chodzi o Twój adres e-mail i treść wiadomości.
+
 Podstawa prawna: art. 6 ust. 1 lit. b RODO, gdy wiadomość dotyczy Twojego konta lub usługi,
 a w pozostałych przypadkach nasz prawnie uzasadniony interes, czyli udzielenie Ci odpowiedzi
 (art. 6 ust. 1 lit. f RODO).
@@ -216,6 +225,7 @@ napisz na support@shopping-loop.com.
 
 shopping-loop.com nie używa plików cookie do analityki, reklamy ani śledzenia. Cloudflare, który
 obsługuje stronę, przetwarza Twój adres IP, aby dostarczać strony i chronić je przed atakami.
+
 Podstawa prawna: nasz prawnie uzasadniony interes, czyli bezpieczne działanie strony
 (art. 6 ust. 1 lit. f RODO).
 

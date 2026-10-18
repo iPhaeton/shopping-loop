@@ -8,6 +8,7 @@ sources: [ai/tasks/9-deletion/implementation-log-step-1.md, ai/tasks/18-share-by
 last_verified: 2026-10-14
 verify: grep -q "create type public.write_outcome as enum ('applied', 'target_deleted');" supabase/migrations/20260910000000_deletion.sql && grep -q "verdict === 'ok' && outcome === 'target_deleted'" src/state/useOutbox.ts && grep -B6 'setBlocked({ op' src/state/useOutbox.ts | grep -q 'await hydrate();' && grep -B4 'setBlocked({ op' src/state/useOutbox.ts | grep -q 'await fetchMissingTarget(op, loaded);' && grep -q '?? (await loadList(listId))' src/state/useOutbox.ts && grep -q 'queueFirst(queue.current, restore)' src/state/useBlockedWrites.ts && grep -q 'restorePlan(lists, blocked).length > 0' src/state/useBlockedWrites.ts && grep -q "rpc('add_item'" src/lib/listsApi.ts && grep -q "rpc('rename_list'" src/lib/listsApi.ts && awk '/create function public.set_item_done/,/^\$\$;/' supabase/migrations/20260910000000_deletion.sql | grep -E "raise exception|return 'target_deleted'" | tail -2 | head -1 | grep -q 'raise exception'
 related: [deletion-is-a-tombstone, writes-retry-from-an-outbox, refused-writes-return-zero-rows, server-stamps-done-at, first-fetch-replaces-list-state, list-data-scoped-by-rls, queries-go-through-a11y-labels, session-revoked-write-redirects, limit-checks-pass-an-applied-resend]
+indexed: false
 ---
 
 Since deletion exists, a write sitting in the outbox can be sent to a list or item somebody else put

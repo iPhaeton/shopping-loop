@@ -11,6 +11,7 @@ Wersja polska i angielska mają tę samą treść. W razie rozbieżności rozstr
 
 **Ilya Bohaslauchyk**, osoba prywatna mieszkająca w Polsce, tworzy i prowadzi ShoppingLoop jako
 bezpłatny, niekomercyjny projekt, a nie w ramach działalności gospodarczej.
+
 E-mail: support@shopping-loop.com
 
 W tym regulaminie „my” oznacza wskazaną wyżej osobę, a „Ty” osobę korzystającą z usługi.
