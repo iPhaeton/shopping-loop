@@ -4,9 +4,9 @@ title: A native dev build works end to end on both platforms — `npm run ios`/`
 type: environment
 status: current
 tags: [environment, verification, expo, ios, android, java, xcode, cocoapods, signing, apple-developer]
-sources: [README.md, ai/marketing/app-naming-candidates.md, app.json, package.json, ai/suggestions/social-sign-in.md, ai/suggestions/otp-biometric-auth.md, ai/tasks/1/implementation-log-step-1.md, ai/tasks/2/implementation-log-step-2.md, ai/tasks/3/implementation-log-step-1.md, ai/tasks/5-supabase-cloud/implementation-log-step-1.md, ai/tasks/6-custom-smtp/implementation-log-step-2.md, ai/tasks/13-google-sign-in/plan-step-1.md, ai/tasks/13-google-sign-in/implementation-log-step-1.md, ai/tasks/13-google-sign-in/implementation-log-step-2.md, ai/tasks/20-ux/implementation-log-step-1.md, ai/tasks/21-expo-sdk-57/implementation-log-step-1.md, ai/docs/xcode-27-report-2026-09-27.md, ai/tasks/22-sticky-headers/implementation-log-step-2.md, ai/tasks/20-ux/implementation-log-step-5.md, ai/tasks/20-ux/implementation-log-step-6.md, ai/tasks/24-search-and-sort/implementation-log-step-3.md, ai/tasks/26-apple-sign-in/implementation-log-step-2.md, ai/tasks/26-apple-sign-in/implementation-log-step-3.md, b15d384, 9421c3c, ai/tasks/28-invitations/implementation-log-step-3.md, 5ab9b85, ai/tasks/28-invitations/implementation-log-step-4.md, 0508f98, ai/tasks/29-languages/implementation-log-step-1.md, 3a8145b, ai/suggestions/app-store-release-free.md]
-last_verified: 2026-10-17
-verify: xcode-select -p | grep -q Xcode.app && xcrun simctl list devices available | grep -q 'iPhone 18 Pro (' && test -x ~/Library/Android/sdk/platform-tools/adb && test -x ~/Library/Android/sdk/emulator/emulator && command -v pod >/dev/null && grep -q '"expo-dev-client"' package.json && test "$(node -p "require('./app.json').expo.ios.bundleIdentifier")" = com.shoppingloop.app && test "$(node -p "require('./app.json').expo.android.package")" = com.shoppingloop.app && grep -q '"android": "expo run:android"' package.json && grep -q '"ios": "expo run:ios"' package.json && test -x /opt/homebrew/opt/openjdk/bin/java && /opt/homebrew/opt/openjdk/bin/java -version 2>&1 | grep -qE '"(1[7-9]|[2-9][0-9])' && (! test -f android/app/build.gradle || grep -q "storeFile file('debug.keystore')" android/app/build.gradle) && defaults read com.apple.dt.Xcode IDEProvisioningTeamByIdentifier | grep -q 'teamID = YZ75T58P4Z;' && security find-identity -v -p codesigning | grep -q '"Apple Development: ' && grep -q 'return !_env.env.CI;' node_modules/expo/node_modules/@expo/cli/build/src/start/server/metro/instantiateMetro.js && env -u LANG -u LC_ALL -u LC_CTYPE /opt/homebrew/opt/ruby/bin/ruby -e 'exit(Encoding.default_external == Encoding::UTF_8 ? 1 : 0)' && test -x ~/.nvm/versions/node/v24.11.0/bin/eas && ! test -f eas.json && ! grep -q '"projectId"' app.json
+sources: [README.md, ai/marketing/app-naming-candidates.md, app.json, package.json, ai/suggestions/social-sign-in.md, ai/suggestions/otp-biometric-auth.md, ai/tasks/1/implementation-log-step-1.md, ai/tasks/2/implementation-log-step-2.md, ai/tasks/3/implementation-log-step-1.md, ai/tasks/5-supabase-cloud/implementation-log-step-1.md, ai/tasks/6-custom-smtp/implementation-log-step-2.md, ai/tasks/13-google-sign-in/plan-step-1.md, ai/tasks/13-google-sign-in/implementation-log-step-1.md, ai/tasks/13-google-sign-in/implementation-log-step-2.md, ai/tasks/20-ux/implementation-log-step-1.md, ai/tasks/21-expo-sdk-57/implementation-log-step-1.md, ai/docs/xcode-27-report-2026-09-27.md, ai/tasks/22-sticky-headers/implementation-log-step-2.md, ai/tasks/20-ux/implementation-log-step-5.md, ai/tasks/20-ux/implementation-log-step-6.md, ai/tasks/24-search-and-sort/implementation-log-step-3.md, ai/tasks/26-apple-sign-in/implementation-log-step-2.md, ai/tasks/26-apple-sign-in/implementation-log-step-3.md, b15d384, 9421c3c, ai/tasks/28-invitations/implementation-log-step-3.md, 5ab9b85, ai/tasks/28-invitations/implementation-log-step-4.md, 0508f98, ai/tasks/29-languages/implementation-log-step-1.md, 3a8145b, ai/suggestions/app-store-release-free.md, ai/tasks/33-release-build/implementation-log-step-1.md]
+last_verified: 2026-10-19
+verify: xcode-select -p | grep -q Xcode.app && xcrun simctl list devices available | grep -q 'iPhone 18 Pro (' && test -x ~/Library/Android/sdk/platform-tools/adb && test -x ~/Library/Android/sdk/emulator/emulator && command -v pod >/dev/null && grep -q '"expo-dev-client"' package.json && test "$(node -p "require('./app.json').expo.ios.bundleIdentifier")" = com.shoppingloop.app && test "$(node -p "require('./app.json').expo.android.package")" = com.shoppingloop.app && grep -q '"android": "expo run:android"' package.json && grep -q '"ios": "expo run:ios"' package.json && test -x /opt/homebrew/opt/openjdk/bin/java && /opt/homebrew/opt/openjdk/bin/java -version 2>&1 | grep -qE '"(1[7-9]|[2-9][0-9])' && (! test -f android/app/build.gradle || grep -q "storeFile file('debug.keystore')" android/app/build.gradle) && defaults read com.apple.dt.Xcode IDEProvisioningTeamByIdentifier | grep -q 'teamID = YZ75T58P4Z;' && security find-identity -v -p codesigning | grep -q '"Apple Development: ' && grep -q 'return !_env.env.CI;' node_modules/expo/node_modules/@expo/cli/build/src/start/server/metro/instantiateMetro.js && env -u LANG -u LC_ALL -u LC_CTYPE /opt/homebrew/opt/ruby/bin/ruby -e 'exit(Encoding.default_external == Encoding::UTF_8 ? 1 : 0)' && test -x ~/.nvm/versions/node/v24.11.0/bin/eas && ! test -f eas.json && ! grep -q '"projectId"' app.json && node -e "const i=require('./app.json').expo.ios; process.exit(i.supportsTablet===false&&i.config&&i.config.usesNonExemptEncryption===false?0:1)"
 related: [expo-sdk-version, ios-device-build-skips-provisioning-flags, ios-scene-support-is-opt-in, supabase-local-stack, supabase-target-picked-at-runtime, shoppingloop-is-the-visible-name-only, suggestions-are-proposals, expo-crypto-undefined-under-jest, scope-boundaries, google-native-signin-library-gaps, maestro-drives-the-native-ui, dev-client-draws-over-the-app, phone-is-the-product, theme-reaches-native-surfaces, jest-cold-cache-timeouts]
 ---
 
@@ -40,9 +40,9 @@ a file compares one bundle with itself.
 - **In SDK 57, `npx expo prebuild` cleans by default**; `--no-clean` keeps the folders. A
   `--no-clean` prebuild does not reinstall pods: `Podfile.lock` kept old module paths and lacked
   the new one. Run `cd ios && pod install` before `npm run ios`.
-- **`npm run ios` can die at "Opening … on <simulator>" and take Metro with it.** `simctl openurl`
-  times out (`NSPOSIXErrorDomain 60`) now and then, and the link still arrives. Start Metro
-  yourself with `npx expo start --dev-client`, then send the link again or run `open-app.yaml`.
+- **`npm run ios` can die at "Opening … on <simulator>" and take Metro with it** (`simctl openurl`
+  times out, error 60, yet the link arrives). Start Metro yourself with `npx expo start --dev-client`,
+  then send the link again or run `open-app.yaml`.
 - **Xcode 27 has no `Simulator.app`** — `open -a Simulator` finds nothing.
   `/Applications/Xcode.app/Contents/Applications/DeviceHub.app` replaces it, and `@expo/cli` 57.0.27+ opens that; while it runs, the simulator shows no software keyboard
   ([maestro-drives-the-native-ui](maestro-drives-the-native-ui.md)). Xcode 27 rejects pod targets
@@ -80,28 +80,28 @@ started. **The Android Gradle Plugin needs Java 17+, and plain `java` resolved t
   language list in Settings.
 - **`ios/` and `android/`** exist from `npx expo prebuild`, gitignored and regenerable — still the
   managed workflow, scene wiring included ([ios-scene-support-is-opt-in](ios-scene-support-is-opt-in.md)).
+  **An `app.json` edit reaches neither until the next prebuild**; EAS Build prebuilds itself, so only
+  a local archive goes stale. The release keys `ios.supportsTablet: false` (iPhone-only
+  `TARGETED_DEVICE_FAMILY = "1"`, a pbxproj edit `expo config --type introspect` never shows) and
+  `ios.config.usesNonExemptEncryption: false` were not in the local `ios/` on 2026-10-19. iPads
+  still run it in compatibility mode, so the site terms' "iPhone or iPad" line stays.
 - **The debug keystore survives `prebuild --clean`**, though `build.gradle` suggests otherwise.
   Debug builds are signed with the project-local, gitignored `android/app/debug.keystore`, whose
   SHA-1 the Google Cloud OAuth Android client is registered against (MD5
   `4d3dbe5438b4d52b2707d5c039d09afb`). Back it up before a clean prebuild; if one regenerates it,
   re-read the SHA-1 with `keytool -list -v` and update the Console.
 
-**Disk, memory and load are the machine's limits.** The disk runs nearly full (5–17 GB free); one
-Android build took it to 205 MB, crashing the emulator and Gradle and hanging Docker until a
-reboot. Check `df -h /System/Volumes/Data` before a native build; free only what the session made.
-The repo lives in Dropbox with nothing heavy excluded (`com.dropbox.ignored` is the user's call):
-re-syncing a clean prebuild (~2 GB) held the load at 25–120 for hours. Check `uptime` and Dropbox
-before blaming the app.
+**Disk, memory and load are the machine's limits.** The disk runs nearly full (5–17 GB free; one
+Android build hit 205 MB and hung Docker until a reboot) — `df -h /System/Volumes/Data` before a
+native build, and free only what the session made. The repo is in Dropbox with nothing excluded (the
+user's call): re-syncing a clean prebuild (~2 GB) held the load at 25–120 for hours. Check `uptime`.
 
-**Agents do not build the iOS dev client on this 8 GB Mac — the user does.** In task 29,
-`npx expo run:ios --device "iPhone 18 Pro" --no-bundler` drove the load to 160 at the pod targets
-and the Mac had to be restarted; the user then built and installed it. The iOS 27 simulator beside
-the Docker stack thrashes too: at Docker Desktop's default 4.1 GB the XCUITest driver timed out and
-the Docker VM crashed once (`npx supabase stop && npx supabase start` brought it back, data
-intact); at 2.5 GB, headless, load 140–220 for 5+ min. **Lowering Docker alone is not enough**, and
-no working recipe is recorded. Under that load `simctl spawn … defaults read`, `simctl terminate`,
-`simctl openurl` and `simctl io … screenshot` each hung over a minute at 0% CPU while `simctl
-bootstatus` still answered — a hung `simctl` is the machine, not the app.
+**Agents do not build the iOS dev client on this 8 GB Mac — the user does.** One agent
+`expo run:ios` drove the load to 160 at the pod targets and the Mac had to be restarted. The
+simulator beside the Docker stack thrashes too: at Docker's default 4.1 GB the XCUITest driver timed
+out and the Docker VM crashed once (`npx supabase stop && npx supabase start` revived it, data
+intact); at 2.5 GB, load 140–220. **Lowering Docker alone is not enough.** Under that load `simctl`
+calls hang over a minute at 0% CPU while `simctl bootstatus` answers — the machine, not the app.
 
 **Proven on a device:** native Google sign-in on Android's `Pixel_10` against local (task 13); on
 iOS 27, OTP sign-in against local (Maestro reading Mailpit) and every screen. A completed Google
@@ -115,6 +115,6 @@ Node — logged in as Expo account `ilya_bohaslauchyk` (Owner). **No `eas init` 
 ([theme-reaches-native-surfaces](theme-reaches-native-surfaces.md)), and a production sign-in from
 any device ([supabase-local-stack](supabase-local-stack.md)).
 
-**`verify:`** asserts presence on this machine and that no `eas init` has run, plus two behaviours:
-Expo CLI disables the watcher under `CI`, and Ruby falls back to non-UTF-8 with no locale (once not,
-drop the locale bullet). README's Running section predates `expo run:*`; trust this entry over it.
+**`verify:`** asserts presence, no `eas init`, the two release keys, and two behaviours: no watcher
+under `CI`, and Ruby's non-UTF-8 fallback (once gone, drop the locale bullet). README's Running
+section predates `expo run:*`; trust this entry over it.
