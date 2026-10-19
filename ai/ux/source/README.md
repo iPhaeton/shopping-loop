@@ -38,9 +38,9 @@ Page parameters: `scene`, `theme` (`day`/`night`), `w`, `h`, `inset`, `insetBott
 (pt) to `document.title`. Lists and List detail report the field, sort row, toggle and first row; Lists also the title's
 glyph extent, the header buttons' extent and the `gap` between them. Account and Sign in report each card, each confirm
 sentence with its line count, every pill's label width against its room, Apple's button, the email address and the
-hidden-email sentence (each with its line count and widest line against its room), the content height, the scroll, and
-the safe area's bottom. Notifications, Blocked people and Sharing report each card, each notification sentence and
-blocked name with its line count, the confirm, the section headings, every pill's label against its room, the spinner and
+hidden-email sentence (each with its line count and widest line against its room), each site link (rect and
+left–right) and HorizonFooter's rect, the content height, the scroll, and the safe area's bottom. Notifications,
+Blocked people and Sharing report each card, each notification sentence and blocked name with its line count, the confirm, the section headings, every pill's label against its room, the spinner and
 the content height. Read the title with `chrome-headless-shell --dump-dom`.
 
 A scene is a plain object, keyed by `screen`:
@@ -52,7 +52,9 @@ A scene is a plain object, keyed by `screen`:
   `editing`, `everywhere`, `del` (`rest`/`confirm`), `delError`, `scroll`, and `reveal`, which scrolls just far enough
   that the last card ends at the safe area's bottom, as opening the delete confirm does. `relayNote` puts the
   hidden-email sentence under the address, and `share` a `Share` pill beside it. An address too long for its line
-  breaks between characters, as iOS breaks a word with no break opportunity.
+  breaks between characters, as iOS breaks a word with no break opportunity. `links` (task 32) puts the website's
+  pages under the last card, on the sky: `true` for the English labels, or an array of another language's; `end`
+  scrolls them into view. `check-account-links-{de,ru}` check how the row wraps.
 - `signIn`: the email phase; `notice` adds the notice above the title, and `apple` Apple's button (`type`; `order`,
   `first` or `last`, beside Google; `day` and `night`, its `buttonStyle` per theme).
 - `notifications`: `items`, newest first, each `{ kind, actor, list, role, age, state, unread, held, confirm }` — `kind`

@@ -2,7 +2,7 @@
 
 Each catalog was back-translated into English by a request that never saw the English, then a second request compared the back-translation with the source and flagged changes of meaning. Written by `node scripts/translate.mjs --review`, from `translation-review.json`; do not edit by hand.
 
-Rounds: 1 (2026-10-13), 2 (2026-10-13, 12 messages), 3 (2026-10-14, 20 messages), 4 (2026-10-14, 4 messages).
+Rounds: 1 (2026-10-13), 2 (2026-10-13, 12 messages), 3 (2026-10-14, 20 messages), 4 (2026-10-14, 4 messages), 5 (2026-10-19, 3 messages).
 
 | locale | messages reviewed | flags, first review | flags now |
 |---|---|---|---|

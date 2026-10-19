@@ -1,6 +1,7 @@
+import { i18n } from '@lingui/core';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
-import { Share } from 'react-native';
+import { Linking, Share } from 'react-native';
 
 import { deviceTimeZone } from '../lib/deviceTimeZone';
 import {
@@ -10,6 +11,7 @@ import {
   setName as setNameApi,
 } from '../lib/profileApi';
 import { supabase } from '../lib/supabase';
+import { messages as plMessages } from '../locales/pl/messages';
 import type { AccountScreenProps } from '../navigation/types';
 import { SessionProvider } from '../state/SessionContext';
 import { ThemeProvider } from '../state/ThemeContext';
@@ -446,6 +448,64 @@ describe('a hidden email', () => {
 
     expect(share).toHaveBeenCalledWith({ message: 'k2x9dqvmp7@privaterelay.appleid.com' });
     share.mockRestore();
+  });
+});
+
+describe("the website's pages", () => {
+  let openURL: jest.SpyInstance;
+
+  beforeEach(() => {
+    openURL = jest.spyOn(Linking, 'openURL').mockResolvedValue(true);
+  });
+
+  afterEach(() => {
+    openURL.mockRestore();
+  });
+
+  it.each([
+    ['Privacy Policy', 'https://shopping-loop.com/privacy'],
+    ['Terms of Use', 'https://shopping-loop.com/terms'],
+    ['Support', 'https://shopping-loop.com/support'],
+  ])('opens %s in the browser', async (name, url) => {
+    await renderScreen();
+
+    await fireEvent.press(screen.getByRole('link', { name }));
+
+    expect(openURL).toHaveBeenCalledWith(url);
+  });
+
+  it('opens the Polish Privacy Policy and Terms in Polish, and Support, which is English-only', async () => {
+    i18n.loadAndActivate({ locale: 'pl', messages: plMessages });
+    try {
+      await render(
+        <SessionProvider>
+          <AccountScreen {...props} />
+        </SessionProvider>
+      );
+      // By position, not name: the labels are whatever the Polish catalog says.
+      const [privacy, terms, support] = await screen.findAllByRole('link');
+      await fireEvent.press(privacy);
+      await fireEvent.press(terms);
+      await fireEvent.press(support);
+
+      expect(openURL.mock.calls).toEqual([
+        ['https://shopping-loop.com/pl/privacy'],
+        ['https://shopping-loop.com/pl/terms'],
+        ['https://shopping-loop.com/support'],
+      ]);
+    } finally {
+      i18n.activate('en');
+    }
+  });
+
+  it('does nothing more when the browser will not open', async () => {
+    openURL.mockRejectedValue(new Error('Unable to open URL'));
+    await renderScreen();
+
+    await fireEvent.press(screen.getByRole('link', { name: 'Privacy Policy' }));
+
+    expect(openURL).toHaveBeenCalledTimes(1);
+    expect(screen.getByRole('link', { name: 'Privacy Policy' })).toBeOnTheScreen();
   });
 });
 

@@ -4,9 +4,9 @@ title: The public site is the markdown in site/free, built by `npm run site:buil
 type: convention
 status: current
 tags: [site, privacy, terms, support, markdown]
-sources: [ai/tasks/31-website/implementation-log-step-1.md]
-last_verified: 2026-10-18
-verify: ! grep -qE '^\*\*[^*]+\?\*\*[[:space:]]*$' site/free/*.md site/free/pl/*.md && awk 'FNR==1{p=""} /^(Legal basis|Podstawa prawna|Email|E-mail):/ && p!="" {bad=1} {p=$0} END{exit bad}' site/free/*.md site/free/pl/*.md && test ! -e site/free/pl/support.md && grep -q "'Pomoc (po angielsku)'" scripts/site/render.mjs && ! awk '/^h1 \+ p \{/,/\}/' scripts/site/style.css | grep -q 'color' && grep -q 'rel="icon" type="image/svg+xml" href="/emblem-day.svg"' scripts/site/render.mjs && ! grep -qE '(icon|favicon)\.png' scripts/site/render.mjs
+sources: [ai/tasks/31-website/implementation-log-step-1.md, ai/tasks/32-in-app-links/implementation-log-step-1.md]
+last_verified: 2026-10-19
+verify: ! grep -qE '^\*\*[^*]+\?\*\*[[:space:]]*$' site/free/*.md site/free/pl/*.md && awk 'FNR==1{p=""} /^(Legal basis|Podstawa prawna|Email|E-mail):/ && p!="" {bad=1} {p=$0} END{exit bad}' site/free/*.md site/free/pl/*.md && test ! -e site/free/pl/support.md && grep -q "'Pomoc (po angielsku)'" scripts/site/render.mjs && ! awk '/^h1 \+ p \{/,/\}/' scripts/site/style.css | grep -q 'color' && grep -q 'rel="icon" type="image/svg+xml" href="/emblem-day.svg"' scripts/site/render.mjs && ! grep -qE '(icon|favicon)\.png' scripts/site/render.mjs && test "$(find site/free -mindepth 1 -type d)" = site/free/pl && test -e site/free/pl/privacy.md && test -e site/free/pl/terms.md && test -e site/free/privacy.md && test -e site/free/terms.md && test -e site/free/support.md && grep -qF "return locale === 'pl' && page !== 'support' ? " src/lib/siteLinks.ts && grep -qF '/pl/${page}` : `${SITE}/${page}`;' src/lib/siteLinks.ts && grep -q "export type SitePage = 'privacy' | 'terms' | 'support';" src/lib/siteLinks.ts && ! grep -q expo-web-browser package.json
 related: [support-address-and-mail-domains, app-icon-is-still-expo-template, scope-boundaries]
 ---
 
@@ -44,10 +44,20 @@ check, for whoever edits these pages after a task.
   ([app-icon-is-still-expo-template](app-icon-is-still-expo-template.md)). When a real icon exists,
   the site can switch to it.
 
+**The app links into the site, by a hand-written map.** Account's Privacy Policy, Terms of Use and
+Support links get their addresses from `siteUrl` in
+[src/lib/siteLinks.ts](../../../src/lib/siteLinks.ts): `pl` → `/pl/privacy`, `/pl/terms`; Support
+always `/support`; every other language the English page. Nothing checks it against `site/free/`:
+**a new site language, a renamed page, or a Polish Support page needs `siteUrl` changed too**, or
+the app opens a 404 or the wrong language. The links open the browser through `Linking.openURL`;
+an in-app `expo-web-browser` sheet was rejected because a new native module means a dev-client
+rebuild, which only the user does.
+
 `site/payed/` is a second set of pages. Building it (`--src site/payed`) needs its own `index.md`
 and `404.md`, and `pl/` pages for the footer's links. The public contact address on every page is
 [support@shopping-loop.com](support-address-and-mail-domains.md). After a task changes what the app
 stores or does, update the English and Polish privacy and terms pages to match.
 
-The `verify:` checks four things. No bold-line questions are left. Every label line has its blank
-line. Support has no Polish page. The site neither greys `h1 + p` nor uses the template icon.
+The `verify:` checks five things. No bold-line questions are left. Every label line has its blank
+line. Support has no Polish page. The site neither greys `h1 + p` nor uses the template icon. And
+`siteUrl`'s map still matches the pages there are.

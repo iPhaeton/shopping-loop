@@ -955,6 +955,11 @@ msgstr "Elige un nombre"
 msgid "please enter a name"
 msgstr "Introduce un nombre."
 
+#. Link at the foot of the Account screen: opens ShoppingLoop's Privacy Policy on its website. Use this document's usual name in this language. The links wrap onto another line when they don't fit.
+#: src/screens/AccountScreen.tsx
+msgid "Privacy Policy"
+msgstr "Política de privacidad"
+
 #. Under the search field on a list this person can only read.
 #: src/screens/ListDetailScreen.tsx
 msgid "Read only — you can see this list but not change it."
@@ -1189,6 +1194,16 @@ msgstr "Ordenar por pendientes"
 #: src/components/UserAutocomplete.tsx
 msgid "Start typing a name"
 msgstr "Empieza a escribir un nombre"
+
+#. Link at the foot of the Account screen: opens the help page on ShoppingLoop's website, with answers to common questions and the support email address. A short word.
+#: src/screens/AccountScreen.tsx
+msgid "Support"
+msgstr "Soporte"
+
+#. Link at the foot of the Account screen: opens ShoppingLoop's Terms of Use on its website. Use this document's usual name in this language. The links wrap onto another line when they don't fit.
+#: src/screens/AccountScreen.tsx
+msgid "Terms of Use"
+msgstr "Condiciones de uso"
 
 #. A refusal from the server on the Sharing screen: the person being invited deleted their account meanwhile. The English is the database's own words, lowercase with no full stop: write a natural sentence, capitalised and punctuated as your language's UI would be.
 #: src/lib/serverMessages.ts

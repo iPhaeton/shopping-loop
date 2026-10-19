@@ -462,7 +462,7 @@ function HorizonFooter() {
   const svg = `<svg width="${W}" height="${FOOTER_H}"><defs><radialGradient id="${g}" cx="${cx}" cy="${cy}" r="${r * 1.6}" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="${C.celestial}" stop-opacity="${isDay ? 0.6 : 0.22}"/><stop offset="1" stop-color="${C.celestial}" stop-opacity="0"/></radialGradient>${edges.map((e, i) => edgeRim(rims[i], e.map(([, y]) => y + dy))).join('')}</defs>
     <circle cx="${cx}" cy="${cy}" r="${r * 1.6}" fill="url(#${g})"/><circle cx="${cx}" cy="${cy}" r="${r}" fill="${C.celestial}"/>${birds}
     ${edges.map((e, i) => `<path d="${land(e)}" fill="${C.bands[i]}"/><path d="${land(e)}" fill="url(#${rims[i]})"/>`).join('')}</svg>`;
-  return V({ height: FOOTER_H }, svg + V({ position: 'absolute', top: FOOTER_H, left: 0, right: 0, height: 1000, backgroundColor: C.bands[1] }));
+  return V({ height: FOOTER_H }, svg + V({ position: 'absolute', top: FOOTER_H, left: 0, right: 0, height: 1000, backgroundColor: C.bands[1] }), 'footer');
 }
 
 // Landscape: the land behind Sign in. Five edges traced off the sign-in and set-name mockups, each the
@@ -595,10 +595,19 @@ function AccountScreen(s) {
   // New (task 28): `blocked` adds the Blocked people card between Appearance and the sign-out card,
   // one outline pill at the action cards' size.
   const blockedCard = s.blocked ? actionCard(PillButton({ label: 'Blocked people', size: 'lg' })) : '';
+  // New (task 32): `links` adds the website's pages under the last card, on the sky — 15/21
+  // `textSecondary`, underlined, centred and wrapping, a gap (not a `·`) between them. `true` draws
+  // the English labels; an array, another language's.
+  const links = s.links
+    ? R({ flexWrap: 'wrap', justifyContent: 'center', columnGap: 24, rowGap: 8, marginTop: 20, paddingLeft: 20, paddingRight: 20 },
+      (s.links === true ? SITE_LINKS : s.links).map((l) =>
+        T({ fontFamily: fontOf.sans, fontSize: 15, lineHeight: '21px', color: C.textSecondary, textDecoration: 'underline', whiteSpace: 'nowrap' }, l).replace('class="t"', 'class="t link"')).join(''), 'links')
+    : '';
 
   return Framed(s, 'Account', '',
-    V({ marginTop: 12, paddingLeft: 20, paddingRight: 20, gap: 10 }, profile + appearance + blockedCard + signOut + deleteCard));
+    V({ marginTop: 12, paddingLeft: 20, paddingRight: 20, gap: 10 }, profile + appearance + blockedCard + signOut + deleteCard) + links);
 }
+const SITE_LINKS = ['Privacy Policy', 'Terms of Use', 'Support'];
 
 // Account's frame: the fixed ScreenSky, and one scroll view holding the header, `body`, the spacer
 // (flex 1, at least 64) and HorizonFooter. Scrolled (`scroll`, `reveal`, `end`), the sky's top slice is
@@ -964,6 +973,12 @@ const SCENES = {
   'account-screen-blocked': { ...ACCOUNT, appearance: AUTO, del: 'rest', blocked: true },
   // A check, not a mockup: the delete confirm's `reveal` with the extra card above it.
   'check-account-blocked-delete-confirm': { ...ACCOUNT, appearance: AUTO, del: 'confirm', reveal: true, blocked: true },
+
+  // Task 32: the website's pages at Account's foot, scrolled to the bottom, where they sit.
+  'account-screen-links': { ...ACCOUNT, appearance: AUTO, del: 'rest', blocked: true, links: true, end: true },
+  // Checks, not mockups: how the row wraps in two long languages.
+  'check-account-links-de': { ...ACCOUNT, appearance: AUTO, del: 'rest', blocked: true, links: ['Datenschutzerklärung', 'Nutzungsbedingungen', 'Support'], end: true },
+  'check-account-links-ru': { ...ACCOUNT, appearance: AUTO, del: 'rest', blocked: true, links: ['Политика конфиденциальности', 'Условия использования', 'Поддержка'], end: true },
   'sharing-screen-invited': {
     screen: 'sharing',
     button: 'Invite',
@@ -1052,6 +1067,9 @@ const SCENES = {
     apple: rect(root.querySelector('.apple')),
     email: lines(root.querySelector('.email'), 23),
     note: lines(root.querySelector('.note'), 21),
+    // Task 32: each link's rect and left–right, and HorizonFooter's, all in screen pt.
+    links: [...root.querySelectorAll('.link')].map((e) => [e.textContent, rect(e), ink(e)]),
+    footer: root.querySelector('.links') ? rect(root.querySelector('.footer')) : null,
     content: +root.querySelector('.content').getBoundingClientRect().height.toFixed(1),
     scroll: -parseFloat(root.querySelector('.content').style.top) || 0,
     safeBottom: H - INSET_BOTTOM,

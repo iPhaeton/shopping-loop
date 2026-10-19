@@ -1,6 +1,6 @@
 import { Trans, useLingui } from '@lingui/react/macro';
 import { useRef, useState } from 'react';
-import { ScrollView, Share, Text, View, type LayoutChangeEvent } from 'react-native';
+import { Linking, Pressable, ScrollView, Share, Text, View, type LayoutChangeEvent } from 'react-native';
 
 import { Backdrop } from '../components/Backdrop';
 import { Card } from '../components/Card';
@@ -12,6 +12,7 @@ import { SegmentedPicker, type SegmentedOption } from '../components/SegmentedPi
 import { ScreenSky } from '../components/Sky';
 import { TextField } from '../components/TextField';
 import { useScrollReveal } from '../components/useScrollReveal';
+import { siteUrl, type SitePage } from '../lib/siteLinks';
 import type { ThemePreference } from '../lib/themePreference';
 import type { AccountScreenProps } from '../navigation/types';
 import { useSession } from '../state/SessionContext';
@@ -39,7 +40,7 @@ const isRelayAddress = (email: string | undefined): email is string =>
  */
 export function AccountScreen({ navigation }: AccountScreenProps) {
   const styles = useStyles();
-  const { t } = useLingui();
+  const { i18n, t } = useLingui();
   const { preference, nextChange, setPreference } = useTheme();
   const { state, signOut, signOutEverywhere, deleteAccount, setName } = useSession();
   const scroll = useScrollReveal();
@@ -98,6 +99,34 @@ export function AccountScreen({ navigation }: AccountScreenProps) {
     comment: 'Button: saves the name being edited. Fits about 11 characters, half of a row of two buttons.',
     message: 'Save name',
   });
+  // The website's pages, which Apple wants reachable from inside the app (task 32). Each opens in the
+  // browser, in Polish where the site has a Polish page (`siteUrl`).
+  const siteLinks: { page: SitePage; label: string }[] = [
+    {
+      page: 'privacy',
+      label: t({
+        comment:
+          "Link at the foot of the Account screen: opens ShoppingLoop's Privacy Policy on its website. Use this document's usual name in this language. The links wrap onto another line when they don't fit.",
+        message: 'Privacy Policy',
+      }),
+    },
+    {
+      page: 'terms',
+      label: t({
+        comment:
+          "Link at the foot of the Account screen: opens ShoppingLoop's Terms of Use on its website. Use this document's usual name in this language. The links wrap onto another line when they don't fit.",
+        message: 'Terms of Use',
+      }),
+    },
+    {
+      page: 'support',
+      label: t({
+        comment:
+          "Link at the foot of the Account screen: opens the help page on ShoppingLoop's website, with answers to common questions and the support email address. A short word.",
+        message: 'Support',
+      }),
+    },
+  ];
 
   const { email } = state.session.user;
   const relay = isRelayAddress(email);
@@ -475,6 +504,21 @@ export function AccountScreen({ navigation }: AccountScreenProps) {
           </Card>
         </View>
 
+        {/* On the sky under the last card, as the task 32 mockup places them. */}
+        <View style={styles.links}>
+          {siteLinks.map(({ page, label }) => (
+            <Pressable
+              key={page}
+              accessibilityRole="link"
+              accessibilityLabel={label}
+              hitSlop={12}
+              onPress={() => void Linking.openURL(siteUrl(page, i18n.locale)).catch(() => {})}
+              style={({ pressed }) => pressed && styles.pressed}>
+              <Text style={styles.link}>{label}</Text>
+            </Pressable>
+          ))}
+        </View>
+
         <View style={styles.spacer} />
         <HorizonFooter />
       </ScrollView>
@@ -581,6 +625,27 @@ const useStyles = themedStyles((colors) => ({
   // The hidden-email sentence, in the confirm's type, under the address.
   relayNote: {
     marginTop: 8,
+  },
+  // The website's pages: 20 under the last card, centred, 24 apart, and 8 between lines when a long
+  // language wraps them. `hitSlop` 12 makes each a 45pt target without spreading the lines.
+  links: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'center',
+    columnGap: 24,
+    rowGap: 8,
+    marginTop: 20,
+    paddingHorizontal: 20,
+  },
+  link: {
+    fontFamily: fonts.sans,
+    fontSize: 15,
+    lineHeight: 21,
+    color: colors.textSecondary,
+    textDecorationLine: 'underline',
+  },
+  pressed: {
+    opacity: 0.6,
   },
   // As on Sharing: room enough that the sun does not crowd the last card on a page that fills the
   // screen.

@@ -4,24 +4,27 @@ title: support@shopping-loop.com is the one public contact address — Cloudflar
 type: environment
 status: current
 tags: [email, support, contact, dns, cloudflare, resend, gmail, release]
-last_verified: 2026-10-07
-related: [cloud-auth-mail-goes-through-resend, otp-email-templates-carry-the-code]
+sources: [ai/tasks/32-in-app-links/implementation-log-step-1.md]
+last_verified: 2026-10-19
+verify: ! grep -rq 'mailto:' src && grep -q 'support@shopping-loop.com' site/free/support.md
+related: [cloud-auth-mail-goes-through-resend, otp-email-templates-carry-the-code, site-pages-markdown-conventions]
 ---
 
 **`support@shopping-loop.com` is the project's one public contact address.** Anything a user,
 Apple or a regulator sees as "how to reach us" uses it: the App Store support contact; the address
 Apple publishes as the EU Digital Services Act trader contact on EU product pages; the contact on
 shopping-loop.com's Support page, Privacy Policy (the GDPR controller contact) and Terms; the
-footer of the sign-in code email (a `mailto:` in `supabase/templates/otp-code.html`); and, when
-they land, in-app contact links (AccountScreen, the paywall). Not all of those exist yet — the
-address does. Never use `no-reply@mail.shopping-loop.com` (send-only), any `@inbox.shopping-loop.com`
-address (no human reads it), or the owner's personal address.
+footer of the sign-in code email (a `mailto:` in `supabase/templates/otp-code.html`). **The app
+itself shows no address and has no `mailto:`** — by the owner's choice (task 32), Account's `Support`
+link opens the site's Support page ([src/lib/siteLinks.ts](../../../src/lib/siteLinks.ts)), which
+carries the address. Never use `no-reply@mail.shopping-loop.com` (send-only), any
+`@inbox.shopping-loop.com` address (no human reads it), or the owner's personal address.
 
 The owner set this up on 2026-10-04..06 entirely in dashboards — Cloudflare, Resend, Gmail — so
 nothing in this repo shows it. The DNS below was checked with `dig` on 2026-10-06. The Gmail
 settings and the Resend key's scope were set by the owner and **have not been independently
-checked**. No `verify:`: the check would need DNS from the network, and the audit has to run
-without it. Re-check by hand with `dig +short MX shopping-loop.com` and the like.
+checked**. The `verify:` checks only the app's and site's half; DNS would need the network, and
+the audit has to run without it. Re-check by hand with `dig +short MX shopping-loop.com` and the like.
 
 ## Each mail domain has one role
 
