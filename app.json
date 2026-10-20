@@ -5,11 +5,16 @@
     "version": "1.0.0",
     "scheme": "shopping-list",
     "orientation": "portrait",
-    "icon": "./assets/icon.png",
+    "icon": "./assets/icon/icon-light.png",
     "userInterfaceStyle": "automatic",
     "ios": {
       "supportsTablet": false,
       "bundleIdentifier": "com.shoppingloop.app",
+      "icon": {
+        "light": "./assets/icon/icon-light.png",
+        "dark": "./assets/icon/icon-dark.png",
+        "tinted": "./assets/icon/icon-tinted.png"
+      },
       "usesAppleSignIn": true,
       "config": {
         "usesNonExemptEncryption": false
@@ -18,15 +23,15 @@
     "android": {
       "package": "com.shoppingloop.app",
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
-        "foregroundImage": "./assets/android-icon-foreground.png",
-        "backgroundImage": "./assets/android-icon-background.png",
-        "monochromeImage": "./assets/android-icon-monochrome.png"
+        "backgroundColor": "#d7e0f0",
+        "foregroundImage": "./assets/icon/android-foreground.png",
+        "backgroundImage": "./assets/icon/android-background.png",
+        "monochromeImage": "./assets/icon/android-monochrome.png"
       },
       "predictiveBackGestureEnabled": false
     },
     "web": {
-      "favicon": "./assets/favicon.png"
+      "favicon": "./assets/icon/favicon.png"
     },
     "plugins": [
       [

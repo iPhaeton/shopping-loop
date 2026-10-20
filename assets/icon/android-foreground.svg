@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="-256 -256 1536 1536">
+  <!-- Android adaptive icon, front layer: icon-light.svg's loop alone, on a transparent ground. Source of android-foreground.png.
+       Same viewBox as android-background.svg, so the two layers line up as icon-light does. -->
+  <path d="M370,500 L462,592 C576,478 712,330 650,240 C630,211 572,200 512,200 A300,300 0 0 0 212,500 A300,300 0 0 0 512,800 A300,300 0 0 0 792,608" fill="none" stroke="#2e3460" stroke-width="72" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

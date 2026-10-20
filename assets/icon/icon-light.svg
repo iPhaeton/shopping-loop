@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <!-- The app icon (light): the loop over the Quiet Horizon landscape. Source of icon-light.png. -->
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="660" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#d7e0f0"/>
+      <stop offset="1" stop-color="#eeeaf4"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="512" cy="476" r="440" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#feecd2" stop-opacity="0.8"/>
+      <stop offset="1" stop-color="#feecd2" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="sun" cx="472" cy="420" r="280" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#fffaf2"/>
+      <stop offset="1" stop-color="#fbd9a6"/>
+    </radialGradient>
+    <linearGradient id="rim1" x1="0" y1="626" x2="0" y2="696" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#ffffff" stop-opacity="0.3"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></linearGradient>
+    <linearGradient id="rim2" x1="0" y1="716" x2="0" y2="780" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#ffffff" stop-opacity="0.25"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></linearGradient>
+    <linearGradient id="rim3" x1="0" y1="822" x2="0" y2="886" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#ffffff" stop-opacity="0.22"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></linearGradient>
+    <linearGradient id="rim4" x1="0" y1="918" x2="0" y2="980" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#ffffff" stop-opacity="0.2"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></linearGradient>
+  </defs>
+  <rect width="1024" height="1024" fill="url(#sky)"/>
+  <circle cx="512" cy="476" r="440" fill="url(#glow)"/>
+  <circle cx="512" cy="476" r="204" fill="url(#sun)"/>
+  <path d="M-10,664 C150,636 330,626 512,640 C700,654 860,658 1034,634 L1034,1034 L-10,1034 Z" fill="#e4d8ea"/>
+  <path d="M-10,664 C150,636 330,626 512,640 C700,654 860,658 1034,634 L1034,1034 L-10,1034 Z" fill="url(#rim1)"/>
+  <path d="M-10,742 C180,724 360,716 540,728 C720,740 880,752 1034,738 L1034,1034 L-10,1034 Z" fill="#d0c4e0"/>
+  <path d="M-10,742 C180,724 360,716 540,728 C720,740 880,752 1034,738 L1034,1034 L-10,1034 Z" fill="url(#rim2)"/>
+  <path d="M-10,846 C200,852 380,858 560,850 C740,842 880,826 1034,822 L1034,1034 L-10,1034 Z" fill="#b2a8d2"/>
+  <path d="M-10,846 C200,852 380,858 560,850 C740,842 880,826 1034,822 L1034,1034 L-10,1034 Z" fill="url(#rim3)"/>
+  <path d="M-10,928 C200,924 380,918 560,922 C740,926 880,936 1034,940 L1034,1034 L-10,1034 Z" fill="#5e5a92"/>
+  <path d="M-10,928 C200,924 380,918 560,922 C740,926 880,936 1034,940 L1034,1034 L-10,1034 Z" fill="url(#rim4)"/>
+  <path d="M370,500 L462,592 C576,478 712,330 650,240 C630,211 572,200 512,200 A300,300 0 0 0 212,500 A300,300 0 0 0 512,800 A300,300 0 0 0 792,608" fill="none" stroke="#2e3460" stroke-width="72" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

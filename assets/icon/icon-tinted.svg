@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <!-- The app icon (tinted): grayscale, which iOS colours with the tint. Source of icon-tinted.png. -->
+  <defs>
+    <mask id="sunVisible" maskUnits="userSpaceOnUse" x="0" y="0" width="1024" height="1024">
+      <circle cx="512" cy="476" r="204" fill="#ffffff"/>
+      <path d="M-10,664 C150,636 330,626 512,640 C700,654 860,658 1034,634 L1034,1034 L-10,1034 Z" fill="#000000"/>
+    </mask>
+  </defs>
+  <rect width="1024" height="1024" fill="#000000"/>
+  <circle cx="512" cy="476" r="204" fill="#ffffff"/>
+  <path d="M-10,664 C150,636 330,626 512,640 C700,654 860,658 1034,634 L1034,1034 L-10,1034 Z" fill="#5a5a5a"/>
+  <path d="M-10,742 C180,724 360,716 540,728 C720,740 880,752 1034,738 L1034,1034 L-10,1034 Z" fill="#444444"/>
+  <path d="M-10,846 C200,852 380,858 560,850 C740,842 880,826 1034,822 L1034,1034 L-10,1034 Z" fill="#303030"/>
+  <path d="M-10,928 C200,924 380,918 560,922 C740,926 880,936 1034,940 L1034,1034 L-10,1034 Z" fill="#202020"/>
+  <path d="M370,500 L462,592 C576,478 712,330 650,240 C630,211 572,200 512,200 A300,300 0 0 0 212,500 A300,300 0 0 0 512,800 A300,300 0 0 0 792,608" fill="none" stroke="#ffffff" stroke-width="72" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M370,500 L462,592 C576,478 712,330 650,240 C630,211 572,200 512,200 A300,300 0 0 0 212,500 A300,300 0 0 0 512,800 A300,300 0 0 0 792,608" fill="none" stroke="#000000" stroke-width="72" stroke-linecap="round" stroke-linejoin="round" mask="url(#sunVisible)"/>
+</svg>

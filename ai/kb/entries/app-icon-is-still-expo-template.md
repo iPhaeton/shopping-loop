@@ -2,14 +2,16 @@
 id: app-icon-is-still-expo-template
 title: The app has no real icon yet — app.json's icon, favicon and Android adaptive icon are still Expo's template images from the first commit, which blocks an App Store release
 type: gotcha
-status: current
+status: retired
 tags: [release, app-store, assets, icon]
-sources: [ai/tasks/31-website/implementation-log-step-1.md, 6ef87a2, ai/tasks/33-release-build/implementation-log-step-1.md]
-last_verified: 2026-10-19
-verify: grep -q '"icon": "./assets/icon.png"' app.json && test "$(shasum assets/icon.png | cut -d' ' -f1)" = fbe0fbf086ad85f6c4de44f643cd26669dbc2834 && test "$(shasum assets/android-icon-foreground.png | cut -d' ' -f1)" = 4c23e2d68168afb9f5af2b3fdeeac9e313cf04ab
-related: [site-pages-markdown-conventions, phone-is-the-product]
-indexed: false
+sources: [ai/tasks/31-website/implementation-log-step-1.md, 6ef87a2, ai/tasks/33-release-build/implementation-log-step-1.md, 0c7b7d1]
+last_verified: 2026-10-20
+related: [app-icon-pngs-are-rendered-by-hand, site-pages-markdown-conventions, phone-is-the-product]
 ---
+
+**Retired 2026-10-20.** Commit `0c7b7d1` replaced the template with a real icon in `assets/icon/`
+([app-icon-pngs-are-rendered-by-hand](app-icon-pngs-are-rendered-by-hand.md)), and the five
+template files below are deleted. What follows was true until then.
 
 [app.json](../../../app.json) points `icon` at `assets/icon.png` and `web.favicon` at
 `assets/favicon.png`. Both are **Expo's template images**: the blue "A" on a grid. Nobody has

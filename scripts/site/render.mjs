@@ -3,7 +3,7 @@
  * `scripts/build-site.mjs` reads the files, checks what these report and writes what they return.
  *
  * Hosted on Cloudflare Pages, which serves `privacy.html` as `/privacy`. Every page is self-contained
- * apart from `/style.css` and the emblem images: nothing loads from another domain, and the privacy
+ * apart from `/style.css` and the icon images: nothing loads from another domain, and the privacy
  * pages' "This website" section says so.
  */
 
@@ -183,13 +183,13 @@ export function footerLinks(lang) {
 const anchors = (links) => links.map(([href, label]) => `<a href="${href}">${escapeHtml(label)}</a>`).join(' · ');
 
 /**
- * The app's launch emblem (`assets/splash/`), sun by day and moon by night, following the
- * reader's light or dark setting as the app does. Decorative: the site's name always sits beside it.
+ * The app's icon (`assets/icon/`), sun by day and moon by night, following the reader's light or
+ * dark setting as the icon on an iPhone does. Decorative: the site's name always sits beside it.
  */
-function emblem(size) {
+function appIcon(size) {
   return (
-    `<picture><source srcset="/emblem-night.svg" media="(prefers-color-scheme: dark)">` +
-    `<img class="emblem" src="/emblem-day.svg" alt="" width="${size}" height="${size}"></picture>`
+    `<picture><source srcset="/icon-dark.svg" media="(prefers-color-scheme: dark)">` +
+    `<img class="app-icon" src="/icon-light.svg" alt="" width="${size}" height="${size}"></picture>`
   );
 }
 
@@ -198,8 +198,8 @@ export function layout({ body, title, lang, path }) {
   const home = path === '/';
   const { main, other } = FOOTER[lang];
   const header = home
-    ? `  <header>${emblem(96)}</header>\n`
-    : `  <header><a class="brand" href="/">${emblem(28)}${SITE}</a></header>\n`;
+    ? `  <header>${appIcon(96)}</header>\n`
+    : `  <header><a class="brand" href="/">${appIcon(28)}${SITE}</a></header>\n`;
   return `<!doctype html>
 <html lang="${lang}">
 <head>
@@ -207,8 +207,7 @@ export function layout({ body, title, lang, path }) {
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
   <title>${home ? SITE : `${escapeHtml(title)} · ${SITE}`}</title>
-  <link rel="icon" type="image/svg+xml" href="/emblem-day.svg">
-  <link rel="icon" type="image/png" href="/emblem-day.png">
+  <link rel="icon" type="image/png" href="/favicon.png">
   <link rel="stylesheet" href="/style.css">
 </head>
 <body${home ? ' class="home"' : ''}>

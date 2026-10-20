@@ -1,13 +1,13 @@
 ---
 id: site-pages-markdown-conventions
-title: The public site is the markdown in site/free, built by `npm run site:build` — FAQ questions are `###` headings, a `Legal basis:`/`Email:` line needs a blank line above it, Support stays English-only, the `[[TODO` dates are the owner's, and the launch emblem stands in for the app icon
+title: The public site is the markdown in site/free, built by `npm run site:build` — FAQ questions are `###` headings, a `Legal basis:`/`Email:` line needs a blank line above it, Support stays English-only, the `[[TODO` dates are the owner's, and the favicon is the app icon's rounded PNG, never its square SVG
 type: convention
 status: current
 tags: [site, privacy, terms, support, markdown]
 sources: [ai/tasks/31-website/implementation-log-step-1.md, ai/tasks/32-in-app-links/implementation-log-step-1.md]
-last_verified: 2026-10-19
-verify: ! grep -qE '^\*\*[^*]+\?\*\*[[:space:]]*$' site/free/*.md site/free/pl/*.md && awk 'FNR==1{p=""} /^(Legal basis|Podstawa prawna|Email|E-mail):/ && p!="" {bad=1} {p=$0} END{exit bad}' site/free/*.md site/free/pl/*.md && test ! -e site/free/pl/support.md && grep -q "'Pomoc (po angielsku)'" scripts/site/render.mjs && ! awk '/^h1 \+ p \{/,/\}/' scripts/site/style.css | grep -q 'color' && grep -q 'rel="icon" type="image/svg+xml" href="/emblem-day.svg"' scripts/site/render.mjs && ! grep -qE '(icon|favicon)\.png' scripts/site/render.mjs && test "$(find site/free -mindepth 1 -type d)" = site/free/pl && test -e site/free/pl/privacy.md && test -e site/free/pl/terms.md && test -e site/free/privacy.md && test -e site/free/terms.md && test -e site/free/support.md && grep -qF "return locale === 'pl' && page !== 'support' ? " src/lib/siteLinks.ts && grep -qF '/pl/${page}` : `${SITE}/${page}`;' src/lib/siteLinks.ts && grep -q "export type SitePage = 'privacy' | 'terms' | 'support';" src/lib/siteLinks.ts && ! grep -q expo-web-browser package.json
-related: [support-address-and-mail-domains, app-icon-is-still-expo-template, scope-boundaries]
+last_verified: 2026-10-20
+verify: ! grep -qE '^\*\*[^*]+\?\*\*[[:space:]]*$' site/free/*.md site/free/pl/*.md && awk 'FNR==1{p=""} /^(Legal basis|Podstawa prawna|Email|E-mail):/ && p!="" {bad=1} {p=$0} END{exit bad}' site/free/*.md site/free/pl/*.md && test ! -e site/free/pl/support.md && grep -q "'Pomoc (po angielsku)'" scripts/site/render.mjs && ! awk '/^h1 \+ p \{/,/\}/' scripts/site/style.css | grep -q 'color' && grep -qF '<link rel="icon" type="image/png" href="/favicon.png">' scripts/site/render.mjs && ! grep -qE 'rel="icon"[^>]*svg' scripts/site/render.mjs && grep -A3 '^\.app-icon {' scripts/site/style.css | grep -q 'border-radius' && test "$(find site/free -mindepth 1 -type d)" = site/free/pl && test -e site/free/pl/privacy.md && test -e site/free/pl/terms.md && test -e site/free/privacy.md && test -e site/free/terms.md && test -e site/free/support.md && grep -qF "return locale === 'pl' && page !== 'support' ? " src/lib/siteLinks.ts && grep -qF '/pl/${page}` : `${SITE}/${page}`;' src/lib/siteLinks.ts && grep -q "export type SitePage = 'privacy' | 'terms' | 'support';" src/lib/siteLinks.ts && ! grep -q expo-web-browser package.json
+related: [support-address-and-mail-domains, app-icon-pngs-are-rendered-by-hand, scope-boundaries]
 ---
 
 The website (privacy, terms, support, a home page and a 404) is the markdown under
@@ -38,11 +38,12 @@ check, for whoever edits these pages after a task.
   Do not add it back.
 - **The `[[TODO` placeholders are the owner's to fill** (the publication dates). The real build
   refuses to run while any is left. Do not invent a date to make it pass; use `--draft`.
-- **The emblem, not the app icon.** The site's header and favicon use the launch emblem
-  (`assets/splash/emblem-{day,night}.svg`, night under `prefers-color-scheme: dark`, and
-  `emblem-day.png` as the favicon fallback). `assets/icon.png` is still Expo's template
-  ([app-icon-is-still-expo-template](app-icon-is-still-expo-template.md)). When a real icon exists,
-  the site can switch to it.
+- **The favicon is a PNG, not the icon's SVG.** The header shows the app icon,
+  `assets/icon/icon-{light,dark}.svg`, dark under `prefers-color-scheme: dark`. Those SVGs are
+  full-bleed squares, so a tab would show them with square corners. The favicon is therefore
+  `assets/icon/favicon.png`, already rounded and transparent at the corners. The header image gets
+  its rounding from `.app-icon`'s `border-radius: 22.37%`, the iOS home-screen curve. The build
+  copies all three from `assets/icon/` ([app-icon-pngs-are-rendered-by-hand](app-icon-pngs-are-rendered-by-hand.md)).
 
 **The app links into the site, by a hand-written map.** Account's Privacy Policy, Terms of Use and
 Support links get their addresses from `siteUrl` in
@@ -59,5 +60,5 @@ and `404.md`, and `pl/` pages for the footer's links. The public contact address
 stores or does, update the English and Polish privacy and terms pages to match.
 
 The `verify:` checks five things. No bold-line questions are left. Every label line has its blank
-line. Support has no Polish page. The site neither greys `h1 + p` nor uses the template icon. And
+line. Support has no Polish page. The site does not grey `h1 + p`, and its favicon is the PNG. And
 `siteUrl`'s map still matches the pages there are.

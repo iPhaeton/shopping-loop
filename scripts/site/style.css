@@ -56,8 +56,10 @@ header {
   text-decoration: none;
 }
 
-.emblem {
+/* The image is square; the rounding is the one iOS gives the icon on the home screen. */
+.app-icon {
   display: block;
+  border-radius: 22.37%;
 }
 
 a {
@@ -143,7 +145,7 @@ footer p {
   margin: 0 0 8px;
 }
 
-/* The home page: the emblem above the name. */
+/* The home page: the icon above the name. */
 .home header {
   padding-top: 40px;
 }

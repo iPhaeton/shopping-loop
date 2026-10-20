@@ -74,9 +74,9 @@ for (const page of pages) {
   writeFileSync(target, layout({ body: page.html, title: page.title, lang: page.lang, path: page.path }));
 }
 copyFileSync(path.join(ROOT, 'scripts/site/style.css'), path.join(OUT, 'style.css'));
-// The launch emblem, not assets/icon.png: that is still Expo's template icon.
-for (const file of ['emblem-day.svg', 'emblem-night.svg', 'emblem-day.png']) {
-  copyFileSync(path.join(ROOT, 'assets/splash', file), path.join(OUT, file));
+// The app icon: day and night in the header, and the rounded PNG as the favicon.
+for (const file of ['icon-light.svg', 'icon-dark.svg', 'favicon.png']) {
+  copyFileSync(path.join(ROOT, 'assets/icon', file), path.join(OUT, file));
 }
 if (!existsSync(path.join(OUT, '404.html'))) fail('404.html was not written', [OUT]);
 

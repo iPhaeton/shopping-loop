@@ -100,17 +100,22 @@ describe('layout', () => {
     expect(html).toContain('<p lang="en">In English:');
   });
 
-  it('gives the home page the bare name and the large emblem, with no link to itself', () => {
+  it('gives the home page the bare name and the large icon, with no link to itself', () => {
     const html = layout({ body: '<h1>ShoppingLoop</h1>', title: 'ShoppingLoop', lang: 'en', path: '/' });
     expect(html).toContain('<title>ShoppingLoop</title>');
     expect(html).toContain('<body class="home">');
-    expect(html).toContain('<img class="emblem" src="/emblem-day.svg" alt="" width="96" height="96">');
+    expect(html).toContain('<img class="app-icon" src="/icon-light.svg" alt="" width="96" height="96">');
     expect(html).not.toContain('class="brand"');
   });
 
-  it('switches the emblem to the night one in dark mode', () => {
+  it('switches the icon to the night one in dark mode', () => {
     const html = layout({ body: '<p>x</p>', title: 'Support', lang: 'en', path: '/support' });
-    expect(html).toContain('<source srcset="/emblem-night.svg" media="(prefers-color-scheme: dark)">');
+    expect(html).toContain('<source srcset="/icon-dark.svg" media="(prefers-color-scheme: dark)">');
+  });
+
+  it('uses the app icon as the favicon', () => {
+    const html = layout({ body: '<p>x</p>', title: 'Support', lang: 'en', path: '/support' });
+    expect(html).toContain('<link rel="icon" type="image/png" href="/favicon.png">');
   });
 
   it('loads nothing from another domain', () => {
