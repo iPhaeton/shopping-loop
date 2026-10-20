@@ -4,8 +4,8 @@ title: Every Apple sign-in stores Apple's refresh token in a service-only `apple
 type: decision
 status: current
 tags: [auth, apple, supabase, edge-functions, deletion, account, security]
-sources: [ai/tasks/26-apple-sign-in/implementation-log-step-2.md, ai/tasks/26-apple-sign-in/implementation-log-step-3.md, ai/tasks/26-apple-sign-in/implementation-log-step-4.md, b15d384, 9421c3c, 42cd547]
-last_verified: 2026-10-14
+sources: [ai/tasks/26-apple-sign-in/implementation-log-step-2.md, ai/tasks/26-apple-sign-in/implementation-log-step-3.md, ai/tasks/26-apple-sign-in/implementation-log-step-4.md, b15d384, 9421c3c, 42cd547, ops-2026-10-20]
+last_verified: 2026-10-20
 verify: M=supabase/migrations/20261007000000_apple_tokens.sql; F=supabase/functions/delete-account/index.ts; grep -q '^revoke all on public.apple_tokens from anon, authenticated;' "$M" && grep -q '^alter table public.apple_tokens enable row level security;' "$M" && ! grep -rqiE 'policy.*apple_tokens' supabase/migrations && grep -q 'references auth.users on delete cascade' "$M" && ! grep -q 'reauthorizeWithApple' src/lib/appleSignIn.ts && grep -q '^  storeAppleToken(credential.authorizationCode);' src/lib/appleSignIn.ts && grep -q "appleError === 'invalid_grant'" "$F" && LC_ALL=C awk '/await revoke\(/ && !r {r=NR} /rpc\(.delete_account.\)/ && !d {d=NR} END{exit !(r && d && r<d)}' "$F" && grep -q "providers?.includes('apple')" src/state/SessionContext.tsx
 related: [apple-revoke-leaves-an-email-less-returning-sheet, edge-functions-local-dev-loop, delete-account-locks-then-removes-sole-owned-lists, supabase-default-grants-defeat-revokes, session-revoked-write-redirects, scope-boundaries]
 ---
@@ -73,10 +73,12 @@ revoke ([delete-account-locks-then-removes-sole-owned-lists](delete-account-lock
 request is signed with an unknown throwaway key, so a hand-made request cannot tell a good key from a
 bad one.
 
-**Cloud status.** Apple is enabled in cloud's auth (`/auth/v1/settings` reports `external.apple:
-true`), but the `apple_tokens` migration, the three functions (`store-apple-token`, `delete-account`,
-`reset-apple-sign-in`) and their secrets are **not deployed there** — no `db push`, no deploy, no
-`secrets set`. Running them locally: [edge-functions-local-dev-loop](edge-functions-local-dev-loop.md).
+**Cloud status.** Since 2026-10-20 cloud has all of it: Apple enabled in its auth
+(`/auth/v1/settings` reports `external.apple: true`), the `apple_tokens` migration applied, the
+three functions (`store-apple-token`, `delete-account`, `reset-apple-sign-in`) deployed and both
+Apple secrets set. **Still unexercised there:** no real `authorizationCode` exchange or revoke has
+run against cloud — that waits for an iPhone run against production. Deploying, secrets and safe
+probes: [edge-functions-local-dev-loop](edge-functions-local-dev-loop.md).
 
 **A revoke has a side effect** — for a while the device's returning sheet carries no email and GoTrue
 cannot create a user from it: [apple-revoke-leaves-an-email-less-returning-sheet](apple-revoke-leaves-an-email-less-returning-sheet.md).
