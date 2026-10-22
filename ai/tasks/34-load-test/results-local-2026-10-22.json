@@ -1,0 +1,1200 @@
+{
+  "url": "http://127.0.0.1:54321",
+  "results": [
+    {
+      "name": "setup",
+      "open": 0,
+      "writeEverySeconds": 0,
+      "seconds": 58,
+      "liveChannelsAtEnd": 0,
+      "liveChannelsPeak": 0,
+      "events": {},
+      "loadGeneratorLoopDelayMs": {
+        "p50": 11,
+        "p99": 13,
+        "max": 32
+      },
+      "rssMB": 115,
+      "ops": [
+        {
+          "name": "setup: accept",
+          "count": 713,
+          "perSecond": 12.3,
+          "errors": 0,
+          "errorKinds": {},
+          "p50": 10,
+          "p95": 28,
+          "p99": 76,
+          "max": 122
+        },
+        {
+          "name": "setup: add item",
+          "count": 10740,
+          "perSecond": 184.7,
+          "errors": 0,
+          "errorKinds": {},
+          "p50": 7,
+          "p95": 21,
+          "p99": 41,
+          "max": 404
+        },
+        {
+          "name": "setup: create list",
+          "count": 1287,
+          "perSecond": 22.1,
+          "errors": 0,
+          "errorKinds": {},
+          "p50": 7,
+          "p95": 23,
+          "p99": 129,
+          "max": 478
+        },
+        {
+          "name": "setup: invite",
+          "count": 713,
+          "perSecond": 12.3,
+          "errors": 0,
+          "errorKinds": {},
+          "p50": 9,
+          "p95": 25,
+          "p99": 60,
+          "max": 118
+        },
+        {
+          "name": "setup: read notifications",
+          "count": 713,
+          "perSecond": 12.3,
+          "errors": 0,
+          "errorKinds": {},
+          "p50": 7,
+          "p95": 19,
+          "p99": 26,
+          "max": 65
+        },
+        {
+          "name": "setup: set name",
+          "count": 1000,
+          "perSecond": 17.2,
+          "errors": 0,
+          "errorKinds": {},
+          "p50": 9,
+          "p95": 44,
+          "p99": 183,
+          "max": 620
+        }
+      ]
+    },
+    {
+      "name": "drain",
+      "open": 0,
+      "writeEverySeconds": 0,
+      "seconds": 7,
+      "liveChannelsAtEnd": 0,
+      "liveChannelsPeak": 0,
+      "events": {
+        "channel SUBSCRIBED": 1,
+        "channel CLOSED": 1
+      },
+      "loadGeneratorLoopDelayMs": {
+        "p50": 11,
+        "p99": 12,
+        "max": 39
+      },
+      "rssMB": 58,
+      "ops": [
+        {
+          "name": "drain: probe write",
+          "count": 4,
+          "perSecond": 0.6,
+          "errors": 0,
+          "errorKinds": {},
+          "p50": 26,
+          "p95": 53,
+          "p99": 53,
+          "max": 53
+        },
+        {
+          "name": "drain: probe write → alert",
+          "count": 3,
+          "perSecond": 0.4,
+          "errors": 0,
+          "errorKinds": {},
+          "p50": 27,
+          "p95": 76,
+          "p99": 76,
+          "max": 76
+        }
+      ],
+      "probes": 4
+    },
+    {
+      "name": "100 open",
+      "open": 100,
+      "writeEverySeconds": 60,
+      "seconds": 185,
+      "liveChannelsAtEnd": 100,
+      "liveChannelsPeak": 100,
+      "events": {
+        "channel SUBSCRIBED": 100,
+        "nudges expected": 1119,
+        "list nudges received": 1119,
+        "resumes": 34
+      },
+      "loadGeneratorLoopDelayMs": {
+        "p50": 11,
+        "p99": 12,
+        "max": 24
+      },
+      "rssMB": 85,
+      "ops": [
+        {
+          "name": "channel: join",
+          "count": 100,
+          "perSecond": 0.5,
+          "errors": 0,
+          "errorKinds": {},
+          "p50": 7,
+          "p95": 11,
+          "p99": 31,
+          "max": 31
+        },
+        {
+          "name": "nudge: write sent → member told",
+          "count": 1119,
+          "perSecond": 6,
+          "errors": 0,
+          "errorKinds": {},
+          "p50": 16,
+          "p95": 29,
+          "p99": 38,
+          "max": 49
+        },
+        {
+          "name": "read: items",
+          "count": 1236,
+          "perSecond": 6.7,
+          "errors": 0,
+          "errorKinds": {},
+          "p50": 8,
+          "p95": 18,
+          "p99": 27,
+          "max": 61
+        },
+        {
+          "name": "read: items bin",
+          "count": 1236,
+          "perSecond": 6.7,
+          "errors": 0,
+          "errorKinds": {},
+          "p50": 8,
+          "p95": 18,
+          "p99": 27,
+          "max": 34
+        },
+        {
+          "name": "read: list counts",
+          "count": 133,
+          "perSecond": 0.7,
+          "errors": 0,
+          "errorKinds": {},
+          "p50": 6,
+          "p95": 16,
+          "p99": 39,
+          "max": 77
+        },
+        {
+          "name": "read: lists",
+          "count": 133,
+          "perSecond": 0.7,
+          "errors": 0,
+          "errorKinds": {},
+          "p50": 6,
+          "p95": 16,
+          "p99": 39,
+          "max": 76
+        },
+        {
+          "name": "read: lists bin",
+          "count": 133,
+          "perSecond": 0.7,
+          "errors": 0,
+          "errorKinds": {},
+          "p50": 5,
+          "p95": 15,
+          "p99": 22,
+          "max": 73
+        },
+        {
+          "name": "read: one list",
+          "count": 1103,
+          "perSecond": 6,
+          "errors": 0,
+          "errorKinds": {},
+          "p50": 11,
+          "p95": 20,
+          "p99": 33,
+          "max": 56
+        },
+        {
+          "name": "read: profile",
+          "count": 100,
+          "perSecond": 0.5,
+          "errors": 0,
+          "errorKinds": {},
+          "p50": 5,
+          "p95": 8,
+          "p99": 23,
+          "max": 23
+        },
+        {
+          "name": "read: unread count",
+          "count": 133,
+          "perSecond": 0.7,
+          "errors": 0,
+          "errorKinds": {},
+          "p50": 5,
+          "p95": 15,
+          "p99": 38,
+          "max": 76
+        },
+        {
+          "name": "write: add item",
+          "count": 92,
+          "perSecond": 0.5,
+          "errors": 0,
+          "errorKinds": {},
+          "p50": 15,
+          "p95": 26,
+          "p99": 35,
+          "max": 35
+        },
+        {
+          "name": "write: tick item",
+          "count": 210,
+          "perSecond": 1.1,
+          "errors": 0,
+          "errorKinds": {},
+          "p50": 14,
+          "p95": 24,
+          "p99": 31,
+          "max": 38
+        }
+      ]
+    },
+    {
+      "name": "200 open",
+      "open": 200,
+      "writeEverySeconds": 60,
+      "seconds": 185,
+      "liveChannelsAtEnd": 200,
+      "liveChannelsPeak": 200,
+      "events": {
+        "channel SUBSCRIBED": 100,
+        "nudges expected": 2378,
+        "list nudges received": 2378,
+        "resumes": 126
+      },
+      "loadGeneratorLoopDelayMs": {
+        "p50": 11,
+        "p99": 13,
+        "max": 55
+      },
+      "rssMB": 61,
+      "ops": [
+        {
+          "name": "channel: join",
+          "count": 100,
+          "perSecond": 0.5,
+          "errors": 0,
+          "errorKinds": {},
+          "p50": 7,
+          "p95": 14,
+          "p99": 27,
+          "max": 27
+        },
+        {
+          "name": "nudge: write sent → member told",
+          "count": 2378,
+          "perSecond": 12.8,
+          "errors": 0,
+          "errorKinds": {},
+          "p50": 12,
+          "p95": 21,
+          "p99": 33,
+          "max": 93
+        },
+        {
+          "name": "read: items",
+          "count": 2559,
+          "perSecond": 13.8,
+          "errors": 0,
+          "errorKinds": {},
+          "p50": 7,
+          "p95": 16,
+          "p99": 30,
+          "max": 39
+        },
+        {
+          "name": "read: items bin",
+          "count": 2559,
+          "perSecond": 13.8,
+          "errors": 0,
+          "errorKinds": {},
+          "p50": 7,
+          "p95": 16,
+          "p99": 30,
+          "max": 39
+        },
+        {
+          "name": "read: list counts",
+          "count": 226,
+          "perSecond": 1.2,
+          "errors": 0,
+          "errorKinds": {},
+          "p50": 7,
+          "p95": 16,
+          "p99": 28,
+          "max": 76
+        },
+        {
+          "name": "read: lists",
+          "count": 226,
+          "perSecond": 1.2,
+          "errors": 0,
+          "errorKinds": {},
+          "p50": 7,
+          "p95": 16,
+          "p99": 31,
+          "max": 83
+        },
+        {
+          "name": "read: lists bin",
+          "count": 226,
+          "perSecond": 1.2,
+          "errors": 0,
+          "errorKinds": {},
+          "p50": 6,
+          "p95": 15,
+          "p99": 28,
+          "max": 75
+        },
+        {
+          "name": "read: one list",
+          "count": 2333,
+          "perSecond": 12.6,
+          "errors": 0,
+          "errorKinds": {},
+          "p50": 9,
+          "p95": 16,
+          "p99": 23,
+          "max": 64
+        },
+        {
+          "name": "read: profile",
+          "count": 100,
+          "perSecond": 0.5,
+          "errors": 0,
+          "errorKinds": {},
+          "p50": 4,
+          "p95": 15,
+          "p99": 75,
+          "max": 75
+        },
+        {
+          "name": "read: unread count",
+          "count": 226,
+          "perSecond": 1.2,
+          "errors": 0,
+          "errorKinds": {},
+          "p50": 7,
+          "p95": 16,
+          "p99": 30,
+          "max": 75
+        },
+        {
+          "name": "write: add item",
+          "count": 176,
+          "perSecond": 1,
+          "errors": 0,
+          "errorKinds": {},
+          "p50": 11,
+          "p95": 18,
+          "p99": 29,
+          "max": 29
+        },
+        {
+          "name": "write: tick item",
+          "count": 439,
+          "perSecond": 2.4,
+          "errors": 0,
+          "errorKinds": {},
+          "p50": 10,
+          "p95": 18,
+          "p99": 29,
+          "max": 91
+        }
+      ]
+    },
+    {
+      "name": "300 open",
+      "open": 300,
+      "writeEverySeconds": 60,
+      "seconds": 185,
+      "liveChannelsAtEnd": 200,
+      "liveChannelsPeak": 200,
+      "events": {
+        "nudges expected": 2291,
+        "list nudges received": 2269,
+        "resumes": 210,
+        "channel CHANNEL_ERROR: channel error: transport failure": 100,
+        "nudges missed (none within 10 s)": 22
+      },
+      "loadGeneratorLoopDelayMs": {
+        "p50": 11,
+        "p99": 13,
+        "max": 82
+      },
+      "rssMB": 132,
+      "ops": [
+        {
+          "name": "nudge: write sent → member told",
+          "count": 2269,
+          "perSecond": 12.2,
+          "errors": 0,
+          "errorKinds": {},
+          "p50": 10,
+          "p95": 20,
+          "p99": 81,
+          "max": 4706
+        },
+        {
+          "name": "read: items",
+          "count": 2524,
+          "perSecond": 13.6,
+          "errors": 3,
+          "errorKinds": {
+            "0 TypeError: fetch failed": 3
+          },
+          "p50": 7,
+          "p95": 1009,
+          "p99": 3009,
+          "max": 7017
+        },
+        {
+          "name": "read: items bin",
+          "count": 2523,
+          "perSecond": 13.6,
+          "errors": 1,
+          "errorKinds": {
+            "0 TypeError: fetch failed": 1
+          },
+          "p50": 7,
+          "p95": 1007,
+          "p99": 1023,
+          "max": 7016
+        },
+        {
+          "name": "read: list counts",
+          "count": 310,
+          "perSecond": 1.7,
+          "errors": 35,
+          "errorKinds": {
+            "0 TypeError: fetch failed": 35
+          },
+          "p50": 7,
+          "p95": 14,
+          "p99": 24,
+          "max": 163
+        },
+        {
+          "name": "read: lists",
+          "count": 310,
+          "perSecond": 1.7,
+          "errors": 0,
+          "errorKinds": {},
+          "p50": 7,
+          "p95": 1014,
+          "p99": 3017,
+          "max": 3095
+        },
+        {
+          "name": "read: lists bin",
+          "count": 310,
+          "perSecond": 1.7,
+          "errors": 0,
+          "errorKinds": {},
+          "p50": 7,
+          "p95": 1014,
+          "p99": 3026,
+          "max": 7021
+        },
+        {
+          "name": "read: one list",
+          "count": 2214,
+          "perSecond": 12,
+          "errors": 1,
+          "errorKinds": {
+            "0 TypeError: fetch failed": 1
+          },
+          "p50": 8,
+          "p95": 26,
+          "p99": 1016,
+          "max": 7017
+        },
+        {
+          "name": "read: profile",
+          "count": 100,
+          "perSecond": 0.5,
+          "errors": 0,
+          "errorKinds": {},
+          "p50": 5,
+          "p95": 3009,
+          "p99": 3181,
+          "max": 3181
+        },
+        {
+          "name": "read: unread count",
+          "count": 310,
+          "perSecond": 1.7,
+          "errors": 26,
+          "errorKinds": {
+            "0 TypeError: fetch failed": 26
+          },
+          "p50": 6,
+          "p95": 14,
+          "p99": 23,
+          "max": 190
+        },
+        {
+          "name": "write: add item",
+          "count": 269,
+          "perSecond": 1.5,
+          "errors": 3,
+          "errorKinds": {
+            "0 TypeError: fetch failed": 3
+          },
+          "p50": 9,
+          "p95": 16,
+          "p99": 31,
+          "max": 85
+        },
+        {
+          "name": "write: tick item",
+          "count": 608,
+          "perSecond": 3.3,
+          "errors": 7,
+          "errorKinds": {
+            "0 TypeError: fetch failed": 7
+          },
+          "p50": 9,
+          "p95": 16,
+          "p99": 29,
+          "max": 142
+        }
+      ]
+    },
+    {
+      "name": "500 open",
+      "open": 500,
+      "writeEverySeconds": 60,
+      "seconds": 190,
+      "liveChannelsAtEnd": 200,
+      "liveChannelsPeak": 200,
+      "events": {
+        "nudges expected": 2238,
+        "list nudges received": 134,
+        "channel CHANNEL_ERROR: channel error: transport failure": 181,
+        "resumes": 346,
+        "nudges missed (none within 10 s)": 1974,
+        "channel TIMED_OUT": 19
+      },
+      "loadGeneratorLoopDelayMs": {
+        "p50": 11,
+        "p99": 13,
+        "max": 45
+      },
+      "rssMB": 116,
+      "ops": [
+        {
+          "name": "nudge: write sent → member told",
+          "count": 134,
+          "perSecond": 0.7,
+          "errors": 0,
+          "errorKinds": {},
+          "p50": 8,
+          "p95": 2354,
+          "p99": 6090,
+          "max": 6090
+        },
+        {
+          "name": "read: items",
+          "count": 615,
+          "perSecond": 3.2,
+          "errors": 369,
+          "errorKinds": {
+            "500 An unexpected error occurred": 46,
+            "0 TypeError: fetch failed": 323
+          },
+          "p50": 7011,
+          "p95": 40009,
+          "p99": 47018,
+          "max": 47034
+        },
+        {
+          "name": "read: items bin",
+          "count": 613,
+          "perSecond": 3.2,
+          "errors": 364,
+          "errorKinds": {
+            "500 An unexpected error occurred": 54,
+            "0 TypeError: fetch failed": 310
+          },
+          "p50": 7011,
+          "p95": 40011,
+          "p99": 47014,
+          "max": 47021
+        },
+        {
+          "name": "read: list counts",
+          "count": 543,
+          "perSecond": 2.9,
+          "errors": 468,
+          "errorKinds": {
+            "0 TypeError: fetch failed": 461,
+            "500 An unexpected error occurred": 7
+          },
+          "p50": 4,
+          "p95": 9,
+          "p99": 36,
+          "max": 40010
+        },
+        {
+          "name": "read: lists",
+          "count": 517,
+          "perSecond": 2.7,
+          "errors": 320,
+          "errorKinds": {
+            "0 TypeError: fetch failed": 299,
+            "500 An unexpected error occurred": 21
+          },
+          "p50": 7013,
+          "p95": 7029,
+          "p99": 47025,
+          "max": 47064
+        },
+        {
+          "name": "read: lists bin",
+          "count": 516,
+          "perSecond": 2.7,
+          "errors": 325,
+          "errorKinds": {
+            "500 An unexpected error occurred": 22,
+            "0 TypeError: fetch failed": 303
+          },
+          "p50": 7013,
+          "p95": 7034,
+          "p99": 47024,
+          "max": 47038
+        },
+        {
+          "name": "read: one list",
+          "count": 128,
+          "perSecond": 0.7,
+          "errors": 38,
+          "errorKinds": {
+            "0 TypeError: fetch failed": 33,
+            "500 An unexpected error occurred": 5
+          },
+          "p50": 1008,
+          "p95": 7024,
+          "p99": 40008,
+          "max": 41014
+        },
+        {
+          "name": "read: profile",
+          "count": 200,
+          "perSecond": 1.1,
+          "errors": 19,
+          "errorKinds": {
+            "500 An unexpected error occurred": 3,
+            "0 TypeError: fetch failed": 16
+          },
+          "p50": 1007,
+          "p95": 7016,
+          "p99": 47014,
+          "max": 47022
+        },
+        {
+          "name": "read: unread count",
+          "count": 543,
+          "perSecond": 2.9,
+          "errors": 445,
+          "errorKinds": {
+            "0 TypeError: fetch failed": 439,
+            "500 An unexpected error occurred": 6
+          },
+          "p50": 5,
+          "p95": 10,
+          "p99": 40007,
+          "max": 40013
+        },
+        {
+          "name": "write: add item",
+          "count": 543,
+          "perSecond": 2.9,
+          "errors": 518,
+          "errorKinds": {
+            "0 TypeError: fetch failed": 496,
+            "500 An unexpected error occurred": 22
+          },
+          "p50": 3,
+          "p95": 10,
+          "p99": 40012,
+          "max": 40023
+        },
+        {
+          "name": "write: tick item",
+          "count": 971,
+          "perSecond": 5.1,
+          "errors": 932,
+          "errorKinds": {
+            "0 TypeError: fetch failed": 903,
+            "500 An unexpected error occurred": 29
+          },
+          "p50": 3,
+          "p95": 8,
+          "p99": 40010,
+          "max": 40018
+        }
+      ]
+    },
+    {
+      "name": "750 open",
+      "open": 750,
+      "writeEverySeconds": 60,
+      "seconds": 193,
+      "liveChannelsAtEnd": 200,
+      "liveChannelsPeak": 200,
+      "events": {
+        "nudges expected": 2608,
+        "resumes": 534,
+        "nudges missed (none within 10 s)": 2584,
+        "channel CHANNEL_ERROR: channel error: transport failure": 246,
+        "channel TIMED_OUT": 4
+      },
+      "loadGeneratorLoopDelayMs": {
+        "p50": 11,
+        "p99": 14,
+        "max": 148
+      },
+      "rssMB": 153,
+      "ops": [
+        {
+          "name": "read: items",
+          "count": 750,
+          "perSecond": 3.9,
+          "errors": 750,
+          "errorKinds": {
+            "0 TypeError: fetch failed": 709,
+            "500 An unexpected error occurred": 41
+          },
+          "p50": 7011,
+          "p95": 40005,
+          "p99": 47012,
+          "max": 47080
+        },
+        {
+          "name": "read: items bin",
+          "count": 749,
+          "perSecond": 3.9,
+          "errors": 749,
+          "errorKinds": {
+            "0 TypeError: fetch failed": 698,
+            "500 An unexpected error occurred": 51
+          },
+          "p50": 7011,
+          "p95": 40007,
+          "p99": 43049,
+          "max": 47080
+        },
+        {
+          "name": "read: list counts",
+          "count": 786,
+          "perSecond": 4.1,
+          "errors": 786,
+          "errorKinds": {
+            "0 TypeError: fetch failed": 781,
+            "500 An unexpected error occurred": 5
+          },
+          "p50": 4,
+          "p95": 8,
+          "p99": 51,
+          "max": 40033
+        },
+        {
+          "name": "read: lists",
+          "count": 745,
+          "perSecond": 3.9,
+          "errors": 745,
+          "errorKinds": {
+            "0 TypeError: fetch failed": 725,
+            "500 An unexpected error occurred": 20
+          },
+          "p50": 7013,
+          "p95": 7043,
+          "p99": 43023,
+          "max": 47068
+        },
+        {
+          "name": "read: lists bin",
+          "count": 745,
+          "perSecond": 3.9,
+          "errors": 745,
+          "errorKinds": {
+            "0 TypeError: fetch failed": 720,
+            "500 An unexpected error occurred": 25
+          },
+          "p50": 7013,
+          "p95": 7047,
+          "p99": 47017,
+          "max": 47046
+        },
+        {
+          "name": "read: profile",
+          "count": 250,
+          "perSecond": 1.3,
+          "errors": 250,
+          "errorKinds": {
+            "0 TypeError: fetch failed": 250
+          },
+          "p50": 7011,
+          "p95": 7020,
+          "p99": 7037,
+          "max": 7043
+        },
+        {
+          "name": "read: unread count",
+          "count": 784,
+          "perSecond": 4.1,
+          "errors": 784,
+          "errorKinds": {
+            "0 TypeError: fetch failed": 776,
+            "500 An unexpected error occurred": 8
+          },
+          "p50": 4,
+          "p95": 9,
+          "p99": 40003,
+          "max": 40035
+        },
+        {
+          "name": "write: add item",
+          "count": 1301,
+          "perSecond": 6.8,
+          "errors": 1301,
+          "errorKinds": {
+            "0 TypeError: fetch failed": 1263,
+            "500 An unexpected error occurred": 38
+          },
+          "p50": 2,
+          "p95": 12,
+          "p99": 40010,
+          "max": 40025
+        },
+        {
+          "name": "write: tick item",
+          "count": 1072,
+          "perSecond": 5.6,
+          "errors": 1072,
+          "errorKinds": {
+            "0 TypeError: fetch failed": 1047,
+            "500 An unexpected error occurred": 25
+          },
+          "p50": 2,
+          "p95": 8,
+          "p99": 40008,
+          "max": 40092
+        }
+      ]
+    },
+    {
+      "name": "1000 open",
+      "open": 1000,
+      "writeEverySeconds": 60,
+      "seconds": 193,
+      "liveChannelsAtEnd": 200,
+      "liveChannelsPeak": 200,
+      "events": {
+        "nudges missed (none within 10 s)": 2396,
+        "nudges expected": 2373,
+        "resumes": 773,
+        "channel CHANNEL_ERROR: channel error: transport failure": 250
+      },
+      "loadGeneratorLoopDelayMs": {
+        "p50": 10,
+        "p99": 13,
+        "max": 32
+      },
+      "rssMB": 180,
+      "ops": [
+        {
+          "name": "read: items",
+          "count": 971,
+          "perSecond": 5,
+          "errors": 971,
+          "errorKinds": {
+            "0 TypeError: fetch failed": 939,
+            "500 An unexpected error occurred": 32
+          },
+          "p50": 7009,
+          "p95": 7021,
+          "p99": 41012,
+          "max": 47018
+        },
+        {
+          "name": "read: items bin",
+          "count": 964,
+          "perSecond": 5,
+          "errors": 964,
+          "errorKinds": {
+            "0 TypeError: fetch failed": 929,
+            "500 An unexpected error occurred": 35
+          },
+          "p50": 7009,
+          "p95": 7022,
+          "p99": 41006,
+          "max": 47014
+        },
+        {
+          "name": "read: list counts",
+          "count": 1021,
+          "perSecond": 5.3,
+          "errors": 1021,
+          "errorKinds": {
+            "0 TypeError: fetch failed": 1019,
+            "500 An unexpected error occurred": 2
+          },
+          "p50": 3,
+          "p95": 6,
+          "p99": 13,
+          "max": 40015
+        },
+        {
+          "name": "read: lists",
+          "count": 974,
+          "perSecond": 5.1,
+          "errors": 974,
+          "errorKinds": {
+            "0 TypeError: fetch failed": 958,
+            "500 An unexpected error occurred": 16
+          },
+          "p50": 7010,
+          "p95": 7020,
+          "p99": 41014,
+          "max": 47048
+        },
+        {
+          "name": "read: lists bin",
+          "count": 976,
+          "perSecond": 5.1,
+          "errors": 976,
+          "errorKinds": {
+            "0 TypeError: fetch failed": 956,
+            "500 An unexpected error occurred": 20
+          },
+          "p50": 7010,
+          "p95": 7021,
+          "p99": 43013,
+          "max": 47044
+        },
+        {
+          "name": "read: profile",
+          "count": 250,
+          "perSecond": 1.3,
+          "errors": 250,
+          "errorKinds": {
+            "0 TypeError: fetch failed": 250
+          },
+          "p50": 7009,
+          "p95": 7017,
+          "p99": 7026,
+          "max": 7031
+        },
+        {
+          "name": "read: unread count",
+          "count": 1023,
+          "perSecond": 5.3,
+          "errors": 1023,
+          "errorKinds": {
+            "0 TypeError: fetch failed": 1016,
+            "500 An unexpected error occurred": 7
+          },
+          "p50": 3,
+          "p95": 7,
+          "p99": 22,
+          "max": 40015
+        },
+        {
+          "name": "write: add item",
+          "count": 2133,
+          "perSecond": 11.1,
+          "errors": 2133,
+          "errorKinds": {
+            "0 TypeError: fetch failed": 2108,
+            "500 An unexpected error occurred": 25
+          },
+          "p50": 2,
+          "p95": 4,
+          "p99": 40003,
+          "max": 40017
+        },
+        {
+          "name": "write: tick item",
+          "count": 940,
+          "perSecond": 4.9,
+          "errors": 940,
+          "errorKinds": {
+            "0 TypeError: fetch failed": 929,
+            "500 An unexpected error occurred": 11
+          },
+          "p50": 2,
+          "p95": 4,
+          "p99": 40003,
+          "max": 40017
+        }
+      ]
+    },
+    {
+      "name": "1000 open, busy",
+      "open": 1000,
+      "writeEverySeconds": 10,
+      "seconds": 120,
+      "liveChannelsAtEnd": 200,
+      "liveChannelsPeak": 200,
+      "events": {
+        "resumes": 628,
+        "nudges missed (none within 10 s)": 8067,
+        "nudges expected": 8615
+      },
+      "loadGeneratorLoopDelayMs": {
+        "p50": 10,
+        "p99": 13,
+        "max": 65
+      },
+      "rssMB": 260,
+      "ops": [
+        {
+          "name": "read: items",
+          "count": 588,
+          "perSecond": 4.9,
+          "errors": 588,
+          "errorKinds": {
+            "0 TypeError: fetch failed": 579,
+            "500 An unexpected error occurred": 9
+          },
+          "p50": 7007,
+          "p95": 7019,
+          "p99": 41008,
+          "max": 47013
+        },
+        {
+          "name": "read: items bin",
+          "count": 587,
+          "perSecond": 4.9,
+          "errors": 587,
+          "errorKinds": {
+            "0 TypeError: fetch failed": 572,
+            "500 An unexpected error occurred": 15
+          },
+          "p50": 7008,
+          "p95": 7020,
+          "p99": 43008,
+          "max": 47017
+        },
+        {
+          "name": "read: list counts",
+          "count": 624,
+          "perSecond": 5.2,
+          "errors": 624,
+          "errorKinds": {
+            "0 TypeError: fetch failed": 623,
+            "500 An unexpected error occurred": 1
+          },
+          "p50": 3,
+          "p95": 6,
+          "p99": 12,
+          "max": 40004
+        },
+        {
+          "name": "read: lists",
+          "count": 580,
+          "perSecond": 4.8,
+          "errors": 580,
+          "errorKinds": {
+            "0 TypeError: fetch failed": 577,
+            "500 An unexpected error occurred": 3
+          },
+          "p50": 7009,
+          "p95": 7017,
+          "p99": 7088,
+          "max": 41019
+        },
+        {
+          "name": "read: lists bin",
+          "count": 582,
+          "perSecond": 4.8,
+          "errors": 582,
+          "errorKinds": {
+            "0 TypeError: fetch failed": 580,
+            "500 An unexpected error occurred": 2
+          },
+          "p50": 7009,
+          "p95": 7017,
+          "p99": 7061,
+          "max": 47013
+        },
+        {
+          "name": "read: unread count",
+          "count": 622,
+          "perSecond": 5.2,
+          "errors": 622,
+          "errorKinds": {
+            "0 TypeError: fetch failed": 620,
+            "500 An unexpected error occurred": 2
+          },
+          "p50": 3,
+          "p95": 6,
+          "p99": 13,
+          "max": 40007
+        },
+        {
+          "name": "write: add item",
+          "count": 7748,
+          "perSecond": 64.6,
+          "errors": 7748,
+          "errorKinds": {
+            "0 TypeError: fetch failed": 7693,
+            "500 An unexpected error occurred": 55
+          },
+          "p50": 1,
+          "p95": 4,
+          "p99": 20,
+          "max": 40019
+        },
+        {
+          "name": "write: tick item",
+          "count": 3662,
+          "perSecond": 30.5,
+          "errors": 3662,
+          "errorKinds": {
+            "0 TypeError: fetch failed": 3643,
+            "500 An unexpected error occurred": 19
+          },
+          "p50": 1,
+          "p95": 3,
+          "p99": 17,
+          "max": 40013
+        }
+      ]
+    }
+  ]
+}
