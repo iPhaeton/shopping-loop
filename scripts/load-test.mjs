@@ -295,6 +295,22 @@ async function cleanup() {
 
 class SetupError extends Error {}
 
+// PostgREST before its September 2026 fix (cloud ran v14.5) now and then refuses a fresh token as
+// "JWT issued at future" (PGRST303; PostgREST #5196, #5208). Setup retries that refusal alone, as it
+// would otherwise stop the run; the stages count it like any other error.
+let issuedAtFutureRetries = 0;
+
+async function setupCall(name, fn) {
+  for (let attempt = 1; ; attempt++) {
+    const result = await timed(name, fn);
+    if (attempt === 3 || result.error?.code !== 'PGRST303' || !/issued at future/.test(result.error.message)) {
+      return result;
+    }
+    issuedAtFutureRetries++;
+    await sleep(1000);
+  }
+}
+
 function must(result, what) {
   if (result.error) throw new SetupError(`${what}: ${outcomeOf(result)}`);
   return result.data;
@@ -562,16 +578,16 @@ async function setup(count, concurrency, signInGapMs) {
   console.log(`[setup] signing in ${count} accounts, one per ${signInGapMs} ms`);
   const signInStart = now();
   const phones = await pool(emails, concurrency, async (email, i) => {
-    await sleep(signInStart + i * signInGapMs - now());
+    await sleep(Math.max(0, signInStart + i * signInGapMs - now()));
     return new Phone(i, email, await signIn(email, password));
   });
 
   console.log('[setup] names, lists and households');
   await pool(phones, concurrency, async (phone) => {
-    must(await timed('setup: set name', () => phone.db.rpc('set_name', { p_name: phone.name })), `set_name ${phone.name}`);
+    must(await setupCall('setup: set name', () => phone.db.rpc('set_name', { p_name: phone.name })), `set_name ${phone.name}`);
     phone.personalListId = randomUUID();
     must(
-      await timed('setup: create list', () =>
+      await setupCall('setup: create list', () =>
         phone.db.from('lists').insert({ id: phone.personalListId, name: `Loadtest personal ${pad(phone.index)}` })
       ),
       'create personal list'
@@ -588,7 +604,7 @@ async function setup(count, concurrency, signInGapMs) {
   await pool(groups, concurrency, async (group, h) => {
     const listId = randomUUID();
     must(
-      await timed('setup: create list', () =>
+      await setupCall('setup: create list', () =>
         group[0].db.from('lists').insert({ id: listId, name: `Loadtest household ${String(h + 1).padStart(4, '0')}` })
       ),
       'create household list'
@@ -607,7 +623,7 @@ async function setup(count, concurrency, signInGapMs) {
   ];
   await pool(seeds, concurrency, async ([phone, listId, i]) => {
     must(
-      await timed('setup: add item', () =>
+      await setupCall('setup: add item', () =>
         phone.db.rpc('add_item', { p_id: randomUUID(), p_list_id: listId, p_title: `Seed item ${i + 1}` })
       ),
       'seed add_item'
@@ -619,19 +635,19 @@ async function setup(count, concurrency, signInGapMs) {
     const listId = owner.listId;
     for (const member of members) {
       must(
-        await timed('setup: invite', () =>
+        await setupCall('setup: invite', () =>
           owner.db.rpc('invite_to_list', { p_list_id: listId, p_user_id: member.id, p_role: 'writer' })
         ),
         'invite_to_list'
       );
       const notifications = must(
-        await timed('setup: read notifications', () => member.db.rpc('my_notifications', { p_limit: 20 })),
+        await setupCall('setup: read notifications', () => member.db.rpc('my_notifications', { p_limit: 20 })),
         'my_notifications'
       );
       const invitation = notifications.find((row) => row.kind === 'list_invitation' && row.list_id === listId);
       if (!invitation) throw new SetupError(`no invitation reached ${member.email}`);
       must(
-        await timed('setup: accept', () =>
+        await setupCall('setup: accept', () =>
           member.db.rpc('accept_invitation', { p_invitation_id: invitation.invitation_id })
         ),
         'accept_invitation'
@@ -639,7 +655,9 @@ async function setup(count, concurrency, signInGapMs) {
     }
   });
 
-  console.log(`[setup] ${phones.length} phones in ${groups.length} households`);
+  console.log(
+    `[setup] ${phones.length} phones in ${groups.length} households; ${issuedAtFutureRetries} "JWT issued at future" refusals retried`
+  );
   return phones;
 }
 
