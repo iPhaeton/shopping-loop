@@ -14,8 +14,11 @@
  * mirrors.
  *
  * URL and publishable key come from `.env`'s `_LOCAL`/`_CLOUD` pair; the secret key only from the
- * shell, and it is never printed. On cloud, raise the dashboard's sign-up/sign-in rate limit first:
- * the default (30 per 5 min per IP) stops the run at the 31st sign-in.
+ * shell, and it is never printed. On cloud, raise the dashboard's "token refreshes" rate limit first
+ * (Authentication → Rate Limits): a password sign-in draws on GoTrue's token limiter — a burst of 30,
+ * then that setting per 5 min per IP — never on "sign-ups and sign-ins", which covers `/signup` and
+ * `/otp`. The default (150) refills one sign-in per 2 s; `--sign-in-rate` (per second) needs at least
+ * 300 × itself.
  */
 
 import { randomBytes, randomUUID } from 'node:crypto';
@@ -53,6 +56,7 @@ const { positionals, values: args } = parseArgs({
     'burst-write-every': { type: 'string', default: '10' },
     'join-rate': { type: 'string', default: '20' },
     'setup-concurrency': { type: 'string', default: '10' },
+    'sign-in-rate': { type: 'string', default: '5' },
     'drain-limit-seconds': { type: 'string', default: '900' },
     keep: { type: 'boolean', default: false },
     out: { type: 'string' },
@@ -307,7 +311,7 @@ async function signIn(email, password) {
   const body = await response.json().catch(() => ({}));
   if (response.status === 429) {
     throw new SetupError(
-      'sign-in answered 429: the sign-up/sign-in rate limit is still in force — raise it in the dashboard (Authentication → Rate Limits) and run again'
+      `sign-in answered 429 (${short(body.error_code ?? body.msg)}): the token limiter refused it — raise "token refreshes" in the dashboard (Authentication → Rate Limits) to at least 300 × --sign-in-rate and run again`
     );
   }
   if (!response.ok) throw new SetupError(`sign-in ${email}: ${response.status} ${short(body.error_code ?? body.msg)}`);
@@ -544,7 +548,7 @@ const households = new Map();
 // ---------------------------------------------------------------------------------------------
 // Run
 
-async function setup(count, concurrency) {
+async function setup(count, concurrency, signInGapMs) {
   const password = randomBytes(18).toString('base64url');
   const emails = Array.from({ length: count }, (_, i) => `ramp${pad(i)}@${DOMAIN}`);
 
@@ -554,8 +558,13 @@ async function setup(count, concurrency) {
     if (error) throw new SetupError(`creating ${email}: ${short(error.message)}`);
   });
 
-  console.log(`[setup] signing in ${count} accounts`);
-  const phones = await pool(emails, concurrency, async (email, i) => new Phone(i, email, await signIn(email, password)));
+  // Paced, not only bounded: the token limiter's burst is 30, and a refused sign-in stops the run.
+  console.log(`[setup] signing in ${count} accounts, one per ${signInGapMs} ms`);
+  const signInStart = now();
+  const phones = await pool(emails, concurrency, async (email, i) => {
+    await sleep(signInStart + i * signInGapMs - now());
+    return new Phone(i, email, await signIn(email, password));
+  });
 
   console.log('[setup] names, lists and households');
   await pool(phones, concurrency, async (phone) => {
@@ -758,7 +767,7 @@ async function run() {
   });
 
   try {
-    phones = await setup(count, int('setup-concurrency'));
+    phones = await setup(count, int('setup-concurrency'), 1000 / int('sign-in-rate'));
     results.push(stage.finish());
     printStage(results[0]);
     const expiresAt = Math.min(...phones.map((phone) => phone.expiresAt));
