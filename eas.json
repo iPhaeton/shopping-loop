@@ -1,7 +1,11 @@
 {
   "cli": { "version": ">= 25.1.1", "appVersionSource": "remote" },
   "build": {
-    "production": { "environment": "production", "autoIncrement": true }
+    "production": { "environment": "production", "autoIncrement": true },
+    "testflight": { "environment": "preview", "autoIncrement": true }
   },
-  "submit": { "production": {} }
+  "submit": {
+    "production": { "ios": { "groups": ["Production check"] } },
+    "testflight": { "ios": { "groups": ["Staging"] } }
+  }
 }

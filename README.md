@@ -22,8 +22,8 @@ npm run web                # opens in a browser at http://localhost:8081
 it lands in **Mailpit at http://127.0.0.1:54324**, which is where you read it during development.
 
 ```bash
-npm run ios       # boots an iOS simulator and opens the app in Expo Go
-npm start         # dev server + QR code for Expo Go on a physical device
+npm run ios       # builds the native dev client and installs it on an iOS simulator
+npm start         # dev server; the dev client on a phone connects to it
 ```
 
 ### Three databases, chosen by where the app is running
@@ -33,8 +33,8 @@ npm start         # dev server + QR code for Expo Go on a physical device
 | browser (`npm run web`) | local, in Docker | Mailpit at http://127.0.0.1:54324 |
 | iOS simulator (`npm run ios`) | local, in Docker | same |
 | physical device, dev build (`npm start`) | staging, `gvosanjceygakbubjfkv` | your real inbox |
-| TestFlight build (EAS `preview` environment) | staging | your real inbox |
-| App Store build (EAS `production` environment) | production, `squnmieznquwjqchhxrc` | your real inbox |
+| TestFlight build (`testflight` profile, EAS `preview` environment) | staging | your real inbox |
+| App Store build (`production` profile, EAS `production` environment) | production, `squnmieznquwjqchhxrc` | your real inbox |
 
 On staging the app shows a small amber `STAGING` pill under the status bar
 ([`src/components/StagingMarker.tsx`](src/components/StagingMarker.tsx)). It is worked out from the
@@ -81,15 +81,57 @@ npx supabase config push --project-ref squnmieznquwjqchhxrc
 Google secrets, and the comment at the end of [`supabase/config.toml`](supabase/config.toml) says
 why that matters and how to review the diff.
 
-`npm run ios` needs Xcode plus an iOS simulator runtime, both installed on this machine
-(Xcode 26.6, iOS 26.5). `npm run android` still needs the Android SDK, which is not installed.
+`npm run ios` and `npm run android` build the native dev client and install it. Expo Go cannot run
+this app: native Google sign-in ([`src/lib/googleSignIn.ts`](src/lib/googleSignIn.ts)) loads a
+module Expo Go does not carry. iOS needs Xcode, an iOS simulator runtime and CocoaPods; Android
+needs the Android SDK and Java 17 or newer. All of them are installed on this machine. `app.json`
+sets `ios.bundleIdentifier` and `android.package` to `com.shoppingloop.app`, and the paid Apple
+Developer team signs both the dev build on the registered iPhone and the EAS builds below.
 
-A native dev build (`npx expo run:ios`) would additionally need CocoaPods and an
-`ios.bundleIdentifier` in `app.json` — neither is set up yet, because every dependency so far
-ships inside the Expo Go runtime. That is the current state, not a rule: a feature may pull in a
-native module that Expo Go does not carry, and the first one that does will bring a dev build with
-it. A paid Apple Developer account is available on request for anything that needs one — running
-such a build on a physical iPhone, or shipping through TestFlight and the App Store.
+### TestFlight builds
+
+Store and TestFlight builds are made on EAS, not on this machine, and both kinds upload to the same
+App Store Connect app (`com.shoppingloop.app`). [`eas.json`](eas.json) has one build profile per
+cloud database:
+
+| Profile | EAS environment | Database | TestFlight group |
+|---|---|---|---|
+| `testflight` | `preview` | staging | `Staging`: the testers and the owner |
+| `production` | `production` | production | `Production check`: the owner only |
+
+`eas` is installed only under nvm's Node 24. Build from the repo root with:
+
+```bash
+npm run build:staging      # eas build -p ios --profile testflight --auto-submit
+npm run build:production   # eas build -p ios --profile production --auto-submit
+```
+
+`--auto-submit` uploads the finished build with the submit profile of the same name, which adds it
+to that profile's group. If the upload fails after the build succeeded, don't build again: `eas
+submit -p ios --profile <profile> --id <build id>` uploads the build that is already there.
+
+**TestFlight tells the two kinds of build apart only by that group**, and inside the app by the
+`STAGING` pill. The version and build number cannot do it: Apple allows only digits and dots in
+them, and EAS keeps one build-number counter shared by both profiles. Builds carry no "What to
+Test" note either. EAS sets one only on its Enterprise plan: `--what-to-test` gets "Changelog
+submission is currently available for Enterprise plan only". Setting the note through App Store
+Connect's own API is a proposal, not a step
+([ai/suggestions/testflight-note-via-asc-api.md](ai/suggestions/testflight-note-via-asc-api.md)).
+
+Both groups are internal (App Store Connect users on the team) and have **automatic distribution
+off**, so a build reaches a group only through its profile and testers are never offered a
+production build. Switching it back on for either group undoes that. An external tester's builds
+are added by hand, and the first one goes through Apple's beta review. **Create both groups before
+the first upload.** When the app has no TestFlight group at all, `eas submit` creates its own,
+`Team (Expo)`, with every admin in it and access to every build. If it ever appears, delete it.
+
+**One bundle ID means one app per phone.** Installing a TestFlight build replaces the dev client,
+and getting the dev client back is a rebuild onto the phone, run by the owner with `xcodebuild
+-allowProvisioningUpdates`
+([ai/kb/entries/ios-device-build-skips-provisioning-flags.md](ai/kb/entries/ios-device-build-skips-provisioning-flags.md)).
+The dev client and a TestFlight build both reach staging, so nothing changes in the database.
+Moving between a TestFlight build and a production build is safe as well: the session is stored
+under the project's ref, and the cached lists and queued writes under the user's id.
 
 ## Checks
 
