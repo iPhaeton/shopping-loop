@@ -148,6 +148,15 @@ export const google = {
   red: '#ea4335',
 };
 
+/**
+ * The `STAGING` pill's colours (`StagingMarker`), the same in both themes. The pill is for testers
+ * and is not part of the design, so these are not part of `Palette`.
+ */
+export const staging = {
+  fill: '#FFB300',
+  ink: '#1A1A1A',
+};
+
 export const palettes: Record<ThemeName, Palette> = { day, night };
 
 /**

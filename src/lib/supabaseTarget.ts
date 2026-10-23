@@ -48,6 +48,9 @@ export type TargetName = keyof typeof targets;
  *   Android — the iOS Simulator reaches the Docker stack over the shared host loopback as-is.
  * - **physical device** → cloud. A phone cannot reach this machine's `127.0.0.1:54321` at all.
  *
+ * `cloud` is whichever project the environment names: staging from a dev `.env` and from EAS
+ * `preview`, production only from EAS `production` — `onStaging()` below tells them apart.
+ *
  * `Device.isDevice` is a synchronous constant. It is `true` on web, which is harmless — the
  * `Platform.OS` check runs first. Should it ever come back `undefined` under jest's native-module
  * mocking, the fallback is `local`, which fails towards the disposable database.
@@ -60,4 +63,21 @@ export function pickTarget(): TargetName {
 
   if (Platform.OS === 'web') return 'local';
   return Device.isDevice ? 'cloud' : 'local';
+}
+
+/**
+ * The one cloud address that is not staging. `[remotes.production]` in `supabase/config.toml`
+ * names the same ref.
+ */
+export const PRODUCTION_URL = 'https://squnmieznquwjqchhxrc.supabase.co';
+
+/**
+ * Whether the app is talking to staging, which `StagingMarker` shows. Worked out from the address
+ * rather than set by a flag of its own: a flag could say staging while the app talks to production,
+ * or say nothing while a production build talks to staging.
+ *
+ * A plain string comparison, trailing slash ignored — React Native's `URL` has no `host`.
+ */
+export function onStaging(): boolean {
+  return pickTarget() === 'cloud' && targets.cloud.url?.replace(/\/+$/, '') !== PRODUCTION_URL;
 }

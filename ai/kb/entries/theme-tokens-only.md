@@ -4,10 +4,10 @@ title: Every color and font comes from src/theme.ts, read at render through them
 type: convention
 status: current
 tags: [styling, theme, fonts, contrast]
-sources: [ai/tasks/1/implementation-log-step-1.md, ai/tasks/2/implementation-log-step-2.md, ai/tasks/20-ux/description-step-1.md, ai/tasks/20-ux/implementation-log-step-1.md, ai/tasks/20-ux/implementation-log-step-2.md, ai/tasks/20-ux/implementation-log-step-3.md, ai/tasks/20-ux/implementation-log-step-4.md, ai/tasks/20-ux/description-step-5.md, ai/tasks/20-ux/implementation-log-step-5.md, src/state/bands.test.ts, src/theme.test.ts]
-last_verified: 2026-10-14
+sources: [ai/tasks/1/implementation-log-step-1.md, ai/tasks/2/implementation-log-step-2.md, ai/tasks/20-ux/description-step-1.md, ai/tasks/20-ux/implementation-log-step-1.md, ai/tasks/20-ux/implementation-log-step-2.md, ai/tasks/20-ux/implementation-log-step-3.md, ai/tasks/20-ux/implementation-log-step-4.md, ai/tasks/20-ux/description-step-5.md, ai/tasks/20-ux/implementation-log-step-5.md, src/state/bands.test.ts, src/theme.test.ts, ai/tasks/35-testflight-staging/implementation-log-step-2.md]
+last_verified: 2026-10-23
 verify: for k in $(sed -n '/^export type Palette = {/,/^};/p' src/theme.ts | grep -oE '^  [a-zA-Z]+:' | tr -d ' :'); do grep -rqE "colors\.$k\b" src --include='*.ts' --include='*.tsx' --exclude=theme.ts --exclude='*.test.*' || exit 1; done; for g in fonts spacing radius; do for k in $(sed -n "/^export const $g = {/,/^};/p" src/theme.ts | grep -oE '^  [a-zA-Z]+:' | tr -d ' :'); do grep -rqE "$g\.$k\b" src --include='*.ts' --include='*.tsx' --exclude=theme.ts --exclude='*.test.*' || exit 1; done; done; test -z "$(grep -rnE '#[0-9a-fA-F]{3,8}|rgba?\(' src --include='*.ts' --include='*.tsx' | grep -v src/theme.ts)" && test "$(grep -rl 'StyleSheet.create' src --include='*.tsx' | grep -v '\.test\.')" = src/state/ThemeContext.tsx && ! grep -rq 'fontWeight' src --include='*.tsx' && ! grep -rqE "from '@expo-google-fonts/[a-z0-9-]+'" src && ! grep -q 'export const colors' src/theme.ts && grep -q "(\['text', 'textSecondary', 'error', 'primary'\] as const)" src/theme.test.ts
-related: [queries-go-through-a11y-labels, theme-reaches-native-surfaces, recycled-text-input-keeps-letter-spacing, phone-is-the-product, theme-provider-suites-fake-the-clock]
+related: [queries-go-through-a11y-labels, theme-reaches-native-surfaces, recycled-text-input-keeps-letter-spacing, phone-is-the-product, theme-provider-suites-fake-the-clock, supabase-target-picked-at-runtime]
 indexed: false
 ---
 
@@ -22,8 +22,11 @@ indexed: false
 `radius` (`lg: 20` for cards and notice cards, `pill: 999`). A shadow's color is a token too:
 `boxShadow` reads `barShadow`, which is fully transparent at night. **There is no `colors` export
 any more**, on purpose: a module-scope `StyleSheet.create({ … colors.x … })` froze whichever palette
-was current at import. The one non-palette color export is `google`, the G's four brand colours,
-the same in both themes because Google's branding asks for them as they are.
+was current at import. Two color exports sit outside `Palette`, the same in both themes: `google`,
+the G's four brand colours, because Google's branding asks for them as they are, and `staging`, the
+testers' `STAGING` pill ([supabase-target-picked-at-runtime](supabase-target-picked-at-runtime.md)),
+because it is not part of the design. A colour that is not design goes there, never into `Palette`
+and never as a literal in its component.
 
 **Colors are read at render, through one pattern.** `themedStyles(factory)` in
 [ThemeContext.tsx](../../../src/state/ThemeContext.tsx), at module scope in place of

@@ -4,7 +4,9 @@ import { StatusBar } from 'expo-status-bar';
 import type { ReactNode } from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
+import { StagingMarker } from './src/components/StagingMarker';
 import { i18n } from './src/i18n';
+import { onStaging } from './src/lib/supabaseTarget';
 import { RootNavigator } from './src/navigation/RootNavigator';
 import { ListsProvider } from './src/state/ListsContext';
 import { NotificationsProvider } from './src/state/NotificationsContext';
@@ -20,6 +22,9 @@ import { useAccountLocale } from './src/state/useAccountLocale';
  * launch screen itself follows the device's appearance until JS sets the app's own; what this rules
  * out is anything in between, like the root view in last session's colour. `SortProvider` gates the
  * same way, on the remembered sorts, so no list is ever drawn in an order it then leaves.
+ * `StagingMarker` comes after the navigator, inside both gates: it appears with the first screen and
+ * draws over every one. The `onStaging()` check is made here, so the component stays presentational
+ * and imports nothing from `lib/`.
  *
  * `I18nProvider` is outermost because everything below it shows text — the theme's own Auto hint
  * included. Its catalog is already active by the time this renders (`src/i18n`), so the first frame
@@ -42,6 +47,7 @@ export default function App() {
                 <RootNavigator />
               </ListsForSignedInUser>
             </SessionProvider>
+            {onStaging() && <StagingMarker />}
           </SortProvider>
         </ThemeProvider>
       </SafeAreaProvider>

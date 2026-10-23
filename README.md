@@ -36,6 +36,10 @@ npm start         # dev server + QR code for Expo Go on a physical device
 | TestFlight build (EAS `preview` environment) | staging | your real inbox |
 | App Store build (EAS `production` environment) | production, `squnmieznquwjqchhxrc` | your real inbox |
 
+On staging the app shows a small amber `STAGING` pill under the status bar
+([`src/components/StagingMarker.tsx`](src/components/StagingMarker.tsx)). It is worked out from the
+cloud address, so local and production never show it.
+
 A phone cannot reach this machine's `127.0.0.1:54321`, which is why it gets a cloud project
 instead. The simulator shares the host's loopback, so it stays local with the browser.
 

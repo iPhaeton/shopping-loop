@@ -1,13 +1,13 @@
 ---
 id: supabase-target-picked-at-runtime
-title: The Supabase environment is chosen at runtime by platform, not compiled in
+title: The Supabase environment is chosen at runtime by platform, not compiled in — and whether `cloud` is staging is worked out from its address, which puts up the STAGING pill
 type: decision
 status: current
 tags: [supabase, environment, expo, config, architecture]
-sources: [ai/tasks/5-supabase-cloud/implementation-log-step-1.md, ai/tasks/8-realtime/implementation-log-step-1.md, ai/tasks/13-google-sign-in/implementation-log-step-2.md, ai/tasks/22-sticky-headers/implementation-log-step-1.md, src/lib/supabaseTarget.ts, src/lib/supabase.ts, .env.example, ai/tasks/20-ux/implementation-log-step-6.md, ai/tasks/26-apple-sign-in/implementation-log-step-2.md, ai/tasks/26-apple-sign-in/implementation-log-step-4.md, b15d384, 78f86a4, ai/tasks/35-testflight-staging/implementation-log-step-1.md]
+sources: [ai/tasks/5-supabase-cloud/implementation-log-step-1.md, ai/tasks/8-realtime/implementation-log-step-1.md, ai/tasks/13-google-sign-in/implementation-log-step-2.md, ai/tasks/22-sticky-headers/implementation-log-step-1.md, src/lib/supabaseTarget.ts, src/lib/supabase.ts, .env.example, ai/tasks/20-ux/implementation-log-step-6.md, ai/tasks/26-apple-sign-in/implementation-log-step-2.md, ai/tasks/26-apple-sign-in/implementation-log-step-4.md, b15d384, 78f86a4, ai/tasks/35-testflight-staging/implementation-log-step-1.md, ai/tasks/35-testflight-staging/implementation-log-step-2.md, App.tsx]
 last_verified: 2026-10-23
-verify: grep -q "Platform.OS === 'web'" src/lib/supabaseTarget.ts && grep -q "Device.isDevice ? 'cloud' : 'local'" src/lib/supabaseTarget.ts && test "$(grep -c 'process\.env\.EXPO_PUBLIC_SUPABASE_\(URL\|ANON_KEY\)_\(LOCAL\|CLOUD\)' src/lib/supabaseTarget.ts)" = 4 && test "$(grep -rl 'process\.env\.EXPO_PUBLIC_SUPABASE' src --include='*.ts' --include='*.tsx' | grep -v '\.test\.')" = src/lib/supabaseTarget.ts && grep -q "from './supabaseTarget'" src/lib/supabase.ts && grep -q "10.0.2.2" src/lib/supabaseTarget.ts
-related: [supabase-local-stack, supabase-client-module-boundary, native-build-toolchain, supabase-config-push-sends-the-whole-root, expo-crypto-undefined-under-jest]
+verify: grep -q "Platform.OS === 'web'" src/lib/supabaseTarget.ts && grep -q "Device.isDevice ? 'cloud' : 'local'" src/lib/supabaseTarget.ts && test "$(grep -c 'process\.env\.EXPO_PUBLIC_SUPABASE_\(URL\|ANON_KEY\)_\(LOCAL\|CLOUD\)' src/lib/supabaseTarget.ts)" = 4 && test "$(grep -rl 'process\.env\.EXPO_PUBLIC_SUPABASE' src --include='*.ts' --include='*.tsx' | grep -v '\.test\.')" = src/lib/supabaseTarget.ts && grep -q "from './supabaseTarget'" src/lib/supabase.ts && grep -q "10.0.2.2" src/lib/supabaseTarget.ts && p=$(grep -oE "PRODUCTION_URL = 'https://[a-z]+\.supabase\.co'" src/lib/supabaseTarget.ts | sed -E 's|.*https://([a-z]+)\..*|\1|') && test -n "$p" && test "$p" = "$(sed -n '/^\[remotes\.production\]$/,/^project_id/p' supabase/config.toml | grep -oE '"[a-z]+"' | tr -d '"')" && grep -q 'onStaging() && <StagingMarker' App.tsx
+related: [supabase-local-stack, supabase-client-module-boundary, native-build-toolchain, supabase-config-push-sends-the-whole-root, expo-crypto-undefined-under-jest, theme-tokens-only]
 ---
 
 `pickTarget()` in [src/lib/supabaseTarget.ts](../../../src/lib/supabaseTarget.ts) decides, on every
@@ -26,6 +26,19 @@ two. A dev `.env`'s cloud pair is staging's, and so is EAS `preview`'s (TestFlig
 ([supabase-local-stack](supabase-local-stack.md)). An EAS build's values beat `.env`'s, but a local
 `expo export` comparing `EXPO_PUBLIC_*` across environments needs `--clear`, or Metro's cache serves
 the old inlined values; an EAS cloud build starts with no cache.
+
+**Which cloud it is shows on screen, and is worked out from the address.** `onStaging()` in the
+same file is true when `pickTarget()` is `cloud` and the cloud URL, trailing `/` stripped, is not
+`PRODUCTION_URL`; `App.tsx` then draws `StagingMarker`'s `STAGING` pill over every screen. Never
+swap that for a flag of its own (an `EXPO_PUBLIC_*` or EAS variable): a flag could say staging while
+the app talks to production, or say nothing while a production build talks to staging.
+`PRODUCTION_URL` and `[remotes.production]`'s `project_id` in `supabase/config.toml` name the same
+ref, and the `verify:` holds them together. The pill is for testers, not design — never in a mockup
+or a sign-off shot (the simulator runs local, so it never shows there; it was signed off on the
+owner's iPhone 13), its colours are `theme.ts`'s `staging` export outside `Palette`
+([theme-tokens-only](theme-tokens-only.md)), and `STAGING` is never translated, like `ShoppingLoop`.
+`App.tsx` makes the check so the component stays presentational and imports nothing from `lib/`
+([supabase-client-module-boundary](supabase-client-module-boundary.md)).
 
 `EXPO_PUBLIC_SUPABASE_TARGET=local|cloud` overrides all of it, the browser and the simulator
 included. That is how you put two clients on one database, and it is a trap: **this machine's `.env`
@@ -57,9 +70,7 @@ purpose, and that document still says the opposite.** Its "Environment selection
 runtime `pickTarget()` — "the phone is not a verification path at all", so production values should
 come from the build environment (EAS secrets, CI). Step 5's task made the phone a target, which
 removes the premise, while web has to stay local for Mailpit. Do not restore the build-time approach
-on the strength of that document; it is a proposal written before the requirement changed. (Note it
-was itself reversing `supabase-persistence.md`, which had proposed exactly this shape. The current
-form is closest to that older sketch, arrived at for a new reason.)
+on the strength of that document; it is a proposal written before the requirement changed.
 
 **`expo-device` is a dependency bought to keep the simulator on local.** `Platform.OS` is `'ios'`
 for a simulator and a phone alike, so the cheap one-liner (`web ? local : cloud`) would have pointed

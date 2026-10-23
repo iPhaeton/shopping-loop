@@ -1,7 +1,7 @@
 import * as Device from 'expo-device';
 import { Platform } from 'react-native';
 
-import { pickTarget } from './supabaseTarget';
+import { PRODUCTION_URL, pickTarget } from './supabaseTarget';
 
 /**
  * `expo-device` is a native module, so jest-expo would mock it away to something this suite cannot
@@ -119,6 +119,44 @@ it('patches the local URL to the Android emulator loopback alias', () => {
 
 it('leaves the local URL alone for a real Android device', () => {
   expect(targetsIsolated('android', true).local.url).toBe('http://127.0.0.1:54321');
+});
+
+/**
+ * `onStaging()` reads `targets.cloud.url`, which is fixed when the module loads, so each case sets
+ * the cloud address before a fresh require — the same isolation as above, and the same function the
+ * marker calls.
+ */
+function onStagingIsolated(os: typeof Platform.OS, isDevice: boolean, cloudUrl: string) {
+  let staging!: boolean;
+  jest.isolateModules(() => {
+    process.env.EXPO_PUBLIC_SUPABASE_URL_CLOUD = cloudUrl;
+
+    const freshPlatform = (require('react-native') as typeof import('react-native')).Platform;
+    const freshDevice = require('expo-device') as typeof import('expo-device');
+    Object.defineProperty(freshPlatform, 'OS', { value: os, configurable: true, writable: true });
+    Object.defineProperty(freshDevice, 'isDevice', { value: isDevice, configurable: true, writable: true });
+
+    staging = (require('./supabaseTarget') as typeof import('./supabaseTarget')).onStaging();
+  });
+  return staging;
+}
+
+const STAGING_URL = 'https://gvosanjceygakbubjfkv.supabase.co';
+
+it('shows no staging marker on the local stack, even with staging named as cloud', () => {
+  expect(onStagingIsolated('ios', false, STAGING_URL)).toBe(false);
+});
+
+it('marks a phone on staging', () => {
+  expect(onStagingIsolated('ios', true, STAGING_URL)).toBe(true);
+});
+
+it('does not mark a phone on production', () => {
+  expect(onStagingIsolated('ios', true, PRODUCTION_URL)).toBe(false);
+});
+
+it('does not mark production written with a trailing slash', () => {
+  expect(onStagingIsolated('ios', true, `${PRODUCTION_URL}/`)).toBe(false);
 });
 
 /**
