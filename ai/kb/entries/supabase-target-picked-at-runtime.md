@@ -4,8 +4,8 @@ title: The Supabase environment is chosen at runtime by platform, not compiled i
 type: decision
 status: current
 tags: [supabase, environment, expo, config, architecture]
-sources: [ai/tasks/5-supabase-cloud/implementation-log-step-1.md, ai/tasks/8-realtime/implementation-log-step-1.md, ai/tasks/13-google-sign-in/implementation-log-step-2.md, ai/tasks/22-sticky-headers/implementation-log-step-1.md, src/lib/supabaseTarget.ts, src/lib/supabase.ts, .env.example, ai/tasks/20-ux/implementation-log-step-6.md, ai/tasks/26-apple-sign-in/implementation-log-step-2.md, ai/tasks/26-apple-sign-in/implementation-log-step-4.md, b15d384, 78f86a4]
-last_verified: 2026-10-07
+sources: [ai/tasks/5-supabase-cloud/implementation-log-step-1.md, ai/tasks/8-realtime/implementation-log-step-1.md, ai/tasks/13-google-sign-in/implementation-log-step-2.md, ai/tasks/22-sticky-headers/implementation-log-step-1.md, src/lib/supabaseTarget.ts, src/lib/supabase.ts, .env.example, ai/tasks/20-ux/implementation-log-step-6.md, ai/tasks/26-apple-sign-in/implementation-log-step-2.md, ai/tasks/26-apple-sign-in/implementation-log-step-4.md, b15d384, 78f86a4, ai/tasks/35-testflight-staging/implementation-log-step-1.md]
+last_verified: 2026-10-23
 verify: grep -q "Platform.OS === 'web'" src/lib/supabaseTarget.ts && grep -q "Device.isDevice ? 'cloud' : 'local'" src/lib/supabaseTarget.ts && test "$(grep -c 'process\.env\.EXPO_PUBLIC_SUPABASE_\(URL\|ANON_KEY\)_\(LOCAL\|CLOUD\)' src/lib/supabaseTarget.ts)" = 4 && test "$(grep -rl 'process\.env\.EXPO_PUBLIC_SUPABASE' src --include='*.ts' --include='*.tsx' | grep -v '\.test\.')" = src/lib/supabaseTarget.ts && grep -q "from './supabaseTarget'" src/lib/supabase.ts && grep -q "10.0.2.2" src/lib/supabaseTarget.ts
 related: [supabase-local-stack, supabase-client-module-boundary, native-build-toolchain, supabase-config-push-sends-the-whole-root, expo-crypto-undefined-under-jest]
 ---
@@ -20,10 +20,17 @@ start, which Supabase the client talks to:
 | Android emulator | local | same target, a patched address — see below |
 | physical device | cloud | a phone cannot reach this machine's `127.0.0.1:54321` at all |
 
+**`cloud` means whichever project the environment names**; `pickTarget()` does not know there are
+two. A dev `.env`'s cloud pair is staging's, and so is EAS `preview`'s (TestFlight); only EAS
+`production` names production, whose pair never goes in a dev `.env`
+([supabase-local-stack](supabase-local-stack.md)). An EAS build's values beat `.env`'s, but a local
+`expo export` comparing `EXPO_PUBLIC_*` across environments needs `--clear`, or Metro's cache serves
+the old inlined values; an EAS cloud build starts with no cache.
+
 `EXPO_PUBLIC_SUPABASE_TARGET=local|cloud` overrides all of it, the browser and the simulator
 included. That is how you put two clients on one database, and it is a trap: **this machine's `.env`
 has held `EXPO_PUBLIC_SUPABASE_TARGET=cloud` since at least 2026-09-28**, which sent the simulator to
-production. **A Metro already serving 8081 is as suspect**: on 2026-09-30 one left by `npm run ios`,
+the cloud project (staging, now). **A Metro already serving 8081 is as suspect**: on 2026-09-30 one left by `npm run ios`,
 started without the override, had the app on cloud; stop it and restart with the override.
 Maestro's `sign-in.yaml` asked cloud for a code to `maya@example.com` and got "Error sending magic
 link email", which says nothing about the target. Before a run that reads Mailpit, check `.env` and
@@ -56,7 +63,7 @@ form is closest to that older sketch, arrived at for a new reason.)
 
 **`expo-device` is a dependency bought to keep the simulator on local.** `Platform.OS` is `'ios'`
 for a simulator and a phone alike, so the cheap one-liner (`web ? local : cloud`) would have pointed
-`npm run ios` at the production database. `Device.isDevice` is the only thing that separates them.
+`npm run ios` at the cloud database. `Device.isDevice` is the only thing that separates them.
 
 Two properties of that flag are load-bearing and easy to break while tidying:
 

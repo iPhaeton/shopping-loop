@@ -4,9 +4,9 @@ title: The product is ShoppingLoop wherever a person sees it — every machine i
 type: decision
 status: current
 tags: [product, naming, expo, config, deployment]
-sources: [ai/tasks/12-rename-shoppingloop/description-step-1.md, ai/tasks/12-rename-shoppingloop/implementation-log-step-1.md, ai/tasks/6-custom-smtp/implementation-log-step-2.md, ai/marketing/reconciled-naming-research.md, app.json, supabase/config.toml, ai/tasks/13-google-sign-in/implementation-log-step-2.md, ai/tasks/20-ux/implementation-log-step-5.md, ai/tasks/26-apple-sign-in/implementation-log-step-2.md, ai/tasks/26-apple-sign-in/implementation-log-step-3.md, b15d384, 9421c3c, ai/tasks/27-sign-in-email/implementation-log-step-1.md, ai/tasks/29-languages/implementation-log-step-6.md, 1b1ded3, ai/tasks/33-release-build/implementation-log-step-2.md]
-last_verified: 2026-10-21
-verify: test "$(node -p "require(\"./app.json\").expo.name")" = ShoppingLoop && grep -q "title: 'ShoppingLoop'" src/navigation/RootNavigator.tsx && grep -q '^ *ShoppingLoop$' src/components/AuthFrame.tsx && grep -q "^sender_name = \"ShoppingLoop\"$" supabase/config.toml && test "$(grep -A1 -E '^msgctxt "(heading|subject)"$' supabase/templates/locales/en/messages.po | grep -c '^msgid "Your ShoppingLoop sign-in code"$')" = 2 && test "$(grep -c -e '-}} Your ShoppingLoop sign-in code$' supabase/templates/otp-code.html)" = 2 && test "$(grep -c '^subject = .*{{ else }}Your ShoppingLoop sign-in code{{ end }}.$' supabase/config.toml)" = 2 && ! awk '/^subject = /{gsub(/[{][{][^}]*[}][}]/,"\n"); print}' supabase/config.toml | grep -v "^subject = .$" | grep -v "^.$" | grep -v '^$' | grep -qv ShoppingLoop && test "$(node -p "require(\"./app.json\").expo.slug")" = shopping-list && test "$(node -p "require(\"./package.json\").name")" = shopping-list && grep -q "^project_id = \"shopping-list\"$" supabase/config.toml && test "$(node -p "require(\"./app.json\").expo.scheme")" = "$(sed -n "s/^site_url = \"\(.*\):\/\/\"$/\1/p" supabase/config.toml)"
+sources: [ai/tasks/12-rename-shoppingloop/description-step-1.md, ai/tasks/12-rename-shoppingloop/implementation-log-step-1.md, ai/tasks/6-custom-smtp/implementation-log-step-2.md, ai/marketing/reconciled-naming-research.md, app.json, supabase/config.toml, ai/tasks/13-google-sign-in/implementation-log-step-2.md, ai/tasks/20-ux/implementation-log-step-5.md, ai/tasks/26-apple-sign-in/implementation-log-step-2.md, ai/tasks/26-apple-sign-in/implementation-log-step-3.md, b15d384, 9421c3c, ai/tasks/27-sign-in-email/implementation-log-step-1.md, ai/tasks/29-languages/implementation-log-step-6.md, 1b1ded3, ai/tasks/33-release-build/implementation-log-step-2.md, ai/tasks/35-testflight-staging/implementation-log-step-1.md]
+last_verified: 2026-10-23
+verify: test "$(node -p "require(\"./app.json\").expo.name")" = ShoppingLoop && grep -q "title: 'ShoppingLoop'" src/navigation/RootNavigator.tsx && grep -q '^ *ShoppingLoop$' src/components/AuthFrame.tsx && grep -q "^sender_name = \"ShoppingLoop\"$" supabase/config.toml && test "$(grep -A1 -E '^msgctxt "(heading|subject)"$' supabase/templates/locales/en/messages.po | grep -c '^msgid "Your ShoppingLoop sign-in code"$')" = 2 && test "$(grep -c -e '-}} Your ShoppingLoop sign-in code$' supabase/templates/otp-code.html)" = 2 && test "$(grep -c '^subject = .*{{ else }}Your ShoppingLoop sign-in code{{ end }}.$' supabase/config.toml)" = 2 && ! awk '/^subject = /{gsub(/[{][{][^}]*[}][}]/,"\n"); print}' supabase/config.toml | grep -v "^subject = .$" | grep -v "^.$" | grep -v '^$' | grep -qv ShoppingLoop && test "$(node -p "require(\"./app.json\").expo.slug")" = shopping-list && test "$(node -p "require(\"./package.json\").name")" = shopping-list && grep -q "^project_id = \"shopping-list\"$" supabase/config.toml && s="$(node -p "require(\"./app.json\").expo.scheme")" && test "$(sed -n "s/^site_url = \"\(.*\):\/\/\"$/\1/p" supabase/config.toml | sort -u)" = "$s" && test "$(grep -c "^site_url = \"$s://\"$" supabase/config.toml)" = 2 && test "$(grep -c "^additional_redirect_urls = \[\"$s://\*\"\]$" supabase/config.toml)" = 2
 related: [supabase-config-push-sends-the-whole-root, scope-boundaries, otp-email-templates-carry-the-code, supabase-local-stack, native-build-toolchain]
 indexed: false
 ---
@@ -21,7 +21,7 @@ above `"slug": "shopping-list"` and `"scheme": "shopping-list"`. That is not an 
 |---|---|---|---|
 | `expo.name` — installed app label, web `<title>` on first load | ShoppingLoop | `expo.slug`, `expo.scheme` | `shopping-list` |
 | the serif name `AuthFrame` draws over Sign in and Set name, and the `SignIn` route's `title` in `RootNavigator` (the web tab only, since task 20 step 5 hid every native header) — the only in-app uses | ShoppingLoop | `package.json` / lockfile `name` | `shopping-list` |
-| `sender_name` under `[remotes.production.auth.email.smtp]` | ShoppingLoop | root `project_id` in `config.toml` | `shopping-list` |
+| `sender_name` under `[remotes.production.auth.email.smtp]` and `[remotes.staging.auth.email.smtp]` | ShoppingLoop | root `project_id` in `config.toml` | `shopping-list` |
 | the sign-in code email — both template `subject`s in `config.toml`, `otp-code.html`'s heading and body, all generated by `scripts/build-email.mjs` with one branch per language picked by `.Data.locale` (English the `else`), the brand untranslated in each — README H1, `ai/docs` eyebrow | ShoppingLoop | the repo folder | `shopping-list` |
 | the App ID's description in the Apple developer portal — iOS Settings → Apple Account → Sign in with Apple lists the app by it | ShoppingLoop | the App ID itself, `bundleIdentifier` | `com.shoppingloop.app` |
 
@@ -35,11 +35,12 @@ in the portal by hand. `bundleIdentifier` is its own decision
 **Why the identifiers stayed.** Nothing user-facing depends on them — Expo Go opens `exp://`, and
 the code-based OTP flow renders no redirect into an email — while each rename has a real cost:
 
-- **`scheme` is chained to production.** `site_url` and `additional_redirect_urls` under
-  `[remotes.production.auth]` are `shopping-list://`, and
+- **`scheme` is chained to both cloud projects.** `site_url` and `additional_redirect_urls` under
+  `[remotes.production.auth]` and `[remotes.staging.auth]` are `shopping-list://`, and
   [supabase-config-push-sends-the-whole-root](supabase-config-push-sends-the-whole-root.md) pins that
-  literal in its `verify:`. Renaming the scheme means moving those two keys **in the same commit**, a
-  live `npx supabase config push`, and superseding this entry — not a cosmetic edit.
+  literal in its `verify:`. Renaming the scheme means moving those four keys **in the same commit**,
+  two live `npx supabase config push`es (one per `--project-ref`), and superseding this entry — not
+  a cosmetic edit.
 - **`project_id` names the local Docker containers.** Changing it renames them, so `npx supabase
   stop` has to run *before* the edit, not after ([supabase-local-stack](supabase-local-stack.md)).
 - **`slug` names the EAS project.** `eas init` created `@ilya_bohaslauchyk/shopping-list` from it,
@@ -47,12 +48,12 @@ the code-based OTP flow renders no redirect into an email — while each rename 
 - `package.json` `name` would churn the lockfile for nothing.
 
 **What to do.** Leave the mismatch alone; the `verify:` asserts both halves and that the scheme still
-equals the production `site_url` scheme. Three things trip a verifier of the rename:
+equals every remote block's `site_url` scheme. Three things trip a verifier of the rename:
 
-- `sender_name` reaches the cloud project only through `npx supabase config push` (no dry run —
-  [supabase-config-push-sends-the-whole-root](supabase-config-push-sends-the-whole-root.md)); it
-  was remote by the 2026-09-17 push, whose diff showed only `admin_email` moving. Read the
-  dashboard's SMTP sender, not this file, to know what real mail says.
+- `sender_name` reaches each cloud project only through its own `npx supabase config push` (no dry
+  run — [supabase-config-push-sends-the-whole-root](supabase-config-push-sends-the-whole-root.md));
+  staging (the old single project) had it by the 2026-09-17 push. Read that project's dashboard SMTP
+  sender, not this file, to know what real mail says.
 - The local stack serves a template and its subject as read at `supabase start`; after
   regenerating them (`node scripts/build-email.mjs`, never by hand), `stop && start` before checking Mailpit, and confirm what kong serves
   ([supabase-local-stack](supabase-local-stack.md)).

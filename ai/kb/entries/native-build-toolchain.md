@@ -4,8 +4,8 @@ title: A native dev build works end to end on both platforms — `npm run ios`/`
 type: environment
 status: current
 tags: [environment, verification, expo, ios, android, java, xcode, cocoapods, signing, apple-developer]
-sources: [README.md, ai/marketing/app-naming-candidates.md, app.json, package.json, ai/suggestions/social-sign-in.md, ai/suggestions/otp-biometric-auth.md, ai/tasks/1/implementation-log-step-1.md, ai/tasks/2/implementation-log-step-2.md, ai/tasks/3/implementation-log-step-1.md, ai/tasks/5-supabase-cloud/implementation-log-step-1.md, ai/tasks/6-custom-smtp/implementation-log-step-2.md, ai/tasks/13-google-sign-in/plan-step-1.md, ai/tasks/13-google-sign-in/implementation-log-step-1.md, ai/tasks/13-google-sign-in/implementation-log-step-2.md, ai/tasks/20-ux/implementation-log-step-1.md, ai/tasks/21-expo-sdk-57/implementation-log-step-1.md, ai/docs/xcode-27-report-2026-09-27.md, ai/tasks/22-sticky-headers/implementation-log-step-2.md, ai/tasks/20-ux/implementation-log-step-5.md, ai/tasks/20-ux/implementation-log-step-6.md, ai/tasks/24-search-and-sort/implementation-log-step-3.md, ai/tasks/26-apple-sign-in/implementation-log-step-2.md, ai/tasks/26-apple-sign-in/implementation-log-step-3.md, b15d384, 9421c3c, ai/tasks/28-invitations/implementation-log-step-3.md, 5ab9b85, ai/tasks/28-invitations/implementation-log-step-4.md, 0508f98, ai/tasks/29-languages/implementation-log-step-1.md, 3a8145b, ai/suggestions/app-store-release-free.md, ai/tasks/33-release-build/implementation-log-step-1.md, 0c7b7d1, ai/tasks/33-release-build/implementation-log-step-2.md, eas.json]
-last_verified: 2026-10-21
+sources: [README.md, ai/marketing/app-naming-candidates.md, app.json, package.json, ai/suggestions/social-sign-in.md, ai/suggestions/otp-biometric-auth.md, ai/tasks/1/implementation-log-step-1.md, ai/tasks/2/implementation-log-step-2.md, ai/tasks/3/implementation-log-step-1.md, ai/tasks/5-supabase-cloud/implementation-log-step-1.md, ai/tasks/6-custom-smtp/implementation-log-step-2.md, ai/tasks/13-google-sign-in/plan-step-1.md, ai/tasks/13-google-sign-in/implementation-log-step-1.md, ai/tasks/13-google-sign-in/implementation-log-step-2.md, ai/tasks/20-ux/implementation-log-step-1.md, ai/tasks/21-expo-sdk-57/implementation-log-step-1.md, ai/docs/xcode-27-report-2026-09-27.md, ai/tasks/22-sticky-headers/implementation-log-step-2.md, ai/tasks/20-ux/implementation-log-step-5.md, ai/tasks/20-ux/implementation-log-step-6.md, ai/tasks/24-search-and-sort/implementation-log-step-3.md, ai/tasks/26-apple-sign-in/implementation-log-step-2.md, ai/tasks/26-apple-sign-in/implementation-log-step-3.md, b15d384, 9421c3c, ai/tasks/28-invitations/implementation-log-step-3.md, 5ab9b85, ai/tasks/28-invitations/implementation-log-step-4.md, 0508f98, ai/tasks/29-languages/implementation-log-step-1.md, 3a8145b, ai/suggestions/app-store-release-free.md, ai/tasks/33-release-build/implementation-log-step-1.md, 0c7b7d1, ai/tasks/33-release-build/implementation-log-step-2.md, eas.json, ai/tasks/35-testflight-staging/implementation-log-step-1.md]
+last_verified: 2026-10-23
 verify: xcode-select -p | grep -q Xcode.app && xcrun simctl list devices available | grep -q 'iPhone 18 Pro (' && test -x ~/Library/Android/sdk/platform-tools/adb && test -x ~/Library/Android/sdk/emulator/emulator && command -v pod >/dev/null && grep -q '"expo-dev-client"' package.json && test "$(node -p "require('./app.json').expo.ios.bundleIdentifier")" = com.shoppingloop.app && test "$(node -p "require('./app.json').expo.android.package")" = com.shoppingloop.app && grep -q '"android": "expo run:android"' package.json && grep -q '"ios": "expo run:ios"' package.json && test -x /opt/homebrew/opt/openjdk/bin/java && /opt/homebrew/opt/openjdk/bin/java -version 2>&1 | grep -qE '"(1[7-9]|[2-9][0-9])' && (! test -f android/app/build.gradle || grep -q "storeFile file('debug.keystore')" android/app/build.gradle) && defaults read com.apple.dt.Xcode IDEProvisioningTeamByIdentifier | grep -q 'teamID = YZ75T58P4Z;' && security find-identity -v -p codesigning | grep -q '"Apple Development: ' && grep -q 'return !_env.env.CI;' node_modules/expo/node_modules/@expo/cli/build/src/start/server/metro/instantiateMetro.js && grep -q 'if (!_fs().default.existsSync(_path().default.join(projectRoot, platform))) {' node_modules/expo/node_modules/@expo/cli/build/src/run/ensureNativeProject.js && env -u LANG -u LC_ALL -u LC_CTYPE /opt/homebrew/opt/ruby/bin/ruby -e 'exit(Encoding.default_external == Encoding::UTF_8 ? 1 : 0)' && test -x ~/.nvm/versions/node/v24.11.0/bin/eas && node -e "const e=require('./app.json').expo, j=require('./eas.json'), i=e.ios, l=e.plugins.find(x=>Array.isArray(x)&&x[0]==='expo-localization')[1].supportedLocales; process.exit(i.supportsTablet===false&&i.config&&i.config.usesNonExemptEncryption===false&&e.extra.eas.projectId==='05e0f82d-6f00-4175-96bd-fd5991c7a0e4'&&e.owner==='ilya_bohaslauchyk'&&j.cli.appVersionSource==='remote'&&j.build.production.environment==='production'&&j.build.production.autoIncrement===true&&!(i.infoPlist&&i.infoPlist.CFBundleLocalizations)&&JSON.stringify(l.ios)===JSON.stringify(l.android)?0:1)"
 related: [expo-sdk-version, ios-device-build-skips-provisioning-flags, ios-scene-support-is-opt-in, supabase-local-stack, supabase-target-picked-at-runtime, shoppingloop-is-the-visible-name-only, suggestions-are-proposals, expo-crypto-undefined-under-jest, scope-boundaries, google-native-signin-library-gaps, maestro-drives-the-native-ui, dev-client-draws-over-the-app, phone-is-the-product, theme-reaches-native-surfaces, jest-cold-cache-timeouts, app-icon-pngs-are-rendered-by-hand, easignore-replaces-git-ignores]
 ---
@@ -22,14 +22,13 @@ native dev client, where visual sign-off happens ([phone-is-the-product](phone-i
 | physical device | `npm run ios -- --device` | signed with the paid team below. One iPhone 13 ("iPhone (153)", iOS 27.0.1) is registered and runs the dev build; its Supabase is whatever the Metro serving it picks ([supabase-target-picked-at-runtime](supabase-target-picked-at-runtime.md)). A new device, entitlement or expired profile needs one hand-run `xcodebuild -allowProvisioningUpdates`, by the user ([ios-device-build-skips-provisioning-flags](ios-device-build-skips-provisioning-flags.md)) |
 
 `ANDROID_HOME` (`~/Library/Android/sdk`) is exported from `~/.zshrc`. Reprobe devices (`adb devices`, `xcrun simctl list`) rather than trust a list here. UI: [maestro-drives-the-native-ui](maestro-drives-the-native-ui.md).
-
 **Start Metro with no `CI` in its environment.** Under `CI=1` or `CI=true`, Expo CLI turns Metro's
 watcher off ("reloads are disabled"): no edit reaches the app, and a before/after made by swapping
 a file compares one bundle with itself.
 
 **`npm run ios`/`android` prebuild only when `ios/`/`android/` is missing** (`@expo/cli`'s
 `ensureNativeProject.js`), so after an `app.json` edit (icon, plugin, key) they build and install the
-old config with no error — the new icon missed the iPhone 13 this way. Run `LANG=en_US.UTF-8
+old config with no error. Run `LANG=en_US.UTF-8
 LC_ALL=en_US.UTF-8 npx expo prebuild --platform ios --no-clean` first. EAS Build prebuilds itself.
 
 **iOS — what has cost a cycle:**
@@ -91,8 +90,7 @@ Android build hit 205 MB and hung Docker until a reboot) — `df -h /System/Volu
 native build, and free only what the session made. The repo is in Dropbox with nothing excluded (the
 user's call): re-syncing a clean prebuild (~2 GB) held the load at 25–120 for hours. Check `uptime`.
 
-**Agents do not build the iOS dev client on this 8 GB Mac — the user does.** One agent
-`expo run:ios` drove the load to 160 at the pod targets and the Mac had to be restarted. The
+**Agents do not build the iOS dev client on this 8 GB Mac — the user does.** One agent `expo run:ios` drove the load to 160 and the Mac had to be restarted. The
 simulator beside Docker thrashes too: at Docker's default 4.1 GB the XCUITest driver timed out and
 the Docker VM crashed once (`npx supabase stop && npx supabase start` revived it); at 2.5 GB, load 140–220. **Lowering Docker alone is not enough.** Under that load `simctl`
 calls hang over a minute at 0% CPU while `simctl bootstatus` answers — the machine, not the app.
@@ -108,13 +106,15 @@ Node — logged in as Expo account `ilya_bohaslauchyk` (Owner). `eas init` has r
 `extra.eas.projectId` and `owner`. **Review `app.json`'s diff after any eas-cli command that writes
 it** (`eas init`, its owner/slug sync, `eas update:configure`): `modifyConfigAsync` writes back the
 config as evaluated with plugins, and so baked the plugin's `CFBundleLocalizations` into it once.
-`eas.json` has one `production` profile, build numbers kept on EAS (`appVersionSource: remote`,
-`autoIncrement`); its EAS environment `production` holds `EXPO_PUBLIC_SUPABASE_TARGET=cloud`,
-`…_URL_CLOUD` and `…_ANON_KEY_CLOUD` (`eas env:list production`, not the repo). The upload is
-filtered by `.easignore` alone ([easignore-replaces-git-ignores](easignore-replaces-git-ignores.md)).
+`eas.json` has one `production` profile (no `preview` profile yet), build numbers kept on EAS
+(`appVersionSource: remote`, `autoIncrement`). Two EAS environments each hold three plaintext
+`EXPO_PUBLIC_SUPABASE_TARGET=cloud`, `…_URL_CLOUD`, `…_ANON_KEY_CLOUD` (`eas env:list <env>`, not the
+repo): `production` names the production project since 2026-10-23, `preview` staging
+([supabase-local-stack](supabase-local-stack.md)). Set one with `eas env:set <env> --name … --value …
+--visibility plaintext --non-interactive` — 25.1.1 deprecates `env:update`. The upload is filtered
+by `.easignore` alone ([easignore-replaces-git-ignores](easignore-replaces-git-ignores.md)).
 **No EAS build has run**; the first is the user's (Apple login, two-factor). **The EAS image's Node
 is unchecked**: `babel.config.js` loads ESM-only Lingui 6 only on Node ≥ 22.12, so if a build fails
 in Babel with `ERR_REQUIRE_ESM`, pin `"node"` in `build.production`.
 
-**`verify:`** asserts presence, EAS config, release keys, locale lists, and three behaviours (`CI`, prebuild
-only if missing, Ruby's non-UTF-8 fallback — once gone, drop the locale bullet). Trust it over README.
+**`verify:`** asserts presence, EAS config, release keys, locale lists, and three behaviours (`CI`, prebuild only if missing, Ruby's non-UTF-8 fallback — once gone, drop the locale bullet). Trust it over README.

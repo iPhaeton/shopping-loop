@@ -26,15 +26,17 @@ npm run ios       # boots an iOS simulator and opens the app in Expo Go
 npm start         # dev server + QR code for Expo Go on a physical device
 ```
 
-### Two databases, chosen by where the app is running
+### Three databases, chosen by where the app is running
 
 | Running on | Database | Where the code arrives |
 |---|---|---|
 | browser (`npm run web`) | local, in Docker | Mailpit at http://127.0.0.1:54324 |
 | iOS simulator (`npm run ios`) | local, in Docker | same |
-| physical device (`npm start`) | cloud | your real inbox |
+| physical device, dev build (`npm start`) | staging, `gvosanjceygakbubjfkv` | your real inbox |
+| TestFlight build (EAS `preview` environment) | staging | your real inbox |
+| App Store build (EAS `production` environment) | production, `squnmieznquwjqchhxrc` | your real inbox |
 
-A phone cannot reach this machine's `127.0.0.1:54321`, which is why it gets the cloud project
+A phone cannot reach this machine's `127.0.0.1:54321`, which is why it gets a cloud project
 instead. The simulator shares the host's loopback, so it stays local with the browser.
 
 **The browser is still the path that works end to end**, and the one to verify against: Mailpit
@@ -42,13 +44,38 @@ makes the six-digit code machine-readable, so the whole sign-in flow can be driv
 a device the code lands in a real inbox and a human has to read it.
 
 The choice is made at runtime in [`src/lib/supabaseTarget.ts`](src/lib/supabaseTarget.ts), not at
-build time — a single `expo start` serves the browser and Expo Go from the same bundle, so nothing
-compiled in could tell them apart. Set `EXPO_PUBLIC_SUPABASE_TARGET=local|cloud` in `.env` to
-override it, which is how you put two clients on one database.
+build time — a single `expo start` serves the browser and the dev build from the same bundle, so
+nothing compiled in could tell them apart. Set `EXPO_PUBLIC_SUPABASE_TARGET=local|cloud` in `.env`
+to override it, which is how you put two clients on one database.
 
-Only `.env` differs between them; the cloud key is blank in `.env.example` and
-[`.env.example`](.env.example) says how to fill it. Everything on web and in the simulator works
-without it.
+`cloud` means whichever project the environment names. A dev `.env` names staging, and its cloud
+key is blank in `.env.example`, which says how to fill it ([`.env.example`](.env.example)).
+Everything on web and in the simulator works without it. Production's URL and key live only in
+EAS's `production` environment and never in a dev `.env`; EAS's `preview` environment carries
+staging's. Load tests (`scripts/load-test.mjs --target cloud --staging`) run on staging only, never
+on production.
+
+**Every backend change is deployed twice: staging first, then production.** That covers
+migrations, Edge Functions and auth config. The CLI stays linked to staging, so a bare command
+reaches staging, and production is always named with `--project-ref`. Never `supabase link` to
+production: every bare command after that would reach production.
+
+```bash
+# staging (the linked project)
+npx supabase db push
+npx supabase functions deploy
+npx supabase config push --project-ref gvosanjceygakbubjfkv
+
+# then production
+npx supabase db push --project-ref squnmieznquwjqchhxrc
+npx supabase functions deploy --project-ref squnmieznquwjqchhxrc
+npx supabase config push --project-ref squnmieznquwjqchhxrc
+```
+
+`db push` asks for that project's database password unless `SUPABASE_DB_PASSWORD` is set. Before a
+`config push`, load `.env` into the shell (`set -a; . ./.env; set +a`): it fills in the mail and
+Google secrets, and the comment at the end of [`supabase/config.toml`](supabase/config.toml) says
+why that matters and how to review the diff.
 
 `npm run ios` needs Xcode plus an iOS simulator runtime, both installed on this machine
 (Xcode 26.6, iOS 26.5). `npm run android` still needs the Android SDK, which is not installed.

@@ -452,26 +452,35 @@ enabled = true
 # JSON string passed through to pg-delta SQL formatting.
 # format_options = "{\"keywordCase\":\"upper\",\"indent\":2,\"maxWidth\":80,\"commaStyle\":\"trailing\"}"
 
-# ─── Production overrides ─────────────────────────────────────────────────────────────────────
+# ─── Remote overrides: production and staging ───────────────────────────────────────────────────
 #
 # Everything above this line is the local stack, and `supabase config push` sends the *whole* root
-# config to the linked project — so every key that is only true locally has to be restated here or
-# it lands in production. Without this block a push would set production's site_url to
-# 127.0.0.1:3000 and let a user request a new code every second.
+# config to the project it targets — so every key that is only true locally has to be restated here
+# or it lands in the cloud. Without these blocks a push would set site_url to 127.0.0.1:3000 and let
+# a user request a new code every second.
 #
-# Remotes are matched to the target by `project_id`, and any key left unset inherits from the root.
-# That inheritance is load-bearing: it is what carries both otp-code.html template overrides to
-# real inboxes. Do not restate them here — they are correct at the root, and a second copy is a
+# There are two cloud projects: production (store builds only) and staging (the dev phone and
+# TestFlight builds). Each block is matched to its project by `project_id`, never by its label, and
+# any key left unset inherits from the root. The two blocks are kept identical on purpose, so a
+# TestFlight build behaves like the store build: a change to one is made to the other in the same
+# edit. That inheritance is load-bearing: it is what carries both otp-code.html template overrides
+# to real inboxes. Do not restate them here — they are correct at the root, and a second copy is a
 # second thing to keep in sync.
 #
-# `config push` has no --dry-run. Run it without --yes so the CLI prints the diff and waits.
+# The link (supabase/.temp/project-ref) stays on staging, and a push names its target:
+#   npx supabase config push --project-ref gvosanjceygakbubjfkv    # staging
+#   npx supabase config push --project-ref squnmieznquwjqchhxrc    # production
+# `config push` has no --dry-run, and its [Y/n] prompt defaults to Y, so any automation applies it.
+# A human reviews by running it without --yes at a real terminal; an agent runs it only to apply,
+# with --yes. Source .env first: RESEND_API_KEY and SUPABASE_AUTH_EXTERNAL_GOOGLE_SECRET resolve at
+# push time, and an empty one pushes a blank secret over a working one.
 [remotes.production]
-project_id = "gvosanjceygakbubjfkv"
+project_id = "squnmieznquwjqchhxrc"
 
 [remotes.production.auth]
-# There is no web deployment; Expo Go on a device is the only real client, so the app's own scheme
+# There is no web deployment; the native app is the only real client, so the app's own scheme
 # (`scheme` in app.json) is the honest value. The code-based OTP flow renders neither of these into
-# an email — they are here so that a push cannot leak a loopback address into production.
+# an email — they are here so that a push cannot leak a loopback address into the cloud.
 site_url = "shopping-list://"
 additional_redirect_urls = ["shopping-list://*"]
 
@@ -500,3 +509,34 @@ sender_name = "ShoppingLoop"
 # built-in mailer allowed. 30 is Supabase's own floor for custom SMTP. Resend's free plan is
 # 100/day, so this is a burst cap, not an allowance.
 email_sent = 30
+
+[remotes.production.storage.vector]
+# The root's `true` is `supabase init`'s default; the app stores no files and no vectors. Vector
+# buckets need a paid plan, so pushing `true` to a free project fails with 402 at the storage step.
+enabled = false
+
+# Staging: identical to production on purpose — the reasons are the comments above.
+[remotes.staging]
+project_id = "gvosanjceygakbubjfkv"
+
+[remotes.staging.auth]
+site_url = "shopping-list://"
+additional_redirect_urls = ["shopping-list://*"]
+
+[remotes.staging.auth.email]
+max_frequency = "60s"
+
+[remotes.staging.auth.email.smtp]
+enabled = true
+host = "smtp.resend.com"
+port = 465
+user = "resend"
+pass = "env(RESEND_API_KEY)"
+admin_email = "no-reply@mail.shopping-loop.com"
+sender_name = "ShoppingLoop"
+
+[remotes.staging.auth.rate_limit]
+email_sent = 30
+
+[remotes.staging.storage.vector]
+enabled = false

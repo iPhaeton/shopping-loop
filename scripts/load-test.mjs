@@ -4,8 +4,8 @@
  * answers. Task 34 (`ai/tasks/34-load-test/description-step-1.md`) holds the design and its reasons.
  *
  *   SUPABASE_SECRET_KEY=… node scripts/load-test.mjs run --target local --users 20 --stages 10,20 --stage-seconds 30
- *   SUPABASE_SECRET_KEY=… node scripts/load-test.mjs run --target cloud --production
- *   SUPABASE_SECRET_KEY=… node scripts/load-test.mjs cleanup --target cloud --production
+ *   SUPABASE_SECRET_KEY=… node scripts/load-test.mjs run --target cloud --staging
+ *   SUPABASE_SECRET_KEY=… node scripts/load-test.mjs cleanup --target cloud --staging
  *
  * `run` creates the accounts (`ramp<NNNN>@ramp.loadtest.invalid`, admin API, no email), signs them
  * in with a per-run password, groups them into households sharing one list, opens phones stage by
@@ -47,7 +47,7 @@ const { positionals, values: args } = parseArgs({
   allowPositionals: true,
   options: {
     target: { type: 'string', default: 'local' },
-    production: { type: 'boolean', default: false },
+    staging: { type: 'boolean', default: false },
     users: { type: 'string', default: '1000' },
     stages: { type: 'string', default: '100,200,300,500,750,1000' },
     'stage-seconds': { type: 'string', default: '180' },
@@ -65,14 +65,14 @@ const { positionals, values: args } = parseArgs({
 
 const command = positionals[0];
 if (command !== 'run' && command !== 'cleanup') {
-  console.error('usage: node scripts/load-test.mjs run|cleanup --target local|cloud [--production] …');
+  console.error('usage: node scripts/load-test.mjs run|cleanup --target local|cloud [--staging] …');
   process.exit(2);
 }
 
 const target = args.target.toUpperCase();
 if (target !== 'LOCAL' && target !== 'CLOUD') throw new Error(`--target must be local or cloud`);
-if (target === 'CLOUD' && !args.production) {
-  console.error('--target cloud is the production project: pass --production to mean it.');
+if (target === 'CLOUD' && !args.staging) {
+  console.error("--target cloud is the staging project (.env's cloud pair): pass --staging to mean it.");
   process.exit(2);
 }
 
