@@ -1,7 +1,7 @@
 # KB Charter
 
-Rules for the knowledgebase under `ai/kb/`. The librarian agents read this file before curating.
-It is **not** auto-loaded into every session — only `ai/kb/INDEX.md` is.
+Rules for the knowledgebase under `ai/kb/`. Any agent writing to it reads this file first. It is
+**not** auto-loaded into every session — only `ai/kb/INDEX.md` is.
 
 ## Why this exists
 
@@ -104,16 +104,47 @@ entries cite each other constantly and every curation pass would light them all 
 
 Run `npm run kb:audit` to execute every check.
 
+## Writing an entry
+
+Any agent may write to `ai/kb/entries/` and `ai/kb/INDEX.md`, at any time — the moment it learns
+something that passes the admission test, not at the end of the step. In order:
+
+1. **Look before writing.** `grep -H '^title:' ai/kb/entries/*.md` lists every entry, demoted ones
+   included; then grep the bodies for the terms that matter. If an entry covers the fact, update
+   that entry.
+2. **Write it in the entry format**, revised by its type's rule — a `decision` is superseded, never
+   edited. `sources:` names the log or commit the fact rests on; `last_verified:` is today.
+3. **Give a mechanically checkable fact a `verify:`** that asserts the invariant, as above. Run it and
+   confirm it exits 0 now, then negative-test it on copies in your scratchpad directory — never the
+   repo — to confirm it would exit non-zero if the fact were violated.
+4. **Index it if there is room.** A new entry gets a line in `INDEX.md` when the index stays within
+   both of its budgets. Otherwise it gets `indexed: false` and a `related:` link from its nearest
+   neighbour. What to shorten, demote, or promote is the deposit's call: only a sweep across steps
+   can tell what nothing has retrieved.
+5. **Review-on-touch is yours.** When your task changes a file an entry links to, re-read the entry
+   and correct it or bump `last_verified`, in the same step.
+6. **Never edit `ai/tasks/**`, and never edit code to make a check pass.** A failing check means the
+   fact changed — fix the entry.
+
+In Claude Code, a hook checks the form of each write as you make it and shows you what it broke;
+anywhere else, run `npm run kb:check`. Neither runs `verify:` commands, so before you finish, run the
+`verify:` of every entry you wrote or changed.
+
 ## Curation rules
 
-1. **The librarian agents are the only writers to `ai/kb/entries/` and `ai/kb/INDEX.md`** — the
-   `librarian`, and the `librarian-worker`s that carry out its plan. Other agents deposit candidate
-   facts by handing them to the librarian; they do not write here. If every agent may append, the
-   KB becomes the sprawl it was built to replace.
-2. **The librarian never edits `ai/tasks/**`.** Journals are immutable, including their outdated
-   parts.
-3. Curation is **task-scoped**: it runs at the end of an `ai/tasks/<n>` step, after the
-   implementation log is written.
+1. **Any agent may write to `ai/kb/entries/` and `ai/kb/INDEX.md`**, under
+   [Writing an entry](#writing-an-entry). The agent with the evidence in front of it writes the fact
+   once; handed on through a log, it is re-read and re-derived by someone who was not there. What
+   holds off sprawl is the admission test, updating over adding, the budgets, the write-time check,
+   and the deposit's sweep.
+2. **Nobody edits `ai/tasks/**`.** Journals are immutable, including their outdated parts.
+3. **The deposit is a sweep, run on request** — `/librarian deposit <task>`, typically once a
+   multi-step task is done, over all of its logs. It catches what the task taught that nobody wrote
+   down, checks the entries agents wrote against this charter, and answers review-on-touch flags.
+   Where two logs disagree, the later one is current. One sweep can cover several tasks
+   (`deposit 34 35`), or, for work done outside any task, every commit since one
+   (`deposit since <commit>`). That form is weaker: with no log the planner has only the diff,
+   which shows what changed but not why.
 4. For each candidate fact, decide exactly one of: **new** / **update** an existing entry /
    **contradicts** an existing entry (write the new truth, mark the loser superseded, link both) /
    **drop** (fails the admission test — say why).
@@ -121,8 +152,8 @@ Run `npm run kb:audit` to execute every check.
 
    | | what it does |
    |---|---|
-   | **Plan — the `librarian`** | reads the audit's flags, every entry's title, the step's log and its `git diff --stat`, and in full only the entries that owe a fact. Writes a work list of every entry the step owes anything, grouped, and edits nothing. |
-   | **Risky groups — `librarian-worker`s, all at once** | every failing `verify:`, every contradiction, every new entry, and every update with a new fact, each with the log line it rests on quoted. |
+   | **Plan — the `librarian`** | reads the audit's flags, every entry's title, the logs (with none, the diff's likeliest files) and the `git diff --stat`, and in full only the entries that owe a fact. Writes a work list of every entry the task owes anything — the entries agents wrote during it included — grouped, and edits nothing. |
+   | **Risky groups — `librarian-worker`s, all at once** | every failing `verify:`, every contradiction, every new entry, and every update with a new fact, each with the log line it rests on quoted — and every entry an agent wrote during the task, held to this charter. |
    | **Review-on-touch groups — then, all at once** | the flagged entries that owe nothing else, grouped around a shared ground file: re-read each against that file's diff, then correct the prose or bump `last_verified`. |
 
    A group holds at most ~6 entries, and no file is in two groups; `INDEX.md` belongs to the one
@@ -147,8 +178,8 @@ Run `npm run kb:audit` to execute every check.
 **An entry holds at most 120 lines, frontmatter included.** This is the budget that compounds:
 `/librarian ask` greps every entry and reads its best matches whole, and every deposit hands each
 entry it touches to a worker that reads it whole, so a long entry is paid for again every time it
-is asked about or touched rather than once when it was written. The deposit planner dedups against
-titles alone, so a title has to say what its entry holds.
+is asked about or touched rather than once when it was written. Writers and the deposit planner
+dedup against titles alone, so a title has to say what its entry holds.
 
 Over budget means one of three things, in the order to try them:
 
@@ -165,9 +196,14 @@ audit red would push whoever tripped it into trimming the prose that earns the e
 instead of the narrative that does not, which is the wrong repair made under pressure. Bring an
 entry under budget when review-on-touch brings you to it anyway.
 
-`INDEX.md` holds at most **25** lines. An entry that nothing has retrieved or referenced across
-**5** task steps is demoted out of the index; its file stays in git and can be promoted back.
-When the index is full, demote before adding.
+`INDEX.md` holds at most **25** lines and **1,800** words. An entry that nothing has retrieved or
+referenced across **5** task steps is demoted out of the index; its file stays in git and can be
+promoted back.
+
+The word budget exists because the line budget alone did not hold: lines grew into paragraphs, and
+by task 35 the 25 lines carried 1,793 words into every session. A line is a hook — enough for an
+agent to know the entry bears on its task — and the entry holds the detail. When the index is full
+on either count, the deposit makes room before adding: shorten the longest lines first, then demote.
 
 A demoted entry stays `status: current` — it is still true, just not worth everyone's context — and
 gains `indexed: false` so the audit knows its absence from the index is deliberate rather than a

@@ -12,6 +12,12 @@
  *
  * Deliberately dependency-free: frontmatter is read as "key: rest of the line, raw", so a
  * verify command containing #, |, or quotes needs no escaping.
+ *
+ * Three modes:
+ *   (none)    the full audit — every `verify:` and the ground-moved check (`npm run kb:audit`)
+ *   --fast    structure only: frontmatter, links, the index, budgets (`npm run kb:check`)
+ *   --hook    --fast for one file, run by Claude Code's PostToolUse hook on every KB write. Exit 2
+ *             shows the agent what its edit broke; budgets stay warnings, as in the other modes.
  */
 
 import { execFileSync, execSync } from 'node:child_process';
@@ -28,6 +34,9 @@ const STATUSES = ['current', 'superseded', 'retired'];
 const REQUIRED = ['id', 'title', 'type', 'status', 'last_verified'];
 const STALE_AFTER_DAYS = 90;
 const INDEX_BUDGET = 25;
+// Words in the whole of INDEX.md, since every one of them loads into every session. The line count
+// alone let lines grow into paragraphs.
+const INDEX_WORD_BUDGET = 1800;
 // Lines per entry, frontmatter included. A warning rather than an error, like the index budget:
 // every `/librarian ask` and every deposit that touches an entry reads it whole, so length is paid
 // for again and again — but a red audit would push whoever tripped it into trimming under
@@ -35,6 +44,33 @@ const INDEX_BUDGET = 25;
 // does not.
 const ENTRY_BUDGET = 120;
 const VERIFY_TIMEOUT_MS = 120_000;
+
+const HOOK = process.argv.includes('--hook');
+// Some `verify:` commands run jest, tsc, or the local Supabase stack — far too slow for a hook.
+const FAST = HOOK || process.argv.includes('--fast');
+
+/**
+ * The file the hook's payload says was just written, if it is in the KB. The hook fires on every
+ * edit in the repo, so anything else exits before any work.
+ */
+function hookTarget() {
+  try {
+    const payload = JSON.parse(readFileSync(0, 'utf8') || '{}');
+    const file = payload?.tool_input?.file_path ?? '';
+    const relative = path.relative(ROOT, path.resolve(ROOT, file));
+    if (relative === 'ai/kb/INDEX.md' || /^ai\/kb\/entries\/[^/]+\.md$/.test(relative)) return relative;
+  } catch {
+    // An unreadable payload is the checker's problem, never the edit's.
+  }
+  return null;
+}
+
+const target = HOOK ? hookTarget() : null;
+if (HOOK) {
+  if (!target) process.exit(0);
+  // A broken checker must never block editing: only exit 2 reaches the agent as a block.
+  process.on('uncaughtException', () => process.exit(0));
+}
 
 const errors = [];
 const warnings = [];
@@ -75,7 +111,7 @@ function git(args) {
 }
 
 /** Ground-moved needs git history; without it the check sits out rather than failing the run. */
-const gitAvailable = (() => {
+const gitAvailable = !FAST && (() => {
   try {
     git(['rev-parse', '--is-inside-work-tree']);
     return true;
@@ -225,6 +261,10 @@ for (const file of files) {
   const withDrift = (note) => [note, drift].filter(Boolean).join('; ');
 
   if (fields.verify) {
+    if (FAST) {
+      rows.push({ slug, mark: 'skip', note: '' });
+      continue;
+    }
     const result = runVerify(fields.verify);
     if (result.ok) {
       rows.push({ slug, mark: 'ok', note: withDrift('') });
@@ -306,10 +346,43 @@ const bullets = index.split('\n').filter((line) => line.startsWith('- ')).length
 if (bullets > INDEX_BUDGET) {
   warnings.push(`ai/kb/INDEX.md: ${bullets} entries listed, budget is ${INDEX_BUDGET} — demote before adding`);
 }
+const words = index.split(/\s+/).filter(Boolean).length;
+if (words > INDEX_WORD_BUDGET) {
+  warnings.push(
+    `ai/kb/INDEX.md: ${words} words, budget is ${INDEX_WORD_BUDGET} — shorten the longest lines, then demote`
+  );
+}
+
+if (HOOK) {
+  // Only what concerns the file just written: deposit workers write side by side, and one must
+  // never be blocked by another's half-finished group.
+  const slug = path.basename(target, '.md');
+  const concerns = (message) =>
+    message.startsWith(`${target}:`) ||
+    (target === 'ai/kb/INDEX.md'
+      ? message.includes('missing from INDEX.md')
+      : message.startsWith('ai/kb/INDEX.md:') && message.includes(`\`${slug}\``));
+  const own = { errors: errors.filter(concerns), warnings: warnings.filter(concerns) };
+
+  if (own.errors.length > 0) {
+    process.stderr.write(
+      `The KB write to ${target} breaks the rules in ai/kb/CHARTER.md:\n\n` +
+        [...own.errors, ...own.warnings].map((message) => `- ${message}`).join('\n') +
+        '\n\nFix it before moving on. A new entry also needs its line in ai/kb/INDEX.md, or ' +
+        '`indexed: false` and a `related:` link from its nearest neighbour.\n'
+    );
+    process.exit(2);
+  }
+  if (own.warnings.length > 0) {
+    const additionalContext = `KB check of ${target}:\n${own.warnings.map((message) => `- ${message}`).join('\n')}`;
+    process.stdout.write(JSON.stringify({ hookSpecificOutput: { hookEventName: 'PostToolUse', additionalContext } }));
+  }
+  process.exit(0);
+}
 
 const width = Math.max(...rows.map((row) => row.slug.length), 0);
 for (const row of rows) {
-  const mark = { ok: '  ok  ', FAIL: ' FAIL ', STALE: 'STALE ', judge: 'judge ', '-': '  --  ' }[row.mark];
+  const mark = { ok: '  ok  ', FAIL: ' FAIL ', STALE: 'STALE ', judge: 'judge ', skip: ' skip ', '-': '  --  ' }[row.mark];
   console.log(`${mark} ${row.slug.padEnd(width)}  ${row.note}`);
 }
 
@@ -319,7 +392,8 @@ for (const error of errors) console.log(`ERROR: ${error}`);
 
 const checked = rows.filter((row) => row.mark === 'ok' || row.mark === 'FAIL').length;
 console.log(
-  `\n${files.length} entries, ${checked} mechanically checked, ` +
+  `\n${files.length} entries, ` +
+    (FAST ? 'structure only (verify: and ground-moved skipped), ' : `${checked} mechanically checked, `) +
     `${errors.length} error(s), ${warnings.length} warning(s)`
 );
 

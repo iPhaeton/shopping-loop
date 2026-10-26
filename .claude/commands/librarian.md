@@ -1,26 +1,40 @@
 ---
-description: Query or curate this project's knowledgebase in ai/kb/. Use `ask <topic>` before stating anything about this project's conventions, constraints, gotchas, or scope that the auto-loaded ai/kb/INDEX.md doesn't already cover — the index is a curated shortlist and `ask` searches every entry, including the ones it omits. Also runs the end-of-step deposit pass (`deposit <n>`) and the staleness audit (`audit`).
-argument-hint: deposit <n> | audit | ask <topic>
+description: Query or curate this project's knowledgebase in ai/kb/. Use `ask <topic>` before stating anything about this project's conventions, constraints, gotchas, or scope that the auto-loaded ai/kb/INDEX.md doesn't already cover — the index is a curated shortlist and `ask` searches every entry, including the ones it omits. Also runs, on request, the deposit sweep — over one or more tasks' logs (`deposit <task> …`) or over every commit since one (`deposit since <commit>`) — and the staleness audit (`audit`).
+argument-hint: deposit <task> [<task> …] | deposit since <commit> [note] | audit | ask <topic>
 allowed-tools: Read, Write, Grep, Glob, Bash(npm run kb:audit), Task, Agent
 ---
 
 Route on `$ARGUMENTS`:
 
-**`deposit <n>`** — one planner, then small worker groups, under the charter's curation rule 5. Do
-not curate the KB yourself: the `librarian` and `librarian-worker` agents are the only writers to
-`ai/kb/entries/`. Their output is not shown to the user otherwise, so you relay it.
+**`deposit`** — the sweep the charter's curation rule 3 describes, run only when the user asks: one
+planner, then small worker groups, under curation rule 5. Do not do the sweep yourself: the
+`librarian` and `librarian-worker` agents do it, and their output is not shown to the user
+otherwise, so you relay it. It takes one of:
 
-1. **Plan.** Spawn the `librarian` subagent with: "Plan the deposit for task step `<n>`. Follow
-   your charter and `ai/kb/CHARTER.md`." plus the implementation log path, and nothing else. **Do
-   not also point it at the step's suggestion document**: the log records where the shipped code
-   diverged from the proposal, so naming both makes it read hundreds of lines twice and reconcile
-   two accounts of the same work.
+- **`deposit <task>`** — one task, e.g. `deposit 35`.
+- **`deposit <task> <task> …`** — several tasks in one sweep, e.g. `deposit 34 35`. The planner's
+  fixed reading — charter, index, audit, every title — is paid once rather than once per task.
+- **`deposit since <commit> [note]`** — work done outside any task: everything after `<commit>`,
+  uncommitted changes included. With no log, the planner reads the diff itself and finds less, since
+  a diff shows what changed but not why. Anything the user writes after the commit is a note on what
+  the change was for, and stands in for the log.
 
-   If its report says `Mode: done`, the step was small and the planner did the work itself: relay
+1. **Plan.** Spawn the `librarian` subagent with: "Plan the deposit for <task `35` | tasks `34`,
+   `35` | every commit since `<commit>`>. Follow your charter and `ai/kb/CHARTER.md`." plus:
+   - for tasks — the paths of every named task's logs, every
+     `ai/tasks/<task>*/implementation-log-step-*.md`, or only the steps the user named;
+   - for `since` — the commit, the user's note verbatim if there is one, and "There are no logs:
+     plan from the diff, as your no-log rules say."
+
+   and nothing else. **Do not also point it at the tasks' descriptions or suggestion documents**: a
+   log records where the shipped code diverged from the proposal, so naming both makes it read
+   hundreds of lines twice and reconcile two accounts of the same work.
+
+   If its report says `Mode: done`, the sweep was small and the planner did the work itself: relay
    the report verbatim and stop.
-2. **Save the plan.** On `Mode: groups`, write the planner's report verbatim to
-   `librarian-plan-step-<n>.md` in your scratchpad directory, before spawning anything. A resume
-   reads it from there rather than from anyone's memory.
+2. **Save the plan.** On `Mode: groups`, write the planner's report verbatim to your scratchpad
+   directory — `librarian-plan-35.md`, `librarian-plan-34-35.md`, or `librarian-plan-since-<commit>.md`
+   — before spawning anything. A resume reads it from there rather than from anyone's memory.
 3. **Risky groups.** Spawn one `librarian-worker` per `R` group, **all in one message**. Hand each
    only:
    - its group's heading and lines from the work list, quoted facts included;
@@ -44,8 +58,8 @@ plan. The entries in that group whose `last_verified` is already today are done;
 skip them.
 
 **`audit`** — run `npm run kb:audit` and summarize. For any failure, say whether the *fact* changed
-or the *check* was wrong. Offer to spawn the librarian to fix the entries; do not edit them from
-here, and never edit project code to make a check pass.
+or the *check* was wrong. Offer to fix the entries under the charter's **Writing an entry**, or to
+spawn the librarian when there are many. Never edit project code to make a check pass.
 
 **`ask <topic>`** — answer inline, no subagent.
 
@@ -70,8 +84,8 @@ Then:
   Mid-task, on your own behalf: note that the KB doesn't constrain this, then read the code and
   carry on — never stall on a miss. For a user's direct question: say plainly that the KB doesn't
   cover it *before* answering from the code, so the miss stays visible rather than papered over.
-- Propose an entry only when the code would actively **mislead** whoever reads it next. That is the
-  admission test in [ai/kb/CHARTER.md](../../ai/kb/CHARTER.md); a topic merely being absent does
+- Write an entry mid-task, or propose one for a user's question, only when the code would actively
+  **mislead** whoever reads it next. That is the admission test in [ai/kb/CHARTER.md](../../ai/kb/CHARTER.md); a topic merely being absent does
   not meet it, and treating every miss as a gap is how the KB inflates.
 
 **No arguments** — list what the KB covers, from `ai/kb/entries/` rather than from the index, for

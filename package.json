@@ -61,6 +61,7 @@
     "test": "jest",
     "typecheck": "tsc --noEmit",
     "kb:audit": "node scripts/kb-audit.mjs",
+    "kb:check": "node scripts/kb-audit.mjs --fast",
     "site:build": "node scripts/build-site.mjs",
     "i18n:extract": "lingui extract --clean",
     "i18n:compile": "lingui compile --typescript",

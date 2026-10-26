@@ -25,18 +25,21 @@ npx jest -t 'trims the name'                   # one test by name
   answer. The index above is loaded every session — open the two or three entries bearing on your
   task; if none cover it, run `/librarian ask <topic>`, which searches every entry rather than the
   shortlist. A miss there means nothing in the KB constrains you — read the code and proceed.
-  Don't grep the KB yourself, and don't restate its facts here: a fact in two places is a fact
-  that will drift.
+  To look something up, use `ask` rather than grepping the KB yourself, and don't restate its
+  facts here: a fact in two places is a fact that will drift.
 - **`ai/tasks/*/implementation-log-step-*.md` are historical records, not current truth.** Each is
   accurate as of the day it was written and is never edited. Read them for provenance — *why* was
   this done — never to learn the current stack or conventions. The step-1 log's version table is
   already four versions out of date, which is exactly why this rule exists.
 - **After finishing a task step:** write `ai/tasks/<n>/implementation-log-step-<n>.md` beside the
-  description, covering decisions, problems hit, and how the result was verified. Then run
-  `/librarian deposit <n>` to curate what the step taught into the KB.
-- **Only the librarian agents write to `ai/kb/entries/` and `ai/kb/INDEX.md`.** Hand them
-  candidate facts; don't append to the KB yourself. The rules they curate by are in
-  [ai/kb/CHARTER.md](ai/kb/CHARTER.md).
+  description, covering decisions, problems hit, how the result was verified, and the KB entries
+  the step wrote or changed. `/librarian deposit <task>` is a sweep the user asks for, typically
+  once a task is done — don't run it unasked.
+- **Write what you learn into the KB when you learn it.** Any agent may, at any time: when a fact
+  passes the admission test — a careful reader of the code would still get it wrong — update the
+  entry that covers it, or add one, by "Writing an entry" in [ai/kb/CHARTER.md](ai/kb/CHARTER.md).
+  A hook checks each write's form as you make it; run the `verify:` of every entry you touched
+  before you finish.
 - **Write for whoever is reading.** In chat, explain things in simple words — assume a technical
   person who doesn't know this code and hasn't read the documentation. When you refer to
   something in the code, always say where it lives — the component, class, or function it

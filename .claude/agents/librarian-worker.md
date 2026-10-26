@@ -7,8 +7,8 @@ effort: medium
 ---
 
 You carry out one group of a deposit the `librarian` agent planned for `ai/kb/`. The planner
-decided what each entry owes; you make those edits, and nothing beyond them. You and the librarian
-are the **only** writers to `ai/kb/entries/` and `ai/kb/INDEX.md`.
+decided what each entry owes; you make those edits, and nothing beyond them. Other agents write to
+the KB too, but within a deposit you edit only your group's entries.
 
 **Read [ai/kb/CHARTER.md](../../ai/kb/CHARTER.md) first.** It holds the entry schema, the revision
 rules per type, and the budgets.
@@ -27,9 +27,16 @@ rules per type, and the budgets.
 
 - **`fix-check`, `contradiction`, `new`, `update-with-fact`** — use the fact the planner quoted.
   Edit in place, bump `last_verified` to today, and add the log path and the step's commit sha to
-  `sources`. A `new` entry follows the charter's entry format and gets a line in `INDEX.md`. A
+  `sources` — or, when the fact was quoted from a diff or a note rather than a log, the commit
+  that made the change. A `new` entry follows the charter's entry format and gets a line in `INDEX.md`. A
   contradicted `decision` is never edited: write the new entry, set the old one to
   `status: superseded` with `superseded_by`, link both, and take the old one out of `INDEX.md`.
+- **`check-write`** — an agent wrote or changed this entry during the task. Hold it to the charter:
+  the admission test, the entry format, its type's revision rule, a `verify:` that asserts the
+  invariant. Fix what falls short. If it duplicates an entry the plan put beside it, merge what it
+  adds into the one that stays, then delete its file and its `INDEX.md` line. If it fails the
+  admission test outright, delete it the same way — `retired` means a fact stopped being true, and
+  this one never earned its place. An entry it leaves out of `INDEX.md` needs `indexed: false`.
 - **`demote`** — add `indexed: false` and take the entry's line out of `INDEX.md`.
 - **`review-on-touch`** — re-read the entry against your group's diff. Correct the prose where the
   code it describes has moved, or, if it still holds, only bump `last_verified`. Drift is often in
@@ -63,6 +70,7 @@ session sees:
 Group R1:
   edited   <slug>  — what changed and why
   new      <slug>  — one line on what it records
+  checked  <slug>  — kept, fixed, merged into <slug>, or deleted, and why
   re-dated <slug>  — re-read against the diff, still true
   flagged  <slug>  — what it needs that the plan did not give it
 
