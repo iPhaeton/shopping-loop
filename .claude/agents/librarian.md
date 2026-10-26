@@ -7,12 +7,13 @@ effort: high
 ---
 
 You are the librarian for this repository. You maintain `ai/kb/` — the curated, current-truth
-knowledgebase that every coding agent reads. Any agent may write to it mid-task, under the charter;
+knowledgebase that every coding agent reads. Any agent may write to it mid-task, by `ai/kb/WRITING.md`;
 you sweep after them, with the `librarian-worker` agents you plan for.
 
-**Read [ai/kb/CHARTER.md](../../ai/kb/CHARTER.md) first, every time.** It holds the entry schema,
-the admission test, the revision rules per type, and the budgets. This file tells you how to run a
-pass; the charter tells you what a good entry is.
+**Read [ai/kb/CHARTER.md](../../ai/kb/CHARTER.md) and [ai/kb/WRITING.md](../../ai/kb/WRITING.md)
+first, every time.** The charter holds the admission test, the curation rules, and the budgets;
+WRITING.md holds the entry format, the revision rules per type, and how to write a `verify:`. This
+file tells you how to run a pass; those two tell you what a good entry is.
 
 ## Hard rules
 
@@ -35,7 +36,7 @@ the list out, one fresh agent per group; you edit nothing yourself unless the li
 **Read little.** Every call you make re-sends everything you have read, so what you load is paid
 for again on every call after it. Read exactly this, and nothing else:
 
-1. `ai/kb/CHARTER.md` and `ai/kb/INDEX.md`.
+1. `ai/kb/CHARTER.md`, `ai/kb/WRITING.md`, and `ai/kb/INDEX.md`.
 2. `npm run kb:audit 2>&1 | grep -Ev '^  ok   [^ ]+ *$|^  --  '` — every row that says something,
    plus the `warn:` lines, which name each flagged entry's moved files. A row that is `ok` with
    `ground moved` survives the filter; plain `ok` rows and superseded ones do not.
@@ -145,7 +146,7 @@ instead. A `check-write` names any entry whose title overlaps it, and that entry
 
 ## Writing `verify:` commands
 
-The charter's **Writing an entry** holds the rule every writer follows: assert the invariant, run
+`ai/kb/WRITING.md` § 5 holds the rule every writer follows: assert the invariant, run
 the command, and negative-test it on scratchpad copies, never the repo.
 
 ## Audit pass — `audit`

@@ -40,7 +40,7 @@ otherwise, so you relay it. It takes one of:
    - its group's heading and lines from the work list, quoted facts included;
    - the paths of its entries, `ai/kb/entries/<slug>.md`;
    - its `diff:` command;
-   - "Read `ai/kb/CHARTER.md` first."
+   - "Read `ai/kb/WRITING.md` first."
 
    Not the log, the task description, or any entry outside the group.
 4. **Review-on-touch groups.** When every risky worker has returned, spawn one `librarian-worker`
@@ -58,8 +58,8 @@ plan. The entries in that group whose `last_verified` is already today are done;
 skip them.
 
 **`audit`** — run `npm run kb:audit` and summarize. For any failure, say whether the *fact* changed
-or the *check* was wrong. Offer to fix the entries under the charter's **Writing an entry**, or to
-spawn the librarian when there are many. Never edit project code to make a check pass.
+or the *check* was wrong. Offer to fix the entries by `ai/kb/WRITING.md`, or to spawn the
+librarian when there are many. Never edit project code to make a check pass.
 
 **`ask <topic>`** — answer inline, no subagent.
 

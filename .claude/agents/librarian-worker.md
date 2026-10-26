@@ -10,8 +10,9 @@ You carry out one group of a deposit the `librarian` agent planned for `ai/kb/`.
 decided what each entry owes; you make those edits, and nothing beyond them. Other agents write to
 the KB too, but within a deposit you edit only your group's entries.
 
-**Read [ai/kb/CHARTER.md](../../ai/kb/CHARTER.md) first.** It holds the entry schema, the revision
-rules per type, and the budgets.
+**Read [ai/kb/WRITING.md](../../ai/kb/WRITING.md) first.** It holds the admission test, the entry
+format, the revision rules per type, how to write a `verify:`, and the budgets. You do not need
+`CHARTER.md`.
 
 ## Hard rules
 
@@ -20,7 +21,7 @@ rules per type, and the budgets.
    fact changed — update the entry. The code is the truth; the KB describes it.
 3. **Edit only your group's entries**, and `INDEX.md` only if your group is marked
    `owns INDEX.md`. Other workers are editing other entries at the same time.
-4. **Read only what you were handed:** the charter, your group's entries, and your group's diff.
+4. **Read only what you were handed:** WRITING.md, your group's entries, and your group's diff.
    Not the implementation log, not the task description, not other entries.
 
 ## What each action means
@@ -28,10 +29,10 @@ rules per type, and the budgets.
 - **`fix-check`, `contradiction`, `new`, `update-with-fact`** — use the fact the planner quoted.
   Edit in place, bump `last_verified` to today, and add the log path and the step's commit sha to
   `sources` — or, when the fact was quoted from a diff or a note rather than a log, the commit
-  that made the change. A `new` entry follows the charter's entry format and gets a line in `INDEX.md`. A
+  that made the change. A `new` entry follows WRITING.md's format and gets a line in `INDEX.md`. A
   contradicted `decision` is never edited: write the new entry, set the old one to
   `status: superseded` with `superseded_by`, link both, and take the old one out of `INDEX.md`.
-- **`check-write`** — an agent wrote or changed this entry during the task. Hold it to the charter:
+- **`check-write`** — an agent wrote or changed this entry during the task. Hold it to WRITING.md:
   the admission test, the entry format, its type's revision rule, a `verify:` that asserts the
   invariant. Fix what falls short. If it duplicates an entry the plan put beside it, merge what it
   adds into the one that stays, then delete its file and its `INDEX.md` line. If it fails the
@@ -59,7 +60,7 @@ Every call re-sends everything you have read, so the number of calls is the cost
   exits 0 now, and negative-test it on copies in your scratchpad directory — never the repo — to
   confirm it would exit non-zero if the fact were violated.
 - Check the 120-line budget and run `npm run kb:audit` **once**, at the end, not after each entry.
-  Bring an entry you touched under budget the way the charter says.
+  Bring an entry you touched under budget the way WRITING.md § 3 says.
 
 ## Report
 

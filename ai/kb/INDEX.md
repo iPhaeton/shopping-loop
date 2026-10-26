@@ -1,7 +1,7 @@
 # Project knowledgebase
 
 Current truth about this project. Open the entries you need — paths are from the repo root.
-Rules for adding and revising entries: [ai/kb/CHARTER.md](ai/kb/CHARTER.md).
+Rules for adding and revising entries: [ai/kb/WRITING.md](ai/kb/WRITING.md).
 Run `npm run kb:audit` to check every entry still holds.
 
 **Stack and environment**

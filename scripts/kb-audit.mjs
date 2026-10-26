@@ -366,7 +366,7 @@ if (HOOK) {
 
   if (own.errors.length > 0) {
     process.stderr.write(
-      `The KB write to ${target} breaks the rules in ai/kb/CHARTER.md:\n\n` +
+      `The KB write to ${target} breaks the rules in ai/kb/WRITING.md:\n\n` +
         [...own.errors, ...own.warnings].map((message) => `- ${message}`).join('\n') +
         '\n\nFix it before moving on. A new entry also needs its line in ai/kb/INDEX.md, or ' +
         '`indexed: false` and a `related:` link from its nearest neighbour.\n'

@@ -35,11 +35,12 @@ npx jest -t 'trims the name'                   # one test by name
   description, covering decisions, problems hit, how the result was verified, and the KB entries
   the step wrote or changed. `/librarian deposit <task>` is a sweep the user asks for, typically
   once a task is done — don't run it unasked.
-- **Write what you learn into the KB when you learn it.** Any agent may, at any time: when a fact
-  passes the admission test — a careful reader of the code would still get it wrong — update the
-  entry that covers it, or add one, by "Writing an entry" in [ai/kb/CHARTER.md](ai/kb/CHARTER.md).
-  A hook checks each write's form as you make it; run the `verify:` of every entry you touched
-  before you finish.
+- **Write what you learn into the KB when you learn it** — any agent, at any time — when a careful
+  reader of the code would still get it wrong. Hand the facts and their evidence to the `kb-writer`
+  agent: it checks for duplicates and writes the entries in its own context, so the KB's rules stay
+  out of yours. Batch what you have into one hand-off, and run one writer at a time. A subagent,
+  which cannot spawn one, writes directly by [ai/kb/WRITING.md](ai/kb/WRITING.md) — as may anyone
+  for a small fix. A hook checks each write's form as it is made.
 - **Write for whoever is reading.** In chat, explain things in simple words — assume a technical
   person who doesn't know this code and hasn't read the documentation. When you refer to
   something in the code, always say where it lives — the component, class, or function it

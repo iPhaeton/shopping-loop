@@ -1,7 +1,8 @@
 # KB Charter
 
-Rules for the knowledgebase under `ai/kb/`. Any agent writing to it reads this file first. It is
-**not** auto-loaded into every session — only `ai/kb/INDEX.md` is.
+Rules for the knowledgebase under `ai/kb/`: why it exists, how it stays true, and how the
+librarian's sweep runs. To write an entry you need only [WRITING.md](WRITING.md). Neither file is
+auto-loaded into every session — only `ai/kb/INDEX.md` is.
 
 ## Why this exists
 
@@ -33,55 +34,16 @@ cycle. What does not: anything restating structure, and anything true only of on
 **Fact inflation is the failure mode.** When torn between adding a new entry and updating an
 existing one, update.
 
-## Entry format
+## Writing and revising entries
 
-```markdown
----
-id: rntl-14-api-changes
-title: RNTL 14 broke render/fireEvent and removed toHaveAccessibilityState
-type: gotcha
-status: current
-tags: [testing, rntl]
-sources: [ai/tasks/1/implementation-log-step-1.md, 6ef87a2]
-last_verified: 2026-08-26
-verify: grep -q '"@testing-library/react-native": "\^14' package.json
-related: [queries-go-through-a11y-labels]
----
-
-<the fact, then why it matters, then what to do about it>
-```
-
-Required: `id` (matches the filename), `title`, `type`, `status`, `last_verified` — plus
-`superseded_by` whenever `status: superseded`, so a dead entry always names its replacement.
-Optional: `tags`, `sources`, `verify`, `related`, `indexed`.
-
-Every slug in `related:` and `superseded_by:` must name a real entry; the audit fails on a link
-that points nowhere.
-
-`type` is one of `convention`, `constraint`, `gotcha`, `decision`, `environment`, `reference`.
-`status` is one of `current`, `superseded`, `retired`.
-
-**Frontmatter values are read as the raw rest of the line** — the audit parser strips nothing, so
-never put an inline `#` comment after a value. A `verify:` command containing `#`, `|`, or quotes is
-fine exactly as you would type it into a shell.
-
-## How each type is revised
-
-| type | revised how |
-|---|---|
-| `decision` | the **decision itself** is never edited — a new entry supersedes it; the old one becomes `status: superseded` with `superseded_by`. Sharpening its `verify:`, `sources`, or wording is a normal in-place edit, since none of that changes what was decided |
-| `environment` | overwritten in place when the machine changes |
-| `gotcha` | `status: retired` once the dependency that caused it is gone |
-| `convention` / `constraint` | edited in place; `verify:` asserts the invariant still holds |
-| `reference` | overwritten; `verify:` pins the version it refers to |
-
-Superseded and retired entries stay in git and stay on disk. They leave `INDEX.md`.
+[WRITING.md](WRITING.md) holds everything a writer needs: the entry format, how each type is
+revised, how to write a `verify:`, and when a new entry joins the index. Every writer reads it; the
+librarian agents read it beside this file.
 
 ## Staying true
 
-`verify:` is a shell command run from the repo root; **exit 0 means the fact still holds**. Prefer a
-command that asserts the invariant rather than one that merely finds the file — `! grep -q
-'useNavigation(' src/screens/*.tsx` is a real check; `test -f src/screens/ListsScreen.tsx` is not.
+`verify:` is a shell command run from the repo root; **exit 0 means the fact still holds**. How to
+write one that asserts the invariant is in [WRITING.md](WRITING.md).
 
 Facts that cannot be checked mechanically (rationale, scope) carry no `verify:`. They rely on
 `last_verified` and on **review-on-touch**: when a task edits a file an entry names, re-read that
@@ -104,36 +66,10 @@ entries cite each other constantly and every curation pass would light them all 
 
 Run `npm run kb:audit` to execute every check.
 
-## Writing an entry
-
-Any agent may write to `ai/kb/entries/` and `ai/kb/INDEX.md`, at any time — the moment it learns
-something that passes the admission test, not at the end of the step. In order:
-
-1. **Look before writing.** `grep -H '^title:' ai/kb/entries/*.md` lists every entry, demoted ones
-   included; then grep the bodies for the terms that matter. If an entry covers the fact, update
-   that entry.
-2. **Write it in the entry format**, revised by its type's rule — a `decision` is superseded, never
-   edited. `sources:` names the log or commit the fact rests on; `last_verified:` is today.
-3. **Give a mechanically checkable fact a `verify:`** that asserts the invariant, as above. Run it and
-   confirm it exits 0 now, then negative-test it on copies in your scratchpad directory — never the
-   repo — to confirm it would exit non-zero if the fact were violated.
-4. **Index it if there is room.** A new entry gets a line in `INDEX.md` when the index stays within
-   both of its budgets. Otherwise it gets `indexed: false` and a `related:` link from its nearest
-   neighbour. What to shorten, demote, or promote is the deposit's call: only a sweep across steps
-   can tell what nothing has retrieved.
-5. **Review-on-touch is yours.** When your task changes a file an entry links to, re-read the entry
-   and correct it or bump `last_verified`, in the same step.
-6. **Never edit `ai/tasks/**`, and never edit code to make a check pass.** A failing check means the
-   fact changed — fix the entry.
-
-In Claude Code, a hook checks the form of each write as you make it and shows you what it broke;
-anywhere else, run `npm run kb:check`. Neither runs `verify:` commands, so before you finish, run the
-`verify:` of every entry you wrote or changed.
-
 ## Curation rules
 
 1. **Any agent may write to `ai/kb/entries/` and `ai/kb/INDEX.md`**, under
-   [Writing an entry](#writing-an-entry). The agent with the evidence in front of it writes the fact
+   [WRITING.md](WRITING.md). The agent with the evidence in front of it writes the fact
    once; handed on through a log, it is re-read and re-derived by someone who was not there. What
    holds off sprawl is the admission test, updating over adding, the budgets, the write-time check,
    and the deposit's sweep.
