@@ -41,6 +41,14 @@ User requests (2026-10-27), verbatim, in order. This whole task comes from them:
 
    So step 4 writes an OpenAI-compatible adapter, and its comparison covers open-weight models
    beside the Claude ones (D2).
+5. Said on 2026-10-28, after step 1 landed, about step 2's entry points on Lists and List detail
+   only:
+   > I want the chat to be available from every screen
+
+   So steps 2 and 5 put a chat button on all six signed-in screens: Lists, List detail, Sharing,
+   Account, Notifications and Blocked people. Sign in, Set name and Chat itself get none. Shown
+   that Lists' and List detail's headers have no room for one in the longer languages, the owner
+   picked a floating button, the same on every screen, over header buttons.
 
 The design is [ai/suggestions/ai-chat.md](../../suggestions/ai-chat.md) (2026-10-26). It is background,
 not scope. **Where it differs from these descriptions, these descriptions win.** The requests overrule

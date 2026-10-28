@@ -4,9 +4,9 @@ title: Every color and font comes from src/theme.ts, read at render through them
 type: convention
 status: current
 tags: [styling, theme, fonts, contrast]
-sources: [ai/tasks/1/implementation-log-step-1.md, ai/tasks/2/implementation-log-step-2.md, ai/tasks/20-ux/description-step-1.md, ai/tasks/20-ux/implementation-log-step-1.md, ai/tasks/20-ux/implementation-log-step-2.md, ai/tasks/20-ux/implementation-log-step-3.md, ai/tasks/20-ux/implementation-log-step-4.md, ai/tasks/20-ux/description-step-5.md, ai/tasks/20-ux/implementation-log-step-5.md, src/state/bands.test.ts, src/theme.test.ts, ai/tasks/35-testflight-staging/implementation-log-step-2.md]
-last_verified: 2026-10-23
-verify: for k in $(sed -n '/^export type Palette = {/,/^};/p' src/theme.ts | grep -oE '^  [a-zA-Z]+:' | tr -d ' :'); do grep -rqE "colors\.$k\b" src --include='*.ts' --include='*.tsx' --exclude=theme.ts --exclude='*.test.*' || exit 1; done; for g in fonts spacing radius; do for k in $(sed -n "/^export const $g = {/,/^};/p" src/theme.ts | grep -oE '^  [a-zA-Z]+:' | tr -d ' :'); do grep -rqE "$g\.$k\b" src --include='*.ts' --include='*.tsx' --exclude=theme.ts --exclude='*.test.*' || exit 1; done; done; test -z "$(grep -rnE '#[0-9a-fA-F]{3,8}|rgba?\(' src --include='*.ts' --include='*.tsx' | grep -v src/theme.ts)" && test "$(grep -rl 'StyleSheet.create' src --include='*.tsx' | grep -v '\.test\.')" = src/state/ThemeContext.tsx && ! grep -rq 'fontWeight' src --include='*.tsx' && ! grep -rqE "from '@expo-google-fonts/[a-z0-9-]+'" src && ! grep -q 'export const colors' src/theme.ts && grep -q "(\['text', 'textSecondary', 'error', 'primary'\] as const)" src/theme.test.ts
+sources: [ai/tasks/1/implementation-log-step-1.md, ai/tasks/2/implementation-log-step-2.md, ai/tasks/20-ux/description-step-1.md, ai/tasks/20-ux/implementation-log-step-1.md, ai/tasks/20-ux/implementation-log-step-2.md, ai/tasks/20-ux/implementation-log-step-3.md, ai/tasks/20-ux/implementation-log-step-4.md, ai/tasks/20-ux/description-step-5.md, ai/tasks/20-ux/implementation-log-step-5.md, src/state/bands.test.ts, src/theme.test.ts, ai/tasks/35-testflight-staging/implementation-log-step-2.md, ai/tasks/36-ai-chat/implementation-log-step-2.md]
+last_verified: 2026-10-28
+verify: for k in $(sed -n '/^export type Palette = {/,/^};/p' src/theme.ts | grep -oE '^  [a-zA-Z]+:' | tr -d ' :'); do grep -rqE "colors\.$k\b" src --include='*.ts' --include='*.tsx' --exclude=theme.ts --exclude='*.test.*' || exit 1; done; for g in fonts spacing radius; do for k in $(sed -n "/^export const $g = {/,/^};/p" src/theme.ts | grep -oE '^  [a-zA-Z]+:' | tr -d ' :'); do grep -rqE "$g\.$k\b" src --include='*.ts' --include='*.tsx' --exclude=theme.ts --exclude='*.test.*' || exit 1; done; done; test -z "$(grep -rnE '#[0-9a-fA-F]{3,8}|rgba?\(' src --include='*.ts' --include='*.tsx' | grep -v src/theme.ts)" && test "$(grep -rl 'StyleSheet.create' src --include='*.tsx' | grep -v '\.test\.')" = src/state/ThemeContext.tsx && ! grep -rq 'fontWeight' src --include='*.tsx' && ! grep -rqE "from '@expo-google-fonts/[a-z0-9-]+'" src && ! grep -q 'export const colors' src/theme.ts && [ "$(grep -c "'#2e3460'" src/theme.ts)" = 2 ] && grep -q "(\['text', 'textSecondary', 'error', 'primary'\] as const)" src/theme.test.ts
 related: [queries-go-through-a11y-labels, theme-reaches-native-surfaces, recycled-text-input-keeps-letter-spacing, phone-is-the-product, theme-provider-suites-fake-the-clock, supabase-target-picked-at-runtime]
 indexed: false
 ---
@@ -58,6 +58,13 @@ surface, below AA. Hints and field labels use `textSecondary`, sampled from the 
 `surface`, the banner, `cardFill` composited over the sky and bands 0–2, `fieldFill`, the segmented
 track — plus `onPrimary`/`onError` on their fills. A new surface goes into its list; a new body-text
 ink goes into its inks.
+
+**By day, `primary` is the darkest band's colour.** `day.primary` and `day.bands[5]` are both
+`#2e3460`, so a `primary` fill floating over deep rows disappears: contrast 1.00 on band 5, 1.52 on
+band 4, 1.89 on band 3 (`contrastRatio` in `src/state/bands.ts`). Night's are different. The
+floating chat button (task 36) therefore carries a 2 pt `surface` ring; its weakest contrast
+against anything it can sit on, both themes, is 4.74 (night, band 0). Anything else filled with
+`primary` that floats over rows needs the same ring. The `verify:` pins the shared hex.
 
 **`cardFill` assumes the blur under it.** It is `surface` at 0.74, sampled from mockups that
 composite the card over a *blurred* backdrop (`Card`, `expo-blur`). A translucent fill alone shows

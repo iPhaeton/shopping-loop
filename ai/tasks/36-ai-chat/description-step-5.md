@@ -113,6 +113,8 @@ Takes navigation props, never `useNavigation()`, and draws its own header, Back 
   ([queries-go-through-a11y-labels](../../kb/entries/queries-go-through-a11y-labels.md)). A reply that
   finishes streaming is announced once, as a whole, not word by word.
 - **Keyboard:** use `useKeyboardReveal` or the existing keyboard handling, matched to step 2's image.
+  While the keyboard is up, the header collapses to its row (Back, a small `AI assistant`, New chat)
+  over the hill's edge (`chat-screen-keyboard`): the full header left the SE 33 pt of conversation.
 
 ### `Lists` and `ListDetail` accept `showDeleted`
 
@@ -124,8 +126,13 @@ Takes navigation props, never `useNavigation()`, and draws its own header, Back 
 
 ### Entry points and the production gate
 
-- **The button(s):** the ones step 2's sign-off chose, with the chat glyph copied into `icons.tsx`
-  from the harness. On List detail, the button passes `{ listId }`.
+- **The button:** one floating round chat button on every signed-in screen (request 5): Lists, List
+  detail, Sharing, Account, Notifications and Blocked people, where step 2's images put it, with the
+  chat glyph copied into `icons.tsx` from the harness. On List detail and Sharing, it passes
+  `{ listId }`.
+  - It hides while the keyboard is up.
+  - Each screen's scroll gets a bottom inset of the clearance step 2's log gives, so its last row
+    comes out from under the button.
 - **`chatAvailable()`** in `supabaseTarget.ts`, beside `onStaging()`: true on the local target and on
   staging, false on production (D8).
   - Entry points render only when it is true.
@@ -188,6 +195,8 @@ Jest, by a11y labels, with `chatApi` mocked at its module seam.
   - Stop aborts;
   - send is disabled when the text is blank.
 - **Lists and ListDetail:** the `showDeleted` param starts the bin, and a param change follows.
+- **The entry points:** each of the six screens shows the chat button, and it navigates to `Chat`,
+  with `{ listId }` from List detail and Sharing.
 - **`chatAvailable()`:** for local, staging and production. The entry points and the Account card
   hide on production.
 

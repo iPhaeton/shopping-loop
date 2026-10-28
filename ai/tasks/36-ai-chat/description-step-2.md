@@ -10,7 +10,8 @@ its images, and takes every visible string and a11y label from its log.
 
 [phone-is-the-product](../../kb/entries/phone-is-the-product.md): the mockups in `ai/ux/primary/` are
 the design, rendered by [ai/ux/source/](../../ux/source/README.md) and never hand-edited. This task
-adds a screen, a consent sheet, an Account card and an entry point on at least one header.
+adds a screen, a consent sheet, an Account card and an entry point on every signed-in screen
+(request 5 in step 1).
 
 ## What the chat shows (from steps 1 and 3)
 
@@ -71,13 +72,17 @@ update the harness README's component list and scene keys as you go.
   'danger'`, `ellipsis`), `IconButton`, `EmptyState`, `ErrorBanner`, `TextField`, `Avatar`, and
   `Spinner`. A message bubble is new; derive its radius, padding and colours from `theme.ts` tokens
   ([theme-tokens-only](../../kb/entries/theme-tokens-only.md)).
-- **Entry points, behind scene keys** that default to today's header, so existing scenes render
-  unchanged:
-  - **Lists:** a fourth round 36 pt button in the header (mode, bell, person, chat), or in place of
-    one of them.
-  - **List detail:** a round button in its header. A chat opened from a list starts with that list
-    open in its context (step 1's `openList`).
-  Draw both. The owner decides which ship.
+- **Entry points on every signed-in screen** (request 5): **one floating round chat button**, in the
+  same place on Lists, List detail, Sharing, Account, Notifications and Blocked people (the owner's
+  pick, 2026-10-28). It sits behind a scene key that is off by default, so existing scenes render
+  unchanged. Sign in, Set name and Chat itself get none: the chat needs a signed-in account with a
+  name. A chat opened from List detail or Sharing starts with that list open in its context (step
+  1's `openList`).
+  - **Why not a header button:** Lists' title would keep ~20 pt at 390 wide and ~5 pt on the SE
+    beside a fourth round button (task 28 measured 67.6 and 52.6 pt with three), and its 10–11-letter
+    translations (`Mes listes`, `Moje listy`, `Omat listat`) would collide. List detail's Rename and
+    Share were already trimmed to fit in task 29; another 48 pt pushes Share off screen in pl, ru,
+    es and others.
 
 ## The images
 
@@ -86,7 +91,10 @@ Each in day (`-quiet-horizon.png`) and night (`-quiet-horizon-moonlit.png`), 390
 | file stem | state |
 |---|---|
 | `lists-screen-chat` | Lists at rest with the chat button |
-| `list-detail-screen-chat` | List detail at rest with the chat button |
+| `list-detail-screen-chat` | List detail at rest with the chat button, the owner's Rename present |
+| `sharing-screen-chat` | Sharing at rest with the chat button |
+| `notifications-screen-chat` | Notifications at rest with the chat button |
+| `blocked-people-screen-chat` | Blocked people at rest with the chat button |
 | `chat-screen-new` | a new chat: the intro and examples, composer empty |
 | `chat-screen` | a conversation, about a screen and a half, scrolled to its end. It holds a short exchange; a reply with five `• ` lines; a theme note and an "Opened Groceries" note; a long list name in a reply |
 | `chat-screen-working` | a turn running: the working line, the reply's first words, Stop in the composer |
@@ -95,19 +103,21 @@ Each in day (`-quiet-horizon.png`) and night (`-quiet-horizon-moonlit.png`), 390
 | `chat-screen-over-quota` | out of today's allowance |
 | `chat-screen-outdated` | the "assistant was updated" state with New chat. The "this chat is long" state, if it looks different |
 | `chat-consent` | the consent sheet |
-| `account-screen-assistant` | resting Account with the assistant card, on |
+| `account-screen-assistant` | resting Account with the assistant card, on, and the chat button |
 
-**Do not redraw or overwrite** any existing mockup. That includes the `lists-screen-*` and
-`list-detail-screen-*` images the new header would make out of date. Whether the new images supersede
-them, and whether to re-render that family, is the owner's call. Ask.
+**Do not redraw or overwrite** any existing mockup. That includes every `lists-screen-*`,
+`list-detail-screen-*`, `sharing-screen-*`, `account-screen-*`, `notifications-screen-*` and
+`blocked-people-screen-*` image the new headers would make out of date. Whether the new images
+supersede them, and whether to re-render those families, is the owner's call. Ask.
 
 ## What the images must settle
 
 Record each answer in the log, with the owner's sign-off.
 
-- **The header fits.** With a fourth button, measure the gap between the title's end and the first
-  button at 390×844, at 402×874 (iPhone 18 Pro), and at 375×667 (SE). Do the same for List detail's
-  header, with an owner's rename button present.
+- **Where the floating button sits.** At 390×844, at 402×874 (iPhone 18 Pro), and at 375×667 (SE),
+  on each of the six screens: its rect, which controls it covers at rest, the clearance a scroll's
+  end needs so its last row comes out from under it, and the contrast of its fill against whatever
+  lies under it.
 - **What survives leaving the screen.** Nothing new to draw: D7 keeps the conversation while the app
   runs. Say whether returning scrolls to the end.
 - **Every visible string and every a11y label, listed in the log.** For each button, add a "Fits
@@ -122,8 +132,8 @@ Record each answer in the log, with the owner's sign-off.
   is deliberate, and named in the log.
 - Existing scenes render byte-identical to their committed PNGs. Check three: `lists-screen-search`,
   `account-screen-links`, `notifications-screen`.
-- **The owner signs off.** Show the images in pairs, day and night. Record what they chose: the entry
-  points and the glyph.
+- **The owner signs off.** Show the images in pairs, day and night. Record what they chose: the glyph,
+  and the floating button's look and place.
 
 ## After this step
 

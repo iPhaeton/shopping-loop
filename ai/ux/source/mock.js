@@ -49,9 +49,15 @@ const ICON = {
   // New (task 28): BellIcon and PersonIcon, same style. Step 3 copies these paths into icons.tsx.
   bell: '<path d="M6.5 10.5a5.5 5.5 0 0 1 11 0c0 4 1 6 2.5 7H4c1.5-1 2.5-3 2.5-7z" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M10 20.5a2 2 0 0 0 4 0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
   person: '<circle cx="12" cy="7.5" r="3.5" stroke-width="2"/><path d="M5 20.5c0-3.6 3.1-6 7-6s7 2.4 7 6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
+  // New (task 36), same style. Step 5 copies the chosen ones into icons.tsx. `chat`, a speech bubble, is
+  // the default; `sparkle` the alternative shown to the owner; `stop` the composer's Stop, its square
+  // filled in the glyph's colour (`CURRENT`, which `icon` fills in).
+  chat: '<path d="M6.5 4.5h11a3 3 0 0 1 3 3v7a3 3 0 0 1-3 3H11l-4.5 3.5v-3.5a3 3 0 0 1-3-3v-7a3 3 0 0 1 3-3z" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
+  sparkle: '<path d="M11 3.5c.6 3.9 2.6 5.9 6.5 6.5-3.9.6-5.9 2.6-6.5 6.5-.6-3.9-2.6-5.9-6.5-6.5 3.9-.6 5.9-2.6 6.5-6.5z" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M18 15.5c.2 1.2.8 1.8 2 2-1.2.2-1.8.8-2 2-.2-1.2-.8-1.8-2-2 1.2-.2 1.8-.8 2-2z" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
+  stop: '<rect x="7.5" y="7.5" width="9" height="9" rx="2" fill="CURRENT" stroke-width="2" stroke-linejoin="round"/>',
 };
 const icon = (name, color, size) =>
-  `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="${color}">${ICON[name]}</svg>`;
+  `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="${color}">${ICON[name].replaceAll('CURRENT', color)}</svg>`;
 // GoogleIcon: the G in Google's own four colours (theme.ts `google`), 20 on its 18 box, both themes.
 const GOOGLE_G = `<svg width="20" height="20" viewBox="0 0 18 18">
   <path fill="#ea4335" d="M9 3.48c1.69 0 2.83.73 3.48 1.34l2.54-2.48C13.46.89 11.43 0 9 0 5.48 0 2.44 2.02.96 4.96l2.91 2.26C4.6 5.05 6.62 3.48 9 3.48z"/>
@@ -70,7 +76,22 @@ function IconButton({ fill, outline, glyph, dot, disabled }) {
   const d = dot
     ? V({ position: 'absolute', top: -2, right: -2, width: 12, height: 12, borderRadius: 999, backgroundColor: C.primary, border: `2px solid ${C.skyTop}` })
     : '';
-  return V(style, glyph + d);
+  // `ib`: what the chat button's measure looks for under it.
+  return V(style, glyph + d, 'ib');
+}
+
+// ---------- New (task 36): the chat button, floating on every signed-in screen ----------
+// The owner's pick over a header button: Lists' and List detail's headers have no room left for one in
+// the longer languages. 52 round (the `lg` pill's and the Add bar's height), `primary`, the glyph 24 in
+// `onPrimary`, the Add bar's shadow; 20 from the right, the cards' edge, and 16 above the safe area's
+// bottom. A 2 pt `surface` ring, as the unread dots are cut out: by day `primary` is the darkest bands'
+// navy, and the disc alone vanished over List detail's last rows. Over the content, under the status
+// bar and home indicator. Scene key `chat`: `true` draws the bubble, `'alt'` the sparkle.
+const FAB = 52, FAB_RIGHT = 20, FAB_LIFT = 16;
+function ChatButton(s) {
+  if (!s.chat) return '';
+  return V({ position: 'absolute', right: FAB_RIGHT, top: H - INSET_BOTTOM - FAB_LIFT - FAB, width: FAB, height: FAB, borderRadius: 999, border: `2px solid ${C.surface}`, backgroundColor: C.primary, alignItems: 'center', justifyContent: 'center', boxShadow: `0px 3px 16px ${C.barShadow}`, zIndex: 4 },
+    icon(s.chat === 'alt' ? 'sparkle' : 'chat', C.onPrimary, 24), 'fab');
 }
 
 // ---------- PillButton (sm 36 / md 46 / lg 52; outline, filled, danger; tone danger) ----------
@@ -183,11 +204,14 @@ function Sentence({ text }) {
 }
 
 // ---------- ShowDeletedToggle ----------
+// Its switch alone: Account's assistant card reuses it (task 36).
+const Switch = (checked) =>
+  V({ width: 36, height: 22, borderRadius: 999, padding: 2, justifyContent: 'center', backgroundColor: checked ? C.primary : C.switchTrack },
+    V({ width: 18, height: 18, borderRadius: 999, alignSelf: checked ? 'flex-end' : 'flex-start', backgroundColor: checked ? C.onPrimary : C.switchKnob }));
 function Toggle({ checked, label }) {
   return R(
     { alignItems: 'center', gap: 12, paddingLeft: 24, paddingRight: 24, paddingTop: 8, paddingBottom: 8, alignSelf: 'flex-start' },
-    V({ width: 36, height: 22, borderRadius: 999, padding: 2, justifyContent: 'center', backgroundColor: checked ? C.primary : C.switchTrack },
-      V({ width: 18, height: 18, borderRadius: 999, alignSelf: checked ? 'flex-end' : 'flex-start', backgroundColor: checked ? C.onPrimary : C.switchKnob })) +
+    Switch(checked) +
       T({ fontFamily: fontOf.sans, fontSize: 17, color: C.text }, label)
   );
 }
@@ -364,6 +388,7 @@ function HomeIndicator() {
 }
 function shadeHomeIndicator(root) {
   const home = root.querySelector('.home');
+  if (!home) return; // The keyboard is up (Chat's `keyboard`): it covers the indicator.
   home.style.display = 'none';
   let e = document.elementFromPoint(W / 2, H - 10), bg = 'rgba(0, 0, 0, 0)';
   while (e && (bg = getComputedStyle(e).backgroundColor) === 'rgba(0, 0, 0, 0)') e = e.parentElement;
@@ -371,6 +396,38 @@ function shadeHomeIndicator(root) {
   const [r, g, b] = bg.match(/\d+/g).map(Number);
   const dark = 0.2126 * r + 0.7152 * g + 0.0722 * b < 140;
   home.style.backgroundColor = dark ? 'rgba(244,244,250,0.9)' : C.text;
+}
+
+// ---------- New (task 36): iOS's letter keyboard, for Chat's `keyboard` ----------
+// Traced off task 20 step 1's 17e shots (`sign-in-email-keyboard-{day,night}.png`, 390×844 @3x). The
+// system's own drawing, so Apple's colours stand as literals, as AppleButton's do. 307 tall (its top at
+// 537), top corners 26; rows of 43 tall keys 11 apart, the first at 24 in; keys 32.3 wide at a 38.3 pitch
+// from 6.7, the second row half a pitch in; shift and delete 43.6, then 123, space and a grey return, as
+// a multi-line field shows it. The shot is an email field's, which has no QuickType row: a chat field's
+// keyboard likely adds one above the keys (unverified, the simulator not booted).
+const KB_H = 307;
+const KB_LOOK = {
+  day: { panel: '#d8dde6', rim: '#e9f1f7', key: '#fdffff', ink: '#000000' },
+  night: { panel: '#171a26', rim: '#2f3650', key: '#3d3f48', ink: '#ffffff' },
+};
+function Keyboard() {
+  const k = KB_LOOK[THEME];
+  const KEY_H = 43, PITCH = 38.3, KEY_W = 32.3, ROW = 54, TOP = 24;
+  const key = (x, y, w, face, size = 23) => V({ position: 'absolute', left: x, top: y, width: w, height: KEY_H, borderRadius: 8.5, backgroundColor: k.key, alignItems: 'center', justifyContent: 'center' },
+    face ? T({ fontFamily: '-apple-system, system-ui', fontSize: size, color: k.ink }, face) : '');
+  const row = (letters, x0, y) => [...letters].map((c, i) => key(x0 + i * PITCH, y, KEY_W, c)).join('');
+  const glyph = (d) => `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="${k.ink}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+  const keys =
+    row('qwertyuiop', 6.7, TOP) +
+    row('asdfghjkl', 6.7 + PITCH / 2, TOP + ROW) +
+    V({ position: 'absolute', left: 6.7, top: TOP + 2 * ROW, width: 43.6, height: KEY_H, borderRadius: 8.5, backgroundColor: k.key, alignItems: 'center', justifyContent: 'center' }, glyph('<path d="M12 4.5l7.5 8H15v6.5H9v-6.5H4.5z"/>')) +
+    row('zxcvbnm', 64, TOP + 2 * ROW) +
+    V({ position: 'absolute', left: 340, top: TOP + 2 * ROW, width: 43.6, height: KEY_H, borderRadius: 8.5, backgroundColor: k.key, alignItems: 'center', justifyContent: 'center' }, glyph('<path d="M9 6h11v12H9l-6-6z"/><path d="M12 9.5l5 5M17 9.5l-5 5"/>')) +
+    key(6.7, TOP + 3 * ROW, 89.6, '123', 18) +
+    key(102.3, TOP + 3 * ROW, 185.4, '') +
+    key(293.7, TOP + 3 * ROW, 90, 'return', 18);
+  const mic = V({ position: 'absolute', left: 336, top: 250 }, glyph('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/>'));
+  return V({ position: 'absolute', left: 0, right: 0, top: H - KB_H, height: KB_H, borderTopLeftRadius: 26, borderTopRightRadius: 26, backgroundColor: k.panel, borderTop: `1px solid ${k.rim}`, zIndex: 3 }, keys + mic, 'keyboard');
 }
 
 // ---------- Account and Sign in: what their screens share ----------
@@ -516,7 +573,7 @@ function ListsScreen(s) {
     : Band(0, s.empty ? EmptyState({ ...s.empty, ink: band(0).ink }) : '', { minHeight: SKY_HEIGHT });
   return V({ width: W, height: H, overflow: 'hidden', backgroundColor: ground.color },
     V({ position: 'absolute', top: 0, left: 0, right: 0, height: SKY_HEIGHT }, Sky(SKY_HEIGHT)) +
-    V({}, header + body) + StatusBar() + HomeIndicator());
+    V({}, header + body) + ChatButton(s) + StatusBar() + HomeIndicator());
 }
 
 function ListDetailScreen(s) {
@@ -537,7 +594,7 @@ function ListDetailScreen(s) {
   const header = V({ backgroundColor: C.skyHorizon }, block + Hillside({ ground: band(0).color, children: s.toggle ? Toggle(s.toggle) : '' }));
   const body = rows.length ? rows.map((r, i) => ItemRow(r, i, s.editable !== false)).join('') : (s.empty ? EmptyState({ ...s.empty, ink: last.ink }) : '');
   return V({ width: W, height: H, overflow: 'hidden', backgroundColor: last.color },
-    V({ paddingBottom: INSET_BOTTOM + 24 }, header + body) + StatusBar() + HomeIndicator());
+    V({ paddingBottom: INSET_BOTTOM + 24 }, header + body) + ChatButton(s) + StatusBar() + HomeIndicator());
 }
 
 // AccountScreen: its `useStyles`. Cards x 20–370, 10 apart, padded 20 (content 21 in, rim included),
@@ -595,6 +652,14 @@ function AccountScreen(s) {
   // New (task 28): `blocked` adds the Blocked people card between Appearance and the sign-out card,
   // one outline pill at the action cards' size.
   const blockedCard = s.blocked ? actionCard(PillButton({ label: 'Blocked people', size: 'lg' })) : '';
+  // New (task 36): `assistant` (`'on'`/`'off'`) adds the AI assistant's card after Appearance: label and
+  // value as the profile card sets them, the Show-deleted switch opposite, as Edit sits opposite the
+  // name, and what turning it on means under them (15/21 `textSecondary`, as a confirm's sentence).
+  const assistantCard = s.assistant
+    ? card({ paddingTop: 14, paddingBottom: 16 },
+      R({ alignItems: 'center', gap: 12 }, V({ flex: '1 1 0' }, label('AI assistant') + value(s.assistant === 'on' ? 'On' : 'Off')) + Switch(s.assistant === 'on')) +
+      T({ marginTop: 8, fontFamily: fontOf.sans, fontSize: 15, lineHeight: '21px', color: C.textSecondary }, ASSISTANT_NOTE).replace('class="t"', 'class="t anote"'))
+    : '';
   // New (task 32): `links` adds the website's pages under the last card, on the sky — 15/21
   // `textSecondary`, underlined, centred and wrapping, a gap (not a `·`) between them. `true` draws
   // the English labels; an array, another language's.
@@ -605,9 +670,10 @@ function AccountScreen(s) {
     : '';
 
   return Framed(s, 'Account', '',
-    V({ marginTop: 12, paddingLeft: 20, paddingRight: 20, gap: 10 }, profile + appearance + blockedCard + signOut + deleteCard) + links);
+    V({ marginTop: 12, paddingLeft: 20, paddingRight: 20, gap: 10 }, profile + appearance + assistantCard + blockedCard + signOut + deleteCard) + links);
 }
 const SITE_LINKS = ['Privacy Policy', 'Terms of Use', 'Support'];
+const ASSISTANT_NOTE = 'Your messages, and what the assistant reads to answer them, go to Anthropic. Turning it off clears the chat.';
 
 // Account's frame: the fixed ScreenSky, and one scroll view holding the header, `body`, the spacer
 // (flex 1, at least 64) and HorizonFooter. Scrolled (`scroll`, `reveal`, `end`), the sky's top slice is
@@ -622,7 +688,7 @@ function Framed(s, title, right, body) {
     V({ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }, ScreenSky()) +
     V({ position: 'absolute', top: -scroll, left: 0, right: 0 }, content, 'content') +
     (scroll || s.reveal || s.end ? V({ position: 'absolute', top: 0, left: 0, right: 0, height: INSET, overflow: 'hidden' }, ScreenSky()) : '') +
-    StatusBar() + HomeIndicator());
+    ChatButton(s) + StatusBar() + HomeIndicator());
 }
 
 // SignInScreen's email phase in AuthFrame: the name (serif 43/54) at inset + 82, the card's top at
@@ -786,7 +852,115 @@ function SharingScreen(s) {
     (manageable ? '' : hint('Only an owner can change who has access.')) +
     invited);
   return V({ width: W, height: H, overflow: 'hidden', backgroundColor: ground.color },
-    V({ paddingBottom: INSET_BOTTOM + 24 }, header + body) + StatusBar() + HomeIndicator());
+    V({ paddingBottom: INSET_BOTTOM + 24 }, header + body) + ChatButton(s) + StatusBar() + HomeIndicator());
+}
+
+// ---------- New (task 36): ChatScreen ----------
+// Sharing's pinned header (Back; `New chat` opposite it, an `sm` outline pill as Notifications'
+// `Blocked people`; the title, serif 40/52, which is the AI label) over Hillside on band 0. Not Account's
+// frame: `Framed` scrolls Back and New chat away at a conversation's end, which is where a chat sits.
+// Under the header, the conversation on band 0's land: a column of typed entries x 20–370, 12 apart, so
+// step 6's cards join it as more kinds. The composer is pinned 8 above the safe area, or 8 above the
+// keyboard (`keyboard`). `end` scrolls the conversation to its last entry; `consent` veils the screen in
+// the sky and lays the consent sheet over it.
+//   user       right-aligned bubble, `primary`, 17/23 `onPrimary`, radius 20 (`radius.lg`), at least 56
+//              from the left
+//   assistant  a Card the column's width, 17/23 `text`; `• ` lines kept as written, long names wrapping
+//   working    the spinner and a 15/21 line in `landHint` (band 0's AA ink), while a tool runs
+//   note       a device action: one centred 15/21 `landHint` line
+//   error      ErrorBanner, its screen margins dropped
+//   notice     a Card: a 16/22 sentence, and `action` as a filled `md` pill under it
+//   intro      a new chat's Card: what it is, then example requests as outline pills
+// `dim` fades an entry, as an outdated or full chat's old entries are.
+const CHAT_TEXT = { fontFamily: fontOf.sans, fontSize: 17, lineHeight: '23px' };
+const quiet = (t, style = {}) => T({ fontFamily: fontOf.sans, fontSize: 15, lineHeight: '21px', color: C.landHint, ...style }, t);
+const CHAT_INTRO = "I'm an AI assistant for your lists. I can add, tick off and remove items, make and share lists, and change settings, all from a message. I can get things wrong, so check what I've done.";
+// Fixed copy every user sees, so they name no list and no person: tapping one fills the composer to edit.
+const CHAT_EXAMPLES = ['Add milk and eggs to my list', "What's still left to buy?", 'Share a list with a friend', 'Switch to the night theme'];
+function ChatEntry(e) {
+  const html = {
+    user: () => R({ justifyContent: 'flex-end', paddingLeft: 56 },
+      V({ flex: '0 1 auto', paddingLeft: 14, paddingRight: 14, paddingTop: 10, paddingBottom: 10, borderRadius: 20, backgroundColor: C.primary },
+        T({ ...CHAT_TEXT, color: C.onPrimary }, e.text)), 'bubble'),
+    assistant: () => Card({ paddingLeft: 16, paddingRight: 16, paddingTop: 12, paddingBottom: 12 }, T({ ...CHAT_TEXT, color: C.text }, e.text)),
+    working: () => R({ alignItems: 'center', gap: 10, paddingLeft: 4 }, Spinner(C.landHint) + quiet(e.text)),
+    note: () => quiet(e.text, { textAlign: 'center' }),
+    error: () => ErrorBanner(e.text, { marginLeft: 0, marginRight: 0, marginTop: 0 }),
+    notice: () => Card({ paddingLeft: 16, paddingRight: 16, paddingTop: 14, paddingBottom: 14 },
+      T({ fontFamily: fontOf.sans, fontSize: 16, lineHeight: '22px', color: C.text }, e.text) +
+      (e.action ? R({ marginTop: 12 }, PillButton({ label: e.action, variant: 'filled', size: 'md' })) : '')),
+    intro: () => Card({ paddingLeft: 16, paddingRight: 16, paddingTop: 14, paddingBottom: 16 },
+      T({ ...CHAT_TEXT, color: C.text }, CHAT_INTRO) +
+      T({ marginTop: 14, fontFamily: fontOf.sans, fontSize: 14, lineHeight: '19px', color: C.textSecondary }, 'Try asking') +
+      V({ marginTop: 8, gap: 8, alignItems: 'flex-start' }, CHAT_EXAMPLES.map((x) => PillButton({ label: x })).join(''))),
+  }[e.kind]();
+  return e.dim ? V({ opacity: 0.45 }, html) : html;
+}
+
+// The composer: the Add bar's surface (List detail's and Sharing's field-with-a-button), radius 26 so one
+// line is a pill and more lines a rounded box, growing up to five lines of 17/23 text. The 44 round
+// button sits bottom-right, 3 in: send (`arrowUp`) in `primary`, `primaryDisabled` while the text is
+// blank; Stop (`stop`) in `primary` while a turn runs (`running`).
+function Composer({ text = '', placeholder = 'Ask about your lists', running = false }) {
+  const fill = running || text.trim() ? C.primary : C.primaryDisabled;
+  const button = V({ width: 44, height: 44, borderRadius: 999, backgroundColor: fill, alignItems: 'center', justifyContent: 'center' },
+    icon(running ? 'stop' : 'arrowUp', C.onPrimary, 20), 'ib send');
+  return R({ ...barSurface(), borderRadius: 26, minHeight: 52, alignItems: 'flex-end', gap: 8, paddingLeft: 16, paddingRight: 3, paddingTop: 3, paddingBottom: 3 },
+    V({ flex: '1 1 0', paddingTop: 10.5, paddingBottom: 10.5 }, T({ ...CHAT_TEXT, color: text ? C.text : C.textMuted }, text || placeholder).replace('class="t"', 'class="t composer"')) + button, 'composerbar');
+}
+
+// The consent sheet (D9): what turning the assistant on means, before the first message. Its claims are
+// exactly step 2's list, which step 8's privacy text matches. A Card x 20–370, 8 above the safe area,
+// padded 24 as Sign in's; the title serif 30/38 as `Sign in`; the lines 15.5/22 `text`; the Privacy
+// Policy link in Account's link style; Turn on (filled `lg`) over Not now (outline `lg`).
+const CONSENT_TITLE = 'Turn on the AI assistant?';
+const CONSENT_LINES = [
+  'The assistant is an AI. It can make mistakes, so check what it does.',
+  'To answer you, it sends your messages to Anthropic, in the USA, with what it reads to answer them: list and item names, and the names of people on your shared lists and in invitations, including what other members typed.',
+  "There's a daily limit on how much you can use it.",
+  'You can turn it off any time in Account.',
+];
+function ConsentSheet() {
+  return V({ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, zIndex: 2 },
+    V({ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: C.skyTop, opacity: 0.72 }) +
+    Card({ position: 'absolute', left: 20, right: 20, bottom: INSET_BOTTOM + 8, paddingLeft: 24, paddingRight: 24, paddingTop: 24, paddingBottom: 24 },
+      T({ fontFamily: fontOf.serif, fontSize: 30, lineHeight: '38px', top: -1.33, color: C.text }, CONSENT_TITLE) +
+      V({ marginTop: 12, gap: 10 }, CONSENT_LINES.map((l) => T({ fontFamily: fontOf.sans, fontSize: 15.5, lineHeight: '22px', color: C.text }, l).replace('class="t"', 'class="t consent"')).join('')) +
+      R({ marginTop: 12 }, T({ fontFamily: fontOf.sans, fontSize: 15, lineHeight: '21px', color: C.textSecondary, textDecoration: 'underline' }, 'Privacy Policy').replace('class="t"', 'class="t link"')) +
+      PillButton({ label: 'Turn on', variant: 'filled', size: 'lg', style: { marginTop: 20 } }) +
+      PillButton({ label: 'Not now', size: 'lg', style: { marginTop: 12 } })), 'consent');
+}
+
+// The hill's edge alone, Hillside's without the sun and its strip: the collapsed header's foot.
+function HillEdge(ground) {
+  const rim = id('heRim'), land = `${hillEdge(W / 100, 0)} L${W},${HILL_H} L0,${HILL_H} Z`;
+  return V({ height: HILL_H }, `<svg width="${W}" height="${HILL_H}"><defs><linearGradient id="${rim}" x1="0" y1="0" x2="0" y2="1">${rimStops()}</linearGradient></defs><rect width="${W}" height="${HILL_H}" fill="${C.skyHorizon}"/><path d="${land}" fill="${ground}"/><path d="${land}" fill="url(#${rim})"/></svg>`);
+}
+
+function ChatScreen(s) {
+  const ground = band(0);
+  // While the keyboard is up the header collapses (the owner's call: on the SE, with the full header, 33
+  // pt of conversation showed): one row, the title set 17 `sansMedium` between Back and New chat, so the
+  // AI label stays, then the hill's edge, 10 below the row, without the sun.
+  const collapsed = !!s.keyboard;
+  const rowTitle = collapsed
+    ? T({ flex: '1 1 0', textAlign: 'center', fontFamily: fontOf.sansMedium, fontSize: 17, color: C.text, whiteSpace: 'nowrap' }, 'AI assistant').replace('class="t"', 'class="t title"')
+    : '';
+  const headerRow = R({ height: 36, alignItems: 'center', justifyContent: 'space-between', gap: 12, paddingLeft: 20, paddingRight: 20 },
+    IconButton({ outline: C.outline, glyph: icon('chevronLeft', C.text, 18) }) + rowTitle + PillButton({ label: 'New chat' }));
+  const title = collapsed
+    ? V({ height: 10 })
+    : T({ marginTop: 10, paddingLeft: 20, paddingRight: 20, fontFamily: fontOf.serif, fontSize: 40, lineHeight: '52px', top: -1.33, color: C.text, whiteSpace: 'nowrap' }, 'AI assistant').replace('class="t"', 'class="t title"');
+  const block = V({ paddingTop: INSET + 13 },
+    V({ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }, '<div class="skyfill"></div>') + headerRow + title);
+  const header = V({ backgroundColor: C.skyHorizon }, block + (collapsed ? HillEdge(ground.color) : Hillside({ ground: ground.color })));
+  const conversation = V({ flex: '1 1 0', overflow: 'hidden' },
+    V({ position: 'absolute', top: 0, left: 0, right: 0, paddingLeft: 20, paddingRight: 20, paddingTop: 12, paddingBottom: 12, gap: 12 },
+      (s.entries || []).map(ChatEntry).join(''), 'conv'), 'region');
+  const composer = V({ paddingTop: 8, paddingBottom: (s.keyboard ? KB_H : INSET_BOTTOM) + 8 }, Composer(s.composer || {}));
+  return V({ width: W, height: H, overflow: 'hidden', backgroundColor: ground.color },
+    header + conversation + composer + (s.keyboard ? Keyboard() : '') + (s.consent ? ConsentSheet() : '') +
+    StatusBar() + (s.keyboard ? '' : HomeIndicator()));
 }
 
 function headerButton(s) {
@@ -998,13 +1172,83 @@ const SCENES = {
   },
 };
 
+// Task 36: the AI chat. The six signed-in screens at rest with the floating chat button, each the
+// current mockup of its screen plus `chat`; Account adds the assistant's card.
+const U = (text) => ({ kind: 'user', text });
+const A = (text) => ({ kind: 'assistant', text });
+const NOTE = (text) => ({ kind: 'note', text });
+const CHAT_EXCHANGE = [
+  U("What's left on Groceries?"),
+  A('Five things are still to buy on Groceries:\n• Oat milk\n• Eggs\n• Cherry tomatoes\n• Coffee beans\n• Greek yogurt'),
+];
+Object.assign(SCENES, {
+  'lists-screen-chat': { ...SCENES['lists-screen-search-resting'], chat: true },
+  'list-detail-screen-chat': { ...SCENES['list-detail-screen-search-resting'], chat: true },
+  'sharing-screen-chat': { ...SCENES['sharing-screen-invited'], chat: true },
+  'notifications-screen-chat': { ...SCENES['notifications-screen'], chat: true },
+  'blocked-people-screen-chat': { ...SCENES['blocked-people-screen'], chat: true },
+  'account-screen-assistant': { ...ACCOUNT, appearance: AUTO, del: 'rest', blocked: true, links: true, assistant: 'on', chat: true },
+  // A check, not a mockup: the alternative glyph, for the owner to compare.
+  'check-chat-glyph-alt': { ...SCENES['lists-screen-search-resting'], chat: 'alt' },
+
+  'chat-screen-new': { screen: 'chat', entries: [{ kind: 'intro' }] },
+  // About a screen and a half, scrolled to its end. A device action's note lands when the action does,
+  // before the reply that follows it.
+  'chat-screen': {
+    screen: 'chat',
+    end: true,
+    entries: [
+      ...CHAT_EXCHANGE,
+      U('Tick off the eggs, and switch to the night theme'),
+      NOTE('Theme set to Night'),
+      A('Done: Eggs is ticked off, and the app is on the Night theme.'),
+      U('Which list has the party things?'),
+      A(`That's ${LONG_LIST}. It has 12 items still to buy.`),
+      U('Thanks. Take me back to Groceries'),
+      NOTE('Opened Groceries'),
+    ],
+  },
+  'chat-screen-working': {
+    screen: 'chat',
+    entries: [U('Add what I need for a lasagne to Groceries'), A('Sure. Adding the basics for a lasagne to Groceries:'), { kind: 'working', text: 'Making changes…' }],
+    composer: { running: true },
+  },
+  'chat-screen-keyboard': {
+    screen: 'chat',
+    end: true,
+    keyboard: true,
+    entries: CHAT_EXCHANGE,
+    composer: { text: 'Add flour, butter, sugar and two lemons to Groceries, and put charcoal on the Weekend BBQ list' },
+  },
+  // A refusal before the server read the message: the reason as an entry, the text back in the composer.
+  'chat-screen-offline': {
+    screen: 'chat',
+    end: true,
+    entries: [...CHAT_EXCHANGE, { kind: 'error', text: "You're offline. Your message wasn't sent." }],
+    composer: { text: 'Move the oat milk to Weekend BBQ' },
+  },
+  'chat-screen-over-quota': {
+    screen: 'chat',
+    end: true,
+    entries: [...CHAT_EXCHANGE, { kind: 'notice', text: "You've used today's assistant allowance. It resets at 1:00 AM." }],
+    composer: { text: 'And what about Pharmacy?' },
+  },
+  'chat-screen-outdated': {
+    screen: 'chat',
+    end: true,
+    entries: [...CHAT_EXCHANGE.map((e) => ({ ...e, dim: true })), { kind: 'notice', text: 'The assistant has been updated. Start a new chat.', action: 'New chat' }],
+    composer: { text: 'And what about Pharmacy?' },
+  },
+  'chat-consent': { screen: 'chat', entries: [{ kind: 'intro' }], consent: true },
+});
+
 // ---------- Boot ----------
 (async () => {
   const tokens = await (await fetch('tokens.json')).json();
   C = tokens[THEME];
   const s = SCENES[SCENE];
   const root = document.getElementById('root');
-  root.innerHTML = { lists: ListsScreen, detail: ListDetailScreen, account: AccountScreen, signIn: SignInScreen, notifications: NotificationsScreen, blocked: BlockedPeopleScreen, sharing: SharingScreen }[s.screen](s);
+  root.innerHTML = { lists: ListsScreen, detail: ListDetailScreen, account: AccountScreen, signIn: SignInScreen, notifications: NotificationsScreen, blocked: BlockedPeopleScreen, sharing: SharingScreen, chat: ChatScreen }[s.screen](s);
   // SkyFill measures its region, as the component does.
   for (const holder of root.querySelectorAll('.skyfill')) {
     const box = holder.parentElement.getBoundingClientRect();
@@ -1018,7 +1262,11 @@ const SCENES = {
     const over = cards[cards.length - 1].getBoundingClientRect().bottom - (H - INSET_BOTTOM);
     if (over > 0) { root.querySelector('.content').style.top = px(-over); shadeHomeIndicator(root); }
   }
-  if (s.end) {
+  if (s.end && s.screen === 'chat') {
+    // Chat scrolls its conversation alone, under the pinned header, down to the last entry.
+    const region = root.querySelector('.region'), conv = root.querySelector('.conv');
+    conv.style.top = px(Math.min(0, region.clientHeight - conv.offsetHeight));
+  } else if (s.end) {
     const content = root.querySelector('.content');
     content.style.top = px(-(content.getBoundingClientRect().height - H));
     shadeHomeIndicator(root);
@@ -1051,7 +1299,32 @@ const SCENES = {
   // A text node's own extent: its glyphs, not its box.
   const ink = (e) => { if (!e) return null; const r = document.createRange(); r.selectNodeContents(e); const b = r.getBoundingClientRect(); return [+b.left.toFixed(1), +b.right.toFixed(1)]; };
   const cardsOf = () => [...root.querySelectorAll('.card')].map(rect);
-  const m = !q.get('measure') ? undefined : ['notifications', 'blocked', 'sharing'].includes(s.screen) ? {
+  const box = (e) => { if (!e) return null; const b = e.getBoundingClientRect(); return [b.left, b.top, b.right, b.bottom].map((v) => +v.toFixed(1)); };
+  // Task 36: the chat button's rect (left, top, right, bottom), and what it covers: round buttons, pills,
+  // and any other text, by its first words.
+  const fabOf = () => {
+    const f = root.querySelector('.fab');
+    if (!f) return undefined;
+    const r = f.getBoundingClientRect();
+    const under = (e) => { const b = e.getBoundingClientRect(); return b.width && b.right > r.left && b.left < r.right && b.bottom > r.top && b.top < r.bottom; };
+    const covers = [...root.querySelectorAll('.pill, .ib, .t:not(.ptxt)')].filter((e) => !f.contains(e) && (e.classList.contains('pill') || !e.closest('.pill')) && under(e))
+      .map((e) => e.classList.contains('pill') ? `pill ${e.textContent}` : e.classList.contains('ib') ? `round button at ${box(e).join(',')}` : `text ${e.textContent.slice(0, 32)}`);
+    return { rect: box(f), covers };
+  };
+  const chatM = () => ({
+    title: ink(root.querySelector('.title')),
+    newChat: box([...root.querySelectorAll('.pill')].find((p) => p.textContent === 'New chat')),
+    region: box(root.querySelector('.region')),
+    conv: +root.querySelector('.conv').getBoundingClientRect().height.toFixed(1),
+    composer: box(root.querySelector('.composerbar')),
+    composerText: lines(root.querySelector('.composer'), 23),
+    bubbles: [...root.querySelectorAll('.bubble > .v')].map(box),
+    keyboard: box(root.querySelector('.keyboard')),
+    sheet: box(root.querySelector('.consent .card')),
+    consent: [...root.querySelectorAll('.consent .t.consent')].map((e) => lines(e, 22)),
+    pills: pillFit.map(([f, need, room]) => [f, +need.toFixed(1), +room.toFixed(1)]),
+  });
+  const m = !q.get('measure') ? undefined : s.screen === 'chat' ? chatM() : ['notifications', 'blocked', 'sharing'].includes(s.screen) ? {
     cards: cardsOf(),
     sentences: [...root.querySelectorAll('.sentence')].map((e) => lines(e, 22)),
     people: [...root.querySelectorAll('.person')].map((e) => lines(e, 23)),
@@ -1084,5 +1357,10 @@ const SCENES = {
       return { title: t, actions: [+a.left.toFixed(1), +a.right.toFixed(1)], gap: +(a.left - t[1]).toFixed(1) };
     })() : {}),
   };
+  if (m && s.chat) {
+    m.fab = fabOf();
+    // Account's assistant card: its sentence's lines against its room.
+    if (s.assistant) m.assistantNote = lines(root.querySelector('.anote'), 21);
+  }
   document.title = JSON.stringify({ ready: true, clipped, ellipsized, segs: fit, m });
 })();
