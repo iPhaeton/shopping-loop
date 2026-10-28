@@ -16,7 +16,7 @@ export type JsonSchema =
       additionalProperties: false;
       description?: string;
     }
-  | { type: 'string'; format?: 'uuid'; description?: string }
+  | { type: 'string'; format?: 'uuid'; enum?: readonly string[]; description?: string }
   | { type: 'boolean'; description?: string }
   | { type: 'null' }
   | { type: 'array'; items: JsonSchema; description?: string }
@@ -31,7 +31,12 @@ export function isUuid(value: unknown): value is string {
 
 /** A string, or null: how an optional input is declared, since every property is required. */
 export function nullable(description: string): JsonSchema {
-  return { anyOf: [{ type: 'string' }, { type: 'null' }], description };
+  return orNull({ type: 'string' }, description);
+}
+
+/** `schema`, or null: a nullable id, choice or flag. */
+export function orNull(schema: JsonSchema, description: string): JsonSchema {
+  return { anyOf: [schema, { type: 'null' }], description };
 }
 
 /** The first way `value` breaks `schema`, as a sentence naming the path, or `null` when it fits. */
@@ -49,6 +54,7 @@ export function validate(value: unknown, schema: JsonSchema, path = 'input'): st
       return typeof value === 'boolean' ? null : `${path} must be true or false`;
     case 'string':
       if (typeof value !== 'string') return `${path} must be a string`;
+      if (schema.enum && !schema.enum.includes(value)) return `${path} must be one of ${schema.enum.join(', ')}`;
       return schema.format === 'uuid' && !isUuid(value) ? `${path} must be an id from a tool result` : null;
     case 'array': {
       if (!Array.isArray(value)) return `${path} must be an array`;

@@ -32,6 +32,7 @@ const ITEM_ID = { type: 'string', format: 'uuid' } as const;
 export const listItems: Tool<{ listId: string; bin: boolean; query: string | null; after: string | null }> = {
   spec: {
     name: 'list_items',
+    strict: false,
     description:
       "Reads one list's items, 100 per page, in the order the app shows them: live items by when " +
       'they were added, oldest first; the bin (bin: true) by when each item was deleted, newest ' +
@@ -88,6 +89,7 @@ export const listItems: Tool<{ listId: string; bin: boolean; query: string | nul
 export const addItems: Tool<{ listId: string; titles: string[] }> = {
   spec: {
     name: 'add_items',
+    strict: true,
     description:
       `Adds 1 to ${MAX_TITLES} items to a list, in the order given. Returns one result per title: ` +
       '[{ title, status, itemId, code, message }].',
@@ -123,6 +125,7 @@ export const addItems: Tool<{ listId: string; titles: string[] }> = {
 export const renameItemTool: Tool<{ itemId: string; title: string }> = {
   spec: {
     name: 'rename_item',
+    strict: true,
     description: 'Renames an item. Returns { status, code, message }.',
     inputSchema: {
       type: 'object',
@@ -144,6 +147,7 @@ export const renameItemTool: Tool<{ itemId: string; title: string }> = {
 export const setItemsDone: Tool<{ itemIds: string[]; done: boolean }> = {
   spec: {
     name: 'set_items_done',
+    strict: true,
     description:
       `Ticks 1 to ${MAX_IDS} items off as bought (done: true) or back to buy (done: false). Returns ` +
       'one result per id: [{ itemId, status, code, message }].',
@@ -164,6 +168,7 @@ export const setItemsDone: Tool<{ itemIds: string[]; done: boolean }> = {
 export const setItemsDeleted: Tool<{ itemIds: string[]; deleted: boolean }> = {
   spec: {
     name: 'set_items_deleted',
+    strict: true,
     description:
       `Puts 1 to ${MAX_IDS} items in their list's bin (deleted: true) or restores them (deleted: ` +
       'false). An item stays in the bin for 30 days. Returns one result per id: [{ itemId, status, ' +

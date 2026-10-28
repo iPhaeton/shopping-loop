@@ -33,6 +33,16 @@ describe('the system prompt', () => {
   it('carries nothing per request', () => {
     expect(SYSTEM_PROMPT).not.toMatch(/\d{4}-\d{2}-\d{2}/);
   });
+
+  it("holds step 3's three rules: people, screens, and the app's language", () => {
+    expect(SYSTEM_PROMPT).toContain('Find people with find_people. When more than one person could be the one meant, list them and ask which.');
+    expect(SYSTEM_PROMPT).toContain("open it with open_screen. The user can't see the chat while another screen is open.");
+    expect(SYSTEM_PROMPT).toContain("it follows the phone's language and has no setting of its own. Say so when asked to change it.");
+  });
+
+  it('holds no caution wording before step 6 (D5)', () => {
+    expect(SYSTEM_PROMPT).not.toMatch(/only when the user|be careful|confirm|never because/i);
+  });
 });
 
 describe('contextMessage', () => {

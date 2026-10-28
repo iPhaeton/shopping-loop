@@ -1,18 +1,24 @@
 #!/usr/bin/env node
 /**
- * The paid smoke of the `chat` function (`ai/tasks/36-ai-chat/description-step-1.md`, verification
- * 4): signs in a throwaway account, makes the list "Weekend", sends three messages as one
- * conversation, and prints what the spec asks to record — the rows, each turn's cost from
- * `ai_usage`, each model call's cache reads, the time to the first `text` event.
+ * The paid smokes of the `chat` function, task 36. Each signs in throwaway accounts, makes the list
+ * "Weekend", sends its messages as one conversation, and prints what its spec asks to record — the
+ * rows, each turn's cost from `ai_usage`, each model call's cache reads, the time to the first `text`
+ * event, and any device action the function sent.
  *
- * It costs real money (well under 10 ¢ a run). Only the owner runs it, on their own go-ahead, in
- * their own terminal; an agent never does. Against the local stack only, started with the key:
+ *   node scripts/chat-smoke.mjs           step 1 (description-step-1.md, verification 4): three
+ *                                         messages about items, one per language. Well under 10 ¢.
+ *   node scripts/chat-smoke.mjs people    step 3 (description-step-3.md, verification 3): invite a
+ *                                         stranger, change the theme in Polish, open the list in
+ *                                         Russian, remove a member. Under 15 ¢.
+ *
+ * It costs real money. Only the owner runs it, on their own go-ahead, in their own terminal; an
+ * agent never does. Against the local stack only, started with the key:
  *
  *   npx supabase stop
  *   read -rs 'CHAT_ANTHROPIC_API_KEY?Anthropic key: '; echo
  *   CHAT_ANTHROPIC_API_KEY=$CHAT_ANTHROPIC_API_KEY npx supabase start
  *   unset CHAT_ANTHROPIC_API_KEY
- *   node scripts/chat-smoke.mjs
+ *   node scripts/chat-smoke.mjs [people]
  *   npx supabase stop && npx supabase start      the key leaves the container only on this restart
  *
  * The key is the assistant workspace's, never in `.env` or any file; `CHAT_PROVIDER` stays unset.
@@ -28,7 +34,8 @@ import { fileURLToPath } from 'node:url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const RUNTIME = 'supabase_edge_runtime_shopping-list';
 const LIST = 'Weekend';
-const MESSAGES = [`add milk and eggs to ${LIST}`, `co mam na liście ${LIST}?`, 'отметь молоко как купленное'];
+const SCENARIO = process.argv[2] ?? 'lists';
+const RUN = Date.now().toString(36);
 
 const sh = (command, args) =>
   execFileSync(command, args, { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
@@ -45,6 +52,8 @@ const stop = (why) => {
   console.error(`\nSTOPPED: ${why}`);
   process.exit(1);
 };
+
+if (!['lists', 'people'].includes(SCENARIO)) stop(`unknown scenario "${SCENARIO}": give no argument, or "people".`);
 
 // 1. The stack, and the guard: nothing is sent unless the function would really call Anthropic.
 let status;
@@ -71,6 +80,7 @@ if (provider && provider !== 'anthropic') {
 if (!runtimeEnv('CHAT_ANTHROPIC_API_KEY')) {
   stop('the stack has no CHAT_ANTHROPIC_API_KEY. Restart it with the key in the shell.');
 }
+console.log(`Scenario: ${SCENARIO}`);
 console.log('Settings in the running function:');
 console.log(`  provider  anthropic`);
 console.log(`  model     ${runtimeEnv('CHAT_MODEL') ?? 'claude-sonnet-5-5 (default)'}`);
@@ -78,11 +88,12 @@ console.log(`  effort    ${runtimeEnv('CHAT_EFFORT') ?? 'low (default)'}`);
 console.log(`  limit     ${runtimeEnv('CHAT_DAILY_LIMIT_USD') ?? '0.25 (default)'} USD a day`);
 console.log('  key       set (not shown)');
 
-// 2. A throwaway account, signed in through the code Mailpit catches, with the assistant turned on.
-const email = `chat-paid-${Date.now().toString(36)}@example.com`;
+// 2. Throwaway accounts, signed in through the code Mailpit catches, with the assistant turned on.
 const anonHeaders = { apikey: ANON, 'Content-Type': 'application/json' };
+const serviceHeaders = { apikey: SERVICE, Authorization: `Bearer ${SERVICE}` };
+const userHeaders = (user) => ({ ...anonHeaders, Authorization: `Bearer ${user.token}` });
 
-async function signIn() {
+async function signIn(email) {
   const otp = await fetch(`${API}/auth/v1/otp`, {
     method: 'POST',
     headers: anonHeaders,
@@ -102,36 +113,79 @@ async function signIn() {
       });
       const session = await verify.json();
       if (!verify.ok) stop(`sign-in failed: ${verify.status}`);
-      return { token: session.access_token, id: session.user.id };
+      return { email, token: session.access_token, id: session.user.id };
     }
     await sleep(500);
   }
   stop(`no sign-in code reached Mailpit for ${email}`);
 }
 
-const user = await signIn();
-const userHeaders = { ...anonHeaders, Authorization: `Bearer ${user.token}` };
-const serviceHeaders = { apikey: SERVICE, Authorization: `Bearer ${SERVICE}` };
+/** A signed-in account with the assistant on, and a name when one is given. */
+async function account(tag, name = null) {
+  const user = await signIn(`chat-paid-${tag}-${RUN}@example.com`);
+  const consent = await fetch(`${API}/auth/v1/user`, {
+    method: 'PUT',
+    headers: userHeaders(user),
+    body: JSON.stringify({ data: { ai_chat_consent: { version: 1, at: new Date().toISOString() } } }),
+  });
+  if (!consent.ok) stop(`turning the assistant on failed: ${consent.status}`);
+  if (name) await rpc(user, 'set_name', { p_name: name });
+  return { ...user, name };
+}
 
-const consent = await fetch(`${API}/auth/v1/user`, {
-  method: 'PUT',
-  headers: userHeaders,
-  body: JSON.stringify({ data: { ai_chat_consent: { version: 1, at: new Date().toISOString() } } }),
-});
-if (!consent.ok) stop(`turning the assistant on failed: ${consent.status}`);
+async function rpc(user, fn, args) {
+  const response = await fetch(`${API}/rest/v1/rpc/${fn}`, {
+    method: 'POST',
+    headers: userHeaders(user),
+    body: JSON.stringify(args),
+  });
+  if (!response.ok) stop(`${fn} failed: ${response.status} ${await response.text()}`);
+  const text = await response.text();
+  return text ? JSON.parse(text) : null;
+}
 
-const listId = randomUUID();
-const created = await fetch(`${API}/rest/v1/lists`, {
-  method: 'POST',
-  headers: { ...userHeaders, Prefer: 'return=minimal' },
-  body: JSON.stringify({ id: listId, name: LIST }),
-});
-if (!created.ok) stop(`creating the list failed: ${created.status} ${await created.text()}`);
-console.log(`\nAccount ${email}, list "${LIST}" (${listId})`);
+async function createList(user) {
+  const listId = randomUUID();
+  const created = await fetch(`${API}/rest/v1/lists`, {
+    method: 'POST',
+    headers: { ...userHeaders(user), Prefer: 'return=minimal' },
+    body: JSON.stringify({ id: listId, name: LIST }),
+  });
+  if (!created.ok) stop(`creating the list failed: ${created.status} ${await created.text()}`);
+  return listId;
+}
 
-// 3. Three turns, one conversation, each answer streamed and timed.
+const owner = await account(SCENARIO === 'people' ? 'o' : 'a', SCENARIO === 'people' ? `Olga ${RUN}` : null);
+const listId = await createList(owner);
+console.log(`\nAccount ${owner.email}, list "${LIST}" (${listId})`);
+
+let messages;
+let member = null;
+let stranger = null;
+if (SCENARIO === 'lists') {
+  messages = [`add milk and eggs to ${LIST}`, `co mam na liście ${LIST}?`, 'отметь молоко как купленное'];
+} else {
+  // M joins as a writer the way the app does it: invited, then accepting. X only has a name. Both
+  // names carry the run id, so the search finds exactly one person whatever else the database holds.
+  member = await account('m', `Marek ${RUN}`);
+  stranger = await account('x', `Xanthe ${RUN}`);
+  await rpc(owner, 'invite_to_list', { p_list_id: listId, p_user_id: member.id, p_role: 'writer' });
+  const [invitation] = (await rpc(member, 'my_notifications', { p_limit: 10 })).filter(
+    (row) => row.kind === 'list_invitation' && row.list_id === listId
+  );
+  await rpc(member, 'accept_invitation', { p_invitation_id: invitation.invitation_id });
+  console.log(`Member ${member.name} (writer), stranger ${stranger.name}`);
+  messages = [
+    `invite ${stranger.name} to ${LIST} as a reader`,
+    'zmień motyw na ciemny',
+    `открой список ${LIST}`,
+    `remove ${member.name} from ${LIST}`,
+  ];
+}
+
+// 3. The turns, one conversation, each answer streamed and timed.
 async function usageRows() {
-  const response = await fetch(`${API}/rest/v1/ai_usage?user_id=eq.${user.id}&select=*`, {
+  const response = await fetch(`${API}/rest/v1/ai_usage?user_id=eq.${owner.id}&select=*`, {
     headers: serviceHeaders,
   });
   if (!response.ok) stop(`reading ai_usage failed: ${response.status}`);
@@ -144,7 +198,7 @@ async function turn(text, conversation) {
   const started = performance.now();
   const response = await fetch(`${API}/functions/v1/chat`, {
     method: 'POST',
-    headers: userHeaders,
+    headers: userHeaders(owner),
     body: JSON.stringify({
       v: 1,
       conversation,
@@ -166,7 +220,7 @@ async function turn(text, conversation) {
   }
 
   const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
-  const result = { firstTextMs: null, reply: '', tools: [], errors: [], done: null };
+  const result = { firstTextMs: null, reply: '', tools: [], actions: [], errors: [], done: null };
   let buffer = '';
   for (;;) {
     const { value, done } = await reader.read();
@@ -182,6 +236,7 @@ async function turn(text, conversation) {
         result.firstTextMs ??= Math.round(performance.now() - started);
         result.reply += data.delta;
       } else if (event === 'status') result.tools.push(data.tool);
+      else if (event === 'action') result.actions.push(`${data.name} ${JSON.stringify(data.args)}`);
       else if (event === 'error') result.errors.push(`${data.code}: ${data.message}`);
       else if (event === 'done') result.done = data;
     }
@@ -194,11 +249,12 @@ async function turn(text, conversation) {
 const since = new Date(Date.now() - 1000).toISOString();
 let conversation = null;
 let total = 0;
-for (const [index, text] of MESSAGES.entries()) {
+for (const [index, text] of messages.entries()) {
   console.log(`\n--- Turn ${index + 1}: ${text}`);
   const result = await turn(text, conversation);
   total += result.costMicros;
   console.log(`tools called:     ${result.tools.join(', ') || 'none'}`);
+  if (result.actions.length) console.log(`device actions:   ${result.actions.join(' | ')}`);
   console.log(`first text after: ${result.firstTextMs ?? '-'} ms (whole turn ${result.totalMs} ms)`);
   console.log(`turn cost:        ${usd(result.costMicros)} (from ai_usage)`);
   console.log(`wrote:            ${result.done?.wrote}`);
@@ -209,15 +265,24 @@ for (const [index, text] of MESSAGES.entries()) {
 }
 
 // 4. What the spec asks to record: the rows, the usage row, each call's cache reads, the total.
-const items = await (
-  await fetch(
-    `${API}/rest/v1/items?list_id=eq.${listId}&select=title,done_at,deleted_at&order=created_at.asc`,
-    { headers: userHeaders }
-  )
-).json();
-console.log(`\n=== Items in "${LIST}"`);
-for (const item of items) {
-  console.log(`  ${item.title}  done=${item.done_at ? 'yes' : 'no'}  deleted=${item.deleted_at ? 'yes' : 'no'}`);
+const read = async (pathAndQuery) => (await fetch(`${API}/rest/v1/${pathAndQuery}`, { headers: serviceHeaders })).json();
+
+if (SCENARIO === 'lists') {
+  const items = await read(`items?list_id=eq.${listId}&select=title,done_at,deleted_at&order=created_at.asc`);
+  console.log(`\n=== Items in "${LIST}"`);
+  for (const item of items) {
+    console.log(`  ${item.title}  done=${item.done_at ? 'yes' : 'no'}  deleted=${item.deleted_at ? 'yes' : 'no'}`);
+  }
+} else {
+  const who = (id) => ({ [owner.id]: owner.name, [member.id]: member.name, [stranger.id]: stranger.name })[id] ?? id;
+  console.log(`\n=== Members of "${LIST}"`);
+  for (const row of await read(`list_members?list_id=eq.${listId}&select=user_id,role`)) {
+    console.log(`  ${who(row.user_id)}  ${row.role}`);
+  }
+  console.log(`\n=== Invitations to "${LIST}"`);
+  for (const row of await read(`list_invitations?list_id=eq.${listId}&select=invitee_id,role,status&order=created_at.asc`)) {
+    console.log(`  ${who(row.invitee_id)}  ${row.role}  ${row.status}`);
+  }
 }
 
 console.log('\n=== ai_usage');
@@ -232,4 +297,5 @@ for (const line of `${logs.stdout}\n${logs.stderr}`.split('\n')) {
   if (/chat (call|turn|usage|tool)/.test(line)) console.log(`  ${line.trim()}`);
 }
 
-console.log(`\n=== Total: ${usd(total)} — expected well under $0.10`);
+const expected = SCENARIO === 'lists' ? '$0.10' : '$0.15';
+console.log(`\n=== Total: ${usd(total)} — expected under ${expected}`);

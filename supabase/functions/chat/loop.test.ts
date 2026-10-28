@@ -2,6 +2,7 @@ import { fakeAdapter } from './adapters/fake.ts';
 import { ModelFailure, type Add, type ModelAdapter, type Stop, type ToolCall } from './adapters/types.ts';
 import { admit, runTurn, type RunTool, type UsageStore } from './loop.ts';
 import { readSettings, type ChatEvent, type ChatRequest, type Conversation } from './protocol.ts';
+import { runTool as registryTool } from './tools/index.ts';
 import { SessionRevoked } from './tools/outcome.ts';
 
 const SETTINGS = readSettings((name) => ({ CHAT_PROVIDER: 'fake', SUPABASE_URL: 'http://kong:8000' })[name])!;
@@ -285,6 +286,140 @@ describe('runTurn', () => {
     const { logs } = await turn({ text: JSON.stringify({ fake: [{ name: 'add_items', input: { titles: ['secret milk'] } }] }) });
     expect(logs.length).toBeGreaterThan(0);
     for (const line of logs) expect(line).not.toMatch(/secret|milk|ran/);
+  });
+});
+
+describe('device actions', () => {
+  const LIST = '0b6f6d3e-6a43-4a8c-9a59-1f1f6f1f6f1f';
+  const at = (id: string, name: string, input: unknown): ToolCall => ({ id, name, input });
+
+  /** The real registry, over a database that applies every write or refuses it as `rpc` says. */
+  function registry(rpc = jest.fn(async () => ({ data: null, error: null, status: 204 }))) {
+    const context = {
+      db: { rpc, from: jest.fn() } as never,
+      newId: () => '11111111-2222-4333-8444-555555555555',
+      userId: 'u1',
+      email: null,
+      turn: { searches: 0 },
+    };
+    return { runTool: (call: ToolCall) => registryTool(call, context), rpc };
+  }
+
+  it('sends each device action the moment its call runs, and the model goes on', async () => {
+    const { adapter, seen } = scripted([
+      { stop: 'tools', calls: [at('c1', 'set_theme', { theme: 'night' }), at('c2', 'open_site_page', { page: 'terms' })] },
+      { stop: 'done', text: 'Done.' },
+    ]);
+    const { events } = await turn({ adapter, runTool: registry().runTool });
+
+    expect(events.slice(0, 4)).toEqual([
+      { type: 'status', data: { tool: 'set_theme' } },
+      { type: 'action', data: { id: 'c1', name: 'set_theme', args: { theme: 'night' } } },
+      { type: 'status', data: { tool: 'open_site_page' } },
+      { type: 'action', data: { id: 'c2', name: 'open_site_page', args: { page: 'terms' } } },
+    ]);
+    expect(seen).toHaveLength(2);
+    expect(seen[1]).toEqual([
+      {
+        kind: 'results',
+        results: [
+          { callId: 'c1', content: { status: 'sent_to_device' }, isError: false },
+          { callId: 'c2', content: { status: 'sent_to_device' }, isError: false },
+        ],
+      },
+    ]);
+  });
+
+  it.each(['sign_out', 'sign_out_everywhere', 'delete_account'])(
+    "%s goes out after the message's other calls, then done, with no further model call",
+    async (name) => {
+      const { adapter, seen } = scripted([
+        {
+          stop: 'tools',
+          calls: [
+            at('c1', name, {}),
+            at('c2', 'add_items', { listId: LIST, titles: ['Milk'] }),
+            at('c3', 'set_theme', { theme: 'night' }),
+          ],
+        },
+        { stop: 'done', text: 'never asked' },
+      ]);
+      const { runTool, rpc } = registry();
+      const { events, done, logs } = await turn({ adapter, runTool });
+
+      expect(events.map(({ type, data }) => [type, 'tool' in data ? data.tool : 'name' in data ? data.name : null])).toEqual([
+        ['status', name],
+        ['status', 'add_items'],
+        ['status', 'set_theme'],
+        ['action', 'set_theme'],
+        ['action', name],
+        ['done', null],
+      ]);
+      expect(events[4]).toEqual({ type: 'action', data: { id: 'c1', name, args: {} } });
+      expect(seen).toHaveLength(1);
+      expect(rpc).toHaveBeenCalledWith('add_item', expect.objectContaining({ p_title: 'Milk' }));
+      expect(done?.wrote).toBe(true);
+
+      // Every call keeps its result, so the conversation can go on if the app's call fails.
+      const transcript = done?.conversation.transcript as Add[];
+      expect(transcript[transcript.length - 1]).toEqual({
+        kind: 'results',
+        results: [
+          { callId: 'c1', content: { status: 'sent_to_device' }, isError: false },
+          expect.objectContaining({ callId: 'c2', isError: false }),
+          { callId: 'c3', content: { status: 'sent_to_device' }, isError: false },
+        ],
+      });
+      expect(logs[logs.length - 1]).toMatch(/^chat turn: session_action /);
+    }
+  );
+
+  it('sends one session action per message: a second is answered not run', async () => {
+    const { adapter } = scripted([
+      { stop: 'tools', calls: [at('c1', 'sign_out', {}), at('c2', 'delete_account', {})] },
+    ]);
+    const { events, done } = await turn({ adapter, runTool: registry().runTool });
+
+    expect(events.filter(({ type }) => type === 'action')).toEqual([
+      { type: 'action', data: { id: 'c1', name: 'sign_out', args: {} } },
+    ]);
+    const transcript = done?.conversation.transcript as Add[];
+    expect(transcript[transcript.length - 1]).toEqual({
+      kind: 'results',
+      results: [
+        { callId: 'c1', content: { status: 'sent_to_device' }, isError: false },
+        { callId: 'c2', content: expect.objectContaining({ error: 'not_run' }), isError: true },
+      ],
+    });
+  });
+
+  it('sends no session action, and no done, when the session is revoked mid-message', async () => {
+    const { adapter } = scripted([
+      { stop: 'tools', calls: [at('c1', 'delete_account', {}), at('c2', 'add_items', { listId: LIST, titles: ['Milk'] })] },
+    ]);
+    const revoked = jest.fn(async () => ({
+      data: null,
+      error: { code: '42501', message: 'this device has been signed out' },
+      status: 403,
+    }));
+    const { events, done } = await turn({ adapter, runTool: registry(revoked as never).runTool });
+
+    expect(done).toBeUndefined();
+    expect(events.filter(({ type }) => type === 'action')).toEqual([]);
+    expect(events[events.length - 1]).toEqual({ type: 'error', data: { code: '42501', message: 'this device has been signed out' } });
+  });
+
+  it('sends nothing for a device call the tool refuses', async () => {
+    const { adapter, seen } = scripted([
+      { stop: 'tools', calls: [at('c1', 'open_screen', { screen: 'Sharing', listId: null, showDeleted: null })] },
+      { stop: 'done' },
+    ]);
+    const { events } = await turn({ adapter, runTool: registry().runTool });
+
+    expect(events.filter(({ type }) => type === 'action')).toEqual([]);
+    expect(seen[1]).toEqual([
+      { kind: 'results', results: [{ callId: 'c1', content: expect.objectContaining({ error: 'invalid_input' }), isError: true }] },
+    ]);
   });
 });
 

@@ -17,7 +17,7 @@ jest.mock('./db.ts', () => {
 
 const DB = {} as db.Db;
 const NEW_ID = '11111111-2222-4333-8444-555555555555';
-const context = { db: DB, newId: () => NEW_ID };
+const context = { db: DB, newId: () => NEW_ID, userId: 'u1', email: null, turn: { searches: 0 } };
 const LIST = '0b6f6d3e-6a43-4a8c-9a59-1f1f6f1f6f1f';
 
 const ok = (data: unknown) => Promise.resolve({ data, error: null, status: 200 });

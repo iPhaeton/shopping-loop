@@ -22,7 +22,7 @@ const LIST = '0b6f6d3e-6a43-4a8c-9a59-1f1f6f1f6f1f';
 const ids = (n: number) => Array.from({ length: n }, (_, i) => `7c1d2e3f-4a5b-4c6d-8e7f-${String(i).padStart(12, '0')}`);
 
 let minted = 0;
-const context = { db: DB, newId: () => ids(60)[minted++] };
+const context = { db: DB, newId: () => ids(60)[minted++], userId: 'u1', email: null, turn: { searches: 0 } };
 
 const ok = (data: unknown) => Promise.resolve({ data, error: null, status: 200 });
 const failure = (status: number, code: string, message: string) =>

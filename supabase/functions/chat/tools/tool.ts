@@ -1,7 +1,8 @@
 import type { ToolSpec } from '../adapters/types.ts';
 import { encodeCursor } from './cursor.ts';
-import type { Db, DbResult, ItemRow, MembershipRow, Stream } from './db.ts';
+import type { CursorStream, Db, DbResult, ItemRow, MembershipRow } from './db.ts';
 import { PAGE } from './db.ts';
+import { writeStatus } from './outcome.ts';
 
 /**
  * One tool: what the model is told about it, a check of what `strict` cannot express, and the run.
@@ -16,8 +17,30 @@ export type Tool<Input = never> = {
   run: (input: Input, context: ToolContext) => Promise<ToolOutput>;
 };
 
-export type ToolContext = { db: Db; newId: () => string };
-export type ToolOutput = { content: unknown; isError?: boolean; wrote: boolean };
+/**
+ * What every call of one turn shares: the caller's client and who they are, and the turn's own
+ * counters. `index.ts` makes one per request, so a counter lasts exactly one turn.
+ */
+export type ToolContext = {
+  db: Db;
+  newId: () => string;
+  userId: string;
+  /** The caller's sign-in address, as `callerOf` read it: what Account shows. */
+  email: string | null;
+  turn: { searches: number };
+};
+
+/**
+ * `device` marks a device action: nothing ran here, and the loop sends the call to the app to apply.
+ * `endsTurn` marks a session action, after which the app unmounts the conversation.
+ */
+export type ToolOutput = { content: unknown; isError?: boolean; wrote: boolean; device?: { endsTurn: boolean } };
+
+/** A single write's `{ status, code, message }`, and `wrote` when it was applied. */
+export async function written(result: PromiseLike<DbResult>): Promise<ToolOutput> {
+  const outcome = writeStatus(await result);
+  return { content: outcome, wrote: outcome.status === 'applied' };
+}
 
 /** A read the database refused or could not answer: the model sees the code and the words. */
 export function readFailed({ error, status }: DbResult): ToolOutput {
@@ -43,7 +66,7 @@ export function item(row: ItemRow) {
 }
 
 /** `fetchLists`' rule: a full page has a next one, a short page is the last. */
-export function nextOf<Row>(rows: Row[], stream: Stream, keyOf: (row: Row) => { at: string; id: string }) {
+export function nextOf<Row>(rows: Row[], stream: CursorStream, keyOf: (row: Row) => { at: string; id: string }) {
   return rows.length < PAGE ? null : encodeCursor(stream, keyOf(rows[rows.length - 1]));
 }
 

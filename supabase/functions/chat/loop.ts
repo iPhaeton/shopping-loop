@@ -9,6 +9,7 @@ import {
 } from './adapters/types.ts';
 import { FAILURES, type ChatRequest, type Emit, type FailureCode } from './protocol.ts';
 import { contextMessage } from './prompt.ts';
+import type { DeviceAction, Ran } from './tools/index.ts';
 import { SESSION_REVOKED_MESSAGE, SessionRevoked } from './tools/outcome.ts';
 import { overQuota, usd } from './usage.ts';
 
@@ -36,7 +37,7 @@ export type UsageStore = {
   ): Promise<number>;
 };
 
-export type RunTool = (call: ToolCall) => Promise<{ result: ToolResult; wrote: boolean }>;
+export type RunTool = (call: ToolCall) => Promise<Ran>;
 
 /**
  * Consent first, then the quota. Both come before the stream opens, so either refusal is an ordinary
@@ -64,6 +65,12 @@ export async function admit(args: {
  *   sent, so that every tool call keeps its result.
  *
  * A revoked session is the one end with no `done`: the app signs out instead.
+ *
+ * **Device actions** go to the app as `action` events the moment their call runs. A **session
+ * action** — sign out, sign out everywhere, delete the account — waits until the message's other
+ * calls have run, in order; then it goes out, then `done`, with no further model call, since the app
+ * unmounts the conversation as it applies it. Only one goes out per message: a second is answered
+ * `not_run`.
  */
 export async function runTurn(args: {
   adapter: ModelAdapter;
@@ -101,7 +108,7 @@ export async function runTurn(args: {
   const turnLine = (end: string) =>
     log(`chat turn: ${end} calls=${calls} wrote=${wrote} cost_micros=${spent} ms=${now() - started}`);
 
-  const finish = (code?: FailureCode) => {
+  const finish = (code?: FailureCode, end: string = code ?? 'done') => {
     if (code) emit({ type: 'error', data: { code, message: FAILURES[code].message } });
     // Results the turn produced but never sent still answer their calls.
     const final = add[0]?.kind === 'results' ? adapter.append(transcript, add) : transcript;
@@ -113,8 +120,11 @@ export async function runTurn(args: {
         usage: { todayUsd: usd(today), limitUsd: usd(args.limitMicros) },
       },
     });
-    turnLine(code ?? 'done');
+    turnLine(end);
   };
+
+  const sendAction = ({ id, name, args: input }: DeviceAction) =>
+    emit({ type: 'action', data: { id, name, args: input } });
 
   for (;;) {
     if (signal.aborted) return turnLine('aborted');
@@ -170,12 +180,19 @@ export async function runTurn(args: {
     if (answer.stop !== 'tools') return finish();
 
     const results: ToolResult[] = [];
+    let ending: DeviceAction | null = null;
     for (const call of answer.calls) {
       emit({ type: 'status', data: { tool: call.name } });
       try {
         const ran = await args.runTool(call);
+        if (ran.action?.endsTurn && ending) {
+          results.push(...notRun([call], 'Another call in this message already ended the turn.'));
+          continue;
+        }
         results.push(ran.result);
         wrote ||= ran.wrote;
+        if (ran.action?.endsTurn) ending = ran.action;
+        else if (ran.action) sendAction(ran.action);
       } catch (error) {
         if (error instanceof SessionRevoked) {
           emit({ type: 'error', data: { code: '42501', message: SESSION_REVOKED_MESSAGE } });
@@ -186,13 +203,14 @@ export async function runTurn(args: {
       }
     }
     add = [{ kind: 'results', results }];
+
+    if (ending) {
+      sendAction(ending);
+      return finish(undefined, 'session_action');
+    }
   }
 }
 
-function notRun(calls: ToolCall[]): ToolResult[] {
-  return calls.map((call) => ({
-    callId: call.id,
-    content: { error: 'not_run', message: 'The turn ended before this call ran.' },
-    isError: true,
-  }));
+function notRun(calls: ToolCall[], message = 'The turn ended before this call ran.'): ToolResult[] {
+  return calls.map((call) => ({ callId: call.id, content: { error: 'not_run', message }, isError: true }));
 }

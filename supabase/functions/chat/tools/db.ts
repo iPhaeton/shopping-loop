@@ -1,8 +1,9 @@
 /**
- * Every read and write the tools make, each the same call its twin in `src/lib/listsApi.ts` makes —
- * same table, select string, filters, keyset and order — through the caller's own client, so that
- * row-level security, roles, the limits and `session_still_valid()` apply unchanged. The model can
- * do nothing the person cannot do by tapping. `db.test.ts` records both and compares them.
+ * Every read and write the tools make, each the same call its twin in `src/lib/listsApi.ts`,
+ * `membersApi.ts`, `notificationsApi.ts` or `profileApi.ts` makes — same table or function, select
+ * string, filters, keyset and order — through the caller's own client, so that row-level security,
+ * roles, the limits and `session_still_valid()` apply unchanged. The model can do nothing the person
+ * cannot do by tapping. `db.test.ts` records both and compares them.
  *
  * Two differences, both deliberate. Pages are `PAGE` rows, not the app's 400 items. And a read may
  * carry a search, an `ilike` in the query itself: never a match over a fetched page, since
@@ -33,6 +34,9 @@ export type Db = {
 };
 
 export type Stream = 'live' | 'bin';
+
+/** Every keyset a page tool hands out: the two list and item streams, notifications, blocked people. */
+export type CursorStream = Stream | 'notifications' | 'blocked';
 
 /** Where the next page starts: the sort key of the last row read, and its id as the tie-break. */
 export type Keyset = { at: string; id: string };
@@ -150,4 +154,88 @@ export function setItemDeleted(db: Db, itemId: string, deleted: boolean) {
 
 export function setItemDone(db: Db, itemId: string, done: boolean) {
   return db.rpc('set_item_done', { p_item_id: itemId, p_done: done });
+}
+
+/** `fetchMembers`: the roster, for any member of the list, and nothing for anyone else. */
+export function membersOf(db: Db, listId: string) {
+  return db.rpc('list_members_of', { p_list_id: listId });
+}
+
+/** `fetchInvitations`: the list's open invitations, for an owner of it, and none for anyone else. */
+export function invitationsOf(db: Db, listId: string) {
+  return db.rpc('pending_invitations_of', { p_list_id: listId });
+}
+
+/**
+ * `searchUsers`: at most 5 other named accounts whose name contains `query`. With a list the caller
+ * owns, its members and pending invitees are left out; the database ignores a list it does not own.
+ */
+export function searchPeople(db: Db, query: string, listId: string | null) {
+  return db.rpc(
+    'search_users_by_name',
+    listId === null ? { p_query: query } : { p_query: query, p_list_id: listId }
+  );
+}
+
+export function inviteToList(db: Db, listId: string, userId: string, role: string) {
+  return db.rpc('invite_to_list', { p_list_id: listId, p_user_id: userId, p_role: role });
+}
+
+export function withdrawInvitation(db: Db, invitationId: string) {
+  return db.rpc('withdraw_invitation', { p_invitation_id: invitationId });
+}
+
+export function setMemberRole(db: Db, listId: string, userId: string, role: string) {
+  return db.rpc('set_member_role', { p_list_id: listId, p_user_id: userId, p_role: role });
+}
+
+export function removeMember(db: Db, listId: string, userId: string) {
+  return db.rpc('remove_member', { p_list_id: listId, p_user_id: userId });
+}
+
+export function leaveList(db: Db, listId: string) {
+  return db.rpc('leave_list', { p_list_id: listId });
+}
+
+/** `fetchNotifications`: a page, newest first, keyset on `(created_at, id)`. Marks nothing read. */
+export function notificationPage(db: Db, before: Keyset | null) {
+  return db.rpc(
+    'my_notifications',
+    before ? { p_before_at: before.at, p_before_id: before.id, p_limit: PAGE } : { p_limit: PAGE }
+  );
+}
+
+/** Answers with the list's id. */
+export function acceptInvitation(db: Db, invitationId: string) {
+  return db.rpc('accept_invitation', { p_invitation_id: invitationId });
+}
+
+export function declineInvitation(db: Db, invitationId: string) {
+  return db.rpc('decline_invitation', { p_invitation_id: invitationId });
+}
+
+export function blockInviter(db: Db, invitationId: string) {
+  return db.rpc('block_inviter', { p_invitation_id: invitationId });
+}
+
+/** `fetchBlockedUsers`: a page, newest block first, keyset on `(blocked_at, user_id)`. */
+export function blockedPage(db: Db, before: Keyset | null) {
+  return db.rpc(
+    'my_blocked_users',
+    before ? { p_before_at: before.at, p_before_id: before.id, p_limit: PAGE } : { p_limit: PAGE }
+  );
+}
+
+export function unblockUser(db: Db, userId: string) {
+  return db.rpc('unblock_user', { p_user_id: userId });
+}
+
+/** `fetchProfile`: the caller's own name, through the "read own row" policy on `users`. */
+export function profileOf(db: Db, userId: string) {
+  return db.from('users').select('name').eq('id', userId).maybeSingle();
+}
+
+/** `setName`, which trims; the database catches a taken name and says so. */
+export function setName(db: Db, name: string) {
+  return db.rpc('set_name', { p_name: name.trim() });
 }

@@ -10,6 +10,7 @@ import { checkConversation, fail, MAX_BODY_BYTES, parseRequest, readSettings } f
 import { eventStream } from './sse.ts';
 import type { Db } from './tools/db.ts';
 import { runTool, toolSpecs } from './tools/index.ts';
+import type { ToolContext } from './tools/tool.ts';
 import { limitMicros } from './usage.ts';
 
 /**
@@ -73,13 +74,20 @@ async function chat(request: Request): Promise<Response> {
   }
   if ('code' in admitted) return fail(admitted.code);
 
-  const db = supabase as unknown as Db;
+  // One per request, so the turn's counters (`find_people`'s searches) last exactly one turn.
+  const context: ToolContext = {
+    db: supabase as unknown as Db,
+    newId: () => crypto.randomUUID(),
+    userId: user.id,
+    email: user.email ?? null,
+    turn: { searches: 0 },
+  };
   const body = eventStream((emit, signal) =>
     runTurn({
       adapter,
       system: SYSTEM_PROMPT,
       tools: TOOLS,
-      runTool: (call) => runTool(call, { db, newId: () => crypto.randomUUID() }),
+      runTool: (call) => runTool(call, context),
       usage,
       userId: user.id,
       prompt,

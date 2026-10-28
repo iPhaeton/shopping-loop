@@ -5,7 +5,7 @@ type: environment
 status: current
 tags: [supabase, edge-functions, deno, local, cloud, cors, secrets, deploy]
 sources: [ai/tasks/26-apple-sign-in/implementation-log-step-3.md, ai/tasks/26-apple-sign-in/implementation-log-step-4.md, 9421c3c, 42cd547, ops-2026-10-20, ai/tasks/35-testflight-staging/implementation-log-step-1.md, ai/tasks/36-ai-chat/description-step-1.md, supabase/functions/chat/adapters/types.ts, ai/tasks/36-ai-chat/implementation-log-step-1.md]
-last_verified: 2026-10-27
+last_verified: 2026-10-28
 verify: grep -q '^\[edge_runtime.secrets\]' supabase/config.toml && grep -q '^APPLE_SIGN_IN_KEY_ID = "env(APPLE_SIGN_IN_KEY_ID)"' supabase/config.toml && grep -q '^APPLE_SIGN_IN_PRIVATE_KEY = "env(APPLE_SIGN_IN_PRIVATE_KEY)"' supabase/config.toml && ! grep -qE '^APPLE_SIGN_IN_[A-Z_]*=' .env.example && grep -q corsHeaders supabase/functions/delete-account/index.ts && grep -q corsHeaders supabase/functions/chat/index.ts && grep -q '^CHAT_PROVIDER = "env(CHAT_PROVIDER)"' supabase/config.toml && grep -q "LOCAL_SUPABASE_URL = 'http://kong:8000'" supabase/functions/chat/adapters/types.ts && ! grep -q corsHeaders supabase/functions/store-apple-token/index.ts supabase/functions/reset-apple-sign-in/index.ts && test -z "$(find supabase/functions -name 'deno.json*' -o -name package.json)" && grep -A1 '^\[functions.reset-apple-sign-in\]' supabase/config.toml | grep -q '^verify_jwt = false' && test "$(grep -c '^\[functions\.' supabase/config.toml)" = 1 && grep -q 'auth.getUser(' supabase/functions/_shared/supabase.ts && grep -q 'await callerOf(request)' supabase/functions/delete-account/index.ts && grep -q 'await callerOf(request)' supabase/functions/store-apple-token/index.ts && grep -q '^npx supabase functions deploy --project-ref squnmieznquwjqchhxrc$' README.md
 related: [chat-runs-as-the-caller-conversation-on-the-device, apple-refresh-token-revoked-before-account-deletion, supabase-local-stack, supabase-target-picked-at-runtime, supabase-config-push-sends-the-whole-root]
 indexed: false
@@ -34,8 +34,7 @@ and `chat` (the AI assistant, [the decision](chat-runs-as-the-caller-conversatio
   defaults in `chat/protocol.ts` apply. The local edge runtime's `SUPABASE_URL` is
   `http://kong:8000`; the free scripted `fake` provider runs only when it equals that
   (`LOCAL_SUPABASE_URL` in `chat/adapters/types.ts`), so it can never run on cloud.
-- **`SUPABASE_SERVICE_ROLE_KEY` is injected** by the local edge runtime, as a legacy JWT. Cloud
-  injects it too (it shows in `secrets list`); its format there is not checked.
+- **`SUPABASE_SERVICE_ROLE_KEY` is injected** by the local edge runtime (a legacy JWT) and by cloud.
 - **Local CORS proves nothing.** Locally, Kong answers the preflight itself and adds the headers, so
   a web call worked with or without the function's own; through Kong a `POST` with `Origin` returns
   exactly one `Access-Control-Allow-Origin`. To test the function's own headers, bypass Kong: Node
@@ -56,17 +55,19 @@ and `chat` (the AI assistant, [the decision](chat-runs-as-the-caller-conversatio
   `find supabase/functions/chat -name '*.ts' ! -name index.ts ! -name anthropic.ts | xargs npx tsc
   --ignoreConfig --noEmit --allowImportingTsExtensions --strict --target esnext --moduleResolution
   bundler --module preserve --lib esnext,dom --skipLibCheck --types node,jest`. The two npm-bound
-  files need a throwaway tsconfig whose `paths` map the `npm:` specifiers to `node_modules`. `npm:`
-  imports load with no `package.json` or `deno.json`.
+  files need a throwaway tsconfig with absolute `paths` (TS 6 rejects `baseUrl`, TS5101) mapping
+  `npm:@supabase/supabase-js@2.112.4/cors` to `node_modules/@supabase/supabase-js/dist/cors.d.mts`,
+  `…supabase-js@2.112.4` and `npm:@anthropic-ai/sdk@0.133.0` to their `node_modules` folders, plus a
+  `deno.d.ts` declaring `Deno.serve` and `Deno.env.get`, `types: []`, `moduleResolution: bundler`
+  (`! -name index.ts` also skips `chat/tools/index.ts`, still checked as an import). `npm:` imports
+  load with no `package.json` or `deno.json`.
 - **From Claude Code's sandbox the host ports time out**: 127.0.0.1:54321/54322 (`curl` exit 28,
   `supabase migration up --local` "Connection timed out"), and running outside the sandbox was denied
   by the auto-mode classifier — the owner runs `migration up --local` by hand. What works: `npx
   supabase status/stop/start`, `docker exec supabase_db_shopping-list psql -U postgres …`, and Node 22
   `fetch`/`WebSocket` from inside `supabase_studio_shopping-list` to `http://kong:8000`, Mailpit at
   `http://supabase_inbucket_shopping-list:8025/api/v1/…`, and the edge runtime at `:8081`.
-- **"wall clock duration warning … early termination"** lines in the runtime log are idle workers
-  being reaped, not failures.
-
+- A "wall clock duration warning" in the runtime log is just an idle worker reaped.
 ## On cloud
 
 There are two cloud projects, and every function change is deployed to both, **staging first**

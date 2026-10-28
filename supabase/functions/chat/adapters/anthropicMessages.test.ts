@@ -19,25 +19,30 @@ function params(messages: unknown[] = []) {
 }
 
 describe('buildParams', () => {
-  it('sends every tool strict, in registry order', () => {
+  it('sends every tool in registry order, strict as its spec says', () => {
     const { tools } = params();
-    expect(tools.map(({ name }) => name)).toEqual([
-      'list_lists',
-      'list_items',
-      'create_list',
-      'rename_list',
-      'set_list_deleted',
-      'add_items',
-      'rename_item',
-      'set_items_done',
-      'set_items_deleted',
-    ]);
+    // The catalogue itself, and which tools are strict, are asserted in `tools/index.test.ts`.
+    expect(tools.map(({ name }) => name)).toEqual(TOOLS.map(({ name }) => name));
+    expect(tools.map(({ strict }) => strict)).toEqual(TOOLS.map(({ strict }) => strict));
     for (const tool of tools) {
-      expect(tool.strict).toBe(true);
       expect(tool.input_schema).toEqual(expect.objectContaining({ additionalProperties: false }));
       const { properties, required } = tool.input_schema as { properties: object; required: string[] };
       expect([...required].sort()).toEqual(Object.keys(properties).sort());
     }
+  });
+
+  // Anthropic's limits on one request, across its strict tools, from the structured-outputs page
+  // (2026-10-28). Past any of them the API answers 400 "Schema is too complex for compilation" —
+  // which is what 29 strict tools did to step 3's first paid smoke.
+  it("stays within the API's limits on strict tools", () => {
+    const strict = params().tools.filter((tool) => tool.strict);
+    const properties = strict.flatMap((tool) => {
+      const { properties, required } = tool.input_schema as { properties: Record<string, object>; required: string[] };
+      return Object.entries(properties).map(([name, schema]) => ({ schema, optional: !required.includes(name) }));
+    });
+    expect(strict.length).toBeLessThanOrEqual(20);
+    expect(properties.filter(({ schema }) => 'anyOf' in schema).length).toBeLessThanOrEqual(16);
+    expect(properties.filter(({ optional }) => optional).length).toBeLessThanOrEqual(24);
   });
 
   it('never carries a keyword strict tool use does not support', () => {

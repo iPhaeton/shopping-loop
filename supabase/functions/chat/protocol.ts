@@ -61,6 +61,8 @@ export type ChatRequest = {
 export type ChatEvent =
   | { type: 'text'; data: { delta: string } }
   | { type: 'status'; data: { tool: string } }
+  /** A device action for the app to apply now: the tool's name and its arguments as the model gave them. */
+  | { type: 'action'; data: { id: string; name: string; args: unknown } }
   | { type: 'error'; data: { code: string; message: string } }
   | {
       type: 'done';

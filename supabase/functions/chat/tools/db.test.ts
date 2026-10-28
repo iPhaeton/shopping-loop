@@ -11,14 +11,33 @@ import {
   setItemDone as appSetItemDone,
   setListDeleted as appSetListDeleted,
 } from '../../../../src/lib/listsApi';
+import {
+  fetchInvitations,
+  fetchMembers,
+  inviteToList as appInviteToList,
+  leaveList as appLeaveList,
+  removeMember as appRemoveMember,
+  searchUsers,
+  setMemberRole as appSetMemberRole,
+  withdrawInvitation as appWithdrawInvitation,
+} from '../../../../src/lib/membersApi';
+import {
+  acceptInvitation as appAcceptInvitation,
+  blockInviter as appBlockInviter,
+  declineInvitation as appDeclineInvitation,
+  fetchBlockedUsers,
+  fetchNotifications,
+  unblockUser as appUnblockUser,
+} from '../../../../src/lib/notificationsApi';
+import { fetchProfile, setName as appSetName } from '../../../../src/lib/profileApi';
 import { supabase } from '../../../../src/lib/supabase';
 import * as db from './db.ts';
 
 /**
- * Each tool makes the call its twin in `src/lib/listsApi.ts` makes (the spec's "same rooting and
- * keyset"). Rather than restate those calls here, both sides are recorded through the same stub —
- * `listsApi.test.ts`'s `respondWith`, extended to `insert` and `ilike` — and compared, so a change to
- * either one that the other misses fails here.
+ * Each tool makes the call its twin in `src/lib/listsApi.ts`, `membersApi.ts`, `notificationsApi.ts`
+ * or `profileApi.ts` makes (the spec's "same rooting and keyset"). Rather than restate those calls
+ * here, both sides are recorded through the same stub — `listsApi.test.ts`'s `respondWith`, extended
+ * to `insert` and `ilike` — and compared, so a change to either one that the other misses fails here.
  */
 jest.mock('../../../../src/lib/supabase', () => ({ supabase: { from: jest.fn(), rpc: jest.fn() } }));
 
@@ -126,6 +145,45 @@ describe('the writes make the calls of their listsApi twins', () => {
     ['bin a list', () => appSetListDeleted(LIST, true), (d: db.Db) => db.setListDeleted(d, LIST, true)],
     ['restore an item', () => appSetItemDeleted(ITEM, false), (d: db.Db) => db.setItemDeleted(d, ITEM, false)],
     ['tick an item off', () => appSetItemDone(ITEM, true), (d: db.Db) => db.setItemDone(d, ITEM, true)],
+  ])('%s', async (_, app, chat) => {
+    const expected = await appCalls(app);
+    expect(expected.length).toBeGreaterThan(0);
+    expect(await chatCalls(chat)).toEqual(expected);
+  });
+});
+
+const PERSON = 'aaaaaaaa-0000-4000-8000-000000000002';
+const INVITATION = 'cccccccc-0000-4000-8000-000000000001';
+
+describe('the people, notification and account calls make the calls of their twins', () => {
+  it.each([
+    ['the roster', () => fetchMembers(LIST), (d: db.Db) => db.membersOf(d, LIST)],
+    ['the open invitations', () => fetchInvitations(LIST), (d: db.Db) => db.invitationsOf(d, LIST)],
+    ['a name search', () => searchUsers('bob'), (d: db.Db) => db.searchPeople(d, 'bob', null)],
+    ['a name search for a list', () => searchUsers('bob', LIST), (d: db.Db) => db.searchPeople(d, 'bob', LIST)],
+    ['an invitation', () => appInviteToList(LIST, PERSON, 'reader'), (d: db.Db) => db.inviteToList(d, LIST, PERSON, 'reader')],
+    ['a role change', () => appSetMemberRole(LIST, PERSON, 'owner'), (d: db.Db) => db.setMemberRole(d, LIST, PERSON, 'owner')],
+    ['a removal', () => appRemoveMember(LIST, PERSON), (d: db.Db) => db.removeMember(d, LIST, PERSON)],
+    ['leaving', () => appLeaveList(LIST), (d: db.Db) => db.leaveList(d, LIST)],
+    ['a withdrawal', () => appWithdrawInvitation(INVITATION), (d: db.Db) => db.withdrawInvitation(d, INVITATION)],
+    ['notifications, page 1', () => fetchNotifications({ limit: db.PAGE }), (d: db.Db) => db.notificationPage(d, null)],
+    [
+      'notifications, a later page',
+      () => fetchNotifications({ before: { createdAt: AT, id: ITEM }, limit: db.PAGE }),
+      (d: db.Db) => db.notificationPage(d, { at: AT, id: ITEM }),
+    ],
+    ['an accept', () => appAcceptInvitation(INVITATION), (d: db.Db) => db.acceptInvitation(d, INVITATION)],
+    ['a decline', () => appDeclineInvitation(INVITATION), (d: db.Db) => db.declineInvitation(d, INVITATION)],
+    ['a block', () => appBlockInviter(INVITATION), (d: db.Db) => db.blockInviter(d, INVITATION)],
+    ['blocked people, page 1', () => fetchBlockedUsers({ limit: db.PAGE }), (d: db.Db) => db.blockedPage(d, null)],
+    [
+      'blocked people, a later page',
+      () => fetchBlockedUsers({ before: { blockedAt: AT, userId: PERSON }, limit: db.PAGE }),
+      (d: db.Db) => db.blockedPage(d, { at: AT, id: PERSON }),
+    ],
+    ['an unblock', () => appUnblockUser(PERSON), (d: db.Db) => db.unblockUser(d, PERSON)],
+    ['the own name', () => fetchProfile(PERSON), (d: db.Db) => db.profileOf(d, PERSON)],
+    ['a new name, trimmed', () => appSetName('  Anna K '), (d: db.Db) => db.setName(d, '  Anna K ')],
   ])('%s', async (_, app, chat) => {
     const expected = await appCalls(app);
     expect(expected.length).toBeGreaterThan(0);

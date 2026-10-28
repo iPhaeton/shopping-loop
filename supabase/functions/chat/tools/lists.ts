@@ -19,6 +19,7 @@ const LIST_ID = { type: 'string', format: 'uuid', description: 'A list id from a
 export const listLists: Tool<{ bin: boolean; query: string | null; after: string | null }> = {
   spec: {
     name: 'list_lists',
+    strict: false,
     description:
       "Reads the user's lists, 100 per page, in the order the app shows them: live lists by when the " +
       'user joined, oldest first; the bin (bin: true) by when each list was deleted, newest first. ' +
@@ -71,6 +72,7 @@ export const listLists: Tool<{ bin: boolean; query: string | null; after: string
 export const createList: Tool<{ name: string }> = {
   spec: {
     name: 'create_list',
+    strict: true,
     description:
       'Creates a list the user owns. Returns { status, code, message, listId }; listId is the new ' +
       "list's id when status is applied.",
@@ -92,6 +94,7 @@ export const createList: Tool<{ name: string }> = {
 export const renameListTool: Tool<{ listId: string; name: string }> = {
   spec: {
     name: 'rename_list',
+    strict: true,
     description: 'Renames a list. Only its owner may. Returns { status, code, message }.',
     inputSchema: {
       type: 'object',
@@ -113,6 +116,7 @@ export const renameListTool: Tool<{ listId: string; name: string }> = {
 export const setListDeletedTool: Tool<{ listId: string; deleted: boolean }> = {
   spec: {
     name: 'set_list_deleted',
+    strict: true,
     description:
       'Puts a list in the bin (deleted: true) or restores it from the bin (deleted: false). Only its ' +
       'owner may. A list stays in the bin for 30 days. Returns { status, code, message }.',

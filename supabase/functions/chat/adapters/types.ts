@@ -8,8 +8,15 @@ import { priceOf } from '../usage.ts';
  * restart, and a new provider is one adapter file, its prices in `usage.ts`, and a case below.
  */
 
-/** A tool as every provider is told about it: neutral, before any provider's own wrapping. */
-export type ToolSpec = { name: string; description: string; inputSchema: JsonSchema };
+/**
+ * A tool as every provider is told about it: neutral, before any provider's own wrapping.
+ *
+ * `strict` asks the provider to hold the model's input to the schema. **Only the database writes
+ * are strict:** Anthropic allows at most 20 strict tools in one request (and 16 `anyOf` parameters,
+ * 24 optional ones, across them), answering more with a 400. The other tools lose nothing that
+ * matters, since `runTool` checks every input against its schema whatever the provider promised.
+ */
+export type ToolSpec = { name: string; strict: boolean; description: string; inputSchema: JsonSchema };
 
 export type ToolCall = { id: string; name: string; input: unknown };
 export type ToolResult = { callId: string; content: unknown; isError: boolean };

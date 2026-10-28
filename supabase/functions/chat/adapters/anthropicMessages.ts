@@ -20,7 +20,8 @@ export type MessageParam = { role: 'user' | 'assistant' | 'system'; content: str
 /**
  * One request. Adaptive thinking is the default with no `thinking` field, and `effort` (`low` by
  * default) skips it on most simple requests. `tool_choice` stays `auto`, since forcing a tool is a
- * 400 on Sonnet 5.5. Every tool is `strict`, and none streams its input eagerly: inputs are small,
+ * 400 on Sonnet 5.5. A tool is `strict` when its spec says so — the database writes, since the API
+ * takes at most 20 strict tools (`ToolSpec`) — and none streams its input eagerly: inputs are small,
  * and eager streaming would give up `strict`'s guarantee. The top-level `cache_control` caches the
  * whole prefix up to the latest message.
  */
@@ -41,7 +42,7 @@ export function buildParams(args: {
       name: tool.name,
       description: tool.description,
       input_schema: tool.inputSchema,
-      strict: true,
+      strict: tool.strict,
     })),
     messages: args.messages,
   };

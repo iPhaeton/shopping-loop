@@ -52,11 +52,25 @@ export function anthropicAdapter(settings: Settings): ModelAdapter {
   };
 }
 
-/** The SDK's typed errors, never their text. Rate limits, overload and 5xx were already retried twice. */
+/**
+ * The SDK's typed errors decide the code, never their text. Rate limits, overload and 5xx were
+ * already retried twice.
+ *
+ * A refused request (400, 422) also logs the API's own error type and message, which describe the
+ * request's shape — "Schema is too complex for compilation" — rather than anything the user wrote,
+ * and the request id. Without them a 400 reads only as `invalid_request`.
+ */
 function failureOf(error: unknown, signal: AbortSignal): Error {
   if (error instanceof Anthropic.APIUserAbortError || signal.aborted) return new Aborted();
-  if (error instanceof Anthropic.APIError) console.error(`chat anthropic: ${error.status ?? 'no status'} ${error.name}`);
-  else console.error(`chat anthropic: ${(error as Error)?.name ?? 'error'}`);
+  if (error instanceof Anthropic.BadRequestError || error instanceof Anthropic.UnprocessableEntityError) {
+    const detail = (error.error as { error?: { message?: unknown } } | undefined)?.error?.message;
+    const words = typeof detail === 'string' ? detail.slice(0, 300) : 'no message';
+    console.error(`chat anthropic: ${error.status} ${error.type ?? error.name}: ${words} (request ${error.requestID ?? '?'})`);
+  } else if (error instanceof Anthropic.APIError) {
+    console.error(`chat anthropic: ${error.status ?? 'no status'} ${error.name}`);
+  } else {
+    console.error(`chat anthropic: ${(error as Error)?.name ?? 'error'}`);
+  }
 
   if (
     error instanceof Anthropic.AuthenticationError ||
