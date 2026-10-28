@@ -40,6 +40,13 @@ describe('the system prompt', () => {
     expect(SYSTEM_PROMPT).toContain("it follows the phone's language and has no setting of its own. Say so when asked to change it.");
   });
 
+  it("leaves everyone ungendered: the user, other people and the assistant's own first person", () => {
+    expect(SYSTEM_PROMPT).toContain(
+      "Gender: you don't know the gender of the user or of anyone else, and you have none. Never use a gendered form for any of them or for yourself."
+    );
+    expect(SYSTEM_PROMPT).toContain('that rules out your own first-person past tense too ("zmieniłem", "открыл")');
+  });
+
   it('holds no caution wording before step 6 (D5)', () => {
     expect(SYSTEM_PROMPT).not.toMatch(/only when the user|be careful|confirm|never because/i);
   });

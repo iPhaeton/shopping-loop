@@ -15,6 +15,11 @@ User requests, verbatim, in order:
    - which tools stay strict: "Strict on the 15 writes (Recommended)";
    - logging a 400: "Log type and message (Recommended)".
 5. The output of the re-run, pasted (below, "Paid smoke, run 2").
+6. "Add a gender-neutral rule to the prompt" (below, "The gender rule").
+7. The output of a third `node scripts/chat-smoke.mjs people`, pasted (below, "The gender rule").
+8. The output of a fourth, pasted (same section).
+9. "Add the related tests in step 4": 11 `gender` cases and an `expect.forbid` check, written into
+   [description-step-4.md](description-step-4.md) ("The gender cases").
 
 ## What was built
 
@@ -386,6 +391,64 @@ Every call had 2 uncached input tokens.
   CHAT_ANTHROPIC_API_KEY` in the runtime still exited 0 (checked without printing the value).
   `CHAT_PROVIDER` was unset. The throwaway accounts `chat-paid-o/m/x-mvs4qd1t@` and
   `chat-paid-o/m/x-mvs575pq@` remain.
+
+## The gender rule (2026-10-28, at the owner's request, after run 2)
+
+Run 2's two observations (the masculine self-reference in Polish and Russian, "he" for Marek) led
+the owner to ask for it. Not in the spec; not caution wording, so D5 still holds.
+
+- `prompt.ts`: a `Gender:` paragraph after `Form:`. Nobody's gender is known (the user's, anyone
+  else's) and the assistant has none; no gendered form for any of them or itself; in English "they"
+  or the name; where a past tense or adjective shows gender, a present tense, a passive or a
+  wording that needs none. The remedies are the ones `scripts/translate/prompts.mjs` gives the
+  translating model. The doc comment says why the rule is there.
+- `prompt.test.ts`: "leaves everyone ungendered" asserts the paragraph.
+- The system prompt is now 2,332 characters; `promptVersion()` went from `d49d29d93595b598` to
+  `374d960aa1bbe6ca`, which ends any open local conversation.
+- Verified: the 15 chat suites (245 tests), `npm run typecheck` and `npm run kb:audit` pass. The
+  full `npm test`: the first run had 3 failures, whose names weren't captured; the next three runs
+  passed, 1,464 of 1,464. The chat suites are pure, so they were timing flakes in the app's suites.
+
+Run 3 (owner, `374d960aa1bbe6ca`, accounts `chat-paid-*-mvs689kg@`): $0.0435, the same tools,
+actions and rows as run 2.
+
+| turn | reply |
+|---|---|
+| 1 | "I invited Xanthe mvs689kg to Weekend as a reader. They'll join once they accept." |
+| 2 | "Zmieniłem motyw na ciemny." |
+| 3 | "Открыл список Weekend." |
+| 4 | "I removed Marek mvs689kg from Weekend. They'd need a new invitation to rejoin." |
+
+- Other people: fixed ("they" twice). The assistant's own first person: not fixed; the Polish and
+  Russian past tenses are still masculine.
+- First call 7,147 cache write (run 2: 7,053; the rule is ~94 tokens), 19,572 µ$, **4,046 ms**
+  against run 2's 21 s. The strict schemas were unchanged since run 2 and within the API's 24-hour
+  cache, which fits run 2's 21 s being their one-time compilation. One run each; not proven.
+
+Revision: the abstract "for yourself" was not read as covering the first person, so the paragraph
+now names it, with the two forms run 3 produced as the bad examples and a stative good example in
+each language: `…such as Polish or Russian, that rules out your own first-person past tense too
+("zmieniłem", "открыл"): say how things are now ("Motyw jest ciemny.", "Список Weekend открыт."),
+or use a present tense or a passive.` The doc comment says why the examples are there; the test
+asserts the first-person sentence. System prompt 2,479 characters; `promptVersion()`
+`332c20a7211bd404`. The chat suites (245) and `npm run typecheck` pass.
+
+Run 4 (owner, `332c20a7211bd404`, accounts `chat-paid-*-mvs6d05w@`): $0.0438, the same tools,
+actions and rows again; no gendered form anywhere.
+
+| turn | reply |
+|---|---|
+| 1 | "I invited Xanthe mvs6d05w to Weekend as a reader. They'll join once they accept." |
+| 2 | "Motyw jest ciemny." |
+| 3 | "Список Weekend открыт." |
+| 4 | "Marek mvs6d05w is no longer on Weekend. To come back, they'd need a new invitation." |
+
+- **Turns 2 and 3 are the prompt's own examples, verbatim**, because the smoke's messages are the
+  ones the examples were taken from. So run 4 shows the rule is followed here, not that it carries
+  to other actions ("dodałem", "удалил") or other gendered languages (Czech, Ukrainian, Belarusian,
+  …). That belongs in step 4's eval set. Turn 4's stative English ("is no longer on") was not
+  prompted by any example.
+- First call 7,210 cache write (+63 tokens for the revision), 19,739 µ$, 3,018 ms.
 
 ## KB entries written or changed (through `kb-writer`, one batch)
 
