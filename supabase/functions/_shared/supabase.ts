@@ -25,8 +25,10 @@ export async function callerOf(
 }
 
 /**
- * The service role, which bypasses RLS: for `public.apple_tokens` only, which grants nothing to
- * `anon` or `authenticated`. Everything else runs as the caller. The edge runtime injects
+ * The service role, which bypasses RLS: for the two service-only tables only, which grant nothing to
+ * `anon` or `authenticated` — `public.apple_tokens`, and `public.ai_usage` through its functions
+ * `record_ai_usage` and `ai_usage_today` (the `chat` function's quota). Everything else runs as the
+ * caller: every tool `chat` gives the model included. The edge runtime injects
  * `SUPABASE_SERVICE_ROLE_KEY` (CLI 2.116.0, and on hosted projects).
  */
 export function serviceClient(): SupabaseClient {

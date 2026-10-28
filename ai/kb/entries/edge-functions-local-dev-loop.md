@@ -1,18 +1,19 @@
 ---
 id: edge-functions-local-dev-loop
-title: Edge Functions, local and cloud — locally a new function needs a full `supabase start`, a code edit an edge-runtime restart, secrets come from `.env`, and Kong answers CORS itself; on cloud nothing runs until `functions deploy` to each project, staging first, the owner sets the secrets, and `verify_jwt` lets a publishable-key-only call through, so `callerOf` is the real auth check
+title: Edge Functions, local and cloud — locally a new function needs a full `supabase start`, a code edit an edge-runtime restart, secrets come from `.env` or the shell, and Kong answers CORS itself; on cloud nothing runs until `functions deploy` to each project, staging first, the owner sets the secrets, and `verify_jwt` lets a publishable-key-only call through, so `callerOf` is the real auth check
 type: environment
 status: current
 tags: [supabase, edge-functions, deno, local, cloud, cors, secrets, deploy]
-sources: [ai/tasks/26-apple-sign-in/implementation-log-step-3.md, ai/tasks/26-apple-sign-in/implementation-log-step-4.md, 9421c3c, 42cd547, ops-2026-10-20, ai/tasks/35-testflight-staging/implementation-log-step-1.md]
-last_verified: 2026-10-23
-verify: grep -q '^\[edge_runtime.secrets\]' supabase/config.toml && grep -q '^APPLE_SIGN_IN_KEY_ID = "env(APPLE_SIGN_IN_KEY_ID)"' supabase/config.toml && grep -q '^APPLE_SIGN_IN_PRIVATE_KEY = "env(APPLE_SIGN_IN_PRIVATE_KEY)"' supabase/config.toml && ! grep -qE '^APPLE_SIGN_IN_[A-Z_]*=' .env.example && grep -q corsHeaders supabase/functions/delete-account/index.ts && ! grep -q corsHeaders supabase/functions/store-apple-token/index.ts supabase/functions/reset-apple-sign-in/index.ts && test -z "$(find supabase/functions -name 'deno.json*' -o -name package.json)" && grep -A1 '^\[functions.reset-apple-sign-in\]' supabase/config.toml | grep -q '^verify_jwt = false' && test "$(grep -c '^\[functions\.' supabase/config.toml)" = 1 && grep -q 'auth.getUser(' supabase/functions/_shared/supabase.ts && grep -q 'await callerOf(request)' supabase/functions/delete-account/index.ts && grep -q 'await callerOf(request)' supabase/functions/store-apple-token/index.ts && grep -q '^npx supabase functions deploy --project-ref squnmieznquwjqchhxrc$' README.md
-related: [apple-refresh-token-revoked-before-account-deletion, supabase-local-stack, supabase-target-picked-at-runtime, supabase-config-push-sends-the-whole-root]
+sources: [ai/tasks/26-apple-sign-in/implementation-log-step-3.md, ai/tasks/26-apple-sign-in/implementation-log-step-4.md, 9421c3c, 42cd547, ops-2026-10-20, ai/tasks/35-testflight-staging/implementation-log-step-1.md, ai/tasks/36-ai-chat/description-step-1.md, supabase/functions/chat/adapters/types.ts, ai/tasks/36-ai-chat/implementation-log-step-1.md]
+last_verified: 2026-10-27
+verify: grep -q '^\[edge_runtime.secrets\]' supabase/config.toml && grep -q '^APPLE_SIGN_IN_KEY_ID = "env(APPLE_SIGN_IN_KEY_ID)"' supabase/config.toml && grep -q '^APPLE_SIGN_IN_PRIVATE_KEY = "env(APPLE_SIGN_IN_PRIVATE_KEY)"' supabase/config.toml && ! grep -qE '^APPLE_SIGN_IN_[A-Z_]*=' .env.example && grep -q corsHeaders supabase/functions/delete-account/index.ts && grep -q corsHeaders supabase/functions/chat/index.ts && grep -q '^CHAT_PROVIDER = "env(CHAT_PROVIDER)"' supabase/config.toml && grep -q "LOCAL_SUPABASE_URL = 'http://kong:8000'" supabase/functions/chat/adapters/types.ts && ! grep -q corsHeaders supabase/functions/store-apple-token/index.ts supabase/functions/reset-apple-sign-in/index.ts && test -z "$(find supabase/functions -name 'deno.json*' -o -name package.json)" && grep -A1 '^\[functions.reset-apple-sign-in\]' supabase/config.toml | grep -q '^verify_jwt = false' && test "$(grep -c '^\[functions\.' supabase/config.toml)" = 1 && grep -q 'auth.getUser(' supabase/functions/_shared/supabase.ts && grep -q 'await callerOf(request)' supabase/functions/delete-account/index.ts && grep -q 'await callerOf(request)' supabase/functions/store-apple-token/index.ts && grep -q '^npx supabase functions deploy --project-ref squnmieznquwjqchhxrc$' README.md
+related: [chat-runs-as-the-caller-conversation-on-the-device, apple-refresh-token-revoked-before-account-deletion, supabase-local-stack, supabase-target-picked-at-runtime, supabase-config-push-sends-the-whole-root]
 indexed: false
 ---
 
 The functions live in `supabase/functions/` and run in the local stack's edge-runtime container
-(CLI 2.116.0, Deno 2). What costs a cycle:
+(CLI 2.116.0, Deno 2). Four functions: `delete-account`, `store-apple-token`, `reset-apple-sign-in`
+and `chat` (the AI assistant, [the decision](chat-runs-as-the-caller-conversation-on-the-device.md)). What costs a cycle:
 
 - **A new function needs a full stack restart.** The router builds its function list from
   `SUPABASE_INTERNAL_FUNCTIONS_CONFIG` at `supabase start`; an unknown name gets **404**. A code
@@ -25,6 +26,14 @@ The functions live in `supabase/functions/` and run in the local stack's edge-ru
   base64 on one line); [.env.example](../../../.env.example) says where each comes from and has no
   `KEY=` line for them on purpose. Unset, the functions answer `apple_not_configured` once they
   reach Apple.
+- **`chat` has eight more, all `CHAT_*`** (listed in `config.toml` and `.env.example`), none in `.env`,
+  the key in no repo file. They come from the shell at start: `CHAT_PROVIDER=fake
+  CHAT_DAILY_LIMIT_USD=0.02 npx supabase start`; a change needs `stop && start`. **An `env()` secret
+  whose variable is unset is absent from the container** (`docker exec
+  supabase_edge_runtime_shopping-list printenv CHAT_MODEL` exits non-zero), so the function's
+  defaults in `chat/protocol.ts` apply. The local edge runtime's `SUPABASE_URL` is
+  `http://kong:8000`; the free scripted `fake` provider runs only when it equals that
+  (`LOCAL_SUPABASE_URL` in `chat/adapters/types.ts`), so it can never run on cloud.
 - **`SUPABASE_SERVICE_ROLE_KEY` is injected** by the local edge runtime, as a legacy JWT. Cloud
   injects it too (it shows in `secrets list`); its format there is not checked.
 - **Local CORS proves nothing.** Locally, Kong answers the preflight itself and adds the headers, so
@@ -32,10 +41,29 @@ The functions live in `supabase/functions/` and run in the local stack's edge-ru
   exactly one `Access-Control-Allow-Origin`. To test the function's own headers, bypass Kong: Node
   `fetch` from inside `supabase_studio_shopping-list` to
   `http://supabase_edge_runtime_shopping-list:8081/delete-account`. **Cloud CORS is unverified.**
-  Only `delete-account` sets CORS headers — it is the only function a browser calls.
-- **`deno` is not on PATH**, so functions are verified by request and on the device, not by
-  `deno check` or Jest. `npm:@supabase/supabase-js@2.112.4` imports load with no `package.json` or
-  `deno.json`.
+  Only `delete-account` and `chat` set CORS headers — the two a browser calls; `chat` sets them on
+  every response, the event stream included. Direct to the runtime with no `Authorization`, the
+  runtime's own 401 `UNAUTHORIZED_NO_AUTH_HEADER` answers with no CORS headers and the function never
+  runs; through Kong the same call reaches `callerOf` (401 `no_authorization`, with
+  `Access-Control-Allow-Origin: *`). With a bearer token the direct call reaches the function. Kong
+  streams server-sent events unbuffered.
+- **`deno` is not on PATH**, so `delete-account`, `store-apple-token` and `reset-apple-sign-in` are
+  verified by request and on the device. `chat`'s pure modules (all but `chat/index.ts` and
+  `chat/adapters/anthropic.ts`, which import `npm:` or touch `Deno`) use relative `.ts` imports that
+  Deno and Jest both resolve, so Jest runs their suites under `supabase/functions/chat` with no
+  config. `npm run typecheck` covers none of `supabase/functions` (tsconfig excludes it, and
+  [tsconfig-explicit-types-array](tsconfig-explicit-types-array.md) needs that); check by hand:
+  `find supabase/functions/chat -name '*.ts' ! -name index.ts ! -name anthropic.ts | xargs npx tsc
+  --ignoreConfig --noEmit --allowImportingTsExtensions --strict --target esnext --moduleResolution
+  bundler --module preserve --lib esnext,dom --skipLibCheck --types node,jest`. The two npm-bound
+  files need a throwaway tsconfig whose `paths` map the `npm:` specifiers to `node_modules`. `npm:`
+  imports load with no `package.json` or `deno.json`.
+- **From Claude Code's sandbox the host ports time out**: 127.0.0.1:54321/54322 (`curl` exit 28,
+  `supabase migration up --local` "Connection timed out"), and running outside the sandbox was denied
+  by the auto-mode classifier — the owner runs `migration up --local` by hand. What works: `npx
+  supabase status/stop/start`, `docker exec supabase_db_shopping-list psql -U postgres …`, and Node 22
+  `fetch`/`WebSocket` from inside `supabase_studio_shopping-list` to `http://kong:8000`, Mailpit at
+  `http://supabase_inbucket_shopping-list:8025/api/v1/…`, and the edge runtime at `:8081`.
 - **"wall clock duration warning … early termination"** lines in the runtime log are idle workers
   being reaped, not failures.
 
@@ -53,7 +81,7 @@ either. Whether production's Apple secrets are set is not recorded here — prob
   `npx supabase functions deploy` (staging), then the same with
   `--project-ref squnmieznquwjqchhxrc` (all functions each time); each one's
   `verify_jwt` comes from its `[functions.<name>]` block in `config.toml` (only
-  `reset-apple-sign-in` has one: `false`), so `store-apple-token` and `delete-account` stay `true` — on production too, checked.
+  `reset-apple-sign-in` has one: `false`), so `store-apple-token`, `delete-account` and `chat` stay `true` — on production too, checked.
 - **Hosted `verify_jwt = true` does not reject a call carrying only the publishable key** — no
   `Authorization` header, and the gateway still runs the function. Only a call with no key at all
   gets the gateway's 401 `UNAUTHORIZED_NO_AUTH_HEADER`. The functions' own `callerOf`
@@ -86,6 +114,6 @@ either. Whether production's Apple secrets are set is not recorded here — prob
   ([apple-refresh-token-revoked-before-account-deletion](apple-refresh-token-revoked-before-account-deletion.md)).
 
 The `verify:` asserts the two secrets still resolve through `[edge_runtime.secrets]`, no `KEY=`
-line for them in `.env.example`, CORS on `delete-account` only, no `deno.json`/`package.json`
+line for them in `.env.example`, CORS on `delete-account` and `chat` only, `chat`'s `CHAT_PROVIDER` secret and `LOCAL_SUPABASE_URL`, no `deno.json`/`package.json`
 under `supabase/functions`, `reset-apple-sign-in` the only `[functions.*]` block and its
 `verify_jwt = false`, README's production deploy line, and `callerOf` checking through `auth.getUser` in both authenticated functions.

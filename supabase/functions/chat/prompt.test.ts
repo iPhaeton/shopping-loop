@@ -1,0 +1,72 @@
+import { contextMessage, promptVersion, SYSTEM_PROMPT } from './prompt.ts';
+import type { Context } from './protocol.ts';
+import { toolSpecs } from './tools/index.ts';
+
+describe('promptVersion', () => {
+  it('is 16 hex digits, the same on every call', async () => {
+    const first = await promptVersion(SYSTEM_PROMPT, toolSpecs());
+    expect(first).toMatch(/^[0-9a-f]{16}$/);
+    expect(await promptVersion(SYSTEM_PROMPT, toolSpecs())).toBe(first);
+  });
+
+  it("changes when a tool's description changes", async () => {
+    const tools = toolSpecs();
+    const edited = tools.map((tool, index) => (index === 3 ? { ...tool, description: `${tool.description} ` } : tool));
+    expect(await promptVersion(SYSTEM_PROMPT, edited)).not.toBe(await promptVersion(SYSTEM_PROMPT, tools));
+  });
+
+  it("changes when a tool's schema changes", async () => {
+    const tools = toolSpecs();
+    const edited = tools.map((tool, index) =>
+      index === 0 ? { ...tool, inputSchema: { ...tool.inputSchema, description: 'x' } } : tool
+    );
+    expect(await promptVersion(SYSTEM_PROMPT, edited)).not.toBe(await promptVersion(SYSTEM_PROMPT, tools));
+  });
+
+  it('changes when the system prompt changes', async () => {
+    const tools = toolSpecs();
+    expect(await promptVersion(`${SYSTEM_PROMPT}.`, tools)).not.toBe(await promptVersion(SYSTEM_PROMPT, tools));
+  });
+});
+
+describe('the system prompt', () => {
+  it('carries nothing per request', () => {
+    expect(SYSTEM_PROMPT).not.toMatch(/\d{4}-\d{2}-\d{2}/);
+  });
+});
+
+describe('contextMessage', () => {
+  const context: Context = {
+    locale: 'pl',
+    timeZone: 'Europe/Warsaw',
+    now: '2026-10-27T14:03:00+01:00',
+    screen: 'ListDetail',
+    openList: { id: '0b6f6d3e-6a43-4a8c-9a59-1f1f6f1f6f1f', name: 'Zakupy "na sobotę"', role: 'writer' },
+    theme: 'auto',
+    listSort: { az: null, date: 'asc' },
+    itemSort: { todo: 'first', az: 'desc', date: 'asc' },
+  };
+
+  it('renders every field in its fixed order, headed as coming from the app', () => {
+    expect(contextMessage(context)).toBe(
+      [
+        'From the app:',
+        'now: 2026-10-27T14:03:00+01:00',
+        'time zone: Europe/Warsaw',
+        'app language: pl',
+        'screen: ListDetail',
+        'open list: id 0b6f6d3e-6a43-4a8c-9a59-1f1f6f1f6f1f, name "Zakupy \\"na sobotę\\"", role writer',
+        'theme: auto',
+        'list sort: a-z off, date asc',
+        'item sort: to-do first, a-z desc, date asc',
+      ].join('\n')
+    );
+  });
+
+  it('says none for what is not there', () => {
+    const message = contextMessage({ ...context, screen: null, openList: null, itemSort: null });
+    expect(message).toContain('screen: none');
+    expect(message).toContain('open list: none');
+    expect(message).toContain('item sort: none');
+  });
+});

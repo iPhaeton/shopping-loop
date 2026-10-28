@@ -417,6 +417,19 @@ deno_version = 2
 # reach Apple.
 APPLE_SIGN_IN_KEY_ID = "env(APPLE_SIGN_IN_KEY_ID)"
 APPLE_SIGN_IN_PRIVATE_KEY = "env(APPLE_SIGN_IN_PRIVATE_KEY)"
+# The AI assistant's settings (task 36 step 1), which `supabase/functions/chat/protocol.ts` reads. An
+# unset one takes its default there. Locally they come from the shell at `npx supabase start`, e.g.
+# `CHAT_PROVIDER=fake npx supabase start`; a change needs `stop && start`. The key is never in `.env`
+# or any file in the repo: the owner puts it in the shell for a paid run. Unset, the default provider
+# answers `chat_not_configured`. Local only: the cloud's are the owner's, set in task 36 step 10.
+CHAT_PROVIDER = "env(CHAT_PROVIDER)"
+CHAT_MODEL = "env(CHAT_MODEL)"
+CHAT_EFFORT = "env(CHAT_EFFORT)"
+CHAT_ANTHROPIC_API_KEY = "env(CHAT_ANTHROPIC_API_KEY)"
+CHAT_DAILY_LIMIT_USD = "env(CHAT_DAILY_LIMIT_USD)"
+CHAT_MAX_CALLS_PER_TURN = "env(CHAT_MAX_CALLS_PER_TURN)"
+CHAT_MAX_CONTEXT_TOKENS = "env(CHAT_MAX_CONTEXT_TOKENS)"
+CHAT_FAKE_COST_USD = "env(CHAT_FAKE_COST_USD)"
 
 # The caller has no session: the Apple sign-in it recovers from just failed. Why that is safe is in
 # the function's own comment. `delete-account` and `store-apple-token` keep the default,

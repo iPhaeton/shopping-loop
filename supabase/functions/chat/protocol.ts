@@ -1,0 +1,293 @@
+import { isUuid } from './tools/schema.ts';
+
+/**
+ * The `chat` function's wire format: what the app sends, what the stream answers, and every refusal
+ * with the sentence the app shows. The app's chat screen (task 36 step 5) maps each code here.
+ *
+ * **Everything the app sends is the user's own word.** A forged conversation can only make the model
+ * believe something false, or run a call the user could make by tapping anyway: every tool runs as
+ * the caller, row-level security bounds it, and the quota bounds the cost.
+ */
+
+/** The request body's cap. Anything larger is `invalid_request`, before it is parsed. */
+export const MAX_BODY_BYTES = 1_000_000;
+
+/** A message's length after trimming, in characters (code points). */
+export const MAX_TEXT = 4000;
+
+export type Role = 'reader' | 'writer' | 'owner';
+export type Direction = 'asc' | 'desc';
+export type Screen = 'Lists' | 'ListDetail' | 'Sharing' | 'Account' | 'Notifications' | 'BlockedPeople';
+
+/** What the app knows about the device right now. Rendered for the model by `contextMessage`. */
+export type Context = {
+  locale: string;
+  timeZone: string;
+  now: string;
+  screen: Screen | null;
+  openList: { id: string; name: string; role: Role } | null;
+  theme: 'day' | 'night' | 'auto';
+  listSort: { az: Direction | null; date: Direction };
+  itemSort: { todo: 'first' | 'last' | null; az: Direction | null; date: Direction } | null;
+};
+
+/**
+ * The whole chat so far, which lives on the device and comes back with every request: the server
+ * stores none. `transcript` is the adapter's own format, opaque to the loop and to the app.
+ *
+ * A conversation made on another model or prompt version is refused (`conversation_outdated`) rather
+ * than continued. That keeps the history append-only and byte-identical, which the prompt cache and
+ * Sonnet 5.5's preserved thinking both need. Steps 6 and 7 add fields.
+ */
+export type Conversation = {
+  v: 1;
+  /** `${provider}:${model}`, e.g. `anthropic:claude-sonnet-5-5`. */
+  model: string;
+  /** `promptVersion()` of the system prompt and the tools the conversation was made with. */
+  prompt: string;
+  transcript: unknown[];
+  /** The last model call's input tokens, cached ones included, for `conversation_full`. */
+  lastInputTokens: number;
+};
+
+/** Step 6 adds `{ type: 'decisions' }` inputs. Until then they are `invalid_request`. */
+export type ChatRequest = {
+  v: 1;
+  conversation: Conversation | null;
+  input: { type: 'message'; text: string };
+  context: Context;
+};
+
+export type ChatEvent =
+  | { type: 'text'; data: { delta: string } }
+  | { type: 'status'; data: { tool: string } }
+  | { type: 'error'; data: { code: string; message: string } }
+  | {
+      type: 'done';
+      data: {
+        conversation: Conversation;
+        wrote: boolean;
+        usage: { todayUsd: number; limitUsd: number };
+      };
+    };
+
+export type Emit = (event: ChatEvent) => void;
+
+/**
+ * Every refusal and early end, with the sentence the app shows. The shape and the status rule are
+ * `apple.ts`'s: the app shows a 4xx's message verbatim, and reads a 5xx as retryable. `null` marks a
+ * code that only ever arrives inside the stream, as an `error` event.
+ */
+export const FAILURES = {
+  invalid_request: {
+    status: 400,
+    message: "The assistant couldn't read that request. Update the app and try again.",
+  },
+  consent_required: { status: 403, message: 'Turn on the assistant first.' },
+  over_quota: {
+    status: 429,
+    message: "You've used today's assistant allowance. It resets at midnight UTC.",
+  },
+  conversation_outdated: { status: 409, message: 'The assistant has been updated. Start a new chat.' },
+  conversation_full: { status: 413, message: 'This chat is long. Start a new one.' },
+  model_unavailable: {
+    status: 424,
+    message: "The assistant isn't available right now. Try again in a minute.",
+  },
+  refused: { status: null, message: "The assistant can't help with that." },
+  turn_limit: { status: null, message: 'That took too many steps. Try asking in smaller parts.' },
+  // A server without a key or with a bad setting: the operator's mistake, not the user's, so no 4xx.
+  chat_not_configured: { status: 500, message: "The assistant isn't set up on the server." },
+} as const;
+
+export type FailureCode = keyof typeof FAILURES;
+
+/** A refusal before the stream opens, as `callerOf` answers its own. */
+export function fail(code: Exclude<FailureCode, 'refused' | 'turn_limit'>): Response {
+  const { status, message } = FAILURES[code];
+  return Response.json({ code, message }, { status });
+}
+
+export type Effort = 'low' | 'medium' | 'high' | 'xhigh' | 'max';
+
+/** The server settings, from `[edge_runtime.secrets]`. Changing one is a secret and a restart. */
+export type Settings = {
+  provider: string;
+  model: string;
+  effort: Effort;
+  anthropicKey: string | null;
+  dailyLimitUsd: number;
+  maxCallsPerTurn: number;
+  maxContextTokens: number;
+  fakeCostUsd: number;
+  /** The fake adapter's guard: it runs only against the local stack. */
+  supabaseUrl: string | null;
+};
+
+const EFFORTS: readonly string[] = ['low', 'medium', 'high', 'xhigh', 'max'];
+
+/**
+ * The settings, with an unset or empty value taking its default. `null` when a value is set but
+ * unusable — a word where a number belongs, an unknown effort — which the function answers with
+ * `chat_not_configured` rather than guessing.
+ */
+export function readSettings(env: (name: string) => string | undefined): Settings | null {
+  const read = (name: string) => {
+    const value = env(name)?.trim();
+    return value ? value : null;
+  };
+  const number = (name: string, fallback: number, integer: boolean) => {
+    const raw = read(name);
+    if (raw === null) return fallback;
+    const value = Number(raw);
+    if (!Number.isFinite(value) || value < 0 || (integer && !Number.isInteger(value))) return NaN;
+    return value;
+  };
+
+  const effort = read('CHAT_EFFORT') ?? 'low';
+  const settings: Settings = {
+    provider: read('CHAT_PROVIDER') ?? 'anthropic',
+    model: read('CHAT_MODEL') ?? 'claude-sonnet-5-5',
+    effort: effort as Effort,
+    anthropicKey: read('CHAT_ANTHROPIC_API_KEY'),
+    dailyLimitUsd: number('CHAT_DAILY_LIMIT_USD', 0.25, false),
+    maxCallsPerTurn: number('CHAT_MAX_CALLS_PER_TURN', 8, true),
+    maxContextTokens: number('CHAT_MAX_CONTEXT_TOKENS', 60_000, true),
+    fakeCostUsd: number('CHAT_FAKE_COST_USD', 0.01, false),
+    supabaseUrl: read('SUPABASE_URL'),
+  };
+
+  const numbers = [
+    settings.dailyLimitUsd,
+    settings.maxCallsPerTurn,
+    settings.maxContextTokens,
+    settings.fakeCostUsd,
+  ];
+  if (!EFFORTS.includes(effort) || numbers.some(Number.isNaN)) return null;
+  if (settings.maxCallsPerTurn < 1 || settings.maxContextTokens < 1) return null;
+  return settings;
+}
+
+/** The body as a request, or `null` for anything malformed or oversized. */
+export function parseRequest(body: Uint8Array): ChatRequest | null {
+  if (body.byteLength > MAX_BODY_BYTES) return null;
+
+  let json: unknown;
+  try {
+    json = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(body));
+  } catch {
+    return null;
+  }
+  if (!isRecord(json) || json.v !== 1) return null;
+
+  const conversation = json.conversation === null ? null : conversationOf(json.conversation);
+  const input = inputOf(json.input);
+  const context = contextOf(json.context);
+  if (conversation === undefined || !input || !context) return null;
+  return { v: 1, conversation, input, context };
+}
+
+/**
+ * Why an otherwise well-formed conversation cannot be continued, or `null` when it can. `full` is
+ * judged from the count the conversation carries, so it needs no server state: the turn that went
+ * over the cap still finishes, and the *next* request is the one refused.
+ */
+export function checkConversation(
+  conversation: Conversation | null,
+  expected: {
+    model: string;
+    prompt: string;
+    maxContextTokens: number;
+    validTranscript: (transcript: unknown) => boolean;
+  }
+): 'conversation_outdated' | 'conversation_full' | 'invalid_request' | null {
+  if (!conversation) return null;
+  if (conversation.model !== expected.model || conversation.prompt !== expected.prompt) {
+    return 'conversation_outdated';
+  }
+  if (!expected.validTranscript(conversation.transcript)) return 'invalid_request';
+  if (conversation.lastInputTokens > expected.maxContextTokens) return 'conversation_full';
+  return null;
+}
+
+/** `undefined` when malformed, since `null` is a valid conversation (a new chat). */
+function conversationOf(value: unknown): Conversation | undefined {
+  if (!isRecord(value) || value.v !== 1) return undefined;
+  const { model, prompt, transcript, lastInputTokens } = value;
+  if (!isText(model, 200) || !isText(prompt, 64) || !Array.isArray(transcript)) return undefined;
+  if (!Number.isSafeInteger(lastInputTokens) || (lastInputTokens as number) < 0) return undefined;
+  return { v: 1, model, prompt, transcript, lastInputTokens: lastInputTokens as number };
+}
+
+function inputOf(value: unknown): ChatRequest['input'] | null {
+  if (!isRecord(value) || value.type !== 'message' || typeof value.text !== 'string') return null;
+  const text = value.text.trim();
+  const length = Array.from(text).length;
+  return length >= 1 && length <= MAX_TEXT ? { type: 'message', text } : null;
+}
+
+const SCREENS: readonly unknown[] = [
+  'Lists',
+  'ListDetail',
+  'Sharing',
+  'Account',
+  'Notifications',
+  'BlockedPeople',
+];
+const ROLES: readonly unknown[] = ['reader', 'writer', 'owner'];
+const THEMES: readonly unknown[] = ['day', 'night', 'auto'];
+const DIRECTIONS: readonly unknown[] = ['asc', 'desc'];
+
+function contextOf(value: unknown): Context | null {
+  if (!isRecord(value)) return null;
+  const { locale, timeZone, now, screen, openList, theme, listSort, itemSort } = value;
+  if (!isText(locale, 35) || !isText(timeZone, 64)) return null;
+  if (!isText(now, 40) || Number.isNaN(Date.parse(now))) return null;
+  if (screen !== null && !SCREENS.includes(screen)) return null;
+  if (!THEMES.includes(theme)) return null;
+
+  let list: Context['openList'] = null;
+  if (openList !== null) {
+    if (!isRecord(openList) || !isUuid(openList.id) || !isText(openList.name, 1000)) return null;
+    if (!ROLES.includes(openList.role)) return null;
+    list = { id: openList.id, name: openList.name, role: openList.role as Role };
+  }
+
+  if (!isRecord(listSort) || !orNull(listSort.az, DIRECTIONS) || !DIRECTIONS.includes(listSort.date)) {
+    return null;
+  }
+
+  let items: Context['itemSort'] = null;
+  if (itemSort !== null) {
+    if (!isRecord(itemSort) || !orNull(itemSort.todo, ['first', 'last'])) return null;
+    if (!orNull(itemSort.az, DIRECTIONS) || !DIRECTIONS.includes(itemSort.date)) return null;
+    items = {
+      todo: itemSort.todo as 'first' | 'last' | null,
+      az: itemSort.az as Direction | null,
+      date: itemSort.date as Direction,
+    };
+  }
+
+  return {
+    locale,
+    timeZone,
+    now,
+    screen: screen as Screen | null,
+    openList: list,
+    theme: theme as Context['theme'],
+    listSort: { az: listSort.az as Direction | null, date: listSort.date as Direction },
+    itemSort: items,
+  };
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function isText(value: unknown, max: number): value is string {
+  return typeof value === 'string' && value.length >= 1 && value.length <= max;
+}
+
+function orNull(value: unknown, allowed: readonly unknown[]): boolean {
+  return value === null || allowed.includes(value);
+}

@@ -1,0 +1,124 @@
+import { corsHeaders } from 'npm:@supabase/supabase-js@2.112.4/cors';
+
+import { callerOf, serviceClient } from '../_shared/supabase.ts';
+import { anthropicAdapter } from './adapters/anthropic.ts';
+import { fakeAdapter } from './adapters/fake.ts';
+import { adapterFor } from './adapters/types.ts';
+import { admit, runTurn, type UsageStore } from './loop.ts';
+import { promptVersion, SYSTEM_PROMPT } from './prompt.ts';
+import { checkConversation, fail, MAX_BODY_BYTES, parseRequest, readSettings } from './protocol.ts';
+import { eventStream } from './sse.ts';
+import type { Db } from './tools/db.ts';
+import { runTool, toolSpecs } from './tools/index.ts';
+import { limitMicros } from './usage.ts';
+
+/**
+ * The AI assistant (task 36): one chat turn per request, streamed back as server-sent events. The
+ * design is in ai/tasks/36-ai-chat/description-step-1.md, the wire format in `protocol.ts`, and the
+ * turn in `loop.ts`. This file only wires in the real database, model and clock.
+ *
+ * `verify_jwt` is on, the default, and `callerOf` is the real check. Every tool runs as the caller;
+ * the service role touches `ai_usage` and nothing else.
+ *
+ * **CORS.** The web app calls this from a browser. The local stack's Kong answers the preflight and
+ * adds the headers itself, but the hosted gateway does neither, so the function does, as
+ * `delete-account` does.
+ */
+const TOOLS = toolSpecs();
+const PROMPT = promptVersion(SYSTEM_PROMPT, TOOLS);
+
+Deno.serve(async (request) => {
+  if (request.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
+
+  const response = await chat(request);
+  for (const [name, value] of Object.entries(corsHeaders)) response.headers.set(name, value);
+  return response;
+});
+
+async function chat(request: Request): Promise<Response> {
+  if (request.method !== 'POST') return fail('invalid_request');
+
+  const caller = await callerOf(request);
+  if (caller instanceof Response) return caller;
+  const { supabase, user } = caller;
+
+  const settings = readSettings((name) => Deno.env.get(name));
+  const adapter = settings && adapterFor(settings, { anthropic: anthropicAdapter, fake: fakeAdapter });
+  if (!settings || !adapter) {
+    console.error(`chat: not configured (provider ${settings?.provider ?? 'unreadable settings'})`);
+    return fail('chat_not_configured');
+  }
+
+  if (Number(request.headers.get('Content-Length') ?? 0) > MAX_BODY_BYTES) return fail('invalid_request');
+  const parsed = parseRequest(new Uint8Array(await request.arrayBuffer()));
+  if (!parsed) return fail('invalid_request');
+
+  const prompt = await PROMPT;
+  const refused = checkConversation(parsed.conversation, {
+    model: adapter.id,
+    prompt,
+    maxContextTokens: settings.maxContextTokens,
+    validTranscript: adapter.validateTranscript,
+  });
+  if (refused) return fail(refused);
+
+  const usage = usageStore();
+  const limit = limitMicros(settings.dailyLimitUsd);
+  let admitted;
+  try {
+    admitted = await admit({ user, usage, limitMicros: limit });
+  } catch (error) {
+    console.error(`chat: ${(error as Error).message}`);
+    return fail('model_unavailable');
+  }
+  if ('code' in admitted) return fail(admitted.code);
+
+  const db = supabase as unknown as Db;
+  const body = eventStream((emit, signal) =>
+    runTurn({
+      adapter,
+      system: SYSTEM_PROMPT,
+      tools: TOOLS,
+      runTool: (call) => runTool(call, { db, newId: () => crypto.randomUUID() }),
+      usage,
+      userId: user.id,
+      prompt,
+      limitMicros: limit,
+      maxCalls: settings.maxCallsPerTurn,
+      todayMicros: admitted.todayMicros,
+      request: parsed,
+      emit,
+      signal,
+      now: () => Date.now(),
+      log: (line) => console.log(line),
+    })
+  );
+  return new Response(body, {
+    headers: { 'Content-Type': 'text/event-stream; charset=utf-8', 'Cache-Control': 'no-cache' },
+  });
+}
+
+/** `ai_usage` through its two functions, with the service role: the only thing that client does. */
+function usageStore(): UsageStore {
+  const service = serviceClient();
+  return {
+    async today(userId) {
+      const { data, error } = await service.rpc('ai_usage_today', { p_user_id: userId });
+      if (error) throw new Error(`ai_usage_today: ${error.code}`);
+      return Number(data);
+    },
+    async record(userId, call) {
+      const { data, error } = await service.rpc('record_ai_usage', {
+        p_user_id: userId,
+        p_turn: call.turn,
+        p_input: call.input,
+        p_output: call.output,
+        p_cache_read: call.cacheRead,
+        p_cache_write: call.cacheWrite,
+        p_cost_micros: call.costMicros,
+      });
+      if (error) throw new Error(`record_ai_usage: ${error.code}`);
+      return Number(data);
+    },
+  };
+}
