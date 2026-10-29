@@ -60,7 +60,8 @@ export type ChatRequest = {
 
 export type ChatEvent =
   | { type: 'text'; data: { delta: string } }
-  | { type: 'status'; data: { tool: string } }
+  /** A tool call starts. `invalid` marks a call to no known tool, or with an input its schema refuses. */
+  | { type: 'status'; data: { tool: string; invalid?: true } }
   /** A device action for the app to apply now: the tool's name and its arguments as the model gave them. */
   | { type: 'action'; data: { id: string; name: string; args: unknown } }
   | { type: 'error'; data: { code: string; message: string } }
@@ -118,6 +119,11 @@ export type Settings = {
   model: string;
   effort: Effort;
   anthropicKey: string | null;
+  /** The open-weight hosts (task 36 step 4), for the comparison only: see `adapters/openaiMessages.ts`. */
+  mistralKey: string | null;
+  scalewayKey: string | null;
+  /** Scaleway's address carries the owner's project, so it comes from their console. */
+  scalewayBaseUrl: string | null;
   dailyLimitUsd: number;
   maxCallsPerTurn: number;
   maxContextTokens: number;
@@ -152,6 +158,9 @@ export function readSettings(env: (name: string) => string | undefined): Setting
     model: read('CHAT_MODEL') ?? 'claude-sonnet-5-5',
     effort: effort as Effort,
     anthropicKey: read('CHAT_ANTHROPIC_API_KEY'),
+    mistralKey: read('CHAT_MISTRAL_API_KEY'),
+    scalewayKey: read('CHAT_SCALEWAY_API_KEY'),
+    scalewayBaseUrl: read('CHAT_SCALEWAY_BASE_URL'),
     dailyLimitUsd: number('CHAT_DAILY_LIMIT_USD', 0.25, false),
     maxCallsPerTurn: number('CHAT_MAX_CALLS_PER_TURN', 8, true),
     maxContextTokens: number('CHAT_MAX_CONTEXT_TOKENS', 60_000, true),

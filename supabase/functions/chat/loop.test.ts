@@ -2,7 +2,7 @@ import { fakeAdapter } from './adapters/fake.ts';
 import { ModelFailure, type Add, type ModelAdapter, type Stop, type ToolCall } from './adapters/types.ts';
 import { admit, runTurn, type RunTool, type UsageStore } from './loop.ts';
 import { readSettings, type ChatEvent, type ChatRequest, type Conversation } from './protocol.ts';
-import { runTool as registryTool } from './tools/index.ts';
+import { problemOf, runTool as registryTool } from './tools/index.ts';
 import { SessionRevoked } from './tools/outcome.ts';
 
 const SETTINGS = readSettings((name) => ({ CHAT_PROVIDER: 'fake', SUPABASE_URL: 'http://kong:8000' })[name])!;
@@ -57,6 +57,7 @@ async function turn(options: {
   text?: string;
   conversation?: Conversation | null;
   runTool?: RunTool;
+  isInvalid?: (call: ToolCall) => boolean;
   usage?: UsageStore;
   limitMicros?: number;
   maxCalls?: number;
@@ -70,6 +71,7 @@ async function turn(options: {
     system: 'system',
     tools: [],
     runTool: options.runTool ?? tools(),
+    isInvalid: options.isInvalid ?? (() => false),
     usage: options.usage ?? memoryUsage().usage,
     userId: 'u1',
     prompt: 'p1',
@@ -409,16 +411,43 @@ describe('device actions', () => {
     expect(events[events.length - 1]).toEqual({ type: 'error', data: { code: '42501', message: 'this device has been signed out' } });
   });
 
-  it('sends nothing for a device call the tool refuses', async () => {
+  it('sends nothing for a device call the tool refuses, and marks its status invalid', async () => {
     const { adapter, seen } = scripted([
       { stop: 'tools', calls: [at('c1', 'open_screen', { screen: 'Sharing', listId: null, showDeleted: null })] },
       { stop: 'done' },
     ]);
-    const { events } = await turn({ adapter, runTool: registry().runTool });
+    const { events } = await turn({ adapter, runTool: registry().runTool, isInvalid: (call) => problemOf(call) !== null });
 
+    expect(events[0]).toEqual({ type: 'status', data: { tool: 'open_screen', invalid: true } });
     expect(events.filter(({ type }) => type === 'action')).toEqual([]);
     expect(seen[1]).toEqual([
       { kind: 'results', results: [{ callId: 'c1', content: expect.objectContaining({ error: 'invalid_input' }), isError: true }] },
+    ]);
+  });
+});
+
+describe('invalid calls', () => {
+  it('marks the status of a call to no known tool, or with a refused input, and of no other', async () => {
+    const { adapter } = scripted([
+      {
+        stop: 'tools',
+        calls: [
+          { id: 'c1', name: 'set_theme', input: { theme: 'night' } },
+          { id: 'c2', name: 'make_coffee', input: {} },
+          { id: 'c3', name: 'set_theme', input: { theme: 'dusk' } },
+          // Arguments a host returned as text that does not parse reach the loop as that text.
+          { id: 'c4', name: 'set_theme', input: '{"theme": "night"' },
+        ],
+      },
+      { stop: 'done' },
+    ]);
+    const { events } = await turn({ adapter, isInvalid: (call) => problemOf(call) !== null });
+
+    expect(events.filter(({ type }) => type === 'status').map(({ data }) => data)).toEqual([
+      { tool: 'set_theme' },
+      { tool: 'make_coffee', invalid: true },
+      { tool: 'set_theme', invalid: true },
+      { tool: 'set_theme', invalid: true },
     ]);
   });
 });

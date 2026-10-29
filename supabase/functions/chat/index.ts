@@ -3,13 +3,14 @@ import { corsHeaders } from 'npm:@supabase/supabase-js@2.112.4/cors';
 import { callerOf, serviceClient } from '../_shared/supabase.ts';
 import { anthropicAdapter } from './adapters/anthropic.ts';
 import { fakeAdapter } from './adapters/fake.ts';
-import { adapterFor } from './adapters/types.ts';
+import { openaiCompatibleAdapter } from './adapters/openai-compatible.ts';
+import { adapterFor, overrideFor } from './adapters/types.ts';
 import { admit, runTurn, type UsageStore } from './loop.ts';
 import { promptVersion, SYSTEM_PROMPT } from './prompt.ts';
 import { checkConversation, fail, MAX_BODY_BYTES, parseRequest, readSettings } from './protocol.ts';
 import { eventStream } from './sse.ts';
 import type { Db } from './tools/db.ts';
-import { runTool, toolSpecs } from './tools/index.ts';
+import { problemOf, runTool, toolSpecs } from './tools/index.ts';
 import type { ToolContext } from './tools/tool.ts';
 import { limitMicros } from './usage.ts';
 
@@ -24,9 +25,19 @@ import { limitMicros } from './usage.ts';
  * **CORS.** The web app calls this from a browser. The local stack's Kong answers the preflight and
  * adds the headers itself, but the hosted gateway does neither, so the function does, as
  * `delete-account` does.
+ *
+ * **The eval's override** (task 36 step 4): on the local stack only, `x-chat-model` and
+ * `x-chat-effort` pick another priced model and effort for one request (`overrideFor`). On a cloud
+ * project both headers are ignored.
  */
 const TOOLS = toolSpecs();
 const PROMPT = promptVersion(SYSTEM_PROMPT, TOOLS);
+const ADAPTERS = {
+  anthropic: anthropicAdapter,
+  fake: fakeAdapter,
+  mistral: openaiCompatibleAdapter,
+  scaleway: openaiCompatibleAdapter,
+};
 
 Deno.serve(async (request) => {
   if (request.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
@@ -43,10 +54,14 @@ async function chat(request: Request): Promise<Response> {
   if (caller instanceof Response) return caller;
   const { supabase, user } = caller;
 
-  const settings = readSettings((name) => Deno.env.get(name));
-  const adapter = settings && adapterFor(settings, { anthropic: anthropicAdapter, fake: fakeAdapter });
+  const configured = readSettings((name) => Deno.env.get(name));
+  const header = (name: string) => request.headers.get(name)?.trim() || null;
+  const settings =
+    configured && overrideFor(configured, { model: header('x-chat-model'), effort: header('x-chat-effort') });
+  const adapter = settings && adapterFor(settings, ADAPTERS);
   if (!settings || !adapter) {
-    console.error(`chat: not configured (provider ${settings?.provider ?? 'unreadable settings'})`);
+    const why = settings ? `provider ${settings.provider}` : configured ? 'override refused' : 'unreadable settings';
+    console.error(`chat: not configured (${why})`);
     return fail('chat_not_configured');
   }
 
@@ -88,6 +103,7 @@ async function chat(request: Request): Promise<Response> {
       system: SYSTEM_PROMPT,
       tools: TOOLS,
       runTool: (call) => runTool(call, context),
+      isInvalid: (call) => problemOf(call) !== null,
       usage,
       userId: user.id,
       prompt,

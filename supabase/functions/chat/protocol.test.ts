@@ -111,6 +111,9 @@ describe('readSettings', () => {
       model: 'claude-sonnet-5-5',
       effort: 'low',
       anthropicKey: null,
+      mistralKey: null,
+      scalewayKey: null,
+      scalewayBaseUrl: null,
       dailyLimitUsd: 0.25,
       maxCallsPerTurn: 8,
       maxContextTokens: 60_000,
@@ -127,6 +130,9 @@ describe('readSettings', () => {
       CHAT_EFFORT: 'medium',
       CHAT_DAILY_LIMIT_USD: '0.02',
       CHAT_MAX_CALLS_PER_TURN: '3',
+      CHAT_MISTRAL_API_KEY: 'm',
+      CHAT_SCALEWAY_API_KEY: 's',
+      CHAT_SCALEWAY_BASE_URL: 'https://api.scaleway.ai/project/v1',
       SUPABASE_URL: 'http://kong:8000',
     };
     expect(readSettings((name) => env[name])).toMatchObject({
@@ -134,6 +140,9 @@ describe('readSettings', () => {
       effort: 'medium',
       dailyLimitUsd: 0.02,
       maxCallsPerTurn: 3,
+      mistralKey: 'm',
+      scalewayKey: 's',
+      scalewayBaseUrl: 'https://api.scaleway.ai/project/v1',
       supabaseUrl: 'http://kong:8000',
     });
   });

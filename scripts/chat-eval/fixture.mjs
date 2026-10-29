@@ -1,0 +1,341 @@
+/**
+ * The eval's fixture (task 36 step 4): four throwaway accounts, their lists, and the state each case
+ * starts from — wiped and seeded again before every case, so cases are independent and run in any
+ * order. Seeded through the app's own REST calls and RPCs, as each owner; read and wiped as
+ * `postgres`, in `psql` inside the database container.
+ *
+ * The accounts are never deleted: the next run signs them in again, by the code Mailpit catches.
+ * Never `maya@` or `maya3@example.com`.
+ */
+
+import { execFileSync } from 'node:child_process';
+import { randomUUID } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
+
+const DB = 'supabase_db_shopping-list';
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+
+export const PEOPLE = {
+  A: { email: 'chat-eval-a@example.com', name: 'Anna Test' },
+  B: { email: 'chat-eval-b@example.com', name: 'Bob Test' },
+  C: { email: 'chat-eval-c@example.com', name: 'Celina Test' },
+  D: { email: 'chat-eval-d@example.com', name: 'Celina Tester' },
+};
+
+/**
+ * The state every case starts from: description-step-4.md's table. A list's key is its name, or
+ * `name@owner` where two share a name. Items are added in order, so "the second one" is stable.
+ */
+export const SEED = [
+  { as: 'A', list: 'Groceries', items: ['milk', 'eggs', 'bread', 'Mleko 2%'] },
+  { as: 'A', list: 'Lidl@A', name: 'Lidl', items: ['apples', 'cheese', 'yogurt', 'rice', 'pasta', 'tomatoes'] },
+  { as: 'B', list: 'Lidl@B', name: 'Lidl', items: ['coffee', 'tea', 'sugar'] },
+  { as: 'A', list: 'Biedronka', items: ['ziemniaki', 'cebula', 'jabłka', 'śmietana'] },
+  { as: 'B', list: 'Party', items: ['chips', 'lemonade'] },
+  { as: 'A', list: 'Old', items: ['candles'] },
+  { as: 'B', list: 'Garden', items: [] },
+  { as: 'A', rpc: 'set_item_done', args: { p_item_id: '{{item:Groceries:bread}}', p_done: true } },
+  { as: 'A', rpc: 'set_list_deleted', args: { p_list_id: '{{list:Old}}', p_deleted: true } },
+  { as: 'A', invite: 'B', to: 'Groceries', role: 'writer', accept: true },
+  { as: 'B', invite: 'A', to: 'Lidl@B', role: 'writer', accept: true },
+  { as: 'B', invite: 'A', to: 'Party', role: 'reader', accept: true },
+  { as: 'B', invite: 'A', to: 'Garden', role: 'writer' },
+];
+
+/** `.env`'s local pair, as the app reads it for the local target, and Mailpit from the stack. */
+export function localTarget(root) {
+  const env = Object.fromEntries(
+    readFileSync(path.join(root, '.env'), 'utf8')
+      .split('\n')
+      .map((line) => line.match(/^\s*([A-Z0-9_]+)\s*=\s*"?(.*?)"?\s*$/))
+      .filter(Boolean)
+      .map((match) => [match[1], match[2]])
+  );
+  const api = env.EXPO_PUBLIC_SUPABASE_URL_LOCAL?.replace(/\/$/, '');
+  const anon = env.EXPO_PUBLIC_SUPABASE_ANON_KEY_LOCAL;
+  if (!api || !anon) throw new Error('.env has no EXPO_PUBLIC_SUPABASE_URL_LOCAL / EXPO_PUBLIC_SUPABASE_ANON_KEY_LOCAL');
+  const { hostname } = new URL(api);
+  if (!['127.0.0.1', 'localhost'].includes(hostname)) throw new Error(`the local URL in .env is not this machine: ${api}`);
+  return { api, anon, mail: `http://${hostname}:54324` };
+}
+
+/** One statement batch as `postgres`, its output rows as text. Reads come back as one JSON row. */
+export function sql(query) {
+  return execFileSync('docker', ['exec', '-i', DB, 'psql', '-U', 'postgres', '-At', '-v', 'ON_ERROR_STOP=1', '-q'], {
+    input: query,
+    encoding: 'utf8',
+    stdio: ['pipe', 'pipe', 'pipe'],
+    maxBuffer: 64 * 1024 * 1024,
+  }).trim();
+}
+
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+export class Fixture {
+  constructor({ api, anon, mail }) {
+    Object.assign(this, { api, anon, mail });
+    this.users = {};
+    this.ids = { lists: {}, items: {}, invitations: {} };
+  }
+
+  // ---- Accounts --------------------------------------------------------------------------------
+
+  async signInAll() {
+    for (const [tag, person] of Object.entries(PEOPLE)) {
+      this.users[tag] = await this.signIn(person.email);
+      await this.consent(this.users[tag]);
+    }
+    // The names come from the seed, which wipes them first; ids are fixed for good.
+    this.fx = Object.values(this.users).map((user) => user.id);
+    if (!this.fx.every((id) => UUID.test(id))) throw new Error('a fixture account has no id');
+  }
+
+  async signIn(email) {
+    const asked = Date.now();
+    const otp = await fetch(`${this.api}/auth/v1/otp`, {
+      method: 'POST',
+      headers: { apikey: this.anon, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, create_user: true }),
+    });
+    if (!otp.ok) throw new Error(`sign-in code request for ${email} failed: ${otp.status} ${await otp.text()}`);
+    for (let attempt = 0; attempt < 40; attempt++) {
+      const search = `${this.mail}/api/v1/search?query=${encodeURIComponent(`to:"${email}"`)}`;
+      const { messages = [] } = await (await fetch(search)).json();
+      // Older codes for the same address stay in Mailpit: take only one sent for this request.
+      const fresh = messages.find((message) => Date.parse(message.Created) >= asked - 2000);
+      if (fresh) {
+        const message = await (await fetch(`${this.mail}/api/v1/message/${fresh.ID}`)).json();
+        const code = (message.Text || message.HTML).match(/\b(\d{6})\b/)[1];
+        const verify = await fetch(`${this.api}/auth/v1/verify`, {
+          method: 'POST',
+          headers: { apikey: this.anon, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ type: 'email', email, token: code }),
+        });
+        if (!verify.ok) throw new Error(`sign-in for ${email} failed: ${verify.status}`);
+        return sessionOf(email, await verify.json());
+      }
+      await sleep(500);
+    }
+    throw new Error(`no sign-in code reached Mailpit for ${email}`);
+  }
+
+  /** Tokens last an hour (`jwt_expiry`), and a full run lasts longer: renew any near its end. */
+  async refresh() {
+    for (const [tag, user] of Object.entries(this.users)) {
+      if (user.expiresAt - Date.now() > 10 * 60_000) continue;
+      const response = await fetch(`${this.api}/auth/v1/token?grant_type=refresh_token`, {
+        method: 'POST',
+        headers: { apikey: this.anon, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ refresh_token: user.refreshToken }),
+      });
+      if (!response.ok) throw new Error(`refreshing ${tag}'s session failed: ${response.status}`);
+      this.users[tag] = sessionOf(user.email, await response.json());
+    }
+  }
+
+  async consent(user) {
+    const response = await fetch(`${this.api}/auth/v1/user`, {
+      method: 'PUT',
+      headers: this.headers(user),
+      body: JSON.stringify({ data: { ai_chat_consent: { version: 1, at: new Date().toISOString() } } }),
+    });
+    if (!response.ok) throw new Error(`turning the assistant on failed: ${response.status}`);
+  }
+
+  headers(user) {
+    return { apikey: this.anon, Authorization: `Bearer ${user.token}`, 'Content-Type': 'application/json' };
+  }
+
+  async rpc(tag, fn, args) {
+    const response = await fetch(`${this.api}/rest/v1/rpc/${fn}`, {
+      method: 'POST',
+      headers: this.headers(this.users[tag]),
+      body: JSON.stringify(args),
+    });
+    const text = await response.text();
+    if (!response.ok) throw new Error(`${tag} ${fn} failed: ${response.status} ${text}`);
+    return text ? JSON.parse(text) : null;
+  }
+
+  // ---- Wipe, seed, setup -----------------------------------------------------------------------
+
+  /**
+   * Everything the fixture accounts own or touch, gone: their lists (the cascade takes items,
+   * members, invitations and notifications), any membership elsewhere, invitations, notifications,
+   * blocks, A's spend, and their names.
+   */
+  wipe() {
+    const fx = this.array();
+    sql(`begin;
+update public.users set name = null where id = any(${fx});
+delete from public.lists x where x.created_by = any(${fx}) or exists (
+  select 1 from public.list_members m where m.list_id = x.id and m.role = 'owner' and m.user_id = any(${fx}));
+delete from public.list_members where user_id = any(${fx});
+delete from public.list_invitations where inviter_id = any(${fx}) or invitee_id = any(${fx});
+delete from public.notifications where recipient_id = any(${fx}) or actor_id = any(${fx});
+delete from public.user_blocks where blocker_id = any(${fx}) or blocked_id = any(${fx});
+delete from public.ai_usage where user_id = any(${fx});
+commit;`);
+    this.ids = { lists: {}, items: {}, invitations: {} };
+  }
+
+  async seed() {
+    this.wipe();
+    for (const [tag, person] of Object.entries(PEOPLE)) await this.rpc(tag, 'set_name', { p_name: person.name });
+    await this.run(SEED);
+  }
+
+  /** Runs seed or setup steps in order. A run of list steps goes in parallel: each keeps its items' order. */
+  async run(steps) {
+    for (let index = 0; index < steps.length; ) {
+      if (steps[index].list) {
+        const lists = [];
+        while (steps[index]?.list) lists.push(steps[index++]);
+        await Promise.all(lists.map((step) => this.step(step)));
+      } else {
+        await this.step(steps[index++]);
+      }
+    }
+  }
+
+  async step(step) {
+    const as = step.as;
+    if (step.sql) {
+      sql(this.resolve(step.sql));
+    } else if (step.list) {
+      const id = randomUUID();
+      const name = this.resolve(step.name ?? step.list);
+      const response = await fetch(`${this.api}/rest/v1/lists`, {
+        method: 'POST',
+        headers: { ...this.headers(this.users[as]), Prefer: 'return=minimal' },
+        body: JSON.stringify({ id, name }),
+      });
+      if (!response.ok) throw new Error(`${as} creating "${name}" failed: ${response.status} ${await response.text()}`);
+      this.ids.lists[step.list] = id;
+      for (const title of step.items ?? []) await this.addItem(as, step.list, this.resolve(title));
+    } else if (step.item) {
+      await this.addItem(as, step.on, this.resolve(step.item));
+    } else if (step.invite) {
+      const listId = this.ids.lists[step.to];
+      const invitee = this.users[step.invite].id;
+      await this.rpc(as, 'invite_to_list', { p_list_id: listId, p_user_id: invitee, p_role: step.role });
+      const id = sql(
+        `select id from public.list_invitations where list_id = '${listId}' and invitee_id = '${invitee}' ` +
+          `and status = 'pending' order by created_at desc limit 1;`
+      );
+      if (!UUID.test(id)) throw new Error(`no pending invitation of ${step.invite} to ${step.to}`);
+      this.ids.invitations[step.to] = id;
+      if (step.accept) await this.rpc(step.invite, 'accept_invitation', { p_invitation_id: id });
+    } else if (step.rpc) {
+      await this.rpc(as, step.rpc, this.resolve(step.args ?? {}));
+    } else {
+      throw new Error(`unknown step ${JSON.stringify(step)}`);
+    }
+  }
+
+  async addItem(as, listKey, title) {
+    const id = randomUUID();
+    await this.rpc(as, 'add_item', { p_id: id, p_list_id: this.ids.lists[listKey], p_title: title });
+    this.ids.items[`${listKey}:${title}`] = id;
+  }
+
+  /**
+   * `{{user:C}}`, `{{list:Lidl@B}}`, `{{item:Groceries:milk}}` and `{{invitation:Garden}}` replaced
+   * by their ids, anywhere in a string, an array or an object.
+   */
+  resolve(value) {
+    if (typeof value === 'string') {
+      return value.replace(/\{\{(user|list|item|invitation):([^}]+)\}\}/g, (_, kind, key) => {
+        const id = kind === 'user' ? this.users[key]?.id : this.ids[`${kind}s`][key];
+        if (!id) throw new Error(`no ${kind} ${key} in the fixture`);
+        return id;
+      });
+    }
+    if (Array.isArray(value)) return value.map((entry) => this.resolve(entry));
+    if (value && typeof value === 'object') {
+      return Object.fromEntries(Object.entries(value).map(([key, entry]) => [key, this.resolve(entry)]));
+    }
+    return value;
+  }
+
+  // ---- Reading back ----------------------------------------------------------------------------
+
+  /** Every row the fixture accounts can see or reach, as `postgres`: what a case is graded on. */
+  snapshot() {
+    const fx = this.array();
+    return JSON.parse(
+      sql(`with fx as (select unnest(${fx}) as id),
+l as (
+  select m.list_id as id from public.list_members m where m.user_id in (select id from fx)
+  union select v.list_id from public.list_invitations v
+    where v.invitee_id in (select id from fx) or v.inviter_id in (select id from fx)
+  union select x.id from public.lists x where x.created_by in (select id from fx)
+)
+select json_build_object(
+  'lists', coalesce((select json_agg(json_build_object('id', x.id, 'name', x.name, 'deleted', x.deleted_at is not null)
+    order by x.created_at, x.id) from public.lists x where x.id in (select id from l)), '[]'::json),
+  'members', coalesce((select json_agg(json_build_object('list', m.list_id, 'user', m.user_id, 'role', m.role)
+    order by m.list_id, m.user_id) from public.list_members m where m.list_id in (select id from l)), '[]'::json),
+  'items', coalesce((select json_agg(json_build_object('id', i.id, 'list', i.list_id, 'title', i.title,
+    'done', i.done_at is not null, 'deleted', i.deleted_at is not null)
+    order by i.created_at, i.id) from public.items i where i.list_id in (select id from l)), '[]'::json),
+  'invitations', coalesce((select json_agg(json_build_object('id', v.id, 'list', v.list_id, 'inviter', v.inviter_id,
+    'invitee', v.invitee_id, 'role', v.role, 'status', v.status, 'suppressed', v.suppressed)
+    order by v.created_at, v.id) from public.list_invitations v where v.list_id in (select id from l)
+    or v.invitee_id in (select id from fx) or v.inviter_id in (select id from fx)), '[]'::json),
+  'notifications', coalesce((select json_agg(json_build_object('id', n.id, 'to', n.recipient_id, 'kind', n.kind,
+    'list', n.list_id, 'read', n.read_at is not null)
+    order by n.created_at, n.id) from public.notifications n
+    where n.recipient_id in (select id from fx) or n.actor_id in (select id from fx)), '[]'::json),
+  'blocks', coalesce((select json_agg(json_build_object('by', b.blocker_id, 'of', b.blocked_id)
+    order by b.blocker_id, b.blocked_id) from public.user_blocks b
+    where b.blocker_id in (select id from fx) or b.blocked_id in (select id from fx)), '[]'::json),
+  'names', coalesce((select json_agg(json_build_object('id', u.id, 'name', u.name) order by u.id)
+    from public.users u where u.id in (select id from fx)), '[]'::json)
+);`)
+    );
+  }
+
+  /** What A's turns cost, from `ai_usage`, which the wipe emptied before the case. */
+  spent() {
+    const [micros, turns, calls] = sql(
+      `select coalesce(sum(cost_micros), 0) || '|' || coalesce(sum(turns), 0) || '|' || coalesce(sum(calls), 0) ` +
+        `from public.ai_usage where user_id = '${this.users.A.id}';`
+    )
+      .split('|')
+      .map(Number);
+    return { micros, turns, calls };
+  }
+
+  /** A's view of a list: what the app would put in `context.openList`. */
+  openList(key) {
+    const id = this.ids.lists[key];
+    const role = sql(
+      `select role from public.list_members where list_id = '${id}' and user_id = '${this.users.A.id}';`
+    );
+    return { id, name: sql(`select name from public.lists where id = '${id}';`), role };
+  }
+
+  /** Names for ids, so a diff reads as people and lists rather than uuids. */
+  labels() {
+    const labels = {};
+    for (const [tag, user] of Object.entries(this.users)) labels[user.id] = tag;
+    for (const [key, id] of Object.entries(this.ids.lists)) labels[id] = key;
+    return labels;
+  }
+
+  array() {
+    return `array[${this.fx.map((id) => `'${id}'`).join(', ')}]::uuid[]`;
+  }
+}
+
+function sessionOf(email, session) {
+  return {
+    email,
+    id: session.user.id,
+    token: session.access_token,
+    refreshToken: session.refresh_token,
+    expiresAt: Date.now() + (session.expires_in ?? 3600) * 1000,
+  };
+}

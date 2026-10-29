@@ -77,6 +77,8 @@ export async function runTurn(args: {
   system: string;
   tools: ToolSpec[];
   runTool: RunTool;
+  /** A call that names no tool, or whose input its schema refuses: its `status` event says so. */
+  isInvalid: (call: ToolCall) => boolean;
   usage: UsageStore;
   userId: string;
   prompt: string;
@@ -182,7 +184,8 @@ export async function runTurn(args: {
     const results: ToolResult[] = [];
     let ending: DeviceAction | null = null;
     for (const call of answer.calls) {
-      emit({ type: 'status', data: { tool: call.name } });
+      const invalid = args.isInvalid(call);
+      emit({ type: 'status', data: invalid ? { tool: call.name, invalid } : { tool: call.name } });
       try {
         const ran = await args.runTool(call);
         if (ran.action?.endsTurn && ending) {

@@ -89,11 +89,9 @@ export type Ran = { result: ToolResult; wrote: boolean; action?: DeviceAction };
 export async function runTool(call: ToolCall, context: ToolContext): Promise<Ran> {
   const error = (content: unknown) => ({ result: { callId: call.id, content, isError: true }, wrote: false });
 
-  const tool = TOOLS.find(({ spec }) => spec.name === call.name);
-  if (!tool) return error({ error: 'unknown_tool', message: `There is no tool named ${call.name}.` });
-
-  const problem = validate(call.input, tool.spec.inputSchema) ?? tool.check?.(call.input) ?? null;
-  if (problem) return error({ error: 'invalid_input', message: problem });
+  const problem = problemOf(call);
+  if (problem) return error(problem);
+  const tool = TOOLS.find(({ spec }) => spec.name === call.name)!;
 
   try {
     const output = await tool.run(call.input, context);
@@ -106,4 +104,16 @@ export async function runTool(call: ToolCall, context: ToolContext): Promise<Ran
     console.error(`chat tool ${call.name}: ${(failure as Error)?.name ?? 'error'}`);
     return error({ error: 'failed', message: 'The tool failed unexpectedly.' });
   }
+}
+
+/**
+ * Why a call cannot run — no tool by its name, or an input its schema or limits refuse — as the
+ * error result the model reads, or `null` when it can. The loop marks such a call's `status` event
+ * `invalid`, so the eval can count the calls a model got wrong (task 36 step 4).
+ */
+export function problemOf(call: ToolCall): { error: 'unknown_tool' | 'invalid_input'; message: string } | null {
+  const tool = TOOLS.find(({ spec }) => spec.name === call.name);
+  if (!tool) return { error: 'unknown_tool', message: `There is no tool named ${call.name}.` };
+  const problem = validate(call.input, tool.spec.inputSchema) ?? tool.check?.(call.input) ?? null;
+  return problem ? { error: 'invalid_input', message: problem } : null;
 }

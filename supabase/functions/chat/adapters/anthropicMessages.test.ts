@@ -186,7 +186,7 @@ describe('adapterFor', () => {
 
   it.each([
     ['a missing key', {}],
-    ['a model with no price', { CHAT_ANTHROPIC_API_KEY: 'k', CHAT_MODEL: 'claude-opus-5-5' }],
+    ['a model with no price', { CHAT_ANTHROPIC_API_KEY: 'k', CHAT_MODEL: 'claude-opus-4-8' }],
     ['an unknown provider', { CHAT_PROVIDER: 'openai', CHAT_ANTHROPIC_API_KEY: 'k' }],
     ['the fake off the local stack', { CHAT_PROVIDER: 'fake', SUPABASE_URL: 'https://gvosanjceygakbubjfkv.supabase.co' }],
   ])('refuses %s', (_, env) => {
@@ -207,6 +207,36 @@ describe('fakeAdapter', () => {
 
   it('costs CHAT_FAKE_COST_USD and no tokens', async () => {
     expect((await call('hi')).usage).toEqual({ input: 0, output: 0, cacheRead: 0, cacheWrite: 0, costMicros: 30_000 });
+  });
+
+  it('says the script\'s say in place of naming its calls', async () => {
+    const texts: string[] = [];
+    const answer = await fake.call({
+      system: '',
+      tools: [],
+      transcript: [],
+      add: [{ kind: 'user', text: JSON.stringify({ fake: [{ name: 'list_lists', input: {} }], say: 'Gotowe.' }) }],
+      onText: (delta) => texts.push(delta),
+      signal: new AbortController().signal,
+    });
+    expect(texts).toEqual(['Gotowe.']);
+    expect(answer.calls).toEqual([expect.objectContaining({ name: 'list_lists' })]);
+  });
+
+  it('answers the results with the script\'s then, when it has one', async () => {
+    const signal = new AbortController().signal;
+    const script = JSON.stringify({ fake: [{ name: 'list_lists', input: {} }], then: 'Списки прочитаны.' });
+    const first = await fake.call({ system: '', tools: [], transcript: [], add: [{ kind: 'user', text: script }], onText: () => {}, signal });
+    const texts: string[] = [];
+    await fake.call({
+      system: '',
+      tools: [],
+      transcript: first.transcript,
+      add: [{ kind: 'results', results: [{ callId: first.calls[0].id, content: { lists: [] }, isError: false }] }],
+      onText: (delta) => texts.push(delta),
+      signal,
+    });
+    expect(texts).toEqual(['Списки прочитаны.']);
   });
 
   it('treats a script with a malformed call as plain text', async () => {
