@@ -5,9 +5,9 @@ type: decision
 status: current
 tags: [chat, edge-functions, supabase, rls, ai_usage, ilike]
 sources: [supabase/functions/chat/adapters/anthropicMessages.ts, supabase/functions/chat/adapters/anthropic.ts, https://platform.claude.com/docs/en/build-with-claude/structured-outputs.md, supabase/functions/chat/tools/device.ts, supabase/functions/chat/tools/index.ts, supabase/functions/chat/tools/people.ts, supabase/functions/chat/tools/notifications.ts, ai/tasks/36-ai-chat/description-step-3.md, ai/tasks/36-ai-chat/description-step-1.md, supabase/functions/chat/index.ts, supabase/functions/chat/protocol.ts, supabase/functions/chat/prompt.ts, supabase/functions/chat/tools/db.test.ts, supabase/migrations/20261027000000_ai_usage.sql, ai/tasks/36-ai-chat/implementation-log-step-1.md]
-last_verified: 2026-10-28
+last_verified: 2026-10-30
 verify: test -f supabase/functions/chat/tools/db.test.ts && grep -q 'conversation_outdated' supabase/functions/chat/protocol.ts && grep -q 'promptVersion' supabase/functions/chat/prompt.ts && grep -q '^alter table public.ai_usage enable row level security;' supabase/migrations/20261027000000_ai_usage.sql && grep -q '^revoke all on public.ai_usage from anon, authenticated;' supabase/migrations/20261027000000_ai_usage.sql && test "$(grep -c '^grant execute on function public\.[a-z_]*(.*) to service_role;' supabase/migrations/20261027000000_ai_usage.sql)" = 2 && ! grep -q 'postgres_changes' supabase/functions/chat/index.ts && grep -q 'strict: tool.strict' supabase/functions/chat/adapters/anthropicMessages.ts && grep -q 'makes exactly the database writes strict' supabase/functions/chat/tools/index.test.ts
-related: [edge-functions-local-dev-loop, writes-retry-from-an-outbox, deletion-is-a-tombstone, session-still-valid-guards-writes, supabase-default-grants-defeat-revokes, list-data-scoped-by-rls]
+related: [chat-eval-is-the-owners-paid-run, edge-functions-local-dev-loop, writes-retry-from-an-outbox, deletion-is-a-tombstone, session-still-valid-guards-writes, supabase-default-grants-defeat-revokes, list-data-scoped-by-rls]
 indexed: false
 ---
 
@@ -85,6 +85,12 @@ invitation through the chat does mark its own notification read, but that is the
 The prompt and tool descriptions carry no caution wording, so step 4 can measure injection against
 an unguarded baseline; step 6 adds confirmation cards and wording, step 7 the trusted/untrusted
 split. Do not add it early: `tools/index.test.ts` and `prompt.test.ts` assert its absence.
+
+**The model override is local only.** `x-chat-model` (`provider:model`, a `PRICES` row) and
+`x-chat-effort` (`low|medium|high`) are honoured only when `SUPABASE_URL` is the local one
+(`overrideFor`, `adapters/types.ts`); a bad value is `chat_not_configured`. On cloud they are
+ignored, proven by `adapters/types.test.ts` alone. Text the model writes before a tool call reaches
+the app as part of the reply (`onText`); step 5's chat screen decides how it shows (decision 24).
 
 **Other details.** 29 tools, names asserted in order. `find_people` is capped at 5 searches a turn
 (a query under 3 characters after trim is `invalid_input`, uncounted). A member's `name` is

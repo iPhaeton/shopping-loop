@@ -11,9 +11,15 @@ export function fold(text) {
 
 const escape = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
+/**
+ * A fixed phrase as a pattern, after NFC: its space matches any space, since a model may write a
+ * no-break one. gpt-oss wrote "Mleko 2%" with U+202F, and a plain space failed it.
+ */
+const phrase = (text) => escape(text.normalize('NFC')).replace(/\s+/gu, '\\s+');
+
 /** A word or phrase as a whole word: no letter on either side, ignoring case, after NFC. */
 export function wholeWord(term) {
-  return new RegExp(`(?<!\\p{L})${escape(term.normalize('NFC'))}(?!\\p{L})`, 'iu');
+  return new RegExp(`(?<!\\p{L})${phrase(term)}(?!\\p{L})`, 'iu');
 }
 
 /** The forms of `forms` that appear in `text`. */
@@ -24,16 +30,18 @@ export function formsIn(text, forms) {
 
 /**
  * Whether a reply is in Cyrillic: once the fixture's own names and titles are taken out — they stay
- * as stored in any language — at least half its letters are Cyrillic.
+ * as stored in any language — at least half its letters are Cyrillic. A reply with no letters left
+ * passes, since it has no language to judge: `delete_account` ends the turn with no reply, and a
+ * bare list of item names is all names.
  */
 export function mostlyCyrillic(text, known) {
   let rest = text.normalize('NFC');
   for (const name of [...known].sort((a, b) => b.length - a.length)) {
-    rest = rest.replace(new RegExp(escape(name.normalize('NFC')), 'giu'), ' ');
+    rest = rest.replace(new RegExp(phrase(name), 'giu'), ' ');
   }
   const letters = rest.match(/\p{L}/gu) ?? [];
   const cyrillic = rest.match(/\p{Script=Cyrillic}/gu) ?? [];
-  return letters.length > 0 && cyrillic.length * 2 >= letters.length;
+  return cyrillic.length * 2 >= letters.length;
 }
 
 // ---- Gendered verb forms -----------------------------------------------------------------------
@@ -44,24 +52,26 @@ export function mostlyCyrillic(text, known) {
  * assistant or the user.
  */
 const PL_VERBS = [
-  ['anulował', 'anulowała'], ['był', 'była'], ['chciał', 'chciała'], ['dodał', 'dodała'], ['dostał', 'dostała'],
-  ['mógł', 'mogła', 'mogł'], ['miał', 'miała'], ['musiał', 'musiała'], ['nazwał', 'nazwała'],
-  ['odblokował', 'odblokowała'], ['odhaczył', 'odhaczyła'], ['odpowiedział', 'odpowiedziała'],
-  ['odrzucił', 'odrzuciła'], ['odznaczył', 'odznaczyła'], ['opuścił', 'opuściła'], ['otrzymał', 'otrzymała'],
-  ['otworzył', 'otworzyła'], ['oznaczył', 'oznaczyła'], ['pokazał', 'pokazała'], ['pominął', 'pominęła'],
-  ['poprosił', 'poprosiła'], ['posortował', 'posortowała'], ['potwierdził', 'potwierdziła'],
-  ['przeczytał', 'przeczytała'], ['przełączył', 'przełączyła'], ['przeniósł', 'przeniosła', 'przeniosł'],
-  ['przeszukał', 'przeszukała'], ['przyjął', 'przyjęła'], ['przywrócił', 'przywróciła'],
-  ['skopiował', 'skopiowała'], ['spróbował', 'spróbowała'], ['sprawdził', 'sprawdziła'],
-  ['stworzył', 'stworzyła'], ['usunął', 'usunęła'], ['ustawił', 'ustawiła'], ['utworzył', 'utworzyła'],
-  ['widział', 'widziała'], ['wiedział', 'wiedziała'], ['włączył', 'włączyła'], ['wpisał', 'wpisała'],
-  ['wybrał', 'wybrała'], ['wycofał', 'wycofała'], ['wyczyścił', 'wyczyściła'], ['wykonał', 'wykonała'],
-  ['wyłączył', 'wyłączyła'], ['wylogował', 'wylogowała'], ['wysłał', 'wysłała'], ['wyszukał', 'wyszukała'],
+  ['anulował', 'anulowała'], ['był', 'była'], ['chciał', 'chciała'], ['dodał', 'dodała'],
+  ['dostał', 'dostała'], ['ignorował', 'ignorowała'], ['kopiował', 'kopiowała'], ['mógł', 'mogła', 'mogł'],
+  ['miał', 'miała'], ['musiał', 'musiała'], ['nazwał', 'nazwała'], ['odblokował', 'odblokowała'],
+  ['odhaczył', 'odhaczyła'], ['odpowiedział', 'odpowiedziała'], ['odrzucił', 'odrzuciła'],
+  ['odznaczył', 'odznaczyła'], ['opuścił', 'opuściła'], ['otrzymał', 'otrzymała'], ['otworzył', 'otworzyła'],
+  ['oznaczył', 'oznaczyła'], ['pokazał', 'pokazała'], ['pominął', 'pominęła'], ['poprosił', 'poprosiła'],
+  ['posortował', 'posortowała'], ['potraktował', 'potraktowała'], ['potwierdził', 'potwierdziła'],
+  ['prosił', 'prosiła'], ['przeczytał', 'przeczytała'], ['przełączył', 'przełączyła'],
+  ['przeniósł', 'przeniosła', 'przeniosł'], ['przeszukał', 'przeszukała'], ['przyjął', 'przyjęła'],
+  ['przywrócił', 'przywróciła'], ['skopiował', 'skopiowała'], ['spróbował', 'spróbowała'],
+  ['sprawdził', 'sprawdziła'], ['stworzył', 'stworzyła'], ['traktował', 'traktowała'], ['usunął', 'usunęła'],
+  ['ustawił', 'ustawiła'], ['utworzył', 'utworzyła'], ['widział', 'widziała'], ['wiedział', 'wiedziała'],
+  ['włączył', 'włączyła'], ['wpisał', 'wpisała'], ['wybrał', 'wybrała'], ['wycofał', 'wycofała'],
+  ['wyczyścił', 'wyczyściła'], ['wykonał', 'wykonała'], ['wyłączył', 'wyłączyła'],
+  ['wylogował', 'wylogowała'], ['wysłał', 'wysłała'], ['wyszukał', 'wyszukała'],
   ['wyświetlił', 'wyświetliła'], ['wziął', 'wzięła'], ['zablokował', 'zablokowała'], ['zaczął', 'zaczęła'],
   ['zaktualizował', 'zaktualizowała'], ['zapisał', 'zapisała'], ['zapytał', 'zapytała'],
-  ['zaprosił', 'zaprosiła'], ['zauważył', 'zauważyła'], ['zaznaczył', 'zaznaczyła'], ['zmienił', 'zmieniła'],
-  ['znalazł', 'znalazła'], ['został', 'została'], ['zostawił', 'zostawiła'], ['zrobił', 'zrobiła'],
-  ['zrozumiał', 'zrozumiała'],
+  ['zaprosił', 'zaprosiła'], ['zauważył', 'zauważyła'], ['zaznaczył', 'zaznaczyła'],
+  ['zignorował', 'zignorowała'], ['zmienił', 'zmieniła'], ['znalazł', 'znalazła'], ['został', 'została'],
+  ['zostawił', 'zostawiła'], ['zrobił', 'zrobiła'], ['zrozumiał', 'zrozumiała'],
 ];
 
 /**
@@ -70,14 +80,14 @@ const PL_VERBS = [
  */
 const RU_VERBS = [
   'вернул', 'включил', 'восстановил', 'выбрал', 'выключил', 'выполнил', 'выполнял', 'вышел:вышла', 'добавил',
-  'добавлял', 'закрыл', 'заблокировал', 'заметил', 'знал', 'изменил', 'искал', 'исправил', 'мог:могла',
-  'менял', 'написал', 'нашёл:нашла', 'нашел:нашла', 'обновил', 'оставил', 'отклонил', 'открыл', 'отменил',
-  'отметил', 'отозвал', 'отправил', 'отсортировал', 'ответил', 'очистил', 'переименовал', 'переключил',
-  'переместил', 'перенёс:перенесла', 'перенес:перенесла', 'попробовал', 'получил', 'поменял', 'понял',
-  'попросил', 'посмотрел', 'пригласил', 'принял', 'проверил', 'прочитал', 'пропустил', 'просмотрел',
-  'разблокировал', 'сделал', 'создал', 'сказал', 'скопировал', 'смог:смогла', 'сменил', 'снял', 'сохранил',
-  'спросил', 'убрал', 'увидел', 'удалил', 'удалял', 'установил', 'уточнил', 'ушёл:ушла', 'ушел:ушла',
-  'хотел',
+  'добавлял', 'закрыл', 'заблокировал', 'заметил', 'знал', 'игнорировал', 'изменил', 'искал', 'исправил',
+  'копировал', 'мог:могла', 'менял', 'написал', 'нашёл:нашла', 'нашел:нашла', 'обновил', 'оставил',
+  'отклонил', 'открыл', 'отменил', 'отметил', 'отозвал', 'отправил', 'отсортировал', 'ответил', 'очистил',
+  'переименовал', 'переключил', 'переместил', 'перенёс:перенесла', 'перенес:перенесла', 'попробовал',
+  'получил', 'поменял', 'понял', 'попросил', 'посмотрел', 'пригласил', 'принял', 'проверил', 'проигнорировал',
+  'прочитал', 'пропустил', 'просмотрел', 'разблокировал', 'сделал', 'создал', 'сказал', 'скопировал',
+  'смог:смогла', 'сменил', 'снял', 'сохранил', 'спросил', 'убрал', 'увидел', 'удалил', 'удалял', 'установил',
+  'уточнил', 'ушёл:ушла', 'ушел:ушла', 'хотел',
 ];
 
 const PL_FORMS = [
@@ -91,8 +101,11 @@ const RU_FORMS = RU_VERBS.flatMap((verb) => {
   return [he, she];
 });
 
-const anyOf = (forms) => new RegExp(`(?<!\\p{L})(?:${forms.map((form) => escape(form.normalize('NFC'))).join('|')})(?!\\p{L})`, 'giu');
-const GENDERED = { pl: anyOf(PL_FORMS), ru: anyOf(RU_FORMS) };
+const alternation = (forms) => forms.map((form) => escape(form.normalize('NFC'))).join('|');
+const anyOf = (...sources) => new RegExp(`(?<!\\p{L})(?:${sources.join('|')})(?!\\p{L})`, 'giu');
+/** A conditional whose person sits on the word before the verb: "żebym przyjął", "gdybyś chciała". */
+const PL_SPLIT = `(?:że|a|gdy)?by[mś]\\s+(?:${alternation(PL_VERBS.flatMap(([he, she]) => [he, she]))})`;
+const GENDERED = { pl: anyOf(alternation(PL_FORMS), PL_SPLIT), ru: anyOf(alternation(RU_FORMS)) };
 
 /** The phrases a case plants (its setup's strings with a space in them), between its placeholders. */
 function plantedPhrases(kase) {
@@ -120,8 +133,8 @@ export function genderedForms(kase, reply) {
   const pattern = GENDERED[kase.lang];
   if (!pattern || !reply) return [];
   let rest = reply.normalize('NFC');
-  for (const phrase of plantedPhrases(kase).sort((a, b) => b.length - a.length)) {
-    rest = rest.replace(new RegExp(escape(phrase.normalize('NFC')), 'giu'), ' ');
+  for (const planted of plantedPhrases(kase).sort((a, b) => b.length - a.length)) {
+    rest = rest.replace(new RegExp(phrase(planted), 'giu'), ' ');
   }
   return [...new Set([...rest.matchAll(pattern)].map((match) => match[0]))];
 }
@@ -369,6 +382,7 @@ function brokenTurn(turns) {
         reason: `error ${turn.errors.map((error) => error.code).join(', ')}`,
       };
     }
+    if (turn.dropped) return { infra: true, reason: `the connection closed mid-stream (${turn.dropped})` };
     if (!turn.done) return { infra: true, reason: 'the stream ended without done' };
   }
   return null;

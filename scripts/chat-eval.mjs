@@ -52,7 +52,7 @@
  */
 
 import { execFileSync, spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, readdirSync, readFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
@@ -142,6 +142,20 @@ try {
   execFileSync('docker', ['inspect', RUNTIME], { stdio: 'ignore' });
 } catch {
   stop('the local stack is not running: `npx supabase start` first.');
+}
+
+// A change to the function reaches the stack only when its runtime restarts. A run before that would
+// measure, and pay for, the old prompt and code under the new one's name.
+if (!flags.estimate) {
+  const started = Date.parse(
+    execFileSync('docker', ['inspect', '-f', '{{.State.StartedAt}}', RUNTIME], { encoding: 'utf8' }).trim()
+  );
+  const changed = [CHAT, path.join(ROOT, 'supabase/functions/_shared')]
+    .flatMap((dir) => readdirSync(dir, { recursive: true }).map((file) => path.join(dir, file)))
+    .filter((file) => file.endsWith('.ts') && !file.endsWith('.test.ts') && statSync(file).mtimeMs > started);
+  if (changed.length > 0) {
+    stop(`${path.relative(ROOT, changed[0])} changed after the stack started: \`docker restart ${RUNTIME}\` (the keys stay).`);
+  }
 }
 
 const provider = runtimeEnv('CHAT_PROVIDER') ?? 'anthropic';
@@ -257,7 +271,7 @@ function contextFor(kase) {
 /** One request and its stream, as the runner records it. */
 async function send(text, conversation, context, headers) {
   const started = performance.now();
-  const turn = { text: '', statuses: [], actions: [], errors: [], done: null, refused: null, firstTextMs: null };
+  const turn = { text: '', statuses: [], actions: [], errors: [], done: null, refused: null, dropped: null, firstTextMs: null };
   const response = await fetch(`${target.api}/functions/v1/chat`, {
     method: 'POST',
     headers: { ...fixture.headers(fixture.users.A), ...headers },
@@ -276,7 +290,16 @@ async function send(text, conversation, context, headers) {
   const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
   let buffer = '';
   for (;;) {
-    const { value, done } = await reader.read();
+    let chunk;
+    try {
+      chunk = await reader.read();
+    } catch (error) {
+      // The runtime killed the function's worker mid-turn, at its CPU limit (step 4, run 4): the turn
+      // has no `done`, so the run grades `error` and the next one goes on.
+      turn.dropped = String(error.cause?.code ?? error.message);
+      break;
+    }
+    const { value, done } = chunk;
     if (done) break;
     buffer += value;
     for (let cut; (cut = buffer.indexOf('\n\n')) !== -1; ) {
@@ -356,7 +379,7 @@ for (const model of models) {
   const reasoning = open ? reasoningEffortFor(formOf(model), effort) : null;
   const header = { model, effort: fake ? 'none' : effort, reasoningEffort: reasoning, date, fake };
   const file = path.join(outDir, `${stemOf(header.model, header.effort, date)}.json`);
-  const report = loadReport(file, header);
+  const report = loadReport(outDir, header);
   console.log(`\n=== ${model}, effort ${header.effort}${reasoning ? ` (reasoning_effort ${reasoning})` : ''}`);
 
   for (const kase of selection) {

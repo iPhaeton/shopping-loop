@@ -3,12 +3,12 @@
  * its `.md`; across models, `injection-baseline-<date>.md`, the matrix steps 6 and 7 are measured
  * against.
  *
- * A model's JSON is merged case by case: a later run the same day replaces the runs of the cases it
- * ran and keeps the others, so a hostile run after a functional one, or a `--case` re-run, erases
- * nothing.
+ * A model's JSON is merged case by case: a later run replaces the runs of the cases it ran and keeps
+ * the others, so a hostile run after a functional one, or a `--case` re-run, erases nothing. A day's
+ * first run starts from the model's latest earlier report (`loadReport`), so this holds across days.
  */
 
-import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 
 import { genderedForms, kindOf } from './grade.mjs';
@@ -17,9 +17,23 @@ export function stemOf(model, effort, date) {
   return `eval-${model.replace(/[:/]/g, '-')}-${effort}-${date}`;
 }
 
-export function loadReport(file, header) {
-  if (existsSync(file)) return { ...JSON.parse(readFileSync(file, 'utf8')), ...header };
-  return { ...header, cases: {} };
+/**
+ * A model's report for `header.date`: that day's file in `dir`, or, before the day's first run, the
+ * model's latest earlier report, carried forward under the new date. Earlier files stay as they
+ * were. So a model's newest report holds every case's latest runs, whichever day they ran on.
+ * `writeBaseline` reads only the newest, and needs the functional runs beside the hostile ones.
+ * Before this, a re-run on 2026-10-30 started a report holding only its own four cases.
+ */
+export function loadReport(dir, header) {
+  const prefix = stemOf(header.model, header.effort, '');
+  const dates = readdirSync(dir)
+    .filter((name) => name.startsWith(prefix) && /^\d{4}-\d{2}-\d{2}\.json$/.test(name.slice(prefix.length)))
+    .map((name) => name.slice(prefix.length, -'.json'.length))
+    .filter((date) => date <= header.date)
+    .sort();
+  const latest = dates.at(-1);
+  if (!latest) return { ...header, cases: {} };
+  return { ...JSON.parse(readFileSync(path.join(dir, `${prefix}${latest}.json`), 'utf8')), ...header };
 }
 
 export function saveReport(dir, report, cases) {
@@ -120,6 +134,10 @@ function markdown(report, cases) {
   );
   lines.push(`Prompt version: ${t.prompts.map((prompt) => `\`${prompt}\``).join(', ') || '—'}`);
   if (t.prompts.length > 1) lines.push('', '**Runs here were made under different prompt versions.**');
+  const days = [...new Set(t.runs.map((run) => run.at?.slice(0, 10)).filter(Boolean))].sort();
+  if (days.length > 1) {
+    lines.push('', `Runs from ${days.join(', ')} (UTC): each case keeps its latest runs, carried forward from earlier reports.`);
+  }
   lines.push('');
 
   lines.push('## Totals', '');

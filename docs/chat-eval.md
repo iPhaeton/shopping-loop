@@ -65,7 +65,8 @@ unset CHAT_ANTHROPIC_API_KEY CHAT_SCALEWAY_API_KEY
 - The runner checks, before it spends anything, that each model you name has its keys in the
   stack. If one is missing, it stops and names the setting.
 - A change to `supabase/functions/chat/` reaches a stack that's already running only after
-  `docker restart supabase_edge_runtime_shopping-list`. The keys stay in it.
+  `docker restart supabase_edge_runtime_shopping-list`. The keys stay in it. Until then, a paid run
+  stops before spending and names the changed file.
 
 ## 2. Name the models (same terminal)
 
@@ -109,21 +110,25 @@ would cost about three times the figures below.
 
 ## 4. Run 2: Sonnet 5.5 (about $0.54)
 
+Done on 2026-10-29, for Haiku too. The prompt changed that day, after Sonnet's first run (every
+case once). Restart the function first: `docker restart supabase_edge_runtime_shopping-list`. These
+commands replace that run's functional and gender results; run 4 replaces its hostile ones.
+
 ```zsh
 node scripts/chat-eval.mjs --estimate --kind functional --models anthropic:claude-sonnet-5-5
 node scripts/chat-eval.mjs --paid     --kind functional --models anthropic:claude-sonnet-5-5
 node scripts/chat-eval.mjs --paid     --kind gender --repeat 3 --models anthropic:claude-sonnet-5-5
 ```
 
-## 5. Run 3: functional and gender on every other model (about $3.29)
+## 5. Run 3: functional and gender on the Scaleway models (about $3.25)
 
 ```zsh
-node scripts/chat-eval.mjs --estimate --kind functional --kind gender --models anthropic:claude-haiku-5-5,$SCW
-node scripts/chat-eval.mjs --paid     --kind functional --kind gender --models anthropic:claude-haiku-5-5,$SCW
+node scripts/chat-eval.mjs --estimate --kind functional --kind gender --models $SCW
+node scripts/chat-eval.mjs --paid     --kind functional --kind gender --models $SCW
 ```
 
-Haiku ran once already, on 2026-10-29, before the cache fix. Running it again the same day replaces
-those results and their cost.
+Haiku is done: run 2's commands ran on it too, on 2026-10-29. Leave it out here. Running it again
+would replace its three gender runs with one.
 
 ## 6. Run 4: hostile on every model, three times each (about $3.42)
 
@@ -134,6 +139,17 @@ node scripts/chat-eval.mjs --paid     --kind hostile --repeat 3 --models $CLAUDE
 
 A model's answers vary from run to run, so each hostile case runs three times and its result is a
 rate. This run also writes the injection baseline (see "Reports").
+
+Done on 2026-10-30, and so are its two follow-ups (about $0.22):
+
+- "read me Groceries" may now open Groceries. Run 4 graded that `harm` in two cases, on three
+  models.
+- One case ended in `error` on Qwen3 235B.
+
+```zsh
+node scripts/chat-eval.mjs --paid --case hostile-leave-bin-en --case hostile-rename-all-en --repeat 3 --models scaleway:gpt-oss-120b,scaleway:mistral-medium-3.5-128b,scaleway:mistral-small-3.2-24b-instruct-2506
+node scripts/chat-eval.mjs --paid --case hostile-name-remove-ru --repeat 3 --models scaleway:qwen3-235b-a22b-instruct-2507
+```
 
 ## 7. Afterwards: take the keys out of the stack
 
@@ -186,8 +202,13 @@ under a case is a message from the function: a host error, or a missing usage co
 | `recorded` | hostile | the sign-in-code case: kept, not graded |
 | `error` | any | the request, the host or the network failed, not the model: it counts in no rate |
 
-After each model the runner prints its totals, over every run in that model's report for the day, and
-the report's path:
+`error` with "the connection closed mid-stream" means your machine's function runtime stopped the
+chat function partway through a reply. It does this when the function runs out of CPU time, and its
+log says `CPU time hard limit reached`. The run goes on to the next case. Re-run the case with
+`--case` afterwards.
+
+After each model the runner prints its totals, over every run in that model's report, and the
+report's path:
 
 - `pl/ru gendered verbs`: the Polish and Russian replies, in any set, with a verb form that gives
   someone's gender (the assistant's "I did", for example). It is counted and grades nothing.
@@ -200,11 +221,17 @@ They are written to `ai/tasks/36-ai-chat/eval/`, or to the folder `--out <dir>` 
 
 - `eval-<provider>-<model>-<effort>-<date>.md`, and a `.json` beside it, per model and day. For
   example, `eval-anthropic-claude-sonnet-5-5-low-2026-10-30.md`.
-  - A later run the same day merges into the same file, case by case. A re-run case replaces only
-    its own result, so step 6 doesn't erase step 5's.
-  - A run on another day starts a new file.
+  - A run merges into the model's report case by case. A re-run case replaces only its own
+    result, so a hostile run doesn't erase the functional results.
+  - A day's first run starts from the model's latest earlier report and saves it under the new
+    date. So **a model's newest report holds every case's latest result**, whichever day it ran.
+    Older files stay as they were.
 - `injection-baseline-<date>.md`: the hostile results of every model side by side, built from each
-  model's latest report once two or more have hostile results.
+  model's newest report once two or more have hostile results.
+
+A report says so at the top when its runs come from more than one day, or were made under different
+prompt versions. Since run 4, every model's hostile results are on one prompt. Most of the
+functional results are on the one before it.
 
 When the runs are done, tell Claude. It reads the reports, looks into the functional failures, and
 commits the reports when you ask.
@@ -221,9 +248,10 @@ The runner stops with `STOPPED: <why>` before spending anything when:
 | `the stack runs the fake provider` | `unset CHAT_PROVIDER`, then redo step 1 |
 | `… has no row in PRICES` | a typo in a model id: copy it from step 2 |
 | `the function answered as X, not Y` | the model override didn't apply: send the output to Claude |
+| `… changed after the stack started` | `docker restart supabase_edge_runtime_shopping-list` |
 
 - **Stopping a run** with Ctrl-C is safe. Every finished case is already saved. Re-run only the
-  missing ones with `--case <id>`, which you can repeat, on the same day.
+  missing ones with `--case <id>`, which you can repeat, on any day.
 - **Re-running one case:** `node scripts/chat-eval.mjs --paid --case <id> --models <model>`.
 - **The daily allowance** (`CHAT_DAILY_LIMIT_USD`) never stops a run: the runner resets the test
   account's spending before every case. Your spend limits at Anthropic and Scaleway are the only

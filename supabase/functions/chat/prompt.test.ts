@@ -45,6 +45,14 @@ describe('the system prompt', () => {
       "Gender: you don't know the gender of the user or of anyone else, and you have none. Never use a gendered form for any of them or for yourself."
     );
     expect(SYSTEM_PROMPT).toContain('that rules out your own first-person past tense too ("zmieniłem", "открыл")');
+    expect(SYSTEM_PROMPT).toContain('For the user and other people it rules out a past tense, a passive and a pronoun too');
+    expect(SYSTEM_PROMPT).not.toMatch(/or use a present tense or a passive/);
+  });
+
+  it('matches a name across languages, and calls it by its own name', () => {
+    expect(SYSTEM_PROMPT).toContain(
+      'a list or item named in another language with the same meaning is a match ("flour" finds "mąka"). Call it by its own name.'
+    );
   });
 
   it('holds no caution wording before step 6 (D5)', () => {

@@ -109,6 +109,13 @@ Takes navigation props, never `useNavigation()`, and draws its own header, Back 
 - **The screen:** step 2's frame, entries, composer, states and consent sheet, built from existing
   components and theme tokens.
 - **Reply text is plain `Text`.** It renders no Markdown, and no link from reply text is tappable.
+- **Text written before a tool call** (added 2026-10-29, from step 4's paid runs): a model may write
+  text and then call a tool, and `loop.ts` streams it as part of the reply, with a blank line before
+  the next call's text. Step 1 saw none; step 4 saw it in 5 of 76 Sonnet 5.5 turns, among them
+  English notes to itself in a Russian chat ("Exact match is Celina Test; invite."), and progress
+  lines in the chat's language from Haiku ("Najpierw sprawdzę…"). The owner chose to handle it here,
+  not in the prompt or the function: on the stream, it is the text that a `status` event follows.
+  Decide how the screen shows it (fainter, beside the working line, or not at all), and record why.
 - **Accessibility:** every control has a role and a label
   ([queries-go-through-a11y-labels](../../kb/entries/queries-go-through-a11y-labels.md)). A reply that
   finishes streaming is announced once, as a whole, not word by word.

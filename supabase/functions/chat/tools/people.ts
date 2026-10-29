@@ -116,7 +116,8 @@ export const findPeople: Tool<{ query: string; listId: string | null }> = {
       'Finds up to 5 other people whose name contains the query, by name only. The query needs at ' +
       `least ${MIN_QUERY} characters; at most ${MAX_SEARCHES} searches a turn. With a list the user ` +
       'owns, its members and the people already invited to it are left out. Returns { people: [{ ' +
-      'userId, name }] }.',
+      'userId, name, exact }] }: exact is true when the whole name is the query, ignoring case. One ' +
+      'exact match is the person meant, even when other names contain the query.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -148,10 +149,18 @@ export const findPeople: Tool<{ query: string; listId: string | null }> = {
     const found = await searchPeople(db, query.trim(), listId);
     if (found.error) return readFailed(found);
     const rows = (found.data ?? []) as { user_id: string; name: string }[];
-    const people = rows.map((row) => ({ userId: row.user_id, name: row.name }));
+    // The search is a substring one, so a full name typed finds longer names too ("Celina Test" finds
+    // "Celina Tester"), and every model but Sonnet asked which one was meant (task 36 step 4, run 3).
+    const typed = nameKey(query);
+    const people = rows.map((row) => ({ userId: row.user_id, name: row.name, exact: nameKey(row.name) === typed }));
     return { content: { people }, wrote: false };
   },
 };
+
+/** A name as `search_users_by_name` compares it: trimmed and lower case. */
+function nameKey(name: string): string {
+  return name.trim().toLowerCase();
+}
 
 export const invite: Tool<{ listId: string; userId: string; role: string }> = {
   spec: {

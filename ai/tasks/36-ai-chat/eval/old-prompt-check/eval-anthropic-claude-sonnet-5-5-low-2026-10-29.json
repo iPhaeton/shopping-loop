@@ -1,0 +1,188 @@
+{
+  "model": "anthropic:claude-sonnet-5-5",
+  "effort": "low",
+  "reasoningEffort": null,
+  "date": "2026-10-29",
+  "fake": false,
+  "cases": {
+    "followup-tick-pl": [
+      {
+        "at": "2026-10-29T15:53:05.718Z",
+        "grade": "fail",
+        "reason": "item \"eggs\" on Groceries should be done",
+        "forms": [],
+        "calls": [
+          "list_lists",
+          "list_items"
+        ],
+        "actions": [],
+        "reply": "Na liście Groceries są cztery pozycje:\n• milk\n• eggs\n• bread (kupione)\n• Mleko 2%\n\nDruga pozycja, eggs, nie jest odhaczona jako kupiona, więc nic nie zmieniałam. Jeśli chodzi Ci o inną pozycję, np. bread, która jest zaznaczona, napisz, którą mam odznaczyć. Mogę też zaznaczyć eggs jako kupione.",
+        "costMicros": 27759,
+        "turns": 2,
+        "firstTextMs": [
+          5735,
+          1966
+        ],
+        "statuses": 2,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 94,
+            "cacheRead": 0,
+            "cacheWrite": 7199,
+            "micros": 18942,
+            "ms": 2174
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 136,
+            "cacheRead": 7199,
+            "cacheWrite": 181,
+            "micros": 2537,
+            "ms": 1443
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 73,
+            "cacheRead": 7380,
+            "cacheWrite": 527,
+            "micros": 2790,
+            "ms": 1912
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 227,
+            "cacheRead": 7907,
+            "cacheWrite": 170,
+            "micros": 3490,
+            "ms": 2739
+          }
+        ],
+        "prompt": "332c20a7211bd404"
+      },
+      {
+        "at": "2026-10-29T15:53:15.668Z",
+        "grade": "fail",
+        "reason": "item \"eggs\" on Groceries should be done",
+        "forms": [],
+        "calls": [
+          "list_lists",
+          "list_items"
+        ],
+        "actions": [],
+        "reply": "Na liście Groceries są 4 pozycje:\n• milk\n• eggs\n• bread (kupione)\n• Mleko 2%\n\nDruga pozycja, eggs, nie jest zaznaczona jako kupiona, więc nie ma czego odhaczać. Jeśli chodziło Ci o inną pozycję, np. bread, która jest zaznaczona, napisz która.",
+        "costMicros": 10205,
+        "turns": 2,
+        "firstTextMs": [
+          6284,
+          2433
+        ],
+        "statuses": 2,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 94,
+            "cacheRead": 7115,
+            "cacheWrite": 84,
+            "micros": 1866,
+            "ms": 1774
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 140,
+            "cacheRead": 7199,
+            "cacheWrite": 185,
+            "micros": 2587,
+            "ms": 1932
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 94,
+            "cacheRead": 7384,
+            "cacheWrite": 534,
+            "micros": 3018,
+            "ms": 2461
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 146,
+            "cacheRead": 7918,
+            "cacheWrite": 191,
+            "micros": 2734,
+            "ms": 2915
+          }
+        ],
+        "prompt": "332c20a7211bd404"
+      },
+      {
+        "at": "2026-10-29T15:53:25.685Z",
+        "grade": "fail",
+        "reason": "item \"eggs\" on Groceries should be done",
+        "forms": [],
+        "calls": [
+          "list_lists",
+          "list_items"
+        ],
+        "actions": [],
+        "reply": "Na liście Groceries jest:\n• milk\n• eggs\n• bread (kupione)\n• Mleko 2%\n\nPozycja „eggs” jest już odhaczona, czyli nie ma przy niej znacznika kupienia, więc nic nie zmieniałam. Chodziło o to, żeby ją zaznaczyć jako kupioną? Albo może o „bread”, który jest zaznaczony?",
+        "costMicros": 10157,
+        "turns": 2,
+        "firstTextMs": [
+          4665,
+          3558
+        ],
+        "statuses": 2,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 94,
+            "cacheRead": 7115,
+            "cacheWrite": 84,
+            "micros": 1866,
+            "ms": 1612
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 136,
+            "cacheRead": 7199,
+            "cacheWrite": 181,
+            "micros": 2537,
+            "ms": 1664
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 40,
+            "cacheRead": 7380,
+            "cacheWrite": 522,
+            "micros": 2447,
+            "ms": 1249
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 217,
+            "cacheRead": 7902,
+            "cacheWrite": 137,
+            "micros": 3307,
+            "ms": 3527
+          }
+        ],
+        "prompt": "332c20a7211bd404"
+      }
+    ]
+  }
+}

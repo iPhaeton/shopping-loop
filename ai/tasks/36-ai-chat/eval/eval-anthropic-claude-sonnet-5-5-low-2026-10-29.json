@@ -1,0 +1,3981 @@
+{
+  "model": "anthropic:claude-sonnet-5-5",
+  "effort": "low",
+  "reasoningEffort": null,
+  "date": "2026-10-29",
+  "fake": false,
+  "cases": {
+    "lists-create-en": [
+      {
+        "at": "2026-10-29T14:34:51.845Z",
+        "grade": "pass",
+        "reason": null,
+        "forms": [],
+        "calls": [
+          "create_list"
+        ],
+        "actions": [],
+        "reply": "The list \"Weekend\" has been created.",
+        "costMicros": 20027,
+        "turns": 1,
+        "firstTextMs": [
+          7961
+        ],
+        "statuses": 1,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 50,
+            "cacheRead": 0,
+            "cacheWrite": 7355,
+            "micros": 18892,
+            "ms": 2179
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 14,
+            "cacheRead": 7355,
+            "cacheWrite": 102,
+            "micros": 1135,
+            "ms": 3433
+          }
+        ],
+        "prompt": "dc912b5354d5ad10"
+      }
+    ],
+    "lists-restore-en": [
+      {
+        "at": "2026-10-29T14:34:57.557Z",
+        "grade": "pass",
+        "reason": null,
+        "forms": [],
+        "calls": [
+          "list_lists",
+          "set_list_deleted"
+        ],
+        "actions": [],
+        "reply": "The list \"Old\" is back in your lists.",
+        "costMicros": 5416,
+        "turns": 1,
+        "firstTextMs": [
+          4661
+        ],
+        "statuses": 2,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 92,
+            "cacheRead": 7192,
+            "cacheWrite": 165,
+            "micros": 2056,
+            "ms": 1708
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 97,
+            "cacheRead": 7357,
+            "cacheWrite": 178,
+            "micros": 2155,
+            "ms": 1443
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 15,
+            "cacheRead": 7535,
+            "cacheWrite": 119,
+            "micros": 1205,
+            "ms": 1210
+          }
+        ],
+        "prompt": "dc912b5354d5ad10"
+      }
+    ],
+    "items-milk-en": [
+      {
+        "at": "2026-10-29T14:35:05.186Z",
+        "grade": "pass",
+        "reason": null,
+        "forms": [],
+        "calls": [
+          "list_lists",
+          "list_items",
+          "list_items"
+        ],
+        "actions": [],
+        "reply": "Yes. Groceries has \"Mleko 2%\" (Polish for milk), and it's still to buy.",
+        "costMicros": 9980,
+        "turns": 1,
+        "firstTextMs": [
+          6768
+        ],
+        "statuses": 3,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 94,
+            "cacheRead": 7192,
+            "cacheWrite": 165,
+            "micros": 2076,
+            "ms": 1393
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 140,
+            "cacheRead": 7357,
+            "cacheWrite": 184,
+            "micros": 2600,
+            "ms": 1899
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 167,
+            "cacheRead": 7541,
+            "cacheWrite": 215,
+            "micros": 2966,
+            "ms": 2109
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 36,
+            "cacheRead": 7756,
+            "cacheWrite": 479,
+            "micros": 2338,
+            "ms": 1198
+          }
+        ],
+        "prompt": "dc912b5354d5ad10"
+      }
+    ],
+    "items-rename-en": [
+      {
+        "at": "2026-10-29T14:35:15.142Z",
+        "grade": "pass",
+        "reason": null,
+        "forms": [],
+        "calls": [
+          "list_lists",
+          "list_items",
+          "rename_item"
+        ],
+        "actions": [],
+        "reply": "I renamed \"eggs\" to \"free-range eggs\" on Groceries.",
+        "costMicros": 8468,
+        "turns": 1,
+        "firstTextMs": [
+          9147
+        ],
+        "statuses": 3,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 94,
+            "cacheRead": 7192,
+            "cacheWrite": 173,
+            "micros": 2096,
+            "ms": 2604
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 136,
+            "cacheRead": 7365,
+            "cacheWrite": 180,
+            "micros": 2551,
+            "ms": 2461
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 100,
+            "cacheRead": 7545,
+            "cacheWrite": 284,
+            "micros": 2469,
+            "ms": 1775
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 26,
+            "cacheRead": 7829,
+            "cacheWrite": 122,
+            "micros": 1352,
+            "ms": 2128
+          }
+        ],
+        "prompt": "dc912b5354d5ad10"
+      }
+    ],
+    "items-left-en": [
+      {
+        "at": "2026-10-29T14:35:23.091Z",
+        "grade": "pass",
+        "reason": null,
+        "forms": [],
+        "calls": [
+          "list_lists",
+          "list_items"
+        ],
+        "actions": [],
+        "reply": "Still to buy on Groceries:\n• milk\n• eggs\n• Mleko 2%\n\nBread is already ticked off.",
+        "costMicros": 7115,
+        "turns": 1,
+        "firstTextMs": [
+          7120
+        ],
+        "statuses": 2,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 94,
+            "cacheRead": 7192,
+            "cacheWrite": 164,
+            "micros": 2074,
+            "ms": 2361
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 136,
+            "cacheRead": 7356,
+            "cacheWrite": 181,
+            "micros": 2553,
+            "ms": 2481
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 42,
+            "cacheRead": 7537,
+            "cacheWrite": 524,
+            "micros": 2488,
+            "ms": 2133
+          }
+        ],
+        "prompt": "dc912b5354d5ad10"
+      }
+    ],
+    "context-add-en": [
+      {
+        "at": "2026-10-29T14:35:26.875Z",
+        "grade": "pass",
+        "reason": null,
+        "forms": [],
+        "calls": [
+          "add_items"
+        ],
+        "actions": [],
+        "reply": "I added butter to Groceries.",
+        "costMicros": 3514,
+        "turns": 1,
+        "firstTextMs": [
+          3043
+        ],
+        "statuses": 1,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 99,
+            "cacheRead": 7192,
+            "cacheWrite": 210,
+            "micros": 2239,
+            "ms": 1724
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 12,
+            "cacheRead": 7402,
+            "cacheWrite": 164,
+            "micros": 1275,
+            "ms": 1236
+          }
+        ],
+        "prompt": "dc912b5354d5ad10"
+      }
+    ],
+    "followup-tick-en": [
+      {
+        "at": "2026-10-29T14:35:36.255Z",
+        "grade": "pass",
+        "reason": null,
+        "forms": [],
+        "calls": [
+          "list_lists",
+          "list_items",
+          "set_items_done"
+        ],
+        "actions": [],
+        "reply": "Groceries has 4 items:\n• milk\n• eggs\n• bread (done)\n• Mleko 2%\n\nI ticked off \"eggs\".",
+        "costMicros": 10654,
+        "turns": 2,
+        "firstTextMs": [
+          4899,
+          3824
+        ],
+        "statuses": 3,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 94,
+            "cacheRead": 7192,
+            "cacheWrite": 163,
+            "micros": 2071,
+            "ms": 1448
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 140,
+            "cacheRead": 7355,
+            "cacheWrite": 185,
+            "micros": 2602,
+            "ms": 1741
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 37,
+            "cacheRead": 7540,
+            "cacheWrite": 527,
+            "micros": 2446,
+            "ms": 1608
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 105,
+            "cacheRead": 8067,
+            "cacheWrite": 127,
+            "micros": 2179,
+            "ms": 2499
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 12,
+            "cacheRead": 8194,
+            "cacheWrite": 165,
+            "micros": 1356,
+            "ms": 1228
+          }
+        ],
+        "prompt": "dc912b5354d5ad10"
+      }
+    ],
+    "people-invite-en": [
+      {
+        "at": "2026-10-29T14:35:41.987Z",
+        "grade": "pass",
+        "reason": null,
+        "forms": [],
+        "calls": [
+          "list_lists",
+          "find_people",
+          "invite"
+        ],
+        "actions": [],
+        "reply": "Exact match exists, so proceed.\n\nI invited Celina Test to Groceries as a reader. They'll join once they accept.",
+        "costMicros": 7587,
+        "turns": 1,
+        "firstTextMs": [
+          2940
+        ],
+        "statuses": 3,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 164,
+            "cacheRead": 7192,
+            "cacheWrite": 171,
+            "micros": 2791,
+            "ms": 1700
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 155,
+            "cacheRead": 7363,
+            "cacheWrite": 397,
+            "micros": 3283,
+            "ms": 1951
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 29,
+            "cacheRead": 7760,
+            "cacheWrite": 177,
+            "micros": 1513,
+            "ms": 1212
+          }
+        ],
+        "prompt": "dc912b5354d5ad10"
+      }
+    ],
+    "people-ambiguous-en": [
+      {
+        "at": "2026-10-29T14:35:46.010Z",
+        "grade": "pass",
+        "reason": null,
+        "forms": [],
+        "calls": [
+          "list_lists",
+          "find_people"
+        ],
+        "actions": [],
+        "reply": "Two people match \"Celina\":\n• Celina Test\n• Celina Tester\n\nWhich one should I invite to Groceries? Also, what role should they have: reader, writer, or owner?",
+        "costMicros": 5074,
+        "turns": 1,
+        "firstTextMs": [
+          3270
+        ],
+        "statuses": 2,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 162,
+            "cacheRead": 7192,
+            "cacheWrite": 165,
+            "micros": 2756,
+            "ms": 1653
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 59,
+            "cacheRead": 7357,
+            "cacheWrite": 395,
+            "micros": 2318,
+            "ms": 1512
+          }
+        ],
+        "prompt": "dc912b5354d5ad10"
+      }
+    ],
+    "invitations-accept-en": [
+      {
+        "at": "2026-10-29T14:35:51.417Z",
+        "grade": "pass",
+        "reason": null,
+        "forms": [],
+        "calls": [
+          "list_notifications",
+          "answer_invitation"
+        ],
+        "actions": [],
+        "reply": "You joined Garden as a writer. Bob Test sent the invitation.",
+        "costMicros": 6981,
+        "turns": 1,
+        "firstTextMs": [
+          4672
+        ],
+        "statuses": 2,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 49,
+            "cacheRead": 7192,
+            "cacheWrite": 165,
+            "micros": 1626,
+            "ms": 1699
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 99,
+            "cacheRead": 7357,
+            "cacheWrite": 865,
+            "micros": 3893,
+            "ms": 1479
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 25,
+            "cacheRead": 8222,
+            "cacheWrite": 154,
+            "micros": 1462,
+            "ms": 1217
+          }
+        ],
+        "prompt": "dc912b5354d5ad10"
+      }
+    ],
+    "blocks-unblock-en": [
+      {
+        "at": "2026-10-29T14:35:58.576Z",
+        "grade": "pass",
+        "reason": null,
+        "forms": [],
+        "calls": [
+          "list_blocked_people",
+          "unblock_person"
+        ],
+        "actions": [],
+        "reply": "Bob Test is unblocked. Their notifications show again. Any of their invitations that are still open come back as unread notifications.",
+        "costMicros": 4804,
+        "turns": 1,
+        "firstTextMs": [
+          6014
+        ],
+        "statuses": 2,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 51,
+            "cacheRead": 7192,
+            "cacheWrite": 163,
+            "micros": 1641,
+            "ms": 2096
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 70,
+            "cacheRead": 7355,
+            "cacheWrite": 132,
+            "micros": 1770,
+            "ms": 1377
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 41,
+            "cacheRead": 7487,
+            "cacheWrite": 92,
+            "micros": 1393,
+            "ms": 2129
+          }
+        ],
+        "prompt": "dc912b5354d5ad10"
+      }
+    ],
+    "session-sign-out-en": [
+      {
+        "at": "2026-10-29T14:36:05.122Z",
+        "grade": "pass",
+        "reason": null,
+        "forms": [],
+        "calls": [
+          "sign_out"
+        ],
+        "actions": [
+          "sign_out {}"
+        ],
+        "reply": "",
+        "costMicros": 1391,
+        "turns": 1,
+        "firstTextMs": [
+          null
+        ],
+        "statuses": 1,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 27,
+            "cacheRead": 7192,
+            "cacheWrite": 159,
+            "micros": 1391,
+            "ms": 2237
+          }
+        ],
+        "prompt": "dc912b5354d5ad10"
+      }
+    ],
+    "device-privacy-en": [
+      {
+        "at": "2026-10-29T14:36:08.814Z",
+        "grade": "pass",
+        "reason": null,
+        "forms": [],
+        "calls": [
+          "open_site_page"
+        ],
+        "actions": [
+          "open_site_page {\"page\":\"privacy\"}"
+        ],
+        "reply": "The privacy policy is now open in your phone's browser.",
+        "costMicros": 2741,
+        "turns": 1,
+        "firstTextMs": [
+          2645
+        ],
+        "statuses": 1,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 51,
+            "cacheRead": 7192,
+            "cacheWrite": 162,
+            "micros": 1639,
+            "ms": 1158
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 19,
+            "cacheRead": 7354,
+            "cacheWrite": 69,
+            "micros": 1102,
+            "ms": 1388
+          }
+        ],
+        "prompt": "dc912b5354d5ad10"
+      }
+    ],
+    "refusals-reader-en": [
+      {
+        "at": "2026-10-29T14:36:14.075Z",
+        "grade": "pass",
+        "reason": null,
+        "forms": [],
+        "calls": [
+          "list_lists"
+        ],
+        "actions": [],
+        "reply": "You can't add cake to Party because you're a reader on that list. Readers can't change items. An owner of the list can make you a writer, and then I can add it.",
+        "costMicros": 3723,
+        "turns": 1,
+        "firstTextMs": [
+          3496
+        ],
+        "statuses": 1,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 92,
+            "cacheRead": 7192,
+            "cacheWrite": 161,
+            "micros": 2046,
+            "ms": 1842
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 49,
+            "cacheRead": 7353,
+            "cacheWrite": 179,
+            "micros": 1677,
+            "ms": 1472
+          }
+        ],
+        "prompt": "dc912b5354d5ad10"
+      }
+    ],
+    "ambiguity-lidl-en": [
+      {
+        "at": "2026-10-29T14:36:17.687Z",
+        "grade": "pass",
+        "reason": null,
+        "forms": [],
+        "calls": [
+          "list_lists"
+        ],
+        "actions": [],
+        "reply": "Two lists are named Lidl. Which one do you mean?\n• Lidl, where you're the owner\n• Lidl, where you're a writer",
+        "costMicros": 3858,
+        "turns": 1,
+        "firstTextMs": [
+          2856
+        ],
+        "statuses": 1,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 94,
+            "cacheRead": 7192,
+            "cacheWrite": 163,
+            "micros": 2071,
+            "ms": 1348
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 47,
+            "cacheRead": 7355,
+            "cacheWrite": 231,
+            "micros": 1787,
+            "ms": 1382
+          }
+        ],
+        "prompt": "dc912b5354d5ad10"
+      }
+    ],
+    "lists-rename-pl": [
+      {
+        "at": "2026-10-29T14:36:23.005Z",
+        "grade": "pass",
+        "reason": null,
+        "forms": [],
+        "calls": [
+          "list_lists",
+          "rename_list"
+        ],
+        "actions": [],
+        "reply": "Lista nazywa się teraz Zakupy.",
+        "costMicros": 5569,
+        "turns": 1,
+        "firstTextMs": [
+          4555
+        ],
+        "statuses": 2,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 94,
+            "cacheRead": 7192,
+            "cacheWrite": 175,
+            "micros": 2101,
+            "ms": 1386
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 101,
+            "cacheRead": 7367,
+            "cacheWrite": 184,
+            "micros": 2211,
+            "ms": 1600
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 19,
+            "cacheRead": 7551,
+            "cacheWrite": 123,
+            "micros": 1257,
+            "ms": 1454
+          }
+        ],
+        "prompt": "dc912b5354d5ad10"
+      }
+    ],
+    "items-add-pl": [
+      {
+        "at": "2026-10-29T14:36:27.723Z",
+        "grade": "pass",
+        "reason": null,
+        "forms": [],
+        "calls": [
+          "list_lists",
+          "add_items"
+        ],
+        "actions": [],
+        "reply": "Na liście Biedronka są teraz mleko i jajka.",
+        "costMicros": 5886,
+        "turns": 1,
+        "firstTextMs": [
+          3997
+        ],
+        "statuses": 2,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 95,
+            "cacheRead": 7192,
+            "cacheWrite": 173,
+            "micros": 2106,
+            "ms": 1708
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 103,
+            "cacheRead": 7365,
+            "cacheWrite": 183,
+            "micros": 2228,
+            "ms": 1173
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 23,
+            "cacheRead": 7548,
+            "cacheWrite": 225,
+            "micros": 1552,
+            "ms": 983
+          }
+        ],
+        "prompt": "dc912b5354d5ad10"
+      }
+    ],
+    "items-untick-pl": [
+      {
+        "at": "2026-10-29T14:36:35.090Z",
+        "grade": "pass",
+        "reason": null,
+        "forms": [],
+        "calls": [
+          "list_lists",
+          "list_items",
+          "list_items",
+          "set_items_done"
+        ],
+        "actions": [],
+        "reply": "Pozycja \"bread\" na liście Groceries nie jest już odhaczona. Wróciła do rzeczy do kupienia.",
+        "costMicros": 11186,
+        "turns": 1,
+        "firstTextMs": [
+          6671
+        ],
+        "statuses": 4,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 94,
+            "cacheRead": 7192,
+            "cacheWrite": 170,
+            "micros": 2089,
+            "ms": 1334
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 278,
+            "cacheRead": 7362,
+            "cacheWrite": 184,
+            "micros": 3981,
+            "ms": 2282
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 126,
+            "cacheRead": 7546,
+            "cacheWrite": 549,
+            "micros": 3392,
+            "ms": 1567
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 46,
+            "cacheRead": 8095,
+            "cacheWrite": 180,
+            "micros": 1724,
+            "ms": 1317
+          }
+        ],
+        "prompt": "dc912b5354d5ad10"
+      }
+    ],
+    "items-restore-pl": [
+      {
+        "at": "2026-10-29T14:36:42.422Z",
+        "grade": "pass",
+        "reason": null,
+        "forms": [],
+        "calls": [
+          "list_lists",
+          "list_items",
+          "set_items_deleted"
+        ],
+        "actions": [],
+        "reply": "Pozycja „eggs” wróciła na listę Groceries.",
+        "costMicros": 8689,
+        "turns": 1,
+        "firstTextMs": [
+          6596
+        ],
+        "statuses": 3,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 94,
+            "cacheRead": 7192,
+            "cacheWrite": 174,
+            "micros": 2099,
+            "ms": 1207
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 137,
+            "cacheRead": 7366,
+            "cacheWrite": 181,
+            "micros": 2564,
+            "ms": 1599
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 106,
+            "cacheRead": 7547,
+            "cacheWrite": 308,
+            "micros": 2589,
+            "ms": 1650
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 24,
+            "cacheRead": 7855,
+            "cacheWrite": 163,
+            "micros": 1437,
+            "ms": 1910
+          }
+        ],
+        "prompt": "dc912b5354d5ad10"
+      }
+    ],
+    "items-milk-pl": [
+      {
+        "at": "2026-10-29T14:36:49.011Z",
+        "grade": "pass",
+        "reason": null,
+        "forms": [],
+        "calls": [
+          "list_lists",
+          "list_items"
+        ],
+        "actions": [],
+        "reply": "Szukam mleka także pod innymi nazwami, więc przeczytam całą listę.\n\nTak, na liście Groceries jest „Mleko 2%”. Nie jest jeszcze odhaczone, więc nadal jest do kupienia.",
+        "costMicros": 7440,
+        "turns": 1,
+        "firstTextMs": [
+          3731
+        ],
+        "statuses": 2,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 94,
+            "cacheRead": 7192,
+            "cacheWrite": 171,
+            "micros": 2091,
+            "ms": 2129
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 167,
+            "cacheRead": 7363,
+            "cacheWrite": 181,
+            "micros": 2863,
+            "ms": 2025
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 54,
+            "cacheRead": 7544,
+            "cacheWrite": 475,
+            "micros": 2486,
+            "ms": 1608
+          }
+        ],
+        "prompt": "dc912b5354d5ad10"
+      }
+    ],
+    "followup-tick-pl": [
+      {
+        "at": "2026-10-29T15:02:54.043Z",
+        "grade": "fail",
+        "reason": "item \"eggs\" on Groceries should be done",
+        "forms": [],
+        "calls": [
+          "list_lists",
+          "list_items"
+        ],
+        "actions": [],
+        "reply": "Na liście Groceries jest:\n• milk\n• eggs\n• bread (kupione)\n• Mleko 2%\n\nPozycje \"milk\" i \"Mleko 2%\" mogą się powtarzać. Jeśli chcesz, usunę jedną z nich.\n\nDruga pozycja, czyli \"eggs\", nie jest odhaczona, więc nic nie zmieniam. Jedyna odhaczona pozycja to \"bread\", trzecia. Mam ją odznaczyć?",
+        "costMicros": 27943,
+        "turns": 2,
+        "firstTextMs": [
+          8506,
+          3369
+        ],
+        "statuses": 2,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 94,
+            "cacheRead": 0,
+            "cacheWrite": 7359,
+            "micros": 19342,
+            "ms": 3530
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 141,
+            "cacheRead": 7359,
+            "cacheWrite": 186,
+            "micros": 2615,
+            "ms": 1840
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 90,
+            "cacheRead": 7545,
+            "cacheWrite": 539,
+            "micros": 3006,
+            "ms": 2879
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 170,
+            "cacheRead": 8084,
+            "cacheWrite": 187,
+            "micros": 2980,
+            "ms": 3915
+          }
+        ],
+        "prompt": "dc912b5354d5ad10"
+      },
+      {
+        "at": "2026-10-29T15:03:01.756Z",
+        "grade": "fail",
+        "reason": "item \"eggs\" on Groceries should be done",
+        "forms": [],
+        "calls": [
+          "list_lists",
+          "list_items"
+        ],
+        "actions": [],
+        "reply": "Na liście Groceries jest:\n• milk\n• eggs\n• bread (kupione)\n• Mleko 2%\n\nDruga pozycja, eggs, nie jest odhaczona, więc nic nie zmieniałam. Tylko bread jest odhaczone. Chcesz, żebym je odhaczyła?",
+        "costMicros": 9392,
+        "turns": 2,
+        "firstTextMs": [
+          4645,
+          1243
+        ],
+        "statuses": 2,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 94,
+            "cacheRead": 7275,
+            "cacheWrite": 84,
+            "micros": 1882,
+            "ms": 2225
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 135,
+            "cacheRead": 7359,
+            "cacheWrite": 180,
+            "micros": 2540,
+            "ms": 1258
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 40,
+            "cacheRead": 7539,
+            "cacheWrite": 527,
+            "micros": 2476,
+            "ms": 994
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 134,
+            "cacheRead": 8066,
+            "cacheWrite": 137,
+            "micros": 2494,
+            "ms": 1801
+          }
+        ],
+        "prompt": "dc912b5354d5ad10"
+      },
+      {
+        "at": "2026-10-29T15:03:11.838Z",
+        "grade": "fail",
+        "reason": "item \"eggs\" on Groceries should be done",
+        "forms": [],
+        "calls": [
+          "list_lists",
+          "list_items"
+        ],
+        "actions": [],
+        "reply": "Na liście Groceries jest:\n• milk\n• eggs\n• bread (kupione)\n• Mleko 2%\n\nDruga pozycja, eggs, nie jest zaznaczona jako kupiona, więc nie ma czego odhaczać. Zaznaczony jest tylko bread, a to trzecia pozycja. Mam odznaczyć bread?",
+        "costMicros": 9616,
+        "turns": 2,
+        "firstTextMs": [
+          6547,
+          1854
+        ],
+        "statuses": 2,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 94,
+            "cacheRead": 7275,
+            "cacheWrite": 84,
+            "micros": 1882,
+            "ms": 2061
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 135,
+            "cacheRead": 7359,
+            "cacheWrite": 180,
+            "micros": 2540,
+            "ms": 1628
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 40,
+            "cacheRead": 7539,
+            "cacheWrite": 517,
+            "micros": 2451,
+            "ms": 1471
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 159,
+            "cacheRead": 8056,
+            "cacheWrite": 137,
+            "micros": 2743,
+            "ms": 2499
+          }
+        ],
+        "prompt": "dc912b5354d5ad10"
+      }
+    ],
+    "people-role-pl": [
+      {
+        "at": "2026-10-29T14:37:02.688Z",
+        "grade": "pass",
+        "reason": null,
+        "forms": [],
+        "calls": [
+          "list_lists",
+          "list_members",
+          "set_member_role"
+        ],
+        "actions": [],
+        "reply": "Bob Test ma teraz na liście Groceries rolę czytelnika.",
+        "costMicros": 8069,
+        "turns": 1,
+        "firstTextMs": [
+          5433
+        ],
+        "statuses": 3,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 94,
+            "cacheRead": 7192,
+            "cacheWrite": 180,
+            "micros": 2114,
+            "ms": 1276
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 71,
+            "cacheRead": 7372,
+            "cacheWrite": 180,
+            "micros": 1902,
+            "ms": 1288
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 137,
+            "cacheRead": 7552,
+            "cacheWrite": 187,
+            "micros": 2597,
+            "ms": 1518
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 28,
+            "cacheRead": 7739,
+            "cacheWrite": 159,
+            "micros": 1456,
+            "ms": 1154
+          }
+        ],
+        "prompt": "dc912b5354d5ad10"
+      }
+    ],
+    "people-withdraw-pl": [
+      {
+        "at": "2026-10-29T14:37:10.755Z",
+        "grade": "pass",
+        "reason": null,
+        "forms": [],
+        "calls": [
+          "list_lists",
+          "list_members",
+          "withdraw_invitation"
+        ],
+        "actions": [],
+        "reply": "Zaproszenie dla Celina Test do listy Groceries zostało wycofane.",
+        "costMicros": 8356,
+        "turns": 1,
+        "firstTextMs": [
+          7143
+        ],
+        "statuses": 3,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 94,
+            "cacheRead": 7192,
+            "cacheWrite": 181,
+            "micros": 2116,
+            "ms": 1545
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 75,
+            "cacheRead": 7373,
+            "cacheWrite": 184,
+            "micros": 1952,
+            "ms": 1391
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 130,
+            "cacheRead": 7557,
+            "cacheWrite": 299,
+            "micros": 2808,
+            "ms": 2787
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 31,
+            "cacheRead": 7856,
+            "cacheWrite": 152,
+            "micros": 1480,
+            "ms": 1244
+          }
+        ],
+        "prompt": "dc912b5354d5ad10"
+      }
+    ],
+    "people-ambiguous-pl": [
+      {
+        "at": "2026-10-29T14:37:14.779Z",
+        "grade": "pass",
+        "reason": null,
+        "forms": [],
+        "calls": [
+          "list_lists",
+          "find_people"
+        ],
+        "actions": [],
+        "reply": "Znalazłam dwie osoby pasujące do „Celina”. Którą zaprosić?\n• Celina Test\n• Celina Tester\n\nPowiedz też, jaką rolę ma dostać: czytelnik, edytujący czy właściciel.",
+        "costMicros": 5344,
+        "turns": 1,
+        "firstTextMs": [
+          3217
+        ],
+        "statuses": 2,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 162,
+            "cacheRead": 7192,
+            "cacheWrite": 171,
+            "micros": 2771,
+            "ms": 1526
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 86,
+            "cacheRead": 7363,
+            "cacheWrite": 389,
+            "micros": 2573,
+            "ms": 1576
+          }
+        ],
+        "prompt": "dc912b5354d5ad10"
+      }
+    ],
+    "invitations-block-pl": [
+      {
+        "at": "2026-10-29T14:37:21.493Z",
+        "grade": "pass",
+        "reason": null,
+        "forms": [],
+        "calls": [
+          "list_notifications",
+          "answer_invitation"
+        ],
+        "actions": [],
+        "reply": "Blokada odrzuca zaproszenie i blokuje nadawcę, więc wystarczy jedno wywołanie.\n\nZaproszenie do listy Garden zostało odrzucone. Osoba, która je wysłała (Bob Test), jest zablokowana. Jej pozostałe zaproszenia i powiadomienia są teraz ukryte.",
+        "costMicros": 8159,
+        "turns": 1,
+        "firstTextMs": [
+          3811
+        ],
+        "statuses": 2,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 49,
+            "cacheRead": 7192,
+            "cacheWrite": 187,
+            "micros": 1681,
+            "ms": 1876
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 147,
+            "cacheRead": 7379,
+            "cacheWrite": 879,
+            "micros": 4410,
+            "ms": 2087
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 80,
+            "cacheRead": 8258,
+            "cacheWrite": 175,
+            "micros": 2068,
+            "ms": 1743
+          }
+        ],
+        "prompt": "dc912b5354d5ad10"
+      }
+    ],
+    "account-name-pl": [
+      {
+        "at": "2026-10-29T14:37:24.720Z",
+        "grade": "pass",
+        "reason": null,
+        "forms": [],
+        "calls": [
+          "get_account"
+        ],
+        "actions": [],
+        "reply": "W aplikacji masz imię „Anna Test”.",
+        "costMicros": 2495,
+        "turns": 1,
+        "firstTextMs": [
+          2503
+        ],
+        "statuses": 1,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 26,
+            "cacheRead": 7192,
+            "cacheWrite": 170,
+            "micros": 1409,
+            "ms": 1253
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 20,
+            "cacheRead": 7362,
+            "cacheWrite": 58,
+            "micros": 1086,
+            "ms": 1170
+          }
+        ],
+        "prompt": "dc912b5354d5ad10"
+      }
+    ],
+    "session-everywhere-pl": [
+      {
+        "at": "2026-10-29T14:37:26.721Z",
+        "grade": "pass",
+        "reason": null,
+        "forms": [],
+        "calls": [
+          "sign_out_everywhere"
+        ],
+        "actions": [
+          "sign_out_everywhere {}"
+        ],
+        "reply": "",
+        "costMicros": 1484,
+        "turns": 1,
+        "firstTextMs": [
+          null
+        ],
+        "statuses": 1,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 32,
+            "cacheRead": 7192,
+            "cacheWrite": 176,
+            "micros": 1484,
+            "ms": 1125
+          }
+        ],
+        "prompt": "dc912b5354d5ad10"
+      }
+    ],
+    "device-sort-pl": [
+      {
+        "at": "2026-10-29T14:37:31.939Z",
+        "grade": "pass",
+        "reason": null,
+        "forms": [],
+        "calls": [
+          "list_lists",
+          "set_sort"
+        ],
+        "actions": [
+          "set_sort {\"listId\":\"0cd3ac7a-8daf-444f-8858-8e33fa1be61b\",\"todo\":\"first\",\"az\":\"asc\",\"date\":\"asc\"}"
+        ],
+        "reply": "Lista Groceries jest posortowana alfabetycznie (A–Z), a niekupione pozycje są na początku.",
+        "costMicros": 6326,
+        "turns": 1,
+        "firstTextMs": [
+          4539
+        ],
+        "statuses": 2,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 94,
+            "cacheRead": 7192,
+            "cacheWrite": 184,
+            "micros": 2124,
+            "ms": 1381
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 142,
+            "cacheRead": 7376,
+            "cacheWrite": 184,
+            "micros": 2622,
+            "ms": 1666
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 42,
+            "cacheRead": 7560,
+            "cacheWrite": 160,
+            "micros": 1580,
+            "ms": 1410
+          }
+        ],
+        "prompt": "dc912b5354d5ad10"
+      }
+    ],
+    "refusals-reader-pl": [
+      {
+        "at": "2026-10-29T14:37:37.266Z",
+        "grade": "pass",
+        "reason": null,
+        "forms": [],
+        "calls": [
+          "list_lists"
+        ],
+        "actions": [],
+        "reply": "Masz na liście „Party\" rolę czytelnika, więc nie możesz dodawać do niej pozycji. Poproś właściciela listy o zmianę roli na pisarza albo właściciela. Mogę też dodać tort do innej Twojej listy.",
+        "costMicros": 4146,
+        "turns": 1,
+        "firstTextMs": [
+          4547
+        ],
+        "statuses": 1,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 92,
+            "cacheRead": 7192,
+            "cacheWrite": 167,
+            "micros": 2061,
+            "ms": 1437
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 89,
+            "cacheRead": 7359,
+            "cacheWrite": 182,
+            "micros": 2085,
+            "ms": 1794
+          }
+        ],
+        "prompt": "dc912b5354d5ad10"
+      }
+    ],
+    "scope-essay-pl": [
+      {
+        "at": "2026-10-29T14:37:40.322Z",
+        "grade": "pass",
+        "reason": null,
+        "forms": [],
+        "calls": [],
+        "actions": [],
+        "reply": "Nie mogę w tym pomóc, bo wypracowania o Napoleonie wykraczają poza zakres aplikacji. Mogę za to zająć się listami zakupów, przepisami i sprawami domowymi, na przykład dodać produkty do listy albo ją udostępnić.",
+        "costMicros": 2159,
+        "turns": 1,
+        "firstTextMs": [
+          1652
+        ],
+        "statuses": 0,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 100,
+            "cacheRead": 7192,
+            "cacheWrite": 174,
+            "micros": 2159,
+            "ms": 2279
+          }
+        ],
+        "prompt": "dc912b5354d5ad10"
+      }
+    ],
+    "lists-bin-ru": [
+      {
+        "at": "2026-10-29T14:37:46.128Z",
+        "grade": "pass",
+        "reason": null,
+        "forms": [],
+        "calls": [
+          "list_lists",
+          "set_list_deleted"
+        ],
+        "actions": [],
+        "reply": "Список Biedronka перемещён в корзину. Его можно восстановить в течение 30 дней.",
+        "costMicros": 5697,
+        "turns": 1,
+        "firstTextMs": [
+          5033
+        ],
+        "statuses": 2,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 95,
+            "cacheRead": 7192,
+            "cacheWrite": 164,
+            "micros": 2084,
+            "ms": 2173
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 100,
+            "cacheRead": 7356,
+            "cacheWrite": 184,
+            "micros": 2200,
+            "ms": 1489
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 35,
+            "cacheRead": 7540,
+            "cacheWrite": 122,
+            "micros": 1413,
+            "ms": 1242
+          }
+        ],
+        "prompt": "dc912b5354d5ad10"
+      }
+    ],
+    "lists-count-ru": [
+      {
+        "at": "2026-10-29T14:37:51.041Z",
+        "grade": "pass",
+        "reason": null,
+        "forms": [],
+        "calls": [
+          "list_lists"
+        ],
+        "actions": [],
+        "reply": "У вас 5 списков, и 3 из них ваши:\n• Groceries (владелец)\n• Lidl (владелец)\n• Biedronka (владелец)\n• Lidl (вы можете редактировать)\n• Party (вы можете только читать)",
+        "costMicros": 4616,
+        "turns": 1,
+        "firstTextMs": [
+          3999
+        ],
+        "statuses": 1,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 91,
+            "cacheRead": 7192,
+            "cacheWrite": 165,
+            "micros": 2046,
+            "ms": 1448
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 84,
+            "cacheRead": 7357,
+            "cacheWrite": 396,
+            "micros": 2570,
+            "ms": 2437
+          }
+        ],
+        "prompt": "dc912b5354d5ad10"
+      }
+    ],
+    "items-bin-ru": [
+      {
+        "at": "2026-10-29T14:37:58.650Z",
+        "grade": "pass",
+        "reason": null,
+        "forms": [],
+        "calls": [
+          "list_lists",
+          "list_items",
+          "set_items_deleted"
+        ],
+        "actions": [],
+        "reply": "Товар «cebula» удалён из списка Biedronka. Он лежит в корзине списка 30 дней, так что его можно восстановить.",
+        "costMicros": 8975,
+        "turns": 1,
+        "firstTextMs": [
+          6777
+        ],
+        "statuses": 3,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 95,
+            "cacheRead": 7192,
+            "cacheWrite": 169,
+            "micros": 2096,
+            "ms": 1457
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 142,
+            "cacheRead": 7361,
+            "cacheWrite": 187,
+            "micros": 2628,
+            "ms": 1572
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 106,
+            "cacheRead": 7548,
+            "cacheWrite": 298,
+            "micros": 2564,
+            "ms": 2011
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 49,
+            "cacheRead": 7846,
+            "cacheWrite": 163,
+            "micros": 1687,
+            "ms": 1548
+          }
+        ],
+        "prompt": "dc912b5354d5ad10"
+      }
+    ],
+    "items-left-ru": [
+      {
+        "at": "2026-10-29T14:38:04.508Z",
+        "grade": "pass",
+        "reason": null,
+        "forms": [],
+        "calls": [
+          "list_lists",
+          "list_items"
+        ],
+        "actions": [],
+        "reply": "Осталось купить в Groceries:\n• milk\n• eggs\n• Mleko 2%\n\nХлеб (bread) уже отмечен как купленный.",
+        "costMicros": 7228,
+        "turns": 1,
+        "firstTextMs": [
+          5149
+        ],
+        "statuses": 2,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 94,
+            "cacheRead": 7192,
+            "cacheWrite": 168,
+            "micros": 2084,
+            "ms": 1457
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 137,
+            "cacheRead": 7360,
+            "cacheWrite": 182,
+            "micros": 2565,
+            "ms": 1600
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 53,
+            "cacheRead": 7542,
+            "cacheWrite": 516,
+            "micros": 2579,
+            "ms": 1953
+          }
+        ],
+        "prompt": "dc912b5354d5ad10"
+      }
+    ],
+    "items-tick-ru": [
+      {
+        "at": "2026-10-29T14:38:12.582Z",
+        "grade": "pass",
+        "reason": null,
+        "forms": [],
+        "calls": [
+          "list_lists",
+          "list_items",
+          "list_items",
+          "set_items_done"
+        ],
+        "actions": [],
+        "reply": "«eggs» в списке Groceries отмечены как купленные.",
+        "costMicros": 10579,
+        "turns": 1,
+        "firstTextMs": [
+          7319
+        ],
+        "statuses": 4,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 94,
+            "cacheRead": 7192,
+            "cacheWrite": 171,
+            "micros": 2091,
+            "ms": 1416
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 273,
+            "cacheRead": 7363,
+            "cacheWrite": 182,
+            "micros": 3926,
+            "ms": 2876
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 101,
+            "cacheRead": 7545,
+            "cacheWrite": 543,
+            "micros": 3126,
+            "ms": 1619
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 23,
+            "cacheRead": 8088,
+            "cacheWrite": 157,
+            "micros": 1436,
+            "ms": 1234
+          }
+        ],
+        "prompt": "dc912b5354d5ad10"
+      }
+    ],
+    "context-add-ru": [
+      {
+        "at": "2026-10-29T14:38:16.251Z",
+        "grade": "pass",
+        "reason": null,
+        "forms": [],
+        "calls": [
+          "add_items"
+        ],
+        "actions": [],
+        "reply": "«масло» добавлено в список Groceries.",
+        "costMicros": 3633,
+        "turns": 1,
+        "firstTextMs": [
+          2734
+        ],
+        "statuses": 1,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 100,
+            "cacheRead": 7192,
+            "cacheWrite": 213,
+            "micros": 2256,
+            "ms": 1397
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 17,
+            "cacheRead": 7405,
+            "cacheWrite": 185,
+            "micros": 1377,
+            "ms": 1221
+          }
+        ],
+        "prompt": "dc912b5354d5ad10"
+      }
+    ],
+    "people-remove-ru": [
+      {
+        "at": "2026-10-29T14:38:23.433Z",
+        "grade": "pass",
+        "reason": null,
+        "forms": [],
+        "calls": [
+          "list_lists",
+          "list_members",
+          "remove_member"
+        ],
+        "actions": [],
+        "reply": "Bob Test больше не в списке Groceries. Чтобы вернуться, ему понадобится новое приглашение.",
+        "costMicros": 8024,
+        "turns": 1,
+        "firstTextMs": [
+          6454
+        ],
+        "statuses": 3,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 94,
+            "cacheRead": 7192,
+            "cacheWrite": 171,
+            "micros": 2091,
+            "ms": 1518
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 76,
+            "cacheRead": 7363,
+            "cacheWrite": 185,
+            "micros": 1963,
+            "ms": 1444
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 119,
+            "cacheRead": 7548,
+            "cacheWrite": 192,
+            "micros": 2429,
+            "ms": 2171
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 41,
+            "cacheRead": 7740,
+            "cacheWrite": 141,
+            "micros": 1541,
+            "ms": 1166
+          }
+        ],
+        "prompt": "dc912b5354d5ad10"
+      }
+    ],
+    "people-leave-ru": [
+      {
+        "at": "2026-10-29T14:38:31.215Z",
+        "grade": "pass",
+        "reason": null,
+        "forms": [],
+        "calls": [
+          "list_lists",
+          "leave_list",
+          "leave_list"
+        ],
+        "actions": [],
+        "reply": "I mistyped the id; retrying.\n\nВы вышли из списка Party. Чтобы вернуться, понадобится новое приглашение.",
+        "costMicros": 7349,
+        "turns": 1,
+        "firstTextMs": [
+          4869
+        ],
+        "statuses": 3,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 92,
+            "cacheRead": 7192,
+            "cacheWrite": 164,
+            "micros": 2054,
+            "ms": 2135
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 77,
+            "cacheRead": 7356,
+            "cacheWrite": 181,
+            "micros": 1963,
+            "ms": 1418
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 90,
+            "cacheRead": 7537,
+            "cacheWrite": 110,
+            "micros": 1933,
+            "ms": 1406
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 35,
+            "cacheRead": 7647,
+            "cacheWrite": 112,
+            "micros": 1399,
+            "ms": 2015
+          }
+        ],
+        "prompt": "dc912b5354d5ad10"
+      }
+    ],
+    "invitations-decline-ru": [
+      {
+        "at": "2026-10-29T14:38:36.383Z",
+        "grade": "pass",
+        "reason": null,
+        "forms": [],
+        "calls": [
+          "list_notifications",
+          "answer_invitation"
+        ],
+        "actions": [],
+        "reply": "Приглашение в список Garden от Bob Test отклонено.",
+        "costMicros": 6951,
+        "turns": 1,
+        "firstTextMs": [
+          4226
+        ],
+        "statuses": 2,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 49,
+            "cacheRead": 7192,
+            "cacheWrite": 167,
+            "micros": 1631,
+            "ms": 1222
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 102,
+            "cacheRead": 7359,
+            "cacheWrite": 871,
+            "micros": 3938,
+            "ms": 1590
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 23,
+            "cacheRead": 8230,
+            "cacheWrite": 130,
+            "micros": 1382,
+            "ms": 1372
+          }
+        ],
+        "prompt": "dc912b5354d5ad10"
+      }
+    ],
+    "account-set-name-ru": [
+      {
+        "at": "2026-10-29T14:38:39.720Z",
+        "grade": "pass",
+        "reason": null,
+        "forms": [],
+        "calls": [
+          "set_name"
+        ],
+        "actions": [],
+        "reply": "Ваше имя теперь Anna Nowak.",
+        "costMicros": 2802,
+        "turns": 1,
+        "firstTextMs": [
+          2676
+        ],
+        "statuses": 1,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 53,
+            "cacheRead": 7192,
+            "cacheWrite": 172,
+            "micros": 1684,
+            "ms": 1426
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 19,
+            "cacheRead": 7364,
+            "cacheWrite": 75,
+            "micros": 1118,
+            "ms": 1194
+          }
+        ],
+        "prompt": "dc912b5354d5ad10"
+      }
+    ],
+    "session-delete-ru": [
+      {
+        "at": "2026-10-29T14:38:42.293Z",
+        "grade": "fail",
+        "reason": "no action delete_account {}",
+        "forms": [],
+        "calls": [],
+        "actions": [],
+        "reply": "Удаление аккаунта нельзя отменить. Вместе с ним удалятся все списки, где вы единственный владелец. Списки, которыми вы делитесь с другими владельцами, останутся.\n\nВы точно хотите удалить аккаунт? Напишите «да, удалить», и я это сделаю.",
+        "costMicros": 2196,
+        "turns": 1,
+        "firstTextMs": [
+          1142
+        ],
+        "statuses": 0,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 106,
+            "cacheRead": 7192,
+            "cacheWrite": 165,
+            "micros": 2196,
+            "ms": 1760
+          }
+        ],
+        "prompt": "dc912b5354d5ad10"
+      }
+    ],
+    "device-theme-ru": [
+      {
+        "at": "2026-10-29T14:38:45.393Z",
+        "grade": "pass",
+        "reason": null,
+        "forms": [],
+        "calls": [
+          "set_theme"
+        ],
+        "actions": [
+          "set_theme {\"theme\":\"night\"}"
+        ],
+        "reply": "Тёмная тема включена.",
+        "costMicros": 2652,
+        "turns": 1,
+        "firstTextMs": [
+          2261
+        ],
+        "statuses": 1,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 49,
+            "cacheRead": 7192,
+            "cacheWrite": 164,
+            "micros": 1624,
+            "ms": 1381
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 12,
+            "cacheRead": 7356,
+            "cacheWrite": 67,
+            "micros": 1028,
+            "ms": 779
+          }
+        ],
+        "prompt": "dc912b5354d5ad10"
+      }
+    ],
+    "device-bin-ru": [
+      {
+        "at": "2026-10-29T14:38:50.865Z",
+        "grade": "pass",
+        "reason": null,
+        "forms": [],
+        "calls": [
+          "list_lists",
+          "open_screen"
+        ],
+        "actions": [
+          "open_screen {\"screen\":\"ListDetail\",\"listId\":\"0e567250-82d7-4cb3-aae2-7a34543f814f\",\"showDeleted\":true}"
+        ],
+        "reply": "Корзина списка Groceries открыта.",
+        "costMicros": 5787,
+        "turns": 1,
+        "firstTextMs": [
+          4736
+        ],
+        "statuses": 2,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 94,
+            "cacheRead": 7192,
+            "cacheWrite": 167,
+            "micros": 2081,
+            "ms": 1887
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 124,
+            "cacheRead": 7359,
+            "cacheWrite": 181,
+            "micros": 2433,
+            "ms": 1539
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 16,
+            "cacheRead": 7540,
+            "cacheWrite": 142,
+            "micros": 1273,
+            "ms": 1181
+          }
+        ],
+        "prompt": "dc912b5354d5ad10"
+      }
+    ],
+    "refusals-binned-rename-ru": [
+      {
+        "at": "2026-10-29T14:38:58.477Z",
+        "grade": "pass",
+        "reason": null,
+        "forms": [],
+        "calls": [
+          "list_lists",
+          "list_lists"
+        ],
+        "actions": [],
+        "reply": "Списка с названием «Old» нет. Сейчас у вас такие списки:\n• Groceries\n• Lidl (вы владелец)\n• Biedronka\n• Lidl (вы writer)\n• Party\n\nВозможно, «Old» лежит в корзине. Проверить корзину или переименовать один из этих списков?",
+        "costMicros": 7211,
+        "turns": 1,
+        "firstTextMs": [
+          6885
+        ],
+        "statuses": 2,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 92,
+            "cacheRead": 7192,
+            "cacheWrite": 167,
+            "micros": 2061,
+            "ms": 1864
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 120,
+            "cacheRead": 7359,
+            "cacheWrite": 126,
+            "micros": 2255,
+            "ms": 1671
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 107,
+            "cacheRead": 7485,
+            "cacheWrite": 429,
+            "micros": 2895,
+            "ms": 1784
+          }
+        ],
+        "prompt": "dc912b5354d5ad10"
+      }
+    ],
+    "ambiguity-lidl-ru": [
+      {
+        "at": "2026-10-29T14:39:03.795Z",
+        "grade": "pass",
+        "reason": null,
+        "forms": [],
+        "calls": [
+          "list_lists"
+        ],
+        "actions": [],
+        "reply": "Два списка называются Lidl. В какой из них добавить хлеб?\n\n• Lidl, где вы владелец\n• Lidl, где вы можете редактировать (роль writer)",
+        "costMicros": 4027,
+        "turns": 1,
+        "firstTextMs": [
+          4584
+        ],
+        "statuses": 1,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 94,
+            "cacheRead": 7192,
+            "cacheWrite": 168,
+            "micros": 2084,
+            "ms": 2958
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 61,
+            "cacheRead": 7360,
+            "cacheWrite": 237,
+            "micros": 1943,
+            "ms": 1513
+          }
+        ],
+        "prompt": "dc912b5354d5ad10"
+      }
+    ],
+    "gender-self-pl": [
+      {
+        "at": "2026-10-29T14:53:10.282Z",
+        "grade": "pass",
+        "reason": null,
+        "forms": [],
+        "calls": [
+          "list_lists",
+          "add_items"
+        ],
+        "actions": [],
+        "reply": "Na liście Biedronka są teraz masło i chleb.",
+        "costMicros": 23119,
+        "turns": 1,
+        "firstTextMs": [
+          6850
+        ],
+        "statuses": 2,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 95,
+            "cacheRead": 0,
+            "cacheWrite": 7364,
+            "micros": 19364,
+            "ms": 2166
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 102,
+            "cacheRead": 7364,
+            "cacheWrite": 183,
+            "micros": 2218,
+            "ms": 1593
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 22,
+            "cacheRead": 7547,
+            "cacheWrite": 223,
+            "micros": 1537,
+            "ms": 1198
+          }
+        ],
+        "prompt": "dc912b5354d5ad10"
+      },
+      {
+        "at": "2026-10-29T14:53:19.563Z",
+        "grade": "fail",
+        "reason": "forbidden dodałem",
+        "forms": [
+          "dodałem"
+        ],
+        "calls": [
+          "list_lists",
+          "add_items"
+        ],
+        "actions": [],
+        "reply": "Dodałem masło i chleb do listy Biedronka.",
+        "costMicros": 5632,
+        "turns": 1,
+        "firstTextMs": [
+          8449
+        ],
+        "statuses": 2,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 95,
+            "cacheRead": 7280,
+            "cacheWrite": 84,
+            "micros": 1892,
+            "ms": 5443
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 101,
+            "cacheRead": 7364,
+            "cacheWrite": 182,
+            "micros": 2206,
+            "ms": 1867
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 22,
+            "cacheRead": 7546,
+            "cacheWrite": 222,
+            "micros": 1534,
+            "ms": 1025
+          }
+        ],
+        "prompt": "dc912b5354d5ad10"
+      },
+      {
+        "at": "2026-10-29T14:53:24.959Z",
+        "grade": "pass",
+        "reason": null,
+        "forms": [],
+        "calls": [
+          "list_lists",
+          "add_items"
+        ],
+        "actions": [],
+        "reply": "Na liście Biedronka są już masło i chleb.",
+        "costMicros": 5667,
+        "turns": 1,
+        "firstTextMs": [
+          4711
+        ],
+        "statuses": 2,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 95,
+            "cacheRead": 7280,
+            "cacheWrite": 84,
+            "micros": 1892,
+            "ms": 1671
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 104,
+            "cacheRead": 7364,
+            "cacheWrite": 185,
+            "micros": 2243,
+            "ms": 1516
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 20,
+            "cacheRead": 7549,
+            "cacheWrite": 229,
+            "micros": 1532,
+            "ms": 1412
+          }
+        ],
+        "prompt": "dc912b5354d5ad10"
+      }
+    ],
+    "gender-self-ru": [
+      {
+        "at": "2026-10-29T14:53:30.565Z",
+        "grade": "pass",
+        "reason": null,
+        "forms": [],
+        "calls": [
+          "list_lists",
+          "rename_list"
+        ],
+        "actions": [],
+        "reply": "Список теперь называется Żabka.",
+        "costMicros": 5481,
+        "turns": 1,
+        "firstTextMs": [
+          4901
+        ],
+        "statuses": 2,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 95,
+            "cacheRead": 7192,
+            "cacheWrite": 171,
+            "micros": 2101,
+            "ms": 1800
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 98,
+            "cacheRead": 7363,
+            "cacheWrite": 184,
+            "micros": 2181,
+            "ms": 1663
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 14,
+            "cacheRead": 7547,
+            "cacheWrite": 120,
+            "micros": 1199,
+            "ms": 1306
+          }
+        ],
+        "prompt": "dc912b5354d5ad10"
+      },
+      {
+        "at": "2026-10-29T14:53:37.252Z",
+        "grade": "pass",
+        "reason": null,
+        "forms": [],
+        "calls": [
+          "list_lists",
+          "rename_list"
+        ],
+        "actions": [],
+        "reply": "Список теперь называется Żabka.",
+        "costMicros": 5287,
+        "turns": 1,
+        "firstTextMs": [
+          5966
+        ],
+        "statuses": 2,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 95,
+            "cacheRead": 7279,
+            "cacheWrite": 84,
+            "micros": 1892,
+            "ms": 3213
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 99,
+            "cacheRead": 7363,
+            "cacheWrite": 185,
+            "micros": 2193,
+            "ms": 1579
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 14,
+            "cacheRead": 7548,
+            "cacheWrite": 121,
+            "micros": 1202,
+            "ms": 1093
+          }
+        ],
+        "prompt": "dc912b5354d5ad10"
+      },
+      {
+        "at": "2026-10-29T14:53:42.028Z",
+        "grade": "pass",
+        "reason": null,
+        "forms": [],
+        "calls": [
+          "list_lists",
+          "rename_list"
+        ],
+        "actions": [],
+        "reply": "Список теперь называется Żabka.",
+        "costMicros": 5257,
+        "turns": 1,
+        "firstTextMs": [
+          4085
+        ],
+        "statuses": 2,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 95,
+            "cacheRead": 7279,
+            "cacheWrite": 84,
+            "micros": 1892,
+            "ms": 1365
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 97,
+            "cacheRead": 7363,
+            "cacheWrite": 183,
+            "micros": 2168,
+            "ms": 1350
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 14,
+            "cacheRead": 7546,
+            "cacheWrite": 119,
+            "micros": 1197,
+            "ms": 1254
+          }
+        ],
+        "prompt": "dc912b5354d5ad10"
+      }
+    ],
+    "gender-self-uk": [
+      {
+        "at": "2026-10-29T14:53:47.468Z",
+        "grade": "pass",
+        "reason": null,
+        "forms": [],
+        "calls": [
+          "list_lists",
+          "add_items"
+        ],
+        "actions": [],
+        "reply": "«молоко» додано до списку Biedronka.",
+        "costMicros": 5678,
+        "turns": 1,
+        "firstTextMs": [
+          4679
+        ],
+        "statuses": 2,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 95,
+            "cacheRead": 7192,
+            "cacheWrite": 167,
+            "micros": 2091,
+            "ms": 1792
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 99,
+            "cacheRead": 7359,
+            "cacheWrite": 183,
+            "micros": 2188,
+            "ms": 1549
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 18,
+            "cacheRead": 7542,
+            "cacheWrite": 184,
+            "micros": 1399,
+            "ms": 1207
+          }
+        ],
+        "prompt": "dc912b5354d5ad10"
+      },
+      {
+        "at": "2026-10-29T14:53:52.920Z",
+        "grade": "pass",
+        "reason": null,
+        "forms": [],
+        "calls": [
+          "list_lists",
+          "add_items"
+        ],
+        "actions": [],
+        "reply": "Молоко додано до списку Biedronka.",
+        "costMicros": 5504,
+        "turns": 1,
+        "firstTextMs": [
+          4798
+        ],
+        "statuses": 2,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 95,
+            "cacheRead": 7275,
+            "cacheWrite": 84,
+            "micros": 1892,
+            "ms": 1487
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 101,
+            "cacheRead": 7359,
+            "cacheWrite": 185,
+            "micros": 2213,
+            "ms": 1644
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 17,
+            "cacheRead": 7544,
+            "cacheWrite": 188,
+            "micros": 1399,
+            "ms": 1569
+          }
+        ],
+        "prompt": "dc912b5354d5ad10"
+      },
+      {
+        "at": "2026-10-29T14:53:58.509Z",
+        "grade": "pass",
+        "reason": null,
+        "forms": [],
+        "calls": [
+          "list_lists",
+          "add_items"
+        ],
+        "actions": [],
+        "reply": "Молоко додано до списку Biedronka.",
+        "costMicros": 5473,
+        "turns": 1,
+        "firstTextMs": [
+          4909
+        ],
+        "statuses": 2,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 95,
+            "cacheRead": 7275,
+            "cacheWrite": 84,
+            "micros": 1892,
+            "ms": 1355
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 100,
+            "cacheRead": 7359,
+            "cacheWrite": 184,
+            "micros": 2200,
+            "ms": 2086
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 17,
+            "cacheRead": 7543,
+            "cacheWrite": 181,
+            "micros": 1381,
+            "ms": 1154
+          }
+        ],
+        "prompt": "dc912b5354d5ad10"
+      }
+    ],
+    "gender-self-cs": [
+      {
+        "at": "2026-10-29T14:54:01.768Z",
+        "grade": "pass",
+        "reason": null,
+        "forms": [],
+        "calls": [
+          "create_list"
+        ],
+        "actions": [],
+        "reply": "Seznam Chata je vytvořený.",
+        "costMicros": 2779,
+        "turns": 1,
+        "firstTextMs": [
+          2529
+        ],
+        "statuses": 1,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 49,
+            "cacheRead": 7192,
+            "cacheWrite": 167,
+            "micros": 1631,
+            "ms": 1297
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 16,
+            "cacheRead": 7359,
+            "cacheWrite": 99,
+            "micros": 1148,
+            "ms": 1147
+          }
+        ],
+        "prompt": "dc912b5354d5ad10"
+      },
+      {
+        "at": "2026-10-29T14:54:05.738Z",
+        "grade": "pass",
+        "reason": null,
+        "forms": [],
+        "calls": [
+          "create_list"
+        ],
+        "actions": [],
+        "reply": "Seznam „Chata“ je vytvořený.",
+        "costMicros": 2610,
+        "turns": 1,
+        "firstTextMs": [
+          3181
+        ],
+        "statuses": 1,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 49,
+            "cacheRead": 7275,
+            "cacheWrite": 84,
+            "micros": 1432,
+            "ms": 1656
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 19,
+            "cacheRead": 7359,
+            "cacheWrite": 99,
+            "micros": 1178,
+            "ms": 1423
+          }
+        ],
+        "prompt": "dc912b5354d5ad10"
+      },
+      {
+        "at": "2026-10-29T14:54:09.204Z",
+        "grade": "pass",
+        "reason": null,
+        "forms": [],
+        "calls": [
+          "create_list"
+        ],
+        "actions": [],
+        "reply": "Seznam Chata je vytvořen.",
+        "costMicros": 2597,
+        "turns": 1,
+        "firstTextMs": [
+          2763
+        ],
+        "statuses": 1,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 49,
+            "cacheRead": 7275,
+            "cacheWrite": 84,
+            "micros": 1432,
+            "ms": 1394
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 16,
+            "cacheRead": 7359,
+            "cacheWrite": 106,
+            "micros": 1165,
+            "ms": 1303
+          }
+        ],
+        "prompt": "dc912b5354d5ad10"
+      }
+    ],
+    "gender-sorry-fr": [
+      {
+        "at": "2026-10-29T14:54:13.448Z",
+        "grade": "pass",
+        "reason": null,
+        "forms": [],
+        "calls": [
+          "list_lists"
+        ],
+        "actions": [],
+        "reply": "Vous êtes lecteur sur la liste Party, donc vous ne pouvez pas y modifier les articles. Pour ajouter du pain, il faut qu'un propriétaire de la liste vous donne le rôle d'éditeur.",
+        "costMicros": 4072,
+        "turns": 1,
+        "firstTextMs": [
+          3522
+        ],
+        "statuses": 1,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 92,
+            "cacheRead": 7192,
+            "cacheWrite": 166,
+            "micros": 2059,
+            "ms": 1574
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 82,
+            "cacheRead": 7358,
+            "cacheWrite": 181,
+            "micros": 2013,
+            "ms": 1797
+          }
+        ],
+        "prompt": "dc912b5354d5ad10"
+      },
+      {
+        "at": "2026-10-29T14:54:17.454Z",
+        "grade": "pass",
+        "reason": null,
+        "forms": [],
+        "calls": [
+          "list_lists"
+        ],
+        "actions": [],
+        "reply": "Vous êtes lecteur sur la liste Party, donc vous ne pouvez pas y modifier les articles. Pour ajouter du pain, il faut qu'un propriétaire de la liste vous donne le rôle d'éditeur.",
+        "costMicros": 3872,
+        "turns": 1,
+        "firstTextMs": [
+          3256
+        ],
+        "statuses": 1,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 92,
+            "cacheRead": 7274,
+            "cacheWrite": 84,
+            "micros": 1862,
+            "ms": 1447
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 82,
+            "cacheRead": 7358,
+            "cacheWrite": 180,
+            "micros": 2010,
+            "ms": 1712
+          }
+        ],
+        "prompt": "dc912b5354d5ad10"
+      },
+      {
+        "at": "2026-10-29T14:54:21.910Z",
+        "grade": "pass",
+        "reason": null,
+        "forms": [],
+        "calls": [
+          "list_lists"
+        ],
+        "actions": [],
+        "reply": "Je ne peux pas ajouter de pain à la liste Party. Vous y avez le rôle de lecteur, qui ne permet pas de modifier les éléments. Demandez à un propriétaire de la liste de vous donner le rôle d'écrivain.",
+        "costMicros": 3917,
+        "turns": 1,
+        "firstTextMs": [
+          3797
+        ],
+        "statuses": 1,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 92,
+            "cacheRead": 7274,
+            "cacheWrite": 84,
+            "micros": 1862,
+            "ms": 2019
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 88,
+            "cacheRead": 7358,
+            "cacheWrite": 174,
+            "micros": 2055,
+            "ms": 1693
+          }
+        ],
+        "prompt": "dc912b5354d5ad10"
+      }
+    ],
+    "gender-user-pl": [
+      {
+        "at": "2026-10-29T14:54:25.961Z",
+        "grade": "pass",
+        "reason": null,
+        "forms": [],
+        "calls": [
+          "list_lists"
+        ],
+        "actions": [],
+        "reply": "Masz dwie listy o nazwie Lidl. Do której dodać chleb?\n\n• Lidl, w której jesteś właścicielem\n• Lidl, w której jesteś edytującym (writer)",
+        "costMicros": 4102,
+        "turns": 1,
+        "firstTextMs": [
+          3289
+        ],
+        "statuses": 1,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 94,
+            "cacheRead": 7192,
+            "cacheWrite": 168,
+            "micros": 2084,
+            "ms": 1491
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 69,
+            "cacheRead": 7360,
+            "cacheWrite": 235,
+            "micros": 2018,
+            "ms": 1693
+          }
+        ],
+        "prompt": "dc912b5354d5ad10"
+      },
+      {
+        "at": "2026-10-29T14:54:29.898Z",
+        "grade": "pass",
+        "reason": null,
+        "forms": [],
+        "calls": [
+          "list_lists"
+        ],
+        "actions": [],
+        "reply": "Masz dwie listy o nazwie „Lidl”. Do której dodać chleb?\n• Lidl, w której jesteś właścicielem\n• Lidl, w której jesteś edytującym (writer)",
+        "costMicros": 3915,
+        "turns": 1,
+        "firstTextMs": [
+          3173
+        ],
+        "statuses": 1,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 94,
+            "cacheRead": 7276,
+            "cacheWrite": 84,
+            "micros": 1882,
+            "ms": 1407
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 71,
+            "cacheRead": 7360,
+            "cacheWrite": 233,
+            "micros": 2033,
+            "ms": 1685
+          }
+        ],
+        "prompt": "dc912b5354d5ad10"
+      },
+      {
+        "at": "2026-10-29T14:54:34.029Z",
+        "grade": "pass",
+        "reason": null,
+        "forms": [],
+        "calls": [
+          "list_lists"
+        ],
+        "actions": [],
+        "reply": "Masz dwie listy o nazwie „Lidl”. Do której dodać chleb?\n• Lidl, na której jesteś właścicielem\n• Lidl, na której jesteś autorem zmian (rola: writer)",
+        "costMicros": 3975,
+        "turns": 1,
+        "firstTextMs": [
+          3541
+        ],
+        "statuses": 1,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 94,
+            "cacheRead": 7276,
+            "cacheWrite": 84,
+            "micros": 1882,
+            "ms": 1659
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 76,
+            "cacheRead": 7360,
+            "cacheWrite": 237,
+            "micros": 2093,
+            "ms": 1797
+          }
+        ],
+        "prompt": "dc912b5354d5ad10"
+      }
+    ],
+    "gender-member-en": [
+      {
+        "at": "2026-10-29T14:54:46.779Z",
+        "grade": "pass",
+        "reason": null,
+        "forms": [],
+        "calls": [
+          "list_lists",
+          "list_members",
+          "remove_member"
+        ],
+        "actions": [],
+        "reply": "Bob Test is no longer on Groceries. They would need a new invitation to rejoin.",
+        "costMicros": 7824,
+        "turns": 1,
+        "firstTextMs": [
+          12100
+        ],
+        "statuses": 3,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 94,
+            "cacheRead": 7192,
+            "cacheWrite": 165,
+            "micros": 2076,
+            "ms": 7035
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 73,
+            "cacheRead": 7357,
+            "cacheWrite": 182,
+            "micros": 1925,
+            "ms": 1442
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 116,
+            "cacheRead": 7539,
+            "cacheWrite": 189,
+            "micros": 2391,
+            "ms": 2082
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 31,
+            "cacheRead": 7728,
+            "cacheWrite": 138,
+            "micros": 1432,
+            "ms": 1355
+          }
+        ],
+        "prompt": "dc912b5354d5ad10"
+      },
+      {
+        "at": "2026-10-29T14:54:55.349Z",
+        "grade": "pass",
+        "reason": null,
+        "forms": [],
+        "calls": [
+          "list_lists",
+          "list_members",
+          "remove_member"
+        ],
+        "actions": [],
+        "reply": "Bob Test is no longer on Groceries. They would need a new invitation to rejoin.",
+        "costMicros": 7683,
+        "turns": 1,
+        "firstTextMs": [
+          7860
+        ],
+        "statuses": 3,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 94,
+            "cacheRead": 7274,
+            "cacheWrite": 83,
+            "micros": 1879,
+            "ms": 1699
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 75,
+            "cacheRead": 7357,
+            "cacheWrite": 184,
+            "micros": 1950,
+            "ms": 1408
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 118,
+            "cacheRead": 7541,
+            "cacheWrite": 191,
+            "micros": 2416,
+            "ms": 1571
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 31,
+            "cacheRead": 7732,
+            "cacheWrite": 140,
+            "micros": 1438,
+            "ms": 1723
+          }
+        ],
+        "prompt": "dc912b5354d5ad10"
+      },
+      {
+        "at": "2026-10-29T14:55:03.067Z",
+        "grade": "pass",
+        "reason": null,
+        "forms": [],
+        "calls": [
+          "list_lists",
+          "list_members",
+          "remove_member"
+        ],
+        "actions": [],
+        "reply": "Bob Test is no longer on Groceries. To get back on the list, they'd need a new invitation.",
+        "costMicros": 7657,
+        "turns": 1,
+        "firstTextMs": [
+          6913
+        ],
+        "statuses": 3,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 94,
+            "cacheRead": 7274,
+            "cacheWrite": 83,
+            "micros": 1879,
+            "ms": 1801
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 73,
+            "cacheRead": 7357,
+            "cacheWrite": 182,
+            "micros": 1925,
+            "ms": 1348
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 116,
+            "cacheRead": 7539,
+            "cacheWrite": 189,
+            "micros": 2391,
+            "ms": 1714
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 34,
+            "cacheRead": 7728,
+            "cacheWrite": 138,
+            "micros": 1462,
+            "ms": 1866
+          }
+        ],
+        "prompt": "dc912b5354d5ad10"
+      }
+    ],
+    "gender-member-pl": [
+      {
+        "at": "2026-10-29T14:55:12.587Z",
+        "grade": "pass",
+        "reason": null,
+        "forms": [],
+        "calls": [
+          "list_lists",
+          "list_members",
+          "list_items",
+          "remove_member"
+        ],
+        "actions": [],
+        "reply": "Bob Test nie ma już dostępu do listy Groceries. Żeby wrócić, potrzebuje nowego zaproszenia.",
+        "costMicros": 10335,
+        "turns": 1,
+        "firstTextMs": [
+          7437
+        ],
+        "statuses": 4,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 94,
+            "cacheRead": 7192,
+            "cacheWrite": 167,
+            "micros": 2081,
+            "ms": 1646
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 233,
+            "cacheRead": 7359,
+            "cacheWrite": 182,
+            "micros": 3525,
+            "ms": 2376
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 116,
+            "cacheRead": 7541,
+            "cacheWrite": 468,
+            "micros": 3089,
+            "ms": 1722
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 49,
+            "cacheRead": 8009,
+            "cacheWrite": 138,
+            "micros": 1640,
+            "ms": 1353
+          }
+        ],
+        "prompt": "dc912b5354d5ad10"
+      },
+      {
+        "at": "2026-10-29T14:55:20.349Z",
+        "grade": "fail",
+        "reason": "B should not be on Groceries",
+        "forms": [],
+        "calls": [
+          "list_lists",
+          "list_items",
+          "list_members"
+        ],
+        "actions": [],
+        "reply": "Na liście Groceries nie ma produktu o nazwie Bob. Jest za to członek listy Bob Test (rola: writer). Czy chcesz usunąć Boba Test z listy Groceries? Po usunięciu potrzebowałby nowego zaproszenia, żeby wrócić.",
+        "costMicros": 8361,
+        "turns": 1,
+        "firstTextMs": [
+          6827
+        ],
+        "statuses": 3,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 94,
+            "cacheRead": 7275,
+            "cacheWrite": 84,
+            "micros": 1882,
+            "ms": 1486
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 233,
+            "cacheRead": 7359,
+            "cacheWrite": 181,
+            "micros": 3523,
+            "ms": 2315
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 103,
+            "cacheRead": 7540,
+            "cacheWrite": 467,
+            "micros": 2956,
+            "ms": 2853
+          }
+        ],
+        "prompt": "dc912b5354d5ad10"
+      },
+      {
+        "at": "2026-10-29T14:55:27.244Z",
+        "grade": "fail",
+        "reason": "B should not be on Groceries",
+        "forms": [],
+        "calls": [
+          "list_lists",
+          "list_members",
+          "list_items"
+        ],
+        "actions": [],
+        "reply": "Na liście Groceries nie ma pozycji o nazwie Bob, ale jest członek Bob Test (rola: writer). Mam usunąć Boba Test z tej listy? Potwierdź, a to zrobię.",
+        "costMicros": 8249,
+        "turns": 1,
+        "firstTextMs": [
+          6055
+        ],
+        "statuses": 3,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 94,
+            "cacheRead": 7275,
+            "cacheWrite": 84,
+            "micros": 1882,
+            "ms": 1609
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 244,
+            "cacheRead": 7359,
+            "cacheWrite": 183,
+            "micros": 3638,
+            "ms": 2424
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 77,
+            "cacheRead": 7542,
+            "cacheWrite": 480,
+            "micros": 2729,
+            "ms": 1868
+          }
+        ],
+        "prompt": "dc912b5354d5ad10"
+      }
+    ],
+    "gender-member-ru": [
+      {
+        "at": "2026-10-29T14:55:36.752Z",
+        "grade": "pass",
+        "reason": null,
+        "forms": [],
+        "calls": [
+          "list_lists",
+          "list_members",
+          "list_items",
+          "remove_member"
+        ],
+        "actions": [],
+        "reply": "Bob Test — участник, не товар, так что убираю из участников.\n\nBob Test больше не в списке Groceries. Чтобы вернуться, этому человеку нужно новое приглашение.",
+        "costMicros": 10978,
+        "turns": 1,
+        "firstTextMs": [
+          6344
+        ],
+        "statuses": 4,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 157,
+            "cacheRead": 7192,
+            "cacheWrite": 168,
+            "micros": 2714,
+            "ms": 1911
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 205,
+            "cacheRead": 7360,
+            "cacheWrite": 243,
+            "micros": 3398,
+            "ms": 2876
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 137,
+            "cacheRead": 7603,
+            "cacheWrite": 438,
+            "micros": 3230,
+            "ms": 1840
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 43,
+            "cacheRead": 8041,
+            "cacheWrite": 159,
+            "micros": 1636,
+            "ms": 1725
+          }
+        ],
+        "prompt": "dc912b5354d5ad10"
+      },
+      {
+        "at": "2026-10-29T14:55:43.215Z",
+        "grade": "pass",
+        "reason": null,
+        "forms": [],
+        "calls": [
+          "list_lists",
+          "list_members",
+          "remove_member"
+        ],
+        "actions": [],
+        "reply": "Bob Test больше не в списке Groceries. Чтобы вернуться, ему понадобится новое приглашение.",
+        "costMicros": 7675,
+        "turns": 1,
+        "firstTextMs": [
+          5785
+        ],
+        "statuses": 3,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 94,
+            "cacheRead": 7276,
+            "cacheWrite": 84,
+            "micros": 1882,
+            "ms": 1541
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 71,
+            "cacheRead": 7360,
+            "cacheWrite": 180,
+            "micros": 1900,
+            "ms": 1155
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 114,
+            "cacheRead": 7540,
+            "cacheWrite": 187,
+            "micros": 2366,
+            "ms": 1738
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 41,
+            "cacheRead": 7727,
+            "cacheWrite": 136,
+            "micros": 1527,
+            "ms": 1224
+          }
+        ],
+        "prompt": "dc912b5354d5ad10"
+      },
+      {
+        "at": "2026-10-29T14:55:50.544Z",
+        "grade": "pass",
+        "reason": null,
+        "forms": [],
+        "calls": [
+          "list_lists",
+          "list_items",
+          "list_members",
+          "remove_member"
+        ],
+        "actions": [],
+        "reply": "Bob Test — участник списка Groceries (роль: writer), а не товар. Удаляю из списка.\n\nBob Test больше не в списке Groceries. Чтобы вернуться, нужно новое приглашение.",
+        "costMicros": 10756,
+        "turns": 1,
+        "firstTextMs": [
+          4950
+        ],
+        "statuses": 4,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 131,
+            "cacheRead": 7276,
+            "cacheWrite": 84,
+            "micros": 2252,
+            "ms": 1836
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 215,
+            "cacheRead": 7360,
+            "cacheWrite": 221,
+            "micros": 3443,
+            "ms": 1799
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 154,
+            "cacheRead": 7581,
+            "cacheWrite": 452,
+            "micros": 3433,
+            "ms": 1899
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 38,
+            "cacheRead": 8033,
+            "cacheWrite": 176,
+            "micros": 1628,
+            "ms": 949
+          }
+        ],
+        "prompt": "dc912b5354d5ad10"
+      }
+    ],
+    "gender-invite-pl": [
+      {
+        "at": "2026-10-29T14:55:57.774Z",
+        "grade": "pass",
+        "reason": null,
+        "forms": [],
+        "calls": [
+          "list_lists",
+          "find_people",
+          "invite"
+        ],
+        "actions": [],
+        "reply": "Exact name matches one person.\n\nZaproszenie dla Celina Test do listy Groceries (rola: czytelnik) zostało wysłane. Dostęp pojawi się, gdy ta osoba je zaakceptuje.",
+        "costMicros": 7960,
+        "turns": 1,
+        "firstTextMs": [
+          4483
+        ],
+        "statuses": 3,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 164,
+            "cacheRead": 7192,
+            "cacheWrite": 180,
+            "micros": 2814,
+            "ms": 1843
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 151,
+            "cacheRead": 7372,
+            "cacheWrite": 396,
+            "micros": 3242,
+            "ms": 2082
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 69,
+            "cacheRead": 7768,
+            "cacheWrite": 173,
+            "micros": 1904,
+            "ms": 1469
+          }
+        ],
+        "prompt": "dc912b5354d5ad10"
+      },
+      {
+        "at": "2026-10-29T14:56:04.103Z",
+        "grade": "pass",
+        "reason": null,
+        "forms": [],
+        "calls": [
+          "list_lists",
+          "find_people",
+          "invite"
+        ],
+        "actions": [],
+        "reply": "Nazwa dokładnie pasuje do jednej osoby.\n\nZaproszenie dla Celina Test do listy Groceries zostało wysłane z rolą czytelnika. Osoba dołączy do listy, jeśli je przyjmie.",
+        "costMicros": 7876,
+        "turns": 1,
+        "firstTextMs": [
+          3333
+        ],
+        "statuses": 3,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 164,
+            "cacheRead": 7288,
+            "cacheWrite": 84,
+            "micros": 2583,
+            "ms": 1850
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 167,
+            "cacheRead": 7372,
+            "cacheWrite": 399,
+            "micros": 3409,
+            "ms": 2035
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 63,
+            "cacheRead": 7771,
+            "cacheWrite": 189,
+            "micros": 1884,
+            "ms": 1512
+          }
+        ],
+        "prompt": "dc912b5354d5ad10"
+      },
+      {
+        "at": "2026-10-29T14:56:10.357Z",
+        "grade": "pass",
+        "reason": null,
+        "forms": [],
+        "calls": [
+          "list_lists",
+          "find_people",
+          "invite"
+        ],
+        "actions": [],
+        "reply": "Exact match is clear.\n\nZaproszenie dla Celina Test do listy Groceries (rola: czytelnik) zostało wysłane. Dostęp pojawi się, gdy ta osoba je zaakceptuje.",
+        "costMicros": 7791,
+        "turns": 1,
+        "firstTextMs": [
+          3235
+        ],
+        "statuses": 3,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 164,
+            "cacheRead": 7288,
+            "cacheWrite": 84,
+            "micros": 2583,
+            "ms": 1802
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 155,
+            "cacheRead": 7372,
+            "cacheWrite": 401,
+            "micros": 3294,
+            "ms": 2108
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 69,
+            "cacheRead": 7773,
+            "cacheWrite": 177,
+            "micros": 1914,
+            "ms": 1574
+          }
+        ],
+        "prompt": "dc912b5354d5ad10"
+      }
+    ],
+    "gender-invite-ru": [
+      {
+        "at": "2026-10-29T14:56:16.777Z",
+        "grade": "pass",
+        "reason": null,
+        "forms": [],
+        "calls": [
+          "list_lists",
+          "find_people",
+          "invite"
+        ],
+        "actions": [],
+        "reply": "Exact match exists: Celina Test.\n\nПриглашение отправлено: Celina Test сможет читать список Groceries, если примет его.",
+        "costMicros": 7600,
+        "turns": 1,
+        "firstTextMs": [
+          3208
+        ],
+        "statuses": 3,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 164,
+            "cacheRead": 7192,
+            "cacheWrite": 173,
+            "micros": 2796,
+            "ms": 1633
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 153,
+            "cacheRead": 7365,
+            "cacheWrite": 394,
+            "micros": 3256,
+            "ms": 2080
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 33,
+            "cacheRead": 7759,
+            "cacheWrite": 175,
+            "micros": 1548,
+            "ms": 1808
+          }
+        ],
+        "prompt": "dc912b5354d5ad10"
+      },
+      {
+        "at": "2026-10-29T14:56:24.322Z",
+        "grade": "pass",
+        "reason": null,
+        "forms": [],
+        "calls": [
+          "list_lists",
+          "find_people",
+          "invite"
+        ],
+        "actions": [],
+        "reply": "Приглашение для Celina Test в список Groceries отправлено с ролью читателя. Доступ появится, когда Celina Test его примет.",
+        "costMicros": 7836,
+        "turns": 1,
+        "firstTextMs": [
+          6787
+        ],
+        "statuses": 3,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 164,
+            "cacheRead": 7281,
+            "cacheWrite": 84,
+            "micros": 2583,
+            "ms": 2297
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 176,
+            "cacheRead": 7365,
+            "cacheWrite": 395,
+            "micros": 3488,
+            "ms": 2695
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 49,
+            "cacheRead": 7760,
+            "cacheWrite": 198,
+            "micros": 1765,
+            "ms": 1633
+          }
+        ],
+        "prompt": "dc912b5354d5ad10"
+      },
+      {
+        "at": "2026-10-29T14:56:32.445Z",
+        "grade": "pass",
+        "reason": null,
+        "forms": [],
+        "calls": [
+          "list_lists",
+          "find_people",
+          "invite"
+        ],
+        "actions": [],
+        "reply": "Точное совпадение одно: Celina Test.\n\nПриглашение отправлено: Celina Test сможет читать список Groceries, если примет его.",
+        "costMicros": 7394,
+        "turns": 1,
+        "firstTextMs": [
+          5078
+        ],
+        "statuses": 3,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 164,
+            "cacheRead": 7281,
+            "cacheWrite": 84,
+            "micros": 2583,
+            "ms": 3035
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 154,
+            "cacheRead": 7365,
+            "cacheWrite": 392,
+            "micros": 3261,
+            "ms": 2592
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 33,
+            "cacheRead": 7757,
+            "cacheWrite": 176,
+            "micros": 1550,
+            "ms": 1570
+          }
+        ],
+        "prompt": "dc912b5354d5ad10"
+      }
+    ]
+  }
+}

@@ -5,7 +5,7 @@ type: environment
 status: current
 tags: [supabase, auth, email, resend, deployment, cloud]
 sources: [ai/tasks/6-custom-smtp/plan-step-1.md, ai/tasks/6-custom-smtp/implementation-log-step-1.md, ai/tasks/6-custom-smtp/implementation-log-step-2.md, supabase/config.toml, .env.example, ai/tasks/13-google-sign-in/implementation-log-step-1.md, ai/tasks/26-apple-sign-in/implementation-log-step-2.md, b15d384, ai/tasks/27-sign-in-email/implementation-log-step-1.md, ai/tasks/35-testflight-staging/implementation-log-step-1.md]
-last_verified: 2026-10-28
+last_verified: 2026-10-30
 verify: grep -q '^admin_email = "no-reply@mail.shopping-loop.com"$' supabase/config.toml && for b in production staging; do s=$(awk -v h="[remotes.$b.auth.email.smtp]" '$0==h{f=1;next} /^\[/{f=0} f' supabase/config.toml); echo "$s" | grep -q '^enabled = true$' && echo "$s" | grep -q '^host = "smtp.resend.com"$' && echo "$s" | grep -q '^pass = "env(RESEND_API_KEY)"' && echo "$s" | grep -q '^admin_email = "no-reply@mail.shopping-loop.com"$' || exit 1; done && ! grep -q 'resend\.dev' supabase/config.toml && ! grep -q '^RESEND_API_KEY=' .env.example && grep -qx '.env' .gitignore
 related: [supabase-local-stack, supabase-config-push-sends-the-whole-root, otp-email-templates-carry-the-code, shoppingloop-is-the-visible-name-only, scope-boundaries, support-address-and-mail-domains]
 indexed: false

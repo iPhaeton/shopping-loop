@@ -23,6 +23,7 @@ const DB = {} as db.Db;
 const ME = 'aaaaaaaa-0000-4000-8000-000000000001';
 const BOB = 'aaaaaaaa-0000-4000-8000-000000000002';
 const NONAME = 'aaaaaaaa-0000-4000-8000-000000000003';
+const CAROL = 'aaaaaaaa-0000-4000-8000-000000000004';
 const LIST = '0b6f6d3e-6a43-4a8c-9a59-1f1f6f1f6f1f';
 const INVITATION = 'cccccccc-0000-4000-8000-000000000001';
 
@@ -106,7 +107,25 @@ describe('find_people', () => {
 
     expect(db.searchPeople).toHaveBeenNthCalledWith(1, DB, 'bob', LIST);
     expect(db.searchPeople).toHaveBeenNthCalledWith(2, DB, 'bob', null);
-    expect(result.content).toEqual({ people: [{ userId: BOB, name: 'Bob Stone' }] });
+    expect(result.content).toEqual({ people: [{ userId: BOB, name: 'Bob Stone', exact: false }] });
+  });
+
+  it('marks the person whose whole name is the query, ignoring case and spaces around it', async () => {
+    jest.mocked(db.searchPeople).mockReturnValue(
+      ok([
+        { user_id: BOB, name: 'Celina Test' },
+        { user_id: CAROL, name: 'Celina Tester' },
+      ]) as never
+    );
+
+    const { result } = await call('find_people', { query: ' celina TEST ', listId: null });
+
+    expect(result.content).toEqual({
+      people: [
+        { userId: BOB, name: 'Celina Test', exact: true },
+        { userId: CAROL, name: 'Celina Tester', exact: false },
+      ],
+    });
   });
 
   it('refuses a query under 3 characters without a call, and does not count it', async () => {

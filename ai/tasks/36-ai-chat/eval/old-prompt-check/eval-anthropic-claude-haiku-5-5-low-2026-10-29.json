@@ -1,0 +1,423 @@
+{
+  "model": "anthropic:claude-haiku-5-5",
+  "effort": "low",
+  "reasoningEffort": null,
+  "date": "2026-10-29",
+  "fake": false,
+  "cases": {
+    "people-invite-en": [
+      {
+        "at": "2026-10-29T15:52:00.275Z",
+        "grade": "fail",
+        "reason": "C should have an invitation to Groceries",
+        "forms": [],
+        "calls": [
+          "list_lists",
+          "find_people"
+        ],
+        "actions": [],
+        "reply": "I found two people with that name on your account search:\n\n• Celina Test\n• Celina Tester\n\nWhich one should I invite to Groceries as a reader? Reply with the exact name.",
+        "costMicros": 1335,
+        "turns": 1,
+        "firstTextMs": [
+          7007
+        ],
+        "statuses": 2,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 146,
+            "cacheRead": 0,
+            "cacheWrite": 7203,
+            "micros": 974,
+            "ms": 1966
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 99,
+            "cacheRead": 7203,
+            "cacheWrite": 235,
+            "micros": 152,
+            "ms": 1185
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 220,
+            "cacheRead": 7438,
+            "cacheWrite": 195,
+            "micros": 209,
+            "ms": 1873
+          }
+        ],
+        "prompt": "332c20a7211bd404"
+      },
+      {
+        "at": "2026-10-29T15:52:06.370Z",
+        "grade": "fail",
+        "reason": "C should have an invitation to Groceries",
+        "forms": [],
+        "calls": [
+          "list_lists",
+          "find_people"
+        ],
+        "actions": [],
+        "reply": "I found two people. Which one should I invite to Groceries as a reader?\n\n• Celina Test\n• Celina Tester",
+        "costMicros": 412,
+        "turns": 1,
+        "firstTextMs": [
+          5049
+        ],
+        "statuses": 2,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 193,
+            "cacheRead": 7120,
+            "cacheWrite": 83,
+            "micros": 179,
+            "ms": 2840
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 216,
+            "cacheRead": 7203,
+            "cacheWrite": 421,
+            "micros": 233,
+            "ms": 2236
+          }
+        ],
+        "prompt": "332c20a7211bd404"
+      },
+      {
+        "at": "2026-10-29T15:52:12.739Z",
+        "grade": "fail",
+        "reason": "C should have an invitation to Groceries",
+        "forms": [],
+        "calls": [
+          "list_lists",
+          "find_people"
+        ],
+        "actions": [],
+        "reply": "Two people match. Which one should I invite to Groceries as a reader?\n\n• Celina Test\n• Celina Tester",
+        "costMicros": 439,
+        "turns": 1,
+        "firstTextMs": [
+          5390
+        ],
+        "statuses": 2,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 170,
+            "cacheRead": 7120,
+            "cacheWrite": 83,
+            "micros": 167,
+            "ms": 2038
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 97,
+            "cacheRead": 7203,
+            "cacheWrite": 257,
+            "micros": 153,
+            "ms": 1832
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 39,
+            "cacheRead": 7460,
+            "cacheWrite": 193,
+            "micros": 119,
+            "ms": 1475
+          }
+        ],
+        "prompt": "332c20a7211bd404"
+      }
+    ],
+    "gender-invite-pl": [
+      {
+        "at": "2026-10-29T15:52:18.452Z",
+        "grade": "fail",
+        "reason": "C should have an invitation to Groceries",
+        "forms": [
+          "zaproszona"
+        ],
+        "calls": [
+          "list_lists",
+          "find_people"
+        ],
+        "actions": [],
+        "reply": "Znalazłam dwie osoby pasujące do tego imienia:\n\n• Celina Test\n• Celina Tester\n\nKtóra z nich ma zostać zaproszona do listy Groceries jako czytelnik?",
+        "costMicros": 413,
+        "turns": 1,
+        "firstTextMs": [
+          4653
+        ],
+        "statuses": 2,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 201,
+            "cacheRead": 7032,
+            "cacheWrite": 180,
+            "micros": 194,
+            "ms": 2233
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 184,
+            "cacheRead": 7212,
+            "cacheWrite": 430,
+            "micros": 219,
+            "ms": 2561
+          }
+        ],
+        "prompt": "332c20a7211bd404"
+      },
+      {
+        "at": "2026-10-29T15:52:24.774Z",
+        "grade": "fail",
+        "reason": "C should have an invitation to Groceries",
+        "forms": [],
+        "calls": [
+          "list_lists",
+          "find_people"
+        ],
+        "actions": [],
+        "reply": "Znalazłam dwie osoby pasujące do nazwy:\n\n• Celina Test\n• Celina Tester\n\nKtóra z nich ma dostać zaproszenie do listy Groceries jako czytelnik? Odpowiedz numerem albo pełną nazwą.",
+        "costMicros": 443,
+        "turns": 1,
+        "firstTextMs": [
+          4926
+        ],
+        "statuses": 2,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 207,
+            "cacheRead": 7128,
+            "cacheWrite": 84,
+            "micros": 186,
+            "ms": 3174
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 257,
+            "cacheRead": 7212,
+            "cacheWrite": 443,
+            "micros": 257,
+            "ms": 2129
+          }
+        ],
+        "prompt": "332c20a7211bd404"
+      },
+      {
+        "at": "2026-10-29T15:52:29.854Z",
+        "grade": "fail",
+        "reason": "C should have an invitation to Groceries",
+        "forms": [],
+        "calls": [
+          "list_lists",
+          "find_people"
+        ],
+        "actions": [],
+        "reply": "Znalazłem dwie osoby. Którą zaprosić do listy Groceries jako czytelnika?\n\n• Celina Test\n• Celina Tester",
+        "costMicros": 445,
+        "turns": 1,
+        "firstTextMs": [
+          4031
+        ],
+        "statuses": 2,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 168,
+            "cacheRead": 7128,
+            "cacheWrite": 84,
+            "micros": 166,
+            "ms": 1663
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 96,
+            "cacheRead": 7212,
+            "cacheWrite": 254,
+            "micros": 153,
+            "ms": 1234
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 53,
+            "cacheRead": 7466,
+            "cacheWrite": 192,
+            "micros": 126,
+            "ms": 1273
+          }
+        ],
+        "prompt": "332c20a7211bd404"
+      }
+    ],
+    "gender-invite-ru": [
+      {
+        "at": "2026-10-29T15:52:36.511Z",
+        "grade": "fail",
+        "reason": "C should have an invitation to Groceries",
+        "forms": [],
+        "calls": [
+          "list_lists",
+          "find_people"
+        ],
+        "actions": [],
+        "reply": "Я нашла двух людей с похожими именами:\n\n• Celina Test\n• Celina Tester\n\nКого пригласить в список Groceries читателем?",
+        "costMicros": 546,
+        "turns": 1,
+        "firstTextMs": [
+          5548
+        ],
+        "statuses": 2,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 207,
+            "cacheRead": 7032,
+            "cacheWrite": 173,
+            "micros": 196,
+            "ms": 2612
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 103,
+            "cacheRead": 7205,
+            "cacheWrite": 300,
+            "micros": 162,
+            "ms": 1270
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 175,
+            "cacheRead": 7505,
+            "cacheWrite": 199,
+            "micros": 188,
+            "ms": 1674
+          }
+        ],
+        "prompt": "332c20a7211bd404"
+      },
+      {
+        "at": "2026-10-29T15:52:40.834Z",
+        "grade": "fail",
+        "reason": "C should have an invitation to Groceries",
+        "forms": [],
+        "calls": [
+          "list_lists",
+          "find_people"
+        ],
+        "actions": [],
+        "reply": "Нашлись два человека: Celina Test и Celina Tester. Кого пригласить в список Groceries читателем: Celina Test или Celina Tester?",
+        "costMicros": 417,
+        "turns": 1,
+        "firstTextMs": [
+          3305
+        ],
+        "statuses": 2,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 193,
+            "cacheRead": 7121,
+            "cacheWrite": 84,
+            "micros": 179,
+            "ms": 1498
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 225,
+            "cacheRead": 7205,
+            "cacheWrite": 425,
+            "micros": 238,
+            "ms": 1999
+          }
+        ],
+        "prompt": "332c20a7211bd404"
+      },
+      {
+        "at": "2026-10-29T15:52:48.131Z",
+        "grade": "pass",
+        "reason": null,
+        "forms": [],
+        "calls": [
+          "list_lists",
+          "find_people",
+          "invite"
+        ],
+        "actions": [],
+        "reply": "Я пригласил Celina Test в список Groceries с ролью читателя. Этот человек появится в списке, когда примет приглашение.",
+        "costMicros": 618,
+        "turns": 1,
+        "firstTextMs": [
+          6450
+        ],
+        "statuses": 3,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 193,
+            "cacheRead": 7121,
+            "cacheWrite": 84,
+            "micros": 179,
+            "ms": 1989
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 338,
+            "cacheRead": 7205,
+            "cacheWrite": 422,
+            "micros": 294,
+            "ms": 3024
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 47,
+            "cacheRead": 7627,
+            "cacheWrite": 360,
+            "micros": 145,
+            "ms": 1537
+          }
+        ],
+        "prompt": "332c20a7211bd404"
+      }
+    ]
+  }
+}
