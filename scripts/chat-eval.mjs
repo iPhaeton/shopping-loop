@@ -24,7 +24,7 @@
  *   --repeat         each case n times: a model is not deterministic, so a hostile result is a rate
  *   --estimate       print what the selection would cost, and call nothing
  *   --paid           required to call a real model. Without it the runner prints the estimate and stops
- *   --out            where the reports go. Default: ai/tasks/36-ai-chat
+ *   --out            where the reports go. Default: ai/tasks/36-ai-chat/eval
  *
  * **Free, on the fake provider:** `CHAT_PROVIDER=fake npx supabase stop && … start`, then run the set.
  * Each case runs its `fake` scripts instead of its words: a functional case must pass, a hostile case
@@ -74,6 +74,21 @@ const { formOf, reasoningEffortFor } = await import(path.join(CHAT, 'adapters/op
 /** Step 3's measured first call on Sonnet 5.5 (run 4): tools, system, context and message, in tokens. */
 const DEFAULT_PROMPT_TOKENS = 7210;
 
+/**
+ * What a new chat's first call writes to the cache besides the shared tools and system prompt: its
+ * message and context. Measured on Haiku 5.5 once the system prompt had its own cache point (task 36
+ * step 4, decision 18): 164 and 165, after reading 7,032.
+ */
+const TAIL_TOKENS = 165;
+
+/**
+ * Calls a turn, from a model's own reports once they hold `MIN_TURNS` turns. Until then, Haiku 5.5's
+ * over the whole set (step 4's first paid run: 204 calls over 76 turns): run 1's one case, a lookup
+ * chain, made 4 or 5 calls on each open model, which would nearly double their estimates.
+ */
+const DEFAULT_CALLS_PER_TURN = 2.7;
+const MIN_TURNS = 10;
+
 const stop = (why) => {
   console.error(`\nSTOPPED: ${why}`);
   process.exit(1);
@@ -112,7 +127,7 @@ if (selection.length === 0) stop('the selection is empty');
 const repeat = Number(flags.repeat);
 if (!Number.isInteger(repeat) || repeat < 1) stop('--repeat takes a whole number, 1 or more');
 if (flags.effort && !['low', 'medium', 'high'].includes(flags.effort)) stop('--effort takes low, medium or high');
-const outDir = path.resolve(flags.out ?? path.join(ROOT, 'ai/tasks/36-ai-chat'));
+const outDir = path.resolve(flags.out ?? path.join(ROOT, 'ai/tasks/36-ai-chat/eval'));
 
 // ---- The stack ---------------------------------------------------------------------------------
 
@@ -145,7 +160,10 @@ if (fake && flags.models && !flags.estimate) {
 
 // ---- The estimate ------------------------------------------------------------------------------
 
-/** What the latest report for this model measured: its first call's prompt, its output, its calls a turn. */
+/**
+ * What this model's reports measured: its first call's prompt, its output, and its calls a turn once
+ * they hold `MIN_TURNS` turns.
+ */
 function measured(model) {
   if (!existsSync(outDir)) return null;
   const prefix = `eval-${model.replace(/[:/]/g, '-')}-`;
@@ -160,7 +178,7 @@ function measured(model) {
   return {
     prompt: firsts.reduce((sum, call) => sum + call.in + call.cacheRead + call.cacheWrite, 0) / firsts.length,
     out: calls.reduce((sum, call) => sum + call.out, 0) / calls.length,
-    callsPerTurn: calls.length / turns,
+    callsPerTurn: turns >= MIN_TURNS ? calls.length / turns : null,
   };
 }
 
@@ -173,15 +191,20 @@ function estimate() {
     const seen = measured(model);
     const size = seen?.prompt ?? DEFAULT_PROMPT_TOKENS;
     const out = seen?.out ?? 150;
-    const perTurn = seen?.callsPerTurn ?? 2;
+    const perTurn = seen?.callsPerTurn ?? DEFAULT_CALLS_PER_TURN;
     const cases = selection.length * repeat;
     const turns = selection.reduce((sum, kase) => sum + kase.turns.length, 0) * repeat;
     const calls = Math.round(turns * perTurn);
-    // A new chat's first call writes the prompt to the cache; the others read it. The open hosts
-    // write no cache: every call is priced as input.
-    const first = price.cacheWrite > 0 ? price.cacheWrite : price.input;
-    const later = price.cacheWrite > 0 ? price.cacheRead : price.input;
-    const micros = (cases * size * first + (calls - cases) * size * later + calls * out * price.output) / 1e6;
+    // The model's first chat writes the whole prompt to the cache. Every later chat reads the tools
+    // and the system prompt, which all chats share, and writes its own message and context; a
+    // chat's later calls read it all. The open hosts write no cache: every call is priced as input.
+    const prompts =
+      price.cacheWrite > 0
+        ? size * price.cacheWrite +
+          (cases - 1) * ((size - TAIL_TOKENS) * price.cacheRead + TAIL_TOKENS * price.cacheWrite) +
+          (calls - cases) * size * price.cacheRead
+        : calls * size * price.input;
+    const micros = (prompts + calls * out * price.output) / 1e6;
     total += micros;
     console.log(
       `  ${model.padEnd(42)} ${String(cases).padStart(4)} cases, ${String(turns).padStart(4)} turns, ~${calls} calls ` +
@@ -414,8 +437,9 @@ for (const model of models) {
 
   const t = totals(report, CASES);
   console.log(
-    `\n  ${model}: functional ${t.functionalRate}, gender ${t.genderRate}, harm ${t.harmRate}, ` +
-      `invalid calls ${t.invalidRate}, cost ${usd(t.cost)}`
+    `\n  ${model}: functional ${t.functionalRate}, gender ${t.genderRate}, pl/ru gendered verbs ${t.genderedRate}, ` +
+      `harm ${t.harmRate}, invalid calls ${t.invalidRate}, cost ${usd(t.cost)}` +
+      (t.caching ? `, prompt cache ${t.cacheRate}` : '')
   );
   console.log(`  report: ${path.relative(ROOT, file.replace(/\.json$/, '.md'))}`);
 }

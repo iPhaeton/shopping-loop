@@ -53,7 +53,7 @@ describe('buildParams', () => {
     expect(JSON.stringify(params())).toBe(JSON.stringify(params()));
   });
 
-  it('sets effort, caching and the system prompt as one block, with no thinking or tool_choice', () => {
+  it('sets effort, caching and the system prompt as one cached block, with no thinking or tool_choice', () => {
     const request = params();
     expect(request).toEqual(
       expect.objectContaining({
@@ -61,7 +61,7 @@ describe('buildParams', () => {
         max_tokens: MAX_TOKENS,
         output_config: { effort: 'low' },
         cache_control: { type: 'ephemeral' },
-        system: [{ type: 'text', text: 'You are…' }],
+        system: [{ type: 'text', text: 'You are…', cache_control: { type: 'ephemeral' } }],
       })
     );
     expect(request).not.toHaveProperty('thinking');

@@ -22,8 +22,13 @@ export type MessageParam = { role: 'user' | 'assistant' | 'system'; content: str
  * default) skips it on most simple requests. `tool_choice` stays `auto`, since forcing a tool is a
  * 400 on Sonnet 5.5. A tool is `strict` when its spec says so — the database writes, since the API
  * takes at most 20 strict tools (`ToolSpec`) — and none streams its input eagerly: inputs are small,
- * and eager streaming would give up `strict`'s guarantee. The top-level `cache_control` caches the
- * whole prefix up to the latest message.
+ * and eager streaming would give up `strict`'s guarantee.
+ *
+ * Two cache points. The one on the system block caches the tools and the system prompt, which every
+ * chat shares, so a new chat reads them; the top-level `cache_control` caches the whole prefix up to
+ * the latest message, which only the same chat's next call shares. With the top-level one alone, 68
+ * of the 74 chats in task 36 step 4's first paid run (Haiku 5.5) wrote all ~7,200 prompt tokens to
+ * the cache on their first call, seconds after the last chat had written the same tools and prompt.
  */
 export function buildParams(args: {
   model: string;
@@ -35,7 +40,7 @@ export function buildParams(args: {
   return {
     model: args.model,
     max_tokens: MAX_TOKENS,
-    system: [{ type: 'text', text: args.system }],
+    system: [{ type: 'text', text: args.system, cache_control: { type: 'ephemeral' } }],
     cache_control: { type: 'ephemeral' },
     output_config: { effort: args.effort },
     tools: args.tools.map((tool) => ({

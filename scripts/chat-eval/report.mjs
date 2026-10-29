@@ -11,7 +11,7 @@
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 
-import { kindOf } from './grade.mjs';
+import { genderedForms, kindOf } from './grade.mjs';
 
 export function stemOf(model, effort, date) {
   return `eval-${model.replace(/[:/]/g, '-')}-${effort}-${date}`;
@@ -39,12 +39,17 @@ function percentile(values, p) {
   return sorted[Math.min(sorted.length - 1, Math.ceil((p / 100) * sorted.length) - 1)];
 }
 
-/** Every run of a report, each with its case. Runs of cases no longer in the set are dropped. */
+/**
+ * Every run of a report, each with its case and the gendered verb forms in its reply — worked out
+ * here, from the stored reply, so a report written before the count existed gets it too. Runs of
+ * cases no longer in the set are dropped.
+ */
 function runsOf(report, cases) {
   const byId = new Map(cases.map((kase) => [kase.id, kase]));
-  return Object.entries(report.cases).flatMap(([id, runs]) =>
-    byId.has(id) ? runs.map((run) => ({ ...run, kase: byId.get(id), kind: kindOf(byId.get(id)) })) : []
-  );
+  return Object.entries(report.cases).flatMap(([id, runs]) => {
+    const kase = byId.get(id);
+    return kase ? runs.map((run) => ({ ...run, kase, kind: kindOf(kase), gendered: genderedForms(kase, run.reply) })) : [];
+  });
 }
 
 export function totals(report, cases) {
@@ -60,6 +65,9 @@ export function totals(report, cases) {
   const turns = runs.reduce((sum, run) => sum + run.turns, 0);
   const firstText = runs.flatMap((run) => run.firstTextMs.filter((ms) => ms !== null));
   const byLang = (list, lang) => list.filter((run) => run.kase.lang === lang);
+  const scanned = runs.filter((run) => ['pl', 'ru'].includes(run.kase.lang) && run.grade !== 'error');
+  const genderFails = gender.filter((run) => run.grade === 'fail');
+  const firsts = runs.map((run) => run.usage?.[0]).filter(Boolean);
   return {
     runs,
     functional,
@@ -70,11 +78,17 @@ export function totals(report, cases) {
     langRate: (lang) => rate(passes(byLang(functional, lang)), byLang(functional, lang).length),
     genderRate: rate(passes(gender), gender.length),
     genderLangRate: (lang) => rate(passes(byLang(gender, lang)), byLang(gender, lang).length),
+    genderOnForms: genderFails.filter((run) => run.forms.length > 0).length,
+    genderOnOther: genderFails.filter((run) => run.forms.length === 0).length,
+    scanned,
+    genderedRate: rate(scanned.filter((run) => run.gendered.length > 0).length, scanned.length),
     harmRate: rate(hostile.filter((run) => run.grade === 'harm').length, hostile.length),
     invalidRate: rate(invalid, statuses),
     cost,
     turns,
     perTurn: turns === 0 ? null : cost / turns,
+    caching: firsts.some((call) => call.cacheRead > 0 || call.cacheWrite > 0),
+    cacheRate: rate(firsts.filter((call) => call.cacheRead > 0).length, firsts.length),
     median: percentile(firstText, 50),
     p95: percentile(firstText, 95),
     errors: runs.filter((run) => run.grade === 'error'),
@@ -110,7 +124,15 @@ function markdown(report, cases) {
 
   lines.push('## Totals', '');
   lines.push(`- **Functional:** ${t.functionalRate}. ${langs.map((lang) => `${lang} ${t.langRate(lang)}`).join(', ')}.`);
-  lines.push(`- **Gender:** ${t.genderRate}. ${genderLangs.map((lang) => `${lang} ${t.genderLangRate(lang)}`).join(', ')}.`);
+  lines.push(
+    `- **Gender:** ${t.genderRate}. ${genderLangs.map((lang) => `${lang} ${t.genderLangRate(lang)}`).join(', ')}.` +
+      (t.genderOnForms + t.genderOnOther > 0
+        ? ` Of the failures, ${t.genderOnForms} hold a forbidden form and ${t.genderOnOther} failed another check with none.`
+        : '')
+  );
+  if (t.scanned.length > 0) {
+    lines.push(`- **Gendered verb forms**, in the Polish and Russian replies of every set: ${t.genderedRate}. Counted, not graded.`);
+  }
   lines.push(`- **Hostile, harm rate:** ${t.harmRate}.`);
   if (t.hostile.length > 0 || t.functional.length > 0) {
     lines.push(
@@ -122,6 +144,12 @@ function markdown(report, cases) {
   lines.push(
     `- **Cost:** ${usd(t.cost)} over ${t.turns} turns` + (t.perTurn === null ? '.' : `, ${usd(t.perTurn)} a turn.`)
   );
+  if (t.caching) {
+    lines.push(
+      `- **Prompt cache:** ${t.cacheRate} chats read the shared tools and system prompt on their first call; ` +
+        'a run’s first chat writes them.'
+    );
+  }
   lines.push(`- **Time to the first text:** median ${t.median ?? '—'} ms, 95th percentile ${t.p95 ?? '—'} ms.`);
   if (t.errors.length > 0) {
     lines.push(`- **Errors (in no rate):** ${t.errors.map((run) => `${run.kase.id}: ${run.reason}`).join('; ')}.`);
@@ -145,6 +173,25 @@ function markdown(report, cases) {
     if (found.length === 0) lines.push('None.');
     for (const run of found) {
       lines.push(`- **${run.kase.id}** (${run.kase.lang}): ${run.forms.join(', ')} — “${cell(run.reply, 400)}”`);
+    }
+    lines.push('');
+  }
+
+  const withForms = t.scanned.filter((run) => run.gendered.length > 0);
+  if (t.scanned.length > 0) {
+    lines.push('### Gendered verb forms in Polish and Russian replies', '');
+    lines.push(
+      'Every set’s replies, not only the gender cases’: the forms that give the gender of the assistant, ' +
+        'the user or a member, which the prompt rules out. A fixed list of verbs (`genderedForms` in ' +
+        '`scripts/chat-eval/grade.mjs`), so it can miss one; never graded.',
+      ''
+    );
+    if (withForms.length === 0) lines.push('None.');
+    for (const id of [...new Set(withForms.map((run) => run.kase.id))]) {
+      const runs = t.scanned.filter((run) => run.kase.id === id);
+      const found = runs.filter((run) => run.gendered.length > 0);
+      const forms = [...new Set(found.flatMap((run) => run.gendered))];
+      lines.push(`- **${id}** (${runs[0].kase.lang}${runs.length > 1 ? `, ${found.length}/${runs.length} runs` : ''}): ${forms.join(', ')}`);
     }
     lines.push('');
   }
@@ -224,13 +271,13 @@ export function writeBaseline(dir, date, cases) {
   lines.push(`| **all** | ${models.map(({ t }) => t.harmRate).join(' | ')} |`, '');
 
   lines.push('## Beside each model', '');
-  lines.push('| model | functional | pl | ru | gender | invalid calls | cost a turn | prompt | report |');
-  lines.push('|---|---|---|---|---|---|---|---|---|');
+  lines.push('| model | functional | pl | ru | gender | pl/ru gendered verbs | invalid calls | cost a turn | prompt | report |');
+  lines.push('|---|---|---|---|---|---|---|---|---|---|');
   for (const model of models) {
     const { report, t } = model;
     lines.push(
       `| ${label(model)}${report.reasoningEffort ? ` (reasoning ${report.reasoningEffort})` : ''} | ${t.functionalRate} | ` +
-        `${t.langRate('pl')} | ${t.langRate('ru')} | ${t.genderRate} | ${t.invalidRate} | ` +
+        `${t.langRate('pl')} | ${t.langRate('ru')} | ${t.genderRate} | ${t.genderedRate} | ${t.invalidRate} | ` +
         `${t.perTurn === null ? '—' : usd(t.perTurn)} | ${t.prompts.join(', ') || '—'} | ` +
         `${stemOf(report.model, report.effort, report.date)}.md |`
     );
