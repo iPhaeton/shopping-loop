@@ -5,7 +5,7 @@ type: constraint
 status: current
 tags: [product, verification, web, ios, android, design]
 sources: [ai/tasks/20-ux/description-step-1.md, ai/tasks/20-ux/implementation-log-step-1.md, ai/tasks/20-ux/implementation-log-step-3.md, ai/tasks/20-ux/implementation-log-step-4.md, ai/tasks/20-ux/implementation-log-step-5.md, ai/tasks/20-ux/description-step-6.md, ai/tasks/20-ux/implementation-log-step-6.md, ai/tasks/21-expo-sdk-57/implementation-log-step-1.md, ai/tasks/24-search-and-sort/implementation-log-step-1.md, ai/tasks/24-search-and-sort/implementation-log-step-3.md, ai/tasks/25-account-deletion/implementation-log-step-1.md, ai/tasks/26-apple-sign-in/implementation-log-step-1.md, ai/tasks/26-apple-sign-in/implementation-log-step-2.md, b4cafe0, b15d384, d58a9cf, 962533c, a7416fd, 3ccf224, ai/tasks/28-invitations/implementation-log-step-2.md, ai/tasks/28-invitations/implementation-log-step-4.md, d82484d, 0508f98, ai/tasks/29-languages/implementation-log-step-2.md, ai/tasks/29-languages/implementation-log-step-3.md, ai/tasks/29-languages/implementation-log-step-5.md, ai/tasks/29-languages/implementation-log-step-6.md, d151e7f, ai/tasks/32-in-app-links/implementation-log-step-1.md, ai/tasks/36-ai-chat/implementation-log-step-2.md]
-last_verified: 2026-10-28
+last_verified: 2026-10-30
 verify: ! grep -q accessibilityState node_modules/react-native-web/dist/modules/createDOMProps/index.js && ! grep -qE 'accessibilityValue([^A-Za-z]|$)' node_modules/react-native-web/dist/modules/createDOMProps/index.js && grep -q "Platform.OS === 'web'" src/state/ThemeContext.tsx && ! grep -rq 'linking={' src --include='*.tsx' && grep -q 'stopColor={colors.bandRim} stopOpacity={0.2}' src/components/Band.tsx && grep -q 'stopColor={colors.bandRim} stopOpacity={0.2}' src/components/Horizon.tsx && grep -q 'color & 0x00ffffff | alpha << 24' node_modules/react-native-svg/lib/module/lib/extract/extractGradient.js && grep -q 'bandAt(colors, index)' src/components/ItemRow.tsx && grep -q "from '../../../src/theme.ts'" ai/ux/source/tokens.mjs
 related: [maestro-drives-the-native-ui, list-headers-are-pinned-and-opaque, native-build-toolchain, theme-reaches-native-surfaces, supabase-local-stack, queries-go-through-a11y-labels, scope-boundaries, absolute-decoration-needs-pointer-events-on-its-wrapper, flatlist-footer-absent-when-list-is-empty, svg-percent-size-frozen-on-ios, screens-take-navigation-props, search-fold-fallbacks-ship, languages-are-checked-on-web]
 ---
@@ -73,9 +73,9 @@ confirm has no image, by the user's call.
   since task 32), with `account-screen-blocked*` still current as its top half.
 
 - **Superseded by the user on 2026-10-28, for the floating chat button only:** the six signed-in
-  screens' older stems lack it, valid otherwise. Current: `*-chat-quiet-horizon*`,
-  `account-screen-assistant*`, `chat-screen*`, `chat-consent*` — signed off on those images only,
-  none of it on a phone until task 36 step 5; their keyboard is an email field's, no QuickType row.
+  screens' older stems lack it, valid otherwise. Current: `*-chat-quiet-horizon*`, `account-screen-assistant*`,
+  `chat-screen*`, `chat-consent*` — signed off on those images only; their keyboard is an email field's. Task 36
+  step 5's were checked on web at 390×844 only — on no phone until the owner's TestFlight check (step 10).
 
 **Sign in differs by platform.** `sign-in-screen-apple*` is the current iOS Sign in;
 `sign-in-screen-quiet-horizon*` stays current for Android, which has no Apple button, and

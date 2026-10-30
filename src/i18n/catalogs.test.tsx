@@ -149,7 +149,7 @@ describe.each(LOCALES)('%s', (locale) => {
     const navigation = { navigate: jest.fn(), setOptions: jest.fn() };
     await render(
       <Providers>
-        <ListsScreen {...({ navigation } as unknown as ListsScreenProps)} />
+        <ListsScreen {...({ navigation, route: { params: undefined } } as unknown as ListsScreenProps)} />
       </Providers>
     );
     await waitFor(() => expect(screen.getAllByLabelText(/Weekend BBQ/).length).toBeGreaterThan(0));

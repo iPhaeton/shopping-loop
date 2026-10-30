@@ -1,0 +1,2 @@
+1. Cancel in the middle of a tool call execution
+2. Differenet chats

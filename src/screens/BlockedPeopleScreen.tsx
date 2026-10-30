@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Avatar } from '../components/Avatar';
 import { Backdrop } from '../components/Backdrop';
 import { Card } from '../components/Card';
+import { ChatButton } from '../components/ChatButton';
 import { EmptyState } from '../components/EmptyState';
 import { ErrorBanner } from '../components/ErrorBanner';
 import { HorizonFooter } from '../components/HorizonFooter';
@@ -19,6 +20,7 @@ import {
   type BlockedCursor,
   type BlockedUser,
 } from '../lib/notificationsApi';
+import { chatAvailable } from '../lib/supabaseTarget';
 import type { BlockedPeopleScreenProps } from '../navigation/types';
 import { useNotifications } from '../state/NotificationsContext';
 import { useSession } from '../state/SessionContext';
@@ -262,6 +264,7 @@ export function BlockedPeopleScreen({ navigation }: BlockedPeopleScreenProps) {
         onEndReached={cursor !== null && !loadingMore ? () => void loadMore() : undefined}
         onEndReachedThreshold={0.5}
       />
+      {chatAvailable() ? <ChatButton onPress={() => navigation.navigate('Chat')} /> : null}
     </Backdrop>
   );
 }

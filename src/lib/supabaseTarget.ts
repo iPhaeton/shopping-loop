@@ -81,3 +81,13 @@ export const PRODUCTION_URL = 'https://squnmieznquwjqchhxrc.supabase.co';
 export function onStaging(): boolean {
   return pickTarget() === 'cloud' && targets.cloud.url?.replace(/\/+$/, '') !== PRODUCTION_URL;
 }
+
+/**
+ * Whether this build offers the AI assistant (task 36, D8): on the local stack and on staging, never
+ * on production, which has no `chat` function and no key. The floating chat button, the Chat route
+ * and Account's assistant card all render only when this is true. Worked out from the address, as
+ * `onStaging()` is, for the same reason. The task that takes the assistant to production removes it.
+ */
+export function chatAvailable(): boolean {
+  return pickTarget() === 'local' || onStaging();
+}

@@ -5,9 +5,12 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { useEffect, useMemo } from 'react';
 import { ActivityIndicator, Image, View } from 'react-native';
 
+import { assistantName } from '../components/assistantName';
 import { ScreenSky } from '../components/Sky';
+import { chatAvailable } from '../lib/supabaseTarget';
 import { AccountScreen } from '../screens/AccountScreen';
 import { BlockedPeopleScreen } from '../screens/BlockedPeopleScreen';
+import { ChatScreen } from '../screens/ChatScreen';
 import { ListDetailScreen } from '../screens/ListDetailScreen';
 import { ListsScreen } from '../screens/ListsScreen';
 import { NotificationsScreen } from '../screens/NotificationsScreen';
@@ -16,6 +19,7 @@ import { SharingScreen } from '../screens/SharingScreen';
 import { SignInScreen } from '../screens/SignInScreen';
 import { useSession, type AuthState } from '../state/SessionContext';
 import { themedStyles, useTheme } from '../state/ThemeContext';
+import { navigationRef } from './navigationRef';
 import { hideSplash } from './splash';
 import type { RootStackParamList } from './types';
 
@@ -93,7 +97,7 @@ export function RootNavigator() {
 
   // Every screen draws its own header, so none of the native header's styling lives here.
   return (
-    <NavigationContainer theme={navigationTheme} onReady={hideSplash}>
+    <NavigationContainer ref={navigationRef} theme={navigationTheme} onReady={hideSplash}>
       <Stack.Navigator screenOptions={{ contentStyle: { backgroundColor: colors.skyTop } }}>
         {screensFor(state)}
       </Stack.Navigator>
@@ -143,11 +147,22 @@ function screensFor(state: Exclude<AuthState, { status: 'loading' }>) {
               headerShown: false,
             }}
           />
-          {/* `ListDetail`'s title comes from the screen, through `setOptions`. */}
-          <Stack.Screen name="ListDetail" component={ListDetailScreen} options={{ headerShown: false }} />
+          {/*
+            `ListDetail`'s title comes from the screen, through `setOptions`. `getId` makes each list
+            its own route: the assistant's `open_screen` navigates with `pop: true` back to a screen
+            already in the stack, and without an id that would be any list's screen, handed another
+            list's `listId`. Only a screen for the same list is gone back to; another is pushed.
+          */}
+          <Stack.Screen
+            name="ListDetail"
+            component={ListDetailScreen}
+            getId={({ params }) => params.listId}
+            options={{ headerShown: false }}
+          />
           <Stack.Screen
             name="Sharing"
             component={SharingScreen}
+            getId={({ params }) => params.listId}
             options={{
               title: t({
                 comment: 'Title (heading) of the screen that shows who has access to a list, and lets an owner invite people.',
@@ -186,6 +201,17 @@ function screensFor(state: Exclude<AuthState, { status: 'loading' }>) {
               headerShown: false,
             }}
           />
+          {/* The AI assistant (task 36), on the local stack and staging only (D8). */}
+          {chatAvailable() ? (
+            <Stack.Screen
+              name="Chat"
+              component={ChatScreen}
+              options={{
+                title: assistantName(),
+                headerShown: false,
+              }}
+            />
+          ) : null}
         </>
       );
   }

@@ -8,6 +8,7 @@ import { StagingMarker } from './src/components/StagingMarker';
 import { i18n } from './src/i18n';
 import { onStaging } from './src/lib/supabaseTarget';
 import { RootNavigator } from './src/navigation/RootNavigator';
+import { ChatProvider } from './src/state/ChatContext';
 import { ListsProvider } from './src/state/ListsContext';
 import { NotificationsProvider } from './src/state/NotificationsContext';
 import { SessionProvider, useSession } from './src/state/SessionContext';
@@ -77,6 +78,7 @@ function ThemedStatusBar() {
  * and two accounts share one device's disk.
  *
  * The unread count lives inside it for the same reason, and hears the database through its channel.
+ * So does the AI assistant's conversation (task 36): it reads both, and a sign-out ends it (D7).
  */
 function ListsForSignedInUser({ children }: { children: ReactNode }) {
   const { state, signOut } = useSession();
@@ -86,7 +88,9 @@ function ListsForSignedInUser({ children }: { children: ReactNode }) {
   const userId = state.session.user.id;
   return (
     <ListsProvider key={userId} userId={userId} onSessionRevoked={() => void signOut('revoked')}>
-      <NotificationsProvider>{children}</NotificationsProvider>
+      <NotificationsProvider>
+        <ChatProvider>{children}</ChatProvider>
+      </NotificationsProvider>
     </ListsProvider>
   );
 }

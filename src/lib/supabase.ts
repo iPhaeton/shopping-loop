@@ -19,6 +19,14 @@ if (!url || !anonKey) {
 }
 
 /**
+ * The selected target's address and public key, for the one call that goes around supabase-js: the
+ * chat's streamed POST (`chatApi.ts`), which needs a body the client's `functions.invoke` would
+ * buffer whole.
+ */
+export const SUPABASE_URL: string = url;
+export const SUPABASE_ANON_KEY: string = anonKey;
+
+/**
  * Where the auth session is persisted.
  *
  * Named rather than passing `AsyncStorage` straight into `createClient`, because this object is

@@ -5,9 +5,9 @@ type: convention
 status: current
 tags: [navigation, screens, testing]
 sources: [ai/tasks/1/implementation-log-step-1.md, ai/tasks/2/implementation-log-step-2.md, ai/tasks/3/implementation-log-step-1.md, ai/tasks/7-list-sharing/implementation-log-step-2.md, ai/tasks/14-account-screen/implementation-log-step-1.md, ai/tasks/17-user-names/implementation-log-step-1.md, ai/tasks/20-ux/implementation-log-step-3.md, ai/tasks/20-ux/implementation-log-step-4.md, ai/tasks/20-ux/implementation-log-step-5.md, ai/tasks/20-ux/implementation-log-step-6.md, ai/tasks/21-expo-sdk-57/implementation-log-step-1.md, ai/tasks/28-invitations/implementation-log-step-3.md, ai/tasks/28-invitations/implementation-log-step-4.md, 6ef87a2, 5ab9b85, 0508f98, ai/tasks/29-languages/implementation-log-step-2.md, e80388c]
-last_verified: 2026-10-14
+last_verified: 2026-10-30
 verify: ! grep -rqE 'useNavigation\(|useRoute\(' src/screens --include='*.tsx' --exclude='*.test.tsx' && grep -q 'Sharing: { listId: string }' src/navigation/types.ts && grep -q 'SetName: undefined;' src/navigation/types.ts && grep -q 'Notifications: undefined;' src/navigation/types.ts && grep -q 'BlockedPeople: undefined;' src/navigation/types.ts && grep -q "navigation.addListener('blur'" src/screens/NotificationsScreen.tsx && grep -A1 "navigation.addListener('focus'" src/screens/NotificationsScreen.tsx | grep -q 'if (!left.current) return;' && grep -q 'addListener: jest.fn(' src/screens/NotificationsScreen.test.tsx && grep -q 'right?: ReactNode;' src/components/ScreenHeader.tsx && test "$(grep -c '<Stack.Screen' src/navigation/RootNavigator.tsx)" = "$(grep -c 'headerShown: false' src/navigation/RootNavigator.tsx)" && ! grep -rq 'headerRight' src --include='*.tsx' --exclude='*.test.tsx' && grep -q 'onBack={() => navigation.goBack()}' src/screens/AccountScreen.tsx && grep -A2 "message: 'Back' })}" src/screens/SharingScreen.tsx | grep -qF 'onPress={() => navigation.goBack()}' && grep -q 'setOptions).toHaveBeenCalledWith(expect.objectContaining({ title:' src/screens/ListDetailScreen.test.tsx
-related: [rntl-14-api-changes, queries-go-through-a11y-labels, react-native-screens-past-the-sdk-pin, expo-sdk-version, phone-is-the-product, maestro-drives-the-native-ui, list-headers-are-pinned-and-opaque]
+related: [navigate-reuses-only-the-focused-route, rntl-14-api-changes, queries-go-through-a11y-labels, react-native-screens-past-the-sdk-pin, expo-sdk-version, phone-is-the-product, maestro-drives-the-native-ui, list-headers-are-pinned-and-opaque]
 ---
 
 Screens receive `navigation` and `route` as props and never call `useNavigation()` or
@@ -28,7 +28,7 @@ on every focus would read twice per visit. Its suite's stub supplies an `addList
 listeners and returns an unsubscribe, plus an `emit('blur' | 'focus')` helper to fire them.
 
 **No screen has a native header, and none hands a control to the navigator (since task 20 step 5).**
-In [RootNavigator.tsx](../../../src/navigation/RootNavigator.tsx) all eight routes carry
+In [RootNavigator.tsx](../../../src/navigation/RootNavigator.tsx) all nine routes (Chat is registered only when `chatAvailable()`) carry
 `headerShown: false`, and the stack's `screenOptions` hold only `contentStyle`. Each screen draws
 its own header inside its own scrolling tree: the round search, bell and Account buttons on Lists;
 Back, the Rename/Share pills and the serif title on List detail; on Account, Notifications and
@@ -43,6 +43,8 @@ The routes' `title` options stay only for the **web tab title**. `ListDetailScre
 `navigation.setOptions({ title })`, and the web tab is now its only reader — no native back button
 exists to show a previous screen's title. Assert it with `expect.objectContaining({ title })`, never
 an exact object. An exact match breaks the moment another option travels in the same call.
+
+**The one navigation outside a screen is `ChatProvider`'s.** It navigates through [navigationRef.ts](../../../src/navigation/navigationRef.ts) (`createNavigationContainerRef<RootStackParamList>()`, passed as `ref` to `RootNavigator`'s `NavigationContainer`) and reads `getRootState()` for the route under Chat, the chat's context. Why: the provider sits above the navigator, in `App.tsx`'s `ListsForSignedInUser`, so the conversation and a streaming turn outlive the Chat screen being popped, and an `open_screen` device action can arrive while Chat is not mounted. Screens, `ChatScreen` included, still take navigation props and draw their own `Back`. How a navigate reuses a route: [navigate-reuses-only-the-focused-route](navigate-reuses-only-the-focused-route.md).
 
 **On a headerless screen, back belongs to the stack, not the header.** The drawn `Back` calls
 `navigation.goBack()`. The Android hardware back was checked on `Pixel_10` from List detail in

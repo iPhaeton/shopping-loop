@@ -9,6 +9,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Avatar } from '../components/Avatar';
 import { Backdrop } from '../components/Backdrop';
 import { Card } from '../components/Card';
+import { ChatButton } from '../components/ChatButton';
 import { EmptyState } from '../components/EmptyState';
 import { ErrorBanner } from '../components/ErrorBanner';
 import { HorizonFooter } from '../components/HorizonFooter';
@@ -18,6 +19,7 @@ import { ScreenHeader } from '../components/ScreenHeader';
 import { ScreenSky } from '../components/Sky';
 import { spokenList } from '../i18n/spokenList';
 import { ago } from '../lib/ago';
+import { chatAvailable } from '../lib/supabaseTarget';
 import {
   acceptInvitation,
   blockInviter,
@@ -562,6 +564,7 @@ export function NotificationsScreen({ navigation }: NotificationsScreenProps) {
         onEndReached={cursor !== null && !loadingMore ? () => void loadMore() : undefined}
         onEndReachedThreshold={0.5}
       />
+      {chatAvailable() ? <ChatButton onPress={() => navigation.navigate('Chat')} /> : null}
     </Backdrop>
   );
 }

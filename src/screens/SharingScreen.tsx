@@ -12,6 +12,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Avatar } from '../components/Avatar';
 import { Card } from '../components/Card';
+import { CHAT_CLEARANCE, ChatButton } from '../components/ChatButton';
 import { EmptyState } from '../components/EmptyState';
 import { ErrorBanner } from '../components/ErrorBanner';
 import { Hillside } from '../components/Hillside';
@@ -36,6 +37,7 @@ import {
   type PendingInvitation,
   type UserSuggestion,
 } from '../lib/membersApi';
+import { chatAvailable } from '../lib/supabaseTarget';
 import type { SharingScreenProps } from '../navigation/types';
 import { bandAt, contrastRatio } from '../state/bands';
 import { useLists } from '../state/ListsContext';
@@ -384,7 +386,8 @@ export function SharingScreen({ navigation, route }: SharingScreenProps) {
         <ScrollView
           // The header is child 0.
           stickyHeaderIndices={[0]}
-          contentContainerStyle={{ paddingBottom: insets.bottom + spacing.xl }}
+          // The invited cards' withdraw buttons come out from under the floating chat button.
+          contentContainerStyle={{ paddingBottom: insets.bottom + (chatAvailable() ? CHAT_CLEARANCE : spacing.xl) }}
           keyboardShouldPersistTaps="handled">
           {header}
 
@@ -638,6 +641,8 @@ export function SharingScreen({ navigation, route }: SharingScreenProps) {
           <SkyFill initialHeight={skyHeight} />
         </View>
       </View>
+
+      {chatAvailable() ? <ChatButton onPress={() => navigation.navigate('Chat', { listId })} /> : null}
     </View>
   );
 }

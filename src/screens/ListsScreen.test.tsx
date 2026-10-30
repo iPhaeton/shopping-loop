@@ -83,7 +83,7 @@ async function renderScreen() {
 
   await render(
     <Providers>
-      <ListsScreen {...({ navigation } as unknown as ListsScreenProps)} />
+      <ListsScreen {...({ navigation, route: { params: undefined } } as unknown as ListsScreenProps)} />
     </Providers>
   );
 
@@ -153,7 +153,7 @@ it('shows a spinner instead of the empty state while loading', async () => {
 
   await render(
     <Providers>
-      <ListsScreen {...({ navigation: { navigate: jest.fn() } } as unknown as ListsScreenProps)} />
+      <ListsScreen {...({ navigation: { navigate: jest.fn() }, route: { params: undefined } } as unknown as ListsScreenProps)} />
     </Providers>
   );
 
@@ -319,6 +319,44 @@ it('switches the screen to the bin and back, with no second request', async () =
   expect(screen.getByText('Groceries')).toBeOnTheScreen();
   expect(screen.queryByText('Hardware')).not.toBeOnTheScreen();
   expect(screen.getByLabelText('Search lists')).toBeOnTheScreen();
+});
+
+/** The AI assistant (task 36): its floating button, and the bin its `open_screen` can open. */
+describe('the AI assistant', () => {
+  it('opens the chat from the floating button', async () => {
+    withBin();
+    const { navigation } = await renderScreen();
+
+    await fireEvent.press(screen.getByRole('button', { name: 'AI assistant' }));
+
+    expect(navigation.navigate).toHaveBeenCalledWith('Chat');
+  });
+
+  it('opens on the bin when the route asks for it, and follows a later change of it', async () => {
+    withBin();
+    const navigation = { navigate: jest.fn(), setOptions: jest.fn() };
+    const at = (params: { showDeleted?: boolean } | undefined) => (
+      <Providers>
+        <ListsScreen {...({ navigation, route: { params } } as unknown as ListsScreenProps)} />
+      </Providers>
+    );
+
+    const { rerender } = await render(at({ showDeleted: true }));
+
+    expect(await screen.findByText('Hardware')).toBeOnTheScreen();
+    expect(screen.getByRole('switch', { name: 'Show deleted' })).toBeChecked();
+    expect(screen.queryByText('Groceries')).not.toBeOnTheScreen();
+
+    await rerender(at({ showDeleted: false }));
+
+    expect(screen.getByText('Groceries')).toBeOnTheScreen();
+    expect(screen.queryByText('Hardware')).not.toBeOnTheScreen();
+
+    await rerender(at({ showDeleted: true }));
+
+    expect(screen.getByText('Hardware')).toBeOnTheScreen();
+    expect(screen.getByRole('switch', { name: 'Show deleted' })).toBeChecked();
+  });
 });
 
 /** A control that reveals nothing is noise, and there is nothing else in the app like it. */
@@ -556,7 +594,7 @@ describe('at a list limit', () => {
     const navigation = { navigate: jest.fn(), setOptions: jest.fn() };
     await render(
       <Providers>
-        <ListsScreen {...({ navigation } as unknown as ListsScreenProps)} />
+        <ListsScreen {...({ navigation, route: { params: undefined } } as unknown as ListsScreenProps)} />
       </Providers>
     );
     await waitFor(() => expect(screen.queryByLabelText('Loading your lists')).not.toBeOnTheScreen());
@@ -684,7 +722,7 @@ describe('search and sort', () => {
 
     await render(
       <Providers>
-        <ListsScreen {...({ navigation: { navigate: jest.fn() } } as unknown as ListsScreenProps)} />
+        <ListsScreen {...({ navigation: { navigate: jest.fn() }, route: { params: undefined } } as unknown as ListsScreenProps)} />
       </Providers>
     );
 

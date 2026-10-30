@@ -11,8 +11,10 @@ import {
   setName as setNameApi,
 } from '../lib/profileApi';
 import { supabase } from '../lib/supabase';
+import { chatAvailable } from '../lib/supabaseTarget';
 import { messages as plMessages } from '../locales/pl/messages';
 import type { AccountScreenProps } from '../navigation/types';
+import { useChat } from '../state/ChatContext';
 import { SessionProvider } from '../state/SessionContext';
 import { ThemeProvider } from '../state/ThemeContext';
 import { day, night } from '../theme';
@@ -52,6 +54,18 @@ jest.mock('../lib/profileApi', () => ({
 /** Auto reads the zone to find a sunset; pinned so the appearance tests never see the real one. */
 jest.mock('../lib/deviceTimeZone', () => ({ deviceTimeZone: jest.fn() }));
 
+/** The assistant (task 36): its provider lives above the navigator, and its gate reads the target. */
+jest.mock('../state/ChatContext', () => ({ useChat: jest.fn() }));
+jest.mock('../lib/supabaseTarget', () => ({
+  ...jest.requireActual('../lib/supabaseTarget'),
+  chatAvailable: jest.fn(),
+}));
+const turnOn = jest.fn();
+const turnOff = jest.fn();
+function assistant(consented: boolean) {
+  jest.mocked(useChat).mockReturnValue({ consented, turnOn, turnOff } as unknown as ReturnType<typeof useChat>);
+}
+
 const auth = supabase.auth as unknown as {
   getSession: jest.Mock;
   onAuthStateChange: jest.Mock;
@@ -72,6 +86,10 @@ beforeEach(() => {
   jest.mocked(fetchProfile).mockResolvedValue({ name: 'Alice', error: null });
   jest.mocked(setNameApi).mockResolvedValue({ error: null, verdict: 'ok' });
   jest.mocked(deleteAccountApi).mockResolvedValue({ error: null, verdict: 'ok' });
+  jest.mocked(chatAvailable).mockReturnValue(true);
+  turnOn.mockResolvedValue({ error: null });
+  turnOff.mockResolvedValue({ error: null });
+  assistant(false);
 });
 
 async function renderScreen() {
@@ -592,5 +610,92 @@ describe('the appearance picker', () => {
     expect(screen.getByLabelText('Night')).toBeChecked();
     expect(screen.getByText('Sign out')).toHaveStyle({ color: night.text });
     expect(screen.queryByText(/ from \d/)).toBeNull();
+  });
+});
+
+describe('the AI assistant', () => {
+  it('opens the chat from the floating button', async () => {
+    await renderScreen();
+
+    await fireEvent.press(screen.getByRole('button', { name: 'AI assistant' }));
+
+    expect(navigation.navigate).toHaveBeenCalledWith('Chat');
+  });
+
+  it('shows the assistant on, with what it sends where', async () => {
+    assistant(true);
+    await renderScreen();
+
+    expect(screen.getByRole('switch', { name: 'AI assistant' })).toBeChecked();
+    expect(screen.getByText('On')).toBeOnTheScreen();
+    expect(
+      screen.getByText(
+        'Your messages, and what the assistant reads to answer them, go to Anthropic. Turning it off clears the chat.'
+      )
+    ).toBeOnTheScreen();
+  });
+
+  it('turns it off at once, with no confirm', async () => {
+    assistant(true);
+    await renderScreen();
+
+    await fireEvent.press(screen.getByRole('switch', { name: 'AI assistant' }));
+
+    expect(turnOff).toHaveBeenCalledTimes(1);
+    expect(screen.queryByText('Turn on the AI assistant?')).toBeNull();
+  });
+
+  it('shows why turning it off failed, in its card', async () => {
+    assistant(true);
+    turnOff.mockResolvedValue({ error: 'You need a connection to change this setting.' });
+    await renderScreen();
+
+    await fireEvent.press(screen.getByRole('switch', { name: 'AI assistant' }));
+
+    expect(await screen.findByText('You need a connection to change this setting.')).toBeOnTheScreen();
+  });
+
+  it('asks first when turned on, and turns it on only from the sheet', async () => {
+    await renderScreen();
+    expect(screen.getByRole('switch', { name: 'AI assistant' })).not.toBeChecked();
+    expect(screen.getByText('Off')).toBeOnTheScreen();
+
+    await fireEvent.press(screen.getByRole('switch', { name: 'AI assistant' }));
+    expect(screen.getByText('Turn on the AI assistant?')).toBeOnTheScreen();
+    expect(turnOn).not.toHaveBeenCalled();
+
+    await fireEvent.press(screen.getByLabelText('Turn on'));
+
+    expect(turnOn).toHaveBeenCalledTimes(1);
+    await waitFor(() => expect(screen.queryByText('Turn on the AI assistant?')).toBeNull());
+  });
+
+  it('leaves it off from Not now', async () => {
+    await renderScreen();
+    await fireEvent.press(screen.getByRole('switch', { name: 'AI assistant' }));
+
+    await fireEvent.press(screen.getByLabelText('Not now'));
+
+    expect(turnOn).not.toHaveBeenCalled();
+    expect(screen.queryByText('Turn on the AI assistant?')).toBeNull();
+  });
+
+  it('keeps the sheet up when turning it on failed, and says why', async () => {
+    turnOn.mockResolvedValue({ error: 'You need a connection to change this setting.' });
+    await renderScreen();
+    await fireEvent.press(screen.getByRole('switch', { name: 'AI assistant' }));
+
+    await fireEvent.press(screen.getByLabelText('Turn on'));
+
+    expect(await screen.findByText('You need a connection to change this setting.')).toBeOnTheScreen();
+    expect(screen.getByText('Turn on the AI assistant?')).toBeOnTheScreen();
+  });
+
+  it('shows neither the card nor the button on production', async () => {
+    jest.mocked(chatAvailable).mockReturnValue(false);
+    await renderScreen();
+
+    expect(screen.queryByRole('switch', { name: 'AI assistant' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'AI assistant' })).toBeNull();
   });
 });

@@ -46,15 +46,23 @@ export function ShowDeletedToggle({
       onPress={() => onChange(!checked)}
       hitSlop={4}
       style={({ pressed }) => [styles.row, pressed && styles.rowPressed]}>
-      <View style={[styles.track, checked && styles.trackChecked]}>
-        <View style={[styles.knob, checked && styles.knobChecked]} />
-      </View>
+      <SwitchTrack checked={checked} />
       <Text style={styles.label}>
         <Trans comment="A switch that shows only the deleted lists or items (the bin) instead of the live ones. Its label sits beside it on the screen. Fits about 17 characters (14 in Cyrillic): a drawing of the sun and birds sits to its right.">
           Show deleted
         </Trans>
       </Text>
     </Pressable>
+  );
+}
+
+/** The switch's track and knob alone: Account's assistant card draws the same one (task 36). */
+export function SwitchTrack({ checked }: { checked: boolean }) {
+  const styles = useStyles();
+  return (
+    <View style={[styles.track, checked && styles.trackChecked]}>
+      <View style={[styles.knob, checked && styles.knobChecked]} />
+    </View>
   );
 }
 

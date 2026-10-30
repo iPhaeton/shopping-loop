@@ -1,6 +1,6 @@
 import { plural } from '@lingui/core/macro';
 import { Trans, useLingui } from '@lingui/react/macro';
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { ListRenderItemInfo } from 'react-native';
 import { ActivityIndicator, FlatList, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -9,6 +9,7 @@ import { AddBar } from '../components/AddBar';
 import { Band } from '../components/Band';
 import { BarSentence } from '../components/BarSentence';
 import { BlockedBanner } from '../components/BlockedBanner';
+import { ChatButton } from '../components/ChatButton';
 import { CoverageLine } from '../components/CoverageLine';
 import { EmptyState } from '../components/EmptyState';
 import { ErrorBanner } from '../components/ErrorBanner';
@@ -24,6 +25,7 @@ import { SortButtons } from '../components/SortButtons';
 import { SyncBanner } from '../components/SyncBanner';
 import { listLimitSentence } from '../lib/limits';
 import { coverageLine, noMatchesHint, noMatchesTitle, searchSummary } from '../lib/searchCopy';
+import { chatAvailable } from '../lib/supabaseTarget';
 import type { ListsScreenProps } from '../navigation/types';
 import { arrangeLists, isDefaultSort, nextSort, type SortKey } from '../state/arrange';
 import { bandAt } from '../state/bands';
@@ -54,7 +56,7 @@ const PURGE_DAYS = 30;
 /** Lists' sort buttons, left to right in priority order. */
 const SORT_KEYS: readonly SortKey[] = ['az', 'date'];
 
-export function ListsScreen({ navigation }: ListsScreenProps) {
+export function ListsScreen({ navigation, route }: ListsScreenProps) {
   const styles = useStyles();
   const { t } = useLingui();
   const { colors } = useTheme();
@@ -79,8 +81,13 @@ export function ListsScreen({ navigation }: ListsScreenProps) {
   const { unread } = useNotifications();
 
   // Local, and deliberately not remembered: the bin is somewhere you go on purpose, so arriving
-  // here should always show the live lists.
-  const [showDeleted, setShowDeleted] = useState(false);
+  // here should always show the live lists — unless the assistant opened the bin (`showDeleted`,
+  // task 36). Its `open_screen` comes back to this screen with new params rather than mounting
+  // another, so a later navigate is followed too: every one is a new `params` object.
+  const [showDeleted, setShowDeleted] = useState(route.params?.showDeleted ?? false);
+  useEffect(() => {
+    setShowDeleted(route.params?.showDeleted ?? false);
+  }, [route.params]);
   // Screen-local like `showDeleted`: it drives the footer spinner and nothing else. The provider
   // keeps its own guard against a second request.
   const [loadingMore, setLoadingMore] = useState(false);
@@ -417,6 +424,9 @@ export function ListsScreen({ navigation }: ListsScreenProps) {
         onEndReached={more && !loadingMore ? () => void loadNextPage() : undefined}
         onEndReachedThreshold={0.5}
       />
+
+      {/* Over the rows, outside the list: the tall footer already lets the last row clear it. */}
+      {chatAvailable() ? <ChatButton onPress={() => navigation.navigate('Chat')} /> : null}
     </View>
   );
 }

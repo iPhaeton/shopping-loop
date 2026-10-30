@@ -5,6 +5,8 @@ import { join } from 'node:path';
 import { messages as pseudoMessages } from '../locales/pseudo/messages';
 import {
   AUTH_SAMPLES,
+  CHAT_CODES,
+  chatMessage,
   DATABASE_MESSAGES,
   EDGE_FUNCTION_CODES,
   NOT_DISPLAYED,
@@ -72,6 +74,22 @@ function answeredByTheEdgeFunctions(): { mapped: ServerFailure[]; revoked: Serve
   return { mapped, revoked: [{ code: revoked[1], message: revoked[2] }] };
 }
 
+/**
+ * `FAILURES` in the `chat` function (task 36), sliced the way `apple.ts`'s is. Its messages are quoted
+ * either way, and the stream-only codes have `status: null`.
+ */
+function answeredByTheChat(): ServerFailure[] {
+  const protocol = readFileSync(join(ROOT, 'supabase', 'functions', 'chat', 'protocol.ts'), 'utf8');
+  const start = protocol.indexOf('const FAILURES = {');
+  const failures = protocol.slice(start, protocol.indexOf('} as const;', start));
+  return [
+    ...failures.matchAll(/(\w+):\s*\{\s*status:\s*(?:\d+|null),\s*message:\s*("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')/g),
+  ].map(([, code, quoted]) => ({
+    code,
+    message: quoted.startsWith('"') ? (JSON.parse(quoted) as string) : quoted.slice(1, -1).replace(/\\'/g, "'"),
+  }));
+}
+
 const notDisplayed: ServerFailure[] = Object.entries(NOT_DISPLAYED).flatMap(([code, texts]) =>
   Object.keys(texts).map((message) => ({ code, message }))
 );
@@ -111,6 +129,29 @@ describe('the Edge Functions', () => {
 
   it('answers a revoked session in the words that are never shown', () => {
     expect(keys(revoked)).toEqual(keys(notDisplayed));
+  });
+});
+
+describe('the chat function', () => {
+  const answered = answeredByTheChat();
+
+  it('has every code it answers with mapped, in its own English', () => {
+    expect(answered.length).toBeGreaterThanOrEqual(9);
+    expect(answered.map(({ code }) => code).sort()).toEqual([...CHAT_CODES].sort());
+    for (const { code, message } of answered) {
+      expect(chatMessage(code!, { resetsAt: 'midnight UTC' })).toBe(message);
+    }
+  });
+
+  it('says when the allowance resets in the time it is given', () => {
+    expect(chatMessage('over_quota', { resetsAt: '1:00 AM' })).toBe(
+      "You've used today's assistant allowance. It resets at 1:00 AM."
+    );
+  });
+
+  it('knows nothing of a code a newer server might add, or of Apple\'s', () => {
+    expect(chatMessage('apple_not_linked', { resetsAt: '' })).toBeNull();
+    expect(chatMessage('constructor', { resetsAt: '' })).toBeNull();
   });
 });
 
@@ -165,6 +206,14 @@ describe('in pseudo', () => {
       const text = recognise(failure);
       expect(text).not.toBeNull();
       expect(text).not.toBe(failure.message);
+    }
+  });
+
+  it('comes from the catalog for the chat too', () => {
+    for (const { code, message } of answeredByTheChat()) {
+      const text = chatMessage(code!, { resetsAt: 'midnight UTC' });
+      expect(text).not.toBeNull();
+      expect(text).not.toBe(message);
     }
   });
 });

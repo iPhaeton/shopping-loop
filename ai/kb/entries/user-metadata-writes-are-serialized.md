@@ -5,7 +5,7 @@ type: gotcha
 status: current
 tags: [auth, supabase, apple, i18n, concurrency]
 sources: [ai/tasks/29-languages/implementation-log-step-6.md, 1b1ded3, src/lib/userMetadata.ts, src/lib/appleSignIn.ts]
-last_verified: 2026-10-14
+last_verified: 2026-10-30
 verify: grep -q 'queue.then(() => supabase.auth.updateUser({ data }))' src/lib/userMetadata.ts && test -z "$(grep -rl 'updateUser(' src | grep -v '\.test\.' | grep -vx 'src/lib/userMetadata.ts')" && grep -q 'saveUserMetadata({ full_name: name })' src/lib/appleSignIn.ts
 related: [email-language-is-the-saved-account-locale]
 indexed: false
@@ -27,3 +27,5 @@ app's language (`useAccountLocale`,
 one, so a new writer must use it too, never a bare `supabase.auth.updateUser`. The `verify:` fails
 on any `updateUser(` call in non-test `src/` outside that module. Retire this entry if GoTrue gains
 a locked merge or auth-js queues `updateUser` again.
+
+**A `null` value deletes the key.** GoTrue removes a `user_metadata` key sent as `null` rather than storing `null` (local stack, 2026-10-30: after `saveUserMetadata({ ai_chat_consent: null })`, `raw_user_meta_data ? 'ai_chat_consent'` was false). The assistant's consent (D9) is `user_metadata.ai_chat_consent = { version: 1, at }`, written and withdrawn only through `saveUserMetadata`; read "withdrawn" as the key being absent.

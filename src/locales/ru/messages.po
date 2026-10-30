@@ -112,6 +112,16 @@ msgstr "{days, plural, one {Удаленные списки хранятся з�
 msgid "{hours, plural, other {# h ago}}"
 msgstr "{hours, plural, one {# ч назад} few {# ч назад} many {# ч назад} other {# ч назад}}"
 
+#. A note in the AI assistant chat: the assistant changed how one list's items are sorted. {list} is the list's name as the person typed it: never inflect it. {order} is the label of the sort button now lit, as the list's screen shows it (e.g. A–Z, To Do First). Say what happened without a subject.
+#: src/state/chatNotes.ts
+msgid "{list} sorted {order}"
+msgstr ""
+
+#. A note in the AI assistant chat: the assistant sorted one list's items by date only. {list} is the list's name as the person typed it: never inflect it. Say what happened without a subject.
+#: src/state/chatNotes.ts
+msgid "{list} sorted by date"
+msgstr ""
+
 #. VoiceOver only: a list someone else shared with this person. {listName} is the list's name as typed: never inflect it.
 #: src/components/ListRow.tsx
 msgid "{listName}, shared with you"
@@ -250,7 +260,9 @@ msgid "A to Z"
 msgstr "От А до Я"
 
 #. Sort button, alphabetical: the first and last letters of the alphabet. Fits about 10 characters.
+#. Sort button, alphabetical: the first and last letters of the alphabet. Fits about 10 characters.
 #: src/components/SortButtons.tsx
+#: src/state/chatNotes.ts
 msgid "A–Z"
 msgstr "А–Я"
 
@@ -272,9 +284,11 @@ msgstr "Принятие…"
 #. The Account screen's title, and the label of the button that opens it.
 #. The Account screen's title, and the label of the button that opens it.
 #. The Account screen's title, and the label of the button that opens it.
+#. The Account screen's title, and the label of the button that opens it.
 #: src/navigation/RootNavigator.tsx
 #: src/screens/AccountScreen.tsx
 #: src/screens/ListsScreen.tsx
+#: src/state/chatNotes.ts
 msgid "Account"
 msgstr "Учетная запись"
 
@@ -288,10 +302,20 @@ msgstr "Добавить"
 msgid "Add an item"
 msgstr "Добавить товар"
 
+#. An example request to the AI assistant, on a new chat: tapping it puts it in the box to edit and send. Fits about 30 characters (26 in Cyrillic): one pill wide. A request a person would type; it names no list and no person.
+#: src/screens/ChatScreen.tsx
+msgid "Add milk and eggs to my list"
+msgstr ""
+
 #. Under the title of an empty list, for someone who can add to it.
 #: src/screens/ListDetailScreen.tsx
 msgid "Add your first item above."
 msgstr "Добавьте первый товар выше."
+
+#. The AI assistant's name: the Chat screen's title, the label of the round button that opens it, and the label of its switch on Account. Fits about 16 characters (14 in Cyrillic): set large as the title, and small between Back and New chat while typing. It must say plainly this is an AI, never a person's name.
+#: src/components/assistantName.ts
+msgid "AI assistant"
+msgstr ""
 
 #. Label (noun) of the picker that chooses the light theme, the dark theme, or Auto.
 #: src/screens/AccountScreen.tsx
@@ -333,15 +357,24 @@ msgstr "в роли редактора"
 msgid "as an owner"
 msgstr "в роли владельца"
 
+#. Placeholder of the box the message to the AI assistant is typed in. Fits about 30 characters on one line.
+#: src/screens/ChatScreen.tsx
+msgid "Ask about your lists"
+msgstr ""
+
+#. Appearance picker option: switches between the light and dark themes at sunrise and sunset. Fits about 8 characters, one of three equal segments.
 #. Appearance picker option: switches between the light and dark themes at sunrise and sunset. Fits about 8 characters, one of three equal segments.
 #: src/screens/AccountScreen.tsx
+#: src/state/chatNotes.ts
 msgid "Auto"
 msgstr "Авто"
 
 #. VoiceOver only: the round arrow button that goes back to the previous screen.
 #. VoiceOver only: the round arrow button that goes back to the previous screen.
 #. VoiceOver only: the round arrow button that goes back to the previous screen.
+#. VoiceOver only: the round arrow button that goes back to the previous screen.
 #: src/components/ScreenHeader.tsx
+#: src/screens/ChatScreen.tsx
 #: src/screens/ListDetailScreen.tsx
 #: src/screens/SharingScreen.tsx
 msgid "Back"
@@ -361,10 +394,12 @@ msgstr "Заблокировать: {name}"
 #. The Blocked people screen: its title, and the buttons that open it from Account and Notifications. Fits about 15 characters (13 in Cyrillic): the screen's title is set large.
 #. The Blocked people screen: its title, and the buttons that open it from Account and Notifications. Fits about 15 characters (13 in Cyrillic): the screen's title is set large.
 #. The Blocked people screen: its title, and the buttons that open it from Account and Notifications. Fits about 15 characters (13 in Cyrillic): the screen's title is set large.
+#. The Blocked people screen: its title, and the buttons that open it from Account and Notifications. Fits about 15 characters (13 in Cyrillic): the screen's title is set large.
 #: src/navigation/RootNavigator.tsx
 #: src/screens/AccountScreen.tsx
 #: src/screens/BlockedPeopleScreen.tsx
 #: src/screens/NotificationsScreen.tsx
+#: src/state/chatNotes.ts
 msgid "Blocked people"
 msgstr "Чёрный список"
 
@@ -488,7 +523,9 @@ msgid "Date"
 msgstr "Дата"
 
 #. Appearance picker option: the light theme. Fits about 9 characters, one of three equal segments.
+#. Appearance picker option: the light theme. Fits about 9 characters, one of three equal segments.
 #: src/screens/AccountScreen.tsx
+#: src/state/chatNotes.ts
 msgid "Day"
 msgstr "День"
 
@@ -595,6 +632,11 @@ msgstr "Адрес e-mail"
 msgid "Go back and pick a list from the list screen."
 msgstr "Вернитесь назад и выберите список на экране списков."
 
+#. The first card of a new AI assistant chat: what it is and what it can do. It says it is an AI and can be wrong; never give it a name or a gender.
+#: src/screens/ChatScreen.tsx
+msgid "I'm an AI assistant for your lists. I can add, tick off and remove items, make and share lists, and change settings, all from a message. I can get things wrong, so check what I've done."
+msgstr ""
+
 #. Under the title when there are no notifications.
 #: src/screens/NotificationsScreen.tsx
 msgid "Invitations to shared lists show up here."
@@ -672,6 +714,16 @@ msgstr "Название списка"
 msgid "List not found"
 msgstr "Список не найден"
 
+#. A note in the AI assistant chat: the assistant changed how the My Lists screen sorts. {order} is the label of the sort button now lit, as that screen shows it (e.g. A–Z, Z–A). Say what happened without a subject.
+#: src/state/chatNotes.ts
+msgid "Lists sorted {order}"
+msgstr ""
+
+#. A note in the AI assistant chat: the assistant sorted the My Lists screen by date only. Say what happened without a subject.
+#: src/state/chatNotes.ts
+msgid "Lists sorted by date"
+msgstr ""
+
 #. VoiceOver only: a spinner while the blocked people load.
 #: src/screens/BlockedPeopleScreen.tsx
 msgid "Loading blocked people"
@@ -722,6 +774,16 @@ msgstr "Загрузка участников с доступом"
 msgid "Loading your lists"
 msgstr "Загрузка списков"
 
+#. A line with a spinner in the AI assistant chat, while the assistant reads the lists or other data. VoiceOver reads it once.
+#: src/state/chatNotes.ts
+msgid "Looking things up…"
+msgstr ""
+
+#. A line with a spinner in the AI assistant chat, while the assistant changes something. VoiceOver reads it once.
+#: src/state/chatNotes.ts
+msgid "Making changes…"
+msgstr ""
+
 #. VoiceOver only: the hint on an unticked item, saying what a tap does.
 #: src/components/ItemRow.tsx
 msgid "Marks this item as done"
@@ -732,10 +794,17 @@ msgstr "Отмечает этот товар как купленный"
 msgid "Marks this item as not done"
 msgstr "Отмечает этот товар как некупленный"
 
+#. VoiceOver only: the box the message to the AI assistant is typed in.
+#: src/screens/ChatScreen.tsx
+msgid "Message the assistant"
+msgstr ""
+
+#. Title (heading) of the app's main screen, which shows every list of the person's. Set large beside three round buttons: fits about 10 characters (9 in Cyrillic), so a plain 'Lists' is fine where 'My Lists' runs longer.
 #. Title (heading) of the app's main screen, which shows every list of the person's. Set large beside three round buttons: fits about 10 characters (9 in Cyrillic), so a plain 'Lists' is fine where 'My Lists' runs longer.
 #. Title (heading) of the app's main screen, which shows every list of the person's. Set large beside three round buttons: fits about 10 characters (9 in Cyrillic), so a plain 'Lists' is fine where 'My Lists' runs longer.
 #: src/navigation/RootNavigator.tsx
 #: src/screens/ListsScreen.tsx
+#: src/state/chatNotes.ts
 msgid "My Lists"
 msgstr "Списки"
 
@@ -751,6 +820,11 @@ msgstr "Имя"
 #: src/screens/ListsScreen.tsx
 msgid "Name your first list above — for example, Groceries."
 msgstr "Назовите первый список выше — например, «Продукты»."
+
+#. Button in the AI assistant chat: starts a new, empty conversation. Fits about 12 characters (10 in Cyrillic): beside Back and the small title while typing.
+#: src/screens/ChatScreen.tsx
+msgid "New chat"
+msgstr ""
 
 #. VoiceOver only: the round + button that shows the field for adding an item.
 #: src/screens/ListDetailScreen.tsx
@@ -778,7 +852,9 @@ msgid "Newest first"
 msgstr "Сначала новые"
 
 #. Appearance picker option: the dark theme. Fits about 9 characters, one of three equal segments.
+#. Appearance picker option: the dark theme. Fits about 9 characters, one of three equal segments.
 #: src/screens/AccountScreen.tsx
+#: src/state/chatNotes.ts
 msgid "Night"
 msgstr "Ночь"
 
@@ -827,6 +903,11 @@ msgstr "Вы больше не можете добавлять товары в �
 msgid "not allowed to change this item"
 msgstr "Вы больше не можете изменять этот товар."
 
+#. Button on the AI assistant consent sheet: leaves the assistant off. Fits about 26 characters (22 in Cyrillic): full width.
+#: src/components/ConsentSheet.tsx
+msgid "Not now"
+msgstr ""
+
 #. Shown in place of the account's name while it has none yet.
 #: src/screens/AccountScreen.tsx
 msgid "Not set"
@@ -847,9 +928,11 @@ msgstr "В этом списке пусто"
 #. The Notifications screen: its title, and the label of the bell button that opens it.
 #. The Notifications screen: its title, and the label of the bell button that opens it.
 #. The Notifications screen: its title, and the label of the bell button that opens it.
+#. The Notifications screen: its title, and the label of the bell button that opens it.
 #: src/navigation/RootNavigator.tsx
 #: src/screens/ListsScreen.tsx
 #: src/screens/NotificationsScreen.tsx
+#: src/state/chatNotes.ts
 msgid "Notifications"
 msgstr "Уведомления"
 
@@ -857,6 +940,12 @@ msgstr "Уведомления"
 #: src/components/SortButtons.tsx
 msgid "Off"
 msgstr "Выкл."
+
+#. The AI assistant's state on Account, under its name: turned off. A short word.
+#: src/screens/AccountScreen.tsx
+msgctxt "setting"
+msgid "Off"
+msgstr ""
 
 #. VoiceOver only: a sort order in force, by date added.
 #: src/lib/searchCopy.ts
@@ -867,6 +956,12 @@ msgstr "сначала старые"
 #: src/components/SortButtons.tsx
 msgid "Oldest first"
 msgstr "Сначала старые"
+
+#. The AI assistant's state on Account, under its name: turned on. A short word.
+#: src/screens/AccountScreen.tsx
+msgctxt "setting"
+msgid "On"
+msgstr ""
 
 #. A refusal from the server on the Sharing screen, when someone who is no longer an owner changes a member's role. The English is the database's own words, lowercase with no full stop: write a natural sentence, capitalised and punctuated as your language's UI would be.
 #: src/lib/serverMessages.ts
@@ -913,6 +1008,36 @@ msgstr "Только владелец может переименовать эт
 msgid "Open {listName}"
 msgstr "Открыть «{listName}»"
 
+#. A note in the AI assistant chat: the assistant opened a list's screen. {list} is the list's name as the person typed it: never inflect it. Say what happened without a subject.
+#: src/state/chatNotes.ts
+msgid "Opened {list}"
+msgstr ""
+
+#. A note in the AI assistant chat: the assistant opened a page of ShoppingLoop's website in the browser. {page} is the link's name as Account shows it (Privacy Policy, Terms of Use, Support). Say what happened without a subject.
+#: src/state/chatNotes.ts
+msgid "Opened {page}"
+msgstr ""
+
+#. A note in the AI assistant chat: the assistant opened a screen of the app. {screen} is that screen's title as the app shows it (My Lists, Account, Notifications, Blocked people). Say what happened without a subject.
+#: src/state/chatNotes.ts
+msgid "Opened {screen}"
+msgstr ""
+
+#. A note in the AI assistant chat: the assistant opened the deleted items (the bin) of a list. {list} is the list's name as the person typed it: never inflect it. Say what happened without a subject.
+#: src/state/chatNotes.ts
+msgid "Opened deleted items in {list}"
+msgstr ""
+
+#. A note in the AI assistant chat: the assistant opened the deleted lists (the bin) on the My Lists screen. Say what happened without a subject.
+#: src/state/chatNotes.ts
+msgid "Opened deleted lists"
+msgstr ""
+
+#. A note in the AI assistant chat: the assistant opened the Sharing screen (who has access to a list) for a list. {list} is the list's name as the person typed it: never inflect it. Say what happened without a subject.
+#: src/state/chatNotes.ts
+msgid "Opened Sharing for {list}"
+msgstr ""
+
 #. Unique: no two accounts can have the same name.
 #: src/screens/SetNameScreen.tsx
 msgid "Other people in your lists will see this. It has to be unique."
@@ -956,7 +1081,11 @@ msgid "please enter a name"
 msgstr "Введите имя."
 
 #. Link at the foot of the Account screen: opens ShoppingLoop's Privacy Policy on its website. Use this document's usual name in this language. The links wrap onto another line when they don't fit.
+#. Link at the foot of the Account screen: opens ShoppingLoop's Privacy Policy on its website. Use this document's usual name in this language. The links wrap onto another line when they don't fit.
+#. Link at the foot of the Account screen: opens ShoppingLoop's Privacy Policy on its website. Use this document's usual name in this language. The links wrap onto another line when they don't fit.
+#: src/components/ConsentSheet.tsx
 #: src/screens/AccountScreen.tsx
+#: src/state/chatNotes.ts
 msgid "Privacy Policy"
 msgstr "Политика конфиденциальности"
 
@@ -1071,6 +1200,11 @@ msgstr "Поиск списков"
 msgid "Searching {query}"
 msgstr "Поиск: {query}"
 
+#. VoiceOver only: the round button that sends the message to the AI assistant.
+#: src/screens/ChatScreen.tsx
+msgid "Send"
+msgstr ""
+
 #. Button: emails a sign-in code to the address typed. A full-width button.
 #: src/screens/SignInScreen.tsx
 msgid "Send code"
@@ -1097,6 +1231,11 @@ msgstr "Сделать редактором: {name}"
 #: src/screens/ListDetailScreen.tsx
 msgid "Share"
 msgstr "Поделиться"
+
+#. An example request to the AI assistant, on a new chat: tapping it puts it in the box to edit and send. Fits about 30 characters (26 in Cyrillic): one pill wide. A request a person would type; it names no list and no person.
+#: src/screens/ChatScreen.tsx
+msgid "Share a list with a friend"
+msgstr ""
 
 #. VoiceOver only: the Share button beside the email address, which opens the system share sheet.
 #: src/screens/AccountScreen.tsx
@@ -1175,6 +1314,11 @@ msgstr "Выход…"
 msgid "Six-digit code"
 msgstr "Шестизначный код"
 
+#. A note in the AI assistant chat: some changes made on this phone haven't reached the server yet, so the assistant answers without them.
+#: src/state/chatNotes.ts
+msgid "Some changes on this phone aren't saved yet. The assistant can't see them."
+msgstr ""
+
 #. VoiceOver only: the sort button that sorts by when each was added.
 #: src/components/SortButtons.tsx
 msgid "Sort by date added"
@@ -1195,13 +1339,32 @@ msgstr "Сортировать по отметке «куплено»"
 msgid "Start typing a name"
 msgstr "Начните вводить имя"
 
+#. VoiceOver only: the round button that stops the AI assistant while it answers.
+#: src/screens/ChatScreen.tsx
+msgid "Stop"
+msgstr ""
+
+#. A note in the AI assistant chat after the person pressed Stop: what the assistant had already changed stays changed.
+#: src/state/chatNotes.ts
+msgid "Stopped. Changes made so far are kept."
+msgstr ""
+
+#. Link at the foot of the Account screen: opens the help page on ShoppingLoop's website, with answers to common questions and the support email address. A short word.
 #. Link at the foot of the Account screen: opens the help page on ShoppingLoop's website, with answers to common questions and the support email address. A short word.
 #: src/screens/AccountScreen.tsx
+#: src/state/chatNotes.ts
 msgid "Support"
 msgstr "Поддержка"
 
+#. An example request to the AI assistant, on a new chat: tapping it puts it in the box to edit and send. Fits about 30 characters (26 in Cyrillic): one pill wide. A request a person would type; it names no list and no person.
+#: src/screens/ChatScreen.tsx
+msgid "Switch to the night theme"
+msgstr ""
+
+#. Link at the foot of the Account screen: opens ShoppingLoop's Terms of Use on its website. Use this document's usual name in this language. The links wrap onto another line when they don't fit.
 #. Link at the foot of the Account screen: opens ShoppingLoop's Terms of Use on its website. Use this document's usual name in this language. The links wrap onto another line when they don't fit.
 #: src/screens/AccountScreen.tsx
+#: src/state/chatNotes.ts
 msgid "Terms of Use"
 msgstr "Условия использования"
 
@@ -1240,12 +1403,62 @@ msgstr "Это имя уже занято."
 msgid "that person is not a member of this list"
 msgstr "Этот пользователь не является участником этого списка."
 
+#. A notice in the AI assistant chat: answering the message took more steps than one turn allows.
+#: src/lib/serverMessages.ts
+msgid "That took too many steps. Try asking in smaller parts."
+msgstr ""
+
+#. A notice in the AI assistant chat: the AI declined to answer the message.
+#: src/lib/serverMessages.ts
+msgid "The assistant can't help with that."
+msgstr ""
+
+#. An error in the AI assistant chat: the server could not read what this version of the app sent.
+#: src/lib/serverMessages.ts
+msgid "The assistant couldn't read that request. Update the app and try again."
+msgstr ""
+
+#. A notice in the AI assistant chat, above a New chat button: the assistant changed on the server, so this conversation cannot go on.
+#: src/lib/serverMessages.ts
+msgid "The assistant has been updated. Start a new chat."
+msgstr ""
+
+#. The AI assistant consent sheet, first line: what the assistant is. It must say plainly it is an AI and can be wrong.
+#: src/components/ConsentSheet.tsx
+msgid "The assistant is an AI. It can make mistakes, so check what it does."
+msgstr ""
+
+#. An error in the AI assistant chat: the AI service could not be reached or is overloaded.
+#: src/lib/serverMessages.ts
+msgid "The assistant isn't available right now. Try again in a minute."
+msgstr ""
+
+#. An error in the AI assistant chat: the server is missing its settings for the assistant.
+#: src/lib/serverMessages.ts
+msgid "The assistant isn't set up on the server."
+msgstr ""
+
 #. Title when the bin (the deleted lists or items) is empty.
 #. Title when the bin (the deleted lists or items) is empty.
 #: src/screens/ListDetailScreen.tsx
 #: src/screens/ListsScreen.tsx
 msgid "The bin is empty"
 msgstr "Корзина пуста"
+
+#. A note in the AI assistant chat when the connection was lost before the answer finished: what the assistant had already changed stays changed.
+#: src/state/chatNotes.ts
+msgid "The connection dropped. Changes made so far are kept."
+msgstr ""
+
+#. A note in the AI assistant chat: the assistant changed the theme. {theme} is the theme's name as the Appearance picker shows it (Day, Night or Auto). Say what happened without a subject: never a form that gives the app or the assistant a gender.
+#: src/state/chatNotes.ts
+msgid "Theme set to {theme}"
+msgstr ""
+
+#. The AI assistant consent sheet: each account may use the assistant only so much per day.
+#: src/components/ConsentSheet.tsx
+msgid "There's a daily limit on how much you can use it."
+msgstr ""
 
 #. A refusal from the server on the Sharing screen: the person being invited is already a member of the list. "they" is one person whose gender is unknown: avoid gendered forms. The English is the database's own words, lowercase with no full stop: write a natural sentence, capitalised and punctuated as your language's UI would be.
 #: src/lib/serverMessages.ts
@@ -1266,6 +1479,11 @@ msgstr "Эта учетная запись не использует вход с
 #: src/screens/AccountScreen.tsx
 msgid "This address hides your real email. On another iPhone, use Sign in with Apple. On Android or the web, sign in with this address, and Apple forwards the code to your inbox."
 msgstr "Этот адрес скрывает Ваш настоящий e-mail. На другом iPhone используйте функцию «Вход с Apple». На Android или в веб-версии войдите с этим адресом — Apple перешлет код на Ваш почтовый ящик."
+
+#. A notice in the AI assistant chat, above a New chat button: the conversation has grown too long to go on.
+#: src/lib/serverMessages.ts
+msgid "This chat is long. Start a new one."
+msgstr ""
 
 #. A refusal from the server on the Notifications or Sharing screen: the invitation was already answered or withdrawn. The English is the database's own words, lowercase with no full stop: write a natural sentence, capitalised and punctuated as your language's UI would be.
 #: src/lib/serverMessages.ts
@@ -1297,6 +1515,11 @@ msgstr "Этот список в корзине. При восстановлен
 msgid "This signs every device out, not just this one."
 msgstr "Выход будет выполнен на всех устройствах, а не только на этом."
 
+#. The AI assistant consent sheet: what leaves the phone and where it goes. Anthropic is a company name: never translate it. Keep every item the sentence lists; the privacy policy says the same.
+#: src/components/ConsentSheet.tsx
+msgid "To answer you, it sends your messages to Anthropic, in the USA, with what it reads to answer them: list and item names, and the names of people on your shared lists and in invitations, including what other members typed."
+msgstr ""
+
 #. VoiceOver only: a sort order in force, items still to do before done ones.
 #: src/lib/searchCopy.ts
 msgid "to do first"
@@ -1308,7 +1531,9 @@ msgid "To do first"
 msgstr "Сначала некупленные"
 
 #. Sort button: items still to do go first. Fits about 11 characters (10 in Cyrillic), one of three equal buttons: anything longer is cut off.
+#. Sort button: items still to do go first. Fits about 11 characters (10 in Cyrillic), one of three equal buttons: anything longer is cut off.
 #: src/components/SortButtons.tsx
+#: src/state/chatNotes.ts
 msgid "To Do First"
 msgstr "Активные"
 
@@ -1323,7 +1548,9 @@ msgid "To do last"
 msgstr "Сначала купленные"
 
 #. Sort button (lit): items still to do go last, so done items come first. Fits about 11 characters (10 in Cyrillic), one of three equal buttons: anything longer is cut off.
+#. Sort button (lit): items still to do go last, so done items come first. Fits about 11 characters (10 in Cyrillic), one of three equal buttons: anything longer is cut off.
 #: src/components/SortButtons.tsx
+#: src/state/chatNotes.ts
 msgid "To Do Last"
 msgstr "Куплено"
 
@@ -1336,6 +1563,26 @@ msgstr "Код недействителен или устарел."
 #: src/components/CoverageLine.tsx
 msgid "Try again"
 msgstr "Повторить"
+
+#. A small heading on a new AI assistant chat, above example requests to tap.
+#: src/screens/ChatScreen.tsx
+msgid "Try asking"
+msgstr ""
+
+#. Button on the AI assistant consent sheet: agrees and turns the assistant on. Fits about 26 characters (22 in Cyrillic): full width.
+#: src/components/ConsentSheet.tsx
+msgid "Turn on"
+msgstr ""
+
+#. Title of the sheet that asks before the AI assistant is turned on. Two lines at most.
+#: src/components/ConsentSheet.tsx
+msgid "Turn on the AI assistant?"
+msgstr ""
+
+#. An error in the AI assistant chat: the assistant is turned off for this account, so it must be turned on before a message can be sent.
+#: src/lib/serverMessages.ts
+msgid "Turn on the assistant first."
+msgstr ""
 
 #. Under the email field on the sign-in screen: what was typed is not an email address.
 #: src/lib/serverMessages.ts
@@ -1376,6 +1623,11 @@ msgstr "Мы отправили шестизначный код на {address}."
 #: src/screens/SignInScreen.tsx
 msgid "We'll email you a six-digit code. No password needed."
 msgstr "Мы отправим Вам шестизначный код по e-mail. Пароль не нужен."
+
+#. An example request to the AI assistant, on a new chat: tapping it puts it in the box to edit and send. Fits about 30 characters (26 in Cyrillic): one pill wide. A request a person would type; it names no list and no person.
+#: src/screens/ChatScreen.tsx
+msgid "What's still left to buy?"
+msgstr ""
 
 #. Button (verb) in a confirm: withdraws the invitation. Fits about 12 characters, half of a row.
 #: src/screens/SharingScreen.tsx
@@ -1429,6 +1681,11 @@ msgstr "У Вас уже есть этот список."
 msgid "you are not a member of this list"
 msgstr "Вы не являетесь участником этого списка."
 
+#. The AI assistant consent sheet, last line. "Account" is the name of the Account screen.
+#: src/components/ConsentSheet.tsx
+msgid "You can turn it off any time in Account."
+msgstr ""
+
 #. Shown when someone who can only read a list tries to change it.
 #. Shown when someone who can only read a list tries to change it.
 #. Shown when someone who can only read a list tries to change it.
@@ -1452,6 +1709,11 @@ msgstr "Вы присоединились"
 msgid "You need a connection to answer an invitation."
 msgstr "Чтобы ответить на приглашение, нужно подключение к сети."
 
+#. Shown when turning the AI assistant on or off failed for lack of a connection.
+#: src/state/ChatContext.tsx
+msgid "You need a connection to change this setting."
+msgstr ""
+
 #. Shown when a change to who has access failed for lack of a connection.
 #: src/screens/SharingScreen.tsx
 msgid "You need a connection to change who has access."
@@ -1463,7 +1725,9 @@ msgid "You need a connection to change your name."
 msgstr "Чтобы изменить имя, нужно подключение к сети."
 
 #. Shown when deleting the account failed for lack of a connection.
+#. Shown when deleting the account failed for lack of a connection.
 #: src/screens/AccountScreen.tsx
+#: src/state/ChatContext.tsx
 msgid "You need a connection to delete your account."
 msgstr "Чтобы удалить учетную запись, нужно подключение к сети."
 
@@ -1502,6 +1766,16 @@ msgstr "Выполнен выход на другом устройстве."
 msgid "You'll lose access to this list until someone invites you again."
 msgstr "Вы потеряете доступ к этому списку, пока Вас снова не пригласят."
 
+#. An error in the AI assistant chat: the phone couldn't reach the server, so the message, which is back in the box to type in, wasn't sent.
+#: src/state/chatNotes.ts
+msgid "You're offline. Your message wasn't sent."
+msgstr ""
+
+#. A notice in the AI assistant chat: this account has used its daily allowance of the assistant. {time} is a clock time in the phone's own format (e.g. 01:00 or 1:00 AM): when the allowance starts again, at midnight UTC.
+#: src/lib/serverMessages.ts
+msgid "You've used today's assistant allowance. It resets at {time}."
+msgstr ""
+
 #. Placeholder of the email field: an example address. Localize it if your language has a usual example, keeping it a valid address.
 #: src/screens/SignInScreen.tsx
 msgid "you@example.com"
@@ -1511,6 +1785,11 @@ msgstr "you@example.com"
 #: src/screens/SignInScreen.tsx
 msgid "Your account was deleted."
 msgstr "Ваша учетная запись удалена."
+
+#. Under the AI assistant switch on Account: where messages go, and what turning it off does. Anthropic is a company name: never translate it.
+#: src/screens/AccountScreen.tsx
+msgid "Your messages, and what the assistant reads to answer them, go to Anthropic. Turning it off clears the chat."
+msgstr ""
 
 #. Placeholder and label of the field holding the name other people see for this account.
 #. Placeholder and label of the field holding the name other people see for this account.
@@ -1529,6 +1808,8 @@ msgid "Z to A"
 msgstr "От Я до А"
 
 #. Sort button (lit), reverse alphabetical: the last and first letters of the alphabet. Fits about 10 characters.
+#. Sort button (lit), reverse alphabetical: the last and first letters of the alphabet. Fits about 10 characters.
 #: src/components/SortButtons.tsx
+#: src/state/chatNotes.ts
 msgid "Z–A"
 msgstr "Я–А"

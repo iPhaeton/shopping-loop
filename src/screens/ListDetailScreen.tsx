@@ -8,6 +8,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AddBar } from '../components/AddBar';
 import { BarSentence } from '../components/BarSentence';
 import { BlockedBanner } from '../components/BlockedBanner';
+import { CHAT_CLEARANCE, ChatButton } from '../components/ChatButton';
 import { CoverageLine } from '../components/CoverageLine';
 import { EmptyState } from '../components/EmptyState';
 import { ErrorBanner } from '../components/ErrorBanner';
@@ -23,6 +24,7 @@ import { SkyFill } from '../components/Sky';
 import { SortButtons } from '../components/SortButtons';
 import { SyncBanner } from '../components/SyncBanner';
 import { coverageLine, noMatchesHint, noMatchesTitle, searchSummary } from '../lib/searchCopy';
+import { chatAvailable } from '../lib/supabaseTarget';
 import type { ListDetailScreenProps } from '../navigation/types';
 import { arrangeItems, isDefaultSort, nextSort, type SortKey } from '../state/arrange';
 import { bandAt } from '../state/bands';
@@ -92,7 +94,12 @@ export function ListDetailScreen({ navigation, route }: ListDetailScreenProps) {
   const sort = useMemo(() => itemSortFor(listId), [itemSortFor, listId]);
 
   const [renaming, setRenaming] = useState(false);
-  const [showDeleted, setShowDeleted] = useState(false);
+  // The assistant opens a list's bin through `showDeleted` (task 36), and its later `open_screen`
+  // comes back to this screen with new params rather than mounting another: each is followed.
+  const [showDeleted, setShowDeleted] = useState(route.params.showDeleted ?? false);
+  useEffect(() => {
+    setShowDeleted(route.params.showDeleted ?? false);
+  }, [route.params]);
   // Screen-local like `showDeleted`: it drives the footer spinner and nothing else. The provider
   // keeps its own guard against a second request for the same list.
   const [loadingMore, setLoadingMore] = useState(false);
@@ -566,7 +573,8 @@ export function ListDetailScreen({ navigation, route }: ListDetailScreenProps) {
               />
             ) : null
           }
-          contentContainerStyle={{ paddingBottom: insets.bottom + spacing.xl }}
+          // The last row's controls come out from under the floating chat button.
+          contentContainerStyle={{ paddingBottom: insets.bottom + (chatAvailable() ? CHAT_CLEARANCE : spacing.xl) }}
           keyboardShouldPersistTaps="handled"
           onEndReached={more && !loadingMore ? () => void loadNextPage() : undefined}
           onEndReachedThreshold={0.5}
@@ -588,6 +596,8 @@ export function ListDetailScreen({ navigation, route }: ListDetailScreenProps) {
           <SkyFill initialHeight={skyHeight} />
         </View>
       </View>
+
+      {chatAvailable() ? <ChatButton onPress={() => navigation.navigate('Chat', { listId })} /> : null}
     </View>
   );
 }

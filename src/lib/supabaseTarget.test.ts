@@ -159,6 +159,35 @@ it('does not mark production written with a trailing slash', () => {
   expect(onStagingIsolated('ios', true, `${PRODUCTION_URL}/`)).toBe(false);
 });
 
+/** The same isolation, for the assistant's gate (task 36, D8). */
+function chatAvailableIsolated(os: typeof Platform.OS, isDevice: boolean, cloudUrl: string) {
+  let available!: boolean;
+  jest.isolateModules(() => {
+    process.env.EXPO_PUBLIC_SUPABASE_URL_CLOUD = cloudUrl;
+
+    const freshPlatform = (require('react-native') as typeof import('react-native')).Platform;
+    const freshDevice = require('expo-device') as typeof import('expo-device');
+    Object.defineProperty(freshPlatform, 'OS', { value: os, configurable: true, writable: true });
+    Object.defineProperty(freshDevice, 'isDevice', { value: isDevice, configurable: true, writable: true });
+
+    available = (require('./supabaseTarget') as typeof import('./supabaseTarget')).chatAvailable();
+  });
+  return available;
+}
+
+it('offers the assistant on the local stack', () => {
+  expect(chatAvailableIsolated('web', false, PRODUCTION_URL)).toBe(true);
+});
+
+it('offers the assistant on staging', () => {
+  expect(chatAvailableIsolated('ios', true, STAGING_URL)).toBe(true);
+});
+
+it('hides the assistant on production', () => {
+  expect(chatAvailableIsolated('ios', true, PRODUCTION_URL)).toBe(false);
+  expect(chatAvailableIsolated('ios', true, `${PRODUCTION_URL}/`)).toBe(false);
+});
+
 /**
  * The guard that matters most and is easiest to lose in a tidy-up: Metro substitutes
  * `process.env.EXPO_PUBLIC_*` by literal text match, so a key built from a suffix compiles, passes

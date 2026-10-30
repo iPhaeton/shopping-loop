@@ -925,3 +925,12 @@ describe('coming back to the screen', () => {
     expect(listeners.focus).toEqual([]);
   });
 });
+
+/** The AI assistant (task 36): the floating button. */
+it('opens the chat from the floating button', async () => {
+  await renderScreen();
+
+  await fireEvent.press(screen.getByRole('button', { name: 'AI assistant' }));
+
+  expect(navigation.navigate).toHaveBeenCalledWith('Chat');
+});

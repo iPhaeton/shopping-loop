@@ -309,6 +309,81 @@ function fromEdgeFunction(code: string): string | null {
 }
 
 /**
+ * The `chat` function's codes (task 36): `FAILURES` in `supabase/functions/chat/protocol.ts`, the
+ * stream-only `refused` and `turn_limit` included. Their English is that file's messages exactly.
+ *
+ * **A table of their own, not `EDGE_FUNCTIONS`**, because `invalid_request` is also an Apple code
+ * there, with other English, and that table knows a function's answer by its code alone. Only
+ * `chatApi.ts`'s callers read this one, and they know the answer came from `chat`.
+ *
+ * `over_quota` names the moment the allowance resets, which the server can only give in UTC: the app
+ * says it in the device's own zone and clock (`resetsAt`). Given `'midnight UTC'`, the English is
+ * the server's sentence, which is what the drift test checks.
+ */
+const CHAT: Record<string, (resetsAt: string) => string> = {
+  invalid_request: () =>
+    t({
+      comment: 'An error in the AI assistant chat: the server could not read what this version of the app sent.',
+      message: "The assistant couldn't read that request. Update the app and try again.",
+    }),
+  consent_required: () =>
+    t({
+      comment: 'An error in the AI assistant chat: the assistant is turned off for this account, so it must be turned on before a message can be sent.',
+      message: 'Turn on the assistant first.',
+    }),
+  over_quota: (resetsAt) => {
+    const time = resetsAt;
+    return t({
+      comment:
+        "A notice in the AI assistant chat: this account has used its daily allowance of the assistant. {time} is a clock time in the phone's own format (e.g. 01:00 or 1:00 AM): when the allowance starts again, at midnight UTC.",
+      message: `You've used today's assistant allowance. It resets at ${time}.`,
+    });
+  },
+  conversation_outdated: () =>
+    t({
+      comment: 'A notice in the AI assistant chat, above a New chat button: the assistant changed on the server, so this conversation cannot go on.',
+      message: 'The assistant has been updated. Start a new chat.',
+    }),
+  conversation_full: () =>
+    t({
+      comment: 'A notice in the AI assistant chat, above a New chat button: the conversation has grown too long to go on.',
+      message: 'This chat is long. Start a new one.',
+    }),
+  model_unavailable: () =>
+    t({
+      comment: 'An error in the AI assistant chat: the AI service could not be reached or is overloaded.',
+      message: "The assistant isn't available right now. Try again in a minute.",
+    }),
+  refused: () =>
+    t({
+      comment: 'A notice in the AI assistant chat: the AI declined to answer the message.',
+      message: "The assistant can't help with that.",
+    }),
+  turn_limit: () =>
+    t({
+      comment: 'A notice in the AI assistant chat: answering the message took more steps than one turn allows.',
+      message: 'That took too many steps. Try asking in smaller parts.',
+    }),
+  chat_not_configured: () =>
+    t({
+      comment: 'An error in the AI assistant chat: the server is missing its settings for the assistant.',
+      message: "The assistant isn't set up on the server.",
+    }),
+};
+
+/** For the drift test: every `chat` code this module translates. */
+export const CHAT_CODES: readonly string[] = Object.keys(CHAT);
+
+/**
+ * The catalog's text for a `chat` code, in the active language, or `null` for a code this app does
+ * not know — one a newer server added. `resetsAt` is said only by `over_quota`.
+ */
+export function chatMessage(code: string, { resetsAt }: { resetsAt: string }): string | null {
+  const text = own(CHAT, code);
+  return text ? text(resetsAt) : null;
+}
+
+/**
  * GoTrue's errors, by `AuthError.code` — every one in `AUTH_SAMPLES`. A code that only ever means one
  * thing is recognised by the code alone, so a GoTrue that rewords it still gets the translation; a
  * code whose text carries a number has it parsed back into a plural; and a code GoTrue uses for

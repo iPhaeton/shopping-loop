@@ -1,4 +1,5 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import { Keyboard } from 'react-native';
 
 import {
   fetchBlockedUsers,
@@ -6,6 +7,7 @@ import {
   type BlockedCursor,
   type BlockedUser,
 } from '../lib/notificationsApi';
+import { chatAvailable } from '../lib/supabaseTarget';
 import type { BlockedPeopleScreenProps } from '../navigation/types';
 import { useNotifications } from '../state/NotificationsContext';
 import { useSession } from '../state/SessionContext';
@@ -24,6 +26,11 @@ jest.mock('../lib/notificationsApi', () => ({
 }));
 jest.mock('../state/NotificationsContext', () => ({ useNotifications: jest.fn() }));
 jest.mock('../state/SessionContext', () => ({ useSession: jest.fn() }));
+// The assistant's gate (task 36): on in Jest's local target, off for the production case below.
+jest.mock('../lib/supabaseTarget', () => ({
+  ...jest.requireActual('../lib/supabaseTarget'),
+  chatAvailable: jest.fn(() => true),
+}));
 
 const OFFLINE_LOAD = "You need a connection to see who you've blocked.";
 const OFFLINE_ACTION = 'You need a connection to unblock someone.';
@@ -63,7 +70,7 @@ function page(before: BlockedCursor | null | undefined, limit: number) {
 
 const refreshUnread = jest.fn(async () => {});
 const signOut = jest.fn(async () => ({ error: null }));
-const navigation = { goBack: jest.fn() };
+const navigation = { goBack: jest.fn(), navigate: jest.fn() };
 
 beforeEach(() => {
   jest.clearAllMocks();
@@ -316,5 +323,49 @@ describe('unblocking', () => {
 
     expect(screen.getByText("You haven't blocked anyone")).toBeOnTheScreen();
     expect(pages()).toHaveLength(0);
+  });
+});
+
+/**
+ * The AI assistant (task 36): the floating button, the same on all six screens. Its two rules of its
+ * own are checked here, on the plainest of them; every screen suite checks it is there and where it
+ * goes.
+ */
+describe('the floating chat button', () => {
+  afterEach(() => {
+    jest.mocked(chatAvailable).mockReturnValue(true);
+  });
+
+  it('opens the chat', async () => {
+    await renderScreen();
+
+    await fireEvent.press(screen.getByRole('button', { name: 'AI assistant' }));
+
+    expect(navigation.navigate).toHaveBeenCalledWith('Chat');
+  });
+
+  it('hides while the keyboard is up, and comes back after', async () => {
+    const keyboard: Record<string, () => void> = {};
+    const listen = jest.spyOn(Keyboard, 'addListener').mockImplementation(((event: string, listener: () => void) => {
+      keyboard[event] = listener;
+      return { remove: jest.fn() };
+    }) as unknown as typeof Keyboard.addListener);
+    await renderScreen();
+
+    // jest-expo renders as iOS, which says so as the keyboard starts to move.
+    await act(async () => keyboard.keyboardWillShow());
+    expect(screen.queryByRole('button', { name: 'AI assistant' })).toBeNull();
+
+    await act(async () => keyboard.keyboardWillHide());
+    expect(screen.getByRole('button', { name: 'AI assistant' })).toBeOnTheScreen();
+    listen.mockRestore();
+  });
+
+  it('is not there on production', async () => {
+    jest.mocked(chatAvailable).mockReturnValue(false);
+
+    await renderScreen();
+
+    expect(screen.queryByRole('button', { name: 'AI assistant' })).toBeNull();
   });
 });

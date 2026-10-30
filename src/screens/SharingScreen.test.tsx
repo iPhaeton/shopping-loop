@@ -866,3 +866,12 @@ it('re-reads the roster on a nudge naming no particular list', async () => {
 
   expect(fetchMembers).toHaveBeenCalledTimes(2);
 });
+
+/** The AI assistant (task 36): the floating button, which names the list it was opened from. */
+it('opens the chat from the floating button, naming this list', async () => {
+  await renderScreen();
+
+  await fireEvent.press(screen.getByRole('button', { name: 'AI assistant' }));
+
+  expect(navigation.navigate).toHaveBeenCalledWith('Chat', { listId: 'l1' });
+});

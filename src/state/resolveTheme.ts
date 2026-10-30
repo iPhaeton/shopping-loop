@@ -124,7 +124,8 @@ export function describeNextChange(resolved: ResolvedTheme, locale?: string): st
       });
 }
 
-function clockTime(at: Date, timeZone: string | null, locale: string | undefined) {
+/** Also the chat's over-quota notice: when midnight UTC falls on this phone's clock. */
+export function clockTime(at: Date, timeZone: string | null, locale: string | undefined) {
   // The locale's own short time — `06:48` in Poland, `6:48 AM` in the US — not a pattern of ours.
   const options: Intl.DateTimeFormatOptions = { timeStyle: 'short' };
   if (timeZone) {

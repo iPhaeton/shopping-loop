@@ -11,6 +11,7 @@ import { messages as pseudoMessages } from '../locales/pseudo/messages';
 import type { AccountScreenProps, SignInScreenProps } from '../navigation/types';
 import { AccountScreen } from '../screens/AccountScreen';
 import { SignInScreen } from '../screens/SignInScreen';
+import { useChat } from '../state/ChatContext';
 import { SessionProvider } from '../state/SessionContext';
 import { ThemeProvider } from '../state/ThemeContext';
 
@@ -40,6 +41,8 @@ jest.mock('../lib/appleSignIn', () => ({
   signInWithApple: jest.fn(),
 }));
 jest.mock('../lib/deviceTimeZone', () => ({ deviceTimeZone: jest.fn() }));
+// Account's assistant card reads the conversation's provider, which lives above the navigator.
+jest.mock('../state/ChatContext', () => ({ useChat: jest.fn() }));
 jest.mock('../lib/profileApi', () => ({
   fetchProfile: jest.fn(),
   setName: jest.fn(),
@@ -165,6 +168,11 @@ describe('Sign in in pseudo', () => {
 describe('Account in pseudo', () => {
   beforeEach(() => {
     auth.getSession.mockResolvedValue({ data: { session: { user: { id: 'u1', email: RELAY } } } });
+    jest.mocked(useChat).mockReturnValue({
+      consented: false,
+      turnOn: jest.fn(async () => ({ error: null })),
+      turnOff: jest.fn(async () => ({ error: null })),
+    } as unknown as ReturnType<typeof useChat>);
   });
 
   async function renderAccount() {
@@ -189,6 +197,17 @@ describe('Account in pseudo', () => {
     await fireEvent.press(screen.getByLabelText('Edit name'));
     await fireEvent.press(screen.getByLabelText('Delete account'));
     await screen.findByLabelText('Confirm delete account');
+
+    await switchToPseudo();
+
+    expect(plainEnglish()).toEqual([]);
+  });
+
+  it('leaves no English on the assistant card and its consent sheet', async () => {
+    await renderAccount();
+    expect(screen.getByRole('switch', { name: 'AI assistant' })).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole('switch', { name: 'AI assistant' }));
+    await screen.findByText('Turn on the AI assistant?');
 
     await switchToPseudo();
 

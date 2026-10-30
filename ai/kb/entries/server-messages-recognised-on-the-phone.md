@@ -5,7 +5,7 @@ type: decision
 status: current
 tags: [i18n, lingui, errors, supabase, auth]
 sources: [ai/tasks/29-languages/implementation-log-step-3.md, 2c0d4df, src/lib/serverMessages.ts, src/lib/serverMessages.test.ts]
-last_verified: 2026-10-14
+last_verified: 2026-10-30
 verify: grep -q 'return recognise(failure) ?? failure.message;' src/lib/serverMessages.ts && grep -q "^export const SESSION_REVOKED_MESSAGE = 'this device has been signed out';" src/lib/serverMessages.ts && grep -q 'has every message it raises either mapped or listed as never shown, and nothing else' src/lib/serverMessages.test.ts && grep -q "has every code they answer with mapped" src/lib/serverMessages.test.ts && grep -q 'import { SESSION_REVOKED_MESSAGE, serverMessage } from' src/lib/listsApi.ts && grep -q 'serverMessage(error)' src/state/SessionContext.tsx
 related: [session-revoked-write-redirects, session-still-valid-guards-writes]
 indexed: false
@@ -37,6 +37,8 @@ pair either mapped or listed in `NOT_DISPLAYED`, which holds what is raised but 
 text with it before anything is translated, because a translated message would never match
 ([session-revoked-write-redirects](session-revoked-write-redirects.md)). The fix for a red test is to
 add or update the mapping, then extract and compile the catalogs. Never loosen the test.
+
+**The chat's codes are a table of their own, `CHAT`.** `chatMessage(code, { resetsAt })` and `CHAT_CODES` in `serverMessages.ts` stay out of `EDGE_FUNCTIONS`/`fromEdgeFunction`: `invalid_request` is already Apple's code there with different English, and that table matches by code alone. The drift test's `answeredByTheChat` reads `supabase/functions/chat/protocol.ts`'s `const FAILURES = {` … `} as const;` slice (both quote styles; `status: null` for the stream-only codes) and checks every code against `chatMessage`. `over_quota`'s app English has `{time}` (midnight UTC in the device's clock, `clockTime`); with `resetsAt: 'midnight UTC'` it equals the server's sentence, which the test asserts.
 
 **GoTrue v2.196.0, as provoked locally (2026-10-13)** — `AUTH_SAMPLES` in the module lists them:
 

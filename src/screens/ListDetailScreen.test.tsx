@@ -660,6 +660,55 @@ it('switches the list to its bin and back, with no second request', async () => 
   expect(screen.getByLabelText('Search items')).toBeOnTheScreen();
 });
 
+/** The AI assistant (task 36): its floating button, and the bin its `open_screen` can open. */
+describe('the AI assistant', () => {
+  it('opens the chat from the floating button, naming this list', async () => {
+    await renderWithBin();
+
+    await fireEvent.press(screen.getByRole('button', { name: 'AI assistant' }));
+
+    expect(navigation.navigate).toHaveBeenCalledWith('Chat', { listId: 'l1' });
+  });
+
+  it('starts on the bin when the route asks for it', async () => {
+    await renderWithBin();
+    await screen.unmount();
+
+    await render(
+      <Providers>
+        <ListDetailScreen
+          {...({ navigation, route: { params: { listId: 'l1', showDeleted: true } } } as unknown as ListDetailScreenProps)}
+        />
+      </Providers>
+    );
+
+    expect(await screen.findByLabelText('Bread')).toBeOnTheScreen();
+    expect(screen.getByRole('switch', { name: 'Show deleted' })).toBeChecked();
+  });
+
+  it('opens on the bin when the route asks for it, and follows a later change of it', async () => {
+    await renderWithBin();
+    const at = (showDeleted: boolean) => (
+      <Providers>
+        <ListDetailScreen
+          {...({ navigation, route: { params: { listId: 'l1', showDeleted } } } as unknown as ListDetailScreenProps)}
+        />
+      </Providers>
+    );
+
+    await screen.rerender(at(true));
+
+    expect(screen.getByRole('switch', { name: 'Show deleted' })).toBeChecked();
+    expect(screen.getByLabelText('Bread')).toBeOnTheScreen();
+    expect(screen.queryByLabelText('Milk')).not.toBeOnTheScreen();
+
+    await screen.rerender(at(false));
+
+    expect(screen.getByLabelText('Milk')).toBeOnTheScreen();
+    expect(screen.queryByLabelText('Bread')).not.toBeOnTheScreen();
+  });
+});
+
 it('does not offer the switch when nothing has been deleted', async () => {
   await renderAs('writer');
 

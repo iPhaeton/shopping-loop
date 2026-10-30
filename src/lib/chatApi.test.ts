@@ -1,0 +1,266 @@
+import { fetch } from 'expo/fetch';
+
+import { localIso, streamChat, type ChatEvent, type ChatRequest } from './chatApi';
+import { supabase } from './supabase';
+
+jest.mock('expo/fetch', () => ({ fetch: jest.fn() }));
+jest.mock('./supabase', () => ({
+  SUPABASE_URL: 'http://127.0.0.1:54321',
+  SUPABASE_ANON_KEY: 'anon-key',
+  supabase: { auth: { getSession: jest.fn() } },
+}));
+
+const mockFetch = jest.mocked(fetch);
+const getSession = jest.mocked(supabase.auth.getSession);
+const encoder = new TextEncoder();
+
+const REQUEST: ChatRequest = {
+  conversation: null,
+  text: 'add milk',
+  context: {
+    locale: 'en',
+    timeZone: 'Europe/Warsaw',
+    now: '2026-10-30T12:00:00+01:00',
+    screen: 'Lists',
+    openList: null,
+    theme: 'auto',
+    listSort: { az: null, date: 'asc' },
+    itemSort: null,
+  },
+};
+
+const REVOKED = 'this device has been signed out';
+
+/** A 200 answer whose body arrives in `chunks`, then ends — or fails, when a chunk is an `Error`. */
+function streamed(chunks: (string | Error)[]) {
+  let index = 0;
+  const reader = {
+    read: jest.fn(async () => {
+      if (index >= chunks.length) return { done: true, value: undefined };
+      const chunk = chunks[index++];
+      if (chunk instanceof Error) throw chunk;
+      return { done: false, value: encoder.encode(chunk) };
+    }),
+    cancel: jest.fn(async () => undefined),
+  };
+  return { status: 200, text: jest.fn(), body: { getReader: () => reader }, reader };
+}
+
+function refusedWith(status: number, body: string) {
+  return { status, text: async () => body, body: null };
+}
+
+const frame = (event: string, data: unknown) => `event: ${event}\ndata: ${JSON.stringify(data)}\n\n`;
+
+const DONE = { conversation: { v: 1, transcript: [] }, wrote: true, usage: { todayUsd: 0.02, limitUsd: 0.25 } };
+
+async function run(signal = new AbortController().signal) {
+  const events: ChatEvent[] = [];
+  const outcome = await streamChat(REQUEST, { onEvent: (event) => events.push(event), signal });
+  return { events, outcome };
+}
+
+beforeEach(() => {
+  mockFetch.mockReset();
+  getSession.mockResolvedValue({ data: { session: { access_token: 'token-1' } }, error: null } as never);
+});
+
+it('posts the message to the chat function with the session token and the public key', async () => {
+  mockFetch.mockResolvedValue(streamed([frame('done', DONE)]) as never);
+
+  await run();
+
+  const [url, init] = mockFetch.mock.calls[0];
+  expect(url).toBe('http://127.0.0.1:54321/functions/v1/chat');
+  expect(init?.method).toBe('POST');
+  expect(init?.headers).toEqual(
+    expect.objectContaining({ Authorization: 'Bearer token-1', apikey: 'anon-key', 'Content-Type': 'application/json' })
+  );
+  expect(JSON.parse(init?.body as string)).toEqual({
+    v: 1,
+    conversation: null,
+    input: { type: 'message', text: 'add milk' },
+    context: REQUEST.context,
+  });
+});
+
+it('hands over text, status and action events in order, and ends with done', async () => {
+  mockFetch.mockResolvedValue(
+    streamed([
+      frame('text', { delta: 'Hel' }) + ': ping\n\n',
+      frame('text', { delta: 'lo' }) + frame('status', { tool: 'set_theme' }).slice(0, 9),
+      frame('status', { tool: 'set_theme' }).slice(9),
+      frame('action', { id: 'c1', name: 'set_theme', args: { theme: 'night' } }),
+      frame('done', DONE),
+    ]) as never
+  );
+
+  const { events, outcome } = await run();
+
+  expect(events).toEqual([
+    { type: 'text', delta: 'Hel' },
+    { type: 'text', delta: 'lo' },
+    { type: 'status', tool: 'set_theme' },
+    { type: 'action', id: 'c1', name: 'set_theme', args: { theme: 'night' } },
+  ]);
+  expect(outcome).toEqual({ kind: 'done', ...DONE, error: null });
+});
+
+it('keeps an error that came before done with the outcome', async () => {
+  mockFetch.mockResolvedValue(
+    streamed([frame('error', { code: 'turn_limit', message: 'That took too many steps.' }), frame('done', DONE)]) as never
+  );
+
+  const { outcome } = await run();
+
+  expect(outcome).toEqual(
+    expect.objectContaining({
+      kind: 'done',
+      error: { code: 'turn_limit', message: 'That took too many steps.', sessionRevoked: false },
+    })
+  );
+});
+
+it('passes on an event it does not handle, such as a confirm', async () => {
+  mockFetch.mockResolvedValue(streamed([frame('confirm', { calls: [] }), frame('done', DONE)]) as never);
+
+  const { events } = await run();
+
+  expect(events).toEqual([{ type: 'unexpected', event: 'confirm' }]);
+});
+
+describe('a refusal before the stream', () => {
+  it.each([
+    [400, 'invalid_request', false],
+    [403, 'consent_required', false],
+    [409, 'conversation_outdated', false],
+    [413, 'conversation_full', false],
+    [424, 'model_unavailable', false],
+    [429, 'over_quota', false],
+    [500, 'chat_not_configured', true],
+  ])('reads a %i with its code %s, retryable %s', async (status, code, retryable) => {
+    mockFetch.mockResolvedValue(refusedWith(status, JSON.stringify({ code, message: 'words' })) as never);
+
+    const { outcome } = await run();
+
+    expect(outcome).toEqual({
+      kind: 'refused',
+      status,
+      retryable,
+      error: { code, message: 'words', sessionRevoked: false },
+    });
+  });
+
+  it('reads a gateway error with no JSON as retryable, with no code', async () => {
+    mockFetch.mockResolvedValue(refusedWith(502, '<html>Bad Gateway</html>') as never);
+
+    const { outcome } = await run();
+
+    expect(outcome).toEqual(
+      expect.objectContaining({ kind: 'refused', status: 502, retryable: true, error: expect.objectContaining({ code: null }) })
+    );
+  });
+
+  it('reads no answer at all as retryable, status 0', async () => {
+    mockFetch.mockRejectedValue(new TypeError('Failed to fetch'));
+
+    const { outcome } = await run();
+
+    expect(outcome).toEqual(expect.objectContaining({ kind: 'refused', status: 0, retryable: true }));
+  });
+
+  it('marks a revoked session from the raw text', async () => {
+    mockFetch.mockResolvedValue(refusedWith(403, JSON.stringify({ code: '42501', message: REVOKED })) as never);
+
+    const { outcome } = await run();
+
+    expect(outcome).toEqual(
+      expect.objectContaining({ kind: 'refused', error: { code: '42501', message: REVOKED, sessionRevoked: true } })
+    );
+  });
+
+  it('does not mark another 42501 as revoked', async () => {
+    mockFetch.mockResolvedValue(refusedWith(403, JSON.stringify({ code: '42501', message: 'something else' })) as never);
+
+    const { outcome } = await run();
+
+    expect(outcome).toEqual(expect.objectContaining({ error: expect.objectContaining({ sessionRevoked: false }) }));
+  });
+
+  it('sends nothing without a session', async () => {
+    getSession.mockResolvedValue({ data: { session: null }, error: null } as never);
+
+    const { outcome } = await run();
+
+    expect(mockFetch).not.toHaveBeenCalled();
+    expect(outcome).toEqual(expect.objectContaining({ kind: 'refused', retryable: false }));
+  });
+});
+
+describe('inside the stream', () => {
+  it('ends failed, revoked, on a 42501 error with no done', async () => {
+    mockFetch.mockResolvedValue(
+      streamed([frame('text', { delta: 'Done' }), frame('error', { code: '42501', message: REVOKED })]) as never
+    );
+
+    const { outcome } = await run();
+
+    expect(outcome).toEqual({ kind: 'failed', error: { code: '42501', message: REVOKED, sessionRevoked: true } });
+  });
+
+  it('ends interrupted when the stream stops early, with no error', async () => {
+    mockFetch.mockResolvedValue(streamed([frame('text', { delta: 'Half' }), 'event: te']) as never);
+
+    const { events, outcome } = await run();
+
+    expect(events).toEqual([{ type: 'text', delta: 'Half' }]);
+    expect(outcome).toEqual({ kind: 'interrupted' });
+  });
+
+  it('ends interrupted when the connection drops mid-stream', async () => {
+    mockFetch.mockResolvedValue(streamed([frame('text', { delta: 'Half' }), new TypeError('network')]) as never);
+
+    const { outcome } = await run();
+
+    expect(outcome).toEqual({ kind: 'interrupted' });
+  });
+
+  it('ends interrupted on an abort, and cancels the read', async () => {
+    const controller = new AbortController();
+    const response = streamed([frame('text', { delta: 'Half' })]);
+    response.reader.read.mockImplementationOnce(async () => ({ done: false, value: encoder.encode(frame('text', { delta: 'Half' })) }));
+    response.reader.read.mockImplementationOnce(
+      () =>
+        new Promise((_, reject) => {
+          controller.signal.addEventListener('abort', () => reject(new Error('aborted')));
+        })
+    );
+    mockFetch.mockResolvedValue(response as never);
+
+    const pending = run(controller.signal);
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    controller.abort();
+    const { outcome } = await pending;
+
+    expect(outcome).toEqual({ kind: 'interrupted' });
+    expect(response.reader.cancel).toHaveBeenCalled();
+  });
+
+  it('ends interrupted when aborted before any answer', async () => {
+    const controller = new AbortController();
+    mockFetch.mockImplementation(async () => {
+      controller.abort();
+      throw new Error('AbortError');
+    });
+
+    const { outcome } = await run(controller.signal);
+
+    expect(outcome).toEqual({ kind: 'interrupted' });
+  });
+});
+
+it('writes the local time with its offset', () => {
+  const text = localIso(new Date(2026, 9, 30, 9, 5, 7));
+  expect(text).toMatch(/^2026-10-30T09:05:07[+-]\d\d:\d\d$/);
+  expect(new Date(text).getTime()).toBe(new Date(2026, 9, 30, 9, 5, 7).getTime());
+});
