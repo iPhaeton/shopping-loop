@@ -1,2 +1,6 @@
 1. Cancel in the middle of a tool call execution
-2. Differenet chats
+2. Different chats
+3. Assistant consent text for different models
+4. Show spinner immediately
+5. New chat on focus change
+6. Show context in the chat

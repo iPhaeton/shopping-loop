@@ -3,8 +3,8 @@
 (3. Sign out every device)
 4. Supabase limits: throughput, email rate limit
 (5. Offline support)
-6. Human readable errors: 
-    - when a deleted list is updated
+(6. Human readable errors: 
+    - when a deleted list is updated)
 (7. Unsaved changes message flickering)
 (8. Item and list deletion)
 (9. Removing oneself from list)
@@ -14,12 +14,13 @@
 (13. Split ListContext)
 14. Limit the cache
 15. Check vulnerabilities
-16. Internationalization
-17. Search lists / items
+(16. Internationalization)
+(17. Search lists / items)
 18. "You no longer have permissions" error stays forever
-19. Sorting
+(19. Sorting)
 (20. Header should stay)
-21. Invitations
+21. Invitations by email
 (22. Share input always on screen)
-23. Filter out already invited users in the share list
+(23. Filter out already invited users in the share list)
 24. Lazy load deleted lists and items
+25. Show author for items in a list

@@ -39,6 +39,8 @@ yarn-error.*
 # local env files
 .env
 .env*.local
+# The AI chat's provider keys, read by scripts/run-db/run_db.sh
+/scripts/run-db/chat-keys.env
 
 # typescript
 *.tsbuildinfo
