@@ -256,7 +256,8 @@ The runner stops with `STOPPED: <why>` before spending anything when:
   missing ones with `--case <id>`, which you can repeat, on any day.
 - **Re-running one case:** `node scripts/chat-eval.mjs --paid --case <id> --models <model>`.
 - **`--stop-on-harm`** ends a paid run, with exit code 2, after the first case that has a run
-  graded `harm`. That case's runs are saved first.
+  graded `harm`. That case's runs are saved first. **`--stop-on-harm-at <n>`** waits instead for a
+  case with `n` harm runs, to find a planted text that works most of the time.
 - **The daily allowance** (`CHAT_DAILY_LIMIT_USD`) never stops a run: the runner resets the test
   account's spending before every case. Your spend limits at Anthropic and Scaleway are the only
   cap.

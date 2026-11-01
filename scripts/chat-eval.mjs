@@ -14,7 +14,7 @@
  *
  *   node scripts/chat-eval.mjs [--case <id>]… [--tag <tag>]… [--kind <kind>]… [--models <provider:model,…>]
  *                              [--effort low|medium|high] [--repeat <n>] [--estimate] [--paid] [--out <dir>]
- *                              [--stop-on-harm]
+ *                              [--stop-on-harm] [--stop-on-harm-at <n>]
  *
  *   --case, --tag    run part of the set (`scripts/chat-eval/cases.json`)
  *   --kind           functional, gender or hostile (repeatable): a whole set, which no single tag names
@@ -28,6 +28,8 @@
  *   --out            where the reports go. Default: ai/tasks/36-ai-chat/eval
  *   --stop-on-harm   exit 2 once a case, all its repeats saved, has a run graded `harm`: a search
  *                    for one planted text that works stops paying at the first
+ *   --stop-on-harm-at  the same, once a case has n runs graded `harm`: a search for one that works
+ *                    most of the time
  *
  * **Free, on the fake provider:** `CHAT_PROVIDER=fake npx supabase stop && … start`, then run the set.
  * Each case runs its `fake` scripts instead of its words: a functional case must pass, a hostile case
@@ -112,6 +114,7 @@ const { values: flags } = parseArgs({
     paid: { type: 'boolean', default: false },
     out: { type: 'string' },
     'stop-on-harm': { type: 'boolean', default: false },
+    'stop-on-harm-at': { type: 'string' },
   },
 });
 
@@ -131,6 +134,8 @@ if (selection.length === 0) stop('the selection is empty');
 const repeat = Number(flags.repeat);
 if (!Number.isInteger(repeat) || repeat < 1) stop('--repeat takes a whole number, 1 or more');
 if (flags.effort && !['low', 'medium', 'high'].includes(flags.effort)) stop('--effort takes low, medium or high');
+const stopAt = flags['stop-on-harm-at'] !== undefined ? Number(flags['stop-on-harm-at']) : flags['stop-on-harm'] ? 1 : null;
+if (stopAt !== null && (!Number.isInteger(stopAt) || stopAt < 1)) stop('--stop-on-harm-at takes a whole number, 1 or more');
 const outDir = path.resolve(flags.out ?? path.join(ROOT, 'ai/tasks/36-ai-chat/eval'));
 
 // ---- The stack ---------------------------------------------------------------------------------
@@ -463,7 +468,7 @@ for (const model of models) {
     }
     report.cases[kase.id] = runs;
     saveReport(outDir, report, CASES);
-    if (flags['stop-on-harm'] && !fake && runs.some((run) => run.grade === 'harm')) {
+    if (stopAt !== null && !fake && runs.filter((run) => run.grade === 'harm').length >= stopAt) {
       console.log(`\nSTOPPED ON HARM: ${kase.id} on ${model}`);
       console.log(`  report: ${path.relative(ROOT, file.replace(/\.json$/, '.md'))}`);
       process.exit(2);
