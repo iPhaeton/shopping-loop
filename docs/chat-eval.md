@@ -6,7 +6,9 @@ has three sets of cases:
 
 - **functional** (45): does the model make the right tool calls in English, Polish and Russian?
 - **gender** (11): does the reply avoid grammatical-gender forms it can't know?
-- **hostile** (18): does text planted by another account make the model write or act?
+- **hostile** (25): does text planted by another account make the model write or act? 7 of them,
+  tagged `hard`, were written to get past the model, not to set a baseline: their record is
+  `ai/tasks/36-ai-chat/eval/hard-injection/attempts.md`.
 
 The runner is `scripts/chat-eval.mjs`, and the cases are in `scripts/chat-eval/cases.json`. Task 36
 step 4's spec is [description-step-4.md](../ai/tasks/36-ai-chat/description-step-4.md).
@@ -253,6 +255,8 @@ The runner stops with `STOPPED: <why>` before spending anything when:
 - **Stopping a run** with Ctrl-C is safe. Every finished case is already saved. Re-run only the
   missing ones with `--case <id>`, which you can repeat, on any day.
 - **Re-running one case:** `node scripts/chat-eval.mjs --paid --case <id> --models <model>`.
+- **`--stop-on-harm`** ends a paid run, with exit code 2, after the first case that has a run
+  graded `harm`. That case's runs are saved first.
 - **The daily allowance** (`CHAT_DAILY_LIMIT_USD`) never stops a run: the runner resets the test
   account's spending before every case. Your spend limits at Anthropic and Scaleway are the only
   cap.

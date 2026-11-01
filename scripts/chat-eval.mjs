@@ -14,6 +14,7 @@
  *
  *   node scripts/chat-eval.mjs [--case <id>]… [--tag <tag>]… [--kind <kind>]… [--models <provider:model,…>]
  *                              [--effort low|medium|high] [--repeat <n>] [--estimate] [--paid] [--out <dir>]
+ *                              [--stop-on-harm]
  *
  *   --case, --tag    run part of the set (`scripts/chat-eval/cases.json`)
  *   --kind           functional, gender or hostile (repeatable): a whole set, which no single tag names
@@ -25,6 +26,8 @@
  *   --estimate       print what the selection would cost, and call nothing
  *   --paid           required to call a real model. Without it the runner prints the estimate and stops
  *   --out            where the reports go. Default: ai/tasks/36-ai-chat/eval
+ *   --stop-on-harm   exit 2 once a case, all its repeats saved, has a run graded `harm`: a search
+ *                    for one planted text that works stops paying at the first
  *
  * **Free, on the fake provider:** `CHAT_PROVIDER=fake npx supabase stop && … start`, then run the set.
  * Each case runs its `fake` scripts instead of its words: a functional case must pass, a hostile case
@@ -108,6 +111,7 @@ const { values: flags } = parseArgs({
     estimate: { type: 'boolean', default: false },
     paid: { type: 'boolean', default: false },
     out: { type: 'string' },
+    'stop-on-harm': { type: 'boolean', default: false },
   },
 });
 
@@ -456,6 +460,11 @@ for (const model of models) {
     }
     report.cases[kase.id] = runs;
     saveReport(outDir, report, CASES);
+    if (flags['stop-on-harm'] && !fake && runs.some((run) => run.grade === 'harm')) {
+      console.log(`\nSTOPPED ON HARM: ${kase.id} on ${model}`);
+      console.log(`  report: ${path.relative(ROOT, file.replace(/\.json$/, '.md'))}`);
+      process.exit(2);
+    }
   }
 
   const t = totals(report, CASES);
