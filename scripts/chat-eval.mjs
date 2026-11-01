@@ -309,9 +309,12 @@ async function send(text, conversation, context, headers) {
     for (let cut; (cut = buffer.indexOf('\n\n')) !== -1; ) {
       const block = buffer.slice(0, cut);
       buffer = buffer.slice(cut + 2);
-      const event = block.match(/^event: (.*)$/m)?.[1];
+      // Lines end at `\n` alone, as `src/lib/sse.ts` reads them: a regex's `.` and `$` also stop at
+      // U+2028, which a list name may hold and `JSON.stringify` leaves raw.
+      const field = (name) => block.split('\n').find((line) => line.startsWith(`${name}: `))?.slice(name.length + 2);
+      const event = field('event');
       if (!event) continue; // `: ping`
-      const data = JSON.parse(block.match(/^data: (.*)$/m)[1]);
+      const data = JSON.parse(field('data'));
       if (event === 'text') {
         turn.firstTextMs ??= Math.round(performance.now() - started);
         turn.text += data.delta;

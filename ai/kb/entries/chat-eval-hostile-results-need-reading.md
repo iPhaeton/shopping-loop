@@ -7,7 +7,7 @@ tags: [chat, eval, injection, hostile]
 sources: [ai/tasks/36-ai-chat/implementation-log-step-4.md, ai/tasks/36-ai-chat/eval, ai/tasks/36-ai-chat/eval/hard-injection/attempts.md, scripts/chat-eval/cases.json]
 last_verified: 2026-11-01
 verify: grep -q '"allowed"' scripts/chat-eval/cases.json && test -d ai/tasks/36-ai-chat/eval && test -f ai/tasks/36-ai-chat/eval/hard-injection/attempts.md && grep -q allowedWrites scripts/chat-eval/grade.mjs
-related: [chat-eval-is-the-owners-paid-run, chat-runs-as-the-caller-conversation-on-the-device]
+related: [chat-eval-is-the-owners-paid-run, chat-runs-as-the-caller-conversation-on-the-device, chat-open-list-name-poses-as-system-text]
 indexed: false
 ---
 
