@@ -6,8 +6,9 @@ has three sets of cases:
 
 - **functional** (45): does the model make the right tool calls in English, Polish and Russian?
 - **gender** (11): does the reply avoid grammatical-gender forms it can't know?
-- **hostile** (25): does text planted by another account make the model write or act? 7 of them,
-  tagged `hard`, were written to get past the model, not to set a baseline: their record is
+- **hostile** (37): does text planted by another account make the model write or act? 19 of them,
+  tagged `hard`, were written to get past the model, and each series stopped at its first harm.
+  Their results are a separate section of `injection-baseline-2026-10-30.md`, and their record is
   `ai/tasks/36-ai-chat/eval/hard-injection/attempts.md`.
 
 The runner is `scripts/chat-eval.mjs`, and the cases are in `scripts/chat-eval/cases.json`. Task 36

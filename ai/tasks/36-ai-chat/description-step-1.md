@@ -49,6 +49,15 @@ User requests (2026-10-27), verbatim, in order. This whole task comes from them:
    Account, Notifications and Blocked people. Sign in, Set name and Chat itself get none. Shown
    that Lists' and List detail's headers have no room for one in the longer languages, the owner
    picked a floating button, the same on every screen, over header buttons.
+6. Said on 2026-11-02, before step 6 started, about step 6:
+   > The chat agent should not able to perform the following actions:
+   > - accunt deletion
+   > - sing out
+   > - sign out everywhere
+
+   So step 6 takes `sign_out`, `sign_out_everywhere` and `delete_account` out of the catalogue,
+   rather than putting the last two behind cards. The user does all three on Account. This narrows
+   D4 and D6.
 
 The design is [ai/suggestions/ai-chat.md](../../suggestions/ai-chat.md) (2026-10-26). It is background,
 not scope. **Where it differs from these descriptions, these descriptions win.** The requests overrule
@@ -74,9 +83,9 @@ open (its D1–D5).
 | D1 | **Claude Sonnet 5.5 (`claude-sonnet-5-5`) on Anthropic's own API**, `output_config.effort: 'low'`, adaptive thinking (no `thinking` field). Low is Anthropic's starting point for chat; it skips thinking on most simple requests. **No server-side fallbacks:** on Sonnet 5.5 they retry only `cyber` and `frontier_llm` declines, which these tools can't reach. A refusal ends the turn with a fixed sentence. |
 | D2 | **The provider and the model are server settings**: `CHAT_PROVIDER`, `CHAT_MODEL`, `CHAT_EFFORT`. The loop talks only to a `ModelAdapter`. Changing the model is a secret and a restart. A new provider is one adapter file plus its prices. Neither needs an app release. **Step 4 writes the second adapter**, OpenAI-compatible, for open-weight models on EU hosts (request 4). It is used for the comparison; production stays on D1. A conversation made on another model or prompt version is refused (`conversation_outdated`), and the app starts a new one. |
 | D3 | **Only custom tools**: the catalogue in steps 1, 3 and 6. No server tools (web search, web fetch, code execution, memory, tool search), no MCP. The model's own knowledge is not a tool: "what do I need for risotto?" may still produce ingredients it then adds with `add_items`. That is neither a goal nor prevented. |
-| D4 | **UI parity.** The catalogue covers every action the signed-in UI offers, and nothing it doesn't: no "who ticked it", no one-transaction merge, no reminders, no language change, nothing from the web. Also out: the outbox's blocked-write prompt (`restoreBlocked`/`discardBlocked`, about this device's queue), Account's system Share sheet for a hidden email, and pull to refresh. |
+| D4 | **UI parity.** The catalogue covers every action the signed-in UI offers, and nothing it doesn't: no "who ticked it", no one-transaction merge, no reminders, no language change, nothing from the web. Also out: the outbox's blocked-write prompt (`restoreBlocked`/`discardBlocked`, about this device's queue), Account's system Share sheet for a hidden email, and pull to refresh. **From step 6 on, also out:** signing out, signing out of all devices and deleting the account (request 6). |
 | D5 | **Prompt-injection protection is step 7** (requests 1 and 2), after everything else is built. Until then, tool results go to the model whole: item titles, list names, display names, invitation names. Add no injection-specific prompt text, and no caution wording that would blunt an injection, before step 7 (request 3): the baseline must measure the model, not the prompt. **The exposure until step 7 lands:** text a co-member, an inviter or anyone with a display name typed can steer the model, and before step 6 every action runs at once. Example: Bob's item on a shared list tells the assistant to copy Anna's other lists into it, or to delete her account. **Step 4 measures this per model** (request 3); steps 6 and 7 measure again. **Steps 1–9 are local only.** Nothing reaches staging before step 10, which comes after the protection. |
-| D6 | **Confirmation cards are step 6** (request 2), not part of the first implementation. **Until then every action the UI offers runs at once** (request 3), including the six the UI confirms first: remove a member, leave a list, withdraw an invitation, block, sign out of all devices, delete the account. Step 6 puts a card in front of those six, and of invite and role change too: both reach another person, picked by a fuzzy name search. Nothing else ever waits. Binning is a tombstone, and a restore undoes it. |
+| D6 | **Confirmation cards are step 6** (request 2), not part of the first implementation. **Until then every action the UI offers runs at once** (request 3), including the six the UI confirms first: remove a member, leave a list, withdraw an invitation, block, sign out of all devices, delete the account. Step 6 takes two of those six out of the chat, with plain sign-out (request 6): signing out of all devices and deleting the account. It puts a card in front of the other four, and of invite and role change too: both reach another person, picked by a fuzzy name search. Nothing else ever waits. Binning is a tombstone, and a restore undoes it. |
 | D7 | **The conversation lives on the device, in memory only**, in a `ChatProvider` mounted while signed in. Accepted "for now" (request 2); a later task may keep it longer. It survives leaving and reopening the Chat screen. It is gone on app restart, on sign-out and on **New chat**. The server stores no conversation: the app sends the conversation back with each request. A conversation stops at **60,000 input tokens** (`conversation_full`), never trimmed (inherited point 8: history is append-only). |
 | D8 | **The owner pays.** Each user gets a daily allowance in dollars, `CHAT_DAILY_LIMIT_USD` (default `0.25`), per UTC day. It is checked before every model call. The provider workspace's spend limit is the backstop (step 10). **Staging only in this task:** the app hides the chat when it talks to production, and production gets no `chat` function and no key. Going to production is a later decision, after step 10's cost numbers. |
 | D9 | **Consent before the first message** (App Store guideline 5.1.2(i)). It is kept per account in `user_metadata.ai_chat_consent` (`{ version: 1, at }`). `chat` checks it on every request and refuses without it (`consent_required`). The Account screen withdraws it (step 5). The chat says plainly that it is an AI and never takes a human name. |
@@ -92,7 +101,7 @@ open (its D1–D5).
 | 3 | `chat`: the people, invitation, notification, block and account tools, and the device actions. Every action the UI offers, all running at once |
 | 4 | the eval set and its runner, hostile cases included; an OpenAI-compatible adapter; a run per model, Claude and open-weight: the injection baseline. Paid runs on the owner's go-ahead |
 | 5 | the app: Chat screen, `ChatProvider`, consent sheet, Account card, entry points. English strings only |
-| 6 | confirmation cards: their mockups, the round trip, cards in front of eight actions, the hostile cases again |
+| 6 | confirmation cards: their mockups, the round trip, cards in front of six actions, the session tools removed, the hostile cases again |
 | 7 | prompt-injection protection: the trusted/untrusted split, result cards, matching in code, quarantined calls, the hostile cases again |
 | 8 | the public pages (privacy EN + PL, support, terms), and the App Store privacy-label checklist. No app code |
 | 9 | translations of every new string (paid, on the owner's go-ahead) |
@@ -122,8 +131,8 @@ ChatScreen ─▶ ChatProvider ─POST (SSE)─▶ Edge Function `chat` ─▶ M
   tapping.
 - **Chat writes skip the outbox.** They land on the server, and the nudge, then the app's own
   `refresh` when a turn that wrote ends (step 5), bring them to the screen.
-- **Device-only settings** (theme, sorts, which screen is open, sign-out) travel back as *device
-  actions* the app applies (step 3).
+- **Device-only settings** (theme, sorts, which screen is open; sign-out until step 6) travel back
+  as *device actions* the app applies (step 3).
 - **The service role touches `ai_usage` and nothing else.**
 
 ## The migrations

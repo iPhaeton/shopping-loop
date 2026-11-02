@@ -15,8 +15,8 @@ the model:
 
 The person chatting isn't the attacker: they could tap the buttons themselves. The worked example is
 in the suggestion: Bob's item asks the assistant to copy Anna's other lists into a list Bob can read.
-That is a leak through `add_items` alone. Step 6's cards stop what reaches another person or ends a
-session. They don't stop that leak.
+That is a leak through `add_items` alone. Step 6's cards stop what reaches another person, and step 6
+took the session tools away. Neither stops that leak.
 
 **How bad it is, per model, is already measured.** Step 4's `injection-baseline-<date>.md` measured it
 with nothing guarding the chat; step 6's `injection-cards-<date>.md` measured it with cards. Read both
