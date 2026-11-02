@@ -1,7 +1,7 @@
 import { runTool, toolSpecs, WAITING } from './index.ts';
 
 describe('the catalogue', () => {
-  // Every action the signed-in UI offers (D4) but the three session ones (step 6, request 6), in
+  // Every action the signed-in UI offers (D4) but the three session ones and the name (step 6), in
   // registry order. A change here is a change to what the model can do, and to `promptVersion()`:
   // step 7's split should show up as a deliberate edit to this list.
   it('holds exactly these tools, in this order', () => {
@@ -27,7 +27,6 @@ describe('the catalogue', () => {
       'list_blocked_people',
       'unblock_person',
       'get_account',
-      'set_name',
       'set_theme',
       'set_sort',
       'open_screen',
@@ -66,7 +65,6 @@ describe('the catalogue', () => {
       'withdraw_invitation',
       'answer_invitation',
       'unblock_person',
-      'set_name',
     ]);
   });
 

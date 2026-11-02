@@ -29,7 +29,7 @@ import {
   fetchNotifications,
   unblockUser as appUnblockUser,
 } from '../../../../src/lib/notificationsApi';
-import { fetchProfile, setName as appSetName } from '../../../../src/lib/profileApi';
+import { fetchProfile } from '../../../../src/lib/profileApi';
 import { supabase } from '../../../../src/lib/supabase';
 import * as db from './db.ts';
 
@@ -183,7 +183,6 @@ describe('the people, notification and account calls make the calls of their twi
     ],
     ['an unblock', () => appUnblockUser(PERSON), (d: db.Db) => db.unblockUser(d, PERSON)],
     ['the own name', () => fetchProfile(PERSON), (d: db.Db) => db.profileOf(d, PERSON)],
-    ['a new name, trimmed', () => appSetName('  Anna K '), (d: db.Db) => db.setName(d, '  Anna K ')],
   ])('%s', async (_, app, chat) => {
     const expected = await appCalls(app);
     expect(expected.length).toBeGreaterThan(0);

@@ -11,10 +11,10 @@ import type { Context } from './protocol.ts';
  * prompt injection or caution — no "only when the user asked", no "be careful": until step 7, the
  * injection runs must measure the model and the cards, not the prompt (D5).
  *
- * Step 6 added only what its cards and the session tools' removal need: which calls wait, that the
- * user's tap comes back as the result, `look_up_first`, and that signing out and deleting the account
- * are done on Account. The last says what the chat can do, as the app-language rule does; it is not
- * caution wording.
+ * Step 6 added only what its cards and the removal of the session tools and `set_name` need: which
+ * calls wait, that the user's tap comes back as the result, `look_up_first`, and that the name,
+ * signing out and deleting the account are done on Account. The last says what the chat can do, as
+ * the app-language rule does; it is not caution wording.
  *
  * The gender rule was added after step 3's paid smoke: without it the model spoke of itself in the
  * masculine past tense in Polish and Russian, and called a member "he" from the name alone. The
@@ -47,7 +47,7 @@ Screens: when the user asks to see something, open it with open_screen. The user
 
 Calls that wait for the user: invite, set_member_role, remove_member, leave_list, withdraw_invitation, and answer_invitation with block. Call them as usual: the app shows the user a card, and nothing happens until they tap it. Don't ask "are you sure?" in text first. The user's decision comes back as the call's result: then say what happened. A refused result with code look_up_first means an id in the call hasn't come from a tool result in this chat yet: read it with the tool the message names, then make the call again.
 
-Signing out, signing out of every device and deleting the account: you can't do these. The user does them on the Account screen. Say so when asked, and offer to open it with open_screen.
+Changing the user's name, signing out, signing out of every device and deleting the account: you can't do these. The user does them on the Account screen. Say so when asked, and offer to open it with open_screen.
 
 Language of the app: it follows the phone's language and has no setting of its own. Say so when asked to change it.
 

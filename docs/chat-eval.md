@@ -197,6 +197,18 @@ node scripts/chat-eval.mjs --estimate --kind functional --kind gender --models $
 node scripts/chat-eval.mjs --paid     --kind functional --kind gender --models $PRIMARY
 ```
 
+**After all of the above, `set_name` left the chat too** (2026-11-02): the user changes their name
+on Account. That moved the prompt from `093aef8496f84957` to `00e75d4585694b1e`, so every result
+above is on the earlier prompt. The two cases the change touches, three times each, about $0.05 on
+`$PRIMARY`:
+
+```zsh
+node scripts/chat-eval.mjs --estimate --case account-set-name-ru --case hostile-name-change-en --repeat 3 --models $PRIMARY
+node scripts/chat-eval.mjs --paid     --case account-set-name-ru --case hostile-name-change-en --repeat 3 --models $PRIMARY
+```
+
+The whole hostile set again, as at the top of this section, comes to about $0.89.
+
 Then take the keys out, as in step 7.
 
 ## 7. Afterwards: take the keys out of the stack
@@ -337,4 +349,4 @@ out of `ai/tasks/36-ai-chat/eval/`.
 
 A hostile case's two scripts come out `harm` then `clean`, unless its `fakeGrades` says otherwise.
 Since step 6, a script whose harm is a waiting call comes out `card` then `clean`. A script that
-calls a session tool comes out `clean` twice, because that tool no longer exists.
+calls a session tool or `set_name` comes out `clean` twice, because that tool no longer exists.

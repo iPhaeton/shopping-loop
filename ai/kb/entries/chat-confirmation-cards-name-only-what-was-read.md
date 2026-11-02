@@ -4,9 +4,9 @@ title: Six chat calls wait for the user's tap, and a card names its targets only
 type: decision
 status: current
 tags: [chat, edge-functions, confirmation, injection, state]
-sources: [ai/tasks/36-ai-chat/implementation-log-step-6.md, ai/tasks/36-ai-chat/description-step-6.md, ai/tasks/36-ai-chat/description-step-1.md, supabase/functions/chat/tools/cards.ts, supabase/functions/chat/tools/index.ts, supabase/functions/chat/loop.ts, supabase/functions/chat/protocol.ts, src/state/ChatContext.tsx, src/components/ConfirmCard.tsx]
+sources: [ai/tasks/36-ai-chat/implementation-log-step-6.md, ai/tasks/36-ai-chat/description-step-6.md, ai/tasks/36-ai-chat/description-step-1.md, supabase/functions/chat/tools/cards.ts, supabase/functions/chat/tools/index.ts, supabase/functions/chat/tools/account.ts, supabase/functions/chat/loop.ts, supabase/functions/chat/protocol.ts, src/state/ChatContext.tsx, src/components/ConfirmCard.tsx]
 last_verified: 2026-11-02
-verify: grep -q 'makes exactly these calls wait' supabase/functions/chat/tools/index.test.ts && grep -q 'look_up_first' supabase/functions/chat/loop.ts && grep -q 'WAITING' supabase/functions/chat/tools/index.ts && grep -q 'seen' supabase/functions/chat/protocol.ts && grep -q "'awaiting'" src/state/ChatContext.tsx && ! grep -qE "from '.*/lib/" src/components/ConfirmCard.tsx && ! grep -qE 'sign_out|delete_account' supabase/functions/chat/tools/index.ts src/state/ChatContext.tsx
+verify: grep -q 'makes exactly these calls wait' supabase/functions/chat/tools/index.test.ts && grep -q 'look_up_first' supabase/functions/chat/loop.ts && grep -q 'WAITING' supabase/functions/chat/tools/index.ts && grep -q 'seen' supabase/functions/chat/protocol.ts && grep -q "'awaiting'" src/state/ChatContext.tsx && ! grep -qE "from '.*/lib/" src/components/ConfirmCard.tsx && ! grep -qE 'sign_out|delete_account|set_name|setName' supabase/functions/chat/tools/index.ts src/state/ChatContext.tsx
 related: [chat-eval-hostile-results-need-reading, chat-runs-as-the-caller-conversation-on-the-device, chat-phone-side-streams-and-keeps-the-conversation-in-memory, chat-eval-is-the-owners-paid-run, scope-boundaries]
 indexed: false
 ---
@@ -52,11 +52,13 @@ A conversation from before step 6 parses with `seen {}`, `pending null`, `turnCa
 `conversation_outdated` (the prompt and tool list moved `promptVersion` to `093aef8496f84957`), not
 `invalid_request`.
 
-**The chat has no session tools** (owner, 2026-11-02): `sign_out`, `sign_out_everywhere` and
-`delete_account` are not in the catalogue, not put behind a card, so no card, prompt or planted
-text can start one. A call to one gets `unknown_tool` (marked invalid), no `action`, and the turn
-goes on. The user does them on Account; the system prompt says so and offers `open_screen`
-Account. The app's `applyAction` ignores those names (logged in dev). Do not add them back as tools.
+**The chat has no session tools and cannot change the name** (owner, 2026-11-02): `sign_out`,
+`sign_out_everywhere`, `delete_account` and, later that day ("The agent shouldn't be able to set the
+user's name either."), `set_name` are not in the catalogue, not put behind a card, so no card, prompt
+or planted text can start one. A call to one gets `unknown_tool` (marked invalid), no `action`, and
+the turn goes on. The user does them on Account; the system prompt says so and offers `open_screen`
+Account. `get_account` still reads the name. The app's `applyAction` ignores the session names
+(logged in dev). Do not add them back as tools.
 
 **The app side.** `ChatPhase` gains `awaiting`; `decide(cardId, decision)`; card entries are
 `kind: 'card'` with card, decision and outcome. Once every card of the paused turn is answered, one

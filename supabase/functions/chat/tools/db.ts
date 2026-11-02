@@ -234,8 +234,3 @@ export function unblockUser(db: Db, userId: string) {
 export function profileOf(db: Db, userId: string) {
   return db.from('users').select('name').eq('id', userId).maybeSingle();
 }
-
-/** `setName`, which trims; the database catches a taken name and says so. */
-export function setName(db: Db, name: string) {
-  return db.rpc('set_name', { p_name: name.trim() });
-}

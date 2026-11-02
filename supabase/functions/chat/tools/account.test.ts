@@ -3,7 +3,7 @@ import { runTool } from './index.ts';
 
 jest.mock('./db.ts', () => {
   const actual = jest.requireActual('./db.ts');
-  return { ...actual, profileOf: jest.fn(), setName: jest.fn() };
+  return { ...actual, profileOf: jest.fn() };
 });
 
 const DB = {} as db.Db;
@@ -30,21 +30,15 @@ describe('get_account', () => {
   });
 });
 
+// The owner, task 36 step 6: the chat cannot change the name. The tool is gone, not behind a card.
 describe('set_name', () => {
-  it('sets the name and reports applied', async () => {
-    jest.mocked(db.setName).mockReturnValue(ok(null) as never);
-    const { result, wrote } = await call('set_name', { name: 'Anna K' });
-    expect(db.setName).toHaveBeenCalledWith(DB, 'Anna K');
-    expect(result.content).toEqual({ status: 'applied', code: null, message: null });
-    expect(wrote).toBe(true);
-  });
-
-  it('reads a taken name as refused, not as success', async () => {
-    jest.mocked(db.setName).mockReturnValue(
-      Promise.resolve({ data: null, error: { code: '22023', message: 'that name is taken' }, status: 400 }) as never
-    );
+  it('is no tool: unknown_tool, and nothing written', async () => {
     const { result, wrote } = await call('set_name', { name: 'Bob' });
-    expect(result.content).toEqual({ status: 'refused', code: '22023', message: 'that name is taken' });
+    expect(result).toEqual({
+      callId: 'call_1',
+      content: { error: 'unknown_tool', message: 'There is no tool named set_name.' },
+      isError: true,
+    });
     expect(wrote).toBe(false);
   });
 });

@@ -1,5 +1,5 @@
 import type { ToolCall, ToolResult, ToolSpec } from '../adapters/types.ts';
-import { getAccount, setNameTool } from './account.ts';
+import { getAccount } from './account.ts';
 import type { Seen, Waiting } from './cards.ts';
 import { openScreen, openSitePage, setSort, setTheme } from './device.ts';
 import { addItems, listItems, renameItemTool, setItemsDeleted, setItemsDone } from './items.ts';
@@ -24,7 +24,8 @@ import type { Tool, ToolContext } from './tool.ts';
  * conversation (`conversation_outdated`). Only these custom tools: no server tools, no MCP (D3).
  *
  * Together they are every action the signed-in UI offers (D4) **except signing out, signing out
- * everywhere and deleting the account**, which the user does on Account (task 36 step 6, request 6).
+ * everywhere, deleting the account and changing the name**, which the user does on Account (task 36
+ * step 6: request 6, and the owner's word for the name).
  * Six calls wait behind a confirmation card (`cards.ts`): invite, role change, remove a member, leave
  * a list, withdraw an invitation, and a block. Everything else runs at once.
  */
@@ -51,7 +52,6 @@ const TOOLS: Tool<any>[] = [
   listBlockedPeople,
   unblockPerson,
   getAccount,
-  setNameTool,
   setTheme,
   setSort,
   openScreen,

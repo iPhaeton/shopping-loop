@@ -1,7 +1,10 @@
-import { profileOf, setName } from './db.ts';
-import { readFailed, trimmed, written, type Tool } from './tool.ts';
+import { profileOf } from './db.ts';
+import { readFailed, type Tool } from './tool.ts';
 
-/** The account tools, in the order the registry declares them: what Account shows and changes. */
+/**
+ * The account tool: what Account shows. The chat reads the name but cannot change it (the owner,
+ * task 36 step 6): the user does that on Account, as they sign out there.
+ */
 
 export const getAccount: Tool<Record<string, never>> = {
   spec: {
@@ -16,22 +19,4 @@ export const getAccount: Tool<Record<string, never>> = {
     const name = (profile.data as { name: string | null } | null)?.name ?? null;
     return { content: { name, email }, wrote: false };
   },
-};
-
-export const setNameTool: Tool<{ name: string }> = {
-  spec: {
-    name: 'set_name',
-    strict: true,
-    description:
-      "Changes the user's name, which other people find them by. Names are unique, with at least 3 " +
-      'characters. Returns { status, code, message }.',
-    inputSchema: {
-      type: 'object',
-      properties: { name: { type: 'string', description: 'The new name, as the user gave it.' } },
-      required: ['name'],
-      additionalProperties: false,
-    },
-  },
-  check: ({ name }) => (trimmed(name) === null ? 'name must not be empty' : null),
-  run: ({ name }, { db }) => written(setName(db, name)),
 };
