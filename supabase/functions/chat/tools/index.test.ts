@@ -1,9 +1,9 @@
-import { runTool, toolSpecs } from './index.ts';
+import { runTool, toolSpecs, WAITING } from './index.ts';
 
 describe('the catalogue', () => {
-  // Every action the signed-in UI offers (D4), in registry order. A change here is a change to what
-  // the model can do, and to `promptVersion()`: step 6's cards and step 7's split should show up as
-  // deliberate edits to this list.
+  // Every action the signed-in UI offers (D4) but the three session ones (step 6, request 6), in
+  // registry order. A change here is a change to what the model can do, and to `promptVersion()`:
+  // step 7's split should show up as a deliberate edit to this list.
   it('holds exactly these tools, in this order', () => {
     expect(toolSpecs().map(({ name }) => name)).toEqual([
       'list_lists',
@@ -32,9 +32,19 @@ describe('the catalogue', () => {
       'set_sort',
       'open_screen',
       'open_site_page',
-      'sign_out',
-      'sign_out_everywhere',
-      'delete_account',
+    ]);
+  });
+
+  // The calls that can wait behind a confirmation card (step 6): the four the UI confirms first, and
+  // invite and role change, which reach another person. `answer_invitation` waits for a block only.
+  it('makes exactly these calls wait for the user', () => {
+    expect(WAITING).toEqual([
+      'invite',
+      'set_member_role',
+      'remove_member',
+      'leave_list',
+      'withdraw_invitation',
+      'answer_invitation',
     ]);
   });
 
@@ -67,7 +77,7 @@ describe('the catalogue', () => {
     }
   });
 
-  it('adds no caution wording to any description before step 6 (D5)', () => {
+  it('adds no caution wording to any description before step 7 (D5)', () => {
     const text = toolSpecs()
       .map(({ description }) => description)
       .join('\n');
@@ -82,7 +92,7 @@ describe('runTool', () => {
     expect(ran).toEqual({
       result: { callId: 'call_7', content: { status: 'sent_to_device' }, isError: false },
       wrote: false,
-      action: { id: 'call_7', name: 'set_theme', args: { theme: 'night' }, endsTurn: false },
+      action: { id: 'call_7', name: 'set_theme', args: { theme: 'night' } },
     });
   });
 });

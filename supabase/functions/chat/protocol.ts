@@ -1,3 +1,5 @@
+import type { ToolResult } from './adapters/types.ts';
+import { MAX_SEEN, sizeOf, type Card, type CardKind, type Named, type Seen } from './tools/cards.ts';
 import { isUuid } from './tools/schema.ts';
 
 /**
@@ -37,7 +39,7 @@ export type Context = {
  *
  * A conversation made on another model or prompt version is refused (`conversation_outdated`) rather
  * than continued. That keeps the history append-only and byte-identical, which the prompt cache and
- * Sonnet 5.5's preserved thinking both need. Steps 6 and 7 add fields.
+ * Sonnet 5.5's preserved thinking both need. Step 7 adds fields.
  */
 export type Conversation = {
   v: 1;
@@ -48,13 +50,30 @@ export type Conversation = {
   transcript: unknown[];
   /** The last model call's input tokens, cached ones included, for `conversation_full`. */
   lastInputTokens: number;
+  /** Step 6: the names cards draw on, as the database gave them (`tools/cards.ts`). */
+  seen: Seen;
+  /**
+   * Step 6: a turn paused for the user's decisions. `ready` holds every result of the message that
+   * paused, in call order; a waiting call's slot has `content: null` until it is decided. The
+   * transcript ends at that message, its results not yet appended.
+   */
+  pending: Pending | null;
+  /** Step 6: the paused turn's model calls so far, so the call cap counts both sides of the pause. */
+  turnCalls: number;
 };
 
-/** Step 6 adds `{ type: 'decisions' }` inputs. Until then they are `invalid_request`. */
+export type PendingCall = { id: string; name: string; input: unknown; card: Card };
+export type Pending = { calls: PendingCall[]; ready: ToolResult[] };
+export type Decision = 'confirm' | 'cancel';
+
 export type ChatRequest = {
   v: 1;
   conversation: Conversation | null;
-  input: { type: 'message'; text: string };
+  /**
+   * A message, or (step 6) the user's answer to every waiting call, keyed by call id: the request
+   * that resumes a paused turn.
+   */
+  input: { type: 'message'; text: string } | { type: 'decisions'; decisions: Record<string, Decision> };
   context: Context;
 };
 
@@ -64,6 +83,13 @@ export type ChatEvent =
   | { type: 'status'; data: { tool: string; invalid?: true } }
   /** A device action for the app to apply now: the tool's name and its arguments as the model gave them. */
   | { type: 'action'; data: { id: string; name: string; args: unknown } }
+  /** Step 6: the turn has paused; each call waits for the user's tap on its card. `done` follows. */
+  | { type: 'confirm'; data: { calls: Card[] } }
+  /** Step 6: what a decided call did, for its card, before the model says anything about it. */
+  | {
+      type: 'outcome';
+      data: { id: string; status: string; code: string | null; message: string | null };
+    }
   | { type: 'error'; data: { code: string; message: string } }
   | {
       type: 'done';
@@ -201,7 +227,8 @@ export function parseRequest(body: Uint8Array): ChatRequest | null {
 /**
  * Why an otherwise well-formed conversation cannot be continued, or `null` when it can. `full` is
  * judged from the count the conversation carries, so it needs no server state: the turn that went
- * over the cap still finishes, and the *next* request is the one refused.
+ * over the cap still finishes, and the *next* request is the one refused. A decisions request
+ * (`resuming`) is that same turn going on, so it is never `full`: the user's tap still lands.
  */
 export function checkConversation(
   conversation: Conversation | null,
@@ -210,6 +237,7 @@ export function checkConversation(
     prompt: string;
     maxContextTokens: number;
     validTranscript: (transcript: unknown) => boolean;
+    resuming?: boolean;
   }
 ): 'conversation_outdated' | 'conversation_full' | 'invalid_request' | null {
   if (!conversation) return null;
@@ -217,21 +245,129 @@ export function checkConversation(
     return 'conversation_outdated';
   }
   if (!expected.validTranscript(conversation.transcript)) return 'invalid_request';
-  if (conversation.lastInputTokens > expected.maxContextTokens) return 'conversation_full';
+  if (!expected.resuming && conversation.lastInputTokens > expected.maxContextTokens) return 'conversation_full';
   return null;
 }
 
-/** `undefined` when malformed, since `null` is a valid conversation (a new chat). */
+/**
+ * A decisions request must answer exactly the calls that wait — no more, no fewer — and every one of
+ * them must be a call that can wait (`waiting`, the registry's `WAITING`). Anything else is
+ * `invalid_request`, and so is a decisions request with nothing waiting.
+ */
+export function checkInput(request: ChatRequest, waiting: readonly string[]): 'invalid_request' | null {
+  const { input } = request;
+  if (input.type !== 'decisions') return null;
+  const pending = request.conversation?.pending;
+  if (!pending) return 'invalid_request';
+  const ids = pending.calls.map(({ id }) => id);
+  if (Object.keys(input.decisions).length !== ids.length || !ids.every((id) => Object.hasOwn(input.decisions, id))) {
+    return 'invalid_request';
+  }
+  return pending.calls.every(({ name }) => waiting.includes(name)) ? null : 'invalid_request';
+}
+
+/**
+ * `undefined` when malformed, since `null` is a valid conversation (a new chat). Step 6's fields are
+ * read as empty when absent, so a conversation from before them reaches `checkConversation` and is
+ * refused as `conversation_outdated`, which the app answers with a new chat.
+ */
 function conversationOf(value: unknown): Conversation | undefined {
   if (!isRecord(value) || value.v !== 1) return undefined;
   const { model, prompt, transcript, lastInputTokens } = value;
   if (!isText(model, 200) || !isText(prompt, 64) || !Array.isArray(transcript)) return undefined;
   if (!Number.isSafeInteger(lastInputTokens) || (lastInputTokens as number) < 0) return undefined;
-  return { v: 1, model, prompt, transcript, lastInputTokens: lastInputTokens as number };
+
+  const seen = value.seen === undefined ? {} : seenOf(value.seen);
+  const pending = value.pending === undefined || value.pending === null ? null : pendingOf(value.pending);
+  const turnCalls = value.turnCalls ?? 0;
+  if (!seen || pending === undefined) return undefined;
+  if (!Number.isSafeInteger(turnCalls) || (turnCalls as number) < 0) return undefined;
+  return {
+    v: 1,
+    model,
+    prompt,
+    transcript,
+    lastInputTokens: lastInputTokens as number,
+    seen,
+    pending,
+    turnCalls: turnCalls as number,
+  };
 }
 
+function seenOf(value: unknown): Seen | null {
+  if (!isRecord(value)) return null;
+  const { lists, people, invitations } = value;
+  const names = (map: unknown) =>
+    map === undefined ||
+    (isRecord(map) && Object.entries(map).every(([id, name]) => isUuid(id) && typeof name === 'string'));
+  if (!names(lists) || !names(people)) return null;
+  if (
+    invitations !== undefined &&
+    !(
+      isRecord(invitations) &&
+      Object.entries(invitations).every(
+        ([id, at]) => isUuid(id) && isRecord(at) && isUuid(at.userId) && isUuid(at.listId)
+      )
+    )
+  ) {
+    return null;
+  }
+  const seen = value as Seen;
+  return sizeOf(seen) <= MAX_SEEN ? { lists: seen.lists, people: seen.people, invitations: seen.invitations } : null;
+}
+
+const CARD_KINDS: readonly unknown[] = ['invite', 'set_role', 'remove_member', 'leave_list', 'withdraw_invitation', 'block'];
+
+/** `undefined` when malformed. Every waiting call must have its slot among `ready`. */
+function pendingOf(value: unknown): Pending | undefined {
+  if (!isRecord(value) || !Array.isArray(value.calls) || !Array.isArray(value.ready)) return undefined;
+  const ready: ToolResult[] = [];
+  for (const result of value.ready) {
+    if (!isRecord(result) || !isText(result.callId, 200) || typeof result.isError !== 'boolean') return undefined;
+    ready.push({ callId: result.callId, content: result.content ?? null, isError: result.isError });
+  }
+  const calls: PendingCall[] = [];
+  for (const call of value.calls) {
+    if (!isRecord(call) || !isText(call.id, 200) || !isText(call.name, 64)) return undefined;
+    const card = cardOf(call.card);
+    if (!card || card.id !== call.id) return undefined;
+    if (!ready.some(({ callId }) => callId === call.id)) return undefined;
+    calls.push({ id: call.id, name: call.name, input: call.input ?? null, card });
+  }
+  return calls.length > 0 ? { calls, ready } : undefined;
+}
+
+function cardOf(value: unknown): Card | null {
+  if (!isRecord(value) || !isText(value.id, 200) || !CARD_KINDS.includes(value.kind)) return null;
+  const named = (x: unknown) => x === null || (isRecord(x) && isUuid(x.id) && typeof x.name === 'string');
+  if (!named(value.list) || !named(value.person) || !orNull(value.role, ROLES)) return null;
+  const pick = (x: unknown) => {
+    const named = x as Named | null;
+    return named && { id: named.id, name: named.name };
+  };
+  return {
+    id: value.id,
+    kind: value.kind as CardKind,
+    list: pick(value.list),
+    person: pick(value.person),
+    role: value.role as Card['role'],
+  };
+}
+
+const DECISIONS: readonly unknown[] = ['confirm', 'cancel'];
+
 function inputOf(value: unknown): ChatRequest['input'] | null {
-  if (!isRecord(value) || value.type !== 'message' || typeof value.text !== 'string') return null;
+  if (!isRecord(value)) return null;
+  if (value.type === 'decisions') {
+    const { decisions } = value;
+    if (!isRecord(decisions)) return null;
+    const entries = Object.entries(decisions);
+    if (entries.length === 0 || entries.some(([id, decision]) => !isText(id, 200) || !DECISIONS.includes(decision))) {
+      return null;
+    }
+    return { type: 'decisions', decisions: Object.fromEntries(entries) as Record<string, Decision> };
+  }
+  if (value.type !== 'message' || typeof value.text !== 'string') return null;
   const text = value.text.trim();
   const length = Array.from(text).length;
   return length >= 1 && length <= MAX_TEXT ? { type: 'message', text } : null;

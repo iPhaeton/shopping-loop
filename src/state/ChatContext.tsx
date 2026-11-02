@@ -15,9 +15,13 @@ import { AccessibilityInfo, Linking } from 'react-native';
 import {
   localIso,
   streamChat,
+  type ChatCard,
+  type ChatCardOutcome,
+  type ChatDecision,
   type ChatDeviceContext,
   type ChatEvent,
   type ChatFailure,
+  type ChatInput,
   type ChatScreenName,
   type ChatUsage,
   type Conversation,
@@ -50,8 +54,8 @@ import { useTheme } from './ThemeContext';
 import type { List } from './types';
 
 /**
- * One thing the Chat screen draws, in order. A list of typed entries, so steps 6 and 7's cards join
- * it as more kinds.
+ * One thing the Chat screen draws, in order. A list of typed entries, so step 7's cards join it as
+ * more kinds.
  *
  * - `user`: a message as sent.
  * - `assistant`: the reply, as it streams.
@@ -60,22 +64,28 @@ import type { List } from './types';
  * - `note`: what the app did, a device action or an unsaved outbox.
  * - `error`: something failed.
  * - `notice`: the assistant can't go on as asked; `newChat` puts a New chat button under it.
+ * - `card` (step 6): a call waiting for the user's tap, with the `decision` tapped and, once the
+ *   server has run or cancelled it, its `outcome`. `text` is empty.
  *
  * `dim` fades an entry of a chat that can't go on (outdated, full) until New chat.
  */
 export type ChatEntry = {
   id: number;
-  kind: 'user' | 'assistant' | 'aside' | 'note' | 'error' | 'notice';
+  kind: 'user' | 'assistant' | 'aside' | 'note' | 'error' | 'notice' | 'card';
   text: string;
   dim?: boolean;
   newChat?: boolean;
+  card?: ChatCard;
+  decision?: ChatDecision;
+  outcome?: ChatCardOutcome;
 };
 
-export type ChatPhase = 'idle' | 'sending' | 'streaming';
+/** `awaiting` (step 6): no turn runs, and cards wait for the user's tap. */
+export type ChatPhase = 'idle' | 'sending' | 'streaming' | 'awaiting';
 
 type ChatContextValue = {
   entries: ChatEntry[];
-  /** `sending` until the stream answers, then `streaming` until the turn ends. */
+  /** `sending` until the stream answers, then `streaming` until the turn ends; `awaiting` while cards wait. */
   phase: ChatPhase;
   /** A tool is running: `read` only looks things up, `write` changes something. */
   working: 'read' | 'write' | null;
@@ -88,8 +98,16 @@ type ChatContextValue = {
   consented: boolean;
   /** The server refused a message for want of consent, though this device thought it had it. */
   consentAsked: boolean;
-  /** Sends a message. Refused while a turn runs, and for blank text. */
+  /**
+   * Sends a message. Refused while a turn runs, and for blank text. Sent while cards wait, it cancels
+   * them: the server says so, card by card (`outcome`).
+   */
   send: (text: string, openListId?: string) => Promise<void>;
+  /**
+   * Answers one card. Once every card of the paused turn has its answer, they all go in one request,
+   * which resumes the turn. Refused while a turn runs, or for a card already answered.
+   */
+  decide: (cardId: string, decision: ChatDecision) => void;
   /** Aborts the turn in flight. What it already wrote stays written. */
   stop: () => void;
   /** Forgets the conversation. Refused while a turn runs. */
@@ -131,16 +149,20 @@ const SCREENS: readonly string[] = ['Lists', 'ListDetail', 'Sharing', 'Account',
  * the conversation the last `done` returned.
  *
  * **Device actions** (step 3's table) are applied the moment each arrives: the theme, the sorts, a
- * screen opened through the navigator's ref (the one navigation outside a screen), a site page, and
- * the three session actions, run exactly as Account runs them. **They run at once, with no confirm,
- * until step 6** (D6): that is deliberate, so step 4 measured prompt injection with nothing in the
- * way. Step 6 puts a card in front of `sign_out_everywhere` and `delete_account`.
+ * screen opened through the navigator's ref (the one navigation outside a screen), and a site page.
+ * The chat cannot sign out or delete the account (step 6, request 6): an action by those names is
+ * unknown here, like any other a newer server might send.
+ *
+ * **Cards** (step 6): six calls wait for the user's tap. A `confirm` event pauses the turn with one
+ * card per call; once each has Confirm or Cancel, the answers go back together (`decide`), and each
+ * card shows what its call did from the `outcome` event, whatever the model says next. A message sent
+ * instead cancels them. A request that fails before any outcome leaves the cards to be answered again.
  *
  * **Text the model writes before it calls a tool** streams like any reply, and becomes an `aside`
  * when the `status` event shows a tool followed it. Not hidden, because it may be the turn's only
- * answer — text before a `sign_out` that ends the turn, or before a last `open_screen` — and Haiku's
- * progress lines are worth seeing; not left as the reply, because Sonnet's English notes to itself
- * in a Russian chat ("Exact match is Celina Test; invite.") would read as the answer (step 4).
+ * answer — text before a last `open_screen`, or before a card — and Haiku's progress lines are worth
+ * seeing; not left as the reply, because Sonnet's English notes to itself in a Russian chat ("Exact
+ * match is Celina Test; invite.") would read as the answer (step 4).
  *
  * **A refused session** (`sessionRevoked`) signs this device out, inline, as every screen that
  * makes a synchronous RPC does (`session-revoked-write-redirects`).
@@ -152,7 +174,7 @@ export function ChatProvider({ children }: { children: ReactNode }) {
   const { refreshUnread } = useNotifications();
   const { preference, setPreference } = useTheme();
   const { listSort, itemSortFor, setListSort, setItemSort } = useSorts();
-  const { state, signOut, signOutEverywhere, deleteAccount } = useSession();
+  const { state, signOut } = useSession();
   const { i18n } = useLingui();
 
   const [entries, setEntries] = useState<ChatEntry[]>([]);
@@ -171,6 +193,10 @@ export function ChatProvider({ children }: { children: ReactNode }) {
   // Bumped by every reset: a turn that a reset cut short must not write into the chat after it.
   const generation = useRef(0);
   const nextId = useRef(1);
+  // The paused turn's cards still waiting for their outcome, each with the answer tapped so far.
+  const cards = useRef<Map<string, ChatDecision | null> | null>(null);
+  // The list the last message was sent from: a decisions request sends the same context.
+  const lastListId = useRef<string | undefined>(undefined);
 
   // The latest of everything a turn reads after an await: the context it sends, the names its notes
   // use, and what its device actions call.
@@ -184,8 +210,6 @@ export function ChatProvider({ children }: { children: ReactNode }) {
     setListSort,
     setItemSort,
     signOut,
-    signOutEverywhere,
-    deleteAccount,
     refresh,
     refreshUnread,
     locale: i18n.locale,
@@ -201,8 +225,6 @@ export function ChatProvider({ children }: { children: ReactNode }) {
       setListSort,
       setItemSort,
       signOut,
-      signOutEverywhere,
-      deleteAccount,
       refresh,
       refreshUnread,
       locale: i18n.locale,
@@ -241,6 +263,7 @@ export function ChatProvider({ children }: { children: ReactNode }) {
     abort.current = null;
     busy.current = false;
     conversation.current = null;
+    cards.current = null;
     staleRef.current = false;
     setEntries([]);
     setPhase('idle');
@@ -324,35 +347,8 @@ export function ChatProvider({ children }: { children: ReactNode }) {
           add({ kind: 'note', text: openedPageNote(page) });
           return;
         }
-        // The three session actions, exactly as Account's buttons run them. On success the session
-        // ends and this provider unmounts with the conversation; a failure is shown here.
-        case 'sign_out':
-          void app.signOut().then(({ error }) => {
-            if (error && live.current) add({ kind: 'error', text: error });
-          });
-          return;
-        case 'sign_out_everywhere':
-          void app.signOutEverywhere().then(({ error }) => {
-            if (error && live.current) add({ kind: 'error', text: error });
-          });
-          return;
-        case 'delete_account':
-          void app.deleteAccount().then(({ error, verdict, sessionRevoked }) => {
-            if (!error || !live.current) return;
-            if (sessionRevoked) {
-              void app.signOut('revoked');
-              return;
-            }
-            add({
-              kind: 'error',
-              text:
-                verdict === 'retryable'
-                  ? t({ comment: 'Shown when deleting the account failed for lack of a connection.', message: 'You need a connection to delete your account.' })
-                  : error,
-            });
-          });
-          return;
-        // An older app meeting a newer server: an action it does not know is left alone.
+        // An older app meeting a newer server, or a server that never sends it — signing out and
+        // deleting the account are done on Account (step 6): an action it does not know is left alone.
         default:
           return ignore();
       }
@@ -360,38 +356,53 @@ export function ChatProvider({ children }: { children: ReactNode }) {
     [add]
   );
 
-  const send = useCallback(
-    async (raw: string, openListId?: string) => {
-      const text = raw.trim();
-      if (!text || busy.current) return;
-      // An outdated or full chat can't go on: a message sent from it starts a new one.
-      if (staleRef.current) reset();
-
+  /**
+   * One request and its stream: a message, or the answers to a paused turn's cards. A message shows
+   * as sent at once, waits for this phone's queued writes first, and goes back into the composer if
+   * the server never read it; answers that never reached the server leave their cards to be tapped
+   * again.
+   */
+  const turn = useCallback(
+    async (input: ChatInput, openListId: string | undefined) => {
       busy.current = true;
       const mine = generation.current;
       const current = () => live.current && generation.current === mine;
       const controller = new AbortController();
       abort.current = controller;
       stopped.current = false;
+      const message = input.type === 'message' ? input.text : null;
 
-      const userEntry = add({ kind: 'user', text });
-      setDraft('');
+      const userEntry = message !== null ? add({ kind: 'user', text: message }) : null;
+      if (message !== null) setDraft('');
       setPhase('sending');
       setConsentAsked(false);
 
       const finish = () => {
         busy.current = false;
         abort.current = null;
-        setPhase('idle');
+        setPhase(cards.current ? 'awaiting' : 'idle');
         setWorking(null);
       };
-      // Refused before the server read it: as if never sent, the text back in the composer.
+      // Refused before the server read it: a message as if never sent, its text back in the
+      // composer; answers as if never tapped, on every card still without an outcome.
       const unsend = () => {
-        setEntries((all) => all.filter((entry) => entry.id !== userEntry));
-        setDraft((now) => (now === '' ? text : now));
+        if (message !== null) {
+          setEntries((all) => all.filter((entry) => entry.id !== userEntry));
+          setDraft((now) => (now === '' ? message : now));
+        } else {
+          reopenCards();
+        }
+      };
+      const reopenCards = () => {
+        const waiting = cards.current;
+        if (!waiting) return;
+        for (const id of waiting.keys()) waiting.set(id, null);
+        setEntries((all) =>
+          all.map((entry) => (entry.card && waiting.has(entry.card.id) ? { ...entry, decision: undefined } : entry))
+        );
       };
 
-      if (latest.current.pending > 0) {
+      if (message !== null && latest.current.pending > 0) {
         const saved = await waitForSaved(OUTBOX_WAIT_MS, controller.signal);
         if (!current()) return;
         if (controller.signal.aborted) {
@@ -401,8 +412,8 @@ export function ChatProvider({ children }: { children: ReactNode }) {
         if (!saved) add({ kind: 'note', text: unsavedNote() });
       }
 
-      // The reply streams into this entry, until a tool call or a note closes it. `replies` keeps
-      // each reply's text as it grows, to be read out once at the end.
+      // The reply streams into this entry, until a tool call, a note or a card closes it. `replies`
+      // keeps each reply's text as it grows, to be read out once at the end.
       let open: number | null = null;
       const replies = new Map<number, string>();
       let lastWorking: 'read' | 'write' | null = null;
@@ -448,8 +459,25 @@ export function ChatProvider({ children }: { children: ReactNode }) {
             open = null;
             applyAction(event.name, event.args);
             return;
+          case 'confirm': {
+            open = null;
+            cards.current = new Map(event.cards.map((card) => [card.id, null]));
+            const shown = event.cards.map((card): ChatEntry => ({ id: nextId.current++, kind: 'card', text: '', card }));
+            setEntries((all) => [...all, ...shown]);
+            return;
+          }
+          case 'outcome': {
+            const waiting = cards.current;
+            waiting?.delete(event.id);
+            if (waiting?.size === 0) cards.current = null;
+            setEntries((all) =>
+              all.map((entry) => (entry.card?.id === event.id ? { ...entry, outcome: event.outcome } : entry))
+            );
+            return;
+          }
           case 'unexpected':
-            // Step 6's `confirm` can't come yet; anything else is from a newer server.
+            // A newer server's event, or a card this app can't draw: it can't be answered here, so
+            // the user hears that the app needs an update. A message sent next cancels it.
             if (__DEV__) console.warn(`chat: unexpected event ${event.event}`);
             if (event.event === 'confirm') add({ kind: 'error', text: genericError() });
             return;
@@ -457,7 +485,7 @@ export function ChatProvider({ children }: { children: ReactNode }) {
       };
 
       const outcome = await streamChat(
-        { conversation: conversation.current, text, context: deviceContext(latest.current, openListId) },
+        { conversation: conversation.current, input, context: deviceContext(latest.current, openListId) },
         { onEvent, signal: controller.signal }
       );
       if (!current()) return;
@@ -480,10 +508,12 @@ export function ChatProvider({ children }: { children: ReactNode }) {
             void app.signOut('revoked');
             return;
           }
+          if (message === null) reopenCards();
           add(streamErrorEntry(outcome.error, app.locale));
           break;
         case 'interrupted':
           // The conversation stays the one from before: the server never sent the new one.
+          if (message === null) reopenCards();
           add({ kind: 'note', text: stopped.current ? stoppedNote() : droppedNote() });
           void app.refresh();
           void app.refreshUnread();
@@ -500,6 +530,7 @@ export function ChatProvider({ children }: { children: ReactNode }) {
             setConsentAsked(true);
           } else if (code === 'conversation_outdated' || code === 'conversation_full') {
             staleRef.current = true;
+            cards.current = null;
             setEntries((all) => all.map((entry) => ({ ...entry, dim: true })));
             add({ kind: 'notice', text: chatMessage(code, { resetsAt: '' })!, newChat: true });
           } else if (code === 'over_quota') {
@@ -521,7 +552,32 @@ export function ChatProvider({ children }: { children: ReactNode }) {
       const said = [...replies.values()].join('\n\n').trim();
       if (outcome.kind === 'done' && said) AccessibilityInfo.announceForAccessibility(said);
     },
-    [add, applyAction, reset, waitForSaved]
+    [add, applyAction, waitForSaved]
+  );
+
+  const send = useCallback(
+    async (raw: string, openListId?: string) => {
+      const text = raw.trim();
+      if (!text || busy.current) return;
+      // An outdated or full chat can't go on: a message sent from it starts a new one.
+      if (staleRef.current) reset();
+      lastListId.current = openListId;
+      await turn({ type: 'message', text }, openListId);
+    },
+    [reset, turn]
+  );
+
+  const decide = useCallback(
+    (cardId: string, decision: ChatDecision) => {
+      const waiting = cards.current;
+      if (busy.current || !waiting || waiting.get(cardId) !== null) return;
+      waiting.set(cardId, decision);
+      setEntries((all) => all.map((entry) => (entry.card?.id === cardId ? { ...entry, decision } : entry)));
+      if ([...waiting.values()].some((answer) => answer === null)) return;
+      const decisions = Object.fromEntries(waiting) as Record<string, ChatDecision>;
+      void turn({ type: 'decisions', decisions }, lastListId.current);
+    },
+    [turn]
   );
 
   const stop = useCallback(() => {
@@ -567,12 +623,13 @@ export function ChatProvider({ children }: { children: ReactNode }) {
       consented,
       consentAsked,
       send,
+      decide,
       stop,
       newChat,
       turnOn,
       turnOff,
     }),
-    [entries, phase, working, usage, draft, consented, consentAsked, send, stop, newChat, turnOn, turnOff]
+    [entries, phase, working, usage, draft, consented, consentAsked, send, decide, stop, newChat, turnOn, turnOff]
   );
 
   return <ChatContext.Provider value={value}>{children}</ChatContext.Provider>;

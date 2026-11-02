@@ -1,3 +1,4 @@
+import type { Seen } from './cards.ts';
 import { decodeCursor } from './cursor.ts';
 import {
   addItem,
@@ -60,6 +61,7 @@ export const listItems: Tool<{ listId: string; bin: boolean; query: string | nul
     if (after !== null && !keyset) return badCursor();
 
     const content: Record<string, unknown> = {};
+    let seen: Seen | undefined;
     if (keyset === null) {
       const one = await listOne(db, listId);
       if (one.error) return readFailed(one);
@@ -70,7 +72,9 @@ export const listItems: Tool<{ listId: string; bin: boolean; query: string | nul
           wrote: false,
         };
       }
-      content.list = list(one.data as MembershipRow);
+      const shown = list(one.data as MembershipRow);
+      content.list = shown;
+      seen = { lists: { [shown.id]: shown.name } };
     }
 
     const search = query === null ? null : trimmed(query);
@@ -82,7 +86,7 @@ export const listItems: Tool<{ listId: string; bin: boolean; query: string | nul
     content.next = nextOf(rows, stream, (row) =>
       stream === 'live' ? { at: row.created_at, id: row.id } : { at: row.deleted_at as string, id: row.id }
     );
-    return { content, wrote: false };
+    return { content, wrote: false, seen };
   },
 };
 

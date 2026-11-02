@@ -1,5 +1,5 @@
 import * as db from './db.ts';
-import { runTool } from './index.ts';
+import { cardFor, runTool } from './index.ts';
 import { MAX_SEARCHES } from './people.ts';
 import type { ToolContext } from './tool.ts';
 
@@ -71,6 +71,18 @@ describe('list_members', () => {
     expect(wrote).toBe(false);
   });
 
+  it('puts every member and invitee in seen, and each invitation with its list', async () => {
+    jest.mocked(db.membersOf).mockReturnValue(ok(roster('owner')) as never);
+    jest.mocked(db.invitationsOf).mockReturnValue(
+      ok([{ invitation_id: INVITATION, user_id: CAROL, name: 'Carol', role: 'reader', created_at: '2026-10-28T09:00:00+00:00' }]) as never
+    );
+
+    expect((await call('list_members', { listId: LIST })).seen).toEqual({
+      people: { [ME]: 'Anna', [BOB]: 'Bob', [NONAME]: 'old@example.com', [CAROL]: 'Carol' },
+      invitations: { [INVITATION]: { userId: CAROL, listId: LIST } },
+    });
+  });
+
   it('sends no email when the member has a name', async () => {
     jest.mocked(db.membersOf).mockReturnValue(ok(roster('writer')) as never);
     const { result } = await call('list_members', { listId: LIST });
@@ -108,6 +120,11 @@ describe('find_people', () => {
     expect(db.searchPeople).toHaveBeenNthCalledWith(1, DB, 'bob', LIST);
     expect(db.searchPeople).toHaveBeenNthCalledWith(2, DB, 'bob', null);
     expect(result.content).toEqual({ people: [{ userId: BOB, name: 'Bob Stone', exact: false }] });
+  });
+
+  it('puts the people it found in seen', async () => {
+    jest.mocked(db.searchPeople).mockReturnValue(ok([{ user_id: BOB, name: 'Bob Stone' }]) as never);
+    expect((await call('find_people', { query: 'bob', listId: null })).seen).toEqual({ people: { [BOB]: 'Bob Stone' } });
   });
 
   it('marks the person whose whole name is the query, ignoring case and spaces around it', async () => {
@@ -180,5 +197,49 @@ describe('the sharing writes', () => {
   it('ends the turn on a revoked session', async () => {
     jest.mocked(db.removeMember).mockReturnValue(failure(403, '42501', 'this device has been signed out') as never);
     await expect(call('remove_member', { listId: LIST, userId: BOB })).rejects.toThrow('this device has been signed out');
+  });
+});
+
+// Task 36 step 6: each sharing write waits behind a card that names its targets from `seen` alone.
+describe('the cards', () => {
+  const at = (name: string, input: unknown) => cardFor({ id: 'call_1', name, input }, SEEN);
+  const SEEN = {
+    lists: { [LIST]: 'Groceries' },
+    people: { [BOB]: 'Bob', [CAROL]: 'Carol' },
+    invitations: { [INVITATION]: { userId: CAROL, listId: LIST } },
+  };
+  const GROCERIES = { id: LIST, name: 'Groceries' };
+
+  it.each([
+    ['invite', { listId: LIST, userId: BOB, role: 'reader' }, { kind: 'invite', list: GROCERIES, person: { id: BOB, name: 'Bob' }, role: 'reader' }],
+    ['set_member_role', { listId: LIST, userId: BOB, role: 'owner' }, { kind: 'set_role', list: GROCERIES, person: { id: BOB, name: 'Bob' }, role: 'owner' }],
+    ['remove_member', { listId: LIST, userId: BOB }, { kind: 'remove_member', list: GROCERIES, person: { id: BOB, name: 'Bob' }, role: null }],
+    ['leave_list', { listId: LIST }, { kind: 'leave_list', list: GROCERIES, person: null, role: null }],
+  ])('%s waits, its card built from seen', (name, input, card) => {
+    expect(at(name, input)).toEqual({ card });
+  });
+
+  it("names a withdrawn invitation's own list and person, never the list the model gave", () => {
+    const OTHER = '0b6f6d3e-6a43-4a8c-9a59-1f1f6f1f6f20';
+    expect(at('withdraw_invitation', { listId: OTHER, invitationId: INVITATION })).toEqual({
+      card: { kind: 'withdraw_invitation', list: GROCERIES, person: { id: CAROL, name: 'Carol' }, role: null },
+    });
+  });
+
+  it.each([
+    ['invite', { listId: NONAME, userId: BOB, role: 'reader' }, 'list_lists'],
+    ['invite', { listId: LIST, userId: NONAME, role: 'reader' }, 'find_people'],
+    ['set_member_role', { listId: LIST, userId: NONAME, role: 'reader' }, 'list_members'],
+    ['remove_member', { listId: LIST, userId: NONAME }, 'list_members'],
+    ['remove_member', { listId: NONAME, userId: BOB }, 'list_lists'],
+    ['leave_list', { listId: NONAME }, 'list_lists'],
+    ['withdraw_invitation', { listId: LIST, invitationId: NONAME }, 'list_members'],
+  ])('%s %j with an id not in seen names the read to make first', (name, input, lookUp) => {
+    expect(at(name, input)).toEqual({ lookUp });
+  });
+
+  it('runs none of the reads at once', () => {
+    expect(at('list_members', { listId: LIST })).toBeNull();
+    expect(at('find_people', { query: 'bob', listId: null })).toBeNull();
   });
 });

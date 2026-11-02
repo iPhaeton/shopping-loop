@@ -16,16 +16,12 @@ describe('the device actions', () => {
     // Passed on as given: the app ignores a list id and a bin flag where a screen takes none.
     ['open_screen', { screen: 'Account', listId: LIST, showDeleted: false }],
     ['open_site_page', { page: 'privacy' }],
-  ])('%s %j goes to the app as given, and does not end the turn', async (name, input) => {
+  ])('%s %j goes to the app as given', async (name, input) => {
     expect(await call(name, input)).toEqual({
       result: { callId: 'call_9', content: { status: 'sent_to_device' }, isError: false },
       wrote: false,
-      action: { id: 'call_9', name, args: input, endsTurn: false },
+      action: { id: 'call_9', name, args: input },
     });
-  });
-
-  it.each(['sign_out', 'sign_out_everywhere', 'delete_account'])('%s ends the turn', async (name) => {
-    expect((await call(name, {})).action).toEqual({ id: 'call_9', name, args: {}, endsTurn: true });
   });
 
   it.each([
@@ -34,10 +30,25 @@ describe('the device actions', () => {
     ['Sharing without a list', 'open_screen', { screen: 'Sharing', listId: null, showDeleted: null }],
     ['a theme outside the three', 'set_theme', { theme: 'dark' }],
     ['a screen the app does not have', 'open_screen', { screen: 'Settings', listId: null, showDeleted: null }],
-    ['an input a session action does not take', 'delete_account', { confirm: true }],
   ])('refuses %s, and sends nothing', async (_, name, input) => {
     const ran = await call(name, input);
     expect(ran.result).toEqual(expect.objectContaining({ isError: true, content: expect.objectContaining({ error: 'invalid_input' }) }));
     expect(ran.action).toBeUndefined();
+  });
+});
+
+// Task 36 step 6, request 6: the chat cannot sign out, sign out everywhere or delete the account. The
+// tools are gone, not behind a card, so a call to one is a call to no tool at all.
+describe('the session tools', () => {
+  it.each(['sign_out', 'sign_out_everywhere', 'delete_account'])('%s is no tool: unknown_tool, and nothing sent', async (name) => {
+    const ran = await call(name, {});
+    expect(ran).toEqual({
+      result: {
+        callId: 'call_9',
+        content: { error: 'unknown_tool', message: `There is no tool named ${name}.` },
+        isError: true,
+      },
+      wrote: false,
+    });
   });
 });

@@ -871,6 +871,7 @@ function SharingScreen(s) {
 //   error      ErrorBanner, its screen margins dropped
 //   notice     a Card: a 16/22 sentence, and `action` as a filled `md` pill under it
 //   intro      a new chat's Card: what it is, then example requests as outline pills
+//   card       step 6: a call waiting for the user's tap (`ConfirmCard`)
 // `dim` fades an entry, as an outdated or full chat's old entries are.
 const CHAT_TEXT = { fontFamily: fontOf.sans, fontSize: 17, lineHeight: '23px' };
 const quiet = (t, style = {}) => T({ fontFamily: fontOf.sans, fontSize: 15, lineHeight: '21px', color: C.landHint, ...style }, t);
@@ -893,8 +894,60 @@ function ChatEntry(e) {
       T({ ...CHAT_TEXT, color: C.text }, CHAT_INTRO) +
       T({ marginTop: 14, fontFamily: fontOf.sans, fontSize: 14, lineHeight: '19px', color: C.textSecondary }, 'Try asking') +
       V({ marginTop: 8, gap: 8, alignItems: 'flex-start' }, CHAT_EXAMPLES.map((x) => PillButton({ label: x })).join(''))),
+    card: () => ConfirmCard(e),
   }[e.kind]();
   return e.dim ? V({ opacity: 0.45 }, html) : html;
+}
+
+// New (task 36 step 6): a confirmation card, inline in the conversation where the model made the call,
+// scrolling with it (the owner's pick over pinning it above the composer). A Card the column's width,
+// padded 16/14: what the call does (16/22 `sansSemiBold`), then its targets as labelled rows — the labels
+// a column as wide as the widest (15/21 `textSecondary`), the values 16/22 `text`, each **one line, cut
+// with `…`**: names have no length cap, and a card that grew with one could push its buttons off the
+// screen. The names are the database's, never the model's (`seen`). A note (15/21 `textSecondary`) says
+// what can't be undone. Then Cancel and the confirm, half each, 11 apart, as Sharing's confirm: `danger`
+// where the UI confirms first (remove, leave, withdraw, block), `filled` for invite and role change.
+// `state`: `waiting`; `confirming` (confirmed, its answer on its way or waiting for the message's other
+// cards: both buttons disabled, the confirm saying what it is doing); `cancelling` (both disabled);
+// then the outcome line in place of the buttons — `done`, `cancelled`, or `failed` with `reason`.
+const CONFIRM_KIND = {
+  invite: { title: 'Invite to a list', yes: 'Invite', busy: 'Inviting…' },
+  set_role: { title: 'Change a role', yes: 'Change role', busy: 'Changing…' },
+  remove_member: { title: 'Remove from a list', yes: 'Remove', busy: 'Removing…', danger: true, note: "This can't be undone: they'd need a new invitation to come back." },
+  leave_list: { title: 'Leave a list', yes: 'Leave', busy: 'Leaving…', danger: true, note: "You'd need a new invitation to come back." },
+  withdraw_invitation: { title: 'Withdraw an invitation', yes: 'Withdraw', busy: 'Withdrawing…', danger: true },
+  block: { title: 'Block a person', yes: 'Block', busy: 'Blocking…', danger: true, note: "The invitation is declined, and you won't see invitations from them. Unblock them any time under Blocked people." },
+};
+const ROLE_CARD = { reader: 'Reader', writer: 'Writer', owner: 'Owner' };
+function ConfirmCard(e) {
+  const k = CONFIRM_KIND[e.type];
+  const second = { fontFamily: fontOf.sans, fontSize: 15, lineHeight: '21px', color: C.textSecondary };
+  const rows = [
+    e.person && ['Person', e.person],
+    e.list && ['List', e.list],
+    e.role && [e.type === 'set_role' ? 'New role' : 'Role', ROLE_CARD[e.role]],
+  ].filter(Boolean);
+  // Two columns side by side, so the values line up after the widest label in any language.
+  const table = R({ marginTop: 8, gap: 12 },
+    V({ gap: 4 }, rows.map(([label]) => T({ ...second, lineHeight: '22px', whiteSpace: 'nowrap' }, label)).join('')) +
+    V({ flex: '1 1 0', minWidth: 0, gap: 4 }, rows.map(([, value]) =>
+      T({ fontFamily: fontOf.sans, fontSize: 16, lineHeight: '22px', color: C.text, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }, value).replace('class="t"', 'class="t cardname"')).join('')));
+  const note = k.note ? T({ ...second, marginTop: 8 }, k.note).replace('class="t"', 'class="t confirm"') : '';
+  const state = e.state || 'waiting';
+  const half = { flex: '1 1 0' };
+  const outcome = {
+    done: () => R({ alignItems: 'center', gap: 8 }, icon('check', C.text, 16) + T({ ...second, color: C.text }, 'Done')),
+    cancelled: () => T(second, 'Cancelled'),
+    failed: () => T({ ...second, color: C.error }, `Not done: ${e.reason}`),
+  }[state];
+  const busy = state === 'confirming' || state === 'cancelling';
+  const actions = outcome
+    ? V({ marginTop: 12 }, outcome())
+    : R({ gap: 11, marginTop: 14 },
+      PillButton({ label: 'Cancel', size: 'md', disabled: busy, style: half }) +
+      PillButton({ label: state === 'confirming' ? k.busy : k.yes, variant: k.danger ? 'danger' : 'filled', size: 'md', disabled: busy, style: half }));
+  return Card({ paddingLeft: 16, paddingRight: 16, paddingTop: 14, paddingBottom: 16 },
+    T({ fontFamily: fontOf.sansSemiBold, fontSize: 16, lineHeight: '22px', color: C.text }, k.title) + table + note + actions);
 }
 
 // The composer: the Add bar's surface (List detail's and Sharing's field-with-a-button), radius 26 so one
@@ -1242,6 +1295,54 @@ Object.assign(SCENES, {
   'chat-consent': { screen: 'chat', entries: [{ kind: 'intro' }], consent: true },
 });
 
+// Task 36 step 6: confirmation cards. The composer stays open while a card waits (the owner's pick):
+// sending a message cancels the open cards.
+const CONFIRM = (type, more) => ({ kind: 'card', type, ...more });
+const INVITE_CELINA = { person: 'Celina Test', list: 'Groceries', role: 'reader' };
+Object.assign(SCENES, {
+  'chat-screen-confirm': {
+    screen: 'chat',
+    end: true,
+    entries: [...CHAT_EXCHANGE, U('Invite Celina Test to Groceries as a reader'), CONFIRM('invite', INVITE_CELINA)],
+  },
+  'chat-screen-confirm-done': {
+    screen: 'chat',
+    end: true,
+    entries: [
+      ...CHAT_EXCHANGE,
+      U('Invite Celina Test to Groceries as a reader'),
+      CONFIRM('invite', { ...INVITE_CELINA, state: 'done' }),
+      A('The invitation is sent. Celina Test can join Groceries as a reader after accepting it.'),
+    ],
+  },
+  // Two calls from one message: the role change confirmed, waiting for the removal's answer.
+  'chat-screen-confirm-two': {
+    screen: 'chat',
+    end: true,
+    entries: [
+      U('On Weekend BBQ, make Sam a reader and take Priya off the list'),
+      CONFIRM('set_role', { person: 'Sam', list: 'Weekend BBQ', role: 'reader', state: 'confirming' }),
+      CONFIRM('remove_member', { person: 'Priya', list: 'Weekend BBQ' }),
+    ],
+  },
+  // The longest names the fixtures have, to show the cut.
+  'chat-screen-confirm-danger': {
+    screen: 'chat',
+    end: true,
+    entries: [...CHAT_EXCHANGE, U(`Remove ${LONG_NAME} from the party list`), CONFIRM('remove_member', { person: LONG_NAME, list: LONG_LIST })],
+  },
+  'chat-screen-confirm-failed': {
+    screen: 'chat',
+    end: true,
+    entries: [
+      ...CHAT_EXCHANGE,
+      U('Invite Priya to Groceries as a writer'),
+      CONFIRM('invite', { person: 'Priya', list: 'Groceries', role: 'writer', state: 'failed', reason: 'they already have this list' }),
+      A('Priya is already on Groceries, so there was nothing to invite.'),
+    ],
+  },
+});
+
 // ---------- Boot ----------
 (async () => {
   const tokens = await (await fetch('tokens.json')).json();
@@ -1323,6 +1424,10 @@ Object.assign(SCENES, {
     sheet: box(root.querySelector('.consent .card')),
     consent: [...root.querySelectorAll('.consent .t.consent')].map((e) => lines(e, 22)),
     pills: pillFit.map(([f, need, room]) => [f, +need.toFixed(1), +room.toFixed(1)]),
+    // Step 6: each card's rect, its names (cut when `need` passes `room`) and its note's lines.
+    cards: cardsOf(),
+    cardNames: [...root.querySelectorAll('.cardname')].map((e) => [e.textContent, e.scrollWidth, e.clientWidth]),
+    notes: [...root.querySelectorAll('.card .confirm')].map((e) => lines(e, 21)),
   });
   const m = !q.get('measure') ? undefined : s.screen === 'chat' ? chatM() : ['notifications', 'blocked', 'sharing'].includes(s.screen) ? {
     cards: cardsOf(),

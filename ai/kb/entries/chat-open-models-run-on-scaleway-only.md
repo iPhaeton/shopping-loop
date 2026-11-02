@@ -5,7 +5,7 @@ type: environment
 status: current
 tags: [chat, scaleway, mistral, pricing, openai]
 sources: [ai/tasks/36-ai-chat/implementation-log-step-4.md, supabase/functions/chat/adapters/openai-compatible.ts, supabase/functions/chat/usage.ts]
-last_verified: 2026-10-30
+last_verified: 2026-11-02
 verify: test -f supabase/functions/chat/adapters/openai-compatible.ts && grep -q "'scaleway:mistral-medium-3.5-128b'" supabase/functions/chat/usage.ts && grep -q "'mistral:mistral-small-2603'" supabase/functions/chat/usage.ts && grep -q 'openai@7.45.1' supabase/functions/chat/adapters/openai-compatible.ts
 related: [chat-eval-is-the-owners-paid-run, edge-functions-local-dev-loop]
 indexed: false
@@ -19,6 +19,7 @@ monthly plan (decision 16); `mistral:mistral-small-2603` stays in `HOSTS`, `FORM
 `adapterFor`, **never run**. Each model's request form and reasoning setting are in the log
 (decisions 1–8, 16, 17, "Facts looked up").
 
+- **Set aside 2026-11-02** (owner): Qwen3.5 397B, Qwen3 235B and Mistral Medium 3.5 128B, with Sonnet and Opus, while Gemma 4 26B, gpt-oss-120b and Mistral Small 3.2 (plus Haiku) manage; see [chat-eval-is-the-owners-paid-run](chat-eval-is-the-owners-paid-run.md).
 - **No prompt cache is read on Scaleway**, so every call pays the whole prompt (3.6k–5.7k tokens).
   That makes Mistral Medium and both Qwens cost more per turn than Sonnet.
 - **Prices are in EUR**, converted at the ECB rate of 2026-10-29's lookup (1.1133; euro cents ×

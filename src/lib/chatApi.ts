@@ -38,11 +38,34 @@ export type ChatDeviceContext = {
 /** The chat so far, from the last `done`: the server's own format, opaque here. `null` starts a new chat. */
 export type Conversation = unknown;
 
+export type ChatDecision = 'confirm' | 'cancel';
+
+/** A message, or (step 6) the user's answer to every card of a paused turn, keyed by card id. */
+export type ChatInput = { type: 'message'; text: string } | { type: 'decisions'; decisions: Record<string, ChatDecision> };
+
 export type ChatRequest = {
   conversation: Conversation | null;
-  text: string;
+  input: ChatInput;
   context: ChatDeviceContext;
 };
+
+export type ChatCardKind = 'invite' | 'set_role' | 'remove_member' | 'leave_list' | 'withdraw_invitation' | 'block';
+
+/**
+ * A call waiting for the user's tap (task 36 step 6): what it would do, and its targets by the names
+ * the database gave the server, never the model's (`supabase/functions/chat/tools/cards.ts`). Its id
+ * is the call's, which the decision and the outcome name.
+ */
+export type ChatCard = {
+  id: string;
+  kind: ChatCardKind;
+  list: { id: string; name: string } | null;
+  person: { id: string; name: string } | null;
+  role: 'reader' | 'writer' | 'owner' | null;
+};
+
+/** What a decided call did: `applied`, `in_bin`, `refused`, `failed` or `cancelled`, with the database's words. */
+export type ChatCardOutcome = { status: string; code: string | null; message: string | null };
 
 /** What arrives while the turn runs, in order. */
 export type ChatEvent =
@@ -51,7 +74,11 @@ export type ChatEvent =
   | { type: 'status'; tool: string }
   /** A device action to apply now: the tool's name and its arguments as the model gave them. */
   | { type: 'action'; id: string; name: string; args: unknown }
-  /** An event this app does not handle — step 6's `confirm`, or one a newer server added. */
+  /** Step 6: the turn has paused on these cards; `done` follows. */
+  | { type: 'confirm'; cards: ChatCard[] }
+  /** Step 6: what one decided card's call did. */
+  | { type: 'outcome'; id: string; outcome: ChatCardOutcome }
+  /** An event this app does not handle, one a newer server added, or a card it can't read. */
   | { type: 'unexpected'; event: string };
 
 export type ChatUsage = { todayUsd: number; limitUsd: number };
@@ -100,7 +127,7 @@ export async function streamChat(
       body: JSON.stringify({
         v: 1,
         conversation: request.conversation,
-        input: { type: 'message', text: request.text },
+        input: request.input,
         context: request.context,
       }),
       signal,
@@ -167,6 +194,22 @@ async function readStream(
           onEvent({ type: 'action', id: payload.id, name: payload.name, args: payload.args });
         }
         return;
+      case 'confirm': {
+        const cards = Array.isArray(payload.calls) ? payload.calls.map(cardOf) : [];
+        if (cards.length > 0 && cards.every((card) => card !== null)) onEvent({ type: 'confirm', cards: cards as ChatCard[] });
+        else onEvent({ type: 'unexpected', event });
+        return;
+      }
+      case 'outcome':
+        if (typeof payload.id === 'string' && typeof payload.status === 'string') {
+          const text = (value: unknown) => (typeof value === 'string' ? value : null);
+          onEvent({
+            type: 'outcome',
+            id: payload.id,
+            outcome: { status: payload.status, code: text(payload.code), message: text(payload.message) },
+          });
+        }
+        return;
       case 'error':
         seen.error = failure(
           typeof payload.code === 'string' ? payload.code : null,
@@ -215,6 +258,25 @@ async function readStream(
 
 function failure(code: string | null, message: string): ChatFailure {
   return { code, message, sessionRevoked: code === '42501' && message === SESSION_REVOKED_MESSAGE };
+}
+
+const CARD_KINDS: readonly unknown[] = ['invite', 'set_role', 'remove_member', 'leave_list', 'withdraw_invitation', 'block'];
+const ROLES: readonly unknown[] = ['reader', 'writer', 'owner'];
+
+/** A card as `confirm` carries it, or `null` for one this app can't draw. */
+function cardOf(value: unknown): ChatCard | null {
+  if (typeof value !== 'object' || value === null) return null;
+  const { id, kind, list, person, role } = value as Record<string, unknown>;
+  const named = (target: unknown) => {
+    if (target === null) return null;
+    const { id: targetId, name } = (target ?? {}) as Record<string, unknown>;
+    return typeof targetId === 'string' && typeof name === 'string' ? { id: targetId, name } : undefined;
+  };
+  const shownList = named(list);
+  const shownPerson = named(person);
+  if (typeof id !== 'string' || !CARD_KINDS.includes(kind) || shownList === undefined || shownPerson === undefined) return null;
+  if (role !== null && !ROLES.includes(role)) return null;
+  return { id, kind: kind as ChatCardKind, list: shownList, person: shownPerson, role: role as ChatCard['role'] };
 }
 
 function usageOf(value: unknown): ChatUsage | null {

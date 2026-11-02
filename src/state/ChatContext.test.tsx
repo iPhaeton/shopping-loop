@@ -171,7 +171,7 @@ describe('a turn', () => {
     expect(lines()).toEqual(['user: What is left?', 'assistant: Five things are left.']);
     expect(requestOf(0)).toEqual({
       conversation: null,
-      text: 'What is left?',
+      input: { type: 'message', text: 'What is left?' },
       context: {
         locale: 'en',
         timeZone: 'Europe/Warsaw',
@@ -364,38 +364,13 @@ describe('device actions', () => {
     expect(Linking.openURL).toHaveBeenCalledWith('https://shopping-loop.com/terms');
   });
 
-  it('signs out, and shows why when it could not', async () => {
-    await act_('sign_out', {});
-    expect(signOut).toHaveBeenCalledWith();
-
-    signOut.mockResolvedValueOnce({ error: 'Network request failed' });
-    expect(await act_('sign_out', {})).toEqual(['error: Network request failed']);
-  });
-
-  it('signs out everywhere, and shows why when it could not', async () => {
-    await act_('sign_out_everywhere', {});
-    expect(signOutEverywhere).toHaveBeenCalledTimes(1);
-
-    signOutEverywhere.mockResolvedValueOnce({ error: 'Auth session missing' });
-    expect(await act_('sign_out_everywhere', {})).toEqual(['error: Auth session missing']);
-  });
-
-  it("deletes the account as Account's confirm does, errors included", async () => {
-    await act_('delete_account', {});
-    expect(deleteAccount).toHaveBeenCalledTimes(1);
-
-    deleteAccount.mockResolvedValueOnce({ error: 'Failed to fetch', verdict: 'retryable' });
-    expect(await act_('delete_account', {})).toEqual(['error: You need a connection to delete your account.']);
-
-    deleteAccount.mockResolvedValueOnce({ error: "Apple couldn't be reached. Try again in a minute.", verdict: 'permanent' });
-    expect(await act_('delete_account', {})).toEqual([
-      'error: You need a connection to delete your account.',
-      "error: Apple couldn't be reached. Try again in a minute.",
-    ]);
-
-    deleteAccount.mockResolvedValueOnce({ error: 'gone', verdict: 'permanent', sessionRevoked: true });
-    await act_('delete_account', {});
-    expect(signOut).toHaveBeenCalledWith('revoked');
+  // Step 6, request 6: the chat cannot sign out or delete the account. An action by one of those
+  // names is unknown here, like any other a server might send.
+  it.each(['sign_out', 'sign_out_everywhere', 'delete_account'])('calls nothing on the session for %s', async (name) => {
+    expect(await act_(name, {})).toEqual([]);
+    expect(signOut).not.toHaveBeenCalled();
+    expect(signOutEverywhere).not.toHaveBeenCalled();
+    expect(deleteAccount).not.toHaveBeenCalled();
   });
 
   it('ignores an action it does not know, or one it cannot read', async () => {
@@ -406,11 +381,158 @@ describe('device actions', () => {
     expect(navigate).not.toHaveBeenCalled();
   });
 
-  it('shows the generic error for a confirm, which no server sends before step 6', async () => {
+  it("shows the generic error for a confirm whose cards it can't draw", async () => {
     answer([{ type: 'unexpected', event: 'confirm' }], done());
     await send('remove Bob');
 
     expect(lines()).toContain("error: The assistant couldn't read that request. Update the app and try again.");
+    expect(chat.phase).toBe('idle');
+  });
+});
+
+// Step 6: calls that wait for the user's tap.
+describe('confirmation cards', () => {
+  const PAUSED = { ...CONVERSATION, transcript: ['paused'] };
+  const card = (id: string, kind: 'remove_member' | 'set_role' = 'remove_member') => ({
+    id,
+    kind,
+    list: { id: 'l1', name: 'Groceries' },
+    person: { id: 'p1', name: 'Bob' },
+    role: kind === 'set_role' ? ('reader' as const) : null,
+  });
+  const cardsOf = () => chat.entries.filter((entry) => entry.kind === 'card');
+  const decide = async (id: string, decision: 'confirm' | 'cancel') => {
+    await act(async () => {
+      chat.decide(id, decision);
+    });
+  };
+
+  /** A message whose turn pauses on two cards. */
+  async function paused() {
+    answer([{ type: 'text', delta: 'Here they are.' }, { type: 'confirm', cards: [card('c1', 'set_role'), card('c2')] }], done({ conversation: PAUSED, wrote: true }));
+    await send('make Bob a reader and remove him', 'l1');
+  }
+
+  beforeEach(async () => {
+    await renderProvider();
+  });
+
+  it('shows a card per waiting call, and waits for the user', async () => {
+    await paused();
+
+    expect(cardsOf().map((entry) => entry.card)).toEqual([card('c1', 'set_role'), card('c2')]);
+    expect(chat.phase).toBe('awaiting');
+    // The ready calls of the same message wrote, and the app reads them back now.
+    expect(refresh).toHaveBeenCalledTimes(1);
+  });
+
+  it('sends the decisions once every card has one, and shows each outcome', async () => {
+    await paused();
+
+    await decide('c1', 'confirm');
+    expect(streamChat).toHaveBeenCalledTimes(1);
+    expect(cardsOf()[0].decision).toBe('confirm');
+    expect(chat.phase).toBe('awaiting');
+
+    answer(
+      [
+        { type: 'outcome', id: 'c1', outcome: { status: 'applied', code: null, message: null } },
+        { type: 'outcome', id: 'c2', outcome: { status: 'cancelled', code: null, message: 'the user cancelled' } },
+        { type: 'text', delta: 'Bob is a reader now.' },
+      ],
+      done({ wrote: true })
+    );
+    await decide('c2', 'cancel');
+
+    expect(requestOf(1)).toEqual(
+      expect.objectContaining({ conversation: PAUSED, input: { type: 'decisions', decisions: { c1: 'confirm', c2: 'cancel' } } })
+    );
+    expect(requestOf(1).context.openList).toEqual({ id: 'l1', name: 'Groceries', role: 'owner' });
+    expect(cardsOf().map((entry) => entry.outcome?.status)).toEqual(['applied', 'cancelled']);
+    expect(lines().slice(-1)).toEqual(['assistant: Bob is a reader now.']);
+    expect(chat.phase).toBe('idle');
+    expect(refresh).toHaveBeenCalledTimes(2);
+  });
+
+  it('takes no second answer for a card, and none for a card it never showed', async () => {
+    await paused();
+    await decide('c1', 'confirm');
+    await decide('c1', 'cancel');
+    await decide('c9', 'confirm');
+
+    expect(cardsOf()[0].decision).toBe('confirm');
+    expect(streamChat).toHaveBeenCalledTimes(1);
+  });
+
+  it('lets the user write instead: the message goes out, and the cards show the cancellation', async () => {
+    await paused();
+    const instead = { status: 'cancelled', code: null, message: 'the user wrote something else instead' };
+    answer(
+      [
+        { type: 'outcome', id: 'c1', outcome: instead },
+        { type: 'outcome', id: 'c2', outcome: instead },
+        { type: 'text', delta: 'OK, nothing changed.' },
+      ],
+      done()
+    );
+
+    await send('no, leave Bob alone');
+
+    expect(requestOf(1).input).toEqual({ type: 'message', text: 'no, leave Bob alone' });
+    expect(requestOf(1).conversation).toEqual(PAUSED);
+    expect(cardsOf().map((entry) => entry.outcome)).toEqual([instead, instead]);
+    expect(chat.phase).toBe('idle');
+  });
+
+  it('keeps the cards waiting when the message never reached the server', async () => {
+    await paused();
+    answer([], refused(0, null, true, 'Network request failed'));
+
+    await send('never mind');
+
+    expect(chat.phase).toBe('awaiting');
+    expect(cardsOf().every((entry) => entry.outcome === undefined)).toBe(true);
+    expect(chat.draft).toBe('never mind');
+  });
+
+  it('opens the cards again when the decisions never reached the server', async () => {
+    await paused();
+    await decide('c1', 'confirm');
+    answer([], refused(0, null, true, 'Network request failed'));
+
+    await decide('c2', 'cancel');
+
+    expect(lines()).toContain("error: You're offline. Your message wasn't sent.");
+    expect(cardsOf().map((entry) => entry.decision)).toEqual([undefined, undefined]);
+    expect(chat.phase).toBe('awaiting');
+
+    // And they can be answered again.
+    answer([{ type: 'outcome', id: 'c1', outcome: { status: 'applied', code: null, message: null } }, { type: 'outcome', id: 'c2', outcome: { status: 'applied', code: null, message: null } }], done());
+    await decide('c1', 'confirm');
+    await decide('c2', 'confirm');
+    expect(requestOf(2).input).toEqual({ type: 'decisions', decisions: { c1: 'confirm', c2: 'confirm' } });
+  });
+
+  it('takes no answer while a turn runs', async () => {
+    await paused();
+    jest.mocked(streamChat).mockImplementationOnce(() => new Promise(() => {}));
+    await start('one more thing');
+
+    await decide('c1', 'confirm');
+
+    expect(cardsOf()[0].decision).toBeUndefined();
+  });
+
+  it('forgets the cards with New chat', async () => {
+    await paused();
+    await act(async () => {
+      chat.newChat();
+    });
+
+    expect(chat.entries).toEqual([]);
+    expect(chat.phase).toBe('idle');
+    await decide('c1', 'confirm');
+    expect(streamChat).toHaveBeenCalledTimes(1);
   });
 });
 

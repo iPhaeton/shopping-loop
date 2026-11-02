@@ -54,9 +54,11 @@ describe('list_items', () => {
     );
     jest.mocked(db.itemPage).mockReturnValue(ok([itemRow(0), itemRow(1, true)]) as never);
 
-    const { result } = await call('list_items', { listId: LIST, bin: false, query: 'milk', after: null });
+    const { result, seen } = await call('list_items', { listId: LIST, bin: false, query: 'milk', after: null });
 
     expect(db.itemPage).toHaveBeenCalledWith(DB, LIST, 'live', null, '%milk%');
+    // Step 6: the name a card may show.
+    expect(seen).toEqual({ lists: { [LIST]: 'Groceries' } });
     expect(result.content).toEqual({
       list: { id: LIST, name: 'Groceries', role: 'writer', deletedAt: null },
       items: [

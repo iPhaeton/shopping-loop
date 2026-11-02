@@ -16,7 +16,7 @@ const encoder = new TextEncoder();
 
 const REQUEST: ChatRequest = {
   conversation: null,
-  text: 'add milk',
+  input: { type: 'message', text: 'add milk' },
   context: {
     locale: 'en',
     timeZone: 'Europe/Warsaw',
@@ -121,12 +121,58 @@ it('keeps an error that came before done with the outcome', async () => {
   );
 });
 
-it('passes on an event it does not handle, such as a confirm', async () => {
-  mockFetch.mockResolvedValue(streamed([frame('confirm', { calls: [] }), frame('done', DONE)]) as never);
+it('sends decisions as they are given (step 6)', async () => {
+  mockFetch.mockResolvedValue(streamed([frame('done', DONE)]) as never);
+
+  const decisions = { c1: 'confirm', c2: 'cancel' } as const;
+  await streamChat({ ...REQUEST, input: { type: 'decisions', decisions } }, { onEvent: () => {}, signal: new AbortController().signal });
+
+  expect(JSON.parse(mockFetch.mock.calls[0][1]?.body as string).input).toEqual({ type: 'decisions', decisions });
+});
+
+const CARD = {
+  id: 'c1',
+  kind: 'remove_member',
+  list: { id: 'l1', name: 'Groceries' },
+  person: { id: 'p1', name: 'Bob' },
+  role: null,
+};
+
+it('hands over the cards of a confirm, and each outcome (step 6)', async () => {
+  mockFetch.mockResolvedValue(
+    streamed([
+      frame('outcome', { id: 'c0', status: 'refused', code: '22023', message: 'they already have this list' }),
+      frame('confirm', { calls: [CARD, { ...CARD, id: 'c2', kind: 'leave_list', person: null }] }),
+      frame('done', DONE),
+    ]) as never
+  );
+
+  const { events } = await run();
+
+  expect(events).toEqual([
+    { type: 'outcome', id: 'c0', outcome: { status: 'refused', code: '22023', message: 'they already have this list' } },
+    { type: 'confirm', cards: [CARD, { ...CARD, id: 'c2', kind: 'leave_list', person: null }] },
+  ]);
+});
+
+it.each([
+  ['a kind it does not know', { ...CARD, kind: 'delete_account' }],
+  ['a person without a name', { ...CARD, person: { id: 'p1' } }],
+  ['a role outside the three', { ...CARD, role: 'admin' }],
+])('passes on a confirm holding %s as unexpected', async (_, card) => {
+  mockFetch.mockResolvedValue(streamed([frame('confirm', { calls: [CARD, card] }), frame('done', DONE)]) as never);
 
   const { events } = await run();
 
   expect(events).toEqual([{ type: 'unexpected', event: 'confirm' }]);
+});
+
+it('passes on an event it does not handle', async () => {
+  mockFetch.mockResolvedValue(streamed([frame('card', { id: 'k1' }), frame('done', DONE)]) as never);
+
+  const { events } = await run();
+
+  expect(events).toEqual([{ type: 'unexpected', event: 'card' }]);
 });
 
 describe('a refusal before the stream', () => {

@@ -1,14 +1,7 @@
 import type { ToolCall, ToolResult, ToolSpec } from '../adapters/types.ts';
 import { getAccount, setNameTool } from './account.ts';
-import {
-  deleteAccount,
-  openScreen,
-  openSitePage,
-  setSort,
-  setTheme,
-  signOut,
-  signOutEverywhere,
-} from './device.ts';
+import type { Seen, Waiting } from './cards.ts';
+import { openScreen, openSitePage, setSort, setTheme } from './device.ts';
 import { addItems, listItems, renameItemTool, setItemsDeleted, setItemsDone } from './items.ts';
 import { createList, listLists, renameListTool, setListDeletedTool } from './lists.ts';
 import { answerInvitation, listBlockedPeople, listNotifications, unblockPerson } from './notifications.ts';
@@ -30,11 +23,10 @@ import type { Tool, ToolContext } from './tool.ts';
  * and of `promptVersion()`, so changing it, or any tool's description or schema, ends every open
  * conversation (`conversation_outdated`). Only these custom tools: no server tools, no MCP (D3).
  *
- * Together they are every action the signed-in UI offers (D4), and **every one runs at once** (D6):
- * remove a member, leave a list, withdraw an invitation, block, sign out everywhere and delete the
- * account included, which the UI confirms first. That is deliberate until step 6, so step 4 measures
- * prompt injection with no guard in the way; step 6 puts confirmation cards in front of those six
- * and of invite and role change.
+ * Together they are every action the signed-in UI offers (D4) **except signing out, signing out
+ * everywhere and deleting the account**, which the user does on Account (task 36 step 6, request 6).
+ * Six calls wait behind a confirmation card (`cards.ts`): invite, role change, remove a member, leave
+ * a list, withdraw an invitation, and a block. Everything else runs at once.
  */
 // deno-lint-ignore no-explicit-any
 const TOOLS: Tool<any>[] = [
@@ -64,24 +56,37 @@ const TOOLS: Tool<any>[] = [
   setSort,
   openScreen,
   openSitePage,
-  signOut,
-  signOutEverywhere,
-  deleteAccount,
 ];
 
 export function toolSpecs(): ToolSpec[] {
   return TOOLS.map(({ spec }) => spec);
 }
 
-/** A device action for the app to apply, as the `action` event carries it, and whether it ends the turn. */
-export type DeviceAction = { id: string; name: string; args: unknown; endsTurn: boolean };
+/** The tools whose calls can wait for the user's tap: every one with a `card`. */
+export const WAITING: readonly string[] = TOOLS.filter(({ card }) => card).map(({ spec }) => spec.name);
 
-export type Ran = { result: ToolResult; wrote: boolean; action?: DeviceAction };
+/**
+ * A call's card, or the read that would let it have one, or `null` when it runs at once. Asked only of
+ * a call `problemOf` passed, so the input is the tool's own shape.
+ */
+export function cardFor(call: ToolCall, seen: Seen): Waiting | null {
+  const tool = TOOLS.find(({ spec }) => spec.name === call.name);
+  return tool?.card?.(call.input, seen) ?? null;
+}
+
+/** A device action for the app to apply, as the `action` event carries it. */
+export type DeviceAction = { id: string; name: string; args: unknown };
+
+/** One call's result, whether it wrote, its device action, and what a read added to `seen`. */
+export type Ran = { result: ToolResult; wrote: boolean; action?: DeviceAction; seen?: Seen };
 
 /**
  * Runs one call, after checking its input against the tool's own schema and limits whatever
  * `strict` promised. An unknown tool, an invalid input or an unexpected failure becomes an error
  * result the model can read, never a thrown error — except `SessionRevoked`, which ends the turn.
+ *
+ * It never asks whether the call waits: the loop does that first (`cardFor`), and calls this for a
+ * waiting call only once the user has confirmed it.
  *
  * A device tool runs nothing: it hands back the call as an `action`, its arguments exactly as the
  * model gave them, for the loop to send.
@@ -96,9 +101,8 @@ export async function runTool(call: ToolCall, context: ToolContext): Promise<Ran
   try {
     const output = await tool.run(call.input, context);
     const result = { callId: call.id, content: output.content, isError: output.isError ?? false };
-    if (!output.device) return { result, wrote: output.wrote };
-    const action = { id: call.id, name: call.name, args: call.input, endsTurn: output.device.endsTurn };
-    return { result, wrote: false, action };
+    if (output.device) return { result, wrote: false, action: { id: call.id, name: call.name, args: call.input } };
+    return output.seen ? { result, wrote: output.wrote, seen: output.seen } : { result, wrote: output.wrote };
   } catch (failure) {
     if (failure instanceof SessionRevoked) throw failure;
     console.error(`chat tool ${call.name}: ${(failure as Error)?.name ?? 'error'}`);

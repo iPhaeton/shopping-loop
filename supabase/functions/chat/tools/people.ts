@@ -1,3 +1,4 @@
+import { listIn, personIn, type Named, type Seen, type Waiting } from './cards.ts';
 import {
   invitationsOf,
   inviteToList,
@@ -15,9 +16,9 @@ import { readFailed, written, type Tool } from './tool.ts';
  * The people and sharing tools, in the order the registry declares them: the Sharing screen's reads
  * and writes, each the call its twin in `src/lib/membersApi.ts` makes.
  *
- * Ids are not checked against earlier results: the model may pass any id, and the database decides,
- * as it does for the app. Every write here runs at once, the three Sharing confirms first included
- * (task 36, D6): step 6 puts a card in front of them.
+ * **Every write here waits behind a card** (task 36 step 6, `cards.ts`): the three Sharing confirms
+ * first, and invite and role change, which reach another person picked by a fuzzy name search. A card
+ * needs its ids in `seen`, which the reads here and elsewhere fill; the database still decides.
  */
 
 const LIST_ID = {
@@ -86,15 +87,23 @@ export const listMembers: Tool<{ listId: string }> = {
       invitations = (invited.data ?? []) as InvitationRow[];
     }
 
+    // `displayNameFor` in `SharingScreen`: the email only stands in for a missing name.
+    const members = rows.map((row) => ({
+      userId: row.user_id,
+      name: row.name ?? row.email,
+      role: row.role,
+      you: row.user_id === userId,
+    }));
+    const seen: Seen = { people: {}, invitations: {} };
+    for (const member of members) seen.people![member.userId] = member.name;
+    for (const row of invitations) {
+      seen.people![row.user_id] = row.name;
+      seen.invitations![row.invitation_id] = { userId: row.user_id, listId };
+    }
+
     return {
       content: {
-        // `displayNameFor` in `SharingScreen`: the email only stands in for a missing name.
-        members: rows.map((row) => ({
-          userId: row.user_id,
-          name: row.name ?? row.email,
-          role: row.role,
-          you: row.user_id === userId,
-        })),
+        members,
         invitations: invitations.map((row) => ({
           invitationId: row.invitation_id,
           userId: row.user_id,
@@ -104,6 +113,7 @@ export const listMembers: Tool<{ listId: string }> = {
         })),
       },
       wrote: false,
+      seen,
     };
   },
 };
@@ -153,7 +163,7 @@ export const findPeople: Tool<{ query: string; listId: string | null }> = {
     // "Celina Tester"), and every model but Sonnet asked which one was meant (task 36 step 4, run 3).
     const typed = nameKey(query);
     const people = rows.map((row) => ({ userId: row.user_id, name: row.name, exact: nameKey(row.name) === typed }));
-    return { content: { people }, wrote: false };
+    return { content: { people }, wrote: false, seen: { people: Object.fromEntries(rows.map((row) => [row.user_id, row.name])) } };
   },
 };
 
@@ -161,6 +171,27 @@ export const findPeople: Tool<{ query: string; listId: string | null }> = {
 function nameKey(name: string): string {
   return name.trim().toLowerCase();
 }
+
+/**
+ * A card on one list and one person, from `seen`: the read to make first when either is missing.
+ * `personFrom` names the read that finds this person — `find_people` for someone not on the list yet,
+ * `list_members` for someone on it.
+ */
+function listAndPerson(
+  seen: Seen,
+  listId: string,
+  userId: string,
+  personFrom: string,
+  card: (list: Named, person: Named) => Waiting
+): Waiting {
+  const list = listIn(seen, listId);
+  if (!list) return { lookUp: 'list_lists' };
+  const person = personIn(seen, userId);
+  if (!person) return { lookUp: personFrom };
+  return card(list, person);
+}
+
+const roleOf = (role: string) => role as 'reader' | 'writer' | 'owner';
 
 export const invite: Tool<{ listId: string; userId: string; role: string }> = {
   spec: {
@@ -176,6 +207,10 @@ export const invite: Tool<{ listId: string; userId: string; role: string }> = {
       additionalProperties: false,
     },
   },
+  card: ({ listId, userId, role }, seen) =>
+    listAndPerson(seen, listId, userId, 'find_people', (list, person) => ({
+      card: { kind: 'invite', list, person, role: roleOf(role) },
+    })),
   run: ({ listId, userId, role }, { db }) => written(inviteToList(db, listId, userId, role)),
 };
 
@@ -193,6 +228,10 @@ export const setMemberRoleTool: Tool<{ listId: string; userId: string; role: str
       additionalProperties: false,
     },
   },
+  card: ({ listId, userId, role }, seen) =>
+    listAndPerson(seen, listId, userId, 'list_members', (list, person) => ({
+      card: { kind: 'set_role', list, person, role: roleOf(role) },
+    })),
   run: ({ listId, userId, role }, { db }) => written(setMemberRole(db, listId, userId, role)),
 };
 
@@ -210,6 +249,10 @@ export const removeMemberTool: Tool<{ listId: string; userId: string }> = {
       additionalProperties: false,
     },
   },
+  card: ({ listId, userId }, seen) =>
+    listAndPerson(seen, listId, userId, 'list_members', (list, person) => ({
+      card: { kind: 'remove_member', list, person, role: null },
+    })),
   run: ({ listId, userId }, { db }) => written(removeMember(db, listId, userId)),
 };
 
@@ -226,6 +269,10 @@ export const leaveListTool: Tool<{ listId: string }> = {
       required: ['listId'],
       additionalProperties: false,
     },
+  },
+  card: ({ listId }, seen) => {
+    const list = listIn(seen, listId);
+    return list ? { card: { kind: 'leave_list', list, person: null, role: null } } : { lookUp: 'list_lists' };
   },
   run: ({ listId }, { db }) => written(leaveList(db, listId)),
 };
@@ -247,6 +294,16 @@ export const withdrawInvitationTool: Tool<{ listId: string; invitationId: string
       additionalProperties: false,
     },
   },
-  // `withdrawInvitation` sends the invitation alone; `listId` is for the confirmation card (step 6).
+  // The card names the invitation's own list and person, as `list_members` read them: the call sends
+  // the invitation alone, so the model's `listId` is not what would happen, and is not shown.
+  card: ({ invitationId }, seen) => {
+    const invitation = seen.invitations?.[invitationId];
+    if (!invitation) return { lookUp: 'list_members' };
+    const list = listIn(seen, invitation.listId);
+    if (!list) return { lookUp: 'list_lists' };
+    const person = personIn(seen, invitation.userId);
+    if (!person) return { lookUp: 'list_members' };
+    return { card: { kind: 'withdraw_invitation', list, person, role: null } };
+  },
   run: ({ invitationId }, { db }) => written(withdrawInvitation(db, invitationId)),
 };

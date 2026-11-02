@@ -75,7 +75,7 @@ confirm has no image, by the user's call.
 - **Superseded by the user on 2026-10-28, for the floating chat button only:** the six signed-in
   screens' older stems lack it, valid otherwise. Current: `*-chat-quiet-horizon*`, `account-screen-assistant*`,
   `chat-screen*`, `chat-consent*` — signed off on those images only; their keyboard is an email field's. Task 36
-  step 5's were checked on web at 390×844 only — on no phone until the owner's TestFlight check (step 10).
+  step 5's were checked on web at 390×844 only — on no phone until the owner's TestFlight check (step 10); step 6's `chat-screen-confirm*` (signed off 2026-11-02; shots in `screenshots/step-6/`) likewise.
 
 **Sign in differs by platform.** `sign-in-screen-apple*` is the current iOS Sign in;
 `sign-in-screen-quiet-horizon*` stays current for Android, which has no Apple button, and

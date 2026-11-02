@@ -1,4 +1,5 @@
-import { checkConversation, FAILURES, MAX_BODY_BYTES, parseRequest, readSettings, type ChatRequest } from './protocol.ts';
+import { MAX_SEEN } from './tools/cards.ts';
+import { checkConversation, checkInput, FAILURES, MAX_BODY_BYTES, parseRequest, readSettings, type ChatRequest } from './protocol.ts';
 
 const LIST_ID = '0b6f6d3e-6a43-4a8c-9a59-1f1f6f1f6f1f';
 
@@ -24,6 +25,20 @@ function valid(): Record<string, unknown> {
   };
 }
 
+const PERSON = 'aaaaaaaa-0000-4000-8000-000000000002';
+const CONVERSATION = { v: 1, model: 'fake:scripted', prompt: 'abc', transcript: [], lastInputTokens: 10 };
+const SEEN = { lists: { [LIST_ID]: 'Groceries' }, people: { [PERSON]: 'Bob' } };
+const CARD = { id: 'call_1', kind: 'remove_member', list: { id: LIST_ID, name: 'Groceries' }, person: { id: PERSON, name: 'Bob' }, role: null };
+const PENDING = {
+  calls: [{ id: 'call_1', name: 'remove_member', input: { listId: LIST_ID, userId: PERSON }, card: CARD }],
+  ready: [
+    { callId: 'call_0', content: { status: 'applied', code: null, message: null }, isError: false },
+    { callId: 'call_1', content: null, isError: false },
+  ],
+};
+const manyLists = (count: number) =>
+  Object.fromEntries(Array.from({ length: count }, (_, n) => [`aaaaaaaa-0000-4000-8000-${String(n).padStart(12, '0')}`, 'L']));
+
 /** `valid()` with one path replaced, e.g. `withPath(['context', 'theme'], 'dark')`. */
 function withPath(path: string[], value: unknown): Record<string, unknown> {
   const request = valid();
@@ -41,8 +56,23 @@ describe('parseRequest', () => {
   });
 
   it('keeps a conversation that has the right shape', () => {
-    const conversation = { v: 1, model: 'fake:scripted', prompt: 'abc', transcript: [], lastInputTokens: 10 };
+    const conversation = { ...CONVERSATION, seen: SEEN, pending: PENDING, turnCalls: 2 };
     expect(parseRequest(body(withPath(['conversation'], conversation)))?.conversation).toEqual(conversation);
+  });
+
+  // So that `checkConversation` answers it `conversation_outdated`, not `invalid_request`.
+  it('reads a conversation from before step 6 with nothing seen and nothing waiting', () => {
+    expect(parseRequest(body(withPath(['conversation'], CONVERSATION)))?.conversation).toEqual({
+      ...CONVERSATION,
+      seen: {},
+      pending: null,
+      turnCalls: 0,
+    });
+  });
+
+  it('reads decisions', () => {
+    const request = parseRequest(body(withPath(['input'], { type: 'decisions', decisions: { call_1: 'confirm', call_2: 'cancel' } })));
+    expect(request?.input).toEqual({ type: 'decisions', decisions: { call_1: 'confirm', call_2: 'cancel' } });
   });
 
   it.each([
@@ -53,7 +83,17 @@ describe('parseRequest', () => {
     ['no context', body(withPath(['context'], undefined))],
     ['an empty message', body(withPath(['input', 'text'], '   '))],
     ['a message over 4,000 characters', body(withPath(['input', 'text'], 'x'.repeat(4001)))],
-    ['a decisions input (step 6)', body(withPath(['input'], { type: 'decisions', decisions: {} }))],
+    ['decisions with none in them', body(withPath(['input'], { type: 'decisions', decisions: {} }))],
+    ['a decision other than confirm or cancel', body(withPath(['input'], { type: 'decisions', decisions: { call_1: 'yes' } }))],
+    ['decisions that are not a map', body(withPath(['input'], { type: 'decisions', decisions: ['confirm'] }))],
+    ['a seen name keyed by something other than an id', body(withPath(['conversation'], { ...CONVERSATION, seen: { lists: { groceries: 'Groceries' } } }))],
+    ['a seen invitation without its list', body(withPath(['conversation'], { ...CONVERSATION, seen: { invitations: { [LIST_ID]: { userId: PERSON } } } }))],
+    ['more than the seen cap', body(withPath(['conversation'], { ...CONVERSATION, seen: { lists: manyLists(MAX_SEEN + 1) } }))],
+    ['a waiting call without its slot', body(withPath(['conversation'], { ...CONVERSATION, pending: { ...PENDING, ready: [] } }))],
+    ['a waiting call whose card has another id', body(withPath(['conversation'], { ...CONVERSATION, pending: { ...PENDING, calls: [{ ...PENDING.calls[0], card: { ...CARD, id: 'call_9' } }] } }))],
+    ['a card of an unknown kind', body(withPath(['conversation'], { ...CONVERSATION, pending: { ...PENDING, calls: [{ ...PENDING.calls[0], card: { ...CARD, kind: 'delete_account' } }] } }))],
+    ['nothing waiting in a pending', body(withPath(['conversation'], { ...CONVERSATION, pending: { calls: [], ready: [] } }))],
+    ['a negative call count', body(withPath(['conversation'], { ...CONVERSATION, turnCalls: -1 }))],
     ['a text that is not a string', body(withPath(['input', 'text'], 5))],
     ['a conversation of another version', body(withPath(['conversation'], { v: 2, model: 'm', prompt: 'p', transcript: [], lastInputTokens: 0 }))],
     ['a conversation without a transcript', body(withPath(['conversation'], { v: 1, model: 'm', prompt: 'p', lastInputTokens: 0 }))],
@@ -83,7 +123,16 @@ describe('parseRequest', () => {
 
 describe('checkConversation', () => {
   const expected = { model: 'anthropic:claude-sonnet-5-5', prompt: 'p1', maxContextTokens: 60_000, validTranscript: () => true };
-  const conversation = { v: 1 as const, model: expected.model, prompt: 'p1', transcript: [], lastInputTokens: 60_000 };
+  const conversation = {
+    v: 1 as const,
+    model: expected.model,
+    prompt: 'p1',
+    transcript: [],
+    lastInputTokens: 60_000,
+    seen: {},
+    pending: null,
+    turnCalls: 0,
+  };
 
   it('lets a new chat and a current conversation through', () => {
     expect(checkConversation(null, expected)).toBeNull();
@@ -101,6 +150,47 @@ describe('checkConversation', () => {
 
   it("refuses a transcript the adapter can't read", () => {
     expect(checkConversation(conversation, { ...expected, validTranscript: () => false })).toBe('invalid_request');
+  });
+
+  // A decisions request finishes the turn that paused; the user's tap still lands.
+  it('lets a decisions request through over the cap', () => {
+    expect(checkConversation({ ...conversation, lastInputTokens: 60_001 }, { ...expected, resuming: true })).toBeNull();
+  });
+});
+
+describe('checkInput', () => {
+  const WAITING = ['invite', 'remove_member'];
+  const request = (decisions: Record<string, string> | null, pending: unknown = PENDING) =>
+    parseRequest(
+      body({
+        ...valid(),
+        conversation: { ...CONVERSATION, seen: SEEN, pending },
+        input: decisions ? { type: 'decisions', decisions } : { type: 'message', text: 'hi' },
+      })
+    ) as ChatRequest;
+
+  it('lets a message through, waiting calls or not', () => {
+    expect(checkInput(request(null), WAITING)).toBeNull();
+  });
+
+  it('lets through a decision for every waiting call, and none other', () => {
+    expect(checkInput(request({ call_1: 'cancel' }), WAITING)).toBeNull();
+  });
+
+  it.each([
+    ['a missing decision', { call_2: 'confirm' }],
+    ['an extra decision', { call_1: 'confirm', call_2: 'confirm' }],
+    ['a decision for a call that ran at once', { call_0: 'confirm' }],
+  ])('refuses %s', (_, decisions) => {
+    expect(checkInput(request(decisions), WAITING)).toBe('invalid_request');
+  });
+
+  it('refuses decisions when nothing waits', () => {
+    expect(checkInput(request({ call_1: 'confirm' }, null), WAITING)).toBe('invalid_request');
+  });
+
+  it('refuses a waiting call that no tool would make wait', () => {
+    expect(checkInput(request({ call_1: 'confirm' }), ['invite'])).toBe('invalid_request');
   });
 });
 

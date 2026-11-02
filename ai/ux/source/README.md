@@ -44,7 +44,8 @@ hidden-email sentence (each with its line count and widest line against its room
 left–right) and HorizonFooter's rect, the content height, the scroll, and the safe area's bottom. Notifications,
 Blocked people and Sharing report each card, each notification sentence and blocked name with its line count, the confirm, the section headings, every pill's label against its room, the spinner and
 the content height. Chat reports the title's glyph extent, `New chat`, the conversation's region and height, the
-composer and its line count, the user bubbles, the keyboard, the consent sheet and its lines, and every pill. Any scene
+composer and its line count, the user bubbles, the keyboard, the consent sheet and its lines, every pill, and (step 6)
+each card, its names against their room and its note's lines. Any scene
 with `chat` adds `fab`: the chat button's rect (left, top, right, bottom) and what it covers (pills, round buttons,
 text); Account's adds the assistant sentence's lines. Read the title with `chrome-headless-shell --dump-dom`.
 
@@ -74,7 +75,10 @@ A scene is a plain object, keyed by `screen`:
   `true` with the bubble, `'alt'` with the sparkle (`check-chat-glyph-alt`). Off by default, so every older scene
   renders as before. Account's `assistant` (`'on'`/`'off'`) adds the assistant's card after Appearance.
 - `chat` (the screen): `entries`, each `{ kind, text, action, dim }` — `user`, `assistant`, `working`, `note`,
-  `error`, `notice` (`action` puts a filled `md` pill under it), `intro`; `dim` fades one. `composer`: `{ text,
+  `error`, `notice` (`action` puts a filled `md` pill under it), `intro`, and `card` (task 36 step 6: a confirmation
+  card, `{ type, person, list, role, state, reason }` — `type` one of `CONFIRM_KIND`'s six; `state` `waiting`,
+  `confirming`, `cancelling`, `done`, `cancelled` or `failed` with `reason`; names cut to one line with `…`, reported
+  under `measure`'s `cardNames` as `[text, need, room]`); `dim` fades one. `composer`: `{ text,
   running }` (`running` turns send into Stop). `end` scrolls the conversation alone to its last entry, under the
   pinned header. `keyboard` draws `Keyboard` and collapses the header to its row. `consent` veils the screen in
   `skyTop` and lays the consent sheet over it.

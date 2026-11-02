@@ -65,7 +65,7 @@ export const listLists: Tool<{ bin: boolean; query: string | null; after: string
       const [row] = (counts.data ?? []) as { owned?: number; total?: number }[];
       content.counts = { owned: row?.owned ?? 0, total: row?.total ?? 0 };
     }
-    return { content, wrote: false };
+    return { content, wrote: false, seen: { lists: Object.fromEntries(rows.map((row) => [row.lists.id, row.lists.name])) } };
   },
 };
 

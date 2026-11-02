@@ -1,3 +1,4 @@
+import { personIn, type Seen } from './cards.ts';
 import { decodeCursor } from './cursor.ts';
 import {
   acceptInvitation,
@@ -66,13 +67,21 @@ export const listNotifications: Tool<{ after: string | null }> = {
     if (page.error) return readFailed(page);
 
     const rows = (page.data ?? []) as NotificationRow[];
+    const notifications = rows.flatMap(notification);
+    const seen: Seen = { lists: {}, people: {}, invitations: {} };
+    for (const { actor, list, invitation } of notifications) {
+      seen.lists![list.id] = list.name;
+      seen.people![actor.userId] = actor.name;
+      if (invitation) seen.invitations![invitation.id as string] = { userId: actor.userId, listId: list.id };
+    }
     return {
       content: {
-        notifications: rows.flatMap(notification),
+        notifications,
         // From the rows as read, before any is dropped, as `fetchNotifications` takes its cursor.
         next: nextOf(rows, 'notifications', (row) => ({ at: row.created_at, id: row.id })),
       },
       wrote: false,
+      seen,
     };
   },
 };
@@ -127,6 +136,14 @@ export const answerInvitation: Tool<{ invitationId: string; answer: Answer }> = 
       additionalProperties: false,
     },
   },
+  // Only a block waits for a card (task 36 step 6): Notifications confirms it first. It names the
+  // person who sent the invitation, as `list_notifications` read them.
+  card: ({ invitationId, answer }, seen) => {
+    if (answer !== 'block') return null;
+    const invitation = seen.invitations?.[invitationId];
+    const person = invitation ? personIn(seen, invitation.userId) : null;
+    return person ? { card: { kind: 'block', list: null, person, role: null } } : { lookUp: 'list_notifications' };
+  },
   async run({ invitationId, answer }, { db }) {
     const call: Record<Answer, () => PromiseLike<DbResult>> = {
       accept: () => acceptInvitation(db, invitationId),
@@ -172,6 +189,7 @@ export const listBlockedPeople: Tool<{ after: string | null }> = {
         next: nextOf(rows, 'blocked', (row) => ({ at: row.blocked_at, id: row.user_id })),
       },
       wrote: false,
+      seen: { people: Object.fromEntries(rows.map((row) => [row.user_id, row.name])) },
     };
   },
 };

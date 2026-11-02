@@ -40,9 +40,11 @@ describe('list_lists', () => {
     jest.mocked(db.listPage).mockReturnValue(ok([membership(1)]) as never);
     jest.mocked(db.listCounts).mockReturnValue(ok([{ owned: 1, total: 3 }]) as never);
 
-    const { result, wrote } = await call('list_lists', { bin: false, query: null, after: null });
+    const { result, wrote, seen } = await call('list_lists', { bin: false, query: null, after: null });
 
     expect(db.listPage).toHaveBeenCalledWith(DB, 'live', null, null);
+    // Step 6: the names a card may show.
+    expect(seen).toEqual({ lists: { [membership(1).lists.id]: 'List 1' } });
     expect(result).toEqual({
       callId: 'call_1',
       content: {

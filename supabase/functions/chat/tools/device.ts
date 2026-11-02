@@ -1,34 +1,22 @@
 import type { ToolSpec } from '../adapters/types.ts';
-import type { JsonSchema } from './schema.ts';
 import { orNull } from './schema.ts';
 import type { Tool } from './tool.ts';
 
 /**
  * The device actions, in the order the registry declares them: settings and moves that live on the
- * phone, not in the database — the theme, the sorts, which screen is open, the site pages, and the
- * session. `chat` runs none of them. The loop sends each call to the app as an `action` event the
- * moment the model makes it, and the model hears `sent_to_device`; the app applies it at once
- * (step 5).
+ * phone, not in the database — the theme, the sorts, which screen is open, the site pages. `chat` runs
+ * none of them. The loop sends each call to the app as an `action` event the moment the model makes
+ * it, and the model hears `sent_to_device`; the app applies it at once (step 5).
  *
- * **The three session actions end the turn** (`endsTurn`): the message's other calls run first, then
- * the action goes out, then `done`, with no further model call, since signing out or deleting the
- * account unmounts the conversation. If the app's call fails, the app shows the error; the model
- * learns of it only if the user says so.
- *
- * **The account deletion runs on the app**, through `SessionContext.deleteAccount`, not here: that
- * keeps the Apple revoke in `delete-account` and the forced sign-out the one path every deletion
- * takes. Step 6 keeps it on the app, behind a card. Until then every one of these runs at once (D6).
+ * **The chat cannot sign out, sign out everywhere or delete the account** (task 36 step 6, request
+ * 6): those tools are gone from the catalogue, not put behind a card, so no card, prompt or planted
+ * text can start one. The user does them on Account; a call to one gets `unknown_tool`.
  */
 
 const SENT = { status: 'sent_to_device' } as const;
-const EMPTY: JsonSchema = { type: 'object', properties: {}, required: [], additionalProperties: false };
 
-function deviceTool<Input>(
-  spec: ToolSpec,
-  options: { endsTurn?: boolean; check?: (input: Input) => string | null } = {}
-): Tool<Input> {
-  const device = { endsTurn: options.endsTurn ?? false };
-  return { spec, check: options.check, run: async () => ({ content: SENT, wrote: false, device }) };
+function deviceTool<Input>(spec: ToolSpec, options: { check?: (input: Input) => string | null } = {}): Tool<Input> {
+  return { spec, check: options.check, run: async () => ({ content: SENT, wrote: false, device: true }) };
 }
 
 const DIRECTION = ['asc', 'desc'] as const;
@@ -144,37 +132,3 @@ export const openSitePage = deviceTool<{ page: 'privacy' | 'terms' | 'support' }
     additionalProperties: false,
   },
 });
-
-export const signOut = deviceTool<Record<string, never>>(
-  {
-    name: 'sign_out',
-    strict: false,
-    description: "Signs the user out on this phone. Ends the chat. Returns { status: 'sent_to_device' }.",
-    inputSchema: EMPTY,
-  },
-  { endsTurn: true }
-);
-
-export const signOutEverywhere = deviceTool<Record<string, never>>(
-  {
-    name: 'sign_out_everywhere',
-    strict: false,
-    description:
-      'Signs the user out on every device, this phone included. Ends the chat. Returns { status: ' +
-      "'sent_to_device' }.",
-    inputSchema: EMPTY,
-  },
-  { endsTurn: true }
-);
-
-export const deleteAccount = deviceTool<Record<string, never>>(
-  {
-    name: 'delete_account',
-    strict: false,
-    description:
-      "Deletes the user's account and every list the user alone owns. Ends the chat. Returns { " +
-      "status: 'sent_to_device' }.",
-    inputSchema: EMPTY,
-  },
-  { endsTurn: true }
-);

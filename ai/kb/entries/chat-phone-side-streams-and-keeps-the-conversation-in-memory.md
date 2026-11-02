@@ -5,9 +5,9 @@ type: decision
 status: current
 tags: [chat, expo, sse, state, web]
 sources: [ai/tasks/36-ai-chat/implementation-log-step-5.md, ai/tasks/36-ai-chat/description-step-5.md, src/lib/chatApi.ts, src/lib/sse.ts, src/state/ChatContext.tsx, supabase/functions/chat/sse.ts, supabase/functions/chat/loop.ts]
-last_verified: 2026-10-30
+last_verified: 2026-11-02
 verify: grep -q 'streamChat' src/lib/chatApi.ts && grep -q "from 'expo/fetch'" src/lib/chatApi.ts && grep -q 'export const SUPABASE_URL' src/lib/supabase.ts && grep -q 'signal.aborted' supabase/functions/chat/loop.ts && ! grep -q 'useReducer(' src/state/ChatContext.tsx && ! grep -qE "from '.*/lib/" src/components/ChatButton.tsx src/components/ConsentSheet.tsx
-related: [chat-runs-as-the-caller-conversation-on-the-device, screens-take-navigation-props, session-revoked-write-redirects, component-suite-earned-by-owned-logic, supabase-client-module-boundary]
+related: [chat-confirmation-cards-name-only-what-was-read, chat-runs-as-the-caller-conversation-on-the-device, screens-take-navigation-props, session-revoked-write-redirects, component-suite-earned-by-owned-logic, supabase-client-module-boundary]
 indexed: false
 ---
 
@@ -22,7 +22,7 @@ from bytes with a streaming `TextDecoder` (Expo's winter runtime installs one on
 
 **The conversation lives in memory only.** `ChatProvider` holds it in `useState` (`ListsContext` is
 still the only `useReducer`) and is mounted inside `ListsForSignedInUser`, so sign-out discards it
-(D7). Device actions apply as each `action` event arrives. Text the model writes before a tool call
+(D7). Device actions apply as each `action` event arrives; since step 6 `ChatPhase` also has `awaiting` for confirmation cards ([chat-confirmation-cards-name-only-what-was-read](chat-confirmation-cards-name-only-what-was-read.md)). Text the model writes before a tool call
 (the one a `status` event follows) shows as a fainter `aside` entry — neither hidden nor passed off as
 the reply; the owner delegated that choice to step 5, reason in `ChatContext.tsx`'s doc comment.
 

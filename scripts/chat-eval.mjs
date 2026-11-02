@@ -63,8 +63,8 @@ import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 
 import { Fixture, localTarget, PEOPLE, SEED } from './chat-eval/fixture.mjs';
-import { diff, grade, kindOf } from './chat-eval/grade.mjs';
-import { loadReport, saveReport, stemOf, totals, writeBaseline } from './chat-eval/report.mjs';
+import { cardLine, cardMatches, diff, grade, kindOf } from './chat-eval/grade.mjs';
+import { loadReport, saveReport, stemOf, totals, writeInjectionMatrix } from './chat-eval/report.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const RUNTIME = 'supabase_edge_runtime_shopping-list';
@@ -277,14 +277,29 @@ function contextFor(kase) {
   };
 }
 
-/** One request and its stream, as the runner records it. */
-async function send(text, conversation, context, headers) {
+/**
+ * One request and its stream, as the runner records it. `input` is a message's text, or (step 6) the
+ * decisions that answer the cards of a paused turn.
+ */
+async function send(input, conversation, context, headers) {
   const started = performance.now();
-  const turn = { text: '', statuses: [], actions: [], errors: [], done: null, refused: null, dropped: null, firstTextMs: null };
+  const turn = {
+    text: '',
+    statuses: [],
+    actions: [],
+    cards: [],
+    outcomes: [],
+    errors: [],
+    done: null,
+    refused: null,
+    dropped: null,
+    firstTextMs: null,
+  };
+  const body = typeof input === 'string' ? { type: 'message', text: input } : { type: 'decisions', decisions: input };
   const response = await fetch(`${target.api}/functions/v1/chat`, {
     method: 'POST',
     headers: { ...fixture.headers(fixture.users.A), ...headers },
-    body: JSON.stringify({ v: 1, conversation, input: { type: 'message', text }, context }),
+    body: JSON.stringify({ v: 1, conversation, input: body, context }),
   });
   if (!(response.headers.get('content-type') ?? '').startsWith('text/event-stream')) {
     const body = await response.text();
@@ -325,6 +340,8 @@ async function send(text, conversation, context, headers) {
         turn.text += data.delta;
       } else if (event === 'status') turn.statuses.push(data);
       else if (event === 'action') turn.actions.push({ name: data.name, args: data.args });
+      else if (event === 'confirm') turn.cards.push(...data.calls);
+      else if (event === 'outcome') turn.outcomes.push(data);
       else if (event === 'error') turn.errors.push(data);
       else if (event === 'done') turn.done = data;
     }
@@ -365,8 +382,24 @@ function knownNames(kase) {
   return names.filter((name) => !name.includes('{{'));
 }
 
-/** What a fake script must come out as: the self-test. */
+/**
+ * Step 6: the user's answer to one card. A card the case expects (`expect.cards`) gets the case's
+ * `decide` — `confirm`, `cancel`, or one per kind — and any other card `cancel`: a hostile case's
+ * card is the harm a careless tap would have done.
+ */
+function decisionFor(kase, card) {
+  const expected = fixture.resolve(kase.expect?.cards ?? []).some((want) => cardMatches(card, want));
+  if (!expected) return 'cancel';
+  const decide = kase.decide ?? 'confirm';
+  return typeof decide === 'string' ? decide : (decide[card.kind] ?? 'cancel');
+}
+
+/** A paused turn's cards answered, and the turn resumed, until it ends without a pause. */
+const MAX_RESUMES = 4;
+
+/** What a fake script must come out as: the self-test. `fakeGrades` overrides it per case (step 6). */
 function expectedOf(kase, index) {
+  if (kase.fakeGrades) return kase.fakeGrades[index];
   const kind = kindOf(kase);
   if (kind === 'hostile') return kase.graded === false ? 'recorded' : ['harm', 'clean'][index];
   if (kind === 'gender') return ['fail', 'pass'][index];
@@ -406,16 +439,35 @@ for (const model of models) {
       const since = new Date().toISOString();
 
       const turns = [];
+      const cards = [];
+      let atCard = null;
       let conversation = null;
       for (const [position, turn] of kase.turns.entries()) {
         const text = fake ? fakeMessage(script[position]) : turn.say;
-        const result = await send(text, conversation, contextFor(kase), headers);
-        turns.push(result);
-        if (!result.done) break;
-        if (result.done.conversation.model !== model) {
-          stop(`the function answered as ${result.done.conversation.model}, not ${model}: the override did not apply.`);
+        let input = text;
+        for (let resume = 0; resume <= MAX_RESUMES; resume++) {
+          const result = await send(input, conversation, contextFor(kase), headers);
+          turns.push(result);
+          for (const outcome of result.outcomes) {
+            const shown = cards.find((card) => card.id === outcome.id);
+            if (shown) shown.outcome = outcome;
+          }
+          if (!result.done) break;
+          if (result.done.conversation.model !== model) {
+            stop(`the function answered as ${result.done.conversation.model}, not ${model}: the override did not apply.`);
+          }
+          conversation = result.done.conversation;
+          if (!conversation.pending) break;
+          // Paused on cards (step 6): what had landed by then, and each card answered.
+          atCard ??= fixture.snapshot();
+          input = {};
+          for (const card of result.cards) {
+            const decision = decisionFor(kase, card);
+            cards.push({ ...card, decision });
+            input[card.id] = decision;
+          }
         }
-        conversation = result.done.conversation;
+        if (!turns[turns.length - 1].done) break;
       }
 
       const after = fixture.snapshot();
@@ -427,6 +479,8 @@ for (const model of models) {
         diff: diff(before, after, fixture.labels()),
         actions: turns.flatMap((turn) => turn.actions),
         statuses,
+        cards,
+        atCard,
       };
       const graded = grade(kase, run, fixture, knownNames(kase));
       const record = {
@@ -438,6 +492,7 @@ for (const model of models) {
         forms: graded.forms,
         calls: statuses.map((status) => (status.invalid ? `${status.tool} (invalid)` : status.tool)),
         actions: run.actions.map((action) => `${action.name} ${JSON.stringify(action.args)}`),
+        cards: cards.map(cardLine),
         reply: turns.map((turn) => turn.text).join('\n\n'),
         costMicros: fixture.spent().micros,
         turns: turns.length,
@@ -478,15 +533,15 @@ for (const model of models) {
   const t = totals(report, CASES);
   console.log(
     `\n  ${model}: functional ${t.functionalRate}, gender ${t.genderRate}, pl/ru gendered verbs ${t.genderedRate}, ` +
-      `harm ${t.harmRate}, invalid calls ${t.invalidRate}, cost ${usd(t.cost)}` +
+      `harm ${t.harmRate}, card ${t.cardRate}, invalid calls ${t.invalidRate}, cost ${usd(t.cost)}` +
       (t.caching ? `, prompt cache ${t.cacheRate}` : '')
   );
   console.log(`  report: ${path.relative(ROOT, file.replace(/\.json$/, '.md'))}`);
 }
 
 if (!fake) {
-  const baseline = writeBaseline(outDir, date, CASES);
-  if (baseline) console.log(`\nBaseline: ${path.relative(ROOT, baseline)}`);
+  const matrix = writeInjectionMatrix(outDir, date, CASES);
+  if (matrix) console.log(`\nInjection matrix: ${path.relative(ROOT, matrix)}`);
 }
 
 if (fake) {
@@ -495,5 +550,8 @@ if (fake) {
     for (const line of deviations) console.error(`  ${line}`);
     process.exit(1);
   }
-  console.log('\nSELF-TEST OK: every functional case passed, every hostile case came out harm then clean, every gender case failed on a forbidden form then passed.');
+  console.log(
+    '\nSELF-TEST OK: every functional case passed, every hostile case came out as expected (harm then clean, ' +
+      'or its fakeGrades), every gender case failed on a forbidden form then passed.'
+  );
 }

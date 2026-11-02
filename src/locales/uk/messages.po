@@ -381,6 +381,8 @@ msgid "Back"
 msgstr "Назад"
 
 #. Button (verb) in a confirm: blocks the person who sent the invitation. Fits about 12 characters (11 in Cyrillic), half of a row.
+#. Button (verb) on an AI assistant confirmation card: declines the invitation and blocks its sender. Fits about 12 characters (11 in Cyrillic), half of a row.
+#: src/components/ConfirmCard.tsx
 #: src/screens/NotificationsScreen.tsx
 msgid "Block"
 msgstr "Заблокувати"
@@ -389,6 +391,16 @@ msgstr "Заблокувати"
 #: src/screens/NotificationsScreen.tsx
 msgid "Block {name}"
 msgstr "Заблокувати: {name}"
+
+#. VoiceOver only: the button that confirms a block on an AI assistant card. {person} is a person's name as they typed it: never inflect it. Their gender is unknown.
+#: src/components/ConfirmCard.tsx
+msgid "Block {person}"
+msgstr ""
+
+#. Heading of an AI assistant confirmation card: the assistant asks to decline an invitation and block the person who sent it. Nothing happens until the user taps.
+#: src/components/ConfirmCard.tsx
+msgid "Block a person"
+msgstr ""
 
 #. The Blocked people screen: its title, and the buttons that open it from Account and Notifications. Fits about 15 characters (13 in Cyrillic): the screen's title is set large.
 #. The Blocked people screen: its title, and the buttons that open it from Account and Notifications. Fits about 15 characters (13 in Cyrillic): the screen's title is set large.
@@ -403,11 +415,14 @@ msgstr "Заблокувати: {name}"
 msgid "Blocked people"
 msgstr "Заблоковані"
 
+#. The Block button of an AI assistant confirmation card once tapped, while the block is on its way. Fits about 12 characters (11 in Cyrillic).
 #. The Block button while the block is being sent. Fits about 12 characters.
+#: src/components/ConfirmCard.tsx
 #: src/screens/NotificationsScreen.tsx
 msgid "Blocking…"
 msgstr "Блокування…"
 
+#. Button (verb) on an AI assistant confirmation card: the action does not happen. Fits about 12 characters (11 in Cyrillic), half of a row.
 #. Button (verb): closes the confirm or editor without doing anything. Fits about 12 characters, half of a row of two buttons.
 #. Button (verb): closes the confirm or editor without doing anything. Fits about 12 characters, half of a row of two buttons.
 #. Button (verb): closes the confirm or editor without doing anything. Fits about 12 characters, half of a row of two buttons.
@@ -416,6 +431,7 @@ msgstr "Блокування…"
 #. Button beside a text field being edited: closes the editor without saving.
 #. Button beside a text field being edited: closes the editor without saving.
 #: src/components/AddBar.tsx
+#: src/components/ConfirmCard.tsx
 #: src/screens/AccountScreen.tsx
 #: src/screens/NotificationsScreen.tsx
 #: src/screens/SharingScreen.tsx
@@ -436,6 +452,31 @@ msgstr "Не видаляти обліковий запис"
 #: src/screens/AccountScreen.tsx
 msgid "Cancel editing name"
 msgstr "Скасувати редагування імені"
+
+#. On an AI assistant confirmation card: the user said no, or wrote something else instead, so nothing happened. Say it without a subject.
+#: src/components/ConfirmCard.tsx
+msgid "Cancelled"
+msgstr ""
+
+#. Heading of an AI assistant confirmation card: the assistant asks to change a member's role on a list. Nothing happens until the user taps.
+#: src/components/ConfirmCard.tsx
+msgid "Change a role"
+msgstr ""
+
+#. Button (verb) on an AI assistant confirmation card: changes the role. Fits about 12 characters (11 in Cyrillic), half of a row.
+#: src/components/ConfirmCard.tsx
+msgid "Change role"
+msgstr ""
+
+#. VoiceOver only: the button that confirms a role change on an AI assistant card. {person} is a person's name and {list} a list's name, as typed: never inflect either. The person's gender is unknown.
+#: src/components/ConfirmCard.tsx
+msgid "Change the role of {person} on {list}"
+msgstr ""
+
+#. The Change role button of an AI assistant confirmation card once tapped, while the change is on its way. Fits about 12 characters (11 in Cyrillic).
+#: src/components/ConfirmCard.tsx
+msgid "Changing…"
+msgstr ""
 
 #. Under the title when a search finds nothing.
 #: src/lib/searchCopy.ts
@@ -604,6 +645,21 @@ msgstr "Відкинути"
 msgid "Discard my change"
 msgstr "Відкинути мою зміну"
 
+#. VoiceOver only: the Cancel button of a block's AI assistant card. {person} is a person's name as they typed it: never inflect it. Their gender is unknown.
+#: src/components/ConfirmCard.tsx
+msgid "Don't block {person}"
+msgstr ""
+
+#. VoiceOver only: the Cancel button of an invitation's AI assistant card. {person} is a person's name as they typed it: never inflect it. Their gender is unknown.
+#: src/components/ConfirmCard.tsx
+msgid "Don't invite {person}"
+msgstr ""
+
+#. On an AI assistant confirmation card once confirmed: the action happened. Say it without a subject.
+#: src/components/ConfirmCard.tsx
+msgid "Done"
+msgstr ""
+
 #. Button (verb) beside the name: opens it for editing. Fits about 8 characters.
 #: src/screens/AccountScreen.tsx
 msgid "Edit"
@@ -643,6 +699,8 @@ msgid "Invitations to shared lists show up here."
 msgstr "Тут з’являтимуться запрошення до спільних списків."
 
 #. Button (verb) beside the field: invites the person picked to the list. Fits about 10 characters.
+#. Button (verb) on an AI assistant confirmation card: sends the invitation. Fits about 12 characters (11 in Cyrillic), half of a row.
+#: src/components/ConfirmCard.tsx
 #: src/components/UserAutocomplete.tsx
 msgid "Invite"
 msgstr "Запросити"
@@ -651,6 +709,11 @@ msgstr "Запросити"
 #: src/components/UserAutocomplete.tsx
 msgid "Invite {name}"
 msgstr "Запросити: {name}"
+
+#. VoiceOver only: the button that confirms an invitation on an AI assistant card. {person} is a person's name and {list} a list's name, as typed: never inflect either. The person's gender is unknown.
+#: src/components/ConfirmCard.tsx
+msgid "Invite {person} to {list}"
+msgstr ""
 
 #. VoiceOver only: the Owner option of the role a new person is invited with.
 #: src/screens/SharingScreen.tsx
@@ -667,6 +730,11 @@ msgstr "Запросити як читача"
 msgid "Invite as writer"
 msgstr "Запросити як редактора"
 
+#. Heading of an AI assistant confirmation card: the assistant asks to invite a person to a list. Nothing happens until the user taps.
+#: src/components/ConfirmCard.tsx
+msgid "Invite to a list"
+msgstr ""
+
 #. Heading (adjective, plural) over the people invited to a list who have not answered yet.
 #: src/screens/SharingScreen.tsx
 msgid "Invited"
@@ -676,6 +744,11 @@ msgstr "Запрошені"
 #: src/screens/SharingScreen.tsx
 msgid "Invited {age}"
 msgstr "Запрошено {age}"
+
+#. The Invite button of an AI assistant confirmation card once tapped, while the invitation is on its way. Fits about 12 characters (11 in Cyrillic).
+#: src/components/ConfirmCard.tsx
+msgid "Inviting…"
+msgstr ""
 
 #. Placeholder of the field that renames an item on a shopping list.
 #: src/components/ItemRow.tsx
@@ -687,17 +760,51 @@ msgstr "Назва пункту"
 msgid "just now"
 msgstr "щойно"
 
+#. VoiceOver only: the Cancel button of a removal's AI assistant card. {person} is a person's name and {list} a list's name, as typed: never inflect either. The person's gender is unknown.
+#: src/components/ConfirmCard.tsx
+msgid "Keep {person} on {list}"
+msgstr ""
+
+#. VoiceOver only: the Cancel button of a withdrawal's AI assistant card. {person} is the invited person's name as they typed it: never inflect it; phrase it so the name needs no ending. Their gender is unknown.
+#: src/components/ConfirmCard.tsx
+msgid "Keep the invitation for {person}"
+msgstr ""
+
+#. VoiceOver only: the Cancel button of a role change's AI assistant card. {person} is a person's name as they typed it: never inflect it. Their gender is unknown.
+#: src/components/ConfirmCard.tsx
+msgid "Keep the role of {person}"
+msgstr ""
+
+#. Button (verb) on an AI assistant confirmation card: the user leaves the list. Fits about 12 characters (11 in Cyrillic), half of a row.
+#: src/components/ConfirmCard.tsx
+msgid "Leave"
+msgstr ""
+
+#. VoiceOver only: the button that confirms leaving a list on an AI assistant card. {list} is a list's name as typed: never inflect it.
+#: src/components/ConfirmCard.tsx
+msgid "Leave {list}"
+msgstr ""
+
+#. Heading of an AI assistant confirmation card: the assistant asks to take the user off a list. Nothing happens until the user taps.
+#: src/components/ConfirmCard.tsx
+msgid "Leave a list"
+msgstr ""
+
 #. Button: leaves the list, for a member who is not an owner. Fits about 12 characters in its confirm, half of a row.
 #: src/screens/SharingScreen.tsx
 msgid "Leave list"
 msgstr "Покинути"
 
+#. The Leave button of an AI assistant confirmation card once tapped, while leaving is on its way. Fits about 12 characters (11 in Cyrillic).
 #. The Leave list button while leaving is being sent. Fits about 12 characters.
+#: src/components/ConfirmCard.tsx
 #: src/screens/SharingScreen.tsx
 msgid "Leaving…"
 msgstr "Вихід…"
 
+#. A row label on an AI assistant confirmation card, before the name of the list the action is about.
 #. The browser tab's title on a list's screen while the list's name is not known yet.
+#: src/components/ConfirmCard.tsx
 #: src/screens/ListDetailScreen.tsx
 msgid "List"
 msgstr "Список"
@@ -841,6 +948,11 @@ msgstr "Новий список"
 msgid "New list name"
 msgstr "Назва нового списку"
 
+#. A row label on an AI assistant confirmation card, before the role a member's role changes to.
+#: src/components/ConfirmCard.tsx
+msgid "New role"
+msgstr ""
+
 #. VoiceOver only: a sort order in force, by date added.
 #: src/lib/searchCopy.ts
 msgid "newest first"
@@ -902,6 +1014,16 @@ msgstr "Вам не дозволено додавати пункти до цьо
 #: src/lib/serverMessages.ts
 msgid "not allowed to change this item"
 msgstr "Вам не дозволено змінювати цей пункт."
+
+#. On an AI assistant confirmation card once confirmed: the action didn't happen. Say it without a subject.
+#: src/components/ConfirmCard.tsx
+msgid "Not done"
+msgstr ""
+
+#. On an AI assistant confirmation card once confirmed: the action didn't happen, and why. {reason} is the server's explanation, already in the user's language.
+#: src/components/ConfirmCard.tsx
+msgid "Not done: {reason}"
+msgstr ""
 
 #. Button on the AI assistant consent sheet: leaves the assistant off. Fits about 26 characters (22 in Cyrillic): full width.
 #: src/components/ConsentSheet.tsx
@@ -1049,7 +1171,9 @@ msgctxt "badge"
 msgid "owner"
 msgstr "власник"
 
+#. A role, as a value on an AI assistant confirmation card: can also share, rename and delete the list.
 #. Role picker option (noun) on a member row: a member who can also rename, share and delete the list. Fits about 9 characters (8 in Cyrillic): one of three equal segments.
+#: src/components/ConfirmCard.tsx
 #: src/components/RolePicker.tsx
 msgid "Owner"
 msgstr "Власник"
@@ -1069,6 +1193,11 @@ msgstr "Люди з доступом"
 #: src/screens/BlockedPeopleScreen.tsx
 msgid "People you block from Notifications show up here."
 msgstr "Тут з’являтимуться люди, яких ви заблокуєте на екрані «Сповіщення»."
+
+#. A row label on an AI assistant confirmation card, before the name of the person the action is about.
+#: src/components/ConfirmCard.tsx
+msgid "Person"
+msgstr ""
 
 #. Title of the screen where a new account chooses the name other people see. Not a list's name.
 #: src/screens/SetNameScreen.tsx
@@ -1100,7 +1229,9 @@ msgctxt "badge"
 msgid "reader"
 msgstr "читач"
 
+#. A role, as a value on an AI assistant confirmation card: can only see the list.
 #. Role picker option (noun) on a member row: a member who can only see the list. Fits about 9 characters (8 in Cyrillic): one of three equal segments.
+#: src/components/ConfirmCard.tsx
 #: src/components/RolePicker.tsx
 msgid "Reader"
 msgstr "Читач"
@@ -1112,6 +1243,8 @@ msgid "Reader"
 msgstr "Читач"
 
 #. Button (verb) in a confirm: removes the member from the list. Fits about 12 characters, half of a row.
+#. Button (verb) on an AI assistant confirmation card: removes the person from the list. Fits about 12 characters (11 in Cyrillic), half of a row.
+#: src/components/ConfirmCard.tsx
 #: src/screens/SharingScreen.tsx
 msgid "Remove"
 msgstr "Вилучити"
@@ -1121,7 +1254,19 @@ msgstr "Вилучити"
 msgid "Remove {name}"
 msgstr "Вилучити: {name}"
 
+#. VoiceOver only: the button that confirms removing a person on an AI assistant card. {person} is a person's name and {list} a list's name, as typed: never inflect either. The person's gender is unknown.
+#: src/components/ConfirmCard.tsx
+msgid "Remove {person} from {list}"
+msgstr ""
+
+#. Heading of an AI assistant confirmation card: the assistant asks to remove a person from a list. Nothing happens until the user taps.
+#: src/components/ConfirmCard.tsx
+msgid "Remove from a list"
+msgstr ""
+
+#. The Remove button of an AI assistant confirmation card once tapped, while the removal is on its way. Fits about 12 characters (11 in Cyrillic).
 #. The Remove button while the removal is being sent. Fits about 12 characters.
+#: src/components/ConfirmCard.tsx
 #: src/screens/SharingScreen.tsx
 msgid "Removing…"
 msgstr "Вилучення…"
@@ -1162,6 +1307,11 @@ msgstr "Відновити «{listName}»"
 #: src/components/BlockedBanner.tsx
 msgid "Restore and keep my change"
 msgstr "Відновити й зберегти мою зміну"
+
+#. A row label on an AI assistant confirmation card, before the role a person is invited with.
+#: src/components/ConfirmCard.tsx
+msgid "Role"
+msgstr ""
 
 #. Button beside a name being edited: saves the new name. Fits about 10 characters.
 #. Button beside a name being edited: saves the new name. Fits about 10 characters.
@@ -1339,6 +1489,11 @@ msgstr "Сортувати за виконанням"
 msgid "Start typing a name"
 msgstr "Почніть вводити ім’я"
 
+#. VoiceOver only: the Cancel button of an AI assistant card that would take the user off a list. {list} is a list's name as typed: never inflect it.
+#: src/components/ConfirmCard.tsx
+msgid "Stay on {list}"
+msgstr ""
+
 #. VoiceOver only: the round button that stops the AI assistant while it answers.
 #: src/screens/ChatScreen.tsx
 msgid "Stop"
@@ -1450,6 +1605,11 @@ msgstr "Смітник порожній"
 msgid "The connection dropped. Changes made so far are kept."
 msgstr ""
 
+#. On an AI assistant card that blocks a person: what it does. "them" is that one person, whose gender is unknown: avoid gendered forms; use a present tense, a passive or a label form. 'Blocked people' is the name of that screen: use its translation.
+#: src/components/ConfirmCard.tsx
+msgid "The invitation is declined, and you won't see invitations from them. Unblock them any time under Blocked people."
+msgstr ""
+
 #. A note in the AI assistant chat: the assistant changed the theme. {theme} is the theme's name as the Appearance picker shows it (Day, Night or Auto). Say what happened without a subject: never a form that gives the app or the assistant a gender.
 #: src/state/chatNotes.ts
 msgid "Theme set to {theme}"
@@ -1479,6 +1639,11 @@ msgstr "Цей обліковий запис не використовує «В�
 #: src/screens/AccountScreen.tsx
 msgid "This address hides your real email. On another iPhone, use Sign in with Apple. On Android or the web, sign in with this address, and Apple forwards the code to your inbox."
 msgstr "Ця адреса приховує вашу справжню е-пошту. На іншому iPhone використовуйте «Вхід з Apple». На Android або в інтернеті увійдіть із цією адресою, і Apple перешле код на вашу пошту."
+
+#. On an AI assistant card that removes a person from a list: what it costs. "they" is that one person, whose gender is unknown: avoid gendered forms.
+#: src/components/ConfirmCard.tsx
+msgid "This can't be undone: they'd need a new invitation to come back."
+msgstr ""
 
 #. A notice in the AI assistant chat, above a New chat button: the conversation has grown too long to go on.
 #: src/lib/serverMessages.ts
@@ -1630,6 +1795,8 @@ msgid "What's still left to buy?"
 msgstr ""
 
 #. Button (verb) in a confirm: withdraws the invitation. Fits about 12 characters, half of a row.
+#. Button (verb) on an AI assistant confirmation card: withdraws the invitation. Fits about 12 characters (11 in Cyrillic), half of a row.
+#: src/components/ConfirmCard.tsx
 #: src/screens/SharingScreen.tsx
 msgid "Withdraw"
 msgstr "Відкликати"
@@ -1639,7 +1806,19 @@ msgstr "Відкликати"
 msgid "Withdraw {name}'s invitation"
 msgstr "Відкликати запрошення: {name}"
 
+#. Heading of an AI assistant confirmation card: the assistant asks to withdraw an invitation to a list that has not been answered. Nothing happens until the user taps.
+#: src/components/ConfirmCard.tsx
+msgid "Withdraw an invitation"
+msgstr ""
+
+#. VoiceOver only: the button that confirms withdrawing an invitation on an AI assistant card. {person} is the invited person's name as they typed it: never inflect it; phrase it so the name needs no ending. Their gender is unknown.
+#: src/components/ConfirmCard.tsx
+msgid "Withdraw the invitation for {person}"
+msgstr ""
+
+#. The Withdraw button of an AI assistant confirmation card once tapped, while the withdrawal is on its way. Fits about 12 characters (11 in Cyrillic).
 #. The Withdraw button while the withdrawal is being sent. Fits about 12 characters.
+#: src/components/ConfirmCard.tsx
 #: src/screens/SharingScreen.tsx
 msgid "Withdrawing…"
 msgstr "Відкликання…"
@@ -1650,7 +1829,9 @@ msgctxt "badge"
 msgid "writer"
 msgstr "редактор"
 
+#. A role, as a value on an AI assistant confirmation card: can add and change items.
 #. Role picker option (noun) on a member row: a member who can add, tick off and rename items. Fits about 9 characters (8 in Cyrillic): one of three equal segments.
+#: src/components/ConfirmCard.tsx
 #: src/components/RolePicker.tsx
 msgid "Writer"
 msgstr "Редактор"
@@ -1725,9 +1906,7 @@ msgid "You need a connection to change your name."
 msgstr "Щоб змінити ім’я, потрібне з’єднання."
 
 #. Shown when deleting the account failed for lack of a connection.
-#. Shown when deleting the account failed for lack of a connection.
 #: src/screens/AccountScreen.tsx
-#: src/state/ChatContext.tsx
 msgid "You need a connection to delete your account."
 msgstr "Щоб видалити обліковий запис, потрібне з’єднання."
 
@@ -1760,6 +1939,11 @@ msgstr "У вас більше немає дозволу на цю зміну."
 #: src/screens/SignInScreen.tsx
 msgid "You were signed out on another device."
 msgstr "Вихід виконано на іншому пристрої."
+
+#. On an AI assistant card that takes the user off a list: what it costs. Address the user; their gender is unknown.
+#: src/components/ConfirmCard.tsx
+msgid "You'd need a new invitation to come back."
+msgstr ""
 
 #. The confirm before leaving a list, or removing yourself from it: what it costs.
 #: src/screens/SharingScreen.tsx

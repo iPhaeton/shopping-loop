@@ -1,6 +1,7 @@
+import type { Seen } from './cards.ts';
 import { decodeCursor, encodeCursor } from './cursor.ts';
 import * as db from './db.ts';
-import { runTool } from './index.ts';
+import { cardFor, runTool } from './index.ts';
 
 /** The database faked at the query-function seam; `db.test.ts` checks the queries themselves. */
 jest.mock('./db.ts', () => {
@@ -109,6 +110,28 @@ describe('list_notifications', () => {
   });
 });
 
+describe('seen', () => {
+  it('takes each notification’s list and person, and each invitation with both', async () => {
+    const OTHER = 'aaaaaaaa-0000-4000-8000-000000000009';
+    jest.mocked(db.notificationPage).mockReturnValue(
+      ok([
+        row(1, { kind: 'list_invitation', invitation_id: INVITATION, role: 'writer', status: 'pending', available: true }),
+        row(2, { actor_id: OTHER, actor_name: 'Carol', list_name: 'Groceries' }),
+      ]) as never
+    );
+    expect((await call('list_notifications', { after: null })).seen).toEqual({
+      lists: { [LIST]: 'Groceries' },
+      people: { [ACTOR]: 'Bob', [OTHER]: 'Carol' },
+      invitations: { [INVITATION]: { userId: ACTOR, listId: LIST } },
+    });
+  });
+
+  it('takes the blocked people', async () => {
+    jest.mocked(db.blockedPage).mockReturnValue(ok([{ user_id: ACTOR, name: 'Bob', blocked_at: AT }]) as never);
+    expect((await call('list_blocked_people', { after: null })).seen).toEqual({ people: { [ACTOR]: 'Bob' } });
+  });
+});
+
 describe('answer_invitation', () => {
   it.each([
     ['accept', db.acceptInvitation],
@@ -138,6 +161,25 @@ describe('answer_invitation', () => {
     const { result } = await call('answer_invitation', { invitationId: INVITATION, answer: 'maybe' });
     expect(result.isError).toBe(true);
     expect(db.acceptInvitation).not.toHaveBeenCalled();
+  });
+});
+
+// Task 36 step 6: only a block waits, as the Notifications screen confirms only a block.
+describe("answer_invitation's card", () => {
+  const SEEN: Seen = { people: { [ACTOR]: 'Bob' }, invitations: { [INVITATION]: { userId: ACTOR, listId: LIST } } };
+  const at = (answer: string, seen = SEEN) => cardFor({ id: 'call_1', name: 'answer_invitation', input: { invitationId: INVITATION, answer } }, seen);
+
+  it('a block waits, naming the person who sent the invitation', () => {
+    expect(at('block')).toEqual({ card: { kind: 'block', list: null, person: { id: ACTOR, name: 'Bob' }, role: null } });
+  });
+
+  it('an accept or a decline runs at once', () => {
+    expect(at('accept')).toBeNull();
+    expect(at('decline')).toBeNull();
+  });
+
+  it('a block of an invitation not in seen names list_notifications', () => {
+    expect(at('block', { people: { [ACTOR]: 'Bob' }, invitations: {} })).toEqual({ lookUp: 'list_notifications' });
   });
 });
 

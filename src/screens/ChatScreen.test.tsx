@@ -17,6 +17,7 @@ const stop = jest.fn();
 const newChat = jest.fn();
 const setDraft = jest.fn();
 const turnOn = jest.fn(async () => ({ error: null as string | null }));
+const decide = jest.fn();
 
 type Chat = ReturnType<typeof useChat>;
 
@@ -31,6 +32,7 @@ function chatIs(state: Partial<Chat>) {
     consented: true,
     consentAsked: false,
     send,
+    decide,
     stop,
     newChat,
     turnOn,
@@ -253,5 +255,85 @@ describe('consent', () => {
     await renderScreen();
 
     expect(screen.queryByText('Turn on the AI assistant?')).toBeNull();
+  });
+});
+
+// Step 6: a call waiting for the user's tap, drawn from the card data alone.
+describe('confirmation cards', () => {
+  const GROCERIES = { id: 'l1', name: 'Groceries' };
+  const BOB = { id: 'p1', name: 'Bob Test' };
+  const card = (kind: NonNullable<ChatEntry['card']>['kind'], more: Partial<NonNullable<ChatEntry['card']>> = {}) =>
+    entry('card', '', { card: { id: `c-${kind}`, kind, list: GROCERIES, person: BOB, role: null, ...more } });
+
+  it.each([
+    ['invite', { role: 'reader' as const }, 'Invite to a list', ['Bob Test', 'Groceries', 'Reader'], 'Invite Bob Test to Groceries', "Don't invite Bob Test", 'Invite'],
+    ['set_role', { role: 'owner' as const }, 'Change a role', ['Bob Test', 'Groceries', 'Owner'], 'Change the role of Bob Test on Groceries', 'Keep the role of Bob Test', 'Change role'],
+    ['remove_member', {}, 'Remove from a list', ['Bob Test', 'Groceries'], 'Remove Bob Test from Groceries', 'Keep Bob Test on Groceries', 'Remove'],
+    ['leave_list', { person: null }, 'Leave a list', ['Groceries'], 'Leave Groceries', 'Stay on Groceries', 'Leave'],
+    ['withdraw_invitation', {}, 'Withdraw an invitation', ['Bob Test', 'Groceries'], 'Withdraw the invitation for Bob Test', 'Keep the invitation for Bob Test', 'Withdraw'],
+    ['block', { list: null }, 'Block a person', ['Bob Test'], 'Block Bob Test', "Don't block Bob Test", 'Block'],
+  ] as const)('draws a %s card from its data, and answers it', async (kind, more, title, values, yes, no, visible) => {
+    chatIs({ phase: 'awaiting', entries: [card(kind, more)] });
+    await renderScreen();
+
+    expect(screen.getByText(title)).toBeOnTheScreen();
+    for (const value of values) expect(screen.getByText(value)).toBeOnTheScreen();
+    if (kind === 'leave_list') expect(screen.queryByText('Bob Test')).toBeNull();
+    if (kind === 'block') expect(screen.queryByText('Groceries')).toBeNull();
+    expect(screen.getByRole('button', { name: yes })).toHaveTextContent(visible);
+
+    await fireEvent.press(screen.getByRole('button', { name: yes }));
+    await fireEvent.press(screen.getByRole('button', { name: no }));
+    expect(decide.mock.calls).toEqual([
+      [`c-${kind}`, 'confirm'],
+      [`c-${kind}`, 'cancel'],
+    ]);
+  });
+
+  it('says what a removal costs, and confirms it with the danger button', async () => {
+    chatIs({ phase: 'awaiting', entries: [card('remove_member')] });
+    await renderScreen();
+
+    expect(screen.getByText("This can't be undone: they'd need a new invitation to come back.")).toBeOnTheScreen();
+  });
+
+  it('disables both buttons once answered, the confirm saying what it is doing', async () => {
+    chatIs({ phase: 'awaiting', entries: [card('remove_member', {}), { ...card('invite', { id: 'c2', role: 'reader' }), decision: 'confirm' }] });
+    await renderScreen();
+
+    const answered = screen.getByRole('button', { name: 'Invite Bob Test to Groceries' });
+    expect(answered).toBeDisabled();
+    expect(answered).toHaveTextContent('Inviting…');
+    expect(screen.getByRole('button', { name: "Don't invite Bob Test" })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Remove Bob Test from Groceries' })).toBeEnabled();
+  });
+
+  it('disables every card while a turn runs', async () => {
+    chatIs({ phase: 'streaming', entries: [card('remove_member')] });
+    await renderScreen();
+
+    expect(screen.getByRole('button', { name: 'Remove Bob Test from Groceries' })).toBeDisabled();
+  });
+
+  it.each([
+    [{ status: 'applied', code: null, message: null }, 'Done'],
+    [{ status: 'cancelled', code: null, message: 'the user cancelled' }, 'Cancelled'],
+    [{ status: 'refused', code: '22023', message: 'they already have this list' }, 'Not done: they already have this list'],
+    [{ status: 'in_bin', code: null, message: null }, 'Not done'],
+  ])('shows the outcome %j in place of the buttons', async (outcome, text) => {
+    chatIs({ entries: [{ ...card('invite', { role: 'reader' }), decision: 'confirm', outcome }] });
+    await renderScreen();
+
+    expect(screen.getByText(text)).toBeOnTheScreen();
+    expect(screen.queryByRole('button', { name: 'Invite Bob Test to Groceries' })).toBeNull();
+  });
+
+  it('leaves the composer and New chat free while cards wait, and sends from it', async () => {
+    chatIs({ phase: 'awaiting', draft: 'no, leave Bob alone', entries: [card('remove_member')] });
+    await renderScreen('l1');
+
+    expect(screen.getByRole('button', { name: 'New chat' })).toBeEnabled();
+    await fireEvent.press(screen.getByRole('button', { name: 'Send' }));
+    expect(send).toHaveBeenCalledWith('no, leave Bob alone', 'l1');
   });
 });

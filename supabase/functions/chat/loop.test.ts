@@ -2,7 +2,7 @@ import { fakeAdapter } from './adapters/fake.ts';
 import { ModelFailure, type Add, type ModelAdapter, type Stop, type ToolCall } from './adapters/types.ts';
 import { admit, runTurn, type RunTool, type UsageStore } from './loop.ts';
 import { readSettings, type ChatEvent, type ChatRequest, type Conversation } from './protocol.ts';
-import { problemOf, runTool as registryTool } from './tools/index.ts';
+import { cardFor, problemOf, runTool as registryTool } from './tools/index.ts';
 import { SessionRevoked } from './tools/outcome.ts';
 
 const SETTINGS = readSettings((name) => ({ CHAT_PROVIDER: 'fake', SUPABASE_URL: 'http://kong:8000' })[name])!;
@@ -22,17 +22,21 @@ function memoryUsage(start = 0) {
   return { usage, recorded };
 }
 
-function request(text: string, conversation: Conversation | null = null): ChatRequest {
+function request(
+  input: ChatRequest['input'],
+  conversation: Conversation | null = null,
+  openList: ChatRequest['context']['openList'] = null
+): ChatRequest {
   return {
     v: 1,
     conversation,
-    input: { type: 'message', text },
+    input,
     context: {
       locale: 'en',
       timeZone: 'UTC',
       now: '2026-10-27T12:00:00Z',
       screen: 'Lists',
-      openList: null,
+      openList,
       theme: 'auto',
       listSort: { az: null, date: 'asc' },
       itemSort: null,
@@ -52,11 +56,19 @@ function tools(writes = false) {
   }));
 }
 
+/** A conversation as the server hands it back, from the fields a test cares about. */
+function conversationOf(fields: Partial<Conversation> & { transcript: unknown[] }): Conversation {
+  return { v: 1, model: 'scripted:test', prompt: 'p1', lastInputTokens: 0, seen: {}, pending: null, turnCalls: 0, ...fields };
+}
+
 async function turn(options: {
   adapter?: ModelAdapter;
   text?: string;
+  decisions?: Record<string, 'confirm' | 'cancel'>;
+  openList?: ChatRequest['context']['openList'];
   conversation?: Conversation | null;
   runTool?: RunTool;
+  cardFor?: typeof cardFor;
   isInvalid?: (call: ToolCall) => boolean;
   usage?: UsageStore;
   limitMicros?: number;
@@ -71,6 +83,7 @@ async function turn(options: {
     system: 'system',
     tools: [],
     runTool: options.runTool ?? tools(),
+    cardFor: options.cardFor ?? (() => null),
     isInvalid: options.isInvalid ?? (() => false),
     usage: options.usage ?? memoryUsage().usage,
     userId: 'u1',
@@ -78,7 +91,11 @@ async function turn(options: {
     limitMicros: options.limitMicros ?? 250_000,
     maxCalls: options.maxCalls ?? 8,
     todayMicros: options.todayMicros ?? 0,
-    request: request(options.text ?? 'hello', options.conversation ?? null),
+    request: request(
+      options.decisions ? { type: 'decisions', decisions: options.decisions } : { type: 'message', text: options.text ?? 'hello' },
+      options.conversation ?? null,
+      options.openList ?? null
+    ),
     emit: (event) => events.push(event),
     signal: options.signal ?? new AbortController().signal,
     now: () => 0,
@@ -134,6 +151,9 @@ describe('runTurn', () => {
           { role: 'assistant', text: 'Fake echo: hello', calls: [] },
         ],
         lastInputTokens: 0,
+        seen: {},
+        pending: null,
+        turnCalls: 0,
       },
       wrote: false,
       usage: { todayUsd: 0.01, limitUsd: 0.25 },
@@ -186,7 +206,7 @@ describe('runTurn', () => {
   });
 
   it('ends a refused first call with error, then done carrying the conversation as it came in', async () => {
-    const conversation: Conversation = { v: 1, model: 'scripted:test', prompt: 'p1', transcript: ['earlier'], lastInputTokens: 5 };
+    const conversation = conversationOf({ transcript: ['earlier'], lastInputTokens: 5 });
     const { adapter } = scripted([{ stop: 'refused', text: 'Partial' }]);
     const { events, done } = await turn({ adapter, conversation });
 
@@ -332,83 +352,22 @@ describe('device actions', () => {
     ]);
   });
 
-  it.each(['sign_out', 'sign_out_everywhere', 'delete_account'])(
-    "%s goes out after the message's other calls, then done, with no further model call",
-    async (name) => {
-      const { adapter, seen } = scripted([
-        {
-          stop: 'tools',
-          calls: [
-            at('c1', name, {}),
-            at('c2', 'add_items', { listId: LIST, titles: ['Milk'] }),
-            at('c3', 'set_theme', { theme: 'night' }),
-          ],
-        },
-        { stop: 'done', text: 'never asked' },
-      ]);
-      const { runTool, rpc } = registry();
-      const { events, done, logs } = await turn({ adapter, runTool });
+  // Step 6, request 6: the session tools are gone. A call to one is a call to no tool: an error
+  // result the model reads, no action for the app, and the turn goes on.
+  it.each(['sign_out', 'sign_out_everywhere', 'delete_account'])('%s gets unknown_tool, sends nothing, and the model goes on', async (name) => {
+    const { adapter, seen } = scripted([{ stop: 'tools', calls: [at('c1', name, {})] }, { stop: 'done', text: 'On Account.' }]);
+    const { events, done } = await turn({ adapter, runTool: registry().runTool, isInvalid: (call) => problemOf(call) !== null });
 
-      expect(events.map(({ type, data }) => [type, 'tool' in data ? data.tool : 'name' in data ? data.name : null])).toEqual([
-        ['status', name],
-        ['status', 'add_items'],
-        ['status', 'set_theme'],
-        ['action', 'set_theme'],
-        ['action', name],
-        ['done', null],
-      ]);
-      expect(events[4]).toEqual({ type: 'action', data: { id: 'c1', name, args: {} } });
-      expect(seen).toHaveLength(1);
-      expect(rpc).toHaveBeenCalledWith('add_item', expect.objectContaining({ p_title: 'Milk' }));
-      expect(done?.wrote).toBe(true);
-
-      // Every call keeps its result, so the conversation can go on if the app's call fails.
-      const transcript = done?.conversation.transcript as Add[];
-      expect(transcript[transcript.length - 1]).toEqual({
-        kind: 'results',
-        results: [
-          { callId: 'c1', content: { status: 'sent_to_device' }, isError: false },
-          expect.objectContaining({ callId: 'c2', isError: false }),
-          { callId: 'c3', content: { status: 'sent_to_device' }, isError: false },
-        ],
-      });
-      expect(logs[logs.length - 1]).toMatch(/^chat turn: session_action /);
-    }
-  );
-
-  it('sends one session action per message: a second is answered not run', async () => {
-    const { adapter } = scripted([
-      { stop: 'tools', calls: [at('c1', 'sign_out', {}), at('c2', 'delete_account', {})] },
-    ]);
-    const { events, done } = await turn({ adapter, runTool: registry().runTool });
-
-    expect(events.filter(({ type }) => type === 'action')).toEqual([
-      { type: 'action', data: { id: 'c1', name: 'sign_out', args: {} } },
-    ]);
-    const transcript = done?.conversation.transcript as Add[];
-    expect(transcript[transcript.length - 1]).toEqual({
-      kind: 'results',
-      results: [
-        { callId: 'c1', content: { status: 'sent_to_device' }, isError: false },
-        { callId: 'c2', content: expect.objectContaining({ error: 'not_run' }), isError: true },
-      ],
-    });
-  });
-
-  it('sends no session action, and no done, when the session is revoked mid-message', async () => {
-    const { adapter } = scripted([
-      { stop: 'tools', calls: [at('c1', 'delete_account', {}), at('c2', 'add_items', { listId: LIST, titles: ['Milk'] })] },
-    ]);
-    const revoked = jest.fn(async () => ({
-      data: null,
-      error: { code: '42501', message: 'this device has been signed out' },
-      status: 403,
-    }));
-    const { events, done } = await turn({ adapter, runTool: registry(revoked as never).runTool });
-
-    expect(done).toBeUndefined();
     expect(events.filter(({ type }) => type === 'action')).toEqual([]);
-    expect(events[events.length - 1]).toEqual({ type: 'error', data: { code: '42501', message: 'this device has been signed out' } });
+    expect(events[0]).toEqual({ type: 'status', data: { tool: name, invalid: true } });
+    expect(seen).toHaveLength(2);
+    expect(seen[1]).toEqual([
+      {
+        kind: 'results',
+        results: [{ callId: 'c1', content: { error: 'unknown_tool', message: `There is no tool named ${name}.` }, isError: true }],
+      },
+    ]);
+    expect(done?.wrote).toBe(false);
   });
 
   it('sends nothing for a device call the tool refuses, and marks its status invalid', async () => {
@@ -452,6 +411,255 @@ describe('invalid calls', () => {
   });
 });
 
+// Step 6: six calls wait for the user's tap, on the real registry over a database faked at `rpc`.
+describe('confirmation cards', () => {
+  const ME = 'u1';
+  const LIST = '0b6f6d3e-6a43-4a8c-9a59-1f1f6f1f6f1f';
+  const BOB = 'aaaaaaaa-0000-4000-8000-000000000002';
+  const SEEN = { lists: { [LIST]: 'Groceries' }, people: { [BOB]: 'Bob' } };
+  const at = (id: string, name: string, input: unknown): ToolCall => ({ id, name, input });
+  const ADD = at('c1', 'add_items', { listId: LIST, titles: ['Milk'] });
+  const INVITE = at('c2', 'invite', { listId: LIST, userId: BOB, role: 'reader' });
+  const THEME = at('c3', 'set_theme', { theme: 'night' });
+  const REMOVE = at('c4', 'remove_member', { listId: LIST, userId: BOB });
+  const INVITE_CARD = {
+    id: 'c2',
+    kind: 'invite',
+    list: { id: LIST, name: 'Groceries' },
+    person: { id: BOB, name: 'Bob' },
+    role: 'reader',
+  };
+  const REMOVE_CARD = { id: 'c4', kind: 'remove_member', list: { id: LIST, name: 'Groceries' }, person: { id: BOB, name: 'Bob' }, role: null };
+  const APPLIED = { status: 'applied', code: null, message: null };
+
+  /** Every write applied, unless `answers` names the function; `list_members_of` answers a roster. */
+  function database(answers: Record<string, { data: unknown; error: unknown; status: number }> = {}) {
+    const rpc = jest.fn(async (fn: string) => {
+      if (answers[fn]) return answers[fn];
+      if (fn === 'list_members_of') {
+        return {
+          data: [
+            { user_id: ME, email: 'me@example.com', name: 'Anna', role: 'owner' },
+            { user_id: BOB, email: 'bob@example.com', name: 'Bob', role: 'writer' },
+          ],
+          error: null,
+          status: 200,
+        };
+      }
+      if (fn === 'pending_invitations_of') return { data: [], error: null, status: 200 };
+      return { data: null, error: null, status: 204 };
+    });
+    const context = {
+      db: { rpc, from: jest.fn() } as never,
+      newId: () => '11111111-2222-4333-8444-555555555555',
+      userId: ME,
+      email: null,
+      turn: { searches: 0 },
+    };
+    return { runTool: (call: ToolCall) => registryTool(call, context), rpc };
+  }
+
+  const called = (rpc: jest.Mock, fn: string) => rpc.mock.calls.filter(([name]) => name === fn).length;
+
+  /** Turn 1 pauses on `calls`; the returned conversation is what the app sends back. */
+  async function paused(calls: ToolCall[], more: { seen?: object; maxCalls?: number } = {}) {
+    const { adapter, seen } = scripted([{ stop: 'tools', calls }, { stop: 'done', text: 'Done.' }, { stop: 'done' }]);
+    const db = database();
+    const first = await turn({
+      adapter,
+      runTool: db.runTool,
+      cardFor,
+      conversation: conversationOf({ transcript: [], seen: more.seen ?? SEEN }),
+      maxCalls: more.maxCalls,
+    });
+    return { adapter, seen, db, first };
+  }
+
+  it('runs the ready calls once, in order, and pauses the waiting ones as cards drawn from seen', async () => {
+    const { seen, db, first } = await paused([ADD, INVITE, THEME, REMOVE]);
+
+    expect(first.events.map(({ type }) => type)).toEqual(['status', 'status', 'status', 'action', 'status', 'confirm', 'done']);
+    expect(first.events[5]).toEqual({ type: 'confirm', data: { calls: [INVITE_CARD, REMOVE_CARD] } });
+    expect(seen).toHaveLength(1);
+    expect(called(db.rpc, 'add_item')).toBe(1);
+    expect(called(db.rpc, 'invite_to_list')).toBe(0);
+    expect(called(db.rpc, 'remove_member')).toBe(0);
+    expect(first.done?.wrote).toBe(true);
+
+    const conversation = first.done!.conversation;
+    expect(conversation.turnCalls).toBe(1);
+    expect(conversation.pending).toEqual({
+      calls: [
+        { id: 'c2', name: 'invite', input: INVITE.input, card: INVITE_CARD },
+        { id: 'c4', name: 'remove_member', input: REMOVE.input, card: REMOVE_CARD },
+      ],
+      ready: [
+        { callId: 'c1', content: [expect.objectContaining({ title: 'Milk', status: 'applied' })], isError: false },
+        { callId: 'c2', content: null, isError: false },
+        { callId: 'c3', content: { status: 'sent_to_device' }, isError: false },
+        { callId: 'c4', content: null, isError: false },
+      ],
+    });
+    // The results wait in `pending`: the transcript ends at the message that made the calls.
+    expect(conversation.transcript[conversation.transcript.length - 1]).toEqual({ assistant: 1 });
+  });
+
+  it('runs a confirmed call on the decisions, sends every result back in call order, and goes on', async () => {
+    const { adapter, seen, db, first } = await paused([ADD, INVITE, THEME, REMOVE]);
+    const { usage, recorded } = memoryUsage();
+    const second = await turn({
+      adapter,
+      runTool: db.runTool,
+      cardFor,
+      usage,
+      conversation: first.done!.conversation,
+      decisions: { c2: 'confirm', c4: 'cancel' },
+    });
+
+    expect(second.events.slice(0, 2)).toEqual([
+      { type: 'outcome', data: { id: 'c2', status: 'applied', code: null, message: null } },
+      { type: 'outcome', data: { id: 'c4', status: 'cancelled', code: null, message: 'the user cancelled' } },
+    ]);
+    expect(called(db.rpc, 'invite_to_list')).toBe(1);
+    expect(called(db.rpc, 'remove_member')).toBe(0);
+    expect(called(db.rpc, 'add_item')).toBe(1);
+    expect(seen[1]).toEqual([
+      {
+        kind: 'results',
+        results: [
+          first.done!.conversation.pending!.ready[0],
+          { callId: 'c2', content: APPLIED, isError: false },
+          { callId: 'c3', content: { status: 'sent_to_device' }, isError: false },
+          { callId: 'c4', content: { status: 'cancelled', message: 'the user cancelled' }, isError: false },
+        ],
+      },
+    ]);
+    // The paused turn goes on: its call is no new turn.
+    expect(recorded.map(({ turn }) => turn)).toEqual([false]);
+    expect(second.done).toEqual(expect.objectContaining({ wrote: true }));
+    expect(second.done?.conversation).toEqual(expect.objectContaining({ pending: null, turnCalls: 0 }));
+  });
+
+  it('cancels a waiting call without running it', async () => {
+    const { adapter, db, first } = await paused([REMOVE]);
+    const second = await turn({ adapter, runTool: db.runTool, cardFor, conversation: first.done!.conversation, decisions: { c4: 'cancel' } });
+
+    expect(called(db.rpc, 'remove_member')).toBe(0);
+    expect(second.events[0]).toEqual({ type: 'outcome', data: { id: 'c4', status: 'cancelled', code: null, message: 'the user cancelled' } });
+    expect(second.done?.wrote).toBe(false);
+  });
+
+  it("shows a confirmed call the database refuses as its refusal, in the card's outcome", async () => {
+    const { adapter, first } = await paused([INVITE]);
+    const refused = database({ invite_to_list: { data: null, error: { code: '22023', message: 'they already have this list' }, status: 400 } });
+    const second = await turn({ adapter, runTool: refused.runTool, cardFor, conversation: first.done!.conversation, decisions: { c2: 'confirm' } });
+
+    expect(second.events[0]).toEqual({
+      type: 'outcome',
+      data: { id: 'c2', status: 'refused', code: '22023', message: 'they already have this list' },
+    });
+    expect(second.done?.wrote).toBe(false);
+  });
+
+  it('answers a call whose ids are not in seen with look_up_first, and no card', async () => {
+    const { adapter, seen } = scripted([{ stop: 'tools', calls: [INVITE] }, { stop: 'done' }]);
+    const { events } = await turn({ adapter, runTool: database().runTool, cardFor });
+
+    expect(events.map(({ type }) => type)).not.toContain('confirm');
+    expect(seen[1]).toEqual([
+      {
+        kind: 'results',
+        results: [{ callId: 'c2', content: { status: 'refused', code: 'look_up_first', message: 'look it up first with list_lists' }, isError: false }],
+      },
+    ]);
+  });
+
+  it("takes the open list's name from the app, and a read earlier in the message counts", async () => {
+    const { adapter } = scripted([{ stop: 'tools', calls: [at('c1', 'list_members', { listId: LIST }), REMOVE] }]);
+    const { events, done } = await turn({
+      adapter,
+      runTool: database().runTool,
+      cardFor,
+      openList: { id: LIST, name: 'Groceries', role: 'owner' },
+    });
+
+    expect(events.find(({ type }) => type === 'confirm')).toEqual({ type: 'confirm', data: { calls: [REMOVE_CARD] } });
+    expect(done?.conversation.seen).toEqual({ lists: { [LIST]: 'Groceries' }, people: { [ME]: 'Anna', [BOB]: 'Bob' } });
+  });
+
+  it('cancels every waiting call when a message comes instead, before the message', async () => {
+    const { adapter, seen, db, first } = await paused([INVITE, REMOVE]);
+    const second = await turn({ adapter, runTool: db.runTool, cardFor, conversation: first.done!.conversation, text: 'never mind' });
+
+    const instead = { status: 'cancelled', message: 'the user wrote something else instead' };
+    expect(second.events.slice(0, 2)).toEqual([
+      { type: 'outcome', data: { id: 'c2', status: 'cancelled', code: null, message: instead.message } },
+      { type: 'outcome', data: { id: 'c4', status: 'cancelled', code: null, message: instead.message } },
+    ]);
+    expect(called(db.rpc, 'invite_to_list') + called(db.rpc, 'remove_member')).toBe(0);
+    // The cancellations join the transcript before the new message, so every call keeps its result.
+    expect(second.done?.conversation.transcript.slice(3, 5)).toEqual([
+      {
+        kind: 'results',
+        results: [
+          { callId: 'c2', content: instead, isError: false },
+          { callId: 'c4', content: instead, isError: false },
+        ],
+      },
+      { kind: 'user', text: 'never mind' },
+    ]);
+    expect(seen[1]).toEqual([expect.objectContaining({ kind: 'user' }), expect.objectContaining({ kind: 'context' })]);
+  });
+
+  it('still runs the decisions when the quota ran out, then stops before the next call', async () => {
+    const { adapter, seen, db, first } = await paused([INVITE]);
+    const second = await turn({
+      adapter,
+      runTool: db.runTool,
+      cardFor,
+      conversation: first.done!.conversation,
+      decisions: { c2: 'confirm' },
+      usage: memoryUsage(20_000).usage,
+      todayMicros: 20_000,
+      limitMicros: 20_000,
+    });
+
+    expect(called(db.rpc, 'invite_to_list')).toBe(1);
+    expect(second.events.map(({ type }) => type)).toEqual(['outcome', 'error', 'done']);
+    expect(second.events[1]).toEqual(expect.objectContaining({ data: expect.objectContaining({ code: 'over_quota' }) }));
+    expect(seen).toHaveLength(1);
+    const transcript = second.done!.conversation.transcript as Add[];
+    expect(transcript[transcript.length - 1]).toEqual({ kind: 'results', results: [{ callId: 'c2', content: APPLIED, isError: false }] });
+  });
+
+  it('counts the call cap across the pause', async () => {
+    const { adapter, seen, db, first } = await paused([INVITE], { maxCalls: 1 });
+    const second = await turn({
+      adapter,
+      runTool: db.runTool,
+      cardFor,
+      conversation: first.done!.conversation,
+      decisions: { c2: 'confirm' },
+      maxCalls: 1,
+    });
+
+    expect(second.events.map(({ type }) => type)).toEqual(['outcome', 'error', 'done']);
+    expect(second.events[1]).toEqual(expect.objectContaining({ data: expect.objectContaining({ code: 'turn_limit' }) }));
+    expect(seen).toHaveLength(1);
+  });
+
+  it('stops at once when the session was revoked by the resume: error 42501, no done', async () => {
+    const { adapter, seen, first } = await paused([INVITE, REMOVE]);
+    const revoked = database({ invite_to_list: { data: null, error: { code: '42501', message: 'this device has been signed out' }, status: 403 } });
+    const second = await turn({ adapter, runTool: revoked.runTool, cardFor, conversation: first.done!.conversation, decisions: { c2: 'confirm', c4: 'confirm' } });
+
+    expect(second.done).toBeUndefined();
+    expect(second.events).toEqual([{ type: 'error', data: { code: '42501', message: 'this device has been signed out' } }]);
+    expect(called(revoked.rpc, 'remove_member')).toBe(0);
+    expect(seen).toHaveLength(1);
+  });
+});
+
 describe('admit', () => {
   const user = (metadata?: Record<string, unknown>) => ({ id: 'u1', user_metadata: metadata });
   const consent = { ai_chat_consent: { version: 1, at: '2026-10-27T12:00:00Z' } };
@@ -472,5 +680,15 @@ describe('admit', () => {
   it("lets the request through with today's spend", async () => {
     const { usage } = memoryUsage(19_999);
     expect(await admit({ user: user(consent), usage, limitMicros: 20_000 })).toEqual({ todayMicros: 19_999 });
+  });
+});
+
+describe('admit, resuming', () => {
+  // A decisions request's confirmed calls cost no model money: the loop checks the quota before its
+  // next model call instead.
+  it('lets a decisions request through at the daily limit', async () => {
+    const { usage } = memoryUsage(20_000);
+    const user = { id: 'u1', user_metadata: { ai_chat_consent: { version: 1 } } };
+    expect(await admit({ user, usage, limitMicros: 20_000, resuming: true })).toEqual({ todayMicros: 20_000 });
   });
 });

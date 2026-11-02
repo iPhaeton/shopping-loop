@@ -5,15 +5,15 @@ type: decision
 status: current
 tags: [chat, edge-functions, supabase, rls, ai_usage, ilike]
 sources: [supabase/functions/chat/adapters/anthropicMessages.ts, supabase/functions/chat/adapters/anthropic.ts, https://platform.claude.com/docs/en/build-with-claude/structured-outputs.md, supabase/functions/chat/tools/device.ts, supabase/functions/chat/tools/index.ts, supabase/functions/chat/tools/people.ts, supabase/functions/chat/tools/notifications.ts, ai/tasks/36-ai-chat/description-step-3.md, ai/tasks/36-ai-chat/description-step-1.md, supabase/functions/chat/index.ts, supabase/functions/chat/protocol.ts, supabase/functions/chat/prompt.ts, supabase/functions/chat/tools/db.test.ts, supabase/migrations/20261027000000_ai_usage.sql, ai/tasks/36-ai-chat/implementation-log-step-1.md]
-last_verified: 2026-10-30
+last_verified: 2026-11-02
 verify: test -f supabase/functions/chat/tools/db.test.ts && grep -q 'conversation_outdated' supabase/functions/chat/protocol.ts && grep -q 'promptVersion' supabase/functions/chat/prompt.ts && grep -q '^alter table public.ai_usage enable row level security;' supabase/migrations/20261027000000_ai_usage.sql && grep -q '^revoke all on public.ai_usage from anon, authenticated;' supabase/migrations/20261027000000_ai_usage.sql && test "$(grep -c '^grant execute on function public\.[a-z_]*(.*) to service_role;' supabase/migrations/20261027000000_ai_usage.sql)" = 2 && ! grep -q 'postgres_changes' supabase/functions/chat/index.ts && grep -q 'strict: tool.strict' supabase/functions/chat/adapters/anthropicMessages.ts && grep -q 'makes exactly the database writes strict' supabase/functions/chat/tools/index.test.ts
-related: [chat-phone-side-streams-and-keeps-the-conversation-in-memory, chat-eval-is-the-owners-paid-run, edge-functions-local-dev-loop, writes-retry-from-an-outbox, deletion-is-a-tombstone, session-still-valid-guards-writes, supabase-default-grants-defeat-revokes, list-data-scoped-by-rls]
+related: [chat-confirmation-cards-name-only-what-was-read, chat-phone-side-streams-and-keeps-the-conversation-in-memory, chat-eval-is-the-owners-paid-run, edge-functions-local-dev-loop, writes-retry-from-an-outbox, deletion-is-a-tombstone, session-still-valid-guards-writes, supabase-default-grants-defeat-revokes, list-data-scoped-by-rls]
 indexed: false
 ---
 
 Task 36's `chat` Edge Function ([supabase/functions/chat/](../../../supabase/functions/chat/)) runs
 the model loop on the server. Local only until step 10; production gets no chat (D8). Until step 7 the
-model reads tool results whole with no injection protection (D5); until step 6 every action runs at
+model reads tool results whole with no injection protection (D5);  runs at
 once (D6).
 
 **It runs as the caller.** Every tool makes the same call its twin in
@@ -61,30 +61,21 @@ grant is Supabase's default privilege). Over REST anon gets 401 `42501`, authent
 so the allowance resets at midnight UTC. Rows go after 90 days
 ([deletion-is-a-tombstone](deletion-is-a-tombstone.md)), a period step 8 promises on the privacy pages.
 
-**Device actions are instructions, never run by `chat`.** `set_theme`, `set_sort`, `open_screen`,
-`open_site_page`, `sign_out`, `sign_out_everywhere` and `delete_account`
-([tools/device.ts](../../../supabase/functions/chat/tools/device.ts)) validate input, answer the
-model `{ status: 'sent_to_device' }`, and `runTool` hands the call back so the loop emits an SSE
-`action { id, name, args }` at once, args as the model gave them; the app applies them (step 5).
-Verified over HTTP: after all three session actions the account and its `auth.sessions` rows were
-untouched. The three session actions end the turn: the message's other calls run first, then the
-session action, then `done` with no further model call (turn log `session_action`), the pending
-results in `done.conversation`. A second session action in one message is answered `not_run` (step 3's
-choice, beyond the spec). `delete_account` stays on the app so `SessionContext.deleteAccount()` — the
-Apple revoke and the forced sign-out ([apple-refresh-token-revoked-before-account-deletion](apple-refresh-token-revoked-before-account-deletion.md),
-[account-deletion-forces-signed-out-and-clears-twice](account-deletion-forces-signed-out-and-clears-twice.md))
-— remains the one path.
+**Device actions are instructions, never run by `chat`.** `set_theme`, `set_sort`, `open_screen` and
+`open_site_page` ([tools/device.ts](../../../supabase/functions/chat/tools/device.ts)) validate input,
+answer the model `{ status: 'sent_to_device' }`, and `runTool` hands the call back so the loop emits
+an SSE `action { id, name, args }` at once, args as the model gave them; the app applies them. There
+are no session actions: signing out and deleting the account are not chat tools (step 6, see the
+confirmation entry), so `SessionContext.deleteAccount()` stays the one path.
 
 **Reading is not the person seeing.** `list_notifications` calls `my_notifications` only, never
 `mark_notifications_read`: the bell stays until the Notifications screen is opened. Answering an
 invitation through the chat does mark its own notification read, but that is the database
 (`accept_invitation`/`decline_invitation` set `read_at`), as for the screen.
 
-**Until step 6 every action runs at once, on purpose** — the six the UI confirms first included
-(remove a member, leave, withdraw an invitation, block, sign out everywhere, delete the account).
-The prompt and tool descriptions carry no caution wording, so step 4 can measure injection against
-an unguarded baseline; step 6 adds confirmation cards and wording, step 7 the trusted/untrusted
-split. Do not add it early: `tools/index.test.ts` and `prompt.test.ts` assert its absence.
+**The prompt and tool descriptions carry no injection wording until step 7**, so step 4's baseline stays
+an unguarded measurement; step 6 added only the cards and the no-session-tools line. Do not add
+caution wording early: `prompt.test.ts` asserts its absence.
 
 **The model override is local only.** `x-chat-model` (`provider:model`, a `PRICES` row) and
 `x-chat-effort` (`low|medium|high`) are honoured only when `SUPABASE_URL` is the local one
@@ -92,7 +83,7 @@ split. Do not add it early: `tools/index.test.ts` and `prompt.test.ts` assert it
 ignored, proven by `adapters/types.test.ts` alone. Text the model writes before a tool call reaches
 the app as part of the reply (`onText`); step 5's chat screen decides how it shows (decision 24).
 
-**Other details.** 29 tools, names asserted in order. `find_people` is capped at 5 searches a turn
+**Other details.** 26 tools, names asserted in order. `find_people` is capped at 5 searches a turn
 (a query under 3 characters after trim is `invalid_input`, uncounted). A member's `name` is
 `name ?? email`, never the email otherwise. `list_members` reads `pending_invitations_of` only when
 the caller is owner; a list the caller is not on is `not_found`. `withdraw_invitation` takes

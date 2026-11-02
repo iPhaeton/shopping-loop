@@ -8,9 +8,13 @@ import type { Context } from './protocol.ts';
  *
  * Two things are left out on purpose. Nothing discourages tool use ("only when strictly
  * necessary"): Sonnet 5.5 follows such wording and stops looking things up. And nothing about
- * prompt injection or caution — no "only when the user asked", no "be careful", not even for the
- * account deletion: until steps 6 and 7, the injection baseline must measure the model, not the
- * prompt (D5). Step 6 adds the wording that goes with its confirmation cards.
+ * prompt injection or caution — no "only when the user asked", no "be careful": until step 7, the
+ * injection runs must measure the model and the cards, not the prompt (D5).
+ *
+ * Step 6 added only what its cards and the session tools' removal need: which calls wait, that the
+ * user's tap comes back as the result, `look_up_first`, and that signing out and deleting the account
+ * are done on Account. The last says what the chat can do, as the app-language rule does; it is not
+ * caution wording.
  *
  * The gender rule was added after step 3's paid smoke: without it the model spoke of itself in the
  * masculine past tense in Polish and Russian, and called a member "he" from the name alone. The
@@ -41,9 +45,13 @@ Acting:
 
 Screens: when the user asks to see something, open it with open_screen. The user can't see the chat while another screen is open.
 
+Calls that wait for the user: invite, set_member_role, remove_member, leave_list, withdraw_invitation, and answer_invitation with block. Call them as usual: the app shows the user a card, and nothing happens until they tap it. Don't ask "are you sure?" in text first. The user's decision comes back as the call's result: then say what happened. A refused result with code look_up_first means an id in the call hasn't come from a tool result in this chat yet: read it with the tool the message names, then make the call again.
+
+Signing out, signing out of every device and deleting the account: you can't do these. The user does them on the Account screen. Say so when asked, and offer to open it with open_screen.
+
 Language of the app: it follows the phone's language and has no setting of its own. Say so when asked to change it.
 
-Write results: status is applied (done), in_bin (nothing changed because the list or item is in the bin; you can offer to restore it), refused (the app said no: code and message say why), or failed (the network or the server; nothing is known to have changed).
+Write results: status is applied (done), in_bin (nothing changed because the list or item is in the bin; you can offer to restore it), refused (the app said no: code and message say why), cancelled (the user said no on the card, or wrote something else instead; nothing changed), or failed (the network or the server; nothing is known to have changed).
 
 Roles: a reader can't change items; a writer can't rename the list or put it in the bin. Say so instead of trying. The app decides; this only saves a refused call.
 

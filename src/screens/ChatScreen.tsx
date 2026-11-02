@@ -15,6 +15,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { assistantName } from '../components/assistantName';
 import { Card } from '../components/Card';
+import { ConfirmCard } from '../components/ConfirmCard';
 import { ConsentSheet } from '../components/ConsentSheet';
 import { ErrorBanner } from '../components/ErrorBanner';
 import { HillEdge, Hillside } from '../components/Hillside';
@@ -24,6 +25,8 @@ import { PillButton } from '../components/PillButton';
 import { HEADER_GAP } from '../components/ScreenHeader';
 import { SkyFill } from '../components/Sky';
 import { useKeyboardShown } from '../components/useKeyboardShown';
+import type { ChatDecision } from '../lib/chatApi';
+import { serverMessage } from '../lib/serverMessages';
 import { siteUrl } from '../lib/siteLinks';
 import type { ChatScreenProps } from '../navigation/types';
 import { bandAt, contrastRatio } from '../state/bands';
@@ -50,6 +53,8 @@ const COMPOSER_PAD = 10.5;
  * - **Reply text is plain `Text`:** no Markdown, and nothing in it is a link.
  * - **Before the first message, the consent sheet** (D9) covers the screen while the assistant is
  *   off, or when the server said so. `Not now` goes back, since there is nothing to do here without it.
+ * - **Confirmation cards** (step 6) sit in the conversation where the model made their calls
+ *   (`ConfirmCard`). While they wait, the composer stays open: sending a message cancels them.
  *
  * Takes `navigation` and `route` as props, as every screen does: `route.params.listId` is the list it
  * was opened from, which the message's context names.
@@ -60,7 +65,7 @@ export function ChatScreen({ navigation, route }: ChatScreenProps) {
   const { colors, scheme } = useTheme();
   const insets = useSafeAreaInsets();
   const typing = useKeyboardShown();
-  const { entries, phase, working, draft, setDraft, consented, consentAsked, send, stop, newChat, turnOn } = useChat();
+  const { entries, phase, working, draft, setDraft, consented, consentAsked, send, decide, stop, newChat, turnOn } = useChat();
   const scroll = useRef<ScrollView>(null);
   const [consentPending, setConsentPending] = useState(false);
   const [consentError, setConsentError] = useState<string | null>(null);
@@ -68,7 +73,9 @@ export function ChatScreen({ navigation, route }: ChatScreenProps) {
   const input = useRef<TextInput>(null);
 
   const listId = route.params?.listId;
-  const busy = phase !== 'idle';
+  // A turn runs. Cards waiting (`awaiting`) leave the composer and New chat free: a message sent
+  // then cancels them (the owner's pick, task 36 step 6).
+  const busy = phase === 'sending' || phase === 'streaming';
   const canSend = draft.trim().length > 0;
   const sheet = !consented || consentAsked;
   const title = assistantName();
@@ -162,7 +169,15 @@ export function ChatScreen({ navigation, route }: ChatScreenProps) {
           onContentSizeChange={() => toEnd(true)}>
           {entries.length === 0 ? <Intro onPick={setDraft} /> : null}
           {entries.map((entry) => (
-            <Entry key={entry.id} entry={entry} hint={hint} busy={busy} newChatLabel={newChatLabel} onNewChat={newChat} />
+            <Entry
+              key={entry.id}
+              entry={entry}
+              hint={hint}
+              busy={busy}
+              newChatLabel={newChatLabel}
+              onNewChat={newChat}
+              onDecide={decide}
+            />
           ))}
           {working ? (
             <View style={styles.working}>
@@ -284,12 +299,14 @@ function Entry({
   busy,
   newChatLabel,
   onNewChat,
+  onDecide,
 }: {
   entry: ChatEntry;
   hint: string;
   busy: boolean;
   newChatLabel: string;
   onNewChat: () => void;
+  onDecide: (cardId: string, decision: ChatDecision) => void;
 }) {
   const styles = useStyles();
 
@@ -331,6 +348,25 @@ function Entry({
             ) : null}
           </Card>
         );
+      case 'card': {
+        const { card, outcome } = entry;
+        if (!card) return null;
+        return (
+          <ConfirmCard
+            card={card}
+            decision={entry.decision}
+            // The database's own words where they came, translated where this app knows them.
+            outcome={
+              outcome && {
+                status: outcome.status,
+                reason: outcome.message ? serverMessage({ code: outcome.code, message: outcome.message }) : null,
+              }
+            }
+            busy={busy}
+            onDecide={(decision) => onDecide(card.id, decision)}
+          />
+        );
+      }
     }
   })();
 

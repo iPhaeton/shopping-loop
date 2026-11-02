@@ -7,10 +7,10 @@ import { openaiCompatibleAdapter } from './adapters/openai-compatible.ts';
 import { adapterFor, overrideFor } from './adapters/types.ts';
 import { admit, runTurn, type UsageStore } from './loop.ts';
 import { promptVersion, SYSTEM_PROMPT } from './prompt.ts';
-import { checkConversation, fail, MAX_BODY_BYTES, parseRequest, readSettings } from './protocol.ts';
+import { checkConversation, checkInput, fail, MAX_BODY_BYTES, parseRequest, readSettings } from './protocol.ts';
 import { eventStream } from './sse.ts';
 import type { Db } from './tools/db.ts';
-import { problemOf, runTool, toolSpecs } from './tools/index.ts';
+import { cardFor, problemOf, runTool, toolSpecs, WAITING } from './tools/index.ts';
 import type { ToolContext } from './tools/tool.ts';
 import { limitMicros } from './usage.ts';
 
@@ -70,19 +70,22 @@ async function chat(request: Request): Promise<Response> {
   if (!parsed) return fail('invalid_request');
 
   const prompt = await PROMPT;
-  const refused = checkConversation(parsed.conversation, {
-    model: adapter.id,
-    prompt,
-    maxContextTokens: settings.maxContextTokens,
-    validTranscript: adapter.validateTranscript,
-  });
+  const resuming = parsed.input.type === 'decisions';
+  const refused =
+    checkConversation(parsed.conversation, {
+      model: adapter.id,
+      prompt,
+      maxContextTokens: settings.maxContextTokens,
+      validTranscript: adapter.validateTranscript,
+      resuming,
+    }) ?? checkInput(parsed, WAITING);
   if (refused) return fail(refused);
 
   const usage = usageStore();
   const limit = limitMicros(settings.dailyLimitUsd);
   let admitted;
   try {
-    admitted = await admit({ user, usage, limitMicros: limit });
+    admitted = await admit({ user, usage, limitMicros: limit, resuming });
   } catch (error) {
     console.error(`chat: ${(error as Error).message}`);
     return fail('model_unavailable');
@@ -103,6 +106,7 @@ async function chat(request: Request): Promise<Response> {
       system: SYSTEM_PROMPT,
       tools: TOOLS,
       runTool: (call) => runTool(call, context),
+      cardFor,
       isInvalid: (call) => problemOf(call) !== null,
       usage,
       userId: user.id,
