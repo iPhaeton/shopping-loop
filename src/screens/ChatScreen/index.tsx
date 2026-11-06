@@ -1,5 +1,4 @@
 import { useLingui } from '@lingui/react/macro';
-import { useLayoutEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   KeyboardAvoidingView,
@@ -22,17 +21,16 @@ import { IconButton } from '../../components/IconButton';
 import { PillButton } from '../../components/PillButton';
 import { HEADER_GAP } from '../../components/ScreenHeader/constants';
 import { SkyFill } from '../../components/SkyFill';
-import { useKeyboardShown } from '../../components/useKeyboardShown';
 import { siteUrl } from '../../lib/siteLinks';
 import type { ChatScreenProps } from '../../navigation/types';
 import { bandAt, contrastRatio } from '../../state/bands';
-import { useChat } from '../../state/ChatContext/useChat';
 import { workingText } from '../../state/chatNotes';
 import { useTheme } from '../../state/ThemeContext/useTheme';
-import { COMPOSER_LINE, COMPOSER_MAX_LINES, COMPOSER_PAD } from './constants';
+import { COMPOSER_PAD } from './constants';
 import { Entry } from './Entry';
 import { Intro } from './Intro';
 import { useStyles } from './styles';
+import { useChatScreen } from './useChatScreen';
 
 /**
  * The AI assistant (task 36), drawn to step 2's images: Sharing's pinned header — Back, `New chat`
@@ -57,20 +55,28 @@ export function ChatScreen({ navigation, route }: ChatScreenProps) {
   const { i18n, t } = useLingui();
   const { colors, scheme } = useTheme();
   const insets = useSafeAreaInsets();
-  const typing = useKeyboardShown();
-  const { entries, phase, working, draft, setDraft, consented, consentAsked, send, decide, stop, newChat, turnOn } = useChat();
-  const scroll = useRef<ScrollView>(null);
-  const [consentPending, setConsentPending] = useState(false);
-  const [consentError, setConsentError] = useState<string | null>(null);
-  const [webHeight, setWebHeight] = useState(COMPOSER_LINE);
-  const input = useRef<TextInput>(null);
-
-  const listId = route.params?.listId;
-  // A turn runs. Cards waiting (`awaiting`) leave the composer and New chat free: a message sent
-  // then cancels them (the owner's pick, task 36 step 6).
-  const busy = phase === 'sending' || phase === 'streaming';
-  const canSend = draft.trim().length > 0;
-  const sheet = !consented || consentAsked;
+  const {
+    typing,
+    entries,
+    working,
+    draft,
+    setDraft,
+    send,
+    decide,
+    stop,
+    newChat,
+    scroll,
+    consentPending,
+    consentError,
+    webHeight,
+    input,
+    listId,
+    busy,
+    canSend,
+    sheet,
+    pressTurnOn,
+    toEnd,
+  } = useChatScreen({ route });
   const title = assistantName();
 
   // The land the conversation lies on, and its quiet ink: `textSecondary` where it passes AA on band
@@ -83,30 +89,6 @@ export function ChatScreen({ navigation, route }: ChatScreenProps) {
       'Button in the AI assistant chat: starts a new, empty conversation. Fits about 12 characters (10 in Cyrillic): beside Back and the small title while typing.',
     message: 'New chat',
   });
-
-  async function pressTurnOn() {
-    setConsentPending(true);
-    setConsentError(null);
-    const { error } = await turnOn();
-    setConsentPending(false);
-    setConsentError(error);
-  }
-
-  const toEnd = (animated: boolean) => scroll.current?.scrollToEnd({ animated });
-
-  // The web's text area keeps whatever height it is given, and reports a content height that never
-  // drops below it, so it is measured here instead: at no height at all, its scroll height is its
-  // text. Native text inputs grow and shrink by themselves, up to `maxHeight`.
-  useLayoutEffect(() => {
-    if (Platform.OS !== 'web') return;
-    const node = input.current as unknown as HTMLTextAreaElement | null;
-    if (!node || typeof node.scrollHeight !== 'number') return;
-    const height = node.style.height;
-    node.style.height = '0px';
-    const text = node.scrollHeight - 2 * COMPOSER_PAD;
-    node.style.height = height;
-    setWebHeight(Math.min(Math.max(text, COMPOSER_LINE), COMPOSER_LINE * COMPOSER_MAX_LINES));
-  }, [draft]);
 
   // Hidden from VoiceOver and TalkBack while the sheet covers it.
   const behindSheet = sheet
