@@ -1886,7 +1886,7 @@ msgid "You joined"
 msgstr "Povabilo sprejeto"
 
 #. Shown when answering an invitation failed for lack of a connection.
-#: src/screens/NotificationsScreen/index.tsx
+#: src/screens/NotificationsScreen/useNotificationsScreen.ts
 msgid "You need a connection to answer an invitation."
 msgstr "Za odgovor na povabilo potrebujete povezavo."
 
@@ -1916,7 +1916,7 @@ msgid "You need a connection to see who you've blocked."
 msgstr "Za prikaz blokiranih oseb potrebujete povezavo."
 
 #. Shown when the notifications could not load for lack of a connection.
-#: src/screens/NotificationsScreen/index.tsx
+#: src/screens/NotificationsScreen/useNotificationsScreen.ts
 msgid "You need a connection to see your notifications."
 msgstr "Za prikaz obvestil potrebujete povezavo."
 

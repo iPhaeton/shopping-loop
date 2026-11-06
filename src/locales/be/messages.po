@@ -1886,7 +1886,7 @@ msgid "You joined"
 msgstr "Вы далучыліся"
 
 #. Shown when answering an invitation failed for lack of a connection.
-#: src/screens/NotificationsScreen/index.tsx
+#: src/screens/NotificationsScreen/useNotificationsScreen.ts
 msgid "You need a connection to answer an invitation."
 msgstr "Каб адказаць на запрашэнне, патрэбна злучэнне з інтэрнэтам."
 
@@ -1916,7 +1916,7 @@ msgid "You need a connection to see who you've blocked."
 msgstr "Каб убачыць, каго вы заблакіравалі, патрэбна злучэнне з інтэрнэтам."
 
 #. Shown when the notifications could not load for lack of a connection.
-#: src/screens/NotificationsScreen/index.tsx
+#: src/screens/NotificationsScreen/useNotificationsScreen.ts
 msgid "You need a connection to see your notifications."
 msgstr "Каб убачыць апавяшчэнні, патрэбна злучэнне з інтэрнэтам."
 

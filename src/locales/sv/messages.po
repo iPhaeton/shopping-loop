@@ -1886,7 +1886,7 @@ msgid "You joined"
 msgstr "Du gick med"
 
 #. Shown when answering an invitation failed for lack of a connection.
-#: src/screens/NotificationsScreen/index.tsx
+#: src/screens/NotificationsScreen/useNotificationsScreen.ts
 msgid "You need a connection to answer an invitation."
 msgstr "Du behöver en anslutning för att svara på en inbjudan."
 
@@ -1916,7 +1916,7 @@ msgid "You need a connection to see who you've blocked."
 msgstr "Du behöver en anslutning för att se vilka du har blockerat."
 
 #. Shown when the notifications could not load for lack of a connection.
-#: src/screens/NotificationsScreen/index.tsx
+#: src/screens/NotificationsScreen/useNotificationsScreen.ts
 msgid "You need a connection to see your notifications."
 msgstr "Du behöver en anslutning för att se dina notiser."
 
