@@ -87,10 +87,8 @@ export function cardFor(call: ToolCall, seen: Seen): Waiting | null {
  * model gave them, for the loop to send.
  */
 export async function runTool(call: ToolCall, context: ToolContext): Promise<Ran> {
-  const error = (content: unknown) => ({ result: { callId: call.id, content, isError: true }, wrote: false });
-
   const problem = problemOf(call);
-  if (problem) return error(problem);
+  if (problem) return error(call, problem);
   const tool = TOOLS.find(({ spec }) => spec.name === call.name)!;
 
   try {
@@ -101,8 +99,12 @@ export async function runTool(call: ToolCall, context: ToolContext): Promise<Ran
   } catch (failure) {
     if (failure instanceof SessionRevoked) throw failure;
     console.error(`chat tool ${call.name}: ${(failure as Error)?.name ?? 'error'}`);
-    return error({ error: 'failed', message: 'The tool failed unexpectedly.' });
+    return error(call, { error: 'failed', message: 'The tool failed unexpectedly.' });
   }
+}
+
+function error(call: ToolCall, content: unknown): Ran {
+  return { result: { callId: call.id, content, isError: true }, wrote: false };
 }
 
 /**

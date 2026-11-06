@@ -51,32 +51,20 @@ export function fail(code: Exclude<FailureCode, 'refused' | 'turn_limit'>): Resp
  * `chat_not_configured` rather than guessing.
  */
 export function readSettings(env: (name: string) => string | undefined): Settings | null {
-  const read = (name: string) => {
-    const value = env(name)?.trim();
-    return value ? value : null;
-  };
-  const number = (name: string, fallback: number, integer: boolean) => {
-    const raw = read(name);
-    if (raw === null) return fallback;
-    const value = Number(raw);
-    if (!Number.isFinite(value) || value < 0 || (integer && !Number.isInteger(value))) return NaN;
-    return value;
-  };
-
-  const effort = read('CHAT_EFFORT') ?? 'low';
+  const effort = read(env, 'CHAT_EFFORT') ?? 'low';
   const settings: Settings = {
-    provider: read('CHAT_PROVIDER') ?? 'anthropic',
-    model: read('CHAT_MODEL') ?? 'claude-sonnet-5-5',
+    provider: read(env, 'CHAT_PROVIDER') ?? 'anthropic',
+    model: read(env, 'CHAT_MODEL') ?? 'claude-sonnet-5-5',
     effort: effort as Effort,
-    anthropicKey: read('CHAT_ANTHROPIC_API_KEY'),
-    mistralKey: read('CHAT_MISTRAL_API_KEY'),
-    scalewayKey: read('CHAT_SCALEWAY_API_KEY'),
-    scalewayBaseUrl: read('CHAT_SCALEWAY_BASE_URL'),
-    dailyLimitUsd: number('CHAT_DAILY_LIMIT_USD', 0.25, false),
-    maxCallsPerTurn: number('CHAT_MAX_CALLS_PER_TURN', 8, true),
-    maxContextTokens: number('CHAT_MAX_CONTEXT_TOKENS', 60_000, true),
-    fakeCostUsd: number('CHAT_FAKE_COST_USD', 0.01, false),
-    supabaseUrl: read('SUPABASE_URL'),
+    anthropicKey: read(env, 'CHAT_ANTHROPIC_API_KEY'),
+    mistralKey: read(env, 'CHAT_MISTRAL_API_KEY'),
+    scalewayKey: read(env, 'CHAT_SCALEWAY_API_KEY'),
+    scalewayBaseUrl: read(env, 'CHAT_SCALEWAY_BASE_URL'),
+    dailyLimitUsd: number(env, 'CHAT_DAILY_LIMIT_USD', 0.25, false),
+    maxCallsPerTurn: number(env, 'CHAT_MAX_CALLS_PER_TURN', 8, true),
+    maxContextTokens: number(env, 'CHAT_MAX_CONTEXT_TOKENS', 60_000, true),
+    fakeCostUsd: number(env, 'CHAT_FAKE_COST_USD', 0.01, false),
+    supabaseUrl: read(env, 'SUPABASE_URL'),
   };
 
   const numbers = [
@@ -88,6 +76,24 @@ export function readSettings(env: (name: string) => string | undefined): Setting
   if (!EFFORTS.includes(effort) || numbers.some(Number.isNaN)) return null;
   if (settings.maxCallsPerTurn < 1 || settings.maxContextTokens < 1) return null;
   return settings;
+}
+
+function read(env: (name: string) => string | undefined, name: string): string | null {
+  const value = env(name)?.trim();
+  return value ? value : null;
+}
+
+function number(
+  env: (name: string) => string | undefined,
+  name: string,
+  fallback: number,
+  integer: boolean
+): number {
+  const raw = read(env, name);
+  if (raw === null) return fallback;
+  const value = Number(raw);
+  if (!Number.isFinite(value) || value < 0 || (integer && !Number.isInteger(value))) return NaN;
+  return value;
 }
 
 /** The body as a request, or `null` for anything malformed or oversized. */
@@ -182,9 +188,6 @@ function conversationOf(value: unknown): Conversation | undefined {
 function seenOf(value: unknown): Seen | null {
   if (!isRecord(value)) return null;
   const { lists, people, invitations } = value;
-  const names = (map: unknown) =>
-    map === undefined ||
-    (isRecord(map) && Object.entries(map).every(([id, name]) => isUuid(id) && typeof name === 'string'));
   if (!names(lists) || !names(people)) return null;
   if (
     invitations !== undefined &&
@@ -199,6 +202,13 @@ function seenOf(value: unknown): Seen | null {
   }
   const seen = value as Seen;
   return sizeOf(seen) <= MAX_SEEN ? { lists: seen.lists, people: seen.people, invitations: seen.invitations } : null;
+}
+
+function names(map: unknown): boolean {
+  return (
+    map === undefined ||
+    (isRecord(map) && Object.entries(map).every(([id, name]) => isUuid(id) && typeof name === 'string'))
+  );
 }
 
 /** `undefined` when malformed. Every waiting call must have its slot among `ready`. */
@@ -222,12 +232,7 @@ function pendingOf(value: unknown): Pending | undefined {
 
 function cardOf(value: unknown): Card | null {
   if (!isRecord(value) || !isText(value.id, 200) || !CARD_KINDS.includes(value.kind)) return null;
-  const named = (x: unknown) => x === null || (isRecord(x) && isUuid(x.id) && typeof x.name === 'string');
   if (!named(value.list) || !named(value.person) || !orNull(value.role, ROLES)) return null;
-  const pick = (x: unknown) => {
-    const named = x as Named | null;
-    return named && { id: named.id, name: named.name };
-  };
   return {
     id: value.id,
     kind: value.kind as CardKind,
@@ -235,6 +240,15 @@ function cardOf(value: unknown): Card | null {
     person: pick(value.person),
     role: value.role as Card['role'],
   };
+}
+
+function named(x: unknown): boolean {
+  return x === null || (isRecord(x) && isUuid(x.id) && typeof x.name === 'string');
+}
+
+function pick(x: unknown) {
+  const named = x as Named | null;
+  return named && { id: named.id, name: named.name };
 }
 
 function inputOf(value: unknown): ChatRequest['input'] | null {

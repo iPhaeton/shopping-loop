@@ -106,13 +106,6 @@ export async function runTurn(args: {
   const turnLine = (end: string) =>
     log(`chat turn: ${end} calls=${calls} wrote=${wrote} cost_micros=${spent} ms=${now() - started}`);
 
-  const outcome = ({ callId, content, isError }: ToolResult) => {
-    const said = (content ?? {}) as { status?: unknown; code?: unknown; message?: unknown };
-    const status = !isError && typeof said.status === 'string' ? said.status : 'failed';
-    const text = (value: unknown) => (typeof value === 'string' ? value : null);
-    emit({ type: 'outcome', data: { id: callId, status, code: text(said.code), message: text(said.message) } });
-  };
-
   let add: Add[];
   const pending = conversation?.pending ?? null;
   if (request.input.type === 'decisions' && pending) {
@@ -136,7 +129,7 @@ export async function runTurn(args: {
       } else {
         result = cancelled(call.id, 'the user cancelled');
       }
-      outcome(result);
+      outcome(emit, result);
       decided.set(call.id, result);
     }
     add = [{ kind: 'results', results: pending.ready.map((slot) => decided.get(slot.callId) ?? slot) }];
@@ -148,7 +141,7 @@ export async function runTurn(args: {
       const results = pending.ready.map((slot) =>
         waiting.has(slot.callId) ? cancelled(slot.callId, 'the user wrote something else instead') : slot
       );
-      for (const result of results) if (waiting.has(result.callId)) outcome(result);
+      for (const result of results) if (waiting.has(result.callId)) outcome(emit, result);
       incoming = adapter.append(incoming, [{ kind: 'results', results }]);
     }
     // The open list's name comes from the app, never from the model: it may name a card (the owner's
@@ -186,9 +179,6 @@ export async function runTurn(args: {
     });
     turnLine(end);
   };
-
-  const sendAction = ({ id, name, args: input }: DeviceAction) =>
-    emit({ type: 'action', data: { id, name, args: input } });
 
   for (;;) {
     if (signal.aborted) return turnLine('aborted');
@@ -266,7 +256,7 @@ export async function runTurn(args: {
         results.push(ran.result);
         wrote ||= ran.wrote;
         seen = remember(seen, ran.seen);
-        if (ran.action) sendAction(ran.action);
+        if (ran.action) sendAction(emit, ran.action);
       } catch (error) {
         if (error instanceof SessionRevoked) {
           emit({ type: 'error', data: { code: '42501', message: SESSION_REVOKED_MESSAGE } });
@@ -283,6 +273,20 @@ export async function runTurn(args: {
     }
     add = [{ kind: 'results', results }];
   }
+}
+
+function outcome(emit: Emit, { callId, content, isError }: ToolResult) {
+  const said = (content ?? {}) as { status?: unknown; code?: unknown; message?: unknown };
+  const status = !isError && typeof said.status === 'string' ? said.status : 'failed';
+  emit({ type: 'outcome', data: { id: callId, status, code: text(said.code), message: text(said.message) } });
+}
+
+function text(value: unknown): string | null {
+  return typeof value === 'string' ? value : null;
+}
+
+function sendAction(emit: Emit, { id, name, args: input }: DeviceAction) {
+  emit({ type: 'action', data: { id, name, args: input } });
 }
 
 function cancelled(callId: string, message: string): ToolResult {

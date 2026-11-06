@@ -58,9 +58,9 @@ async function chat(request: Request): Promise<Response> {
   const { supabase, user } = caller;
 
   const configured = readSettings((name) => Deno.env.get(name));
-  const header = (name: string) => request.headers.get(name)?.trim() || null;
   const settings =
-    configured && overrideFor(configured, { model: header('x-chat-model'), effort: header('x-chat-effort') });
+    configured &&
+    overrideFor(configured, { model: header(request, 'x-chat-model'), effort: header(request, 'x-chat-effort') });
   const adapter = settings && adapterFor(settings, ADAPTERS);
   if (!settings || !adapter) {
     const why = settings ? `provider ${settings.provider}` : configured ? 'override refused' : 'unreadable settings';
@@ -127,6 +127,10 @@ async function chat(request: Request): Promise<Response> {
   return new Response(body, {
     headers: { 'Content-Type': 'text/event-stream; charset=utf-8', 'Cache-Control': 'no-cache' },
   });
+}
+
+function header(request: Request, name: string): string | null {
+  return request.headers.get(name)?.trim() || null;
 }
 
 /** `ai_usage` through its two functions, with the service role: the only thing that client does. */
