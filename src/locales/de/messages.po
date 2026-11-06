@@ -1921,7 +1921,7 @@ msgid "You need a connection to see your notifications."
 msgstr "Du brauchst eine Internetverbindung, um deine Mitteilungen zu sehen."
 
 #. Shown when saving the name failed for lack of a connection.
-#: src/screens/SetNameScreen/index.tsx
+#: src/screens/SetNameScreen/useSetNameScreen.ts
 msgid "You need a connection to set your name."
 msgstr "Du brauchst eine Internetverbindung, um deinen Namen festzulegen."
 

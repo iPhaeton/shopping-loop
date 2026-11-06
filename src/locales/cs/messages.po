@@ -1921,7 +1921,7 @@ msgid "You need a connection to see your notifications."
 msgstr "K zobrazení oznámení potřebujete připojení."
 
 #. Shown when saving the name failed for lack of a connection.
-#: src/screens/SetNameScreen/index.tsx
+#: src/screens/SetNameScreen/useSetNameScreen.ts
 msgid "You need a connection to set your name."
 msgstr "K nastavení jména potřebujete připojení."
 

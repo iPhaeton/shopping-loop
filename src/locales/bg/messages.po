@@ -1921,7 +1921,7 @@ msgid "You need a connection to see your notifications."
 msgstr "Нужна ви е връзка, за да видите известията си."
 
 #. Shown when saving the name failed for lack of a connection.
-#: src/screens/SetNameScreen/index.tsx
+#: src/screens/SetNameScreen/useSetNameScreen.ts
 msgid "You need a connection to set your name."
 msgstr "Нужна ви е връзка, за да зададете името си."
 
