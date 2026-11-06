@@ -6,7 +6,7 @@ status: current
 tags: [ui, web, layout, accessibility]
 sources: [ai/tasks/20-ux/implementation-log-step-3.md, src/screens/ListsScreen/index.tsx, src/components/Band/index.tsx, src/components/Horizon/index.tsx, src/components/SyncBanner/index.tsx]
 last_verified: 2026-11-06
-verify: test "$(grep -c 'pointerEvents="none"' src/screens/ListsScreen/index.tsx)" -ge 2 && grep -q "position: 'absolute'" src/screens/ListsScreen/index.tsx && for f in src/components/Band/index.tsx src/components/Horizon/index.tsx src/components/SyncBanner/index.tsx; do grep -q 'pointerEvents="none"' "$f" || exit 1; done
+verify: test "$(grep -c 'pointerEvents="none"' src/screens/ListsScreen/index.tsx)" -ge 2 && grep -q "position: 'absolute'" src/screens/ListsScreen/styles.ts && for f in src/components/Band/index.tsx src/components/Horizon/index.tsx src/components/SyncBanner/index.tsx; do grep -q 'pointerEvents="none"' "$f" || exit 1; done
 related: [phone-is-the-product, flatlist-footer-absent-when-list-is-empty, svg-percent-size-frozen-on-ios]
 indexed: false
 ---

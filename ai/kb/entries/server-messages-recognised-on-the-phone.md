@@ -6,7 +6,7 @@ status: current
 tags: [i18n, lingui, errors, supabase, auth]
 sources: [ai/tasks/29-languages/implementation-log-step-3.md, 2c0d4df, src/lib/serverMessages/index.ts, src/lib/serverMessages/index.test.ts]
 last_verified: 2026-11-06
-verify: grep -q 'return recognise(failure) ?? failure.message;' src/lib/serverMessages/index.ts && grep -q "^export const SESSION_REVOKED_MESSAGE = 'this device has been signed out';" src/lib/serverMessages/index.ts && grep -q 'has every message it raises either mapped or listed as never shown, and nothing else' src/lib/serverMessages/index.test.ts && grep -q "has every code they answer with mapped" src/lib/serverMessages/index.test.ts && grep -q 'import { SESSION_REVOKED_MESSAGE, serverMessage } from' src/lib/listsApi/index.ts && grep -q 'serverMessage(error)' src/state/SessionContext/index.tsx
+verify: grep -q 'return recognise(failure) ?? failure.message;' src/lib/serverMessages/index.ts && grep -q "^export const SESSION_REVOKED_MESSAGE = 'this device has been signed out';" src/lib/serverMessages/constants.ts && grep -q 'has every message it raises either mapped or listed as never shown, and nothing else' src/lib/serverMessages/index.test.ts && grep -q "has every code they answer with mapped" src/lib/serverMessages/index.test.ts && grep -q "import { SESSION_REVOKED_MESSAGE } from '../serverMessages/constants';" src/lib/listsApi/index.ts && grep -q "import { serverMessage } from '../serverMessages';" src/lib/listsApi/index.ts && grep -q 'serverMessage(error)' src/state/SessionContext/index.tsx
 related: [session-revoked-write-redirects, session-still-valid-guards-writes]
 indexed: false
 ---

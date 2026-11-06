@@ -8,10 +8,7 @@ import { itemIdOf, listIdOf } from '../restorePlan';
 import type { Blocked } from '../restorePlan/types';
 import { sendWrite } from '../sendWrite';
 import type { Action, List, WriteAction } from '../types';
-
-/** Backoff floor and ceiling. Doubling from one second gets to the cap in six attempts. */
-const FIRST_RETRY_MS = 1_000;
-const MAX_RETRY_MS = 30_000;
+import { FIRST_RETRY_MS, MAX_RETRY_MS } from './constants';
 
 /**
  * The outbox: saving it to disk, sending its head, and queuing a new write onto it. Split out of

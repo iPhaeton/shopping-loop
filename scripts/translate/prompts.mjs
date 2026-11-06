@@ -6,12 +6,12 @@
  */
 
 /**
- * Every catalog the app ships, English first, in `LOCALES` order. Read from `src/i18n/locales/index.ts`'s
- * text, since a Node script cannot import TypeScript.
+ * Every catalog the app ships, English first, in `LOCALES` order. Read from
+ * `src/i18n/locales/constants.ts`'s text, since a Node script cannot import TypeScript.
  */
 export function shippedLocales(localesSource) {
   const list = /export const LOCALES = \[([\s\S]*?)\] as const;/.exec(localesSource);
-  if (!list) throw new Error('LOCALES not found in src/i18n/locales/index.ts');
+  if (!list) throw new Error('LOCALES not found in src/i18n/locales/constants.ts');
   return [...list[1].matchAll(/'([^']+)'/g)].map(([, tag]) => tag);
 }
 

@@ -1,4 +1,5 @@
-import { HORIZON, sunElevation, sunEvents } from './index';
+import { HORIZON } from './constants';
+import { sunElevation, sunEvents } from './index';
 import { ZONE_COORDS } from '../zoneCoords';
 
 /**

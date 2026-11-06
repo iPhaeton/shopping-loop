@@ -2,8 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import type { LayoutChangeEvent, NativeScrollEvent, NativeSyntheticEvent, ScrollView } from 'react-native';
 import { Keyboard, Platform } from 'react-native';
 
-/** Clearance between what is revealed and the keyboard's top edge. */
-const GAP = 12;
+import { GAP } from './constants';
 
 /**
  * Keeps one block of a scroll view — the sign-in card, Sharing's invite field with its suggestions —

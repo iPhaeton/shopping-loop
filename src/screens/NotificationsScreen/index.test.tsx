@@ -30,14 +30,16 @@ import { NotificationsScreen } from './index';
  * and the unread count — each over its own mocked seams, as `SharingScreen.test.tsx` sets them up.
  */
 jest.mock('../../lib/notificationsApi', () => ({
-  NOTIFICATION_PAGE_SIZE: 3,
-  NOTIFICATION_RELOAD_MAX: 1000,
   fetchNotifications: jest.fn(),
   fetchUnreadCount: jest.fn(),
   markNotificationsRead: jest.fn(),
   acceptInvitation: jest.fn(),
   declineInvitation: jest.fn(),
   blockInviter: jest.fn(),
+}));
+jest.mock('../../lib/notificationsApi/constants', () => ({
+  NOTIFICATION_PAGE_SIZE: 3,
+  NOTIFICATION_RELOAD_MAX: 1000,
 }));
 
 jest.mock('../../lib/listsApi', () => ({

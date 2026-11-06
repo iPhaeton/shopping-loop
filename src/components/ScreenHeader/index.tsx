@@ -2,17 +2,12 @@ import { useLingui } from '@lingui/react/macro';
 import { Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { themedStyles, useTheme } from '../../state/ThemeContext';
-import { fonts } from '../../theme';
+import { useTheme } from '../../state/ThemeContext';
 import { ChevronIcon } from '../icons';
 import { IconButton } from '../IconButton';
+import { HEADER_GAP } from './constants';
+import { useStyles } from './styles';
 import type { Props } from './types';
-
-/**
- * Between the safe-area inset and the back button: puts the button at y 60 on the iPhone 17e, where
- * every mockup draws it — List detail's `HEADER_GAP`, and Sharing's pinned header's.
- */
-export const HEADER_GAP = 13;
 
 /**
  * The drawn header of a pushed screen — Account, Notifications, Blocked people: an outlined round
@@ -44,21 +39,3 @@ export function ScreenHeader({ title, onBack, right }: Props) {
     </View>
   );
 }
-
-const useStyles = themedStyles((colors) => ({
-  row: {
-    height: 36,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: 20,
-  },
-  title: {
-    marginTop: 12,
-    paddingHorizontal: 20,
-    fontFamily: fonts.serif,
-    fontSize: 40,
-    lineHeight: 52,
-    color: colors.text,
-  },
-}));

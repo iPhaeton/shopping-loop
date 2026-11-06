@@ -1,28 +1,19 @@
 import { View } from 'react-native';
 import { Circle, Defs, G, LinearGradient, Path, RadialGradient, Stop, Svg } from 'react-native-svg';
 
-import { themedStyles, useTheme } from '../../state/ThemeContext';
+import { useTheme } from '../../state/ThemeContext';
+import {
+  CEL_H,
+  CEL_R,
+  CEL_RIGHT,
+  CEL_W,
+  HILL_EDGE,
+  HILL_H,
+  SUN_FROM_RIGHT,
+  SUN_LIFT,
+} from './constants';
+import { useStyles } from './styles';
 import type { CelestialGraphicProps, Props } from './types';
-
-/** The height of the box the hill's top edge is drawn in, along the strip's bottom. */
-export const HILL_H = 20;
-
-/**
- * The first band's top edge — a start point, then cubic segments of three points each — in a
- * 0–100 × 0–{@link HILL_H} box stretched across the strip's bottom: low under the switch on the
- * left, then a broad, nearly flat crest (y ≈ 4.5–5.5) across roughly 72–88% of the width. The sun's
- * center is a fixed {@link SUN_FROM_RIGHT}pt from the right edge, which lands inside that crest on
- * every phone width, so the hill cuts it at the same height wherever it sits. List detail's
- * `Hillside` draws this same edge, so both screens share one horizon.
- */
-export const HILL_EDGE: readonly number[] = [0, 18, 25, 18, 45, 14, 62, 8, 72, 4.5, 88, 3, 100, 6];
-
-/** How far the sun's center sits from the strip's right edge. */
-export const SUN_FROM_RIGHT = 75;
-
-/** How far above the strip's bottom the sun's center sits: on the hill's crest line, so the hill
- * hides exactly its lower half. */
-export const SUN_LIFT = HILL_H - 5;
 
 /** {@link HILL_EDGE} as SVG path data, its x stretched by `sx` and its y moved down by `dy`. */
 export function hillEdge(sx: number, dy = 0): string {
@@ -33,13 +24,6 @@ export function hillEdge(sx: number, dy = 0): string {
 }
 
 const HILL = `${hillEdge(1)} L100,${HILL_H} L0,${HILL_H} Z`;
-
-/** The celestial box's inset from the strip's right edge. */
-const CEL_RIGHT = 20;
-const CEL_W = 170;
-const CEL_R = 25;
-/** Tall enough for the glow (radius `CEL_R * 2.2`) above a center lifted {@link SUN_LIFT}. */
-const CEL_H = 72;
 
 function CelestialGraphic({ isDay, colors }: CelestialGraphicProps) {
   const cx = CEL_W - (SUN_FROM_RIGHT - CEL_RIGHT);
@@ -110,25 +94,3 @@ export function Horizon({ ground, children }: Props) {
     </View>
   );
 }
-
-const useStyles = themedStyles(() => ({
-  // The bottom padding keeps the switch clear of the hill's rise; `minHeight` includes it, so the
-  // switch still centers in the same 64pt it always had.
-  strip: {
-    minHeight: 64 + 8,
-    paddingBottom: 8,
-    justifyContent: 'center',
-  },
-  celestial: {
-    position: 'absolute',
-    right: CEL_RIGHT,
-    bottom: 0,
-  },
-  hill: {
-    position: 'absolute',
-    left: 0,
-    right: 0,
-    bottom: 0,
-    height: HILL_H,
-  },
-}));

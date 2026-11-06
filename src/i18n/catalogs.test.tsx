@@ -17,7 +17,8 @@ import { NotificationsProvider } from '../state/NotificationsContext';
 import { SessionProvider } from '../state/SessionContext';
 import { SortProvider } from '../state/SortContext';
 import type { List } from '../state/types';
-import { LOCALES, type AppLocale } from './locales';
+import { LOCALES } from './locales/constants';
+import type { AppLocale } from './locales/types';
 
 /**
  * Every shipped catalog renders: Lists and Notifications, the two screens with the most plurals and
@@ -36,8 +37,6 @@ jest.mock('../lib/listsApi', () => ({
   fetchItem: jest.fn(async () => ({ item: null, error: null })),
 }));
 jest.mock('../lib/notificationsApi', () => ({
-  NOTIFICATION_PAGE_SIZE: 100,
-  NOTIFICATION_RELOAD_MAX: 1000,
   fetchNotifications: jest.fn(),
   fetchUnreadCount: jest.fn(),
   markNotificationsRead: jest.fn(async () => ({ error: null, verdict: 'ok' })),

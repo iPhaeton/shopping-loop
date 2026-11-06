@@ -1,5 +1,6 @@
 import appJson from '../../../app.json';
-import { isAppLocale, LOCALES, pickLocale, SUPPORTED_LOCALES } from './index';
+import { LOCALES, SUPPORTED_LOCALES } from './constants';
+import { isAppLocale, pickLocale } from './index';
 
 /** A device locale as expo-localization reports it, reduced to the two fields `pickLocale` reads. */
 function device(languageCode: string | null, languageScriptCode: string | null = null) {

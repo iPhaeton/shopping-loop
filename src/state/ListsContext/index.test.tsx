@@ -23,9 +23,10 @@ import { subscribeToChanges } from '../../lib/listsChannel';
 import { itemsFull } from '../../lib/limits';
 import { loadOutbox, saveOutbox } from '../../lib/outbox';
 import { ListsProvider, useLists } from './index';
-import { inDeletionOrder, inJoinOrder, NO_LIST_COUNTS, NO_LIST_CURSORS } from '../listsReducer';
+import { inDeletionOrder, inJoinOrder } from '../listsReducer';
+import { NO_LIST_COUNTS, NO_LIST_CURSORS } from '../listsReducer/constants';
 import type { BinCursor, Cursor, List, Stream } from '../types';
-import { COMPLETION_CAP } from '../usePaging';
+import { COMPLETION_CAP } from '../usePaging/constants';
 
 /**
  * `src/lib/listsApi/index.ts` is mocked at the module boundary, the same seam the auth suites use for

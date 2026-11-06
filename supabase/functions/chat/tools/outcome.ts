@@ -28,7 +28,7 @@ export class SessionRevoked extends Error {
   }
 }
 
-/** `src/lib/limits/index.ts`'s `LIMIT_CODES`. */
+/** `src/lib/limits/constants.ts`'s `LIMIT_CODES`. */
 const LIMIT_CODES: readonly string[] = ['LM001', 'LM002', 'LM003'];
 
 export function writeStatus({ data, error, status }: DbResult): WriteStatus {

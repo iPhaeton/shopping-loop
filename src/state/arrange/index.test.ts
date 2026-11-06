@@ -1,12 +1,5 @@
-import {
-  arrangeItems,
-  arrangeLists,
-  DEFAULT_ITEM_SORT,
-  DEFAULT_LIST_SORT,
-  fold,
-  isDefaultSort,
-  nextSort,
-} from './index';
+import { DEFAULT_ITEM_SORT, DEFAULT_LIST_SORT } from './constants';
+import { arrangeItems, arrangeLists, fold, isDefaultSort, nextSort } from './index';
 import type { ItemSort } from './types';
 import { inCreationOrder, inJoinOrder } from '../listsReducer';
 import type { Item, List } from '../types';
@@ -311,7 +304,7 @@ describe('without the engine features', () => {
     const items = [item('i1', 'Crème fraîche', 1), item('i2', 'Café', 2), item('i3', 'Milk', 3)];
 
     const found = (query: string) =>
-      titles(fallback.arrangeItems(items, { sort: fallback.DEFAULT_ITEM_SORT, query }));
+      titles(fallback.arrangeItems(items, { sort: DEFAULT_ITEM_SORT, query }));
     expect(found('creme')).toEqual(['Crème fraîche']);
     expect(found('café')).toEqual(['Café']);
   });
@@ -329,7 +322,7 @@ describe('without the engine features', () => {
     ];
 
     const order = fallback
-      .arrangeItems(items, { sort: { ...fallback.DEFAULT_ITEM_SORT, az: 'asc' }, query: '' })
+      .arrangeItems(items, { sort: { ...DEFAULT_ITEM_SORT, az: 'asc' }, query: '' })
       .map((row) => row.title);
     // `Item 02` equals `item 2` by value, so date decides between them.
     expect(order).toEqual([
@@ -348,7 +341,7 @@ describe('without the engine features', () => {
     const items = [item('x', 'Á', 2), item('y', 'a', 1)];
 
     expect(
-      fallback.arrangeItems(items, { sort: { ...fallback.DEFAULT_ITEM_SORT, az: 'asc' }, query: '' }).map((row) => row.id)
+      fallback.arrangeItems(items, { sort: { ...DEFAULT_ITEM_SORT, az: 'asc' }, query: '' }).map((row) => row.id)
     ).toEqual(['y', 'x']);
   });
 
@@ -366,7 +359,7 @@ describe('without the engine features', () => {
     const items = [item('a', 'Item 10', 1), item('b', 'Item 2', 2)];
 
     expect(
-      fallback.arrangeItems(items, { sort: { ...fallback.DEFAULT_ITEM_SORT, az: 'asc' }, query: '' }).map((row) => row.title)
+      fallback.arrangeItems(items, { sort: { ...DEFAULT_ITEM_SORT, az: 'asc' }, query: '' }).map((row) => row.title)
     ).toEqual(['Item 2', 'Item 10']);
   });
 });

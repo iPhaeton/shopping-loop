@@ -1,8 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import { inOrder } from '../storageQueue';
-
-const VERSION = 1;
+import { VERSION } from './constants';
 
 const keyFor = (userId: string) => `name:${userId}`;
 

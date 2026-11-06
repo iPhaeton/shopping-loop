@@ -9,8 +9,8 @@ I want to introduce the dual llm and CaMaL pattern with as little as possible ef
 4. The quarantined model's output handles should be marked. If the quarantined model's output is handed to a write tool, the user should be asked to confirm the action in the following cases:
     - Deleting items
     - Deleting lists
-    - Adding users to lists
+    - Inviting users to lists
     - Removing users from lists
+    - Accepting invitations
+    - Withdrawing invitations
     - Moving items to other lists, making them available to new users
-
-This way the main model keeps control over the conversation and decides when the user's request is fulfilled instead of outsourcing this task to the tools. And it stays immune to any prompt injection.

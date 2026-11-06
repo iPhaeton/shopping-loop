@@ -1,3 +1,5 @@
+import { DAY_MS, HORIZON } from './constants';
+
 /**
  * Sunrise, sunset, and the sun's height, from NOAA's solar calculator
  * (gml.noaa.gov/grad/solcalc — the same formulas as its "General Solar Position" spreadsheet).
@@ -7,10 +9,6 @@
  * Latitude is north-positive and longitude east-positive, in degrees.
  */
 
-/** The sun's centre this far below the horizon is "sunrise"/"sunset": refraction plus its radius. */
-export const HORIZON = -0.833;
-
-const DAY_MS = 86_400_000;
 const rad = (degrees: number) => (degrees * Math.PI) / 180;
 const deg = (radians: number) => (radians * 180) / Math.PI;
 

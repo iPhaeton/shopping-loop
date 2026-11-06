@@ -6,13 +6,11 @@ import { messages as pseudoMessages } from '../../locales/pseudo/messages';
 import {
   AUTH_SAMPLES,
   CHAT_CODES,
-  chatMessage,
   DATABASE_MESSAGES,
   EDGE_FUNCTION_CODES,
   NOT_DISPLAYED,
-  recognise,
-  serverMessage,
-} from './index';
+} from './constants';
+import { chatMessage, recognise, serverMessage } from './index';
 import type { ServerFailure } from './types';
 
 /**

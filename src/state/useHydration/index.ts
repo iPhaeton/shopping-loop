@@ -5,13 +5,7 @@ import { writeCachedLists } from '../../lib/listCache';
 import { reloadListPages, reloadPages } from '../reloadPages';
 import { replay, replayState } from '../replay';
 import type { Action, List, ListCursors, WriteAction } from '../types';
-
-/**
- * How long a nudge from another device waits for company. Somebody adding five items sends five
- * nudges; this collapses them into one fetch, and is short enough that the screen still reads as
- * live.
- */
-const NUDGE_DEBOUNCE_MS = 300;
+import { NUDGE_DEBOUNCE_MS } from './constants';
 
 /**
  * Server truth, and the two ways the provider asks for it: `hydrate` (everything) and `hydrateLists`

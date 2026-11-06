@@ -1,6 +1,7 @@
 import { t } from '@lingui/core/macro';
 
-import { initialState, listsReducer } from '../listsReducer';
+import { listsReducer } from '../listsReducer';
+import { initialState } from '../listsReducer/constants';
 import type { CursorOf, List, Stream, StreamPage } from '../types';
 import type { FetchListPage, FetchPage, ListPages, Page } from './types';
 

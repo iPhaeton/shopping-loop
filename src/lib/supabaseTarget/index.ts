@@ -1,6 +1,8 @@
 import * as Device from 'expo-device';
 import { Platform } from 'react-native';
 
+import { PRODUCTION_URL } from './constants';
+
 /**
  * The local Supabase URL, patched for where "local" actually resolves on this platform.
  *
@@ -64,12 +66,6 @@ export function pickTarget(): TargetName {
   if (Platform.OS === 'web') return 'local';
   return Device.isDevice ? 'cloud' : 'local';
 }
-
-/**
- * The one cloud address that is not staging. `[remotes.production]` in `supabase/config.toml`
- * names the same ref.
- */
-export const PRODUCTION_URL = 'https://squnmieznquwjqchhxrc.supabase.co';
 
 /**
  * Whether the app is talking to staging, which `StagingMarker` shows. Worked out from the address

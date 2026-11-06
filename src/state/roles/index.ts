@@ -1,4 +1,5 @@
 import type { Role } from '../types';
+import { RANK } from './constants';
 
 /**
  * What each role may do, as the *client* understands it. The database is what actually decides —
@@ -8,9 +9,6 @@ import type { Role } from '../types';
  * The point is courtesy, not safety: a reader whose optimistic item appears and then vanishes with a
  * red banner is a worse experience than an Add bar that was never there.
  */
-
-/** Mirrors the enum's declaration order, which is what `role >= 'writer'` means in the policies. */
-const RANK: Record<Role, number> = { reader: 0, writer: 1, owner: 2 };
 
 export const canEditItems = (role: Role) => RANK[role] >= RANK.writer;
 

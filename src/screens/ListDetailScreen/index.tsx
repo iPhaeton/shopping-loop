@@ -8,7 +8,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AddBar } from '../../components/AddBar';
 import { BarSentence } from '../../components/BarSentence';
 import { BlockedBanner } from '../../components/BlockedBanner';
-import { CHAT_CLEARANCE, ChatButton } from '../../components/ChatButton';
+import { ChatButton } from '../../components/ChatButton';
+import { CHAT_CLEARANCE } from '../../components/ChatButton/constants';
 import { CoverageLine } from '../../components/CoverageLine';
 import { EmptyState } from '../../components/EmptyState';
 import { ErrorBanner } from '../../components/ErrorBanner';
@@ -27,40 +28,17 @@ import { coverageLine, noMatchesHint, noMatchesTitle, searchSummary } from '../.
 import { chatAvailable } from '../../lib/supabaseTarget';
 import type { ListDetailScreenProps } from '../../navigation/types';
 import { arrangeItems, isDefaultSort, nextSort } from '../../state/arrange';
-import type { SortKey } from '../../state/arrange/types';
 import { bandAt } from '../../state/bands';
 import { useLists } from '../../state/ListsContext';
 import { binItems, inDeletionOrder, liveItems } from '../../state/listsReducer';
 import { canEditItems, canManageList } from '../../state/roles';
 import { useSorts } from '../../state/SortContext';
-import { themedStyles, useTheme } from '../../state/ThemeContext';
+import { useTheme } from '../../state/ThemeContext';
 import type { Item } from '../../state/types';
 import { useCompletion } from '../../state/useCompletion';
-import { fonts, radius, spacing } from '../../theme';
-
-/**
- * Between the safe-area inset and the header row: puts the row at y 60, where the mockup draws it,
- * on the iPhone 17e.
- */
-const HEADER_GAP = 13;
-
-/** How far the sky reaches above the header — past any pull-down bounce, so that shows sky and
- * never the band color behind the list. */
-const OVERSCROLL_SKY = 1000;
-
-/**
- * How tall the header's sky is on the mockup in search mode, top of the screen to the horizon strip
- * — a first guess only. The header is 224–318pt depending on the mode and the lines under the slot,
- * so the strip over the status bar draws its slice of a sky as tall as the header measures, and
- * lines up with the header's own sky underneath it, as Sharing's does.
- */
-const SEARCH_SKY_H = 268;
-
-/** List detail's sort buttons, left to right in priority order. */
-const SORT_KEYS: readonly SortKey[] = ['todo', 'az', 'date'];
-
-/** How long the bin keeps an item before the nightly purge deletes it for good. */
-const PURGE_DAYS = 30;
+import { spacing } from '../../theme';
+import { HEADER_GAP, PURGE_DAYS, SEARCH_SKY_H, SORT_KEYS } from './constants';
+import { useStyles } from './styles';
 
 export function ListDetailScreen({ navigation, route }: ListDetailScreenProps) {
   const styles = useStyles();
@@ -602,97 +580,3 @@ export function ListDetailScreen({ navigation, route }: ListDetailScreenProps) {
     </View>
   );
 }
-
-const useStyles = themedStyles((colors) => ({
-  screen: {
-    flex: 1,
-  },
-  body: {
-    flex: 1,
-  },
-  pinned: {
-    paddingBottom: spacing.sm,
-    backgroundColor: colors.skyTop,
-  },
-  // `SkyFill` ends on `skyHorizon` and `Hillside` starts on it, so a gap between them vanishes.
-  header: {
-    backgroundColor: colors.skyHorizon,
-  },
-  overscrollSky: {
-    position: 'absolute',
-    top: -OVERSCROLL_SKY,
-    left: 0,
-    right: 0,
-    height: OVERSCROLL_SKY,
-    backgroundColor: colors.skyTop,
-  },
-  fill: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 0,
-  },
-  headerRow: {
-    height: 36,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: 20,
-  },
-  headerPills: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.md,
-  },
-  // A fixed line height, matching the rename bar that replaces it, so opening that bar moves
-  // nothing below.
-  title: {
-    marginTop: 10,
-    paddingHorizontal: 20,
-    fontFamily: fonts.serif,
-    fontSize: 40,
-    lineHeight: 52,
-    color: colors.text,
-  },
-  titleSlot: {
-    marginTop: 10,
-  },
-  // With the title's 10 above it, this puts the Add bar at y 172, where the mockup draws it.
-  slot: {
-    marginTop: 14,
-  },
-  // The sort buttons' height and their gap above, kept as sky under the bin sentence.
-  sortSky: {
-    height: spacing.sm + 36,
-  },
-  // The binned-list notice: the same fill, as a card, since it has a button to hold.
-  card: {
-    marginHorizontal: 20,
-    padding: spacing.lg,
-    gap: spacing.md,
-    borderRadius: radius.lg,
-    backgroundColor: colors.bannerSurface,
-  },
-  cardAction: {
-    alignItems: 'flex-start',
-  },
-  noticeText: {
-    fontFamily: fonts.sans,
-    fontSize: 15,
-    color: colors.text,
-  },
-  loading: {
-    paddingTop: spacing.xl * 2,
-  },
-  footer: {
-    paddingVertical: spacing.md,
-  },
-  statusBarSky: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    overflow: 'hidden',
-  },
-}));

@@ -1,4 +1,4 @@
-import { initialState } from './listsReducer';
+import { initialState } from './listsReducer/constants';
 import { replay, replayState } from './replay';
 import type { List, WriteAction } from './types';
 

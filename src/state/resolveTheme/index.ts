@@ -1,17 +1,12 @@
 import { t } from '@lingui/core/macro';
 
-import { HORIZON, sunElevation, sunEvents } from '../../lib/sun';
+import { sunElevation, sunEvents } from '../../lib/sun';
+import { HORIZON } from '../../lib/sun/constants';
 import type { ThemePreference } from '../../lib/themePreference/types';
 import { ZONE_COORDS } from '../../lib/zoneCoords';
 import type { ThemeName } from '../../theme/types';
+import { DAY_FROM_HOUR, DAY_MS, NIGHT_FROM_HOUR } from './constants';
 import type { ResolvedTheme, ThemeChange } from './types';
-
-const HOUR_MS = 3_600_000;
-const DAY_MS = 24 * HOUR_MS;
-
-/** Where a zone has no city to take a sunset from, night runs by the clock. */
-const NIGHT_FROM_HOUR = 19;
-const DAY_FROM_HOUR = 7;
 
 /**
  * What the app paints, as a pure function of what the person chose, the time, and the device's

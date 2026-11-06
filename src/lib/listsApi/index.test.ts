@@ -1,4 +1,5 @@
 import { itemsFull, listsFull, ownedListsFull } from '../limits';
+import { LIST_PAGE_SIZE, MAX_ROWS, PAGE_SIZE } from './constants';
 import {
   addItem,
   fetchItem,
@@ -6,9 +7,6 @@ import {
   fetchList,
   fetchListCounts,
   fetchLists,
-  LIST_PAGE_SIZE,
-  MAX_ROWS,
-  PAGE_SIZE,
   renameItem,
   renameList,
   resultFor,

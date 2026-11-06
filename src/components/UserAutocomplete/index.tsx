@@ -4,19 +4,12 @@ import { Pressable, Text, View } from 'react-native';
 
 import { searchUsers } from '../../lib/membersApi';
 import type { UserSuggestion } from '../../lib/membersApi/types';
-import { themedStyles } from '../../state/ThemeContext';
-import { fonts, spacing } from '../../theme';
 import { AddBar } from '../AddBar';
 import { Avatar } from '../Avatar';
 import { Card } from '../Card';
+import { DEBOUNCE_MS, MIN_QUERY_LENGTH } from './constants';
+import { useStyles } from './styles';
 import type { Props } from './types';
-
-const MIN_QUERY_LENGTH = 3;
-const DEBOUNCE_MS = 300;
-
-/** `AddBar`'s height, and the gap the mockup leaves between it and the suggestions. */
-const BAR_H = 52;
-const SUGGESTIONS_GAP = 6;
 
 /**
  * Sharing's invite bar: `AddBar`'s pill — the name field with `Invite` inside it, as Lists and List
@@ -125,35 +118,3 @@ export function UserAutocomplete({
     </View>
   );
 }
-
-// A frosted card of 44pt rows hanging 6pt under the bar, in the bar's own 20pt margins, with a
-// deeper shadow than a card resting on the land — it floats over the header and the roster.
-const useStyles = themedStyles((colors) => ({
-  suggestions: {
-    position: 'absolute',
-    top: BAR_H + SUGGESTIONS_GAP,
-    left: 20,
-    right: 20,
-    boxShadow: `0px 8px 28px ${colors.barShadow}`,
-  },
-  suggestion: {
-    height: 44,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.md,
-    paddingHorizontal: 15,
-  },
-  suggestionDivider: {
-    borderTopWidth: 1,
-    borderTopColor: colors.divider,
-  },
-  pressed: {
-    opacity: 0.6,
-  },
-  suggestionText: {
-    flex: 1,
-    fontFamily: fonts.sans,
-    fontSize: 17,
-    color: colors.text,
-  },
-}));

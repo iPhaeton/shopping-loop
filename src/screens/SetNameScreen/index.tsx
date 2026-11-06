@@ -8,8 +8,7 @@ import { PillButton } from '../../components/PillButton';
 import { TextField } from '../../components/TextField';
 import type { SetNameScreenProps } from '../../navigation/types';
 import { useSession } from '../../state/SessionContext';
-import { themedStyles } from '../../state/ThemeContext';
-import { fonts, spacing } from '../../theme';
+import { useStyles } from './styles';
 
 /**
  * The gate a signed-in account with no confirmed name is routed to — see `AuthState`'s
@@ -126,30 +125,3 @@ function prefillFrom(session: { user: { user_metadata?: Record<string, unknown> 
   const fullName = session?.user.user_metadata?.full_name;
   return typeof fullName === 'string' ? fullName : '';
 }
-
-// The same card as `SignInScreen`'s, measured off the same mockups.
-const useStyles = themedStyles((colors) => ({
-  title: {
-    fontFamily: fonts.serif,
-    fontSize: 30,
-    lineHeight: 38,
-    color: colors.text,
-  },
-  hint: {
-    marginTop: 8,
-    fontFamily: fonts.sans,
-    fontSize: 15.5,
-    lineHeight: 22,
-    color: colors.textSecondary,
-  },
-  error: {
-    marginHorizontal: 0,
-    marginTop: spacing.lg,
-  },
-  field: {
-    marginTop: 20,
-  },
-  action: {
-    marginTop: 14,
-  },
-}));

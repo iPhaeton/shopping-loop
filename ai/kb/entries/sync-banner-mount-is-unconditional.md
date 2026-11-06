@@ -6,7 +6,7 @@ status: current
 tags: [ui, state, outbox]
 sources: [ai/tasks/16-sync-banner-flicker/implementation-log-step-1.md, ai/tasks/20-ux/implementation-log-step-3.md, ai/tasks/20-ux/implementation-log-step-4.md, src/components/SyncBanner/index.tsx, src/screens/ListsScreen/index.tsx, src/screens/ListDetailScreen/index.tsx]
 last_verified: 2026-10-14
-verify: grep -q 'SHOW_AFTER_MS = 400' src/components/SyncBanner/index.tsx && grep -q '<SyncBanner pending={pending} />' src/screens/ListsScreen/index.tsx && grep -q '<SyncBanner pending={pending} />' src/screens/ListDetailScreen/index.tsx && ! grep -qE 'pending *> *0 *\? *<SyncBanner' src/screens/ListsScreen/index.tsx src/screens/ListDetailScreen/index.tsx
+verify: grep -q 'SHOW_AFTER_MS = 400' src/components/SyncBanner/constants.ts && grep -q '<SyncBanner pending={pending} />' src/screens/ListsScreen/index.tsx && grep -q '<SyncBanner pending={pending} />' src/screens/ListDetailScreen/index.tsx && ! grep -qE 'pending *> *0 *\? *<SyncBanner' src/screens/ListsScreen/index.tsx src/screens/ListDetailScreen/index.tsx
 related: [writes-retry-from-an-outbox, queries-go-through-a11y-labels]
 indexed: false
 ---

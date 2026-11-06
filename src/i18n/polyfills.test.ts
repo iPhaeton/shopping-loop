@@ -1,6 +1,6 @@
 import './polyfills';
 
-import { LOCALES } from './locales';
+import { LOCALES } from './locales/constants';
 
 /**
  * Node has a complete `Intl.PluralRules` of its own; `polyfill-force` replaces it here exactly as it

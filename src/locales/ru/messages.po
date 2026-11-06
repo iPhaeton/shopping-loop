@@ -13,7 +13,7 @@ msgid ", "
 msgstr ", "
 
 #. A refusal from the server when a name is too short, under the name field on Set name and Account (# is the minimum, 3). The English is the database's own words, lowercase with no full stop: write a natural sentence, capitalised and punctuated as your language's UI would be.
-#: src/lib/serverMessages/index.ts
+#: src/lib/serverMessages/constants.ts
 msgid "{characters, plural, other {please enter at least # characters}}"
 msgstr "{characters, plural, one {Введите не менее # символа.} few {Введите не менее # символов.} many {Введите не менее # символов.} other {Введите не менее # символа.}}"
 
@@ -128,17 +128,17 @@ msgid "{listName}, shared with you"
 msgstr "{listName}, общий с Вами"
 
 #. A refusal from the server on the Sharing screen: the member being made an owner already owns the most lists allowed (# is that limit, 100). "they" is one person whose gender is unknown: avoid gendered forms. The English is the database's own words, lowercase with no full stop: write a natural sentence, capitalised and punctuated as your language's UI would be.
-#: src/lib/serverMessages/index.ts
+#: src/lib/serverMessages/constants.ts
 msgid "{max, plural, other {they already own # lists}}"
 msgstr "{max, plural, one {Этот пользователь уже владеет # списком.} few {Этот пользователь уже владеет # списками.} many {Этот пользователь уже владеет # списками.} other {Этот пользователь уже владеет # списка.}}"
 
 #. A refusal from the server on the Sharing screen: the person is already a member of the most lists allowed (# is that limit, 1,000). "they" is one person whose gender is unknown: avoid gendered forms. The English is the database's own words, lowercase with no full stop: write a natural sentence, capitalised and punctuated as your language's UI would be.
-#: src/lib/serverMessages/index.ts
+#: src/lib/serverMessages/constants.ts
 msgid "{max, plural, other {they are already on # lists}}"
 msgstr "{max, plural, one {Этот пользователь уже состоит в # списке.} few {Этот пользователь уже состоит в # списках.} many {Этот пользователь уже состоит в # списках.} other {Этот пользователь уже состоит в # списка.}}"
 
 #. A refusal from the server: the list holds the most items allowed (# is that limit, 1,000). Rarely shown; the app usually says this in its own words. The English is the database's own words, lowercase with no full stop: write a natural sentence, capitalised and punctuated as your language's UI would be.
-#: src/lib/serverMessages/index.ts
+#: src/lib/serverMessages/constants.ts
 msgid "{max, plural, other {this list already has # items}}"
 msgstr "{max, plural, one {В этом списке уже # товар.} few {В этом списке уже # товара.} many {В этом списке уже # товаров.} other {В этом списке уже # товара.}}"
 
@@ -243,7 +243,7 @@ msgid "{unreadCount, plural, other {# unread}}"
 msgstr "{unreadCount, plural, one {Непрочитанных: #} few {Непрочитанных: #} many {Непрочитанных: #} other {Непрочитанных: #}}"
 
 #. A refusal from the server on the Sharing screen: removing or demoting this owner would leave the list with none. The English is the database's own words, lowercase with no full stop: write a natural sentence, capitalised and punctuated as your language's UI would be.
-#: src/lib/serverMessages/index.ts
+#: src/lib/serverMessages/constants.ts
 msgid "a list must keep at least one owner"
 msgstr "В списке должен остаться хотя бы один владелец."
 
@@ -323,12 +323,12 @@ msgid "Appearance"
 msgstr "Оформление"
 
 #. An error from the server, on Account when deleting an account: Apple could not be reached.
-#: src/lib/serverMessages/index.ts
+#: src/lib/serverMessages/constants.ts
 msgid "Apple couldn't be reached. Try again in a minute."
 msgstr "Не удалось связаться с Apple. Повторите попытку через минуту."
 
 #. An error from the server: Apple refused to confirm the person signing in.
-#: src/lib/serverMessages/index.ts
+#: src/lib/serverMessages/constants.ts
 msgid "Apple didn't confirm it's you. Try again."
 msgstr "Не удалось подтвердить Вашу личность через Apple. Повторите попытку."
 
@@ -338,7 +338,7 @@ msgid "Apple sign-in couldn't finish. Try again in a minute."
 msgstr "Не удалось завершить вход через Apple. Повторите попытку через минуту."
 
 #. An error from the server while finishing Apple sign-in: the code Apple gave the app did not arrive.
-#: src/lib/serverMessages/index.ts
+#: src/lib/serverMessages/constants.ts
 msgid "Apple's sign-in code is missing. Try again."
 msgstr "Отсутствует код входа от Apple. Повторите попытку."
 
@@ -1006,12 +1006,12 @@ msgid "Nobody has added anything yet."
 msgstr "Пока никто ничего не добавил."
 
 #. A refusal from the server: the person may not add items to this list any more. Rarely shown; the app usually says this in its own words. The English is the database's own words, lowercase with no full stop: write a natural sentence, capitalised and punctuated as your language's UI would be.
-#: src/lib/serverMessages/index.ts
+#: src/lib/serverMessages/constants.ts
 msgid "not allowed to add to this list"
 msgstr "Вы больше не можете добавлять товары в этот список."
 
 #. A refusal from the server: the person may not change this item any more. Rarely shown; the app usually says this in its own words. The English is the database's own words, lowercase with no full stop: write a natural sentence, capitalised and punctuated as your language's UI would be.
-#: src/lib/serverMessages/index.ts
+#: src/lib/serverMessages/constants.ts
 msgid "not allowed to change this item"
 msgstr "Вы больше не можете изменять этот товар."
 
@@ -1037,7 +1037,7 @@ msgstr "Не задано"
 
 #. Shown when an action needs an account and the app is signed out.
 #. Shown when an action needs an account and the app is signed out.
-#: src/lib/serverMessages/index.ts
+#: src/lib/serverMessages/constants.ts
 #: src/state/SessionContext/index.tsx
 msgid "Not signed in."
 msgstr "Вход не выполнен."
@@ -1086,7 +1086,7 @@ msgid "On"
 msgstr ""
 
 #. A refusal from the server on the Sharing screen, when someone who is no longer an owner changes a member's role. The English is the database's own words, lowercase with no full stop: write a natural sentence, capitalised and punctuated as your language's UI would be.
-#: src/lib/serverMessages/index.ts
+#: src/lib/serverMessages/constants.ts
 msgid "only an owner can change roles on this list"
 msgstr "Только владелец может менять роли в этом списке."
 
@@ -1096,7 +1096,7 @@ msgid "Only an owner can change who has access."
 msgstr "Только владелец может изменять доступ."
 
 #. A refusal from the server: only an owner may put the list in the bin or take it out. Rarely shown; the app usually says this in its own words. The English is the database's own words, lowercase with no full stop: write a natural sentence, capitalised and punctuated as your language's UI would be.
-#: src/lib/serverMessages/index.ts
+#: src/lib/serverMessages/constants.ts
 msgid "only an owner can delete or restore this list"
 msgstr "Только владелец может удалить или восстановить этот список."
 
@@ -1106,17 +1106,17 @@ msgid "Only an owner can delete or restore this list."
 msgstr "Только владелец может удалить или восстановить этот список."
 
 #. A refusal from the server on the Sharing screen, when someone who is no longer an owner invites a person. The English is the database's own words, lowercase with no full stop: write a natural sentence, capitalised and punctuated as your language's UI would be.
-#: src/lib/serverMessages/index.ts
+#: src/lib/serverMessages/constants.ts
 msgid "only an owner can invite people to this list"
 msgstr "Только владелец может приглашать людей в этот список."
 
 #. A refusal from the server on the Sharing screen, when someone who is no longer an owner removes a member. The English is the database's own words, lowercase with no full stop: write a natural sentence, capitalised and punctuated as your language's UI would be.
-#: src/lib/serverMessages/index.ts
+#: src/lib/serverMessages/constants.ts
 msgid "only an owner can remove members from this list"
 msgstr "Только владелец может удалять участников из этого списка."
 
 #. A refusal from the server: only an owner may rename the list. Rarely shown; the app usually says this in its own words. The English is the database's own words, lowercase with no full stop: write a natural sentence, capitalised and punctuated as your language's UI would be.
-#: src/lib/serverMessages/index.ts
+#: src/lib/serverMessages/constants.ts
 msgid "only an owner can rename this list"
 msgstr "Только владелец может переименовать этот список."
 
@@ -1205,7 +1205,7 @@ msgid "Pick a name"
 msgstr "Выберите имя"
 
 #. A refusal from the server when a name is saved empty, under the name field on Set name and Account. The English is the database's own words, lowercase with no full stop: write a natural sentence, capitalised and punctuated as your language's UI would be.
-#: src/lib/serverMessages/index.ts
+#: src/lib/serverMessages/constants.ts
 msgid "please enter a name"
 msgstr "Введите имя."
 
@@ -1433,7 +1433,7 @@ msgid "Sign in"
 msgstr "Вход"
 
 #. "Sign in with Apple" is Apple's feature: use the name Apple uses in this language. An error from the server: it is missing its Apple settings.
-#: src/lib/serverMessages/index.ts
+#: src/lib/serverMessages/constants.ts
 msgid "Sign in with Apple isn't set up on the server."
 msgstr "Функция «Вход с Apple» не настроена на сервере."
 
@@ -1524,12 +1524,12 @@ msgid "Terms of Use"
 msgstr "Условия использования"
 
 #. A refusal from the server on the Sharing screen: the person being invited deleted their account meanwhile. The English is the database's own words, lowercase with no full stop: write a natural sentence, capitalised and punctuated as your language's UI would be.
-#: src/lib/serverMessages/index.ts
+#: src/lib/serverMessages/constants.ts
 msgid "that account no longer exists"
 msgstr "Эта учетная запись больше не существует."
 
 #. An error from the server: the Apple ID used is not the one linked to this account.
-#: src/lib/serverMessages/index.ts
+#: src/lib/serverMessages/constants.ts
 msgid "That Apple ID isn't the one this account signs in with."
 msgstr "Этот Apple ID не связан с этой учетной записью."
 
@@ -1549,32 +1549,32 @@ msgid "That list is in the bin. Restore it and keep your change?"
 msgstr "Этот список в корзине. Восстановить его и сохранить изменение?"
 
 #. A refusal from the server when another account already uses this name, under the name field on Set name and Account. The English is the database's own words, lowercase with no full stop: write a natural sentence, capitalised and punctuated as your language's UI would be.
-#: src/lib/serverMessages/index.ts
+#: src/lib/serverMessages/constants.ts
 msgid "that name is taken"
 msgstr "Это имя уже занято."
 
 #. A refusal from the server on the Sharing screen: the member whose role was changed, or who was removed, has already left. The English is the database's own words, lowercase with no full stop: write a natural sentence, capitalised and punctuated as your language's UI would be.
-#: src/lib/serverMessages/index.ts
+#: src/lib/serverMessages/constants.ts
 msgid "that person is not a member of this list"
 msgstr "Этот пользователь не является участником этого списка."
 
 #. A notice in the AI assistant chat: answering the message took more steps than one turn allows.
-#: src/lib/serverMessages/index.ts
+#: src/lib/serverMessages/constants.ts
 msgid "That took too many steps. Try asking in smaller parts."
 msgstr ""
 
 #. A notice in the AI assistant chat: the AI declined to answer the message.
-#: src/lib/serverMessages/index.ts
+#: src/lib/serverMessages/constants.ts
 msgid "The assistant can't help with that."
 msgstr ""
 
 #. An error in the AI assistant chat: the server could not read what this version of the app sent.
-#: src/lib/serverMessages/index.ts
+#: src/lib/serverMessages/constants.ts
 msgid "The assistant couldn't read that request. Update the app and try again."
 msgstr ""
 
 #. A notice in the AI assistant chat, above a New chat button: the assistant changed on the server, so this conversation cannot go on.
-#: src/lib/serverMessages/index.ts
+#: src/lib/serverMessages/constants.ts
 msgid "The assistant has been updated. Start a new chat."
 msgstr ""
 
@@ -1584,12 +1584,12 @@ msgid "The assistant is an AI. It can make mistakes, so check what it does."
 msgstr ""
 
 #. An error in the AI assistant chat: the AI service could not be reached or is overloaded.
-#: src/lib/serverMessages/index.ts
+#: src/lib/serverMessages/constants.ts
 msgid "The assistant isn't available right now. Try again in a minute."
 msgstr ""
 
 #. An error in the AI assistant chat: the server is missing its settings for the assistant.
-#: src/lib/serverMessages/index.ts
+#: src/lib/serverMessages/constants.ts
 msgid "The assistant isn't set up on the server."
 msgstr ""
 
@@ -1621,17 +1621,17 @@ msgid "There's a daily limit on how much you can use it."
 msgstr ""
 
 #. A refusal from the server on the Sharing screen: the person being invited is already a member of the list. "they" is one person whose gender is unknown: avoid gendered forms. The English is the database's own words, lowercase with no full stop: write a natural sentence, capitalised and punctuated as your language's UI would be.
-#: src/lib/serverMessages/index.ts
+#: src/lib/serverMessages/constants.ts
 msgid "they already have this list"
 msgstr "У этого пользователя уже есть этот список."
 
 #. A refusal from the server on the Sharing screen: the person being invited already has an open invitation to the list. "they" is one person whose gender is unknown: avoid gendered forms. The English is the database's own words, lowercase with no full stop: write a natural sentence, capitalised and punctuated as your language's UI would be.
-#: src/lib/serverMessages/index.ts
+#: src/lib/serverMessages/constants.ts
 msgid "they have already been invited"
 msgstr "Этот пользователь уже приглашен."
 
 #. An error from the server, on Account when deleting an account that does not sign in with Apple.
-#: src/lib/serverMessages/index.ts
+#: src/lib/serverMessages/constants.ts
 msgid "This account doesn't sign in with Apple."
 msgstr "Эта учетная запись не использует вход с Apple."
 
@@ -1646,27 +1646,27 @@ msgid "This can't be undone: they'd need a new invitation to come back."
 msgstr ""
 
 #. A notice in the AI assistant chat, above a New chat button: the conversation has grown too long to go on.
-#: src/lib/serverMessages/index.ts
+#: src/lib/serverMessages/constants.ts
 msgid "This chat is long. Start a new one."
 msgstr ""
 
 #. A refusal from the server on the Notifications or Sharing screen: the invitation was already answered or withdrawn. The English is the database's own words, lowercase with no full stop: write a natural sentence, capitalised and punctuated as your language's UI would be.
-#: src/lib/serverMessages/index.ts
+#: src/lib/serverMessages/constants.ts
 msgid "this invitation is no longer open"
 msgstr "На это приглашение уже нельзя ответить."
 
 #. A refusal from the server on the Notifications screen: the person who sent the invitation is no longer an owner of the list. The English is the database's own words, lowercase with no full stop: write a natural sentence, capitalised and punctuated as your language's UI would be.
-#: src/lib/serverMessages/index.ts
+#: src/lib/serverMessages/constants.ts
 msgid "this invitation is no longer valid"
 msgstr "Это приглашение больше не действительно."
 
 #. A refusal from the server on the Notifications screen: the list in the invitation was put in the bin. The English is the database's own words, lowercase with no full stop: write a natural sentence, capitalised and punctuated as your language's UI would be.
-#: src/lib/serverMessages/index.ts
+#: src/lib/serverMessages/constants.ts
 msgid "this list has been deleted"
 msgstr "Этот список удален."
 
 #. A refusal from the server on the Sharing screen: nobody can be invited to a list in the bin. "the bin" is where deleted lists wait 30 days. The English is the database's own words, lowercase with no full stop: write a natural sentence, capitalised and punctuated as your language's UI would be.
-#: src/lib/serverMessages/index.ts
+#: src/lib/serverMessages/constants.ts
 msgid "this list is in the bin"
 msgstr "Этот список в корзине."
 
@@ -1745,7 +1745,7 @@ msgid "Turn on the AI assistant?"
 msgstr ""
 
 #. An error in the AI assistant chat: the assistant is turned off for this account, so it must be turned on before a message can be sent.
-#: src/lib/serverMessages/index.ts
+#: src/lib/serverMessages/constants.ts
 msgid "Turn on the assistant first."
 msgstr ""
 
@@ -1853,12 +1853,12 @@ msgid "Yes, sign out everywhere"
 msgstr "Да, выйти везде"
 
 #. A refusal from the server on the Sharing screen: the person tried to invite themselves. The English is the database's own words, lowercase with no full stop: write a natural sentence, capitalised and punctuated as your language's UI would be.
-#: src/lib/serverMessages/index.ts
+#: src/lib/serverMessages/constants.ts
 msgid "you already have this list"
 msgstr "У Вас уже есть этот список."
 
 #. A refusal from the server on the Sharing screen, when leaving a list the person was already removed from. The English is the database's own words, lowercase with no full stop: write a natural sentence, capitalised and punctuated as your language's UI would be.
-#: src/lib/serverMessages/index.ts
+#: src/lib/serverMessages/constants.ts
 msgid "you are not a member of this list"
 msgstr "Вы не являетесь участником этого списка."
 
@@ -1956,7 +1956,7 @@ msgid "You're offline. Your message wasn't sent."
 msgstr ""
 
 #. A notice in the AI assistant chat: this account has used its daily allowance of the assistant. {time} is a clock time in the phone's own format (e.g. 01:00 or 1:00 AM): when the allowance starts again, at midnight UTC.
-#: src/lib/serverMessages/index.ts
+#: src/lib/serverMessages/constants.ts
 msgid "You've used today's assistant allowance. It resets at {time}."
 msgstr ""
 

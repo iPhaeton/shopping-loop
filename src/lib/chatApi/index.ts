@@ -1,8 +1,9 @@
 import { fetch } from 'expo/fetch';
 
-import { SESSION_REVOKED_MESSAGE } from '../serverMessages';
+import { SESSION_REVOKED_MESSAGE } from '../serverMessages/constants';
 import { createSseParser } from '../sse';
 import { supabase, SUPABASE_ANON_KEY, SUPABASE_URL } from '../supabase';
+import { CARD_KINDS, ROLES } from './constants';
 import type {
   ChatCard,
   ChatCardKind,
@@ -177,9 +178,6 @@ async function readStream(
 function failure(code: string | null, message: string): ChatFailure {
   return { code, message, sessionRevoked: code === '42501' && message === SESSION_REVOKED_MESSAGE };
 }
-
-const CARD_KINDS: readonly unknown[] = ['invite', 'set_role', 'remove_member', 'leave_list', 'withdraw_invitation', 'block'];
-const ROLES: readonly unknown[] = ['reader', 'writer', 'owner'];
 
 /** A card as `confirm` carries it, or `null` for one this app can't draw. */
 function cardOf(value: unknown): ChatCard | null {

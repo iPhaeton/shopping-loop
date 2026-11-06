@@ -46,7 +46,7 @@ const missing = BLOCKS.filter((block) => !english[block]);
 if (missing.length) throw new Error(`The English catalog lacks ${missing.join(', ')}: run npm run i18n:extract.`);
 
 const complete = [];
-for (const locale of shippedLocales(read(path.join(ROOT, 'src/i18n/locales/index.ts'))).filter((tag) => tag !== 'en')) {
+for (const locale of shippedLocales(read(path.join(ROOT, 'src/i18n/locales/constants.ts'))).filter((tag) => tag !== 'en')) {
   const messages = messagesOf(locale);
   const untranslated = BLOCKS.filter((block) => !messages[block]);
   if (untranslated.length) console.warn(`${locale}: left out, English throughout (${untranslated.join(', ')} untranslated)`);

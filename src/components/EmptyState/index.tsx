@@ -1,7 +1,6 @@
 import { Text, View } from 'react-native';
 
-import { themedStyles } from '../../state/ThemeContext';
-import { fonts, spacing } from '../../theme';
+import { useStyles } from './styles';
 import type { Props } from './types';
 
 /**
@@ -19,23 +18,3 @@ export function EmptyState({ title, hint, ink }: Props) {
     </View>
   );
 }
-
-const useStyles = themedStyles((colors) => ({
-  container: {
-    alignItems: 'center',
-    paddingHorizontal: spacing.xl,
-    paddingTop: spacing.xl * 2,
-    gap: spacing.sm,
-  },
-  title: {
-    fontFamily: fonts.sansSemiBold,
-    fontSize: 17,
-    color: colors.text,
-  },
-  hint: {
-    fontFamily: fonts.sans,
-    fontSize: 15,
-    color: colors.textSecondary,
-    textAlign: 'center',
-  },
-}));

@@ -48,28 +48,10 @@ import { useSession } from '../SessionContext';
 import { useSorts } from '../SortContext';
 import { useTheme } from '../ThemeContext';
 import type { List } from '../types';
+import { CONSENT_VERSION, OUTBOX_WAIT_MS, READS, SCREENS } from './constants';
 import type { ChatContextValue, ChatEntry, ChatPhase, Props } from './types';
 
 const ChatContext = createContext<ChatContextValue | null>(null);
-
-/** How long a send waits for this phone's queued writes to land, so the assistant reads them. */
-const OUTBOX_WAIT_MS = 5000;
-
-/** The consent this app asks for (D9). A new wording would be a new version, asked again. */
-const CONSENT_VERSION = 1;
-
-/** The tools that only read. Any other tool, device actions included, makes changes. */
-const READS: ReadonlySet<string> = new Set([
-  'list_lists',
-  'list_items',
-  'list_members',
-  'find_people',
-  'list_notifications',
-  'list_blocked_people',
-  'get_account',
-]);
-
-const SCREENS: readonly string[] = ['Lists', 'ListDetail', 'Sharing', 'Account', 'Notifications', 'BlockedPeople'];
 
 /**
  * The AI assistant's conversation (task 36), in memory, for as long as somebody is signed in: it is

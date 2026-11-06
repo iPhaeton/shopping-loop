@@ -1,9 +1,7 @@
 import { Linking } from 'react-native';
 
-import { LOCALES, PSEUDO_LOCALE } from '../locales';
+import { TARGETS } from './constants';
 import type { DevLocaleTarget } from './types';
-
-const TARGETS: ReadonlySet<string> = new Set([...LOCALES, PSEUDO_LOCALE, 'device']);
 
 /**
  * `shopping-list://dev/locale/<catalog>` → that catalog; `…/device` → back to `pickLocale`. Anything

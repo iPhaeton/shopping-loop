@@ -1,3 +1,4 @@
+import { NO_LIST_COUNTS, NO_LIST_CURSORS, initialState } from './constants';
 import {
   binItems,
   binLists,
@@ -5,12 +6,9 @@ import {
   inCreationOrder,
   inDeletionOrder,
   inJoinOrder,
-  initialState,
   listsReducer,
   liveItems,
   liveLists,
-  NO_LIST_COUNTS,
-  NO_LIST_CURSORS,
 } from './index';
 import type { List, State } from '../types';
 

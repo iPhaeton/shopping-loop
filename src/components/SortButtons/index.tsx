@@ -3,9 +3,9 @@ import { useLingui } from '@lingui/react';
 import { Pressable, Text, View } from 'react-native';
 
 import type { ItemSort, ListSort, SortKey } from '../../state/arrange/types';
-import { themedStyles, useTheme } from '../../state/ThemeContext';
-import { fonts, radius, spacing } from '../../theme';
+import { useTheme } from '../../state/ThemeContext';
 import { ArrowDownIcon, ArrowUpIcon } from '../icons';
+import { useStyles } from './styles';
 import type { Props } from './types';
 
 /** What each button reads as: its label, then its state as `accessibilityValue`. */
@@ -132,42 +132,3 @@ function describe(
 function off(): string {
   return t({ comment: 'VoiceOver only: a sort button is switched off.', message: 'Off' });
 }
-
-const useStyles = themedStyles((colors) => ({
-  row: {
-    flexDirection: 'row',
-    gap: spacing.sm,
-    marginTop: spacing.sm,
-    marginHorizontal: 20,
-  },
-  button: {
-    flex: 1,
-    flexDirection: 'row',
-    height: 36,
-    gap: spacing.xs,
-    paddingHorizontal: 6,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: radius.pill,
-    borderWidth: 1,
-    borderColor: colors.surfaceOutline,
-    backgroundColor: colors.surface,
-  },
-  buttonOn: {
-    borderColor: colors.primary,
-    backgroundColor: colors.primary,
-  },
-  pressed: {
-    opacity: 0.7,
-  },
-  face: {
-    fontFamily: fonts.sans,
-    fontSize: 15.5,
-    color: colors.text,
-    letterSpacing: 0,
-  },
-  faceOn: {
-    fontFamily: fonts.sansMedium,
-    color: colors.onPrimary,
-  },
-}));

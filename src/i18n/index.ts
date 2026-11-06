@@ -24,7 +24,9 @@ import { messages as srLatn } from '../locales/sr-Latn/messages';
 import { messages as sv } from '../locales/sv/messages';
 import { messages as uk } from '../locales/uk/messages';
 import type { DevLocaleTarget } from './devLink/types';
-import { PSEUDO_LOCALE, pickLocale, type AppLocale } from './locales';
+import { pickLocale } from './locales';
+import { PSEUDO_LOCALE } from './locales/constants';
+import type { AppLocale } from './locales/types';
 
 /**
  * Every catalog is bundled and loaded up front — a few kilobytes each — so switching never waits on

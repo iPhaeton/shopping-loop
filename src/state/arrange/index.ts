@@ -1,5 +1,6 @@
 import { byStamp } from '../listsReducer';
 import type { Item, List } from '../types';
+import { MARKS, RUNS, TABLE } from './constants';
 import type { Fields, ItemSort, ListSort, SortKey } from './types';
 
 /**
@@ -8,10 +9,6 @@ import type { Fields, ItemSort, ListSort, SortKey } from './types';
  * `inJoinOrder`/`inCreationOrder` they used before, and nothing here knows about paging. Whether the
  * rows held are all of them is the screen's to say (`useCompletion`, the coverage line).
  */
-
-/** Oldest first and nothing else: the order both screens showed before there was a sort. */
-export const DEFAULT_LIST_SORT: ListSort = { az: null, date: 'asc' };
-export const DEFAULT_ITEM_SORT: ItemSort = { todo: null, az: null, date: 'asc' };
 
 /**
  * Non-default decides three things: the magnifier's dot, whether the sort is stored, and whether the
@@ -88,9 +85,6 @@ function arrange<T extends { id: string }>(
   return kept.map(({ row }) => row);
 }
 
-/** The combining diacritical marks, U+0300–U+036F: what `NFD` splits an accent into. */
-const MARKS = /[̀-ͯ]/g;
-
 /**
  * How a name and a query are compared: case- and accent-insensitive, so `creme` finds `Crème
  * fraîche`. Deliberately crude — it strips every combining mark, so `й` matches `и`, and leaves
@@ -112,12 +106,6 @@ function normalizes(): boolean {
     return false;
   }
 }
-
-const ACCENTED =
-  'ÀÁÂÃÄÅÇÈÉÊËÌÍÎÏÑÒÓÔÕÖÙÚÛÜÝàáâãäåçèéêëìíîïñòóôõöùúûüýÿĀāĂăĄąĆćĈĉĊċČčĎďĒēĔĕĖėĘęĚěĜĝĞğĠġĢģĤĥĨĩĪīĬĭĮįİĴĵĶķĹĺĻļĽľŃńŅņŇňŌōŎŏŐőŔŕŖŗŘřŚśŜŝŞşŠšŢţŤťŨũŪūŬŭŮůŰűŲųŴŵŶŷŸŹźŻżŽž';
-const BASE =
-  'AAAAAACEEEEIIIINOOOOOUUUUYaaaaaaceeeeiiiinooooouuuuyyAaAaAaCcCcCcCcDdEeEeEeEeEeGgGgGgGgHhIiIiIiIiIJjKkLlLlLlNnNnNnOoOoOoRrRrRrSsSsSsSsTtTtUuUuUuUuUuUuWwYyYZzZzZz';
-const TABLE = new Map([...ACCENTED].map((letter, i) => [letter, BASE[i]]));
 
 function foldByTable(text: string): string {
   let out = '';
@@ -143,8 +131,6 @@ function collator(): ((a: string, b: string) => number) | null {
     return null;
   }
 }
-
-const RUNS = /\d+|\D+/g;
 
 function compareFolded(a: string, b: string): number {
   const x = fold(a).match(RUNS) ?? [];

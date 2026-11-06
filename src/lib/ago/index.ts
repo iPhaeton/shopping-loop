@@ -1,8 +1,6 @@
 import { plural, t } from '@lingui/core/macro';
 
-const MINUTE = 60_000;
-const HOUR = 60 * MINUTE;
-const DAY = 24 * HOUR;
+import { DAY, HOUR, MINUTE } from './constants';
 
 /**
  * How long ago `iso` was, as Notifications and Sharing's Invited section print it: `just now`, then

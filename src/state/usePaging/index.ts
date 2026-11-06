@@ -2,17 +2,12 @@ import { useCallback, useRef, type Dispatch, type MutableRefObject } from 'react
 
 import { fetchItems, fetchList, fetchLists } from '../../lib/listsApi';
 import { foldPage } from '../foldPage';
-import { initialState, listsReducer, liveItems, liveLists } from '../listsReducer';
+import { listsReducer, liveItems, liveLists } from '../listsReducer';
+import { initialState } from '../listsReducer/constants';
 import { replay } from '../replay';
 import type { Action, List, ListCursors, Stream, WriteAction } from '../types';
+import { COMPLETION_CAP, LISTS } from './constants';
 import type { Completion, PageAction, PageOutcome } from './types';
-
-/**
- * Where completing a stream stops: 2,000 live rows held — 20 pages of lists, 5 of items. Not
- * "bounded by the limits": the database accepts overshoot, and an account already past a limit keeps
- * everything, so the loop needs its own stop.
- */
-export const COMPLETION_CAP = 2000;
 
 /**
  * Runs `work` as the one request in flight under `key`, so another caller can find it and wait for
@@ -23,9 +18,6 @@ function single<T>(inFlight: Map<string, Promise<unknown>>, key: string, work: (
   inFlight.set(key, running);
   return running;
 }
-
-/** The lists have one guard for both streams, kept in a map of its own under this key. */
-const LISTS = 'lists';
 
 /**
  * The next page on scroll — of a list's rows, and of the lists themselves — of whichever stream the

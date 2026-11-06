@@ -2,6 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import type { WriteAction } from '../../state/types';
 import { inOrder } from '../storageQueue';
+import { VERSION } from './constants';
 
 /**
  * Writes the database has not acknowledged yet, on disk, in the order they were made.
@@ -13,7 +14,6 @@ import { inOrder } from '../storageQueue';
  * the list insert it depends on. The flush loop in `ListsContext` sends the head and stops on the
  * first failure it cannot resolve.
  */
-const VERSION = 1;
 
 const keyFor = (userId: string) => `outbox:${userId}`;
 

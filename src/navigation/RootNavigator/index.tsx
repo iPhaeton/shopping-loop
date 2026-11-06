@@ -19,22 +19,12 @@ import { SharingScreen } from '../../screens/SharingScreen';
 import { SignInScreen } from '../../screens/SignInScreen';
 import { useSession } from '../../state/SessionContext';
 import type { AuthState } from '../../state/SessionContext/types';
-import { themedStyles, useTheme } from '../../state/ThemeContext';
+import { useTheme } from '../../state/ThemeContext';
 import { navigationRef } from '../navigationRef';
 import { hideSplash } from '../splash';
 import type { RootStackParamList } from '../types';
-
-/** The launch emblem, the same image the native splash shows (`app.json`), one per theme. */
-const EMBLEM = {
-  day: require('../../../assets/splash/emblem-day.png'),
-  night: require('../../../assets/splash/emblem-night.png'),
-};
-
-/** Its width on the splash, `imageWidth` in `app.json` — measured off the launch mockups. */
-const EMBLEM_SIZE = 152;
-
-/** Lets the splash go even if the emblem never reports loading, rather than hold the app closed. */
-const EMBLEM_WAIT_MS = 1500;
+import { EMBLEM, EMBLEM_WAIT_MS } from './constants';
+import { useStyles } from './styles';
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
@@ -217,29 +207,3 @@ function screensFor(state: Exclude<AuthState, { status: 'loading' }>) {
       );
   }
 }
-
-const useStyles = themedStyles((colors) => ({
-  loading: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: colors.skyTop,
-  },
-  sky: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 0,
-  },
-  emblem: {
-    width: EMBLEM_SIZE,
-    height: EMBLEM_SIZE,
-  },
-  // Below the emblem without moving it off the screen's centre, where the splash drew it.
-  spinner: {
-    position: 'absolute',
-    top: '50%',
-    marginTop: EMBLEM_SIZE / 2 + 28,
-  },
-}));

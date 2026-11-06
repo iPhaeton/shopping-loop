@@ -28,34 +28,18 @@ import { coverageLine, noMatchesHint, noMatchesTitle, searchSummary } from '../.
 import { chatAvailable } from '../../lib/supabaseTarget';
 import type { ListsScreenProps } from '../../navigation/types';
 import { arrangeLists, isDefaultSort, nextSort } from '../../state/arrange';
-import type { SortKey } from '../../state/arrange/types';
 import { bandAt } from '../../state/bands';
 import { useLists } from '../../state/ListsContext';
 import { useNotifications } from '../../state/NotificationsContext';
 import { binLists, inDeletionOrder, liveLists } from '../../state/listsReducer';
 import { canManageList } from '../../state/roles';
 import { useSorts } from '../../state/SortContext';
-import { themedStyles, useTheme } from '../../state/ThemeContext';
+import { useTheme } from '../../state/ThemeContext';
 import type { List } from '../../state/types';
 import { useCompletion } from '../../state/useCompletion';
-import { fonts, spacing } from '../../theme';
-
-/** A stable empty array while loading, so the `FlatList`'s `data` prop never allocates a new one. */
-const NONE: List[] = [];
-
-/**
- * How tall the sky layer is, comfortably covering the header (title, banner, add bar, horizon)
- * plus a generous buffer, so a top overscroll always reveals more sky rather than the ground color
- * underneath it. Not tied to the header's real measured height — a bounded, generous constant is
- * simpler and the overshoot only has to outlast a normal pull-to-refresh bounce.
- */
-const SKY_HEIGHT = 520;
-
-/** How long the bin keeps a list before the nightly purge deletes it for good. */
-const PURGE_DAYS = 30;
-
-/** Lists' sort buttons, left to right in priority order. */
-const SORT_KEYS: readonly SortKey[] = ['az', 'date'];
+import { spacing } from '../../theme';
+import { NONE, PURGE_DAYS, SKY_HEIGHT, SORT_KEYS } from './constants';
+import { useStyles } from './styles';
 
 export function ListsScreen({ navigation, route }: ListsScreenProps) {
   const styles = useStyles();
@@ -431,55 +415,3 @@ export function ListsScreen({ navigation, route }: ListsScreenProps) {
     </View>
   );
 }
-
-const useStyles = themedStyles((colors) => ({
-  screen: {
-    flex: 1,
-  },
-  footer: {
-    minHeight: SKY_HEIGHT,
-  },
-  loadingMore: {
-    paddingVertical: spacing.md,
-  },
-  sky: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-  },
-  headerSky: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 0,
-    overflow: 'hidden',
-  },
-  titleRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: spacing.lg,
-    paddingBottom: spacing.md,
-  },
-  titleActions: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.md,
-  },
-  // The sort buttons' height and their gap above, kept as sky under the bin sentence.
-  sortSky: {
-    height: spacing.sm + 36,
-  },
-  title: {
-    fontFamily: fonts.serif,
-    fontSize: 40,
-    color: colors.text,
-  },
-  loadingBlock: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingVertical: spacing.xl * 2,
-  },
-}));

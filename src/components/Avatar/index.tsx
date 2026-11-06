@@ -1,12 +1,10 @@
 import { Text, View } from 'react-native';
 
 import { bandAt } from '../../state/bands';
-import { themedStyles, useTheme } from '../../state/ThemeContext';
-import { fonts, radius } from '../../theme';
+import { useTheme } from '../../state/ThemeContext';
+import { AVATAR_BANDS } from './constants';
+import { useStyles } from './styles';
 import type { Props } from './types';
-
-/** How many of the lightest bands an avatar may take: past the third, by day, they turn dark. */
-const AVATAR_BANDS = 3;
 
 /** A small stable hash, so a person keeps their color wherever they appear and across renders. */
 function hash(id: string): number {
@@ -37,19 +35,3 @@ export function Avatar({ id, name, size = 36 }: Props) {
     </View>
   );
 }
-
-const useStyles = themedStyles(() => ({
-  disc: {
-    borderRadius: radius.pill,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  initial: {
-    fontFamily: fonts.sansMedium,
-    fontSize: 15,
-  },
-  initialSmall: {
-    fontFamily: fonts.sansMedium,
-    fontSize: 13,
-  },
-}));

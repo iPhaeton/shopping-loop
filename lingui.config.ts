@@ -1,7 +1,7 @@
 import { defineConfig } from '@lingui/cli';
 import { formatter } from '@lingui/format-po';
 
-import { LOCALES, PSEUDO_LOCALE } from './src/i18n/locales';
+import { LOCALES, PSEUDO_LOCALE } from './src/i18n/locales/constants';
 
 /**
  * Catalogs are extracted to PO, then compiled to TypeScript (`npm run i18n:compile`) and committed,

@@ -1,7 +1,8 @@
 import * as Device from 'expo-device';
 import { Platform } from 'react-native';
 
-import { PRODUCTION_URL, pickTarget } from './index';
+import { PRODUCTION_URL } from './constants';
+import { pickTarget } from './index';
 
 /**
  * `expo-device` is a native module, so jest-expo would mock it away to something this suite cannot

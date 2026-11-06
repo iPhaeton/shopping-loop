@@ -18,7 +18,7 @@ other permission refusal in this schema also raises — and sets `Result.session
 `writeResult` calls `humanize()`, which would otherwise collapse it to the same generic sentence as an
 ordinary role refusal. **The flag is read from the raw text**: `resultFor` computes it from
 `error.message` while the `error` it returns goes through `serverMessage`, since a translated message
-would never match. `SESSION_REVOKED_MESSAGE` lives in `src/lib/serverMessages/index.ts`, listed in
+would never match. `SESSION_REVOKED_MESSAGE` lives in `src/lib/serverMessages/constants.ts`, listed in
 `NOT_DISPLAYED`, and `listsApi.ts` imports it
 ([server-messages-recognised-on-the-phone](server-messages-recognised-on-the-phone.md)).
 

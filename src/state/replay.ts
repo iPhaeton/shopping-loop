@@ -1,4 +1,5 @@
-import { initialState, listsReducer } from './listsReducer';
+import { listsReducer } from './listsReducer';
+import { initialState } from './listsReducer/constants';
 import type { List, State, WriteAction } from './types';
 
 /**

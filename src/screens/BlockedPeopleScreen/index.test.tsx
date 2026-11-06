@@ -16,10 +16,10 @@ import { BlockedPeopleScreen } from './index';
  * the assertions are on exactly those calls.
  */
 jest.mock('../../lib/notificationsApi', () => ({
-  BLOCKED_PAGE_SIZE: 3,
   fetchBlockedUsers: jest.fn(),
   unblockUser: jest.fn(),
 }));
+jest.mock('../../lib/notificationsApi/constants', () => ({ BLOCKED_PAGE_SIZE: 3 }));
 jest.mock('../../state/NotificationsContext', () => ({ useNotifications: jest.fn() }));
 jest.mock('../../state/SessionContext', () => ({ useSession: jest.fn() }));
 // The assistant's gate (task 36): on in Jest's local target, off for the production case below.

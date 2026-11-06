@@ -1,7 +1,5 @@
+import { SITE } from './constants';
 import type { SitePage } from './types';
-
-/** The public website, built from `site/free/` (task 31). */
-export const SITE = 'https://shopping-loop.com';
 
 /**
  * The page's address for an app catalog. Only the Privacy Policy and the Terms have a Polish version;

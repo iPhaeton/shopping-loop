@@ -4,7 +4,7 @@ title: Five coding rules say where code lives — no embedded functions, and typ
 type: convention
 status: current
 tags: [conventions, layout, refactoring, hooks, types, constants, components, styles]
-sources: [ai/tasks/37-coding-rules/description-step-1.md, ai/tasks/37-coding-rules/implementation-log-step-1.md, ai/tasks/37-coding-rules/implementation-log-step-3.md]
+sources: [ai/tasks/37-coding-rules/description-step-1.md, ai/tasks/37-coding-rules/implementation-log-step-1.md, ai/tasks/37-coding-rules/implementation-log-step-3.md, ai/tasks/37-coding-rules/implementation-log-step-4.md]
 last_verified: 2026-11-06
 verify: npm run rules:check
 related: [screens-take-navigation-props, theme-tokens-only, lingui-message-conventions, queries-go-through-a11y-labels]
@@ -79,9 +79,9 @@ and `SUPABASE_ANON_KEY` stay in `src/lib/supabase` on the allow-list.
 ([lingui-message-conventions](lingui-message-conventions.md)). A table of such functions moves like
 any other `UPPER_SNAKE` value, which is why a `constants.ts` may import Lingui's `t`. Neither it nor a
 `types.ts` imports an `index` or a hook, `import type` included: the owner allows no import cycle, and
-a constant could read as `undefined` through one. A type derived from a value that stays in `index`
-stays beside it on the allow-list, as `TargetName` does. The checker does not test this: `git grep
--nE "from '\./(index|use)" -- 'src/*/constants.ts' 'src/*/types.ts'` does.
+a constant could read as `undefined` through one. So what is derived from something staying in `index`
+stays too, on the allow-list: the type `TargetName`, and `HILL`, built by `hillEdge`. The checker does
+not test this: `git grep -nE "from '\./(index|use)" -- 'src/*/constants.ts' 'src/*/types.ts'` does.
 
 ## Layout
 

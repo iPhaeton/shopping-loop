@@ -3,17 +3,11 @@ import { useLingui } from '@lingui/react/macro';
 import { useEffect, useState } from 'react';
 import { Text, View } from 'react-native';
 
-import { themedStyles, useTheme } from '../../state/ThemeContext';
-import { fonts, radius, spacing } from '../../theme';
+import { useTheme } from '../../state/ThemeContext';
 import { CloudIcon, CloudPuff } from '../icons';
+import { SHOW_AFTER_MS } from './constants';
+import { useStyles } from './styles';
 import type { Props } from './types';
-
-/**
- * A write that lands within one normal online round trip should never paint at all — only one
- * still unacknowledged after this long is worth interrupting the screen for. Without the delay,
- * `pending` ticking 0 → 1 → 0 across a fast, healthy request flashes this banner on every write.
- */
-const SHOW_AFTER_MS = 400;
 
 /**
  * "Not saved *yet*" — which is what almost every failure means now that writes are queued and
@@ -65,33 +59,3 @@ export function SyncBanner({ pending }: Props) {
     </View>
   );
 }
-
-const useStyles = themedStyles((colors) => ({
-  wrap: {
-    marginHorizontal: spacing.lg,
-    marginTop: spacing.lg,
-    alignSelf: 'flex-start',
-  },
-  puff: {
-    position: 'absolute',
-    top: -14,
-    left: 20,
-  },
-  banner: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.sm,
-    paddingLeft: 14,
-    paddingRight: spacing.lg,
-    paddingVertical: 9,
-    borderRadius: radius.pill,
-    backgroundColor: colors.bannerSurface,
-  },
-  text: {
-    fontFamily: fonts.sans,
-    fontSize: 16,
-    // `text`, not `textMuted`: `textMuted` falls short of AA on this surface (flagged in task 20
-    // step 1's log) and the mockup reads this sentence in the full-strength ink.
-    color: colors.text,
-  },
-}));

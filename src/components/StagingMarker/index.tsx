@@ -1,11 +1,8 @@
 import { Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { themedStyles } from '../../state/ThemeContext';
-import { fonts, staging } from '../../theme';
-
-/** The pill's height; its bottom edge sits on the safe area's top. */
-const HEIGHT = 14;
+import { HEIGHT } from './constants';
+import { useStyles } from './styles';
 
 /**
  * A `STAGING` pill over every screen while the app talks to the staging database — the dev phone
@@ -38,25 +35,3 @@ export function StagingMarker() {
     </View>
   );
 }
-
-const useStyles = themedStyles(() => ({
-  strip: {
-    position: 'absolute',
-    left: 0,
-    right: 0,
-    alignItems: 'center',
-    pointerEvents: 'none',
-  },
-  pill: {
-    height: HEIGHT,
-    borderRadius: HEIGHT / 2,
-    overflow: 'hidden',
-    paddingHorizontal: 7,
-    backgroundColor: staging.fill,
-    color: staging.ink,
-    fontFamily: fonts.sansSemiBold,
-    fontSize: 10,
-    lineHeight: HEIGHT,
-    letterSpacing: 0.6,
-  },
-}));

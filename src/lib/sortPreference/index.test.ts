@@ -1,10 +1,10 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-import { DEFAULT_ITEM_SORT, DEFAULT_LIST_SORT } from '../../state/arrange';
+import { DEFAULT_ITEM_SORT, DEFAULT_LIST_SORT } from '../../state/arrange/constants';
+import { NO_STORED_SORTS } from './constants';
 import {
   itemSortOf,
   listSortOf,
-  NO_STORED_SORTS,
   readSortPreference,
   withItemSort,
   withListSort,
