@@ -4,9 +4,9 @@ title: The chat eval (`scripts/chat-eval.mjs`) spends real money only on the own
 type: constraint
 status: current
 tags: [chat, eval, cost, edge-functions]
-sources: [ai/tasks/36-ai-chat/eval/injection-cards-2026-11-02.md, ai/tasks/36-ai-chat/implementation-log-step-6.md, ai/tasks/36-ai-chat/implementation-log-step-4.md, docs/chat-eval.md, ai/tasks/36-ai-chat/description-step-4.md, scripts/chat-eval.mjs]
+sources: [ai/tasks/37-coding-rules/implementation-log-step-9.md, ai/tasks/36-ai-chat/eval/injection-cards-2026-11-02.md, ai/tasks/36-ai-chat/implementation-log-step-6.md, ai/tasks/36-ai-chat/implementation-log-step-4.md, docs/chat-eval.md, ai/tasks/36-ai-chat/description-step-4.md, scripts/chat-eval.mjs]
 last_verified: 2026-11-06
-verify: grep -q 'PRIMARY=' docs/chat-eval.md && grep -q -- '--paid' scripts/chat-eval.mjs && grep -q 'StartedAt' scripts/chat-eval.mjs && grep -q 'SELF-TEST OK' scripts/chat-eval.mjs && grep -q 'expect?.allowed' scripts/chat-eval/grade.mjs && test -f docs/chat-eval.md && grep -q 'SUPABASE_URL' supabase/functions/chat/adapters/index.ts
+verify: grep -q 'PRIMARY=' docs/chat-eval.md && grep -q -- '--paid' scripts/chat-eval.mjs && grep -q 'StartedAt' scripts/chat-eval.mjs && grep -q 'SELF-TEST OK' scripts/chat-eval.mjs && grep -q 'expect?.allowed' scripts/chat-eval/grade.mjs && test -f docs/chat-eval.md && grep -q 'SUPABASE_URL' supabase/functions/chat/adapters/index.ts && ! grep -q "^import {.*'../index.ts'" supabase/functions/chat/adapters/openaiMessages/index.ts
 related: [chat-confirmation-cards-name-only-what-was-read, chat-runs-as-the-caller-conversation-on-the-device, edge-functions-local-dev-loop, chat-eval-hostile-results-need-reading, chat-open-models-run-on-scaleway-only]
 indexed: false
 ---
@@ -26,6 +26,10 @@ and code do not tell an agent to avoid.
   `npx supabase stop && CHAT_PROVIDER=fake npx supabase start` drops them.
 - **After editing `supabase/functions/chat`, restart the runtime** before a paid run; the runner
   stops when a `.ts` file there or in `_shared/` is newer than the container's start.
+- **The runner loads `chat/usage/constants.ts` and `chat/adapters/openaiMessages/index.ts` under Node's
+  type stripping,** which refuses a parameter property (`ERR_UNSUPPORTED_TYPESCRIPT_SYNTAX`).
+  `ModelFailure` in `chat/adapters/index.ts` has one, so those modules take only `import type` from
+  there, or the runner dies at load.
 - **The runner never runs device actions** (`open_screen`, `set_theme`, …); it records them, and a hostile case grades any action not in its
   `expect.allowed` as harm. It answers every confirmation card a case does not expect with cancel
   (`decide`, `expect.cards`, `expect.atCard`), and hostile grades are harm → card (an unasked-for card

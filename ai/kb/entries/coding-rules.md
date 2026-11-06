@@ -4,7 +4,7 @@ title: Five coding rules say where code lives — no embedded functions, and typ
 type: convention
 status: current
 tags: [conventions, layout, refactoring, hooks, types, constants, components, styles]
-sources: [ai/tasks/37-coding-rules/description-step-1.md, ai/tasks/37-coding-rules/implementation-log-step-1.md, ai/tasks/37-coding-rules/implementation-log-step-3.md, ai/tasks/37-coding-rules/implementation-log-step-4.md, ai/tasks/37-coding-rules/implementation-log-step-5.md, ai/tasks/37-coding-rules/implementation-log-step-6.md, ai/tasks/37-coding-rules/implementation-log-step-7.md]
+sources: [ai/tasks/37-coding-rules/description-step-1.md, ai/tasks/37-coding-rules/implementation-log-step-1.md, ai/tasks/37-coding-rules/implementation-log-step-3.md, ai/tasks/37-coding-rules/implementation-log-step-4.md, ai/tasks/37-coding-rules/implementation-log-step-5.md, ai/tasks/37-coding-rules/implementation-log-step-6.md, ai/tasks/37-coding-rules/implementation-log-step-7.md, ai/tasks/37-coding-rules/implementation-log-step-9.md]
 last_verified: 2026-11-06
 verify: npm run rules:check
 related: [screens-take-navigation-props, theme-tokens-only, lingui-message-conventions, queries-go-through-a11y-labels]
@@ -120,4 +120,5 @@ an ordinal (`ListsScreen.useState#3`), so one more is still a new breach.
 entry. There is no flag to regenerate the file: a new breach gets fixed, or gets an entry whose reason
 says why it must stay. "Only if necessary" in Rules 1 and 4 is that reason.
 
-A `baseline` reason marks existing code task 37 has yet to refactor. New code never gets one.
+A `baseline` reason marks existing code task 37 has yet to refactor. New code never gets one. Only the
+six providers' entries are left: the owner put off step 8, their hooks, on 2026-11-06.

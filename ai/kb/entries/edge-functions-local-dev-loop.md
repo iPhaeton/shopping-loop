@@ -4,7 +4,7 @@ title: Edge Functions, local and cloud — locally a new function needs a full `
 type: environment
 status: current
 tags: [supabase, edge-functions, deno, local, cloud, cors, secrets, deploy]
-sources: [ai/tasks/26-apple-sign-in/implementation-log-step-3.md, ai/tasks/26-apple-sign-in/implementation-log-step-4.md, 9421c3c, 42cd547, ops-2026-10-20, ai/tasks/35-testflight-staging/implementation-log-step-1.md, ai/tasks/36-ai-chat/description-step-1.md, supabase/functions/chat/adapters/types.ts, ai/tasks/36-ai-chat/implementation-log-step-1.md, ai/tasks/36-ai-chat/implementation-log-step-4.md]
+sources: [ai/tasks/26-apple-sign-in/implementation-log-step-3.md, ai/tasks/26-apple-sign-in/implementation-log-step-4.md, 9421c3c, 42cd547, ops-2026-10-20, ai/tasks/35-testflight-staging/implementation-log-step-1.md, ai/tasks/36-ai-chat/description-step-1.md, supabase/functions/chat/adapters/types.ts, ai/tasks/36-ai-chat/implementation-log-step-1.md, ai/tasks/36-ai-chat/implementation-log-step-4.md, ai/tasks/37-coding-rules/implementation-log-step-9.md]
 last_verified: 2026-11-06
 verify: grep -q '^\[edge_runtime.secrets\]' supabase/config.toml && grep -q '^APPLE_SIGN_IN_KEY_ID = "env(APPLE_SIGN_IN_KEY_ID)"' supabase/config.toml && grep -q '^APPLE_SIGN_IN_PRIVATE_KEY = "env(APPLE_SIGN_IN_PRIVATE_KEY)"' supabase/config.toml && ! grep -qE '^APPLE_SIGN_IN_[A-Z_]*=' .env.example && grep -q corsHeaders supabase/functions/delete-account/index.ts && grep -q corsHeaders supabase/functions/chat/index.ts && grep -q '^CHAT_PROVIDER = "env(CHAT_PROVIDER)"' supabase/config.toml && grep -q "LOCAL_SUPABASE_URL = 'http://kong:8000'" supabase/functions/chat/adapters/constants.ts && ! grep -q corsHeaders supabase/functions/store-apple-token/index.ts supabase/functions/reset-apple-sign-in/index.ts && test -z "$(find supabase/functions -name 'deno.json*' -o -name package.json)" && grep -A1 '^\[functions.reset-apple-sign-in\]' supabase/config.toml | grep -q '^verify_jwt = false' && test "$(grep -c '^\[functions\.' supabase/config.toml)" = 1 && grep -q 'auth.getUser(' supabase/functions/_shared/supabase.ts && grep -q 'await callerOf(request)' supabase/functions/delete-account/index.ts && grep -q 'await callerOf(request)' supabase/functions/store-apple-token/index.ts && grep -q '^npx supabase functions deploy --project-ref squnmieznquwjqchhxrc$' README.md
 related: [chat-eval-is-the-owners-paid-run, chat-open-models-run-on-scaleway-only, chat-runs-as-the-caller-conversation-on-the-device, apple-refresh-token-revoked-before-account-deletion, supabase-local-stack, supabase-target-picked-at-runtime, supabase-config-push-sends-the-whole-root]
@@ -48,7 +48,13 @@ and `chat` (the AI assistant, [the decision](chat-runs-as-the-caller-conversatio
   streams server-sent events unbuffered.
 - **Workers die on summed CPU time** (1 s soft / 2 s hard): [chat-eval-is-the-owners-paid-run](chat-eval-is-the-owners-paid-run.md).
 - **`deno` is not on PATH**, so `delete-account`, `store-apple-token` and `reset-apple-sign-in` are
-  verified by request and on the device. `chat`'s pure modules (all but `chat/index.ts`,
+  verified by request and on the device. A function links its whole import graph on its first request,
+  so after a restart a wrong path, or a name the code uses that the target does not export, is 503
+  `BOOT_ERROR`, even in a file that never runs. A wrong import nothing uses is dropped in the
+  transpile and boots: only `tsc` sees that one. A plain account never reaches `delete-account`: the app
+  calls the RPC, and a direct call is 400 `apple_not_linked`. To run it for free, give a local throwaway
+  account an `apple` row in `auth.identities` before it signs in: with no stored token nothing goes to
+  Apple, and the web app's delete answers 204. `chat`'s pure modules (all but `chat/index.ts`,
   `chat/adapters/anthropic.ts` and `openai-compatible.ts`, which import `npm:` or touch `Deno`) use relative `.ts` imports that
   Deno and Jest both resolve, so Jest runs their suites with no config. `npm run typecheck` covers none of `supabase/functions` (tsconfig excludes it, and
   [tsconfig-explicit-types-array](tsconfig-explicit-types-array.md) needs that); check by hand:
