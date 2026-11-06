@@ -1,5 +1,5 @@
-import { profileOf } from './db.ts';
-import { readFailed, type Tool } from './tool.ts';
+import { profileOf } from './db/index.ts';
+import { readFailed, type Tool } from './tool/index.ts';
 
 /**
  * The account tool: what Account shows. The chat reads the name but cannot change it (the owner,

@@ -4,14 +4,14 @@ title: The chat's open-weight models were proven on Scaleway only, six of them; 
 type: environment
 status: current
 tags: [chat, scaleway, mistral, pricing, openai]
-sources: [ai/tasks/36-ai-chat/implementation-log-step-4.md, supabase/functions/chat/adapters/openai-compatible.ts, supabase/functions/chat/usage.ts]
+sources: [ai/tasks/36-ai-chat/implementation-log-step-4.md, supabase/functions/chat/adapters/openai-compatible.ts, supabase/functions/chat/usage/index.ts]
 last_verified: 2026-11-02
-verify: test -f supabase/functions/chat/adapters/openai-compatible.ts && grep -q "'scaleway:mistral-medium-3.5-128b'" supabase/functions/chat/usage.ts && grep -q "'mistral:mistral-small-2603'" supabase/functions/chat/usage.ts && grep -q 'openai@7.45.1' supabase/functions/chat/adapters/openai-compatible.ts
+verify: test -f supabase/functions/chat/adapters/openai-compatible.ts && grep -q "'scaleway:mistral-medium-3.5-128b'" supabase/functions/chat/usage/index.ts && grep -q "'mistral:mistral-small-2603'" supabase/functions/chat/usage/index.ts && grep -q 'openai@7.45.1' supabase/functions/chat/adapters/openai-compatible.ts
 related: [chat-eval-is-the-owners-paid-run, edge-functions-local-dev-loop]
 indexed: false
 ---
 
-The second adapter, `adapters/openai-compatible.ts` with `openaiMessages.ts` (`npm:openai@7.45.1`),
+The second adapter, `adapters/openai-compatible.ts` with `openaiMessages/index.ts` (`npm:openai@7.45.1`),
 was run over HTTP only against Scaleway: `qwen3.5-397b-a17b`, `qwen3-235b-a22b-instruct-2507`,
 `gemma-4-26b-a4b-it`, `gpt-oss-120b`, `mistral-small-3.2-24b-instruct-2506`,
 `mistral-medium-3.5-128b`. The owner chose Mistral on Scaleway because Mistral's own API key needs a

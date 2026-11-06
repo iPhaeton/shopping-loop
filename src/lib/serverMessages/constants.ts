@@ -221,7 +221,7 @@ export const DATABASE_MESSAGES: readonly ServerFailure[] = Object.entries(DATABA
 );
 
 /**
- * The Edge Functions' answers, by code: `FAILURES` in `supabase/functions/_shared/apple.ts`, and
+ * The Edge Functions' answers, by code: `FAILURES` in `supabase/functions/_shared/apple/index.ts`, and
  * `unauthorized` in `_shared/supabase.ts`. Their English is those files' messages exactly. A revoked
  * session's `42501` there is the database's words, and `NOT_DISPLAYED`'s.
  */
@@ -268,7 +268,7 @@ export const EDGE_FUNCTIONS: Record<string, () => string> = {
 export const EDGE_FUNCTION_CODES: readonly string[] = Object.keys(EDGE_FUNCTIONS);
 
 /**
- * The `chat` function's codes (task 36): `FAILURES` in `supabase/functions/chat/protocol.ts`, the
+ * The `chat` function's codes (task 36): `FAILURES` in `supabase/functions/chat/protocol/index.ts`, the
  * stream-only `refused` and `turn_limit` included. Their English is that file's messages exactly.
  *
  * **A table of their own, not `EDGE_FUNCTIONS`**, because `invalid_request` is also an Apple code

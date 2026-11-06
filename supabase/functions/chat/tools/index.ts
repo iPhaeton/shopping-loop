@@ -1,11 +1,11 @@
 import type { ToolCall, ToolResult, ToolSpec } from '../adapters/types.ts';
 import { getAccount } from './account.ts';
-import type { Seen, Waiting } from './cards.ts';
-import { openScreen, openSitePage, setSort, setTheme } from './device.ts';
-import { addItems, listItems, renameItemTool, setItemsDeleted, setItemsDone } from './items.ts';
-import { createList, listLists, renameListTool, setListDeletedTool } from './lists.ts';
-import { answerInvitation, listBlockedPeople, listNotifications, unblockPerson } from './notifications.ts';
-import { SessionRevoked } from './outcome.ts';
+import type { Seen, Waiting } from './cards/index.ts';
+import { openScreen, openSitePage, setSort, setTheme } from './device/index.ts';
+import { addItems, listItems, renameItemTool, setItemsDeleted, setItemsDone } from './items/index.ts';
+import { createList, listLists, renameListTool, setListDeletedTool } from './lists/index.ts';
+import { answerInvitation, listBlockedPeople, listNotifications, unblockPerson } from './notifications/index.ts';
+import { SessionRevoked } from './outcome/index.ts';
 import {
   findPeople,
   invite,
@@ -14,9 +14,9 @@ import {
   removeMemberTool,
   setMemberRoleTool,
   withdrawInvitationTool,
-} from './people.ts';
-import { validate } from './schema.ts';
-import type { Tool, ToolContext } from './tool.ts';
+} from './people/index.ts';
+import { validate } from './schema/index.ts';
+import type { Tool, ToolContext } from './tool/index.ts';
 
 /**
  * Every tool the model may call, in one fixed order. The order is part of the cached prompt prefix
@@ -26,7 +26,7 @@ import type { Tool, ToolContext } from './tool.ts';
  * Together they are every action the signed-in UI offers (D4) **except signing out, signing out
  * everywhere, deleting the account and changing the name**, which the user does on Account (task 36
  * step 6: request 6, and the owner's word for the name).
- * Six calls wait behind a confirmation card (`cards.ts`): invite, role change, remove a member, leave
+ * Six calls wait behind a confirmation card (`cards/index.ts`): invite, role change, remove a member, leave
  * a list, withdraw an invitation, and a block. Everything else runs at once.
  */
 // deno-lint-ignore no-explicit-any

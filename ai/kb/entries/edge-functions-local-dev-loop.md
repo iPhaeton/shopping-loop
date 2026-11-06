@@ -31,7 +31,7 @@ and `chat` (the AI assistant, [the decision](chat-runs-as-the-caller-conversatio
   CHAT_DAILY_LIMIT_USD=0.02 npx supabase start`; a change needs `stop && start`. **An `env()` secret
   whose variable is unset is absent from the container** (`docker exec
   supabase_edge_runtime_shopping-list printenv CHAT_MODEL` exits non-zero), so the function's
-  defaults in `chat/protocol.ts` apply. The local edge runtime's `SUPABASE_URL` is
+  defaults in `chat/protocol/index.ts` apply. The local edge runtime's `SUPABASE_URL` is
   `http://kong:8000`; the free scripted `fake` provider runs only when it equals that
   (`LOCAL_SUPABASE_URL` in `chat/adapters/types.ts`), so it can never run on cloud.
 - **`SUPABASE_SERVICE_ROLE_KEY` is injected** locally (a legacy JWT) and on cloud.
@@ -52,15 +52,16 @@ and `chat` (the AI assistant, [the decision](chat-runs-as-the-caller-conversatio
   `chat/adapters/anthropic.ts` and `openai-compatible.ts`, which import `npm:` or touch `Deno`) use relative `.ts` imports that
   Deno and Jest both resolve, so Jest runs their suites with no config. `npm run typecheck` covers none of `supabase/functions` (tsconfig excludes it, and
   [tsconfig-explicit-types-array](tsconfig-explicit-types-array.md) needs that); check by hand:
-  `find supabase/functions/chat -name '*.ts' ! -name index.ts ! -name anthropic.ts ! -name openai-compatible.ts | xargs npx tsc
+  `find supabase/functions/chat -name '*.ts' ! -path '*/chat/index.ts' ! -path '*/adapters/anthropic.ts' ! -path '*/adapters/openai-compatible.ts' | xargs npx tsc
   --ignoreConfig --noEmit --allowImportingTsExtensions --strict --target esnext --moduleResolution
   bundler --module preserve --lib esnext,dom --skipLibCheck --types node,jest`. The npm-bound
   files need a throwaway tsconfig with absolute `paths` (TS 6 rejects `baseUrl`, TS5101) mapping
   `npm:@supabase/supabase-js@2.112.4/cors` to `node_modules/@supabase/supabase-js/dist/cors.d.mts`,
   `…supabase-js@2.112.4` and `npm:@anthropic-ai/sdk@0.133.0` to their `node_modules` folders (and
   `npm:openai@7.45.1`, [see here](chat-open-models-run-on-scaleway-only.md)), plus a
-  `deno.d.ts` declaring `Deno.serve` and `Deno.env.get`, `types: []`, `moduleResolution: bundler`
-  (`! -name index.ts` also skips `chat/tools/index.ts`, still checked as an import). `npm:` imports
+  `deno.d.ts` declaring `Deno.serve` and `Deno.env.get`, `types: []`, `moduleResolution: bundler`.
+  The three exclusions go by path because a module with a folder ends in `index.ts` too, so a `-name`
+  exclusion would quietly stop checking it. `npm:` imports
   load with no `package.json` or `deno.json`.
 - **From Claude Code's sandbox the host ports time out**: 127.0.0.1:54321/54322 (`curl` exit 28,
   `supabase migration up --local` "Connection timed out"), and running outside the sandbox was denied

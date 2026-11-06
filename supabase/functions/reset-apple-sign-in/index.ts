@@ -1,4 +1,4 @@
-import { AppleFailure, exchangeCode, fail, readCode, revoke } from '../_shared/apple.ts';
+import { AppleFailure, exchangeCode, fail, readCode, revoke } from '../_shared/apple/index.ts';
 
 /**
  * Clears the lock-out a revoke leaves for a few minutes. A device still showing its returning-user

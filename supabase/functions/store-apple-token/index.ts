@@ -1,4 +1,4 @@
-import { AppleFailure, exchangeCode, fail, readCode } from '../_shared/apple.ts';
+import { AppleFailure, exchangeCode, fail, readCode } from '../_shared/apple/index.ts';
 import { callerOf, serviceClient } from '../_shared/supabase.ts';
 
 /**

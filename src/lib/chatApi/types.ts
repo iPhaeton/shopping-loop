@@ -2,7 +2,7 @@ export type ChatScreenName = 'Lists' | 'ListDetail' | 'Sharing' | 'Account' | 'N
 
 export type Direction = 'asc' | 'desc';
 
-/** What the phone knows right now, sent with every message: `protocol.ts`'s `Context`. */
+/** What the phone knows right now, sent with every message: `protocol/index.ts`'s `Context`. */
 export type ChatDeviceContext = {
   locale: string;
   timeZone: string;
@@ -35,7 +35,7 @@ export type ChatCardKind = 'invite' | 'set_role' | 'remove_member' | 'leave_list
 
 /**
  * A call waiting for the user's tap (task 36 step 6): what it would do, and its targets by the names
- * the database gave the server, never the model's (`supabase/functions/chat/tools/cards.ts`). Its id
+ * the database gave the server, never the model's (`supabase/functions/chat/tools/cards/index.ts`). Its id
  * is the call's, which the decision and the outcome name.
  */
 export type ChatCard = {

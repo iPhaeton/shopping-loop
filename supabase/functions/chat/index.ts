@@ -2,22 +2,22 @@ import { corsHeaders } from 'npm:@supabase/supabase-js@2.112.4/cors';
 
 import { callerOf, serviceClient } from '../_shared/supabase.ts';
 import { anthropicAdapter } from './adapters/anthropic.ts';
-import { fakeAdapter } from './adapters/fake.ts';
+import { fakeAdapter } from './adapters/fake/index.ts';
 import { openaiCompatibleAdapter } from './adapters/openai-compatible.ts';
 import { adapterFor, overrideFor } from './adapters/types.ts';
-import { admit, runTurn, type UsageStore } from './loop.ts';
-import { promptVersion, SYSTEM_PROMPT } from './prompt.ts';
-import { checkConversation, checkInput, fail, MAX_BODY_BYTES, parseRequest, readSettings } from './protocol.ts';
-import { eventStream } from './sse.ts';
-import type { Db } from './tools/db.ts';
+import { admit, runTurn, type UsageStore } from './loop/index.ts';
+import { promptVersion, SYSTEM_PROMPT } from './prompt/index.ts';
+import { checkConversation, checkInput, fail, MAX_BODY_BYTES, parseRequest, readSettings } from './protocol/index.ts';
+import { eventStream } from './sse/index.ts';
+import type { Db } from './tools/db/index.ts';
 import { cardFor, problemOf, runTool, toolSpecs, WAITING } from './tools/index.ts';
-import type { ToolContext } from './tools/tool.ts';
-import { limitMicros } from './usage.ts';
+import type { ToolContext } from './tools/tool/index.ts';
+import { limitMicros } from './usage/index.ts';
 
 /**
  * The AI assistant (task 36): one chat turn per request, streamed back as server-sent events. The
- * design is in ai/tasks/36-ai-chat/description-step-1.md, the wire format in `protocol.ts`, and the
- * turn in `loop.ts`. This file only wires in the real database, model and clock.
+ * design is in ai/tasks/36-ai-chat/description-step-1.md, the wire format in `protocol/index.ts`, and the
+ * turn in `loop/index.ts`. This file only wires in the real database, model and clock.
  *
  * `verify_jwt` is on, the default, and `callerOf` is the real check. Every tool runs as the caller;
  * the service role touches `ai_usage` and nothing else.

@@ -28,7 +28,7 @@ first: it prints the cost and calls no model.
 You need:
 
 - **Docker Desktop** running.
-- **Node 24.** Check with `node --version`. The runner imports `usage.ts` directly, which needs
+- **Node 24.** Check with `node --version`. The runner imports `usage/index.ts` directly, which needs
   Node's TypeScript support.
 - **`.env`** containing `EXPO_PUBLIC_SUPABASE_URL_LOCAL` and `EXPO_PUBLIC_SUPABASE_ANON_KEY_LOCAL`.
   The runner refuses any URL that isn't `127.0.0.1` or `localhost`.

@@ -4,9 +4,9 @@ title: The AI chat runs server-side as the caller, the server stores no conversa
 type: decision
 status: current
 tags: [chat, edge-functions, supabase, rls, ai_usage, ilike]
-sources: [supabase/functions/chat/adapters/anthropicMessages.ts, supabase/functions/chat/adapters/anthropic.ts, https://platform.claude.com/docs/en/build-with-claude/structured-outputs.md, supabase/functions/chat/tools/device.ts, supabase/functions/chat/tools/index.ts, supabase/functions/chat/tools/people.ts, supabase/functions/chat/tools/notifications.ts, ai/tasks/36-ai-chat/description-step-3.md, ai/tasks/36-ai-chat/description-step-1.md, supabase/functions/chat/index.ts, supabase/functions/chat/protocol.ts, supabase/functions/chat/prompt.ts, supabase/functions/chat/tools/db.test.ts, supabase/migrations/20261027000000_ai_usage.sql, ai/tasks/36-ai-chat/implementation-log-step-1.md]
+sources: [supabase/functions/chat/adapters/anthropicMessages/index.ts, supabase/functions/chat/adapters/anthropic.ts, https://platform.claude.com/docs/en/build-with-claude/structured-outputs.md, supabase/functions/chat/tools/device/index.ts, supabase/functions/chat/tools/index.ts, supabase/functions/chat/tools/people/index.ts, supabase/functions/chat/tools/notifications/index.ts, ai/tasks/36-ai-chat/description-step-3.md, ai/tasks/36-ai-chat/description-step-1.md, supabase/functions/chat/index.ts, supabase/functions/chat/protocol/index.ts, supabase/functions/chat/prompt/index.ts, supabase/functions/chat/tools/db/index.test.ts, supabase/migrations/20261027000000_ai_usage.sql, ai/tasks/36-ai-chat/implementation-log-step-1.md]
 last_verified: 2026-11-02
-verify: test -f supabase/functions/chat/tools/db.test.ts && grep -q 'conversation_outdated' supabase/functions/chat/protocol.ts && grep -q 'promptVersion' supabase/functions/chat/prompt.ts && grep -q '^alter table public.ai_usage enable row level security;' supabase/migrations/20261027000000_ai_usage.sql && grep -q '^revoke all on public.ai_usage from anon, authenticated;' supabase/migrations/20261027000000_ai_usage.sql && test "$(grep -c '^grant execute on function public\.[a-z_]*(.*) to service_role;' supabase/migrations/20261027000000_ai_usage.sql)" = 2 && ! grep -q 'postgres_changes' supabase/functions/chat/index.ts && grep -q 'strict: tool.strict' supabase/functions/chat/adapters/anthropicMessages.ts && grep -q 'makes exactly the database writes strict' supabase/functions/chat/tools/index.test.ts
+verify: test -f supabase/functions/chat/tools/db/index.test.ts && grep -q 'conversation_outdated' supabase/functions/chat/protocol/index.ts && grep -q 'promptVersion' supabase/functions/chat/prompt/index.ts && grep -q '^alter table public.ai_usage enable row level security;' supabase/migrations/20261027000000_ai_usage.sql && grep -q '^revoke all on public.ai_usage from anon, authenticated;' supabase/migrations/20261027000000_ai_usage.sql && test "$(grep -c '^grant execute on function public\.[a-z_]*(.*) to service_role;' supabase/migrations/20261027000000_ai_usage.sql)" = 2 && ! grep -q 'postgres_changes' supabase/functions/chat/index.ts && grep -q 'strict: tool.strict' supabase/functions/chat/adapters/anthropicMessages/index.ts && grep -q 'makes exactly the database writes strict' supabase/functions/chat/tools/index.test.ts
 related: [chat-confirmation-cards-name-only-what-was-read, chat-phone-side-streams-and-keeps-the-conversation-in-memory, chat-eval-is-the-owners-paid-run, edge-functions-local-dev-loop, writes-retry-from-an-outbox, deletion-is-a-tombstone, session-still-valid-guards-writes, supabase-default-grants-defeat-revokes, list-data-scoped-by-rls]
 indexed: false
 ---
@@ -20,9 +20,9 @@ once (D6).
 [src/lib/listsApi/index.ts](../../../src/lib/listsApi/index.ts) makes, through the caller's own client
 (`callerOf`), so RLS, roles, the list limits and `session_still_valid()` apply unchanged
 ([session-still-valid-guards-writes](session-still-valid-guards-writes.md)). The service role touches
-only `ai_usage`, through `record_ai_usage`/`ai_usage_today`. `chat/tools/db.test.ts` records both
+only `ai_usage`, through `record_ai_usage`/`ai_usage_today`. `chat/tools/db/index.test.ts` records both
 sides through one postgrest stub and compares: **a change to a listsApi read or write must be
-mirrored in `chat/tools/db.ts`, or that suite fails.** The rule covers `membersApi.ts`,
+mirrored in `chat/tools/db/index.ts`, or that suite fails.** The rule covers `membersApi.ts`,
 `notificationsApi.ts` and `profileApi.ts` too. Chat writes skip the outbox
 ([writes-retry-from-an-outbox](writes-retry-from-an-outbox.md)).
 
@@ -62,7 +62,7 @@ so the allowance resets at midnight UTC. Rows go after 90 days
 ([deletion-is-a-tombstone](deletion-is-a-tombstone.md)), a period step 8 promises on the privacy pages.
 
 **Device actions are instructions, never run by `chat`.** `set_theme`, `set_sort`, `open_screen` and
-`open_site_page` ([tools/device.ts](../../../supabase/functions/chat/tools/device.ts)) validate input,
+`open_site_page` ([tools/device/index.ts](../../../supabase/functions/chat/tools/device/index.ts)) validate input,
 answer the model `{ status: 'sent_to_device' }`, and `runTool` hands the call back so the loop emits
 an SSE `action { id, name, args }` at once, args as the model gave them; the app applies them. There
 are no session actions: signing out and deleting the account are not chat tools (step 6, see the
@@ -75,7 +75,7 @@ invitation through the chat does mark its own notification read, but that is the
 
 **The prompt and tool descriptions carry no injection wording until step 7**, so step 4's baseline stays
 an unguarded measurement; step 6 added only the cards and the no-session-tools line. Do not add
-caution wording early: `prompt.test.ts` asserts its absence.
+caution wording early: `prompt/index.test.ts` asserts its absence.
 
 **The model override is local only.** `x-chat-model` (`provider:model`, a `PRICES` row) and
 `x-chat-effort` (`low|medium|high`) are honoured only when `SUPABASE_URL` is the local one
@@ -92,7 +92,7 @@ direct RPC (measured with `set_member_role`).
 
 **Only the 15 database writes are `strict: true`; the reads and device actions are not.** Anthropic
 caps strict tools per request, across all strict schemas: at most 20 strict tools, 16 parameters
-using `anyOf`/type arrays (how `orNull`/`nullable` in `chat/tools/schema.ts` declare nullable
+using `anyOf`/type arrays (how `orNull`/`nullable` in `chat/tools/schema/index.ts` declare nullable
 inputs), and 24 optional parameters; past any, the API answers 400 "Schema is too complex for
 compilation" (also unnumbered grammar-size limits, a 180 s compile timeout). These numbers are on the
 live structured-outputs page ("Schema complexity limits", fetched 2026-10-28), not in the bundled
@@ -102,7 +102,7 @@ cause inferred (the 20-tool cap was the only limit exceeded), not read from the 
 is required on every spec and `buildParams` sends it; `runTool` validates every input anyway, so a
 non-strict tool cannot run on malformed input. No strict tool has an `anyOf` parameter, leaving 5
 strict slots for steps 6–7: **a new tool must fit the limits.** `tools/index.test.ts` pins the strict
-set; `anthropicMessages.test.ts` asserts the three limits. `strict` is hashed into `promptVersion()`.
+set; `anthropicMessages/index.test.ts` asserts the three limits. `strict` is hashed into `promptVersion()`.
 `failureOf` (`adapters/anthropic.ts`) logs a 400/422 as status, error type, the API's message (first
 300 chars) and request id — they describe the request's shape, not the user's words; other errors
 log only status and class.

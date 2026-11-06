@@ -1,11 +1,11 @@
-import type { Effort, FailureCode, Settings } from '../protocol.ts';
-import type { JsonSchema } from '../tools/schema.ts';
-import { priceOf } from '../usage.ts';
+import type { Effort, FailureCode, Settings } from '../protocol/index.ts';
+import type { JsonSchema } from '../tools/schema/index.ts';
+import { priceOf } from '../usage/index.ts';
 
 /**
  * The one thing the loop talks to: a model behind some provider's API. The provider and the model
  * are server settings (`CHAT_PROVIDER`, `CHAT_MODEL`), so changing the model is a secret and a
- * restart, and a new provider is one adapter file, its prices in `usage.ts`, and a case below.
+ * restart, and a new provider is one adapter file, its prices in `usage/index.ts`, and a case below.
  */
 
 /**

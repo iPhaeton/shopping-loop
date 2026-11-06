@@ -1,7 +1,7 @@
 import OpenAI from 'npm:openai@7.45.1';
 
-import type { Settings } from '../protocol.ts';
-import { costMicros, priceOf } from '../usage.ts';
+import type { Settings } from '../protocol/index.ts';
+import { costMicros, priceOf } from '../usage/index.ts';
 import {
   afterAnswer,
   appendAdd,
@@ -13,12 +13,12 @@ import {
   stopOf,
   usageOf,
   validateTranscript,
-} from './openaiMessages.ts';
+} from './openaiMessages/index.ts';
 import { Aborted, ModelFailure, type Add, type ModelAdapter } from './types.ts';
 
 /**
  * Open-weight models on hosts that speak OpenAI's chat-completions API (task 36 step 4): the SDK half
- * of the adapter. What it sends and what it makes of the answer is `openaiMessages.ts`; this file
+ * of the adapter. What it sends and what it makes of the answer is `openaiMessages/index.ts`; this file
  * streams and maps errors. Used for the model comparison only, on the local stack: production stays on
  * Anthropic (D1).
  *

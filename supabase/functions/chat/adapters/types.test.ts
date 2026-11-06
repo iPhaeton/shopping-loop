@@ -1,5 +1,5 @@
-import { readSettings } from '../protocol.ts';
-import { fakeAdapter } from './fake.ts';
+import { readSettings } from '../protocol/index.ts';
+import { fakeAdapter } from './fake/index.ts';
 import { adapterFor, LOCAL_SUPABASE_URL, overrideFor, type ModelAdapter } from './types.ts';
 
 const CLOUD = 'https://gvosanjceygakbubjfkv.supabase.co';

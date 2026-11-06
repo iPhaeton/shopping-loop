@@ -1,8 +1,8 @@
-import * as db from './db.ts';
+import * as db from './db/index.ts';
 import { runTool } from './index.ts';
 
-jest.mock('./db.ts', () => {
-  const actual = jest.requireActual('./db.ts');
+jest.mock('./db/index.ts', () => {
+  const actual = jest.requireActual('./db/index.ts');
   return { ...actual, profileOf: jest.fn() };
 });
 

@@ -308,7 +308,7 @@ describe('deleting the account', () => {
       });
     });
 
-    /** The sentences `delete-account` can answer with (`supabase/functions/_shared/apple.ts`), which
+    /** The sentences `delete-account` can answer with (`supabase/functions/_shared/apple/index.ts`), which
      * reach the banner as they are. */
     it.each([
       "This account doesn't sign in with Apple.",

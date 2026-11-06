@@ -4,9 +4,9 @@ title: The chat on the phone streams through expo/fetch in chatApi.ts, keeps the
 type: decision
 status: current
 tags: [chat, expo, sse, state, web]
-sources: [ai/tasks/36-ai-chat/implementation-log-step-5.md, ai/tasks/36-ai-chat/description-step-5.md, src/lib/chatApi/index.ts, src/lib/sse/index.ts, src/state/ChatContext/index.tsx, supabase/functions/chat/sse.ts, supabase/functions/chat/loop.ts]
+sources: [ai/tasks/36-ai-chat/implementation-log-step-5.md, ai/tasks/36-ai-chat/description-step-5.md, src/lib/chatApi/index.ts, src/lib/sse/index.ts, src/state/ChatContext/index.tsx, supabase/functions/chat/sse/index.ts, supabase/functions/chat/loop/index.ts]
 last_verified: 2026-11-06
-verify: grep -q 'streamChat' src/lib/chatApi/index.ts && grep -q "from 'expo/fetch'" src/lib/chatApi/index.ts && grep -q 'export const SUPABASE_URL' src/lib/supabase.ts && grep -q 'signal.aborted' supabase/functions/chat/loop.ts && ! grep -q 'useReducer(' src/state/ChatContext/index.tsx && ! grep -qE "from '.*/lib/" src/components/ChatButton/index.tsx src/components/ConsentSheet/index.tsx
+verify: grep -q 'streamChat' src/lib/chatApi/index.ts && grep -q "from 'expo/fetch'" src/lib/chatApi/index.ts && grep -q 'export const SUPABASE_URL' src/lib/supabase.ts && grep -q 'signal.aborted' supabase/functions/chat/loop/index.ts && ! grep -q 'useReducer(' src/state/ChatContext/index.tsx && ! grep -qE "from '.*/lib/" src/components/ChatButton/index.tsx src/components/ConsentSheet/index.tsx
 related: [chat-confirmation-cards-name-only-what-was-read, chat-runs-as-the-caller-conversation-on-the-device, screens-take-navigation-props, session-revoked-write-redirects, component-suite-earned-by-owned-logic, supabase-client-module-boundary]
 indexed: false
 ---
@@ -27,7 +27,7 @@ still the only `useReducer`) and is mounted inside `ListsForSignedInUser`, so si
 the reply; the owner delegated that choice to step 5, reason in `ChatContext.tsx`'s doc comment.
 
 **Stop does not stop the server at once.** The app aborts its fetch immediately, but the function
-learns the client left only at its next write to the stream (`sse.ts`), and `loop.ts` checks
+learns the client left only at its next write to the stream (`sse/index.ts`), and `loop/index.ts` checks
 `signal.aborted` only before the next model call. So the model call in flight finishes and that call's
 tools run: a fake turn with `waitMs: 15000` logged `chat turn: aborted calls=1 wrote=true`, and its
 `add_items` landed ~15 s after Stop — after the app's "Stopped. Changes made so far are kept." and its

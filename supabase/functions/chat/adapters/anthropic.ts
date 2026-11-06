@@ -1,13 +1,13 @@
 import Anthropic from 'npm:@anthropic-ai/sdk@0.133.0';
 
-import type { Settings } from '../protocol.ts';
-import { costMicros, priceOf } from '../usage.ts';
-import { afterAnswer, appendAdd, buildParams, stopOf, usageOf, validateTranscript } from './anthropicMessages.ts';
+import type { Settings } from '../protocol/index.ts';
+import { costMicros, priceOf } from '../usage/index.ts';
+import { afterAnswer, appendAdd, buildParams, stopOf, usageOf, validateTranscript } from './anthropicMessages/index.ts';
 import { Aborted, ModelFailure, type ModelAdapter } from './types.ts';
 
 /**
  * Claude on Anthropic's own API (D1): the SDK half of the adapter. What it sends and what it makes
- * of the answer is `anthropicMessages.ts`; this file streams and maps errors.
+ * of the answer is `anthropicMessages/index.ts`; this file streams and maps errors.
  *
  * The key is `CHAT_ANTHROPIC_API_KEY`, passed explicitly so the SDK's default lookup never applies.
  * It belongs to a dedicated workspace with its own spend limit, and never to a file in the repo.

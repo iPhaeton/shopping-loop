@@ -58,7 +58,7 @@ function raisedByTheDatabase(): ServerFailure[] {
 /** `FAILURES` in the Apple half, and the session refusals in `_shared/supabase.ts`. */
 function answeredByTheEdgeFunctions(): { mapped: ServerFailure[]; revoked: ServerFailure[] } {
   const shared = join(ROOT, 'supabase', 'functions', '_shared');
-  const apple = readFileSync(join(shared, 'apple.ts'), 'utf8');
+  const apple = readFileSync(join(shared, 'apple/index.ts'), 'utf8');
   const failures = apple.slice(apple.indexOf('const FAILURES = {'), apple.indexOf('} as const;'));
   const mapped = [...failures.matchAll(/(\w+):\s*\{\s*status:\s*\d+,\s*message:\s*("(?:[^"\\]|\\.)*")/g)].map(
     ([, code, message]) => ({ code, message: JSON.parse(message) as string })
@@ -73,11 +73,11 @@ function answeredByTheEdgeFunctions(): { mapped: ServerFailure[]; revoked: Serve
 }
 
 /**
- * `FAILURES` in the `chat` function (task 36), sliced the way `apple.ts`'s is. Its messages are quoted
+ * `FAILURES` in the `chat` function (task 36), sliced the way `apple/index.ts`'s is. Its messages are quoted
  * either way, and the stream-only codes have `status: null`.
  */
 function answeredByTheChat(): ServerFailure[] {
-  const protocol = readFileSync(join(ROOT, 'supabase', 'functions', 'chat', 'protocol.ts'), 'utf8');
+  const protocol = readFileSync(join(ROOT, 'supabase', 'functions', 'chat', 'protocol/index.ts'), 'utf8');
   const start = protocol.indexOf('const FAILURES = {');
   const failures = protocol.slice(start, protocol.indexOf('} as const;', start));
   return [

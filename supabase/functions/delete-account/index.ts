@@ -1,6 +1,6 @@
 import { corsHeaders } from 'npm:@supabase/supabase-js@2.112.4/cors';
 
-import { AppleFailure, fail, revoke } from '../_shared/apple.ts';
+import { AppleFailure, fail, revoke } from '../_shared/apple/index.ts';
 import { callerOf, serviceClient } from '../_shared/supabase.ts';
 
 /**

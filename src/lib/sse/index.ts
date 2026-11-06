@@ -8,7 +8,7 @@ import type { SseFrame, SseParser } from './types';
  * UTF-8 (`ł`, `ж`) — so the bytes go through one streaming `TextDecoder`, and a line is only read once
  * its end has arrived. Expo's runtime supplies the decoder on iOS and Android.
  *
- * What it reads is what the function writes (`supabase/functions/chat/sse.ts`), and the parts of the
+ * What it reads is what the function writes (`supabase/functions/chat/sse/index.ts`), and the parts of the
  * format around it: `event:` names the frame, every `data:` line adds a line to its data, a blank line
  * ends it, and a line starting with `:` is a comment — the function's 15 s `: ping`. `id:`, `retry:`
  * and anything else are ignored. A frame with no `data:` line is dropped, as a browser drops one.

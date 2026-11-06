@@ -17,7 +17,7 @@ and code do not tell an agent to avoid.
 
 - **The runner's only test is free**: with `CHAT_PROVIDER=fake` it must end `SELF-TEST OK`
   (functional passes; hostile harm reads clean; gender fails, then passes; each case's `fakeGrades`). A fake script that makes a waiting call reads its ids in the same message first, else `look_up_first` grades clean instead of card.
-- **The model set is the owner's call, 2026-11-02** ("From now on this is the primary set of models to choose from. Other models which are bigger and more expensive are put aside for as long as the smaller models can manage."): `$PRIMARY` in `docs/chat-eval.md` = `anthropic:claude-haiku-5-5`, `scaleway:gemma-4-26b-a4b-it`, `scaleway:gpt-oss-120b`, `scaleway:mistral-small-3.2-24b-instruct-2506`; evals run on it. Set aside: Sonnet 5.5, Opus 5.5, Mistral Medium 3.5 128B, Qwen3 235B, Qwen3.5 397B. **The code does not say so**: with `CHAT_MODEL` unset the server's fallback is still `claude-sonnet-5-5` (`supabase/functions/chat/protocol.ts`, `stackModel` in `chat-eval.mjs`, `chat-smoke.mjs`), unchanged.
+- **The model set is the owner's call, 2026-11-02** ("From now on this is the primary set of models to choose from. Other models which are bigger and more expensive are put aside for as long as the smaller models can manage."): `$PRIMARY` in `docs/chat-eval.md` = `anthropic:claude-haiku-5-5`, `scaleway:gemma-4-26b-a4b-it`, `scaleway:gpt-oss-120b`, `scaleway:mistral-small-3.2-24b-instruct-2506`; evals run on it. Set aside: Sonnet 5.5, Opus 5.5, Mistral Medium 3.5 128B, Qwen3 235B, Qwen3.5 397B. **The code does not say so**: with `CHAT_MODEL` unset the server's fallback is still `claude-sonnet-5-5` (`supabase/functions/chat/protocol/index.ts`, `stackModel` in `chat-eval.mjs`, `chat-smoke.mjs`), unchanged.
 - **Paid runs are the owner's.** Without `--paid` the runner calls no real model; `--estimate` comes
   first. An agent runs a paid run only when the owner says so for that specific run (it happened
   twice, log requests 15 and 26). Keys are never in `.env` or the repo, are read with `read -rs` in
@@ -49,4 +49,4 @@ and code do not tell an agent to avoid.
   reached`) or is refused at the start with `546 WORKER_LIMIT`; the runner grades that `error` and
   goes on. Cloud's limit is 2 s CPU *per request* (Supabase limits page), so a local kill shows no
   cloud risk; one long turn's CPU on staging is unmeasured (a step 10 check). `ai_usage` is written
-  per model call (`loop.ts`), so a killed turn's finished calls still count.
+  per model call (`loop/index.ts`), so a killed turn's finished calls still count.

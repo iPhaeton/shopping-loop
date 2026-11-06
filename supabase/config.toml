@@ -411,13 +411,13 @@ inspector_port = 8083
 deno_version = 2
 
 [edge_runtime.secrets]
-# The Sign in with Apple key (task 26 step 3), which `supabase/functions/_shared/apple.ts` signs its
+# The Sign in with Apple key (task 26 step 3), which `supabase/functions/_shared/apple/index.ts` signs its
 # client secret with. Resolved at `npx supabase start` from the gitignored `.env`; `.env.example`
 # says where each comes from. Unset, all three functions answer `apple_not_configured` once they
 # reach Apple.
 APPLE_SIGN_IN_KEY_ID = "env(APPLE_SIGN_IN_KEY_ID)"
 APPLE_SIGN_IN_PRIVATE_KEY = "env(APPLE_SIGN_IN_PRIVATE_KEY)"
-# The AI assistant's settings (task 36 step 1), which `supabase/functions/chat/protocol.ts` reads. An
+# The AI assistant's settings (task 36 step 1), which `supabase/functions/chat/protocol/index.ts` reads. An
 # unset one takes its default there. Locally they come from the shell at `npx supabase start`, e.g.
 # `CHAT_PROVIDER=fake npx supabase start`; a change needs `stop && start`. The key is never in `.env`
 # or any file in the repo: the owner puts it in the shell for a paid run. Unset, the default provider
