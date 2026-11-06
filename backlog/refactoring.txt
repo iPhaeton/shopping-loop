@@ -1,0 +1,9 @@
+1. No embedded functions or components.
+Embedded functions shoould be avoided and are allowed only if they are necessary for some reason.
+2. Split types from code. The types should be defined in separate files.
+3. Split hooks from components. 
+In the UI, the custom hooks should be defined in separate files and be imported to the components.
+4. Split components into files.
+In the UI, in general, only one component should be defined in a single file.
+More than one component in a file are allowed only if necessary.
+5. Constants should be defined in separate files.

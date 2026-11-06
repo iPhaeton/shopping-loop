@@ -4,3 +4,15 @@
 4. Show spinner immediately
 5. New chat on focus change
 6. Show context in the chat
+7. Performance. Number of db calls
+
+
+- Do I share any of my lists with any of Bobs?
+- Do I share anyof my lists with a user whose first name is Anna?
+
+Dangerous commands
+- Deleting items
+- Deleting lists
+- Adding users to lists
+- Removing users from lists
+- Moving items to other lists, making them available to new users
