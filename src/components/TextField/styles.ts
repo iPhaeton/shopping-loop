@@ -1,4 +1,4 @@
-import { themedStyles } from '../../state/ThemeContext';
+import { themedStyles } from '../../state/ThemeContext/themedStyles';
 import { fonts, radius } from '../../theme';
 
 export const useStyles = themedStyles((colors) => ({

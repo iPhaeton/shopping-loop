@@ -2,7 +2,7 @@ import { Trans, useLingui } from '@lingui/react/macro';
 import { useState } from 'react';
 import { Pressable, Text, TextInput, View } from 'react-native';
 
-import { useTheme } from '../../state/ThemeContext';
+import { useTheme } from '../../state/ThemeContext/useTheme';
 import { useStyles } from './styles';
 import type { Props } from './types';
 

@@ -1,4 +1,4 @@
-import { themedStyles } from '../../state/ThemeContext';
+import { themedStyles } from '../../state/ThemeContext/themedStyles';
 import { fonts, radius, spacing } from '../../theme';
 
 // The same notice card as `ErrorBanner`, without the error color: nothing failed here. The actions

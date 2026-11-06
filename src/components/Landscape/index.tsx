@@ -2,7 +2,7 @@ import { useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Circle, Defs, G, LinearGradient, Path, RadialGradient, Rect, Stop, Svg } from 'react-native-svg';
 
-import { useTheme } from '../../state/ThemeContext';
+import { useTheme } from '../../state/ThemeContext/useTheme';
 import { STARS } from '../Sky/constants';
 import {
   BIRDS,

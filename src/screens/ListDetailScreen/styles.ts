@@ -1,4 +1,4 @@
-import { themedStyles } from '../../state/ThemeContext';
+import { themedStyles } from '../../state/ThemeContext/themedStyles';
 import { fonts, radius, spacing } from '../../theme';
 import { OVERSCROLL_SKY } from './constants';
 

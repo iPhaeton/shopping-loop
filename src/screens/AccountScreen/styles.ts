@@ -1,4 +1,4 @@
-import { themedStyles } from '../../state/ThemeContext';
+import { themedStyles } from '../../state/ThemeContext/themedStyles';
 import { fonts, spacing } from '../../theme';
 
 // Measured off the Account mockups: cards at x 20–370, 10pt apart, content 21pt in from their
@@ -71,17 +71,6 @@ export const useStyles = themedStyles((colors) => ({
   appearanceCard: {
     paddingTop: 17,
     paddingBottom: 21,
-  },
-  // The assistant's card (task 36 step 2): its label and value as the name's, the switch opposite.
-  assistantCard: {
-    paddingBottom: 16,
-  },
-  assistantNote: {
-    marginTop: 8,
-  },
-  assistantError: {
-    marginHorizontal: 0,
-    marginTop: 10,
   },
   appearanceRow: {
     flexDirection: 'row',

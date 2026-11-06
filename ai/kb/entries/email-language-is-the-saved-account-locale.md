@@ -1,12 +1,12 @@
 ---
 id: email-language-is-the-saved-account-locale
-title: The sign-in code email's language is the account's saved user_metadata.locale — sent with a new address's code request, kept current by useAccountLocale in App.tsx, so a signed-out user gets their last session's language
+title: The sign-in code email's language is the account's saved user_metadata.locale — sent with a new address's code request, kept current by useAccountLocale, which App.tsx mounts, so a signed-out user gets their last session's language
 type: decision
 status: current
 tags: [i18n, auth, email, otp, supabase]
-sources: [ai/tasks/29-languages/implementation-log-step-6.md, 1b1ded3, src/state/SessionContext/index.tsx, src/state/useAccountLocale.ts, App.tsx]
+sources: [ai/tasks/29-languages/implementation-log-step-6.md, 1b1ded3, src/state/SessionContext/index.tsx, src/state/useAccountLocale.ts, App.tsx, src/components/AccountLocale/index.tsx]
 last_verified: 2026-11-06
-verify: grep -q '^  useAccountLocale();' App.tsx && grep -q '<AccountLocale />' App.tsx && ! grep -qE '^import .*useAccountLocale|^ *useAccountLocale\(\)' src/state/SessionContext/index.tsx && grep -q 'isAppLocale(locale) && { data: { locale } }' src/state/SessionContext/index.tsx && grep -q 'isAppLocale(active)' src/state/useAccountLocale.ts && grep -q 'saveUserMetadata({ locale: active })' src/state/useAccountLocale.ts
+verify: grep -q '^  useAccountLocale();' src/components/AccountLocale/index.tsx && grep -q '<AccountLocale />' App.tsx && ! grep -qE '^import .*useAccountLocale|^ *useAccountLocale\(\)' src/state/SessionContext/index.tsx && grep -q 'isAppLocale(locale) && { data: { locale } }' src/state/SessionContext/index.tsx && grep -q 'isAppLocale(active)' src/state/useAccountLocale.ts && grep -q 'saveUserMetadata({ locale: active })' src/state/useAccountLocale.ts
 related: [user-metadata-writes-are-serialized, otp-email-templates-carry-the-code]
 indexed: false
 ---
@@ -27,9 +27,9 @@ and the app keeps that value at the language it shows:
 email is in the language of their last session. The first email after they change the device's
 language arrives in the old one. Apple and Google sign-ins never send this email.
 
-**The hook is mounted in `App.tsx`, not inside `SessionProvider`.** Seven test suites render
-`SessionProvider` with a session and an `auth` mock that has no `updateUser`, and a write from inside
-the provider would break them all. Keep it outside.
+**The hook is mounted from `App.tsx`, through `AccountLocale`, not inside `SessionProvider`.** Seven
+test suites render `SessionProvider` with a session and an `auth` mock that has no `updateUser`, and a
+write from inside the provider would break them all. Keep it outside.
 
 Every write goes through `saveUserMetadata`, never a bare `updateUser`, because it can race Apple's
 name save ([user-metadata-writes-are-serialized](user-metadata-writes-are-serialized.md)).

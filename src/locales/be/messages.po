@@ -303,7 +303,7 @@ msgid "Add an item"
 msgstr "Дадаць пазіцыю"
 
 #. An example request to the AI assistant, on a new chat: tapping it puts it in the box to edit and send. Fits about 30 characters (26 in Cyrillic): one pill wide. A request a person would type; it names no list and no person.
-#: src/screens/ChatScreen/index.tsx
+#: src/screens/ChatScreen/Intro/index.tsx
 msgid "Add milk and eggs to my list"
 msgstr ""
 
@@ -689,7 +689,7 @@ msgid "Go back and pick a list from the list screen."
 msgstr "Вярніцеся і выберыце спіс на экране спісаў."
 
 #. The first card of a new AI assistant chat: what it is and what it can do. It says it is an AI and can be wrong; never give it a name or a gender.
-#: src/screens/ChatScreen/index.tsx
+#: src/screens/ChatScreen/Intro/index.tsx
 msgid "I'm an AI assistant for your lists. I can add, tick off and remove items, make and share lists, and change settings, all from a message. I can get things wrong, so check what I've done."
 msgstr ""
 
@@ -1064,7 +1064,7 @@ msgid "Off"
 msgstr "Выключана"
 
 #. The AI assistant's state on Account, under its name: turned off. A short word.
-#: src/screens/AccountScreen/index.tsx
+#: src/screens/AccountScreen/AssistantCard/index.tsx
 msgctxt "setting"
 msgid "Off"
 msgstr ""
@@ -1080,7 +1080,7 @@ msgid "Oldest first"
 msgstr "Спачатку старыя"
 
 #. The AI assistant's state on Account, under its name: turned on. A short word.
-#: src/screens/AccountScreen/index.tsx
+#: src/screens/AccountScreen/AssistantCard/index.tsx
 msgctxt "setting"
 msgid "On"
 msgstr ""
@@ -1383,7 +1383,7 @@ msgid "Share"
 msgstr "Дзяліцца"
 
 #. An example request to the AI assistant, on a new chat: tapping it puts it in the box to edit and send. Fits about 30 characters (26 in Cyrillic): one pill wide. A request a person would type; it names no list and no person.
-#: src/screens/ChatScreen/index.tsx
+#: src/screens/ChatScreen/Intro/index.tsx
 msgid "Share a list with a friend"
 msgstr ""
 
@@ -1512,7 +1512,7 @@ msgid "Support"
 msgstr "Падтрымка"
 
 #. An example request to the AI assistant, on a new chat: tapping it puts it in the box to edit and send. Fits about 30 characters (26 in Cyrillic): one pill wide. A request a person would type; it names no list and no person.
-#: src/screens/ChatScreen/index.tsx
+#: src/screens/ChatScreen/Intro/index.tsx
 msgid "Switch to the night theme"
 msgstr ""
 
@@ -1730,7 +1730,7 @@ msgid "Try again"
 msgstr "Паўтарыць"
 
 #. A small heading on a new AI assistant chat, above example requests to tap.
-#: src/screens/ChatScreen/index.tsx
+#: src/screens/ChatScreen/Intro/index.tsx
 msgid "Try asking"
 msgstr ""
 
@@ -1790,7 +1790,7 @@ msgid "We'll email you a six-digit code. No password needed."
 msgstr "Мы адправім вам шасцізначны код па электроннай пошце. Пароль не патрэбны."
 
 #. An example request to the AI assistant, on a new chat: tapping it puts it in the box to edit and send. Fits about 30 characters (26 in Cyrillic): one pill wide. A request a person would type; it names no list and no person.
-#: src/screens/ChatScreen/index.tsx
+#: src/screens/ChatScreen/Intro/index.tsx
 msgid "What's still left to buy?"
 msgstr ""
 
@@ -1971,7 +1971,7 @@ msgid "Your account was deleted."
 msgstr "Ваш уліковы запіс выдалены."
 
 #. Under the AI assistant switch on Account: where messages go, and what turning it off does. Anthropic is a company name: never translate it.
-#: src/screens/AccountScreen/index.tsx
+#: src/screens/AccountScreen/AssistantCard/index.tsx
 msgid "Your messages, and what the assistant reads to answer them, go to Anthropic. Turning it off clears the chat."
 msgstr ""
 

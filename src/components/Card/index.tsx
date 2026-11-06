@@ -1,8 +1,8 @@
 import { BlurView } from 'expo-blur';
 import { Platform, StyleSheet, View } from 'react-native';
 
-import { useTheme } from '../../state/ThemeContext';
-import { useBlurTarget } from '../Backdrop';
+import { useTheme } from '../../state/ThemeContext/useTheme';
+import { useBlurTarget } from '../Backdrop/useBlurTarget';
 import { useStyles } from './styles';
 import type { Props } from './types';
 

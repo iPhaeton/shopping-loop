@@ -1,4 +1,4 @@
-import { themedStyles } from '../../state/ThemeContext';
+import { themedStyles } from '../../state/ThemeContext/themedStyles';
 import { CEL_RIGHT, HILL_H } from './constants';
 
 export const useStyles = themedStyles(() => ({

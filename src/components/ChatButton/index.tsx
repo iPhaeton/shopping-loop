@@ -2,7 +2,7 @@ import { useLingui } from '@lingui/react';
 import { Pressable } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { useTheme } from '../../state/ThemeContext';
+import { useTheme } from '../../state/ThemeContext/useTheme';
 import { assistantName } from '../assistantName';
 import { ChatIcon } from '../icons';
 import { useKeyboardShown } from '../useKeyboardShown';

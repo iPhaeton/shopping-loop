@@ -1,7 +1,5 @@
 import {
-  createContext,
   useCallback,
-  useContext,
   useEffect,
   useMemo,
   useRef,
@@ -10,16 +8,15 @@ import {
 import { AppState, Platform } from 'react-native';
 
 import { fetchUnreadCount } from '../../lib/notificationsApi';
-import { useLists } from '../ListsContext';
+import { useLists } from '../ListsContext/useLists';
 import { NUDGE_DEBOUNCE_MS } from './constants';
-import type { NotificationsContextValue, Props } from './types';
-
-const NotificationsContext = createContext<NotificationsContextValue | null>(null);
+import { NotificationsContext } from './context';
+import type { Props } from './types';
 
 /**
- * The unread count behind the Lists screen's bell. Mounted inside `ListsProvider` (see `App.tsx`),
- * so it lives and dies with the signed-in account, and it hears the database through that provider's
- * one channel (`lastNotificationsNudge`) rather than opening a second.
+ * The unread count behind the Lists screen's bell. Mounted inside `ListsProvider` (see
+ * `ListsForSignedInUser`), so it lives and dies with the signed-in account, and it hears the database
+ * through that provider's one channel (`lastNotificationsNudge`) rather than opening a second.
  *
  * Read on mount, on coming back to the app, and once per burst of nudges. The count is never
  * computed here — not even set to 0 when the screen marks a page read — because the server's answer
@@ -82,10 +79,4 @@ export function NotificationsProvider({ children }: Props) {
   const value = useMemo(() => ({ unread, refreshUnread }), [unread, refreshUnread]);
 
   return <NotificationsContext.Provider value={value}>{children}</NotificationsContext.Provider>;
-}
-
-export function useNotifications(): NotificationsContextValue {
-  const value = useContext(NotificationsContext);
-  if (!value) throw new Error('useNotifications must be used inside a <NotificationsProvider>');
-  return value;
 }

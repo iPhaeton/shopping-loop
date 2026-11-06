@@ -16,7 +16,8 @@ import {
 import { subscribeToChanges } from '../../lib/listsChannel';
 import type { ListDetailScreenProps } from '../../navigation/types';
 import type { Item, List, Role } from '../../state/types';
-import { ListsProvider, useLists } from '../../state/ListsContext';
+import { ListsProvider } from '../../state/ListsContext';
+import { useLists } from '../../state/ListsContext/useLists';
 import { SortProvider } from '../../state/SortContext';
 import { ListDetailScreen } from './index';
 

@@ -1,4 +1,4 @@
-import { themedStyles } from '../../state/ThemeContext';
+import { themedStyles } from '../../state/ThemeContext/themedStyles';
 import { fonts, radius } from '../../theme';
 import { COMPOSER_LINE, COMPOSER_MAX_LINES, COMPOSER_PAD } from './constants';
 
@@ -53,28 +53,6 @@ export const useStyles = themedStyles((colors) => ({
     paddingVertical: 12,
     gap: 12,
   },
-  userRow: {
-    flexDirection: 'row',
-    justifyContent: 'flex-end',
-    paddingLeft: 56,
-  },
-  bubble: {
-    flexShrink: 1,
-    paddingHorizontal: 14,
-    paddingVertical: 10,
-    borderRadius: radius.lg,
-    backgroundColor: colors.primary,
-  },
-  userText: {
-    fontFamily: fonts.sans,
-    fontSize: 17,
-    lineHeight: 23,
-    color: colors.onPrimary,
-  },
-  reply: {
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-  },
   replyText: {
     fontFamily: fonts.sans,
     fontSize: 17,
@@ -86,55 +64,11 @@ export const useStyles = themedStyles((colors) => ({
     fontSize: 15,
     lineHeight: 21,
   },
-  aside: {
-    paddingLeft: 4,
-  },
-  note: {
-    textAlign: 'center',
-  },
   working: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
     paddingLeft: 4,
-  },
-  error: {
-    marginHorizontal: 0,
-    marginTop: 0,
-  },
-  notice: {
-    paddingHorizontal: 16,
-    paddingVertical: 14,
-  },
-  noticeText: {
-    fontFamily: fonts.sans,
-    fontSize: 16,
-    lineHeight: 22,
-    color: colors.text,
-  },
-  noticeAction: {
-    marginTop: 12,
-    alignSelf: 'flex-start',
-  },
-  dim: {
-    opacity: 0.45,
-  },
-  intro: {
-    paddingHorizontal: 16,
-    paddingTop: 14,
-    paddingBottom: 16,
-  },
-  tryAsking: {
-    marginTop: 14,
-    fontFamily: fonts.sans,
-    fontSize: 14,
-    lineHeight: 19,
-    color: colors.textSecondary,
-  },
-  examples: {
-    marginTop: 8,
-    gap: 8,
-    alignItems: 'flex-start',
   },
   composerSlot: {
     paddingTop: 8,

@@ -1,20 +1,17 @@
 import { I18nProvider } from '@lingui/react';
 import * as SplashScreen from 'expo-splash-screen';
-import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
-import type { Props } from './src/components/ListsForSignedInUser/types';
+import { AccountLocale } from './src/components/AccountLocale';
+import { ListsForSignedInUser } from './src/components/ListsForSignedInUser';
 import { StagingMarker } from './src/components/StagingMarker';
+import { ThemedStatusBar } from './src/components/ThemedStatusBar';
 import { i18n } from './src/i18n';
 import { onStaging } from './src/lib/supabaseTarget';
 import { RootNavigator } from './src/navigation/RootNavigator';
-import { ChatProvider } from './src/state/ChatContext';
-import { ListsProvider } from './src/state/ListsContext';
-import { NotificationsProvider } from './src/state/NotificationsContext';
-import { SessionProvider, useSession } from './src/state/SessionContext';
+import { SessionProvider } from './src/state/SessionContext';
 import { SortProvider } from './src/state/SortContext';
-import { ThemeProvider, useTheme } from './src/state/ThemeContext';
-import { useAccountLocale } from './src/state/useAccountLocale';
+import { ThemeProvider } from './src/state/ThemeContext';
 
 /**
  * The native launch screen stays up until the app's first screen is fully drawn — `hideSplash`
@@ -53,44 +50,5 @@ export default function App() {
         </ThemeProvider>
       </SafeAreaProvider>
     </I18nProvider>
-  );
-}
-
-/** Saves the app's language on the signed-in account, for the sign-in code email. Draws nothing. */
-function AccountLocale() {
-  useAccountLocale();
-  return null;
-}
-
-/** Dark icons on the day sky, light ones on the night sky. */
-function ThemedStatusBar() {
-  const { scheme } = useTheme();
-  return <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />;
-}
-
-/**
- * The list provider exists only while somebody is signed in. That is what lets it fetch on mount
- * without consulting the session, and what discards one account's lists on sign-out: the provider
- * unmounts and its state goes with it. `key` covers the case of a different account signing in
- * without the first provider ever unmounting.
- *
- * The same id also goes in as a prop, because the outbox and the cached rows are stored per user
- * and two accounts share one device's disk.
- *
- * The unread count lives inside it for the same reason, and hears the database through its channel.
- * So does the AI assistant's conversation (task 36): it reads both, and a sign-out ends it (D7).
- */
-function ListsForSignedInUser({ children }: Props) {
-  const { state, signOut } = useSession();
-
-  if (state.status !== 'signedIn') return <>{children}</>;
-
-  const userId = state.session.user.id;
-  return (
-    <ListsProvider key={userId} userId={userId} onSessionRevoked={() => void signOut('revoked')}>
-      <NotificationsProvider>
-        <ChatProvider>{children}</ChatProvider>
-      </NotificationsProvider>
-    </ListsProvider>
   );
 }

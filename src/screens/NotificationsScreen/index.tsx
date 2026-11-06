@@ -16,7 +16,8 @@ import { HorizonFooter } from '../../components/HorizonFooter';
 import { ChevronIcon } from '../../components/icons';
 import { PillButton } from '../../components/PillButton';
 import { ScreenHeader } from '../../components/ScreenHeader';
-import { ScreenSky } from '../../components/Sky';
+import { ScreenSky } from '../../components/ScreenSky';
+import { Separator } from '../../components/Separator';
 import { spokenList } from '../../i18n/spokenList';
 import { ago } from '../../lib/ago';
 import { chatAvailable } from '../../lib/supabaseTarget';
@@ -33,10 +34,10 @@ import {
 } from '../../lib/notificationsApi/constants';
 import type { Notification, NotificationCursor } from '../../lib/notificationsApi/types';
 import type { NotificationsScreenProps } from '../../navigation/types';
-import { useLists } from '../../state/ListsContext';
-import { useNotifications } from '../../state/NotificationsContext';
-import { useSession } from '../../state/SessionContext';
-import { useTheme } from '../../state/ThemeContext';
+import { useLists } from '../../state/ListsContext/useLists';
+import { useNotifications } from '../../state/NotificationsContext/useNotifications';
+import { useSession } from '../../state/SessionContext/useSession';
+import { useTheme } from '../../state/ThemeContext/useTheme';
 import type { Role } from '../../state/types';
 import { NONE, NUDGE_DEBOUNCE_MS } from './constants';
 import { useStyles } from './styles';
@@ -561,8 +562,4 @@ export function NotificationsScreen({ navigation }: NotificationsScreenProps) {
       {chatAvailable() ? <ChatButton onPress={() => navigation.navigate('Chat')} /> : null}
     </Backdrop>
   );
-}
-
-function Separator() {
-  return <View style={{ height: 10 }} />;
 }

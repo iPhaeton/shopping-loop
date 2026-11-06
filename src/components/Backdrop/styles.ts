@@ -1,4 +1,4 @@
-import { themedStyles } from '../../state/ThemeContext';
+import { themedStyles } from '../../state/ThemeContext/themedStyles';
 
 export const useStyles = themedStyles((colors) => ({
   // The sky's own top colour, for whatever the art has not painted yet on a first frame.

@@ -1,4 +1,4 @@
-import { themedStyles } from '../../state/ThemeContext';
+import { themedStyles } from '../../state/ThemeContext/themedStyles';
 import { fonts, radius, spacing } from '../../theme';
 
 // Inside `AuthFrame`'s card. Measured off the two sign-in mockups: the title's capitals 31pt below

@@ -1,6 +1,6 @@
 import { TextInput } from 'react-native';
 
-import { useTheme } from '../../state/ThemeContext';
+import { useTheme } from '../../state/ThemeContext/useTheme';
 import { useStyles } from './styles';
 import type { Props } from './types';
 

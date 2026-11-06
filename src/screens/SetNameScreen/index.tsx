@@ -7,7 +7,7 @@ import { ErrorBanner } from '../../components/ErrorBanner';
 import { PillButton } from '../../components/PillButton';
 import { TextField } from '../../components/TextField';
 import type { SetNameScreenProps } from '../../navigation/types';
-import { useSession } from '../../state/SessionContext';
+import { useSession } from '../../state/SessionContext/useSession';
 import { useStyles } from './styles';
 
 /**

@@ -1,4 +1,4 @@
-import { themedStyles } from '../../state/ThemeContext';
+import { themedStyles } from '../../state/ThemeContext/themedStyles';
 import { STRIP_H } from './constants';
 
 export const useStyles = themedStyles(() => ({

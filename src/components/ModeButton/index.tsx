@@ -1,6 +1,6 @@
 import { useLingui } from '@lingui/react/macro';
 
-import { useTheme } from '../../state/ThemeContext';
+import { useTheme } from '../../state/ThemeContext/useTheme';
 import { IconButton } from '../IconButton';
 import { PlusIcon, SearchIcon } from '../icons';
 import type { Props } from './types';

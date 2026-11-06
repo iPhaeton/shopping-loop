@@ -12,15 +12,16 @@ import { ErrorBanner } from '../../components/ErrorBanner';
 import { HorizonFooter } from '../../components/HorizonFooter';
 import { PillButton } from '../../components/PillButton';
 import { ScreenHeader } from '../../components/ScreenHeader';
-import { ScreenSky } from '../../components/Sky';
+import { ScreenSky } from '../../components/ScreenSky';
+import { Separator } from '../../components/Separator';
 import { fetchBlockedUsers, unblockUser } from '../../lib/notificationsApi';
 import { BLOCKED_PAGE_SIZE } from '../../lib/notificationsApi/constants';
 import type { BlockedCursor, BlockedUser } from '../../lib/notificationsApi/types';
 import { chatAvailable } from '../../lib/supabaseTarget';
 import type { BlockedPeopleScreenProps } from '../../navigation/types';
-import { useNotifications } from '../../state/NotificationsContext';
-import { useSession } from '../../state/SessionContext';
-import { useTheme } from '../../state/ThemeContext';
+import { useNotifications } from '../../state/NotificationsContext/useNotifications';
+import { useSession } from '../../state/SessionContext/useSession';
+import { useTheme } from '../../state/ThemeContext/useTheme';
 import { NONE } from './constants';
 import { useStyles } from './styles';
 
@@ -261,8 +262,4 @@ export function BlockedPeopleScreen({ navigation }: BlockedPeopleScreenProps) {
       {chatAvailable() ? <ChatButton onPress={() => navigation.navigate('Chat')} /> : null}
     </Backdrop>
   );
-}
-
-function Separator() {
-  return <View style={{ height: 10 }} />;
 }

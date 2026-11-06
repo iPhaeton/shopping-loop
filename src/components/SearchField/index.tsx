@@ -1,7 +1,7 @@
 import { useLingui } from '@lingui/react/macro';
 import { Pressable, TextInput, View } from 'react-native';
 
-import { useTheme } from '../../state/ThemeContext';
+import { useTheme } from '../../state/ThemeContext/useTheme';
 import { CloseIcon, SearchIcon } from '../icons';
 import { useStyles } from './styles';
 import type { Props } from './types';

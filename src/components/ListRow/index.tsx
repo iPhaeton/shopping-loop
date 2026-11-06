@@ -4,7 +4,7 @@ import { Pressable, Text, View } from 'react-native';
 
 import { bandAt } from '../../state/bands';
 import { canEditItems } from '../../state/roles';
-import { useTheme } from '../../state/ThemeContext';
+import { useTheme } from '../../state/ThemeContext/useTheme';
 import { Band } from '../Band';
 import { ChevronIcon, RestoreIcon, TrashIcon } from '../icons';
 import { IconButton } from '../IconButton';

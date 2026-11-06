@@ -4,9 +4,9 @@ title: On iOS, a react-native-svg drawing sized "100%" keeps its first-layout si
 type: gotcha
 status: current
 tags: [ui, svg, ios, layout, react-native-svg]
-sources: [ai/tasks/20-ux/implementation-log-step-4.md, ai/tasks/20-ux/implementation-log-step-5.md, ai/tasks/20-ux/implementation-log-step-6.md, src/components/Sky/index.tsx, a7416fd]
+sources: [ai/tasks/20-ux/implementation-log-step-4.md, ai/tasks/20-ux/implementation-log-step-5.md, ai/tasks/20-ux/implementation-log-step-6.md, src/components/SkyFill/index.tsx, a7416fd]
 last_verified: 2026-11-06
-verify: grep -q 'onLayout=' src/components/Sky/index.tsx && grep -q '<Svg width={size.width} height={size.height}' src/components/Sky/index.tsx && ! grep -rqE '^ +height="100%"|<Svg[^>]*height="100%"' src --include='*.tsx'
+verify: grep -q 'onLayout=' src/components/SkyFill/index.tsx && grep -q '<Svg width={size.width} height={size.height}' src/components/SkyFill/index.tsx && ! grep -rqE '^ +height="100%"|<Svg[^>]*height="100%"' src --include='*.tsx'
 related: [absolute-decoration-needs-pointer-events-on-its-wrapper, phone-is-the-product]
 indexed: false
 ---
@@ -15,7 +15,7 @@ indexed: false
 when the `View` holding it grows later. Its gradient was sized to the drawing's bounding box, so it
 stayed short too.
 
-`SkyFill` ([Sky.tsx](../../../src/components/Sky/index.tsx)) is the sky behind List detail's header, and
+[`SkyFill`](../../../src/components/SkyFill/index.tsx) is the sky behind List detail's header, and
 since task 20 step 6 Sharing's, whose status-bar strip draws it at the height `onLayout` measured.
 List detail's header first renders while the items are still loading, before the Add bar exists.
 When the bar arrived, the region grew, but the sky stayed at its first height. The screen-fixed ground

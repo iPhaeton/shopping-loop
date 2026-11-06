@@ -1,4 +1,4 @@
-import { themedStyles } from '../../state/ThemeContext';
+import { themedStyles } from '../../state/ThemeContext/themedStyles';
 import { fonts, spacing } from '../../theme';
 
 // Measured off the Blocked people mockups (task 28 step 2): Notifications' frame and cards — x

@@ -1,19 +1,11 @@
 import { View } from 'react-native';
-import { Circle, Defs, G, LinearGradient, Path, RadialGradient, Stop, Svg } from 'react-native-svg';
+import { Defs, LinearGradient, Path, Stop, Svg } from 'react-native-svg';
 
-import { useTheme } from '../../state/ThemeContext';
-import {
-  CEL_H,
-  CEL_R,
-  CEL_RIGHT,
-  CEL_W,
-  HILL_EDGE,
-  HILL_H,
-  SUN_FROM_RIGHT,
-  SUN_LIFT,
-} from './constants';
+import { useTheme } from '../../state/ThemeContext/useTheme';
+import { CelestialGraphic } from './CelestialGraphic';
+import { HILL_EDGE, HILL_H } from './constants';
 import { useStyles } from './styles';
-import type { CelestialGraphicProps, Props } from './types';
+import type { Props } from './types';
 
 /** {@link HILL_EDGE} as SVG path data, its x stretched by `sx` and its y moved down by `dy`. */
 export function hillEdge(sx: number, dy = 0): string {
@@ -24,31 +16,6 @@ export function hillEdge(sx: number, dy = 0): string {
 }
 
 const HILL = `${hillEdge(1)} L100,${HILL_H} L0,${HILL_H} Z`;
-
-function CelestialGraphic({ isDay, colors }: CelestialGraphicProps) {
-  const cx = CEL_W - (SUN_FROM_RIGHT - CEL_RIGHT);
-  const cy = CEL_H - SUN_LIFT;
-
-  return (
-    <Svg width={CEL_W} height={CEL_H} viewBox={`0 0 ${CEL_W} ${CEL_H}`}>
-      <Defs>
-        <RadialGradient id="glow" cx={cx} cy={cy} r={CEL_R * 2.2} gradientUnits="userSpaceOnUse">
-          <Stop offset="0" stopColor={colors.celestial} stopOpacity={isDay ? 0.55 : 0.2} />
-          <Stop offset="1" stopColor={colors.celestial} stopOpacity={0} />
-        </RadialGradient>
-      </Defs>
-      <Circle cx={cx} cy={cy} r={CEL_R * 2.2} fill="url(#glow)" />
-      <Circle cx={cx} cy={cy} r={CEL_R} fill={colors.celestial} />
-      {isDay ? (
-        <G stroke={colors.textMuted} strokeWidth={1.6} strokeLinecap="round" fill="none">
-          <Path d={`M${cx - 66} ${cy - 28} q6 -5 12 0`} />
-          <Path d={`M${cx - 50} ${cy - 34} q6 -5 12 0`} />
-          <Path d={`M${cx - 38} ${cy - 18} q6 -5 12 0`} />
-        </G>
-      ) : null}
-    </Svg>
-  );
-}
 
 /**
  * The strip behind the "Show deleted" switch: the sun by day (a warm glow, three small birds to

@@ -1,7 +1,7 @@
 import { Text, View } from 'react-native';
 
 import { bandAt } from '../../state/bands';
-import { useTheme } from '../../state/ThemeContext';
+import { useTheme } from '../../state/ThemeContext/useTheme';
 import { AVATAR_BANDS } from './constants';
 import { useStyles } from './styles';
 import type { Props } from './types';

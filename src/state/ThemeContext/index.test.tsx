@@ -14,7 +14,8 @@ import {
 
 import { deviceTimeZone } from '../../lib/deviceTimeZone';
 import { day, night } from '../../theme';
-import { ThemeProvider, useTheme } from './index';
+import { ThemeProvider } from './index';
+import { useTheme } from './useTheme';
 
 jest.mock('../../lib/deviceTimeZone', () => ({ deviceTimeZone: jest.fn() }));
 

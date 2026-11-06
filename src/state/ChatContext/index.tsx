@@ -1,9 +1,7 @@
 import { useLingui } from '@lingui/react';
 import { t } from '@lingui/core/macro';
 import {
-  createContext,
   useCallback,
-  useContext,
   useEffect,
   useMemo,
   useRef,
@@ -41,21 +39,20 @@ import {
   unsavedNote,
   workingText,
 } from '../chatNotes';
-import { useLists } from '../ListsContext';
-import { useNotifications } from '../NotificationsContext';
+import { useLists } from '../ListsContext/useLists';
+import { useNotifications } from '../NotificationsContext/useNotifications';
 import { clockTime } from '../resolveTheme';
-import { useSession } from '../SessionContext';
-import { useSorts } from '../SortContext';
-import { useTheme } from '../ThemeContext';
+import { useSession } from '../SessionContext/useSession';
+import { useSorts } from '../SortContext/useSorts';
+import { useTheme } from '../ThemeContext/useTheme';
 import type { List } from '../types';
 import { CONSENT_VERSION, OUTBOX_WAIT_MS, READS, SCREENS } from './constants';
+import { ChatContext } from './context';
 import type { ChatContextValue, ChatEntry, ChatPhase, Props } from './types';
-
-const ChatContext = createContext<ChatContextValue | null>(null);
 
 /**
  * The AI assistant's conversation (task 36), in memory, for as long as somebody is signed in: it is
- * mounted inside `ListsForSignedInUser` (`App.tsx`), so a sign-out unmounts it and the conversation
+ * mounted inside `ListsForSignedInUser`, so a sign-out unmounts it and the conversation
  * goes with it (D7). Above the navigator, so it outlives the Chat screen: a turn keeps streaming
  * while Chat is closed, and Chat shows it all when it comes back.
  *
@@ -548,12 +545,6 @@ export function ChatProvider({ children }: Props) {
   );
 
   return <ChatContext.Provider value={value}>{children}</ChatContext.Provider>;
-}
-
-export function useChat(): ChatContextValue {
-  const value = useContext(ChatContext);
-  if (!value) throw new Error('useChat must be used inside a <ChatProvider>');
-  return value;
 }
 
 /** What the phone knows as the message goes: read after any wait for the outbox. */

@@ -8,7 +8,8 @@ import { signInWithGoogle } from '../../lib/googleSignIn';
 import { deleteAccount as deleteAccountApi, fetchProfile } from '../../lib/profileApi';
 import { supabase } from '../../lib/supabase';
 import type { SignInScreenProps } from '../../navigation/types';
-import { SessionProvider, useSession } from '../../state/SessionContext';
+import { SessionProvider } from '../../state/SessionContext';
+import { useSession } from '../../state/SessionContext/useSession';
 import { ThemeProvider } from '../../state/ThemeContext';
 import { SignInScreen } from './index';
 

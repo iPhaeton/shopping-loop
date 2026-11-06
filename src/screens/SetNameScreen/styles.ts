@@ -1,4 +1,4 @@
-import { themedStyles } from '../../state/ThemeContext';
+import { themedStyles } from '../../state/ThemeContext/themedStyles';
 import { fonts, spacing } from '../../theme';
 
 // The same card as `SignInScreen`'s, measured off the same mockups.

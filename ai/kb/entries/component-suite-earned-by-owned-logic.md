@@ -14,7 +14,7 @@ indexed: false
 Every component under [src/components/](../../../src/components/) — `ItemRow`, `ListRow`,
 `RolePicker`, `SegmentedPicker`, `AddBar`, `ShowDeletedToggle`, `BlockedBanner`,
 `SyncBanner`, `EmptyState`, `ErrorBanner`; since task 20 steps 3–4 `Band`, `Horizon`, `IconButton`,
-`PillButton`, `Sky`, `Hillside` and `icons.tsx`'s icon set; and since step 5 `AuthFrame`, `Avatar`,
+`PillButton`, `Sky`, `Hillside` and the icons in `src/components/icons/`; and since step 5 `AuthFrame`, `Avatar`,
 `Backdrop`, `Card`, `HorizonFooter`, `Landscape`, `ScreenHeader` and `TextField`; and since task 24
 `BarSentence`, `ModeButton`, `SearchField`, `SortButtons` and `CoverageLine` — is exercised only
 through the screen that renders it; none has its own `.test.tsx`. Task 24's search and sort logic

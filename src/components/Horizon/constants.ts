@@ -20,7 +20,3 @@ export const SUN_LIFT = HILL_H - 5;
 
 /** The celestial box's inset from the strip's right edge. */
 export const CEL_RIGHT = 20;
-export const CEL_W = 170;
-export const CEL_R = 25;
-/** Tall enough for the glow (radius `CEL_R * 2.2`) above a center lifted {@link SUN_LIFT}. */
-export const CEL_H = 72;

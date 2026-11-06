@@ -1,4 +1,4 @@
-import { themedStyles } from '../../state/ThemeContext';
+import { themedStyles } from '../../state/ThemeContext/themedStyles';
 import { fonts } from '../../theme';
 
 // Measured off step 6's images: padded 16/14/16, the heading 16/22 semibold, the rows 4 apart under

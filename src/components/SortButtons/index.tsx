@@ -3,7 +3,7 @@ import { useLingui } from '@lingui/react';
 import { Pressable, Text, View } from 'react-native';
 
 import type { ItemSort, ListSort, SortKey } from '../../state/arrange/types';
-import { useTheme } from '../../state/ThemeContext';
+import { useTheme } from '../../state/ThemeContext/useTheme';
 import { ArrowDownIcon, ArrowUpIcon } from '../icons';
 import { useStyles } from './styles';
 import type { Props } from './types';

@@ -7,12 +7,13 @@ import type { ChatEvent, ChatOutcome, ChatRequest } from '../../lib/chatApi/type
 import { deviceTimeZone } from '../../lib/deviceTimeZone';
 import { saveUserMetadata } from '../../lib/userMetadata';
 import { navigationRef } from '../../navigation/navigationRef';
-import { ChatProvider, useChat } from './index';
-import { useLists } from '../ListsContext';
-import { useNotifications } from '../NotificationsContext';
-import { useSession } from '../SessionContext';
-import { useSorts } from '../SortContext';
-import { useTheme } from '../ThemeContext';
+import { ChatProvider } from './index';
+import { useChat } from './useChat';
+import { useLists } from '../ListsContext/useLists';
+import { useNotifications } from '../NotificationsContext/useNotifications';
+import { useSession } from '../SessionContext/useSession';
+import { useSorts } from '../SortContext/useSorts';
+import { useTheme } from '../ThemeContext/useTheme';
 
 /**
  * `ChatProvider` with `chatApi` mocked at its module seam, and every context it reads stubbed, so
@@ -24,11 +25,11 @@ jest.mock('../../lib/deviceTimeZone', () => ({ deviceTimeZone: jest.fn() }));
 jest.mock('../../navigation/navigationRef', () => ({
   navigationRef: { isReady: jest.fn(), getRootState: jest.fn(), navigate: jest.fn() },
 }));
-jest.mock('../ListsContext', () => ({ useLists: jest.fn() }));
-jest.mock('../NotificationsContext', () => ({ useNotifications: jest.fn() }));
-jest.mock('../SessionContext', () => ({ useSession: jest.fn() }));
-jest.mock('../SortContext', () => ({ useSorts: jest.fn() }));
-jest.mock('../ThemeContext', () => ({ useTheme: jest.fn() }));
+jest.mock('../ListsContext/useLists', () => ({ useLists: jest.fn() }));
+jest.mock('../NotificationsContext/useNotifications', () => ({ useNotifications: jest.fn() }));
+jest.mock('../SessionContext/useSession', () => ({ useSession: jest.fn() }));
+jest.mock('../SortContext/useSorts', () => ({ useSorts: jest.fn() }));
+jest.mock('../ThemeContext/useTheme', () => ({ useTheme: jest.fn() }));
 
 const LIST = { id: 'l1', name: 'Groceries', role: 'owner', deletedAt: null };
 const CONVERSATION = { v: 1, model: 'fake:scripted', prompt: 'p1', transcript: ['turn 1'], lastInputTokens: 0 };
@@ -762,7 +763,7 @@ it('goes with the signed-in tree: a sign-out aborts the turn and forgets the cha
       })
   );
 
-  // As `App.tsx`'s `ListsForSignedInUser` mounts it: only while somebody is signed in.
+  // As `ListsForSignedInUser` mounts it: only while somebody is signed in.
   function App() {
     const [signedIn, setSignedIn] = useState(true);
     return (

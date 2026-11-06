@@ -2,9 +2,7 @@ import { i18n } from '@lingui/core';
 import { t } from '@lingui/core/macro';
 import type { Session } from '@supabase/supabase-js';
 import {
-  createContext,
   useCallback,
-  useContext,
   useEffect,
   useMemo,
   useRef,
@@ -26,9 +24,8 @@ import {
 } from '../../lib/profileApi';
 import { serverMessage } from '../../lib/serverMessages';
 import { supabase } from '../../lib/supabase';
-import type { AuthState, Props, Result, SessionContextValue, SignOutReason } from './types';
-
-const SessionContext = createContext<SessionContextValue | null>(null);
+import { SessionContext } from './context';
+import type { AuthState, Props, Result, SignOutReason } from './types';
 
 /**
  * Apple requires an app with Sign in with Apple to revoke Apple's token when an Apple-linked account
@@ -398,12 +395,6 @@ export function SessionProvider({ children }: Props) {
   );
 
   return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>;
-}
-
-export function useSession(): SessionContextValue {
-  const value = useContext(SessionContext);
-  if (!value) throw new Error('useSession must be used inside a <SessionProvider>');
-  return value;
 }
 
 /** A write asked for with no session to make it in. */

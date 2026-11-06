@@ -1,4 +1,4 @@
-import { themedStyles } from '../../state/ThemeContext';
+import { themedStyles } from '../../state/ThemeContext/themedStyles';
 import { fonts, spacing } from '../../theme';
 import { SKY_HEIGHT } from './constants';
 

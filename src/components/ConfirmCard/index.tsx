@@ -1,7 +1,7 @@
 import { useLingui } from '@lingui/react/macro';
 import { Text, View } from 'react-native';
 
-import { useTheme } from '../../state/ThemeContext';
+import { useTheme } from '../../state/ThemeContext/useTheme';
 import { Card } from '../Card';
 import { CheckIcon } from '../icons';
 import { PillButton } from '../PillButton';

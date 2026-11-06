@@ -2,7 +2,7 @@ import { View } from 'react-native';
 import { Defs, LinearGradient, Path, Rect, Stop, Svg } from 'react-native-svg';
 
 import { bandAt } from '../../state/bands';
-import { useTheme } from '../../state/ThemeContext';
+import { useTheme } from '../../state/ThemeContext/useTheme';
 import { WAVES, WAVE_H } from './constants';
 import { useStyles } from './styles';
 import type { Props } from './types';

@@ -1,4 +1,4 @@
-import { themedStyles } from '../../state/ThemeContext';
+import { themedStyles } from '../../state/ThemeContext/themedStyles';
 import { fonts, radius, spacing } from '../../theme';
 
 // Geometry from the mockup: a 60pt row, the checkbox at x 24, the title at x 64, and the two

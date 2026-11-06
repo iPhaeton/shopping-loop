@@ -2,7 +2,7 @@ import { useLingui } from '@lingui/react/macro';
 import { Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { useTheme } from '../../state/ThemeContext';
+import { useTheme } from '../../state/ThemeContext/useTheme';
 import { ChevronIcon } from '../icons';
 import { IconButton } from '../IconButton';
 import { HEADER_GAP } from './constants';

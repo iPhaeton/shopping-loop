@@ -2,7 +2,7 @@ import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { Keyboard } from 'react-native';
 
 import type { ChatScreenProps } from '../../navigation/types';
-import { useChat } from '../../state/ChatContext';
+import { useChat } from '../../state/ChatContext/useChat';
 import type { ChatEntry } from '../../state/ChatContext/types';
 import { ChatScreen } from './index';
 
@@ -10,7 +10,7 @@ import { ChatScreen } from './index';
  * The screen alone, with `useChat` stubbed to each state step 2 drew: what `ChatProvider` does is
  * its own suite's. Queries go through the labels VoiceOver reads.
  */
-jest.mock('../../state/ChatContext', () => ({ useChat: jest.fn() }));
+jest.mock('../../state/ChatContext/useChat', () => ({ useChat: jest.fn() }));
 
 const navigation = { goBack: jest.fn(), navigate: jest.fn() };
 const send = jest.fn(async () => {});

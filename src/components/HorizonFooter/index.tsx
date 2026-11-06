@@ -1,7 +1,7 @@
 import { useWindowDimensions, View } from 'react-native';
 import { Circle, Defs, G, LinearGradient, Path, RadialGradient, Stop, Svg } from 'react-native-svg';
 
-import { useTheme } from '../../state/ThemeContext';
+import { useTheme } from '../../state/ThemeContext/useTheme';
 import { SUN_FROM_RIGHT } from '../Horizon/constants';
 import { smooth } from '../Landscape';
 import {

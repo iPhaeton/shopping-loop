@@ -1,5 +1,5 @@
-import { themedStyles } from '../../state/ThemeContext';
-import { fonts, radius, spacing } from '../../theme';
+import { themedStyles } from '../../state/ThemeContext/themedStyles';
+import { fonts, spacing } from '../../theme';
 
 export const useStyles = themedStyles((colors) => ({
   // 24pt in from the edge: where both mockups put the track, level with List detail's checkboxes.
@@ -13,28 +13,6 @@ export const useStyles = themedStyles((colors) => ({
   },
   rowPressed: {
     opacity: 0.7,
-  },
-  track: {
-    width: 36,
-    height: 22,
-    borderRadius: radius.pill,
-    padding: 2,
-    justifyContent: 'center',
-    backgroundColor: colors.switchTrack,
-  },
-  trackChecked: {
-    backgroundColor: colors.primary,
-  },
-  knob: {
-    width: 18,
-    height: 18,
-    borderRadius: radius.pill,
-    alignSelf: 'flex-start',
-    backgroundColor: colors.switchKnob,
-  },
-  knobChecked: {
-    alignSelf: 'flex-end',
-    backgroundColor: colors.onPrimary,
   },
   label: {
     fontFamily: fonts.sans,

@@ -2,38 +2,22 @@ import { useLingui } from '@lingui/react';
 import { useFonts } from 'expo-font';
 import * as SystemUI from 'expo-system-ui';
 import {
-  createContext,
   useCallback,
-  useContext,
   useEffect,
   useLayoutEffect,
   useMemo,
   useState,
 } from 'react';
-import { Appearance, AppState, Platform, StyleSheet } from 'react-native';
+import { Appearance, AppState, Platform } from 'react-native';
 
 import { deviceTimeZone } from '../../lib/deviceTimeZone';
 import { readThemePreference, writeThemePreference } from '../../lib/themePreference';
 import type { ThemePreference } from '../../lib/themePreference/types';
-import { day, palettes } from '../../theme';
-import type { Palette } from '../../theme/types';
+import { palettes } from '../../theme';
 import { describeNextChange, resolveTheme } from '../resolveTheme';
 import { FONT_FILES, RECHECK_MS } from './constants';
+import { ThemeContext } from './context';
 import type { Props, ThemeContextValue } from './types';
-
-/**
- * The default is the day palette, not an error for a missing provider: component and screen suites
- * render without `ThemeProvider`, and this is what lets them do so untouched — and never wait on
- * font loading. In the app, `ThemeProvider` sits above everything that reads this.
- */
-const ThemeContext = createContext<ThemeContextValue>({
-  name: 'day',
-  scheme: 'light',
-  colors: day,
-  preference: 'day',
-  nextChange: null,
-  setPreference: () => {},
-});
 
 /**
  * **Nothing paints until the preference and the fonts are read.** A night user must never see a day
@@ -124,34 +108,4 @@ export function ThemeProvider({ children }: Props) {
 
 function readClock() {
   return { now: new Date(), zone: deviceTimeZone() };
-}
-
-export function useTheme(): ThemeContextValue {
-  return useContext(ThemeContext);
-}
-
-/**
- * The one way a component styles itself against the theme. Called at module scope in place of
- * `StyleSheet.create`, it returns a hook; the component calls that hook at render.
- *
- *     const useStyles = themedStyles((colors) => ({ row: { backgroundColor: colors.surface } }));
- *     …
- *     const styles = useStyles();
- *
- * Styles are built once per palette and kept, so a render costs a map lookup.
- */
-export function themedStyles<T extends StyleSheet.NamedStyles<T>>(
-  factory: (colors: Palette) => T & StyleSheet.NamedStyles<any>
-): () => T {
-  const cache = new Map<Palette, T>();
-
-  return function useStyles() {
-    const { colors } = useTheme();
-    let styles = cache.get(colors);
-    if (!styles) {
-      styles = StyleSheet.create(factory(colors));
-      cache.set(colors, styles);
-    }
-    return styles;
-  };
 }

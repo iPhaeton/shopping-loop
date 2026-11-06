@@ -1,12 +1,12 @@
 import { useWindowDimensions, View } from 'react-native';
 import { Circle, Defs, G, LinearGradient, Path, RadialGradient, Rect, Stop, Svg } from 'react-native-svg';
 
-import { useTheme } from '../../state/ThemeContext';
+import { useTheme } from '../../state/ThemeContext/useTheme';
 import { hillEdge } from '../Horizon';
 import { HILL_H, SUN_FROM_RIGHT } from '../Horizon/constants';
 import { BIRDS, CEL_Y, LOW_STARS, STRIP_H } from './constants';
 import { useStyles } from './styles';
-import type { HillEdgeProps, Props } from './types';
+import type { Props } from './types';
 
 /**
  * List detail's horizon: the sun by day (warm glow, three birds) or the moon by night (a soft halo),
@@ -71,37 +71,6 @@ export function Hillside({ ground, children }: Props) {
         </Svg>
       </View>
       {children}
-    </View>
-  );
-}
-
-/**
- * The hill's edge alone: `Hillside`'s {@link HILL_H}-tall foot, without the strip above it, the sun
- * or the birds. The Chat screen's header ends in it while the keyboard is up (task 36), when the full
- * header would leave too little of the conversation in view.
- */
-export function HillEdge({ ground }: HillEdgeProps) {
-  const { colors } = useTheme();
-  const { width } = useWindowDimensions();
-  const land = `${hillEdge(width / 100, 0)} L${width},${HILL_H} L0,${HILL_H} Z`;
-
-  return (
-    <View
-      style={{ height: HILL_H }}
-      pointerEvents="none"
-      accessibilityElementsHidden
-      importantForAccessibility="no-hide-descendants">
-      <Svg width={width} height={HILL_H}>
-        <Defs>
-          <LinearGradient id="heRim" x1="0" y1="0" x2="0" y2="1">
-            <Stop offset="0" stopColor={colors.bandRim} stopOpacity={0.2} />
-            <Stop offset="1" stopColor={colors.bandRim} stopOpacity={0} />
-          </LinearGradient>
-        </Defs>
-        <Rect x={0} y={0} width={width} height={HILL_H} fill={colors.skyHorizon} />
-        <Path d={land} fill={ground} />
-        <Path d={land} fill="url(#heRim)" />
-      </Svg>
     </View>
   );
 }

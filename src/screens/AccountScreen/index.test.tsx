@@ -14,7 +14,7 @@ import { supabase } from '../../lib/supabase';
 import { chatAvailable } from '../../lib/supabaseTarget';
 import { messages as plMessages } from '../../locales/pl/messages';
 import type { AccountScreenProps } from '../../navigation/types';
-import { useChat } from '../../state/ChatContext';
+import { useChat } from '../../state/ChatContext/useChat';
 import { SessionProvider } from '../../state/SessionContext';
 import { ThemeProvider } from '../../state/ThemeContext';
 import { day, night } from '../../theme';
@@ -55,7 +55,7 @@ jest.mock('../../lib/profileApi', () => ({
 jest.mock('../../lib/deviceTimeZone', () => ({ deviceTimeZone: jest.fn() }));
 
 /** The assistant (task 36): its provider lives above the navigator, and its gate reads the target. */
-jest.mock('../../state/ChatContext', () => ({ useChat: jest.fn() }));
+jest.mock('../../state/ChatContext/useChat', () => ({ useChat: jest.fn() }));
 jest.mock('../../lib/supabaseTarget', () => ({
   ...jest.requireActual('../../lib/supabaseTarget'),
   chatAvailable: jest.fn(),

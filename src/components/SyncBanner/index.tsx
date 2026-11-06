@@ -3,7 +3,7 @@ import { useLingui } from '@lingui/react/macro';
 import { useEffect, useState } from 'react';
 import { Text, View } from 'react-native';
 
-import { useTheme } from '../../state/ThemeContext';
+import { useTheme } from '../../state/ThemeContext/useTheme';
 import { CloudIcon, CloudPuff } from '../icons';
 import { SHOW_AFTER_MS } from './constants';
 import { useStyles } from './styles';

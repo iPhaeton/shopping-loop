@@ -5,7 +5,8 @@ import { AppState, Text, type AppStateStatus, type NativeEventSubscription } fro
 import { subscribeToChanges } from '../../lib/listsChannel';
 import { fetchUnreadCount } from '../../lib/notificationsApi';
 import { ListsProvider } from '../ListsContext';
-import { NotificationsProvider, useNotifications } from './index';
+import { NotificationsProvider } from './index';
+import { useNotifications } from './useNotifications';
 
 /**
  * The count is read through `notificationsApi`, mocked at the module boundary. The real

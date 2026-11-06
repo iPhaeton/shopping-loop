@@ -7,7 +7,7 @@ import { fetchListCounts, fetchLists, insertList, setListDeleted } from '../../l
 import { subscribeToChanges } from '../../lib/listsChannel';
 import type { ListsScreenProps } from '../../navigation/types';
 import { ListsProvider } from '../../state/ListsContext';
-import { useNotifications } from '../../state/NotificationsContext';
+import { useNotifications } from '../../state/NotificationsContext/useNotifications';
 import { SortProvider } from '../../state/SortContext';
 import type { BinCursor, Cursor, List } from '../../state/types';
 import { ListsScreen } from './index';
@@ -44,7 +44,7 @@ jest.mock('../../lib/listsChannel', () => ({ subscribeToChanges: jest.fn(() => (
  * The bell reads only the unread count, so the count's provider is stood in for at its hook — its
  * own suite covers how the count is read.
  */
-jest.mock('../../state/NotificationsContext', () => ({ useNotifications: jest.fn() }));
+jest.mock('../../state/NotificationsContext/useNotifications', () => ({ useNotifications: jest.fn() }));
 
 // The provider queues writes on disk now; without this each test inherits the last one's outbox.
 // The served lists too: a test that serves none means an empty account, not the last test's.

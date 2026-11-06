@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useMemo, useReducer, useRef, useState } from 'react';
+import { useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { AppState, Platform } from 'react-native';
 
 import { readCachedLists, writeCachedLists } from '../../lib/listCache';
@@ -14,18 +14,17 @@ import { useHydration } from '../useHydration';
 import { useListWrites } from '../useListWrites';
 import { useOutbox } from '../useOutbox';
 import { usePaging } from '../usePaging';
-import type { ListsContextValue, Props } from './types';
-
-const ListsContext = createContext<ListsContextValue | null>(null);
+import { ListsContext } from './context';
+import type { Props } from './types';
 
 /**
  * The only file that persists list data. The reducer stays pure and the screens keep reading
  * through `useLists()`, so neither knows the state came from Postgres.
  *
- * Mounted only while signed in (see `App.tsx`), which is why nothing here consults the session:
- * there is always a token, sign-out unmounts the provider and discards the state with it, and
- * row-level security — not a filter written here — is what keeps one account's lists private. The
- * `userId` prop is for the two storage keys below, not for authorization.
+ * Mounted only while signed in (see `ListsForSignedInUser`), which is why nothing here consults the
+ * session: there is always a token, sign-out unmounts the provider and discards the state with it,
+ * and row-level security — not a filter written here — is what keeps one account's lists private.
+ * The `userId` prop is for the two storage keys below, not for authorization.
  *
  * **A write is not lost when it fails.** It is dispatched, written to the outbox on disk, and then
  * sent; if the send fails for any reason short of a refusal, it stays queued and is retried until
@@ -336,10 +335,4 @@ export function ListsProvider({ userId, onSessionRevoked, children }: Props) {
   );
 
   return <ListsContext.Provider value={value}>{children}</ListsContext.Provider>;
-}
-
-export function useLists(): ListsContextValue {
-  const value = useContext(ListsContext);
-  if (!value) throw new Error('useLists must be used inside a <ListsProvider>');
-  return value;
 }

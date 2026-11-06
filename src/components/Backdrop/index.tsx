@@ -1,20 +1,11 @@
 import { BlurTargetView } from 'expo-blur';
-import { createContext, useContext, useRef, type RefObject } from 'react';
+import { useRef } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { BlurTargetContext } from './context';
 import { useStyles } from './styles';
 import type { Props } from './types';
-
-const BlurTargetContext = createContext<RefObject<View | null> | null>(null);
-
-/**
- * What a `Card` above this backdrop blurs, or `null` outside one — a suite rendering a card on its
- * own, say. Only Android reads the ref: iOS and web blur whatever lies behind natively.
- */
-export function useBlurTarget(): RefObject<View | null> | null {
-  return useContext(BlurTargetContext);
-}
 
 /**
  * A screen drawn over fixed art — the sign-in landscape, Account's sky: the art fills

@@ -3,7 +3,8 @@ import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-
 import { fetchProfile, setName as setNameApi } from '../../lib/profileApi';
 import { supabase } from '../../lib/supabase';
 import type { SetNameScreenProps } from '../../navigation/types';
-import { SessionProvider, useSession } from '../../state/SessionContext';
+import { SessionProvider } from '../../state/SessionContext';
+import { useSession } from '../../state/SessionContext/useSession';
 import { SetNameScreen } from './index';
 
 /** Mocked the same way as `SessionContext.test.tsx` and `AccountScreen.test.tsx`. */

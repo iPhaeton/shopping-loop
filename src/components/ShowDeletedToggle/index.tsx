@@ -1,8 +1,9 @@
 import { Trans, useLingui } from '@lingui/react/macro';
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, Text } from 'react-native';
 
+import { SwitchTrack } from '../SwitchTrack';
 import { useStyles } from './styles';
-import type { Props, SwitchTrackProps } from './types';
+import type { Props } from './types';
 
 /**
  * The switch between a screen's live rows and its bin. On, the screen shows the bin and nothing else,
@@ -47,15 +48,5 @@ export function ShowDeletedToggle({ checked, onChange }: Props) {
         </Trans>
       </Text>
     </Pressable>
-  );
-}
-
-/** The switch's track and knob alone: Account's assistant card draws the same one (task 36). */
-export function SwitchTrack({ checked }: SwitchTrackProps) {
-  const styles = useStyles();
-  return (
-    <View style={[styles.track, checked && styles.trackChecked]}>
-      <View style={[styles.knob, checked && styles.knobChecked]} />
-    </View>
   );
 }

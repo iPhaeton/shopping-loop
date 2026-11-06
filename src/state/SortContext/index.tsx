@@ -1,7 +1,5 @@
 import {
-  createContext,
   useCallback,
-  useContext,
   useEffect,
   useMemo,
   useRef,
@@ -17,9 +15,8 @@ import {
   writeSortPreference,
 } from '../../lib/sortPreference';
 import type { StoredSorts } from '../../lib/sortPreference/types';
+import { SortContext } from './context';
 import type { Props, SortContextValue } from './types';
-
-const SortContext = createContext<SortContextValue | null>(null);
 
 /**
  * The sorts remembered on this device (`src/lib/sortPreference/index.ts`), held in memory once read.
@@ -74,10 +71,4 @@ export function SortProvider({ children }: Props) {
   if (value === null) return null;
 
   return <SortContext.Provider value={value}>{children}</SortContext.Provider>;
-}
-
-export function useSorts(): SortContextValue {
-  const value = useContext(SortContext);
-  if (!value) throw new Error('useSorts must be used inside a <SortProvider>');
-  return value;
 }

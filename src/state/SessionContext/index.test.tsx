@@ -15,7 +15,8 @@ import {
 } from '../../lib/profileApi';
 import { writeCachedName } from '../../lib/nameCache';
 import { supabase } from '../../lib/supabase';
-import { SessionProvider, useSession } from './index';
+import { SessionProvider } from './index';
+import { useSession } from './useSession';
 
 /**
  * `src/lib/supabase.ts` is mocked at the module boundary — which is why the client lives in its

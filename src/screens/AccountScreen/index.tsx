@@ -2,20 +2,17 @@ import { Trans, useLingui } from '@lingui/react/macro';
 import { useRef, useState } from 'react';
 import { Linking, Pressable, ScrollView, Share, Text, View, type LayoutChangeEvent } from 'react-native';
 
-import { assistantName } from '../../components/assistantName';
 import { Backdrop } from '../../components/Backdrop';
 import { Card } from '../../components/Card';
 import { ChatButton } from '../../components/ChatButton';
 import { CHAT_CLEARANCE } from '../../components/ChatButton/constants';
-import { ConsentSheet } from '../../components/ConsentSheet';
 import { ErrorBanner } from '../../components/ErrorBanner';
 import { HorizonFooter } from '../../components/HorizonFooter';
 import { PillButton } from '../../components/PillButton';
 import { ScreenHeader } from '../../components/ScreenHeader';
+import { ScreenSky } from '../../components/ScreenSky';
 import { SegmentedPicker } from '../../components/SegmentedPicker';
 import type { SegmentedOption } from '../../components/SegmentedPicker/types';
-import { SwitchTrack } from '../../components/ShowDeletedToggle';
-import { ScreenSky } from '../../components/Sky';
 import { TextField } from '../../components/TextField';
 import { useScrollReveal } from '../../components/useScrollReveal';
 import { siteUrl } from '../../lib/siteLinks';
@@ -23,12 +20,12 @@ import type { SitePage } from '../../lib/siteLinks/types';
 import { chatAvailable } from '../../lib/supabaseTarget';
 import type { ThemePreference } from '../../lib/themePreference/types';
 import type { AccountScreenProps } from '../../navigation/types';
-import { useChat } from '../../state/ChatContext';
-import { useSession } from '../../state/SessionContext';
-import { useTheme } from '../../state/ThemeContext';
+import { useSession } from '../../state/SessionContext/useSession';
+import { useTheme } from '../../state/ThemeContext/useTheme';
+import { AssistantCard } from './AssistantCard';
+import { AssistantConsent } from './AssistantConsent';
 import { RELAY_DOMAIN } from './constants';
 import { useStyles } from './styles';
-import type { AssistantCardProps, AssistantConsentProps } from './types';
 
 const isRelayAddress = (email: string | undefined): email is string =>
   !!email && email.toLowerCase().endsWith(RELAY_DOMAIN);
@@ -536,88 +533,5 @@ export function AccountScreen({ navigation }: AccountScreenProps) {
       {chatAvailable() ? <ChatButton onPress={() => navigation.navigate('Chat')} /> : null}
       {consentOpen ? <AssistantConsent onClose={() => setConsentOpen(false)} /> : null}
     </Backdrop>
-  );
-}
-
-/**
- * The AI assistant on or off (task 36, D9): whether this account has agreed to it. Off withdraws the
- * consent and clears the conversation at once, with no confirm, since turning it back on asks again.
- * On opens the consent sheet; only its `Turn on` turns the assistant on.
- */
-function AssistantCard({ onTurnOn }: AssistantCardProps) {
-  const styles = useStyles();
-  const { t } = useLingui();
-  const { consented, turnOff } = useChat();
-  const [pending, setPending] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const name = assistantName();
-
-  async function toggle() {
-    if (!consented) {
-      onTurnOn();
-      return;
-    }
-    setPending(true);
-    setError(null);
-    const { error: failure } = await turnOff();
-    setPending(false);
-    setError(failure);
-  }
-
-  return (
-    <Card style={[styles.card, styles.assistantCard]}>
-      <Pressable
-        accessibilityRole="switch"
-        accessibilityLabel={name}
-        accessibilityState={{ checked: consented, disabled: pending }}
-        disabled={pending}
-        onPress={() => void toggle()}
-        style={({ pressed }) => [styles.nameRow, pressed && styles.pressed]}>
-        <View style={styles.nameText}>
-          <Text style={styles.label}>{name}</Text>
-          <Text style={styles.value}>
-            {consented
-              ? t({ context: 'setting', comment: "The AI assistant's state on Account, under its name: turned on. A short word.", message: 'On' })
-              : t({ context: 'setting', comment: "The AI assistant's state on Account, under its name: turned off. A short word.", message: 'Off' })}
-          </Text>
-        </View>
-        <SwitchTrack checked={consented} />
-      </Pressable>
-      {error ? <ErrorBanner message={error} style={styles.assistantError} /> : null}
-      <Text style={[styles.confirmText, styles.assistantNote]}>
-        {t({
-          comment:
-            'Under the AI assistant switch on Account: where messages go, and what turning it off does. Anthropic is a company name: never translate it.',
-          message: 'Your messages, and what the assistant reads to answer them, go to Anthropic. Turning it off clears the chat.',
-        })}
-      </Text>
-    </Card>
-  );
-}
-
-/** The consent sheet over Account: `Turn on` saves the consent and closes it; `Not now` leaves it off. */
-function AssistantConsent({ onClose }: AssistantConsentProps) {
-  const { i18n } = useLingui();
-  const { turnOn } = useChat();
-  const [pending, setPending] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
-  async function pressTurnOn() {
-    setPending(true);
-    setError(null);
-    const { error: failure } = await turnOn();
-    setPending(false);
-    if (failure) setError(failure);
-    else onClose();
-  }
-
-  return (
-    <ConsentSheet
-      pending={pending}
-      error={error}
-      onTurnOn={() => void pressTurnOn()}
-      onNotNow={onClose}
-      onPrivacyPolicy={() => void Linking.openURL(siteUrl('privacy', i18n.locale)).catch(() => {})}
-    />
   );
 }

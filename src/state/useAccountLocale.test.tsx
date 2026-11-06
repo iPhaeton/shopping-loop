@@ -9,7 +9,8 @@ import { messages as en } from '../locales/en/messages';
 import { messages as pseudo } from '../locales/pseudo/messages';
 import { fetchProfile } from '../lib/profileApi';
 import { supabase } from '../lib/supabase';
-import { SessionProvider, useSession } from './SessionContext';
+import { SessionProvider } from './SessionContext';
+import { useSession } from './SessionContext/useSession';
 import { useAccountLocale } from './useAccountLocale';
 
 /**

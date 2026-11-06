@@ -11,7 +11,7 @@ import { messages as pseudoMessages } from '../locales/pseudo/messages';
 import type { AccountScreenProps, SignInScreenProps } from '../navigation/types';
 import { AccountScreen } from '../screens/AccountScreen';
 import { SignInScreen } from '../screens/SignInScreen';
-import { useChat } from '../state/ChatContext';
+import { useChat } from '../state/ChatContext/useChat';
 import { SessionProvider } from '../state/SessionContext';
 import { ThemeProvider } from '../state/ThemeContext';
 
@@ -42,7 +42,7 @@ jest.mock('../lib/appleSignIn', () => ({
 }));
 jest.mock('../lib/deviceTimeZone', () => ({ deviceTimeZone: jest.fn() }));
 // Account's assistant card reads the conversation's provider, which lives above the navigator.
-jest.mock('../state/ChatContext', () => ({ useChat: jest.fn() }));
+jest.mock('../state/ChatContext/useChat', () => ({ useChat: jest.fn() }));
 jest.mock('../lib/profileApi', () => ({
   fetchProfile: jest.fn(),
   setName: jest.fn(),

@@ -14,27 +14,25 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { assistantName } from '../../components/assistantName';
-import { Card } from '../../components/Card';
-import { ConfirmCard } from '../../components/ConfirmCard';
 import { ConsentSheet } from '../../components/ConsentSheet';
-import { ErrorBanner } from '../../components/ErrorBanner';
-import { HillEdge, Hillside } from '../../components/Hillside';
+import { HillEdge } from '../../components/HillEdge';
+import { Hillside } from '../../components/Hillside';
 import { ArrowUpIcon, ChevronIcon, StopIcon } from '../../components/icons';
 import { IconButton } from '../../components/IconButton';
 import { PillButton } from '../../components/PillButton';
 import { HEADER_GAP } from '../../components/ScreenHeader/constants';
-import { SkyFill } from '../../components/Sky';
+import { SkyFill } from '../../components/SkyFill';
 import { useKeyboardShown } from '../../components/useKeyboardShown';
-import { serverMessage } from '../../lib/serverMessages';
 import { siteUrl } from '../../lib/siteLinks';
 import type { ChatScreenProps } from '../../navigation/types';
 import { bandAt, contrastRatio } from '../../state/bands';
-import { useChat } from '../../state/ChatContext';
+import { useChat } from '../../state/ChatContext/useChat';
 import { workingText } from '../../state/chatNotes';
-import { useTheme } from '../../state/ThemeContext';
+import { useTheme } from '../../state/ThemeContext/useTheme';
 import { COMPOSER_LINE, COMPOSER_MAX_LINES, COMPOSER_PAD } from './constants';
+import { Entry } from './Entry';
+import { Intro } from './Intro';
 import { useStyles } from './styles';
-import type { EntryProps, IntroProps } from './types';
 
 /**
  * The AI assistant (task 36), drawn to step 2's images: Sharing's pinned header — Back, `New chat`
@@ -236,120 +234,4 @@ export function ChatScreen({ navigation, route }: ChatScreenProps) {
       ) : null}
     </View>
   );
-}
-
-/** A new chat's card: what the assistant is, and requests to start from. A tap fills the composer. */
-function Intro({ onPick }: IntroProps) {
-  const styles = useStyles();
-  const { t } = useLingui();
-  // The comment is written out in each: Lingui reads it as a literal.
-  const examples = [
-    t({
-      comment:
-        'An example request to the AI assistant, on a new chat: tapping it puts it in the box to edit and send. Fits about 30 characters (26 in Cyrillic): one pill wide. A request a person would type; it names no list and no person.',
-      message: 'Add milk and eggs to my list',
-    }),
-    t({
-      comment:
-        'An example request to the AI assistant, on a new chat: tapping it puts it in the box to edit and send. Fits about 30 characters (26 in Cyrillic): one pill wide. A request a person would type; it names no list and no person.',
-      message: "What's still left to buy?",
-    }),
-    t({
-      comment:
-        'An example request to the AI assistant, on a new chat: tapping it puts it in the box to edit and send. Fits about 30 characters (26 in Cyrillic): one pill wide. A request a person would type; it names no list and no person.',
-      message: 'Share a list with a friend',
-    }),
-    t({
-      comment:
-        'An example request to the AI assistant, on a new chat: tapping it puts it in the box to edit and send. Fits about 30 characters (26 in Cyrillic): one pill wide. A request a person would type; it names no list and no person.',
-      message: 'Switch to the night theme',
-    }),
-  ];
-
-  return (
-    <Card style={styles.intro}>
-      <Text style={styles.replyText}>
-        {t({
-          comment:
-            'The first card of a new AI assistant chat: what it is and what it can do. It says it is an AI and can be wrong; never give it a name or a gender.',
-          message:
-            "I'm an AI assistant for your lists. I can add, tick off and remove items, make and share lists, and change settings, all from a message. I can get things wrong, so check what I've done.",
-        })}
-      </Text>
-      <Text style={styles.tryAsking}>
-        {t({ comment: 'A small heading on a new AI assistant chat, above example requests to tap.', message: 'Try asking' })}
-      </Text>
-      <View style={styles.examples}>
-        {examples.map((example) => (
-          <PillButton key={example} label={example} onPress={() => onPick(example)} />
-        ))}
-      </View>
-    </Card>
-  );
-}
-
-function Entry({ entry, hint, busy, newChatLabel, onNewChat, onDecide }: EntryProps) {
-  const styles = useStyles();
-
-  const body = (() => {
-    switch (entry.kind) {
-      case 'user':
-        return (
-          <View style={styles.userRow}>
-            <View style={styles.bubble}>
-              <Text style={styles.userText}>{entry.text}</Text>
-            </View>
-          </View>
-        );
-      case 'assistant':
-        return (
-          <Card style={styles.reply}>
-            <Text style={styles.replyText}>{entry.text}</Text>
-          </Card>
-        );
-      case 'aside':
-        return <Text style={[styles.quiet, styles.aside, { color: hint }]}>{entry.text}</Text>;
-      case 'note':
-        return <Text style={[styles.quiet, styles.note, { color: hint }]}>{entry.text}</Text>;
-      case 'error':
-        return <ErrorBanner message={entry.text} style={styles.error} />;
-      case 'notice':
-        return (
-          <Card style={styles.notice}>
-            <Text style={styles.noticeText}>{entry.text}</Text>
-            {entry.newChat ? (
-              <PillButton
-                label={newChatLabel}
-                variant="filled"
-                size="md"
-                disabled={busy}
-                onPress={onNewChat}
-                style={styles.noticeAction}
-              />
-            ) : null}
-          </Card>
-        );
-      case 'card': {
-        const { card, outcome } = entry;
-        if (!card) return null;
-        return (
-          <ConfirmCard
-            card={card}
-            decision={entry.decision}
-            // The database's own words where they came, translated where this app knows them.
-            outcome={
-              outcome && {
-                status: outcome.status,
-                reason: outcome.message ? serverMessage({ code: outcome.code, message: outcome.message }) : null,
-              }
-            }
-            busy={busy}
-            onDecide={(decision) => onDecide(card.id, decision)}
-          />
-        );
-      }
-    }
-  })();
-
-  return entry.dim ? <View style={styles.dim}>{body}</View> : body;
 }

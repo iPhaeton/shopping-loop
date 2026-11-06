@@ -3,7 +3,7 @@ import { memo, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
 import { bandAt } from '../../state/bands';
-import { useTheme } from '../../state/ThemeContext';
+import { useTheme } from '../../state/ThemeContext/useTheme';
 import { AddBar } from '../AddBar';
 import { CheckIcon, PencilIcon, RestoreIcon, TrashIcon } from '../icons';
 import { IconButton } from '../IconButton';

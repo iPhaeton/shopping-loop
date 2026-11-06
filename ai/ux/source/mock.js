@@ -31,7 +31,7 @@ const band = (i) => C.bandList[Math.max(i, 0)];
 let uid = 0;
 const id = (p) => `${p}${++uid}`;
 
-// ---------- icons (src/components/icons/index.tsx) ----------
+// ---------- icons (src/components/icons/) ----------
 const ICON = {
   trash: '<path d="M4 6.5h16M9.5 6.5V4.5h5v2M6.5 6.5l1.1 12.6a1 1 0 0 0 1 .9h6.8a1 1 0 0 0 1-.9l1.1-12.6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
   restore: '<path d="M4.5 10a7.5 7.5 0 1 1 1.9 6.6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M4.5 5v5h5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',

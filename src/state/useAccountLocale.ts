@@ -3,7 +3,7 @@ import { useEffect } from 'react';
 
 import { isAppLocale } from '../i18n/locales';
 import { saveUserMetadata } from '../lib/userMetadata';
-import { useSession } from './SessionContext';
+import { useSession } from './SessionContext/useSession';
 
 /**
  * Keeps the account's `user_metadata.locale` at the language the app shows. The sign-in code email is

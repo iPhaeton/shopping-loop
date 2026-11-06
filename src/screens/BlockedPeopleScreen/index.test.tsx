@@ -5,8 +5,8 @@ import { fetchBlockedUsers, unblockUser } from '../../lib/notificationsApi';
 import type { BlockedCursor, BlockedUser } from '../../lib/notificationsApi/types';
 import { chatAvailable } from '../../lib/supabaseTarget';
 import type { BlockedPeopleScreenProps } from '../../navigation/types';
-import { useNotifications } from '../../state/NotificationsContext';
-import { useSession } from '../../state/SessionContext';
+import { useNotifications } from '../../state/NotificationsContext/useNotifications';
+import { useSession } from '../../state/SessionContext/useSession';
 import { BlockedPeopleScreen } from './index';
 
 /**
@@ -20,8 +20,8 @@ jest.mock('../../lib/notificationsApi', () => ({
   unblockUser: jest.fn(),
 }));
 jest.mock('../../lib/notificationsApi/constants', () => ({ BLOCKED_PAGE_SIZE: 3 }));
-jest.mock('../../state/NotificationsContext', () => ({ useNotifications: jest.fn() }));
-jest.mock('../../state/SessionContext', () => ({ useSession: jest.fn() }));
+jest.mock('../../state/NotificationsContext/useNotifications', () => ({ useNotifications: jest.fn() }));
+jest.mock('../../state/SessionContext/useSession', () => ({ useSession: jest.fn() }));
 // The assistant's gate (task 36): on in Jest's local target, off for the production case below.
 jest.mock('../../lib/supabaseTarget', () => ({
   ...jest.requireActual('../../lib/supabaseTarget'),

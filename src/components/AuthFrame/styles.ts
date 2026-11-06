@@ -1,4 +1,4 @@
-import { themedStyles } from '../../state/ThemeContext';
+import { themedStyles } from '../../state/ThemeContext/themedStyles';
 import { fonts } from '../../theme';
 import { CARD_TOP, NAME_H, NAME_TOP } from './constants';
 

@@ -1,4 +1,4 @@
-import { themedStyles } from '../../state/ThemeContext';
+import { themedStyles } from '../../state/ThemeContext/themedStyles';
 import { fonts } from '../../theme';
 
 // Measured off `chat-consent` (task 36 step 2): the card x 20–370, 8 above the safe area, padded 24 as

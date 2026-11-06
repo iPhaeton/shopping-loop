@@ -3,7 +3,7 @@ import type { Palette, ThemeName } from './types';
 /**
  * The two Quiet Horizon palettes — `day`, and `night` ("Moonlit"). Same keys in both, named for the
  * role a color plays rather than what it looks like, so a component never needs to know which theme
- * it is in. Read at render through `useTheme()`/`themedStyles` (`src/state/ThemeContext/index.tsx`), never
+ * it is in. Read at render through `useTheme()`/`themedStyles` (`src/state/ThemeContext`), never
  * at import: a module-scope `StyleSheet.create` would freeze whichever palette was current then.
  *
  * The sky-to-sun rows were sampled from the Lists mockups (a compressed PNG, so close approximations);

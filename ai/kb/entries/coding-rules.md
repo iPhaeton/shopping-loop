@@ -4,7 +4,7 @@ title: Five coding rules say where code lives — no embedded functions, and typ
 type: convention
 status: current
 tags: [conventions, layout, refactoring, hooks, types, constants, components, styles]
-sources: [ai/tasks/37-coding-rules/description-step-1.md, ai/tasks/37-coding-rules/implementation-log-step-1.md, ai/tasks/37-coding-rules/implementation-log-step-3.md, ai/tasks/37-coding-rules/implementation-log-step-4.md]
+sources: [ai/tasks/37-coding-rules/description-step-1.md, ai/tasks/37-coding-rules/implementation-log-step-1.md, ai/tasks/37-coding-rules/implementation-log-step-3.md, ai/tasks/37-coding-rules/implementation-log-step-4.md, ai/tasks/37-coding-rules/implementation-log-step-5.md]
 last_verified: 2026-11-06
 verify: npm run rules:check
 related: [screens-take-navigation-props, theme-tokens-only, lingui-message-conventions, queries-go-through-a11y-labels]
@@ -58,14 +58,15 @@ inline. An inline annotation on anything but a component stays. Doc comments tra
 
 ## Rule 3 — hooks in their own files
 
-`rule3-hook`: no `.tsx` file defines a hook. `rule3-styles`: `themedStyles(…)` is called only in a
+`rule3-hook`: no `.tsx` file defines a hook. A context object sits in the folder's `context.ts`, so
+its hook and provider share it with no cycle. `rule3-styles`: `themedStyles(…)` is called only in a
 `styles.ts`, because it returns a hook.
 
 ## Rule 4 — one component per file
 
 `rule4`: the component named for the file or folder stays, and each other one moves, or takes an
 allow-list entry saying why not. A PascalCase module-level function is a component even with no JSX:
-`AccountLocale` in `App.tsx` returns `null`. A provider is a component.
+`AccountLocale` returns `null`. A provider is a component.
 
 ## Rule 5 — constants in `constants.ts`
 
@@ -100,7 +101,7 @@ src/components/AddBar/
 registers, and the icons, each `src/components/icons/<Name>.tsx` behind a barrel `index.ts`.
 
 - A sub-component with one parent lives in that parent's folder; one with two or more lives in
-  `src/components/<Name>/`.
+  `src/components/<Name>/`. Its own styles and constants go with it; shared ones stay with the parent.
 - `index` re-exports nothing but that icon barrel. Consumers import `…/types` and `…/constants`
   directly, or constants land back on a module tests `jest.mock`.
 - A module with no component gets a folder only when it has something to split. Same-named constants
@@ -116,5 +117,4 @@ an ordinal (`ListsScreen.useState#3`), so one more is still a new breach.
 entry. There is no flag to regenerate the file: a new breach gets fixed, or gets an entry whose reason
 says why it must stay. "Only if necessary" in Rules 1 and 4 is that reason.
 
-An entry whose reason is `baseline` is existing code that task 37 has yet to refactor. New code never
-gets one.
+A `baseline` reason marks existing code task 37 has yet to refactor. New code never gets one.
