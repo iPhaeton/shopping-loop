@@ -1901,12 +1901,12 @@ msgid "You need a connection to change who has access."
 msgstr "Tarvitset verkkoyhteyden, jotta voit muuttaa käyttöoikeuksia."
 
 #. Shown when saving a new name failed for lack of a connection.
-#: src/screens/AccountScreen/index.tsx
+#: src/screens/AccountScreen/useAccountScreen.ts
 msgid "You need a connection to change your name."
 msgstr "Tarvitset verkkoyhteyden, jotta voit vaihtaa nimesi."
 
 #. Shown when deleting the account failed for lack of a connection.
-#: src/screens/AccountScreen/index.tsx
+#: src/screens/AccountScreen/useAccountScreen.ts
 msgid "You need a connection to delete your account."
 msgstr "Tarvitset verkkoyhteyden, jotta voit poistaa tilisi."
 

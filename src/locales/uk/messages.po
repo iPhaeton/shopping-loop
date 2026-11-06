@@ -1901,12 +1901,12 @@ msgid "You need a connection to change who has access."
 msgstr "Щоб змінити доступ, потрібне з’єднання."
 
 #. Shown when saving a new name failed for lack of a connection.
-#: src/screens/AccountScreen/index.tsx
+#: src/screens/AccountScreen/useAccountScreen.ts
 msgid "You need a connection to change your name."
 msgstr "Щоб змінити ім’я, потрібне з’єднання."
 
 #. Shown when deleting the account failed for lack of a connection.
-#: src/screens/AccountScreen/index.tsx
+#: src/screens/AccountScreen/useAccountScreen.ts
 msgid "You need a connection to delete your account."
 msgstr "Щоб видалити обліковий запис, потрібне з’єднання."
 

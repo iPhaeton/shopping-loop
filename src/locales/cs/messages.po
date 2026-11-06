@@ -1901,12 +1901,12 @@ msgid "You need a connection to change who has access."
 msgstr "Ke změně přístupu potřebujete připojení."
 
 #. Shown when saving a new name failed for lack of a connection.
-#: src/screens/AccountScreen/index.tsx
+#: src/screens/AccountScreen/useAccountScreen.ts
 msgid "You need a connection to change your name."
 msgstr "Ke změně jména potřebujete připojení."
 
 #. Shown when deleting the account failed for lack of a connection.
-#: src/screens/AccountScreen/index.tsx
+#: src/screens/AccountScreen/useAccountScreen.ts
 msgid "You need a connection to delete your account."
 msgstr "Ke smazání účtu potřebujete připojení."
 

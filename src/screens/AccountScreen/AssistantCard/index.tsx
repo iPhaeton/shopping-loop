@@ -1,15 +1,14 @@
 import { useLingui } from '@lingui/react/macro';
-import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
 import { assistantName } from '../../../components/assistantName';
 import { Card } from '../../../components/Card';
 import { ErrorBanner } from '../../../components/ErrorBanner';
 import { SwitchTrack } from '../../../components/SwitchTrack';
-import { useChat } from '../../../state/ChatContext/useChat';
 import { useStyles as useParentStyles } from '../styles';
 import { useStyles } from './styles';
 import type { Props } from './types';
+import { useAssistantCard } from './useAssistantCard';
 
 /**
  * The AI assistant on or off (task 36, D9): whether this account has agreed to it. Off withdraws the
@@ -20,22 +19,8 @@ export function AssistantCard({ onTurnOn }: Props) {
   const styles = useStyles();
   const parentStyles = useParentStyles();
   const { t } = useLingui();
-  const { consented, turnOff } = useChat();
-  const [pending, setPending] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const { consented, pending, error, toggle } = useAssistantCard({ onTurnOn });
   const name = assistantName();
-
-  async function toggle() {
-    if (!consented) {
-      onTurnOn();
-      return;
-    }
-    setPending(true);
-    setError(null);
-    const { error: failure } = await turnOff();
-    setPending(false);
-    setError(failure);
-  }
 
   return (
     <Card style={[parentStyles.card, styles.assistantCard]}>
