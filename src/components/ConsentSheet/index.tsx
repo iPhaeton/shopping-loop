@@ -7,6 +7,7 @@ import { fonts } from '../../theme';
 import { Card } from '../Card';
 import { ErrorBanner } from '../ErrorBanner';
 import { PillButton } from '../PillButton';
+import type { Props } from './types';
 
 /**
  * What turning the AI assistant on means, asked before the first message (task 36, D9; App Store
@@ -21,19 +22,7 @@ import { PillButton } from '../PillButton';
  * leaves to its screen — and shows `error` when saving the choice failed: the sheet stays up, so
  * nothing is turned on that the account does not say is on.
  */
-export function ConsentSheet({
-  pending,
-  error,
-  onTurnOn,
-  onNotNow,
-  onPrivacyPolicy,
-}: {
-  pending: boolean;
-  error: string | null;
-  onTurnOn: () => void;
-  onNotNow: () => void;
-  onPrivacyPolicy: () => void;
-}) {
+export function ConsentSheet({ pending, error, onTurnOn, onNotNow, onPrivacyPolicy }: Props) {
   const styles = useStyles();
   const { t } = useLingui();
   const insets = useSafeAreaInsets();

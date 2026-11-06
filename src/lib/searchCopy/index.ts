@@ -2,20 +2,15 @@ import { i18n } from '@lingui/core';
 import { plural, t } from '@lingui/core/macro';
 
 import { spokenList } from '../../i18n/spokenList';
-import { isDefaultSort, type ItemSort, type ListSort } from '../../state/arrange';
-import type { CompletionStatus } from '../../state/useCompletion';
+import { isDefaultSort } from '../../state/arrange';
+import type { ItemSort, ListSort } from '../../state/arrange/types';
+import type { Coverage } from './types';
 
 /**
  * What the Lists screen and List detail say about a search or a sort — the copy signed off in task
  * 24 step 1, asserted verbatim by the screen suites. Every sentence is a whole message (no fragments
  * glued together, since word order differs by language), and every count is a plural on it.
  */
-
-type Coverage = {
-  status: CompletionStatus;
-  searching: boolean;
-  held: number;
-} & ({ rows: 'lists'; total?: number } | { rows: 'items' });
 
 /**
  * The line under the search slot while the stream is being completed, or could not be: how much of

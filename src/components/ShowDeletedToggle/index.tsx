@@ -3,6 +3,7 @@ import { Pressable, Text, View } from 'react-native';
 
 import { themedStyles } from '../../state/ThemeContext';
 import { fonts, radius, spacing } from '../../theme';
+import type { Props, SwitchTrackProps } from './types';
 
 /**
  * The switch between a screen's live rows and its bin. On, the screen shows the bin and nothing else,
@@ -23,13 +24,7 @@ import { fonts, radius, spacing } from '../../theme';
  * The first page of deleted rows ships with the fetch that opens the list (and, for lists, with every
  * re-read), so ticking this is instant and works offline. The rest of the bin loads on scroll.
  */
-export function ShowDeletedToggle({
-  checked,
-  onChange,
-}: {
-  checked: boolean;
-  onChange: (checked: boolean) => void;
-}) {
+export function ShowDeletedToggle({ checked, onChange }: Props) {
   const styles = useStyles();
   const { t } = useLingui();
 
@@ -57,7 +52,7 @@ export function ShowDeletedToggle({
 }
 
 /** The switch's track and knob alone: Account's assistant card draws the same one (task 36). */
-export function SwitchTrack({ checked }: { checked: boolean }) {
+export function SwitchTrack({ checked }: SwitchTrackProps) {
   const styles = useStyles();
   return (
     <View style={[styles.track, checked && styles.trackChecked]}>

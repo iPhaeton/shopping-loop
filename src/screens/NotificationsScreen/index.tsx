@@ -28,9 +28,8 @@ import {
   markNotificationsRead,
   NOTIFICATION_PAGE_SIZE,
   NOTIFICATION_RELOAD_MAX,
-  type Notification,
-  type NotificationCursor,
 } from '../../lib/notificationsApi';
+import type { Notification, NotificationCursor } from '../../lib/notificationsApi/types';
 import type { NotificationsScreenProps } from '../../navigation/types';
 import { useLists } from '../../state/ListsContext';
 import { useNotifications } from '../../state/NotificationsContext';
@@ -38,6 +37,7 @@ import { useSession } from '../../state/SessionContext';
 import { themedStyles, useTheme } from '../../state/ThemeContext';
 import type { Role } from '../../state/types';
 import { fonts, radius, spacing } from '../../theme';
+import type { Answer } from './types';
 
 /** As `NotificationsContext` collapses a burst of nudges: marking n rows read sends n of them. */
 const NUDGE_DEBOUNCE_MS = 300;
@@ -70,9 +70,6 @@ function sentence(kind: Notification['kind'], name: ReactNode, listName: ReactNo
       });
   }
 }
-
-/** Block is a decline first (D2), so it answers the invitation as the other two do. */
-type Answer = 'accept' | 'decline' | 'block';
 
 /**
  * Invitations to you, and the answers to yours (task 28), newest first, a page of 100 at a time

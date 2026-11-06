@@ -1,20 +1,10 @@
 import { t } from '@lingui/core/macro';
 
 import { HORIZON, sunElevation, sunEvents } from '../../lib/sun';
-import type { ThemePreference } from '../../lib/themePreference';
+import type { ThemePreference } from '../../lib/themePreference/types';
 import { ZONE_COORDS } from '../../lib/zoneCoords';
-import type { ThemeName } from '../../theme';
-
-export type ThemeChange = { name: ThemeName; at: Date };
-
-export type ResolvedTheme = {
-  /** The palette to paint now. */
-  name: ThemeName;
-  /** Auto's next switch, if one comes within a day. Always `null` for a fixed choice. */
-  next: ThemeChange | null;
-  /** The zone whose city's sun decided it; `null` for the fixed-hours fallback or a fixed choice. */
-  timeZone: string | null;
-};
+import type { ThemeName } from '../../theme/types';
+import type { ResolvedTheme, ThemeChange } from './types';
 
 const HOUR_MS = 3_600_000;
 const DAY_MS = 24 * HOUR_MS;

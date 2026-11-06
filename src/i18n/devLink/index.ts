@@ -1,9 +1,7 @@
 import { Linking } from 'react-native';
 
-import { LOCALES, PSEUDO_LOCALE, type AppLocale } from '../locales';
-
-/** What a dev link asks for: a catalog to show, or `device` to go back to the device's choice. */
-export type DevLocaleTarget = AppLocale | typeof PSEUDO_LOCALE | 'device';
+import { LOCALES, PSEUDO_LOCALE } from '../locales';
+import type { DevLocaleTarget } from './types';
 
 const TARGETS: ReadonlySet<string> = new Set([...LOCALES, PSEUDO_LOCALE, 'device']);
 

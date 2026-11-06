@@ -1,8 +1,8 @@
-import type { StyleProp, ViewStyle } from 'react-native';
 import { Text, View } from 'react-native';
 
 import { themedStyles } from '../../state/ThemeContext';
 import { fonts, radius, spacing } from '../../theme';
+import type { Props } from './types';
 
 /**
  * A write the database *refused*, or a read that came back with nothing to show. Not a write that
@@ -11,7 +11,7 @@ import { fonts, radius, spacing } from '../../theme';
  * By the time this renders, the state behind it has been re-fetched, so what the user sees
  * underneath is what the database holds.
  */
-export function ErrorBanner({ message, style }: { message: string; style?: StyleProp<ViewStyle> }) {
+export function ErrorBanner({ message, style }: Props) {
   const styles = useStyles();
 
   return (

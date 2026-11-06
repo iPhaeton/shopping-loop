@@ -1,8 +1,6 @@
 import { canEditItems, canManageList } from '../roles';
 import type { List, WriteAction } from '../types';
-
-/** The write that is stuck, and the list it was aimed at. */
-export type Blocked = { op: WriteAction; listId: string };
+import type { Blocked } from './types';
 
 /**
  * What has to come out of the bin before a blocked write can land — in the order it has to happen.

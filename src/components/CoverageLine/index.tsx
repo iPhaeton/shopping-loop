@@ -4,6 +4,7 @@ import { Text, View } from 'react-native';
 import { themedStyles } from '../../state/ThemeContext';
 import { fonts, spacing } from '../../theme';
 import { PillButton } from '../PillButton';
+import type { Props } from './types';
 
 /**
  * A quiet line under the search slot, on the sky: how much of a stream the results cover while it
@@ -12,7 +13,7 @@ import { PillButton } from '../PillButton';
  *
  * Up to two lines; `Try again` keeps its width at the right.
  */
-export function CoverageLine({ text, onRetry }: { text: string; onRetry?: () => void }) {
+export function CoverageLine({ text, onRetry }: Props) {
   const styles = useStyles();
   const { t } = useLingui();
 

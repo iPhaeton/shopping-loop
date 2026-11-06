@@ -2,10 +2,11 @@ import { t } from '@lingui/core/macro';
 import { useLingui } from '@lingui/react';
 import { Pressable, Text, View } from 'react-native';
 
-import type { ItemSort, ListSort, SortKey } from '../../state/arrange';
+import type { ItemSort, ListSort, SortKey } from '../../state/arrange/types';
 import { themedStyles, useTheme } from '../../state/ThemeContext';
 import { fonts, radius, spacing } from '../../theme';
 import { ArrowDownIcon, ArrowUpIcon } from '../icons';
+import type { Props } from './types';
 
 /** What each button reads as: its label, then its state as `accessibilityValue`. */
 function labelFor(key: SortKey): string {
@@ -28,15 +29,7 @@ function labelFor(key: SortKey): string {
  * Equal widths, so a face that changes (`A–Z` → `Z–A`) never moves its neighbours. Lit is the
  * `primary` fill; off is the field's `surface`, under the search field it belongs with.
  */
-export function SortButtons({
-  sort,
-  keys,
-  onPress,
-}: {
-  sort: ListSort | ItemSort;
-  keys: readonly SortKey[];
-  onPress: (key: SortKey) => void;
-}) {
+export function SortButtons({ sort, keys, onPress }: Props) {
   const styles = useStyles();
   const { colors } = useTheme();
   // The copy comes from `labelFor` and `describe`, outside render; reading the context re-renders

@@ -1,8 +1,16 @@
-import type { Role } from '../../state/types';
 import { LIMIT_CODES, listsFull, ownedListsFull } from '../limits';
-import { MAX_ROWS, resultFor, type Result } from '../listsApi';
+import { MAX_ROWS, resultFor } from '../listsApi';
+import type { Result } from '../listsApi/types';
 import { serverMessage } from '../serverMessages';
 import { supabase } from '../supabase';
+import type {
+  BlockedCursor,
+  BlockedUser,
+  Common,
+  Notification,
+  NotificationCursor,
+  NotificationRow,
+} from './types';
 
 /**
  * The Notifications and Blocked people screens' reads and writes (task 28). Every one is an RPC:
@@ -31,59 +39,6 @@ export const NOTIFICATION_RELOAD_MAX = MAX_ROWS;
 
 /** Blocked people per page, as `NOTIFICATION_PAGE_SIZE` (D8). */
 export const BLOCKED_PAGE_SIZE = 100;
-
-export type InvitationStatus = 'pending' | 'accepted' | 'declined';
-
-/** Where the next page starts: the last row read, in the order shown (newest first). */
-export type NotificationCursor = { createdAt: string; id: string };
-
-type Common = {
-  id: string;
-  createdAt: string;
-  readAt: string | null;
-  actorId: string;
-  actorName: string;
-  listId: string;
-  listName: string;
-};
-
-/**
- * One row of the screen, by `kind`. An invitation carries its own state, read through the join and
- * never copied into the notification: `status`, and `available` — the list is live and the inviter
- * still owns it — which means something only while `status` is `pending`. The two answers go to the
- * inviter and carry nothing more.
- */
-export type Notification =
-  | (Common & {
-      kind: 'list_invitation';
-      invitationId: string;
-      role: Role;
-      status: InvitationStatus;
-      available: boolean;
-    })
-  | (Common & { kind: 'invitation_accepted' })
-  | (Common & { kind: 'invitation_declined' });
-
-/** Someone this account blocked, newest block first. */
-export type BlockedUser = { userId: string; name: string; blockedAt: string };
-
-/** Where the next page of blocked people starts: the last row read. */
-export type BlockedCursor = { blockedAt: string; userId: string };
-
-type NotificationRow = {
-  id: string;
-  kind: string;
-  created_at: string;
-  read_at: string | null;
-  actor_id: string;
-  actor_name: string;
-  list_id: string;
-  list_name: string;
-  invitation_id: string | null;
-  role: Role | null;
-  status: InvitationStatus | null;
-  available: boolean | null;
-};
 
 /**
  * A page of notifications, newest first: page 1 without `before`, the rows after `before`

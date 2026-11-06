@@ -1,9 +1,10 @@
 import { BlurTargetView } from 'expo-blur';
-import { createContext, useContext, useRef, type ReactNode, type RefObject } from 'react';
+import { createContext, useContext, useRef, type RefObject } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { themedStyles } from '../../state/ThemeContext';
+import type { Props } from './types';
 
 const BlurTargetContext = createContext<RefObject<View | null> | null>(null);
 
@@ -31,7 +32,7 @@ export function useBlurTarget(): RefObject<View | null> | null {
  * it pixel for pixel, so at rest it is invisible — and whatever scrolls up under the clock (a title,
  * a card) disappears beneath it rather than showing through.
  */
-export function Backdrop({ art, children }: { art: ReactNode; children: ReactNode }) {
+export function Backdrop({ art, children }: Props) {
   const styles = useStyles();
   const insets = useSafeAreaInsets();
   const target = useRef<View>(null);

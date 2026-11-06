@@ -1,5 +1,6 @@
 import { byStamp } from '../listsReducer';
 import type { Item, List } from '../types';
+import type { Fields, ItemSort, ListSort, SortKey } from './types';
 
 /**
  * Search and sort over the rows a screen holds — the live lists, or one list's live rows — computed
@@ -7,18 +8,6 @@ import type { Item, List } from '../types';
  * `inJoinOrder`/`inCreationOrder` they used before, and nothing here knows about paging. Whether the
  * rows held are all of them is the screen's to say (`useCompletion`, the coverage line).
  */
-
-export type Direction = 'asc' | 'desc';
-
-/**
- * The sort as a set of keys, each its own toggle button, compared in a fixed priority: `todo` (if
- * on), then `az` (if on), then `date`. `date` is never off: it is the last key, so it breaks every
- * tie the others leave — names are not unique, no database rule says so — and no key after it could
- * change anything, since no two rows share a stamp.
- */
-export type ListSort = { az: Direction | null; date: Direction };
-export type ItemSort = ListSort & { todo: 'first' | 'last' | null };
-export type SortKey = 'todo' | 'az' | 'date';
 
 /** Oldest first and nothing else: the order both screens showed before there was a sort. */
 export const DEFAULT_LIST_SORT: ListSort = { az: null, date: 'asc' };
@@ -63,12 +52,6 @@ export function arrangeItems(items: Item[], { sort, query }: { sort: ItemSort; q
     done: (item) => item.doneAt !== null,
   });
 }
-
-type Fields<T> = {
-  text: (row: T) => string;
-  stamp: (row: T) => string | null;
-  done?: (row: T) => boolean;
-};
 
 /**
  * Each row carries its input index, because `date` `desc` is `asc` reversed exactly — unstamped rows

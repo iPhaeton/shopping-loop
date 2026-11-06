@@ -5,6 +5,7 @@ import { foldPage } from '../foldPage';
 import { initialState, listsReducer, liveItems, liveLists } from '../listsReducer';
 import { replay } from '../replay';
 import type { Action, List, ListCursors, Stream, WriteAction } from '../types';
+import type { Completion, PageAction, PageOutcome } from './types';
 
 /**
  * Where completing a stream stops: 2,000 live rows held — 20 pages of lists, 5 of items. Not
@@ -12,22 +13,6 @@ import type { Action, List, ListCursors, Stream, WriteAction } from '../types';
  * everything, so the loop needs its own stop.
  */
 export const COMPLETION_CAP = 2000;
-
-/** How a page read ended. `skipped`: nothing to read — no cursor, or a page already in flight. */
-export type PageOutcome = 'loaded' | 'failed' | 'skipped';
-
-/**
- * How completing a stream ended. `complete`: its cursor is `null`, every live row is held. `failed`:
- * a page failed, and the loop stopped there. `capped`: {@link COMPLETION_CAP} rows are held. `stopped`:
- * the screen that asked stopped needing it, or the provider unmounted.
- */
-export type Completion = 'complete' | 'failed' | 'capped' | 'stopped';
-
-/** The page actions, which all fold the same way. */
-type PageAction = Extract<
-  Action,
-  { type: 'lists/pageLoaded' } | { type: 'items/pageLoaded' } | { type: 'items/firstPageLoaded' }
->;
 
 /**
  * Runs `work` as the one request in flight under `key`, so another caller can find it and wait for

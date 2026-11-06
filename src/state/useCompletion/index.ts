@@ -1,9 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-import type { Completion } from '../usePaging';
-
-/** What the coverage line says: still loading, stopped at a failed page, or stopped at the cap. */
-export type CompletionStatus = 'running' | 'failed' | 'capped';
+import type { Completion } from '../usePaging/types';
+import type { CompletionStatus } from './types';
 
 /**
  * Completes a stream in the background while a screen needs it whole, and says how far it got.

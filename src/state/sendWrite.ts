@@ -6,8 +6,8 @@ import {
   setItemDeleted as setItemDeletedRequest,
   setItemDone,
   setListDeleted as setListDeletedRequest,
-  type Result,
 } from '../lib/listsApi';
+import type { Result } from '../lib/listsApi/types';
 import type { WriteAction } from './types';
 
 /**

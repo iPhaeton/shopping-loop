@@ -1,11 +1,7 @@
 import { Circle, Path, Rect, Svg } from 'react-native-svg';
 
 import { google } from '../../theme';
-
-type IconProps = {
-  color: string;
-  size?: number;
-};
+import type { ChevronIconProps, CloudPuffProps, GoogleIconProps, IconProps } from './types';
 
 /** A trash can — lid, handle, and a tapering bin, as both mockups draw it: the delete action. */
 export function TrashIcon({ color, size = 16 }: IconProps) {
@@ -184,11 +180,7 @@ export function CheckIcon({ color, size = 14 }: IconProps) {
 }
 
 /** The row's own affordance to open it (`right`), or the way back out of a screen (`left`). */
-export function ChevronIcon({
-  color,
-  size = 16,
-  direction = 'right',
-}: IconProps & { direction?: 'right' | 'left' }) {
+export function ChevronIcon({ color, size = 16, direction = 'right' }: ChevronIconProps) {
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
       <Path
@@ -217,7 +209,7 @@ export function CloudIcon({ color, size = 18 }: IconProps) {
 }
 
 /** Two overlapping puffs, the sync banner's decoration rising from its own top-left corner. */
-export function CloudPuff({ color, width = 50, height = 22 }: { color: string; width?: number; height?: number }) {
+export function CloudPuff({ color, width = 50, height = 22 }: CloudPuffProps) {
   return (
     <Svg width={width} height={height} viewBox="0 0 50 22" fill="none">
       <Circle cx={16} cy={15} r={12} fill={color} />
@@ -228,7 +220,7 @@ export function CloudPuff({ color, width = 50, height = 22 }: { color: string; w
 
 /** Google's "G" in its own four colors — what its branding asks a "Continue with Google" button to
  * carry, in both themes alike. */
-export function GoogleIcon({ size = 20 }: { size?: number }) {
+export function GoogleIcon({ size = 20 }: GoogleIconProps) {
   return (
     <Svg width={size} height={size} viewBox="0 0 18 18">
       <Path

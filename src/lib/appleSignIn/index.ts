@@ -10,6 +10,7 @@ import { CryptoDigestAlgorithm, digestStringAsync, randomUUID } from 'expo-crypt
 import { serverMessage } from '../serverMessages';
 import { supabase } from '../supabase';
 import { saveUserMetadata } from '../userMetadata';
+import type { Result } from './types';
 
 /**
  * This file is the one importer of `expo-apple-authentication`, as `googleSignIn.ts` is of Google's
@@ -22,8 +23,6 @@ export {
   AppleAuthenticationButtonStyle,
   AppleAuthenticationButtonType,
 } from 'expo-apple-authentication';
-
-export type Result = { error: string | null };
 
 /** The recovery below revoked the authorization, and the device needs a few minutes to notice. */
 function resetStarted(): string {

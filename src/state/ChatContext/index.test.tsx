@@ -2,7 +2,8 @@ import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { useState } from 'react';
 import { AccessibilityInfo, Linking, Pressable, Text } from 'react-native';
 
-import { streamChat, type ChatEvent, type ChatOutcome, type ChatRequest } from '../../lib/chatApi';
+import { streamChat } from '../../lib/chatApi';
+import type { ChatEvent, ChatOutcome, ChatRequest } from '../../lib/chatApi/types';
 import { deviceTimeZone } from '../../lib/deviceTimeZone';
 import { saveUserMetadata } from '../../lib/userMetadata';
 import { navigationRef } from '../../navigation/navigationRef';

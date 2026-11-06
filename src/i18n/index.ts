@@ -23,7 +23,7 @@ import { messages as srCyrl } from '../locales/sr-Cyrl/messages';
 import { messages as srLatn } from '../locales/sr-Latn/messages';
 import { messages as sv } from '../locales/sv/messages';
 import { messages as uk } from '../locales/uk/messages';
-import type { DevLocaleTarget } from './devLink';
+import type { DevLocaleTarget } from './devLink/types';
 import { PSEUDO_LOCALE, pickLocale, type AppLocale } from './locales';
 
 /**

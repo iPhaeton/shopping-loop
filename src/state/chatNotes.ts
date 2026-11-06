@@ -1,9 +1,9 @@
 import { t } from '@lingui/core/macro';
 
-import type { ChatScreenName } from '../lib/chatApi';
-import type { SitePage } from '../lib/siteLinks';
-import type { ThemePreference } from '../lib/themePreference';
-import type { ItemSort, ListSort } from './arrange';
+import type { ChatScreenName } from '../lib/chatApi/types';
+import type { SitePage } from '../lib/siteLinks/types';
+import type { ThemePreference } from '../lib/themePreference/types';
+import type { ItemSort, ListSort } from './arrange/types';
 
 /**
  * The AI assistant's fixed words (task 36): the working line and the notes `ChatProvider` adds as a

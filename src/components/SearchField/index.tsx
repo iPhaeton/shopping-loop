@@ -4,6 +4,7 @@ import { Pressable, TextInput, View } from 'react-native';
 import { themedStyles, useTheme } from '../../state/ThemeContext';
 import { fonts, radius, spacing } from '../../theme';
 import { CloseIcon, SearchIcon } from '../icons';
+import type { Props } from './types';
 
 /**
  * The search field, on `AddBar`'s surface — outline, shadow, the 20pt inset — in the Create / Add
@@ -14,16 +15,7 @@ import { CloseIcon, SearchIcon } from '../icons';
  * search is the resting state, so there is no panel to close. When the × is absent its 44pt stays,
  * so typing the first letter moves nothing.
  */
-export function SearchField({
-  placeholder,
-  value,
-  onChangeText,
-}: {
-  /** Also the field's label: `Search lists` / `Search items`. */
-  placeholder: string;
-  value: string;
-  onChangeText: (text: string) => void;
-}) {
+export function SearchField({ placeholder, value, onChangeText }: Props) {
   const styles = useStyles();
   const { t } = useLingui();
   const { colors, scheme } = useTheme();

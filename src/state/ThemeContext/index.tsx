@@ -15,14 +15,16 @@ import {
   useLayoutEffect,
   useMemo,
   useState,
-  type ReactNode,
 } from 'react';
 import { Appearance, AppState, Platform, StyleSheet } from 'react-native';
 
 import { deviceTimeZone } from '../../lib/deviceTimeZone';
-import { readThemePreference, writeThemePreference, type ThemePreference } from '../../lib/themePreference';
-import { day, fonts, palettes, type Palette, type ThemeName } from '../../theme';
+import { readThemePreference, writeThemePreference } from '../../lib/themePreference';
+import type { ThemePreference } from '../../lib/themePreference/types';
+import { day, fonts, palettes } from '../../theme';
+import type { Palette } from '../../theme/types';
 import { describeNextChange, resolveTheme } from '../resolveTheme';
+import type { Props, ThemeContextValue } from './types';
 
 const FONT_FILES = {
   [fonts.serif]: SourceSerif4_400Regular,
@@ -37,20 +39,6 @@ const FONT_FILES = {
  * days.
  */
 const RECHECK_MS = 60 * 60 * 1000;
-
-type ThemeContextValue = {
-  /** The palette on screen now — under Auto, whichever the sun says. */
-  name: ThemeName;
-  /** What native surfaces are told — the status bar, the keyboard, system dialogs. */
-  scheme: 'light' | 'dark';
-  colors: Palette;
-  /** What the person chose on this device. */
-  preference: ThemePreference;
-  /** Under Auto, when it next switches — `Night from 19:12`; otherwise `null`. */
-  nextChange: string | null;
-  /** Applies at once and persists. */
-  setPreference: (preference: ThemePreference) => void;
-};
 
 /**
  * The default is the day palette, not an error for a missing provider: component and screen suites
@@ -80,7 +68,7 @@ const ThemeContext = createContext<ThemeContextValue>({
  * Both are read again at the switch it expects next, and whenever the app comes back to the
  * front — JS timers do not run in the background, and the zone may have changed on a trip.
  */
-export function ThemeProvider({ children }: { children: ReactNode }) {
+export function ThemeProvider({ children }: Props) {
   const [preference, setPreferenceState] = useState<ThemePreference | null>(null);
   const [clock, setClock] = useState(readClock);
   const [fontsLoaded, fontError] = useFonts(FONT_FILES);

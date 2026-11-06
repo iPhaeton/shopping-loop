@@ -7,6 +7,7 @@ import { radius } from '../../theme';
 import { assistantName } from '../assistantName';
 import { ChatIcon } from '../icons';
 import { useKeyboardShown } from '../useKeyboardShown';
+import type { Props } from './types';
 
 /** The button's size: the `lg` pill's and the Add bar's height. */
 const SIZE = 52;
@@ -37,7 +38,7 @@ export const CHAT_CLEARANCE = LIFT + SIZE + 8;
  * production, D8), as the last child of its root, outside any `KeyboardAvoidingView`, and `onPress`
  * navigates with its own `navigation` prop.
  */
-export function ChatButton({ onPress }: { onPress: () => void }) {
+export function ChatButton({ onPress }: Props) {
   const styles = useStyles();
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();

@@ -1,5 +1,6 @@
 import { contrastRatio } from '../state/bands';
-import { palettes, type Palette } from './index';
+import { palettes } from './index';
+import type { Palette } from './types';
 
 /** WCAG AA for body text. */
 const AA = 4.5;

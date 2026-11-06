@@ -6,22 +6,7 @@ import { fonts } from '../../theme';
 import { Card } from '../Card';
 import { CheckIcon } from '../icons';
 import { PillButton } from '../PillButton';
-
-type Named = { id: string; name: string };
-
-/** The call a card stands for: `chatApi`'s `ChatCard`, which this presentational component takes as props. */
-export type ConfirmCardData = {
-  kind: 'invite' | 'set_role' | 'remove_member' | 'leave_list' | 'withdraw_invitation' | 'block';
-  list: Named | null;
-  person: Named | null;
-  role: 'reader' | 'writer' | 'owner' | null;
-};
-
-/**
- * What the call did: `applied`, `cancelled`, or anything else as not done, with `reason` already in
- * the user's language where the screen knows the database's words (`serverMessage`).
- */
-export type ConfirmCardOutcome = { status: string; reason: string | null };
+import type { ConfirmCardData, Props } from './types';
 
 /**
  * A call the AI assistant made that waits for the user's tap (task 36 step 6), drawn to step 6's
@@ -38,20 +23,7 @@ export type ConfirmCardOutcome = { status: string; reason: string | null };
  *   answers every card of the message; then the outcome line takes their place — done, cancelled, or
  *   not done with the database's reason — whatever the model says next.
  */
-export function ConfirmCard({
-  card,
-  decision,
-  outcome,
-  busy,
-  onDecide,
-}: {
-  card: ConfirmCardData;
-  decision: 'confirm' | 'cancel' | undefined;
-  outcome: ConfirmCardOutcome | undefined;
-  /** A turn runs: no card can be answered until it ends. */
-  busy: boolean;
-  onDecide: (decision: 'confirm' | 'cancel') => void;
-}) {
+export function ConfirmCard({ card, decision, outcome, busy, onDecide }: Props) {
   const styles = useStyles();
   const { colors } = useTheme();
   const { t } = useLingui();

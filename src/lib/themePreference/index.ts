@@ -1,7 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-import type { ThemeName } from '../../theme';
 import { inOrder } from '../storageQueue';
+import type { ThemePreference } from './types';
 
 const VERSION = 1;
 
@@ -10,9 +10,6 @@ const VERSION = 1;
  * survives an account switch. Never sent to the server.
  */
 const KEY = 'theme-preference';
-
-/** `'auto'` follows the sun (`src/state/resolveTheme/index.ts`); the other two are fixed. */
-export type ThemePreference = ThemeName | 'auto';
 
 /**
  * For anyone who never chose. `'auto'` joined the stored values without a version bump: a `'day'`

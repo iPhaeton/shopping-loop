@@ -9,8 +9,8 @@ import {
   withItemSort,
   withListSort,
   writeSortPreference,
-  type StoredSorts,
 } from './index';
+import type { StoredSorts } from './types';
 
 const KEY = 'sort-preference';
 

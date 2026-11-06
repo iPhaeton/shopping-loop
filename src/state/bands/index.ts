@@ -1,4 +1,5 @@
-import type { Palette } from '../../theme';
+import type { Palette } from '../../theme/types';
+import type { Band } from './types';
 
 /**
  * WCAG relative-luminance contrast ratio between two `#rrggbb` colors, 1–21. Symmetric in its
@@ -19,12 +20,6 @@ export function contrastRatio(a: string, b: string): number {
   const [l1, l2] = [luminance(a), luminance(b)].sort((x, y) => y - x);
   return (l1 + 0.05) / (l2 + 0.05);
 }
-
-export type Band = {
-  color: string;
-  ink: string;
-  iconFill: string;
-};
 
 const cache = new WeakMap<Palette, Band[]>();
 

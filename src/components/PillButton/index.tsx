@@ -1,9 +1,8 @@
-import type { ReactNode } from 'react';
-import type { StyleProp, ViewStyle } from 'react-native';
 import { Pressable, Text } from 'react-native';
 
 import { themedStyles } from '../../state/ThemeContext';
 import { fonts, radius, spacing } from '../../theme';
+import type { Props } from './types';
 
 /**
  * A pill button. `outline` (the default) is the quiet one — Lists' Account, List detail's
@@ -30,20 +29,7 @@ export function PillButton({
   icon,
   style,
   onPress,
-}: {
-  label: string;
-  visibleLabel?: string;
-  variant?: 'outline' | 'filled' | 'danger';
-  /** Only for `outline`: error-coloured text on the usual ring. */
-  tone?: 'default' | 'danger';
-  size?: 'sm' | 'md' | 'lg';
-  disabled?: boolean;
-  /** Drawn before the text — the G on `Continue with Google`. */
-  icon?: ReactNode;
-  /** Layout only — `flex`, margins, alignment. */
-  style?: StyleProp<ViewStyle>;
-  onPress: () => void;
-}) {
+}: Props) {
   const styles = useStyles();
   const filled = variant === 'filled';
   const danger = variant === 'danger';

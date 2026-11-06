@@ -1,7 +1,8 @@
 import { useCallback, useEffect, type Dispatch, type MutableRefObject } from 'react';
 
 import { queueFirst } from '../lib/outbox';
-import { restorePlan, type Blocked } from './restorePlan';
+import { restorePlan } from './restorePlan';
+import type { Blocked } from './restorePlan/types';
 import type { Action, List, WriteAction } from './types';
 
 /**

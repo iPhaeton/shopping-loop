@@ -1,4 +1,5 @@
-import { reloadListPages, reloadPages, type FetchListPage, type FetchPage } from './index';
+import { reloadListPages, reloadPages } from './index';
+import type { FetchListPage, FetchPage } from './types';
 import type { BinCursor, Cursor, Item, List, Stream } from '../types';
 
 /**

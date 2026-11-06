@@ -2,12 +2,14 @@ import { useLingui } from '@lingui/react/macro';
 import { useEffect, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
-import { searchUsers, type UserSuggestion } from '../../lib/membersApi';
+import { searchUsers } from '../../lib/membersApi';
+import type { UserSuggestion } from '../../lib/membersApi/types';
 import { themedStyles } from '../../state/ThemeContext';
 import { fonts, spacing } from '../../theme';
 import { AddBar } from '../AddBar';
 import { Avatar } from '../Avatar';
 import { Card } from '../Card';
+import type { Props } from './types';
 
 const MIN_QUERY_LENGTH = 3;
 const DEBOUNCE_MS = 300;
@@ -15,24 +17,6 @@ const DEBOUNCE_MS = 300;
 /** `AddBar`'s height, and the gap the mockup leaves between it and the suggestions. */
 const BAR_H = 52;
 const SUGGESTIONS_GAP = 6;
-
-type Props = {
-  value: string;
-  onChangeText: (text: string) => void;
-  onSelect: (user: UserSuggestion) => void;
-  /** What the parent currently holds selected — gates the search and hides the suggestion list once
-   * something is picked, without this component duplicating state the parent already owns. */
-  selected: UserSuggestion | null;
-  /** Whether `Invite` is live — the parent's call: somebody picked, and nothing in flight. */
-  canInvite: boolean;
-  onInvite: () => void;
-  /**
-   * The list being shared. An owner is then not offered its members, nor anyone already invited to
-   * it — the database filters them before picking five (task 28; backlog #23).
-   */
-  listId?: string;
-  disabled?: boolean;
-};
 
 /**
  * Sharing's invite bar: `AddBar`'s pill — the name field with `Invite` inside it, as Lists and List

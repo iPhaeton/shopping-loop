@@ -1,7 +1,8 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { useState } from 'react';
 
-import { searchUsers, type UserSuggestion } from '../../lib/membersApi';
+import { searchUsers } from '../../lib/membersApi';
+import type { UserSuggestion } from '../../lib/membersApi/types';
 import { UserAutocomplete } from './index';
 
 jest.mock('../../lib/membersApi', () => ({ searchUsers: jest.fn() }));

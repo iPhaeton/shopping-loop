@@ -1,5 +1,4 @@
 import { useLingui } from '@lingui/react/macro';
-import type { ReactNode } from 'react';
 import { Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -7,6 +6,7 @@ import { themedStyles, useTheme } from '../../state/ThemeContext';
 import { fonts } from '../../theme';
 import { ChevronIcon } from '../icons';
 import { IconButton } from '../IconButton';
+import type { Props } from './types';
 
 /**
  * Between the safe-area inset and the back button: puts the button at y 60 on the iPhone 17e, where
@@ -21,15 +21,7 @@ export const HEADER_GAP = 13;
  * every screen (`RootNavigator`); back still works without it — the edge swipe on iOS and the
  * hardware back on Android belong to the stack, not the header.
  */
-export function ScreenHeader({
-  title,
-  onBack,
-  right,
-}: {
-  title: string;
-  onBack: () => void;
-  right?: ReactNode;
-}) {
+export function ScreenHeader({ title, onBack, right }: Props) {
   const styles = useStyles();
   const { t } = useLingui();
   const { colors } = useTheme();

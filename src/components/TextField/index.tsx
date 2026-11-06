@@ -1,10 +1,8 @@
-import type { TextInputProps } from 'react-native';
 import { TextInput } from 'react-native';
 
 import { themedStyles, useTheme } from '../../state/ThemeContext';
 import { fonts, radius } from '../../theme';
-
-type Props = Omit<TextInputProps, 'placeholderTextColor' | 'keyboardAppearance' | 'selectionColor'>;
+import type { Props } from './types';
 
 /**
  * The pill text field every form uses: 52 tall, 17pt sans, and the three native colors — the

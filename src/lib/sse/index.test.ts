@@ -1,4 +1,5 @@
-import { createSseParser, type SseFrame } from './index';
+import { createSseParser } from './index';
+import type { SseFrame } from './types';
 
 const encoder = new TextEncoder();
 

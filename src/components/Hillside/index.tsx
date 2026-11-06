@@ -1,9 +1,9 @@
-import type { ReactNode } from 'react';
 import { useWindowDimensions, View } from 'react-native';
 import { Circle, Defs, G, LinearGradient, Path, RadialGradient, Rect, Stop, Svg } from 'react-native-svg';
 
 import { themedStyles, useTheme } from '../../state/ThemeContext';
 import { HILL_H, SUN_FROM_RIGHT, SUN_LIFT, hillEdge } from '../Horizon';
+import type { HillEdgeProps, Props } from './types';
 
 /** The strip's height: from the add bar's foot (y 224 on the mockup) to the first row (y 306). */
 const STRIP_H = 82;
@@ -33,7 +33,7 @@ const LOW_STARS: readonly [number, number, number, number][] = [
  * One SVG at the real width, not a stretched viewBox, so the disc stays a circle on every phone. Ids
  * are prefixed because on web every SVG on the page shares one id space.
  */
-export function Hillside({ ground, children }: { ground: string; children?: ReactNode }) {
+export function Hillside({ ground, children }: Props) {
   const { name, colors } = useTheme();
   const styles = useStyles();
   const { width } = useWindowDimensions();
@@ -91,7 +91,7 @@ export function Hillside({ ground, children }: { ground: string; children?: Reac
  * or the birds. The Chat screen's header ends in it while the keyboard is up (task 36), when the full
  * header would leave too little of the conversation in view.
  */
-export function HillEdge({ ground }: { ground: string }) {
+export function HillEdge({ ground }: HillEdgeProps) {
   const { colors } = useTheme();
   const { width } = useWindowDimensions();
   const land = `${hillEdge(width / 100, 0)} L${width},${HILL_H} L0,${HILL_H} Z`;

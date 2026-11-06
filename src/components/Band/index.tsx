@@ -1,10 +1,9 @@
-import type { ReactNode } from 'react';
-import type { StyleProp, ViewStyle } from 'react-native';
 import { View } from 'react-native';
 import { Defs, LinearGradient, Path, Rect, Stop, Svg } from 'react-native-svg';
 
 import { bandAt } from '../../state/bands';
 import { themedStyles, useTheme } from '../../state/ThemeContext';
+import type { Props } from './types';
 
 const WAVE_H = 20;
 
@@ -31,15 +30,7 @@ const WAVES = [
  * hill the sun/moon sinks behind. That curve has to pass in front of the sun, and only the
  * component that draws the sun can put it there without bleeding across that same boundary.
  */
-export function Band({
-  index,
-  children,
-  style,
-}: {
-  index: number;
-  children?: ReactNode;
-  style?: StyleProp<ViewStyle>;
-}) {
+export function Band({ index, children, style }: Props) {
   const { colors } = useTheme();
   const styles = useStyles();
   const band = bandAt(colors, index);

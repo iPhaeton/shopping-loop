@@ -3,6 +3,7 @@ import { useLingui } from '@lingui/react/macro';
 import { useTheme } from '../../state/ThemeContext';
 import { IconButton } from '../IconButton';
 import { PlusIcon, SearchIcon } from '../icons';
+import type { Props } from './types';
 
 /**
  * The header button that swaps a screen's slot between search and create. **Its glyph names the
@@ -13,20 +14,7 @@ import { PlusIcon, SearchIcon } from '../icons';
  * sort buttons show, so a `primary` dot on the magnifier says one of them is in effect, and
  * `summary` spells out which. Search mode needs no dot: the lit buttons say it.
  */
-export function ModeButton({
-  mode,
-  newLabel,
-  dot,
-  summary,
-  onPress,
-}: {
-  mode: 'search' | 'create';
-  /** `New list` or `New item`. */
-  newLabel: string;
-  dot: boolean;
-  summary?: string;
-  onPress: () => void;
-}) {
+export function ModeButton({ mode, newLabel, dot, summary, onPress }: Props) {
   const { t } = useLingui();
   const { colors } = useTheme();
 

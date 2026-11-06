@@ -12,10 +12,8 @@ import {
   searchUsers,
   setMemberRole,
   withdrawInvitation,
-  type Member,
-  type PendingInvitation,
-  type UserSuggestion,
 } from '../../lib/membersApi';
+import type { Member, PendingInvitation, UserSuggestion } from '../../lib/membersApi/types';
 import { subscribeToChanges } from '../../lib/listsChannel';
 import { fetchProfile } from '../../lib/profileApi';
 import { supabase } from '../../lib/supabase';

@@ -25,15 +25,15 @@ import { PillButton } from '../../components/PillButton';
 import { HEADER_GAP } from '../../components/ScreenHeader';
 import { SkyFill } from '../../components/Sky';
 import { useKeyboardShown } from '../../components/useKeyboardShown';
-import type { ChatDecision } from '../../lib/chatApi';
 import { serverMessage } from '../../lib/serverMessages';
 import { siteUrl } from '../../lib/siteLinks';
 import type { ChatScreenProps } from '../../navigation/types';
 import { bandAt, contrastRatio } from '../../state/bands';
-import { useChat, type ChatEntry } from '../../state/ChatContext';
+import { useChat } from '../../state/ChatContext';
 import { workingText } from '../../state/chatNotes';
 import { themedStyles, useTheme } from '../../state/ThemeContext';
 import { fonts, radius } from '../../theme';
+import type { EntryProps, IntroProps } from './types';
 
 /** Five lines of 17/23 text in the composer, then it scrolls. */
 const COMPOSER_LINE = 23;
@@ -244,7 +244,7 @@ export function ChatScreen({ navigation, route }: ChatScreenProps) {
 }
 
 /** A new chat's card: what the assistant is, and requests to start from. A tap fills the composer. */
-function Intro({ onPick }: { onPick: (text: string) => void }) {
+function Intro({ onPick }: IntroProps) {
   const styles = useStyles();
   const { t } = useLingui();
   // The comment is written out in each: Lingui reads it as a literal.
@@ -293,21 +293,7 @@ function Intro({ onPick }: { onPick: (text: string) => void }) {
   );
 }
 
-function Entry({
-  entry,
-  hint,
-  busy,
-  newChatLabel,
-  onNewChat,
-  onDecide,
-}: {
-  entry: ChatEntry;
-  hint: string;
-  busy: boolean;
-  newChatLabel: string;
-  onNewChat: () => void;
-  onDecide: (cardId: string, decision: ChatDecision) => void;
-}) {
+function Entry({ entry, hint, busy, newChatLabel, onNewChat, onDecide }: EntryProps) {
   const styles = useStyles();
 
   const body = (() => {

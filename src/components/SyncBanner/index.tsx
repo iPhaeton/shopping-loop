@@ -6,6 +6,7 @@ import { Text, View } from 'react-native';
 import { themedStyles, useTheme } from '../../state/ThemeContext';
 import { fonts, radius, spacing } from '../../theme';
 import { CloudIcon, CloudPuff } from '../icons';
+import type { Props } from './types';
 
 /**
  * A write that lands within one normal online round trip should never paint at all — only one
@@ -21,7 +22,7 @@ const SHOW_AFTER_MS = 400;
  *
  * `ErrorBanner` is for the other kind: a write the database refused, which is gone.
  */
-export function SyncBanner({ pending }: { pending: number }) {
+export function SyncBanner({ pending }: Props) {
   const styles = useStyles();
   const { t } = useLingui();
   const { colors } = useTheme();

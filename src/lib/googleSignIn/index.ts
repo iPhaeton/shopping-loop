@@ -3,8 +3,7 @@ import { GoogleSignin } from '@react-native-google-signin/google-signin';
 
 import { serverMessage } from '../serverMessages';
 import { supabase } from '../supabase';
-
-export type Result = { error: string | null };
+import type { Result } from './types';
 
 /**
  * `configure` fires once, at import time, and is never awaited here — `GoogleSignin.signIn()`

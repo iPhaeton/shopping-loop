@@ -1,4 +1,5 @@
-import { describeNextChange, resolveTheme, type ResolvedTheme } from './index';
+import { describeNextChange, resolveTheme } from './index';
+import type { ResolvedTheme } from './types';
 
 const TOLERANCE_MS = 10 * 60_000;
 

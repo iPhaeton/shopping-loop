@@ -1,9 +1,9 @@
 import { I18nProvider } from '@lingui/react';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
-import type { ReactNode } from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
+import type { Props } from './src/components/ListsForSignedInUser/types';
 import { StagingMarker } from './src/components/StagingMarker';
 import { i18n } from './src/i18n';
 import { onStaging } from './src/lib/supabaseTarget';
@@ -80,7 +80,7 @@ function ThemedStatusBar() {
  * The unread count lives inside it for the same reason, and hears the database through its channel.
  * So does the AI assistant's conversation (task 36): it reads both, and a sign-out ends it (D7).
  */
-function ListsForSignedInUser({ children }: { children: ReactNode }) {
+function ListsForSignedInUser({ children }: Props) {
   const { state, signOut } = useSession();
 
   if (state.status !== 'signedIn') return <>{children}</>;

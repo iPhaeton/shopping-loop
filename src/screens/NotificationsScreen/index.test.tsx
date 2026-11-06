@@ -11,9 +11,8 @@ import {
   fetchNotifications,
   fetchUnreadCount,
   markNotificationsRead,
-  type Notification,
-  type NotificationCursor,
 } from '../../lib/notificationsApi';
+import type { Notification, NotificationCursor } from '../../lib/notificationsApi/types';
 import { fetchProfile } from '../../lib/profileApi';
 import { supabase } from '../../lib/supabase';
 import type { NotificationsScreenProps } from '../../navigation/types';

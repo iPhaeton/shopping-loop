@@ -1,3 +1,5 @@
+import type { SseFrame, SseParser } from './types';
+
 /**
  * Server-sent events, parsed from the bytes as they arrive (task 36): the `chat` function's stream,
  * read by `chatApi.ts`. Pure, so a suite can cut the stream anywhere.
@@ -11,15 +13,6 @@
  * ends it, and a line starting with `:` is a comment — the function's 15 s `: ping`. `id:`, `retry:`
  * and anything else are ignored. A frame with no `data:` line is dropped, as a browser drops one.
  */
-export type SseFrame = { event: string; data: string };
-
-export type SseParser = {
-  /** The next bytes, or text already decoded. */
-  push: (chunk: Uint8Array | string) => void;
-  /** The stream ended. A frame that never got its blank line is dropped. */
-  end: () => void;
-};
-
 export function createSseParser(onFrame: (frame: SseFrame) => void): SseParser {
   const decoder = new TextDecoder('utf-8');
   let buffer = '';

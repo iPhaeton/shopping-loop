@@ -1,4 +1,5 @@
-import { blockedList, restorePlan, type Blocked } from './index';
+import { blockedList, restorePlan } from './index';
+import type { Blocked } from './types';
 import type { List, Role, WriteAction } from '../types';
 
 const DELETED_AT = '2026-09-10T09:00:00.000Z';

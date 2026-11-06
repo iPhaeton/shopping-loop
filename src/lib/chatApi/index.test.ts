@@ -1,6 +1,7 @@
 import { fetch } from 'expo/fetch';
 
-import { localIso, streamChat, type ChatEvent, type ChatRequest } from './index';
+import { localIso, streamChat } from './index';
+import type { ChatEvent, ChatRequest } from './types';
 import { supabase } from '../supabase';
 
 jest.mock('expo/fetch', () => ({ fetch: jest.fn() }));

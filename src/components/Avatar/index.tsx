@@ -3,6 +3,7 @@ import { Text, View } from 'react-native';
 import { bandAt } from '../../state/bands';
 import { themedStyles, useTheme } from '../../state/ThemeContext';
 import { fonts, radius } from '../../theme';
+import type { Props } from './types';
 
 /** How many of the lightest bands an avatar may take: past the third, by day, they turn dark. */
 const AVATAR_BANDS = 3;
@@ -20,7 +21,7 @@ function hash(id: string): number {
  * invite suggestions. The initial takes the band's own contrast-picked ink. Purely decorative: the
  * name beside it is what a screen reader reads.
  */
-export function Avatar({ id, name, size = 36 }: { id: string; name: string; size?: 36 | 30 }) {
+export function Avatar({ id, name, size = 36 }: Props) {
   const styles = useStyles();
   const { colors } = useTheme();
   const band = bandAt(colors, hash(id) % AVATAR_BANDS);

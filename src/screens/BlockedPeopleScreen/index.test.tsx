@@ -1,12 +1,8 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { Keyboard } from 'react-native';
 
-import {
-  fetchBlockedUsers,
-  unblockUser,
-  type BlockedCursor,
-  type BlockedUser,
-} from '../../lib/notificationsApi';
+import { fetchBlockedUsers, unblockUser } from '../../lib/notificationsApi';
+import type { BlockedCursor, BlockedUser } from '../../lib/notificationsApi/types';
 import { chatAvailable } from '../../lib/supabaseTarget';
 import type { BlockedPeopleScreenProps } from '../../navigation/types';
 import { useNotifications } from '../../state/NotificationsContext';

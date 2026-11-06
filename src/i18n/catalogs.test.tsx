@@ -5,7 +5,8 @@ import { act, render, screen, waitFor } from '@testing-library/react-native';
 import type { ReactNode } from 'react';
 
 import { fetchLists } from '../lib/listsApi';
-import { fetchNotifications, fetchUnreadCount, type Notification } from '../lib/notificationsApi';
+import { fetchNotifications, fetchUnreadCount } from '../lib/notificationsApi';
+import type { Notification } from '../lib/notificationsApi/types';
 import { fetchProfile } from '../lib/profileApi';
 import { supabase } from '../lib/supabase';
 import type { ListsScreenProps, NotificationsScreenProps } from '../navigation/types';

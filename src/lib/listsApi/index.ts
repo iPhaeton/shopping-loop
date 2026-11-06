@@ -1,9 +1,18 @@
 import { t } from '@lingui/core/macro';
 
-import type { BinCursor, Cursor, CursorOf, Item, List, ListCounts, Role, Stream } from '../../state/types';
+import type {
+  BinCursor,
+  Cursor,
+  CursorOf,
+  Item,
+  List,
+  ListCounts,
+  Stream,
+} from '../../state/types';
 import { itemsFull, LIMIT_CODES, listsFull, ownedListsFull } from '../limits';
 import { SESSION_REVOKED_MESSAGE, serverMessage } from '../serverMessages';
 import { supabase } from '../supabase';
+import type { Failure, ItemRow, MembershipRow, Result, Verdict } from './types';
 
 /**
  * Every read and write of list data, and the only place that knows the database's column names —
@@ -12,38 +21,6 @@ import { supabase } from '../supabase';
  * Errors are returned rather than thrown, matching `SessionContext`: the provider turns them into
  * something the screen can render.
  */
-export type Result = {
-  error: string | null;
-  verdict: Verdict;
-  outcome?: WriteOutcome;
-  /**
-   * True exactly when `session_still_valid()` refused this write because the device's session was
-   * revoked elsewhere — distinguished from an ordinary `42501` by message text, since both share the
-   * errcode. Read from the raw text, before `serverMessage` translates it and before `writeResult`
-   * calls `humanize()`, either of which would otherwise erase the distinction.
-   */
-  sessionRevoked?: boolean;
-};
-
-/**
- * How the outbox is meant to read a failure.
- *
- * - `applied` — the write is already in the database. A retry caught up with itself.
- * - `retryable` — nothing is wrong with the write; the network or the server is. Send it again.
- * - `permanent` — the database refused it and always will. Drop it and tell the user.
- */
-export type Verdict = 'ok' | 'applied' | 'retryable' | 'permanent';
-
-/**
- * What a successful write says about its target, from the database's `write_outcome` enum.
- *
- * `target_deleted` is **not** a failure and must not be classified as one: the request was accepted,
- * the caller was allowed to make it, and the write simply had nothing live to land on because
- * somebody put the list or the item in the bin. It arrives alongside `verdict: 'ok'` for exactly
- * that reason — the outbox is right to consider the request delivered, and it is the provider that
- * decides whether to offer a restore, from the role it already holds.
- */
-export type WriteOutcome = 'applied' | 'target_deleted';
 
 /**
  * PostgREST's `max_rows`, mirrored from `supabase/config.toml` (`[api] max_rows`) so the cap is
@@ -71,9 +48,6 @@ export const PAGE_SIZE = 400;
  */
 export const LIST_PAGE_SIZE = 100;
 
-/** Structural, so this module stays the only one importing anything from supabase-js. */
-type Failure = { message: string; code?: string | null } | null;
-
 const ITEM_COLUMNS = 'id, title, done_at, deleted_at, created_at';
 
 /**
@@ -81,16 +55,6 @@ const ITEM_COLUMNS = 'id, title, done_at, deleted_at, created_at';
  * is what lists are ordered and paged by; the list's own timestamps are not read at all.
  */
 const MEMBERSHIP_COLUMNS = 'role, created_at, lists!inner ( id, name, deleted_at )';
-
-type ItemRow = {
-  id: string;
-  title: string;
-  done_at: string | null;
-  deleted_at: string | null;
-  created_at: string;
-};
-type ListRow = { id: string; name: string; deleted_at: string | null };
-type MembershipRow = { role: Role; created_at: string; lists: ListRow };
 
 /**
  * The next page of one stream of *lists* — live, or the bin — rooted at `list_members` rather than

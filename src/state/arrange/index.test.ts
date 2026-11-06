@@ -6,8 +6,8 @@ import {
   fold,
   isDefaultSort,
   nextSort,
-  type ItemSort,
 } from './index';
+import type { ItemSort } from './types';
 import { inCreationOrder, inJoinOrder } from '../listsReducer';
 import type { Item, List } from '../types';
 

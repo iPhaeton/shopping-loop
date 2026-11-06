@@ -2,6 +2,7 @@ import { Text, View } from 'react-native';
 
 import { themedStyles } from '../../state/ThemeContext';
 import { fonts, radius, spacing } from '../../theme';
+import type { Props } from './types';
 
 /**
  * A sentence holding the Create / Add bar's place, on the bar's own surface — outline, shadow, the
@@ -11,7 +12,7 @@ import { fonts, radius, spacing } from '../../theme';
  * Two lines on a phone at most, so a minimum height rather than the bar's fixed one, and `radius.lg`,
  * the pill's cousin for content that tall.
  */
-export function BarSentence({ children }: { children: string }) {
+export function BarSentence({ children }: Props) {
   const styles = useStyles();
 
   return (

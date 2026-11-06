@@ -1,11 +1,11 @@
 import { useLingui } from '@lingui/react/macro';
 import { Text, View } from 'react-native';
 
-import { blockedList, restorePlan, type Blocked } from '../../state/restorePlan';
+import { blockedList, restorePlan } from '../../state/restorePlan';
 import { themedStyles } from '../../state/ThemeContext';
-import type { List } from '../../state/types';
 import { fonts, radius, spacing } from '../../theme';
 import { PillButton } from '../PillButton';
+import type { Props } from './types';
 
 /**
  * A queued write that landed on something somebody else put in the bin.
@@ -21,17 +21,7 @@ import { PillButton } from '../PillButton';
  * already established that there is something to offer; the empty check below is a guard against a
  * render that slips between the two, not the mechanism.
  */
-export function BlockedBanner({
-  blocked,
-  lists,
-  onRestore,
-  onDiscard,
-}: {
-  blocked: Blocked;
-  lists: List[];
-  onRestore: () => void;
-  onDiscard: () => void;
-}) {
+export function BlockedBanner({ blocked, lists, onRestore, onDiscard }: Props) {
   const styles = useStyles();
   const { t } = useLingui();
 

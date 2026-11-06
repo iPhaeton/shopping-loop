@@ -6,26 +6,18 @@ import {
   useMemo,
   useRef,
   useState,
-  type ReactNode,
 } from 'react';
 import { AppState, Platform } from 'react-native';
 
 import { fetchUnreadCount } from '../../lib/notificationsApi';
 import { useLists } from '../ListsContext';
+import type { NotificationsContextValue, Props } from './types';
 
 /**
  * A burst of nudges is one read: marking n notifications read sends n of them, one per row (task 28
  * step 1's log), and each would otherwise be a read of its own.
  */
 const NUDGE_DEBOUNCE_MS = 300;
-
-type NotificationsContextValue = {
-  /** How many notifications are unread — `null` until the first answer, so a cold start offline
-   * shows no dot rather than a guess. */
-  unread: number | null;
-  /** Reads the count again — after the Notifications screen marks a page read, say. */
-  refreshUnread: () => Promise<void>;
-};
 
 const NotificationsContext = createContext<NotificationsContextValue | null>(null);
 
@@ -39,7 +31,7 @@ const NotificationsContext = createContext<NotificationsContextValue | null>(nul
  * already includes anything that arrived meanwhile. A failed read keeps the last count: a dot that
  * is a little stale beats one that flickers off whenever the signal drops.
  */
-export function NotificationsProvider({ children }: { children: ReactNode }) {
+export function NotificationsProvider({ children }: Props) {
   const { lastNotificationsNudge } = useLists();
   const [unread, setUnread] = useState<number | null>(null);
 

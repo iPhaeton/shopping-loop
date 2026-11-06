@@ -2,7 +2,8 @@ import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { Keyboard } from 'react-native';
 
 import type { ChatScreenProps } from '../../navigation/types';
-import { useChat, type ChatEntry } from '../../state/ChatContext';
+import { useChat } from '../../state/ChatContext';
+import type { ChatEntry } from '../../state/ChatContext/types';
 import { ChatScreen } from './index';
 
 /**

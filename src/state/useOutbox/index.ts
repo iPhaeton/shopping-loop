@@ -4,7 +4,8 @@ import { useCallback, type Dispatch, type MutableRefObject } from 'react';
 import { fetchItem } from '../../lib/listsApi';
 import { dropDependents, enqueue, saveOutbox } from '../../lib/outbox';
 import { foldPage } from '../foldPage';
-import { itemIdOf, listIdOf, type Blocked } from '../restorePlan';
+import { itemIdOf, listIdOf } from '../restorePlan';
+import type { Blocked } from '../restorePlan/types';
 import { sendWrite } from '../sendWrite';
 import type { Action, List, WriteAction } from '../types';
 

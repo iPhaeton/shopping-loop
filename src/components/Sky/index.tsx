@@ -3,6 +3,7 @@ import { useWindowDimensions, View } from 'react-native';
 import { Circle, Defs, LinearGradient, Rect, Stop, Svg } from 'react-native-svg';
 
 import { themedStyles, useTheme } from '../../state/ThemeContext';
+import type { Props, SkyFillProps } from './types';
 
 /**
  * Fixed star positions — percent of width, points from the top, radius, opacity. Hand-picked once
@@ -47,7 +48,7 @@ const FILL_STARS: readonly [number, number, number, number][] = [
  * the sky stayed that short once the bar arrived — what lies behind the list showed through behind the bar. Until
  * the first layout it draws at `initialHeight`, so a pushed screen's first frame is already sky.
  */
-export function SkyFill({ initialHeight = 224 }: { initialHeight?: number }) {
+export function SkyFill({ initialHeight = 224 }: SkyFillProps) {
   const { name, colors } = useTheme();
   const styles = useFillStyles();
   const { width: windowWidth } = useWindowDimensions();
@@ -108,7 +109,7 @@ export function ScreenSky() {
  * the caller's wrapper hides it from screen readers — on web these props on the `<Svg>` itself reach
  * a DOM element, which React warns about.
  */
-export function Sky({ height, width = 400 }: { height: number; width?: number }) {
+export function Sky({ height, width = 400 }: Props) {
   const { name, colors } = useTheme();
 
   return (

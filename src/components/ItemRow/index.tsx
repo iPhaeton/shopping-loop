@@ -4,25 +4,11 @@ import { Pressable, Text, View } from 'react-native';
 
 import { bandAt } from '../../state/bands';
 import { themedStyles, useTheme } from '../../state/ThemeContext';
-import type { Item } from '../../state/types';
 import { fonts, radius, spacing } from '../../theme';
 import { AddBar } from '../AddBar';
 import { CheckIcon, PencilIcon, RestoreIcon, TrashIcon } from '../icons';
 import { IconButton } from '../IconButton';
-
-type Props = {
-  item: Item;
-  /** This row's position among the *visible* rows — what colors its band, as on Lists. Items run
-   * oldest first, so adding one never recolors the rows already on screen. */
-  index: number;
-  /** A `reader` still sees whether an item is done; they just cannot change it. */
-  editable?: boolean;
-  onToggle: (itemId: string) => void;
-  /** Absent for a `reader`, who may not rename an item. Called with the new title, untrimmed. */
-  onRename?: (itemId: string, title: string) => void;
-  /** Absent for a `reader`, who may neither bin an item nor bring one back. */
-  onSetDeleted?: (itemId: string, deleted: boolean) => void;
-};
+import type { Props } from './types';
 
 /**
  * One item on its own band of color — the same ramp as a `ListRow` on Lists, through `bandAt`, but

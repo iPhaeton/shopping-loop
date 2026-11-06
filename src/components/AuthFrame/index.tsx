@@ -1,4 +1,3 @@
-import type { ReactNode } from 'react';
 import { ScrollView, Text } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -8,6 +7,7 @@ import { Backdrop } from '../Backdrop';
 import { Card } from '../Card';
 import { Landscape } from '../Landscape';
 import { useKeyboardReveal } from '../useKeyboardReveal';
+import type { Props } from './types';
 
 /**
  * Below the safe area's top: the app's name, and the card. The iPhone 17e's inset is 47, so these
@@ -27,7 +27,7 @@ const NAME_H = 54;
  * (`useKeyboardReveal`) — while the land stays where it is. `keyboardShouldPersistTaps` lets the first
  * tap on a button with the keyboard up press it, rather than only close the keyboard.
  */
-export function AuthFrame({ children }: { children: ReactNode }) {
+export function AuthFrame({ children }: Props) {
   const styles = useStyles();
   const insets = useSafeAreaInsets();
   const reveal = useKeyboardReveal();

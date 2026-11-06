@@ -2,13 +2,14 @@ import { Text, View } from 'react-native';
 
 import { themedStyles } from '../../state/ThemeContext';
 import { fonts, spacing } from '../../theme';
+import type { Props } from './types';
 
 /**
  * `ink` overrides both lines' color — for a caller rendering this over a horizon band, where a
  * contrast-picked ink (`bandAt`, `src/state/bands/index.ts`) is what stays AA-legible, not the default
  * `text`/`textSecondary` pair meant for a plain surface.
  */
-export function EmptyState({ title, hint, ink }: { title: string; hint: string; ink?: string }) {
+export function EmptyState({ title, hint, ink }: Props) {
   const styles = useStyles();
 
   return (

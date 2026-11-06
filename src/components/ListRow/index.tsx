@@ -5,26 +5,13 @@ import { Pressable, Text, View } from 'react-native';
 import { bandAt } from '../../state/bands';
 import { canEditItems } from '../../state/roles';
 import { themedStyles, useTheme } from '../../state/ThemeContext';
-import type { List } from '../../state/types';
 import { fonts, spacing } from '../../theme';
 import { Band } from '../Band';
 import { ChevronIcon, RestoreIcon, TrashIcon } from '../icons';
 import { IconButton } from '../IconButton';
+import type { Props } from './types';
 
-export const ListRow = memo(function ListRow({
-  list,
-  index,
-  onOpen,
-  onSetDeleted,
-}: {
-  list: List;
-  /** This row's position among the *visible* rows — what colors its band. Never the list count, so
-   * creating a list never recolors the rows already on screen. */
-  index: number;
-  onOpen: (listId: string) => void;
-  /** Absent for anyone but an owner, who alone may bin a list or bring one back. */
-  onSetDeleted?: (listId: string, deleted: boolean) => void;
-}) {
+export const ListRow = memo(function ListRow({ list, index, onOpen, onSetDeleted }: Props) {
   const styles = useStyles();
   const { t } = useLingui();
   const { colors } = useTheme();

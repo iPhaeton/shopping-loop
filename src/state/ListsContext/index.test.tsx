@@ -17,8 +17,8 @@ import {
   setItemDeleted,
   setItemDone,
   setListDeleted,
-  type Result,
 } from '../../lib/listsApi';
+import type { Result } from '../../lib/listsApi/types';
 import { subscribeToChanges } from '../../lib/listsChannel';
 import { itemsFull } from '../../lib/limits';
 import { loadOutbox, saveOutbox } from '../../lib/outbox';

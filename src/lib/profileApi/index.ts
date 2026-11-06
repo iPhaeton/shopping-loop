@@ -1,8 +1,8 @@
-import { resultFor, type Result } from '../listsApi';
+import { resultFor } from '../listsApi';
+import type { Result } from '../listsApi/types';
 import { serverMessage } from '../serverMessages';
 import { supabase } from '../supabase';
-
-type ProfileRow = { name: string | null };
+import type { ProfileRow } from './types';
 
 /**
  * The signed-in account's own name. A plain read, not an RPC: the "read own row" policy on

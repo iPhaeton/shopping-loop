@@ -14,7 +14,8 @@ import {
   AppleAuthenticationButtonType,
 } from '../../lib/appleSignIn';
 import type { SignInScreenProps } from '../../navigation/types';
-import { useSession, type Result, type SignOutReason } from '../../state/SessionContext';
+import { useSession } from '../../state/SessionContext';
+import type { Result, SignOutReason } from '../../state/SessionContext/types';
 import { themedStyles, useTheme } from '../../state/ThemeContext';
 import { fonts, radius, spacing } from '../../theme';
 

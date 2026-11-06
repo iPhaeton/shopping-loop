@@ -1,11 +1,10 @@
 import { BlurView } from 'expo-blur';
-import type { ReactNode } from 'react';
-import type { LayoutChangeEvent, StyleProp, ViewStyle } from 'react-native';
 import { Platform, StyleSheet, View } from 'react-native';
 
 import { themedStyles, useTheme } from '../../state/ThemeContext';
 import { radius } from '../../theme';
 import { useBlurTarget } from '../Backdrop';
+import type { Props } from './types';
 
 /**
  * A frosted card: whatever lies behind it — the land on Sign in and Sharing, the sky and its stars
@@ -19,15 +18,7 @@ import { useBlurTarget } from '../Backdrop';
  *
  * `style` pads and places the card; its content is the caller's.
  */
-export function Card({
-  children,
-  style,
-  onLayout,
-}: {
-  children: ReactNode;
-  style?: StyleProp<ViewStyle>;
-  onLayout?: (event: LayoutChangeEvent) => void;
-}) {
+export function Card({ children, style, onLayout }: Props) {
   const styles = useStyles();
   const { name } = useTheme();
   const target = useBlurTarget();

@@ -1,9 +1,8 @@
-import type { ReactNode } from 'react';
 import { View } from 'react-native';
 import { Circle, Defs, G, LinearGradient, Path, RadialGradient, Stop, Svg } from 'react-native-svg';
 
 import { themedStyles, useTheme } from '../../state/ThemeContext';
-import type { Palette } from '../../theme';
+import type { CelestialGraphicProps, Props } from './types';
 
 /** The height of the box the hill's top edge is drawn in, along the strip's bottom. */
 export const HILL_H = 20;
@@ -42,7 +41,7 @@ const CEL_R = 25;
 /** Tall enough for the glow (radius `CEL_R * 2.2`) above a center lifted {@link SUN_LIFT}. */
 const CEL_H = 72;
 
-function CelestialGraphic({ isDay, colors }: { isDay: boolean; colors: Palette }) {
+function CelestialGraphic({ isDay, colors }: CelestialGraphicProps) {
   const cx = CEL_W - (SUN_FROM_RIGHT - CEL_RIGHT);
   const cy = CEL_H - SUN_LIFT;
 
@@ -78,7 +77,7 @@ function CelestialGraphic({ isDay, colors }: { isDay: boolean; colors: Palette }
  * Lists only. List detail draws `Hillside`, a fixed-height strip with a larger disc, over rows in the
  * same band colors and along the same {@link HILL_EDGE}.
  */
-export function Horizon({ ground, children }: { ground: string; children?: ReactNode }) {
+export function Horizon({ ground, children }: Props) {
   const { name, colors } = useTheme();
   const styles = useStyles();
 

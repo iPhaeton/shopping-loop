@@ -1,4 +1,5 @@
-import { day, night, palettes, type ThemeName } from '../../theme';
+import { day, night, palettes } from '../../theme';
+import type { ThemeName } from '../../theme/types';
 import { bandAt, contrastRatio } from './index';
 
 // Built, not written literally: `theme-tokens-only`'s audit greps every `.ts`/`.tsx` under `src/`,

@@ -6,7 +6,6 @@ import {
   useMemo,
   useRef,
   useState,
-  type ReactNode,
 } from 'react';
 
 import {
@@ -16,18 +15,9 @@ import {
   withItemSort,
   withListSort,
   writeSortPreference,
-  type StoredSorts,
 } from '../../lib/sortPreference';
-import type { ItemSort, ListSort } from '../arrange';
-
-type SortContextValue = {
-  /** The Lists screen's sort. */
-  listSort: ListSort;
-  setListSort: (sort: ListSort) => void;
-  /** One list's item sort: each list keeps its own. */
-  itemSortFor: (listId: string) => ItemSort;
-  setItemSort: (listId: string, sort: ItemSort) => void;
-};
+import type { StoredSorts } from '../../lib/sortPreference/types';
+import type { Props, SortContextValue } from './types';
 
 const SortContext = createContext<SortContextValue | null>(null);
 
@@ -42,7 +32,7 @@ const SortContext = createContext<SortContextValue | null>(null);
  * Above `SessionProvider` in `App.tsx`, so it is read once per launch and outlives a sign-out —
  * per device, like the theme.
  */
-export function SortProvider({ children }: { children: ReactNode }) {
+export function SortProvider({ children }: Props) {
   const [stored, setStored] = useState<StoredSorts | null>(null);
   // The latest value, for a second change made before React has committed the first: each write
   // must build on the one before it, or a quick double tap stores only the second key.

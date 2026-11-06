@@ -11,19 +11,22 @@ import { ErrorBanner } from '../../components/ErrorBanner';
 import { HorizonFooter } from '../../components/HorizonFooter';
 import { PillButton } from '../../components/PillButton';
 import { ScreenHeader } from '../../components/ScreenHeader';
-import { SegmentedPicker, type SegmentedOption } from '../../components/SegmentedPicker';
+import { SegmentedPicker } from '../../components/SegmentedPicker';
+import type { SegmentedOption } from '../../components/SegmentedPicker/types';
 import { SwitchTrack } from '../../components/ShowDeletedToggle';
 import { ScreenSky } from '../../components/Sky';
 import { TextField } from '../../components/TextField';
 import { useScrollReveal } from '../../components/useScrollReveal';
-import { siteUrl, type SitePage } from '../../lib/siteLinks';
+import { siteUrl } from '../../lib/siteLinks';
+import type { SitePage } from '../../lib/siteLinks/types';
 import { chatAvailable } from '../../lib/supabaseTarget';
-import type { ThemePreference } from '../../lib/themePreference';
+import type { ThemePreference } from '../../lib/themePreference/types';
 import type { AccountScreenProps } from '../../navigation/types';
 import { useChat } from '../../state/ChatContext';
 import { useSession } from '../../state/SessionContext';
 import { themedStyles, useTheme } from '../../state/ThemeContext';
 import { fonts, spacing } from '../../theme';
+import type { AssistantCardProps, AssistantConsentProps } from './types';
 
 /**
  * Only Apple issues addresses in this domain: Hide My Email's relay. The test is the address, not an
@@ -546,7 +549,7 @@ export function AccountScreen({ navigation }: AccountScreenProps) {
  * consent and clears the conversation at once, with no confirm, since turning it back on asks again.
  * On opens the consent sheet; only its `Turn on` turns the assistant on.
  */
-function AssistantCard({ onTurnOn }: { onTurnOn: () => void }) {
+function AssistantCard({ onTurnOn }: AssistantCardProps) {
   const styles = useStyles();
   const { t } = useLingui();
   const { consented, turnOff } = useChat();
@@ -598,7 +601,7 @@ function AssistantCard({ onTurnOn }: { onTurnOn: () => void }) {
 }
 
 /** The consent sheet over Account: `Turn on` saves the consent and closes it; `Not now` leaves it off. */
-function AssistantConsent({ onClose }: { onClose: () => void }) {
+function AssistantConsent({ onClose }: AssistantConsentProps) {
   const { i18n } = useLingui();
   const { turnOn } = useChat();
   const [pending, setPending] = useState(false);

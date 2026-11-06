@@ -12,8 +12,8 @@ import {
   NOT_DISPLAYED,
   recognise,
   serverMessage,
-  type ServerFailure,
 } from './index';
+import type { ServerFailure } from './types';
 
 /**
  * The drift guard. Server messages are recognised by their exact text, which nothing but this suite

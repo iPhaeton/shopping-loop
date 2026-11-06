@@ -13,13 +13,8 @@ import { HorizonFooter } from '../../components/HorizonFooter';
 import { PillButton } from '../../components/PillButton';
 import { ScreenHeader } from '../../components/ScreenHeader';
 import { ScreenSky } from '../../components/Sky';
-import {
-  BLOCKED_PAGE_SIZE,
-  fetchBlockedUsers,
-  unblockUser,
-  type BlockedCursor,
-  type BlockedUser,
-} from '../../lib/notificationsApi';
+import { BLOCKED_PAGE_SIZE, fetchBlockedUsers, unblockUser } from '../../lib/notificationsApi';
+import type { BlockedCursor, BlockedUser } from '../../lib/notificationsApi/types';
 import { chatAvailable } from '../../lib/supabaseTarget';
 import type { BlockedPeopleScreenProps } from '../../navigation/types';
 import { useNotifications } from '../../state/NotificationsContext';

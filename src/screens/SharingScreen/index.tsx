@@ -24,7 +24,7 @@ import { HEADER_GAP } from '../../components/ScreenHeader';
 import { SkyFill } from '../../components/Sky';
 import { UserAutocomplete } from '../../components/UserAutocomplete';
 import { ago } from '../../lib/ago';
-import type { Result } from '../../lib/listsApi';
+import type { Result } from '../../lib/listsApi/types';
 import {
   fetchInvitations,
   fetchMembers,
@@ -33,10 +33,8 @@ import {
   removeMember,
   setMemberRole,
   withdrawInvitation,
-  type Member,
-  type PendingInvitation,
-  type UserSuggestion,
 } from '../../lib/membersApi';
+import type { Member, PendingInvitation, UserSuggestion } from '../../lib/membersApi/types';
 import { chatAvailable } from '../../lib/supabaseTarget';
 import type { SharingScreenProps } from '../../navigation/types';
 import { bandAt, contrastRatio } from '../../state/bands';
