@@ -4,9 +4,9 @@ title: The chat's open-weight models were proven on Scaleway only, six of them; 
 type: environment
 status: current
 tags: [chat, scaleway, mistral, pricing, openai]
-sources: [ai/tasks/36-ai-chat/implementation-log-step-4.md, supabase/functions/chat/adapters/openai-compatible.ts, supabase/functions/chat/usage/index.ts]
-last_verified: 2026-11-02
-verify: test -f supabase/functions/chat/adapters/openai-compatible.ts && grep -q "'scaleway:mistral-medium-3.5-128b'" supabase/functions/chat/usage/index.ts && grep -q "'mistral:mistral-small-2603'" supabase/functions/chat/usage/index.ts && grep -q 'openai@7.45.1' supabase/functions/chat/adapters/openai-compatible.ts
+sources: [ai/tasks/36-ai-chat/implementation-log-step-4.md, supabase/functions/chat/adapters/openai-compatible.ts, supabase/functions/chat/usage/constants.ts]
+last_verified: 2026-11-06
+verify: test -f supabase/functions/chat/adapters/openai-compatible.ts && grep -q "'scaleway:mistral-medium-3.5-128b'" supabase/functions/chat/usage/constants.ts && grep -q "'mistral:mistral-small-2603'" supabase/functions/chat/usage/constants.ts && grep -q 'openai@7.45.1' supabase/functions/chat/adapters/openai-compatible.ts
 related: [chat-eval-is-the-owners-paid-run, edge-functions-local-dev-loop]
 indexed: false
 ---

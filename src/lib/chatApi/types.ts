@@ -2,7 +2,7 @@ export type ChatScreenName = 'Lists' | 'ListDetail' | 'Sharing' | 'Account' | 'N
 
 export type Direction = 'asc' | 'desc';
 
-/** What the phone knows right now, sent with every message: `protocol/index.ts`'s `Context`. */
+/** What the phone knows right now, sent with every message: `protocol/types.ts`'s `Context`. */
 export type ChatDeviceContext = {
   locale: string;
   timeZone: string;

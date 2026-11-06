@@ -1,6 +1,34 @@
-import type { ToolResult } from '../adapters/types.ts';
-import { MAX_SEEN, sizeOf, type Card, type CardKind, type Named, type Seen } from '../tools/cards/index.ts';
+import { MAX_SEEN } from '../tools/cards/constants.ts';
+import { sizeOf } from '../tools/cards/index.ts';
+import type { Card, CardKind, Named, Seen } from '../tools/cards/types.ts';
 import { isUuid } from '../tools/schema/index.ts';
+import {
+  CARD_KINDS,
+  DECISIONS,
+  DIRECTIONS,
+  EFFORTS,
+  FAILURES,
+  MAX_BODY_BYTES,
+  MAX_TEXT,
+  ROLES,
+  SCREENS,
+  THEMES,
+} from './constants.ts';
+import type {
+  ChatRequest,
+  Context,
+  Conversation,
+  Decision,
+  Direction,
+  Effort,
+  FailureCode,
+  Pending,
+  PendingCall,
+  Role,
+  Screen,
+  Settings,
+  ToolResult,
+} from './types.ts';
 
 /**
  * The `chat` function's wire format: what the app sends, what the stream answers, and every refusal
@@ -11,154 +39,11 @@ import { isUuid } from '../tools/schema/index.ts';
  * the caller, row-level security bounds it, and the quota bounds the cost.
  */
 
-/** The request body's cap. Anything larger is `invalid_request`, before it is parsed. */
-export const MAX_BODY_BYTES = 1_000_000;
-
-/** A message's length after trimming, in characters (code points). */
-export const MAX_TEXT = 4000;
-
-export type Role = 'reader' | 'writer' | 'owner';
-export type Direction = 'asc' | 'desc';
-export type Screen = 'Lists' | 'ListDetail' | 'Sharing' | 'Account' | 'Notifications' | 'BlockedPeople';
-
-/** What the app knows about the device right now. Rendered for the model by `contextMessage`. */
-export type Context = {
-  locale: string;
-  timeZone: string;
-  now: string;
-  screen: Screen | null;
-  openList: { id: string; name: string; role: Role } | null;
-  theme: 'day' | 'night' | 'auto';
-  listSort: { az: Direction | null; date: Direction };
-  itemSort: { todo: 'first' | 'last' | null; az: Direction | null; date: Direction } | null;
-};
-
-/**
- * The whole chat so far, which lives on the device and comes back with every request: the server
- * stores none. `transcript` is the adapter's own format, opaque to the loop and to the app.
- *
- * A conversation made on another model or prompt version is refused (`conversation_outdated`) rather
- * than continued. That keeps the history append-only and byte-identical, which the prompt cache and
- * Sonnet 5.5's preserved thinking both need. Step 7 adds fields.
- */
-export type Conversation = {
-  v: 1;
-  /** `${provider}:${model}`, e.g. `anthropic:claude-sonnet-5-5`. */
-  model: string;
-  /** `promptVersion()` of the system prompt and the tools the conversation was made with. */
-  prompt: string;
-  transcript: unknown[];
-  /** The last model call's input tokens, cached ones included, for `conversation_full`. */
-  lastInputTokens: number;
-  /** Step 6: the names cards draw on, as the database gave them (`tools/cards/index.ts`). */
-  seen: Seen;
-  /**
-   * Step 6: a turn paused for the user's decisions. `ready` holds every result of the message that
-   * paused, in call order; a waiting call's slot has `content: null` until it is decided. The
-   * transcript ends at that message, its results not yet appended.
-   */
-  pending: Pending | null;
-  /** Step 6: the paused turn's model calls so far, so the call cap counts both sides of the pause. */
-  turnCalls: number;
-};
-
-export type PendingCall = { id: string; name: string; input: unknown; card: Card };
-export type Pending = { calls: PendingCall[]; ready: ToolResult[] };
-export type Decision = 'confirm' | 'cancel';
-
-export type ChatRequest = {
-  v: 1;
-  conversation: Conversation | null;
-  /**
-   * A message, or (step 6) the user's answer to every waiting call, keyed by call id: the request
-   * that resumes a paused turn.
-   */
-  input: { type: 'message'; text: string } | { type: 'decisions'; decisions: Record<string, Decision> };
-  context: Context;
-};
-
-export type ChatEvent =
-  | { type: 'text'; data: { delta: string } }
-  /** A tool call starts. `invalid` marks a call to no known tool, or with an input its schema refuses. */
-  | { type: 'status'; data: { tool: string; invalid?: true } }
-  /** A device action for the app to apply now: the tool's name and its arguments as the model gave them. */
-  | { type: 'action'; data: { id: string; name: string; args: unknown } }
-  /** Step 6: the turn has paused; each call waits for the user's tap on its card. `done` follows. */
-  | { type: 'confirm'; data: { calls: Card[] } }
-  /** Step 6: what a decided call did, for its card, before the model says anything about it. */
-  | {
-      type: 'outcome';
-      data: { id: string; status: string; code: string | null; message: string | null };
-    }
-  | { type: 'error'; data: { code: string; message: string } }
-  | {
-      type: 'done';
-      data: {
-        conversation: Conversation;
-        wrote: boolean;
-        usage: { todayUsd: number; limitUsd: number };
-      };
-    };
-
-export type Emit = (event: ChatEvent) => void;
-
-/**
- * Every refusal and early end, with the sentence the app shows. The shape and the status rule are
- * `apple/index.ts`'s: the app shows a 4xx's message verbatim, and reads a 5xx as retryable. `null` marks a
- * code that only ever arrives inside the stream, as an `error` event.
- */
-export const FAILURES = {
-  invalid_request: {
-    status: 400,
-    message: "The assistant couldn't read that request. Update the app and try again.",
-  },
-  consent_required: { status: 403, message: 'Turn on the assistant first.' },
-  over_quota: {
-    status: 429,
-    message: "You've used today's assistant allowance. It resets at midnight UTC.",
-  },
-  conversation_outdated: { status: 409, message: 'The assistant has been updated. Start a new chat.' },
-  conversation_full: { status: 413, message: 'This chat is long. Start a new one.' },
-  model_unavailable: {
-    status: 424,
-    message: "The assistant isn't available right now. Try again in a minute.",
-  },
-  refused: { status: null, message: "The assistant can't help with that." },
-  turn_limit: { status: null, message: 'That took too many steps. Try asking in smaller parts.' },
-  // A server without a key or with a bad setting: the operator's mistake, not the user's, so no 4xx.
-  chat_not_configured: { status: 500, message: "The assistant isn't set up on the server." },
-} as const;
-
-export type FailureCode = keyof typeof FAILURES;
-
 /** A refusal before the stream opens, as `callerOf` answers its own. */
 export function fail(code: Exclude<FailureCode, 'refused' | 'turn_limit'>): Response {
   const { status, message } = FAILURES[code];
   return Response.json({ code, message }, { status });
 }
-
-export type Effort = 'low' | 'medium' | 'high' | 'xhigh' | 'max';
-
-/** The server settings, from `[edge_runtime.secrets]`. Changing one is a secret and a restart. */
-export type Settings = {
-  provider: string;
-  model: string;
-  effort: Effort;
-  anthropicKey: string | null;
-  /** The open-weight hosts (task 36 step 4), for the comparison only: see `adapters/openaiMessages/index.ts`. */
-  mistralKey: string | null;
-  scalewayKey: string | null;
-  /** Scaleway's address carries the owner's project, so it comes from their console. */
-  scalewayBaseUrl: string | null;
-  dailyLimitUsd: number;
-  maxCallsPerTurn: number;
-  maxContextTokens: number;
-  fakeCostUsd: number;
-  /** The fake adapter's guard: it runs only against the local stack. */
-  supabaseUrl: string | null;
-};
-
-const EFFORTS: readonly string[] = ['low', 'medium', 'high', 'xhigh', 'max'];
 
 /**
  * The settings, with an unset or empty value taking its default. `null` when a value is set but
@@ -316,8 +201,6 @@ function seenOf(value: unknown): Seen | null {
   return sizeOf(seen) <= MAX_SEEN ? { lists: seen.lists, people: seen.people, invitations: seen.invitations } : null;
 }
 
-const CARD_KINDS: readonly unknown[] = ['invite', 'set_role', 'remove_member', 'leave_list', 'withdraw_invitation', 'block'];
-
 /** `undefined` when malformed. Every waiting call must have its slot among `ready`. */
 function pendingOf(value: unknown): Pending | undefined {
   if (!isRecord(value) || !Array.isArray(value.calls) || !Array.isArray(value.ready)) return undefined;
@@ -354,8 +237,6 @@ function cardOf(value: unknown): Card | null {
   };
 }
 
-const DECISIONS: readonly unknown[] = ['confirm', 'cancel'];
-
 function inputOf(value: unknown): ChatRequest['input'] | null {
   if (!isRecord(value)) return null;
   if (value.type === 'decisions') {
@@ -372,18 +253,6 @@ function inputOf(value: unknown): ChatRequest['input'] | null {
   const length = Array.from(text).length;
   return length >= 1 && length <= MAX_TEXT ? { type: 'message', text } : null;
 }
-
-const SCREENS: readonly unknown[] = [
-  'Lists',
-  'ListDetail',
-  'Sharing',
-  'Account',
-  'Notifications',
-  'BlockedPeople',
-];
-const ROLES: readonly unknown[] = ['reader', 'writer', 'owner'];
-const THEMES: readonly unknown[] = ['day', 'night', 'auto'];
-const DIRECTIONS: readonly unknown[] = ['asc', 'desc'];
 
 function contextOf(value: unknown): Context | null {
   if (!isRecord(value)) return null;

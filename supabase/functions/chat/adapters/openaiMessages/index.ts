@@ -1,6 +1,8 @@
-import type { Effort, Settings } from '../../protocol/index.ts';
-import type { Usage } from '../../usage/index.ts';
+import type { Effort, Settings } from '../../protocol/types.ts';
+import type { Usage } from '../../usage/types.ts';
 import type { Add, Stop, ToolCall, ToolSpec } from '../types.ts';
+import { DEFAULT_FORM, FORMS, MAX_TOKENS, REASONING_FIELDS } from './constants.ts';
+import type { Assembled, Block, CallDelta, Chunk, ChunkUsage, Form } from './types.ts';
 
 /**
  * The pure half of the OpenAI-compatible adapter: the chat-completions API that nearly every
@@ -17,8 +19,6 @@ import type { Add, Stop, ToolCall, ToolSpec } from '../types.ts';
  * the host returned kept as returned, then one `tool` message per call, in call order.
  */
 
-export const MAX_TOKENS = 8000;
-
 /** Where an open-weight provider's API is, and its key, or `null` when the settings lack either. */
 export function hostOf(settings: Settings): { baseUrl: string; apiKey: string } | null {
   switch (settings.provider) {
@@ -32,83 +32,6 @@ export function hostOf(settings: Settings): { baseUrl: string; apiKey: string } 
       return null;
   }
 }
-
-/**
- * How one model on one host takes a request, where hosts differ:
- *
- * - `context`: the per-turn context as a second text part of the user's message (`part`), or, for a
- *   host that refuses content arrays, joined into one text, context first (`joined`). Never a
- *   system message later in the conversation: hosts differ on those.
- * - `strict`: whether each function carries its tool's own `strict`, or none, for a host that
- *   rejects the field. The loop validates every input either way.
- * - `reasoningEfforts`: the `reasoning_effort` values the model takes, lowest first, or `null` when
- *   it takes none.
- * - `streamUsage`: whether to ask for usage in the stream (`stream_options`), which some hosts
- *   refuse as an unknown field.
- */
-export type Form = {
-  context: 'part' | 'joined';
-  strict: boolean;
-  reasoningEfforts: readonly string[] | null;
-  streamUsage: boolean;
-};
-
-/**
- * Each model's form, from its host's documentation on 2026-10-28, until a run proves otherwise.
- *
- * - Mistral's request schema allows no field it does not list, and lists no `stream_options`; Mistral
- *   Small takes `reasoning_effort` `none` or `high` (docs.mistral.ai, "Reasoning").
- * - Scaleway's reasoning models take the efforts its model catalog lists; `gpt-oss-120b` can't turn
- *   reasoning off, and `qwen3-235b-a22b-instruct-2507` and `mistral-small-3.2-24b-instruct-2506`
- *   don't reason at all. The two Mistral models on Scaleway (2026-10-29) stand in for Mistral's own
- *   API, which needs a monthly plan; its row stays for when the owner takes one.
- */
-export const FORMS: Record<string, Form> = {
-  'mistral:mistral-small-2603': {
-    context: 'part',
-    strict: true,
-    reasoningEfforts: ['none', 'high'],
-    streamUsage: false,
-  },
-  'scaleway:qwen3.5-397b-a17b': {
-    context: 'part',
-    strict: true,
-    reasoningEfforts: ['none', 'low', 'medium', 'high'],
-    streamUsage: true,
-  },
-  'scaleway:qwen3-235b-a22b-instruct-2507': {
-    context: 'part',
-    strict: true,
-    reasoningEfforts: null,
-    streamUsage: true,
-  },
-  'scaleway:gemma-4-26b-a4b-it': {
-    context: 'part',
-    strict: true,
-    reasoningEfforts: ['none', 'low', 'medium', 'high'],
-    streamUsage: true,
-  },
-  'scaleway:gpt-oss-120b': {
-    context: 'part',
-    strict: true,
-    reasoningEfforts: ['low', 'medium', 'high'],
-    streamUsage: true,
-  },
-  'scaleway:mistral-small-3.2-24b-instruct-2506': {
-    context: 'part',
-    strict: true,
-    reasoningEfforts: null,
-    streamUsage: true,
-  },
-  'scaleway:mistral-medium-3.5-128b': {
-    context: 'part',
-    strict: true,
-    reasoningEfforts: ['none', 'high'],
-    streamUsage: true,
-  },
-};
-
-const DEFAULT_FORM: Form = { context: 'part', strict: true, reasoningEfforts: null, streamUsage: true };
 
 export function formOf(model: string): Form {
   return Object.hasOwn(FORMS, model) ? FORMS[model] : DEFAULT_FORM;
@@ -193,35 +116,6 @@ function userMessage(form: Form, text: string, context: string | null) {
     ],
   };
 }
-
-type Block = { type: string; [key: string]: unknown };
-type CallDelta = { index?: number; id?: string | null; function?: { name?: string | null; arguments?: string | null } | null };
-type ChunkUsage = {
-  prompt_tokens?: number | null;
-  completion_tokens?: number | null;
-  prompt_tokens_details?: { cached_tokens?: number | null } | null;
-};
-
-/** A streamed chunk, as far as this adapter reads one. */
-export type Chunk = {
-  choices?: Array<{
-    index?: number;
-    delta?: { content?: string | Block[] | null; tool_calls?: CallDelta[] | null; [field: string]: unknown } | null;
-    finish_reason?: string | null;
-  }> | null;
-  usage?: ChunkUsage | null;
-};
-
-/** The fields a host may stream its model's reasoning in: kept on the assistant message as returned. */
-const REASONING_FIELDS = ['reasoning_content', 'reasoning'] as const;
-
-export type Assembled = {
-  /** The assistant message, whole, as the transcript keeps it. */
-  message: Record<string, unknown>;
-  calls: { id: string; name: string; arguments: string }[];
-  finish: string | null;
-  usage: ChunkUsage | null;
-};
 
 /**
  * Puts the streamed chunks back together: text goes to `onText` as it comes, tool-call fragments are

@@ -5,8 +5,8 @@ type: constraint
 status: current
 tags: [chat, eval, cost, edge-functions]
 sources: [ai/tasks/36-ai-chat/eval/injection-cards-2026-11-02.md, ai/tasks/36-ai-chat/implementation-log-step-6.md, ai/tasks/36-ai-chat/implementation-log-step-4.md, docs/chat-eval.md, ai/tasks/36-ai-chat/description-step-4.md, scripts/chat-eval.mjs]
-last_verified: 2026-11-02
-verify: grep -q 'PRIMARY=' docs/chat-eval.md && grep -q -- '--paid' scripts/chat-eval.mjs && grep -q 'StartedAt' scripts/chat-eval.mjs && grep -q 'SELF-TEST OK' scripts/chat-eval.mjs && grep -q 'expect?.allowed' scripts/chat-eval/grade.mjs && test -f docs/chat-eval.md && grep -q 'SUPABASE_URL' supabase/functions/chat/adapters/types.ts
+last_verified: 2026-11-06
+verify: grep -q 'PRIMARY=' docs/chat-eval.md && grep -q -- '--paid' scripts/chat-eval.mjs && grep -q 'StartedAt' scripts/chat-eval.mjs && grep -q 'SELF-TEST OK' scripts/chat-eval.mjs && grep -q 'expect?.allowed' scripts/chat-eval/grade.mjs && test -f docs/chat-eval.md && grep -q 'SUPABASE_URL' supabase/functions/chat/adapters/index.ts
 related: [chat-confirmation-cards-name-only-what-was-read, chat-runs-as-the-caller-conversation-on-the-device, edge-functions-local-dev-loop, chat-eval-hostile-results-need-reading, chat-open-models-run-on-scaleway-only]
 indexed: false
 ---

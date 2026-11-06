@@ -1,5 +1,7 @@
 import { decodeCursor, encodeCursor } from '../cursor/index.ts';
+import { PAGE } from '../db/constants.ts';
 import * as db from '../db/index.ts';
+import type { Db } from '../db/types.ts';
 import { runTool } from '../index.ts';
 import { SessionRevoked } from '../outcome/index.ts';
 
@@ -17,7 +19,7 @@ jest.mock('../db/index.ts', () => {
   };
 });
 
-const DB = {} as db.Db;
+const DB = {} as Db;
 const LIST = '0b6f6d3e-6a43-4a8c-9a59-1f1f6f1f6f1f';
 const ids = (n: number) => Array.from({ length: n }, (_, i) => `7c1d2e3f-4a5b-4c6d-8e7f-${String(i).padStart(12, '0')}`);
 
@@ -70,7 +72,7 @@ describe('list_items', () => {
   });
 
   it('reads a later page without the list, and gives a full page a cursor', async () => {
-    const rows = Array.from({ length: db.PAGE }, (_, n) => itemRow(n));
+    const rows = Array.from({ length: PAGE }, (_, n) => itemRow(n));
     jest.mocked(db.itemPage).mockReturnValue(ok(rows) as never);
     const after = encodeCursor('live', { at: '2026-09-01T11:00:00+00:00', id: ids(1)[0] });
 
@@ -79,7 +81,7 @@ describe('list_items', () => {
     expect(db.listOne).not.toHaveBeenCalled();
     const { next, list } = result.content as { next: string; list?: unknown };
     expect(list).toBeUndefined();
-    expect(decodeCursor(next, 'live')).toEqual({ at: rows[db.PAGE - 1].created_at, id: rows[db.PAGE - 1].id });
+    expect(decodeCursor(next, 'live')).toEqual({ at: rows[PAGE - 1].created_at, id: rows[PAGE - 1].id });
   });
 
   it("says so when the list isn't visible to the user", async () => {

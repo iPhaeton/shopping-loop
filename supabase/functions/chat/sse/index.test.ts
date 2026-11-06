@@ -1,4 +1,4 @@
-import type { Emit } from '../protocol/index.ts';
+import type { Emit } from '../protocol/types.ts';
 import { eventStream, frame } from './index.ts';
 
 const decoder = new TextDecoder();

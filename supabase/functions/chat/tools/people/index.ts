@@ -1,4 +1,5 @@
-import { listIn, personIn, type Named, type Seen, type Waiting } from '../cards/index.ts';
+import { listIn, personIn } from '../cards/index.ts';
+import type { Named, Seen, Waiting } from '../cards/types.ts';
 import {
   invitationsOf,
   inviteToList,
@@ -10,7 +11,10 @@ import {
   withdrawInvitation,
 } from '../db/index.ts';
 import { orNull } from '../schema/index.ts';
-import { readFailed, written, type Tool } from '../tool/index.ts';
+import { readFailed, written } from '../tool/index.ts';
+import type { Tool } from '../tool/types.ts';
+import { LIST_ID, MAX_SEARCHES, MIN_QUERY, ROLE, USER_ID } from './constants.ts';
+import type { InvitationRow, MemberRow } from './types.ts';
 
 /**
  * The people and sharing tools, in the order the registry declares them: the Sharing screen's reads
@@ -20,33 +24,6 @@ import { readFailed, written, type Tool } from '../tool/index.ts';
  * first, and invite and role change, which reach another person picked by a fuzzy name search. A card
  * needs its ids in `seen`, which the reads here and elsewhere fill; the database still decides.
  */
-
-const LIST_ID = {
-  type: 'string',
-  format: 'uuid',
-  description: 'A list id from a tool result or the context.',
-} as const;
-const USER_ID = { type: 'string', format: 'uuid', description: 'A person id from a tool result.' } as const;
-const ROLE = {
-  type: 'string',
-  enum: ['reader', 'writer', 'owner'],
-  description: 'reader sees the list; writer also changes its items; owner also renames, bins and shares it.',
-} as const;
-
-/** `UserAutocomplete`'s floor: a shorter search cannot use the name index. */
-const MIN_QUERY = 3;
-
-/** Name searches one turn may make. A cost cap, not a guard. */
-export const MAX_SEARCHES = 5;
-
-type MemberRow = { user_id: string; email: string; name: string | null; role: string };
-type InvitationRow = {
-  invitation_id: string;
-  user_id: string;
-  name: string;
-  role: string;
-  created_at: string;
-};
 
 export const listMembers: Tool<{ listId: string }> = {
   spec: {

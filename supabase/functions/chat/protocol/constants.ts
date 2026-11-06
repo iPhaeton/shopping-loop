@@ -1,0 +1,50 @@
+/** The request body's cap. Anything larger is `invalid_request`, before it is parsed. */
+export const MAX_BODY_BYTES = 1_000_000;
+
+/** A message's length after trimming, in characters (code points). */
+export const MAX_TEXT = 4000;
+
+/**
+ * Every refusal and early end, with the sentence the app shows. The shape and the status rule are
+ * `apple/constants.ts`'s: the app shows a 4xx's message verbatim, and reads a 5xx as retryable. `null` marks a
+ * code that only ever arrives inside the stream, as an `error` event.
+ */
+export const FAILURES = {
+  invalid_request: {
+    status: 400,
+    message: "The assistant couldn't read that request. Update the app and try again.",
+  },
+  consent_required: { status: 403, message: 'Turn on the assistant first.' },
+  over_quota: {
+    status: 429,
+    message: "You've used today's assistant allowance. It resets at midnight UTC.",
+  },
+  conversation_outdated: { status: 409, message: 'The assistant has been updated. Start a new chat.' },
+  conversation_full: { status: 413, message: 'This chat is long. Start a new one.' },
+  model_unavailable: {
+    status: 424,
+    message: "The assistant isn't available right now. Try again in a minute.",
+  },
+  refused: { status: null, message: "The assistant can't help with that." },
+  turn_limit: { status: null, message: 'That took too many steps. Try asking in smaller parts.' },
+  // A server without a key or with a bad setting: the operator's mistake, not the user's, so no 4xx.
+  chat_not_configured: { status: 500, message: "The assistant isn't set up on the server." },
+} as const;
+
+export const EFFORTS: readonly string[] = ['low', 'medium', 'high', 'xhigh', 'max'];
+
+export const CARD_KINDS: readonly unknown[] = ['invite', 'set_role', 'remove_member', 'leave_list', 'withdraw_invitation', 'block'];
+
+export const DECISIONS: readonly unknown[] = ['confirm', 'cancel'];
+
+export const SCREENS: readonly unknown[] = [
+  'Lists',
+  'ListDetail',
+  'Sharing',
+  'Account',
+  'Notifications',
+  'BlockedPeople',
+];
+export const ROLES: readonly unknown[] = ['reader', 'writer', 'owner'];
+export const THEMES: readonly unknown[] = ['day', 'night', 'auto'];
+export const DIRECTIONS: readonly unknown[] = ['asc', 'desc'];

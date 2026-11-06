@@ -18,7 +18,7 @@ import type {
 /**
  * The AI assistant's one call (task 36): a chat turn, POSTed to the `chat` Edge Function and read
  * back as server-sent events while the model works. The one place that knows the protocol's wire
- * shape — `supabase/functions/chat/protocol/index.ts` on the other side. `ChatProvider` sees typed events
+ * shape — `supabase/functions/chat/protocol/types.ts` on the other side. `ChatProvider` sees typed events
  * and one outcome per turn, never a frame or a status code.
  *
  * **Not through supabase-js.** `functions.invoke` buffers the whole body before it answers, which

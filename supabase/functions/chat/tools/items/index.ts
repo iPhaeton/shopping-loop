@@ -1,21 +1,14 @@
-import type { Seen } from '../cards/index.ts';
+import type { Seen } from '../cards/types.ts';
 import { decodeCursor } from '../cursor/index.ts';
-import {
-  addItem,
-  itemPage,
-  likePattern,
-  listOne,
-  renameItem,
-  setItemDeleted,
-  setItemDone,
-  type DbResult,
-  type ItemRow,
-  type MembershipRow,
-} from '../db/index.ts';
+import { addItem, itemPage, likePattern, listOne, renameItem, setItemDeleted, setItemDone } from '../db/index.ts';
+import type { DbResult, ItemRow, MembershipRow } from '../db/types.ts';
 import { badCursor } from '../lists/index.ts';
-import { writeStatus, type WriteStatus } from '../outcome/index.ts';
+import { writeStatus } from '../outcome/index.ts';
+import type { WriteStatus } from '../outcome/types.ts';
 import { nullable } from '../schema/index.ts';
-import { item, list, nextOf, readFailed, trimmed, type Tool, type ToolOutput } from '../tool/index.ts';
+import { item, list, nextOf, readFailed, trimmed } from '../tool/index.ts';
+import type { Tool, ToolOutput } from '../tool/types.ts';
+import { ITEM_ID, MAX_IDS, MAX_TITLES } from './constants.ts';
 
 /**
  * The item tools, in the order the registry declares them.
@@ -24,11 +17,6 @@ import { item, list, nextOf, readFailed, trimmed, type Tool, type ToolOutput } f
  * refusal on one does not stop the rest; a revoked session does, by throwing `SessionRevoked` out of
  * `writeStatus`, which ends the whole turn.
  */
-
-const MAX_TITLES = 50;
-const MAX_IDS = 200;
-
-const ITEM_ID = { type: 'string', format: 'uuid' } as const;
 
 export const listItems: Tool<{ listId: string; bin: boolean; query: string | null; after: string | null }> = {
   spec: {

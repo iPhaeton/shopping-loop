@@ -1,20 +1,20 @@
 import { toolSpecs } from '../../tools/index.ts';
-import { costMicros, PRICES, priceOf } from '../../usage/index.ts';
+import { PRICES } from '../../usage/constants.ts';
+import { costMicros, priceOf } from '../../usage/index.ts';
+import { FORMS, MAX_TOKENS } from './constants.ts';
 import {
   afterAnswer,
   appendAdd,
   assembler,
   buildParams,
-  type Chunk,
-  FORMS,
   formOf,
   inputOf,
-  MAX_TOKENS,
   reasoningEffortFor,
   stopOf,
   usageOf,
   validateTranscript,
 } from './index.ts';
+import type { Chunk } from './types.ts';
 
 const TOOLS = toolSpecs();
 const PART = formOf('scaleway:qwen3.5-397b-a17b');

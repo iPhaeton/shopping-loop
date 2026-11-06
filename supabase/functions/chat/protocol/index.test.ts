@@ -1,5 +1,7 @@
-import { MAX_SEEN } from '../tools/cards/index.ts';
-import { checkConversation, checkInput, FAILURES, MAX_BODY_BYTES, parseRequest, readSettings, type ChatRequest } from './index.ts';
+import { MAX_SEEN } from '../tools/cards/constants.ts';
+import { FAILURES, MAX_BODY_BYTES } from './constants.ts';
+import { checkConversation, checkInput, parseRequest, readSettings } from './index.ts';
+import type { ChatRequest } from './types.ts';
 
 const LIST_ID = '0b6f6d3e-6a43-4a8c-9a59-1f1f6f1f6f1f';
 

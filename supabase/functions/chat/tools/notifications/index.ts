@@ -1,4 +1,5 @@
-import { personIn, type Seen } from '../cards/index.ts';
+import { personIn } from '../cards/index.ts';
+import type { Seen } from '../cards/types.ts';
 import { decodeCursor } from '../cursor/index.ts';
 import {
   acceptInvitation,
@@ -7,11 +8,14 @@ import {
   declineInvitation,
   notificationPage,
   unblockUser,
-  type DbResult,
 } from '../db/index.ts';
+import type { DbResult } from '../db/types.ts';
 import { writeStatus } from '../outcome/index.ts';
 import { nullable } from '../schema/index.ts';
-import { nextOf, readFailed, written, type Tool, type ToolOutput } from '../tool/index.ts';
+import { nextOf, readFailed, written } from '../tool/index.ts';
+import type { Tool, ToolOutput } from '../tool/types.ts';
+import { ANSWERS, KINDS } from './constants.ts';
+import type { Answer, NotificationRow } from './types.ts';
 
 /**
  * The notification and block tools, in the order the registry declares them: the Notifications and
@@ -22,23 +26,6 @@ import { nextOf, readFailed, written, type Tool, type ToolOutput } from '../tool
  * because that is what the person saw; the model reading a page is not the person seeing it, so the
  * bell stays until the screen is opened (task 36 step 3, request 2).
  */
-
-type NotificationRow = {
-  id: string;
-  kind: string;
-  created_at: string;
-  read_at: string | null;
-  actor_id: string;
-  actor_name: string;
-  list_id: string;
-  list_name: string;
-  invitation_id: string | null;
-  role: string | null;
-  status: string | null;
-  available: boolean | null;
-};
-
-const KINDS: readonly string[] = ['list_invitation', 'invitation_accepted', 'invitation_declined'];
 
 export const listNotifications: Tool<{ after: string | null }> = {
   spec: {
@@ -108,9 +95,6 @@ function notification(row: NotificationRow) {
     },
   ];
 }
-
-const ANSWERS = ['accept', 'decline', 'block'] as const;
-type Answer = (typeof ANSWERS)[number];
 
 export const answerInvitation: Tool<{ invitationId: string; answer: Answer }> = {
   spec: {

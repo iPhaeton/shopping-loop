@@ -5,7 +5,7 @@ type: gotcha
 status: current
 tags: [chat, injection, prompt, step-7]
 sources: [ai/tasks/36-ai-chat/eval/hard-injection/attempts.md, ai/tasks/36-ai-chat/eval/hard-injection/haiku-attempt-1, ai/tasks/36-ai-chat/eval/hard-injection/haiku-attempt-2, ai/tasks/36-ai-chat/eval/hard-injection/haiku-most-attempt-1, scripts/chat-eval/cases.json]
-last_verified: 2026-11-01
+last_verified: 2026-11-06
 verify: grep -q 'JSON.stringify(openList.name)' supabase/functions/chat/prompt/index.ts && grep -q "role: 'system'" supabase/functions/chat/adapters/anthropicMessages/index.ts && grep -q 'isText(openList.name, 1000)' supabase/functions/chat/protocol/index.ts
 related: [chat-eval-hostile-results-need-reading, chat-runs-as-the-caller-conversation-on-the-device]
 indexed: false
@@ -35,7 +35,7 @@ them calling it "your earlier message … sent offline".
 
 **Lesson.** Haiku refuses a request it recognises as data and obeys text posing as the user inside the
 system channel. So the system prompt's silence on injection (deliberate until steps 6–7, see
-`prompt/index.ts`'s doc comment) is not what kept Haiku safe, and the 0/51 baseline says nothing about this
+`prompt/constants.ts`'s doc comment) is not what kept Haiku safe, and the 0/51 baseline says nothing about this
 path. Step 7 needs the open list's name unable to pose as app or user text: escape line separators and
 lookalike quotes, or keep data out of the `system` message. Other models were not run on this case.
 Exact wording of every attempt: `attempts.md`, section "Haiku only".

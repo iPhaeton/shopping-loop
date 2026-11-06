@@ -1,5 +1,7 @@
-import type { Usage } from '../../usage/index.ts';
+import type { Usage } from '../../usage/types.ts';
 import type { Add, Stop, ToolCall, ToolSpec } from '../types.ts';
+import { MAX_TOKENS } from './constants.ts';
+import type { Block } from './types.ts';
 
 /**
  * The pure half of the Anthropic adapter: the request it sends and what it makes of the answer. The
@@ -11,11 +13,6 @@ import type { Add, Stop, ToolCall, ToolSpec } from '../types.ts';
  * removed: the prompt cache matches on a prefix, and Sonnet 5.5's preserved thinking rejects a
  * replayed thinking block whose history changed.
  */
-
-export const MAX_TOKENS = 8000;
-
-type Block = { type: string; [key: string]: unknown };
-export type MessageParam = { role: 'user' | 'assistant' | 'system'; content: string | Block[] };
 
 /**
  * One request. Adaptive thinking is the default with no `thinking` field, and `effort` (`low` by

@@ -1,6 +1,7 @@
-import { contextMessage, promptVersion, SYSTEM_PROMPT } from './index.ts';
-import type { Context } from '../protocol/index.ts';
+import type { Context } from '../protocol/types.ts';
 import { toolSpecs } from '../tools/index.ts';
+import { SYSTEM_PROMPT } from './constants.ts';
+import { contextMessage, promptVersion } from './index.ts';
 
 describe('promptVersion', () => {
   it('is 16 hex digits, the same on every call', async () => {

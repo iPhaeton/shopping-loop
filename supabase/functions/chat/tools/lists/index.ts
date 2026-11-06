@@ -1,20 +1,13 @@
 import { decodeCursor } from '../cursor/index.ts';
-import {
-  insertList,
-  likePattern,
-  listCounts,
-  listPage,
-  renameList,
-  setListDeleted,
-  type MembershipRow,
-} from '../db/index.ts';
+import { insertList, likePattern, listCounts, listPage, renameList, setListDeleted } from '../db/index.ts';
+import type { MembershipRow } from '../db/types.ts';
 import { writeStatus } from '../outcome/index.ts';
 import { nullable } from '../schema/index.ts';
-import { list, nextOf, readFailed, trimmed, type Tool } from '../tool/index.ts';
+import { list, nextOf, readFailed, trimmed } from '../tool/index.ts';
+import type { Tool } from '../tool/types.ts';
+import { LIST_ID } from './constants.ts';
 
 /** The list tools, in the order the registry declares them. */
-
-const LIST_ID = { type: 'string', format: 'uuid', description: 'A list id from a tool result.' } as const;
 
 export const listLists: Tool<{ bin: boolean; query: string | null; after: string | null }> = {
   spec: {

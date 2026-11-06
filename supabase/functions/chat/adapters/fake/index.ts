@@ -1,5 +1,8 @@
-import type { Settings } from '../../protocol/index.ts';
-import { Aborted, type Add, type ModelAdapter, type ToolCall } from '../types.ts';
+import type { Settings } from '../../protocol/types.ts';
+import { Aborted } from '../index.ts';
+import type { Add, ModelAdapter } from '../types.ts';
+import { MAX_WAIT_MS } from './constants.ts';
+import type { Entry, Reply } from './types.ts';
 
 /**
  * A scripted model: free, deterministic, and **local only** — `adapterFor` refuses it unless
@@ -20,12 +23,6 @@ import { Aborted, type Add, type ModelAdapter, type ToolCall } from '../types.ts
  *
  * Every call costs `CHAT_FAKE_COST_USD` and zero tokens, so the quota can be proven for free.
  */
-type Entry =
-  | { role: 'user' | 'context'; text: string }
-  | { role: 'results'; results: unknown[] }
-  | { role: 'assistant'; text: string; calls: ToolCall[]; then?: string };
-
-const MAX_WAIT_MS = 20_000;
 
 export function fakeAdapter(
   settings: Settings,
@@ -63,8 +60,6 @@ function append(transcript: unknown[], add: Add[]): unknown[] {
   }
   return grown;
 }
-
-type Reply = { text: string; calls: ToolCall[]; waitMs: number; then?: string };
 
 function replyTo(add: Add[], grown: unknown[]): Reply {
   const results = add.find((part) => part.kind === 'results');

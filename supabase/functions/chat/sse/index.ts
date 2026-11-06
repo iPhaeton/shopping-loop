@@ -1,4 +1,5 @@
-import type { ChatEvent, Emit } from '../protocol/index.ts';
+import type { ChatEvent, Emit } from '../protocol/types.ts';
+import { PING } from './constants.ts';
 
 /**
  * The response body of an accepted request: server-sent events, one frame per `ChatEvent`, and a
@@ -10,8 +11,6 @@ import type { ChatEvent, Emit } from '../protocol/index.ts';
  * `run` was given, which the loop checks before its next model call. Writes already made stay made.
  */
 const encoder = new TextEncoder();
-
-export const PING = encoder.encode(': ping\n\n');
 
 export function frame(event: ChatEvent): Uint8Array {
   return encoder.encode(`event: ${event.type}\ndata: ${JSON.stringify(event.data)}\n\n`);

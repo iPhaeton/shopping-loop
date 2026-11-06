@@ -1,9 +1,10 @@
 import Anthropic from 'npm:@anthropic-ai/sdk@0.133.0';
 
-import type { Settings } from '../protocol/index.ts';
+import type { Settings } from '../protocol/types.ts';
 import { costMicros, priceOf } from '../usage/index.ts';
 import { afterAnswer, appendAdd, buildParams, stopOf, usageOf, validateTranscript } from './anthropicMessages/index.ts';
-import { Aborted, ModelFailure, type ModelAdapter } from './types.ts';
+import { Aborted, ModelFailure } from './index.ts';
+import type { ModelAdapter } from './types.ts';
 
 /**
  * Claude on Anthropic's own API (D1): the SDK half of the adapter. What it sends and what it makes

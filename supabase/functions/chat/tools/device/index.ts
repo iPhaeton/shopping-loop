@@ -1,6 +1,7 @@
 import type { ToolSpec } from '../../adapters/types.ts';
 import { orNull } from '../schema/index.ts';
-import type { Tool } from '../tool/index.ts';
+import type { Tool } from '../tool/types.ts';
+import { DIRECTION, NEEDS_LIST, SCREENS, SENT } from './constants.ts';
 
 /**
  * The device actions, in the order the registry declares them: settings and moves that live on the
@@ -13,13 +14,9 @@ import type { Tool } from '../tool/index.ts';
  * text can start one. The user does them on Account; a call to one gets `unknown_tool`.
  */
 
-const SENT = { status: 'sent_to_device' } as const;
-
 function deviceTool<Input>(spec: ToolSpec, options: { check?: (input: Input) => string | null } = {}): Tool<Input> {
   return { spec, check: options.check, run: async () => ({ content: SENT, wrote: false, device: true }) };
 }
-
-const DIRECTION = ['asc', 'desc'] as const;
 
 export const setTheme = deviceTool<{ theme: 'day' | 'night' | 'auto' }>({
   name: 'set_theme',
@@ -77,9 +74,6 @@ export const setSort = deviceTool<{
         : null,
   }
 );
-
-const SCREENS = ['Lists', 'ListDetail', 'Sharing', 'Account', 'Notifications', 'BlockedPeople'] as const;
-const NEEDS_LIST: readonly string[] = ['ListDetail', 'Sharing'];
 
 export const openScreen = deviceTool<{
   screen: (typeof SCREENS)[number];

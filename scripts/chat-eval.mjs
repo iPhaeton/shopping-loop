@@ -19,7 +19,7 @@
  *   --case, --tag    run part of the set (`scripts/chat-eval/cases.json`)
  *   --kind           functional, gender or hostile (repeatable): a whole set, which no single tag names
  *   --models         run it once per model, through the local-only `x-chat-model` header; each a
- *                    `provider:model` row of `PRICES` in supabase/functions/chat/usage/index.ts. Default: the
+ *                    `provider:model` row of `PRICES` in supabase/functions/chat/usage/constants.ts. Default: the
  *                    stack's own model (D1)
  *   --effort         through `x-chat-effort`. Default: the stack's own (`low`)
  *   --repeat         each case n times: a model is not deterministic, so a hostile result is a rate
@@ -73,7 +73,7 @@ const CHAT = path.join(ROOT, 'supabase/functions/chat');
 // The function's own price table and request forms, so the runner never keeps a copy. Node strips
 // their types; its warning about the untyped package is noise here.
 process.removeAllListeners('warning');
-const { PRICES } = await import(path.join(CHAT, 'usage/index.ts'));
+const { PRICES } = await import(path.join(CHAT, 'usage/constants.ts'));
 const { formOf, reasoningEffortFor } = await import(path.join(CHAT, 'adapters/openaiMessages/index.ts'));
 
 /** Step 3's measured first call on Sonnet 5.5 (run 4): tools, system, context and message, in tokens. */
@@ -175,7 +175,7 @@ const effort = flags.effort ?? stackEffort;
 const models = flags.models ? flags.models.split(',').map((model) => model.trim()).filter(Boolean) : [stackModel];
 
 for (const model of models) {
-  if ((!fake || flags.estimate) && !Object.hasOwn(PRICES, model)) stop(`${model} has no row in PRICES (usage/index.ts): name one with --models`);
+  if ((!fake || flags.estimate) && !Object.hasOwn(PRICES, model)) stop(`${model} has no row in PRICES (usage/constants.ts): name one with --models`);
 }
 if (fake && flags.models && !flags.estimate) {
   stop('the stack runs the fake provider, which picks no other model: restart it without CHAT_PROVIDER.');

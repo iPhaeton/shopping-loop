@@ -1,6 +1,6 @@
-import type { ToolCall, ToolResult, ToolSpec } from '../adapters/types.ts';
+import type { ToolCall, ToolSpec } from '../adapters/types.ts';
 import { getAccount } from './account.ts';
-import type { Seen, Waiting } from './cards/index.ts';
+import type { Seen, Waiting } from './cards/types.ts';
 import { openScreen, openSitePage, setSort, setTheme } from './device/index.ts';
 import { addItems, listItems, renameItemTool, setItemsDeleted, setItemsDone } from './items/index.ts';
 import { createList, listLists, renameListTool, setListDeletedTool } from './lists/index.ts';
@@ -16,7 +16,8 @@ import {
   withdrawInvitationTool,
 } from './people/index.ts';
 import { validate } from './schema/index.ts';
-import type { Tool, ToolContext } from './tool/index.ts';
+import type { Tool, ToolContext } from './tool/types.ts';
+import type { Ran } from './types.ts';
 
 /**
  * Every tool the model may call, in one fixed order. The order is part of the cached prompt prefix
@@ -73,12 +74,6 @@ export function cardFor(call: ToolCall, seen: Seen): Waiting | null {
   const tool = TOOLS.find(({ spec }) => spec.name === call.name);
   return tool?.card?.(call.input, seen) ?? null;
 }
-
-/** A device action for the app to apply, as the `action` event carries it. */
-export type DeviceAction = { id: string; name: string; args: unknown };
-
-/** One call's result, whether it wrote, its device action, and what a read added to `seen`. */
-export type Ran = { result: ToolResult; wrote: boolean; action?: DeviceAction; seen?: Seen };
 
 /**
  * Runs one call, after checking its input against the tool's own schema and limits whatever

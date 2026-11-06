@@ -1,6 +1,8 @@
-import type { Seen } from '../cards/index.ts';
+import type { Seen } from '../cards/types.ts';
 import { decodeCursor, encodeCursor } from '../cursor/index.ts';
+import { PAGE } from '../db/constants.ts';
 import * as db from '../db/index.ts';
+import type { Db } from '../db/types.ts';
 import { cardFor, runTool } from '../index.ts';
 
 /** The database faked at the query-function seam; `db/index.test.ts` checks the queries themselves. */
@@ -17,7 +19,7 @@ jest.mock('../db/index.ts', () => {
   };
 });
 
-const DB = {} as db.Db;
+const DB = {} as Db;
 const context = { db: DB, newId: () => 'unused', userId: 'u1', email: null, turn: { searches: 0 } };
 const LIST = '0b6f6d3e-6a43-4a8c-9a59-1f1f6f1f6f1f';
 const ACTOR = 'aaaaaaaa-0000-4000-8000-000000000002';
@@ -91,15 +93,15 @@ describe('list_notifications', () => {
   });
 
   it('takes the cursor from the rows as read, dropped ones included, and pages on from it', async () => {
-    const rows = Array.from({ length: db.PAGE }, (_, n) => row(n, n === db.PAGE - 1 ? { kind: 'list_renamed' } : {}));
+    const rows = Array.from({ length: PAGE }, (_, n) => row(n, n === PAGE - 1 ? { kind: 'list_renamed' } : {}));
     jest.mocked(db.notificationPage).mockReturnValue(ok(rows) as never);
 
     const { result } = await call('list_notifications', { after: null });
     const { next } = result.content as { next: string };
-    expect(decodeCursor(next, 'notifications')).toEqual({ at: AT, id: rows[db.PAGE - 1].id });
+    expect(decodeCursor(next, 'notifications')).toEqual({ at: AT, id: rows[PAGE - 1].id });
 
     await call('list_notifications', { after: next });
-    expect(db.notificationPage).toHaveBeenLastCalledWith(DB, { at: AT, id: rows[db.PAGE - 1].id });
+    expect(db.notificationPage).toHaveBeenLastCalledWith(DB, { at: AT, id: rows[PAGE - 1].id });
   });
 
   it("refuses a cursor of another stream", async () => {
@@ -185,7 +187,7 @@ describe("answer_invitation's card", () => {
 
 describe('list_blocked_people and unblock_person', () => {
   it('reads a page of blocked people, with a cursor from a full one', async () => {
-    const rows = Array.from({ length: db.PAGE }, (_, n) => ({
+    const rows = Array.from({ length: PAGE }, (_, n) => ({
       user_id: `aaaaaaaa-0000-4000-8000-${String(n).padStart(12, '0')}`,
       name: `Person ${n}`,
       blocked_at: AT,
@@ -197,7 +199,7 @@ describe('list_blocked_people and unblock_person', () => {
 
     expect(db.blockedPage).toHaveBeenCalledWith(DB, null);
     expect(content.people[0]).toEqual({ userId: rows[0].user_id, name: 'Person 0', blockedAt: AT });
-    expect(decodeCursor(content.next, 'blocked')).toEqual({ at: AT, id: rows[db.PAGE - 1].user_id });
+    expect(decodeCursor(content.next, 'blocked')).toEqual({ at: AT, id: rows[PAGE - 1].user_id });
   });
 
   it('unblocks by user id', async () => {

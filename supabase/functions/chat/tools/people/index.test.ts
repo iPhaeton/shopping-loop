@@ -1,7 +1,8 @@
 import * as db from '../db/index.ts';
+import type { Db } from '../db/types.ts';
 import { cardFor, runTool } from '../index.ts';
-import { MAX_SEARCHES } from './index.ts';
-import type { ToolContext } from '../tool/index.ts';
+import type { ToolContext } from '../tool/types.ts';
+import { MAX_SEARCHES } from './constants.ts';
 
 /** The database faked at the query-function seam; `db/index.test.ts` checks the queries themselves. */
 jest.mock('../db/index.ts', () => {
@@ -19,7 +20,7 @@ jest.mock('../db/index.ts', () => {
   };
 });
 
-const DB = {} as db.Db;
+const DB = {} as Db;
 const ME = 'aaaaaaaa-0000-4000-8000-000000000001';
 const BOB = 'aaaaaaaa-0000-4000-8000-000000000002';
 const NONAME = 'aaaaaaaa-0000-4000-8000-000000000003';

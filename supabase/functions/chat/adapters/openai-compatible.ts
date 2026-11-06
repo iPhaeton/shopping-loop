@@ -1,20 +1,21 @@
 import OpenAI from 'npm:openai@7.45.1';
 
-import type { Settings } from '../protocol/index.ts';
+import type { Settings } from '../protocol/types.ts';
 import { costMicros, priceOf } from '../usage/index.ts';
+import { Aborted, ModelFailure } from './index.ts';
 import {
   afterAnswer,
   appendAdd,
   assembler,
   buildParams,
-  type Chunk,
   formOf,
   hostOf,
   stopOf,
   usageOf,
   validateTranscript,
 } from './openaiMessages/index.ts';
-import { Aborted, ModelFailure, type Add, type ModelAdapter } from './types.ts';
+import type { Chunk } from './openaiMessages/types.ts';
+import type { Add, ModelAdapter } from './types.ts';
 
 /**
  * Open-weight models on hosts that speak OpenAI's chat-completions API (task 36 step 4): the SDK half

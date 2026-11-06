@@ -1,5 +1,7 @@
 import { decodeCursor, encodeCursor } from '../cursor/index.ts';
+import { PAGE } from '../db/constants.ts';
 import * as db from '../db/index.ts';
+import type { Db } from '../db/types.ts';
 import { runTool } from '../index.ts';
 
 /** The database faked at the query-function seam; `db/index.test.ts` checks the queries themselves. */
@@ -15,7 +17,7 @@ jest.mock('../db/index.ts', () => {
   };
 });
 
-const DB = {} as db.Db;
+const DB = {} as Db;
 const NEW_ID = '11111111-2222-4333-8444-555555555555';
 const context = { db: DB, newId: () => NEW_ID, userId: 'u1', email: null, turn: { searches: 0 } };
 const LIST = '0b6f6d3e-6a43-4a8c-9a59-1f1f6f1f6f1f';
@@ -58,13 +60,13 @@ describe('list_lists', () => {
   });
 
   it('gives a full page a next cursor at its last row, and reads the bin without counts', async () => {
-    const rows = Array.from({ length: db.PAGE }, (_, n) => membership(n, `2026-10-0${(n % 9) + 1}T08:00:00Z`));
+    const rows = Array.from({ length: PAGE }, (_, n) => membership(n, `2026-10-0${(n % 9) + 1}T08:00:00Z`));
     jest.mocked(db.listPage).mockReturnValue(ok(rows) as never);
 
     const { result } = await call('list_lists', { bin: true, query: null, after: null });
     const { next } = result.content as { next: string };
 
-    expect(decodeCursor(next, 'bin')).toEqual({ at: rows[db.PAGE - 1].lists.deleted_at, id: rows[db.PAGE - 1].lists.id });
+    expect(decodeCursor(next, 'bin')).toEqual({ at: rows[PAGE - 1].lists.deleted_at, id: rows[PAGE - 1].lists.id });
     expect(db.listCounts).not.toHaveBeenCalled();
   });
 

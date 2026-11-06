@@ -1,16 +1,10 @@
 import { readSettings } from '../../protocol/index.ts';
 import { toolSpecs } from '../../tools/index.ts';
-import {
-  afterAnswer,
-  appendAdd,
-  buildParams,
-  MAX_TOKENS,
-  stopOf,
-  usageOf,
-  validateTranscript,
-} from './index.ts';
 import { fakeAdapter } from '../fake/index.ts';
-import { adapterFor, type ModelAdapter } from '../types.ts';
+import { adapterFor } from '../index.ts';
+import type { ModelAdapter } from '../types.ts';
+import { MAX_TOKENS } from './constants.ts';
+import { afterAnswer, appendAdd, buildParams, stopOf, usageOf, validateTranscript } from './index.ts';
 
 const TOOLS = toolSpecs();
 

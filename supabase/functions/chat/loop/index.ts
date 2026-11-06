@@ -1,18 +1,15 @@
-import {
-  Aborted,
-  ModelFailure,
-  type Add,
-  type ModelAdapter,
-  type ToolCall,
-  type ToolResult,
-  type ToolSpec,
-} from '../adapters/types.ts';
-import { FAILURES, type ChatRequest, type Emit, type FailureCode, type Pending, type PendingCall } from '../protocol/index.ts';
+import { Aborted, ModelFailure } from '../adapters/index.ts';
+import type { Add, ModelAdapter, ToolCall, ToolSpec } from '../adapters/types.ts';
 import { contextMessage } from '../prompt/index.ts';
-import { lookUpFirst, remember, type Seen, type Waiting } from '../tools/cards/index.ts';
-import type { DeviceAction, Ran } from '../tools/index.ts';
-import { SESSION_REVOKED_MESSAGE, SessionRevoked } from '../tools/outcome/index.ts';
+import { FAILURES } from '../protocol/constants.ts';
+import type { ChatRequest, Emit, FailureCode, Pending, PendingCall, ToolResult } from '../protocol/types.ts';
+import { lookUpFirst, remember } from '../tools/cards/index.ts';
+import type { Seen, Waiting } from '../tools/cards/types.ts';
+import { SESSION_REVOKED_MESSAGE } from '../tools/outcome/constants.ts';
+import { SessionRevoked } from '../tools/outcome/index.ts';
+import type { DeviceAction } from '../tools/types.ts';
 import { overQuota, usd } from '../usage/index.ts';
+import type { RunTool, UsageStore } from './types.ts';
 
 /**
  * One turn of the chat: the checks before the stream opens (`admit`), then the model calls and the
@@ -28,21 +25,9 @@ import { overQuota, usd } from '../usage/index.ts';
  * model call and one per turn: codes, token counts, cost and durations.
  */
 
-/** `ai_usage`, through its two service-only functions. Amounts are millionths of a US dollar. */
-export type UsageStore = {
-  today(userId: string): Promise<number>;
-  /** Adds one call and returns today's total after it. */
-  record(
-    userId: string,
-    call: { turn: boolean; input: number; output: number; cacheRead: number; cacheWrite: number; costMicros: number }
-  ): Promise<number>;
-};
-
-export type RunTool = (call: ToolCall) => Promise<Ran>;
-
 /**
  * Consent first, then the quota. Both come before the stream opens, so either refusal is an ordinary
- * JSON answer with its status. `usage.today` failing throws, and `index.ts` answers it.
+ * JSON answer with its status. `usage.today` failing throws, and `chat/index.ts` answers it.
  *
  * A decisions request (`resuming`, step 6) is not refused over the quota here: the user's confirmed
  * calls cost no model money, so they run and their cards get their outcomes, and the turn checks the

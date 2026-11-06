@@ -1,5 +1,6 @@
-import type { CursorStream, Keyset } from '../db/index.ts';
+import type { CursorStream, Keyset } from '../db/types.ts';
 import { isUuid } from '../schema/index.ts';
+import { TIMESTAMP } from './constants.ts';
 
 /**
  * The `next` a page tool returns and its `after` takes back: an opaque base64url of the keyset and
@@ -10,7 +11,6 @@ import { isUuid } from '../schema/index.ts';
  * database's format and a UUID pass, and a cursor of the other stream is refused rather than read as
  * the wrong key.
  */
-const TIMESTAMP = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{1,6})?(Z|[+-]\d{2}:\d{2})$/;
 
 export function encodeCursor(stream: CursorStream, keyset: Keyset): string {
   return btoa(JSON.stringify({ s: stream, t: keyset.at, id: keyset.id }))

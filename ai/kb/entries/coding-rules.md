@@ -81,7 +81,8 @@ any other `UPPER_SNAKE` value, which is why a `constants.ts` may import Lingui's
 `types.ts` imports an `index` or a hook, `import type` included: the owner allows no import cycle, and
 a constant could read as `undefined` through one. So what is derived from something staying in `index`
 stays too, on the allow-list: the type `TargetName`, and `HILL`, built by `hillEdge`. The checker does
-not test this: `git grep -nE "from '\./(index|use)" -- 'src/*/constants.ts' 'src/*/types.ts'` does.
+not test this: `git grep -nE "from '(\./(index|use)|.*/index\.ts')" -- 'src/*/constants.ts' 'src/*/types.ts'
+'supabase/functions/*/constants.ts' 'supabase/functions/*/types.ts'` does.
 
 ## Layout
 
@@ -106,6 +107,8 @@ registers, and the icons, each `src/components/icons/<Name>.tsx` behind a barrel
   directly, or constants land back on a module tests `jest.mock`.
 - A module with no component gets a folder only when it has something to split. Same-named constants
   stay per folder and are never merged.
+- Under `supabase/functions/`, Deno resolves no directory index and needs the extension, so an import
+  spells out `'./db/index.ts'`, and each function's entry point stays `<name>/index.ts`.
 
 ## The allow-list
 

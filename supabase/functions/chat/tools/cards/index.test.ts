@@ -1,4 +1,6 @@
-import { lookUpFirst, MAX_SEEN, remember, sizeOf, type Seen } from './index.ts';
+import { MAX_SEEN } from './constants.ts';
+import { lookUpFirst, remember, sizeOf } from './index.ts';
+import type { Seen } from './types.ts';
 
 const id = (n: number) => `aaaaaaaa-0000-4000-8000-${String(n).padStart(12, '0')}`;
 const many = (from: number, count: number) =>

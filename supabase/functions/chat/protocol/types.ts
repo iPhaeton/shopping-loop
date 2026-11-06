@@ -1,0 +1,111 @@
+import type { Card, Seen } from '../tools/cards/types.ts';
+import type { FAILURES } from './constants.ts';
+
+export type Role = 'reader' | 'writer' | 'owner';
+export type Direction = 'asc' | 'desc';
+export type Screen = 'Lists' | 'ListDetail' | 'Sharing' | 'Account' | 'Notifications' | 'BlockedPeople';
+
+/** What the app knows about the device right now. Rendered for the model by `contextMessage`. */
+export type Context = {
+  locale: string;
+  timeZone: string;
+  now: string;
+  screen: Screen | null;
+  openList: { id: string; name: string; role: Role } | null;
+  theme: 'day' | 'night' | 'auto';
+  listSort: { az: Direction | null; date: Direction };
+  itemSort: { todo: 'first' | 'last' | null; az: Direction | null; date: Direction } | null;
+};
+
+/**
+ * The whole chat so far, which lives on the device and comes back with every request: the server
+ * stores none. `transcript` is the adapter's own format, opaque to the loop and to the app.
+ *
+ * A conversation made on another model or prompt version is refused (`conversation_outdated`) rather
+ * than continued. That keeps the history append-only and byte-identical, which the prompt cache and
+ * Sonnet 5.5's preserved thinking both need. Step 7 adds fields.
+ */
+export type Conversation = {
+  v: 1;
+  /** `${provider}:${model}`, e.g. `anthropic:claude-sonnet-5-5`. */
+  model: string;
+  /** `promptVersion()` of the system prompt and the tools the conversation was made with. */
+  prompt: string;
+  transcript: unknown[];
+  /** The last model call's input tokens, cached ones included, for `conversation_full`. */
+  lastInputTokens: number;
+  /** Step 6: the names cards draw on, as the database gave them (`tools/cards/index.ts`). */
+  seen: Seen;
+  /**
+   * Step 6: a turn paused for the user's decisions. `ready` holds every result of the message that
+   * paused, in call order; a waiting call's slot has `content: null` until it is decided. The
+   * transcript ends at that message, its results not yet appended.
+   */
+  pending: Pending | null;
+  /** Step 6: the paused turn's model calls so far, so the call cap counts both sides of the pause. */
+  turnCalls: number;
+};
+
+export type ToolResult = { callId: string; content: unknown; isError: boolean };
+export type PendingCall = { id: string; name: string; input: unknown; card: Card };
+export type Pending = { calls: PendingCall[]; ready: ToolResult[] };
+export type Decision = 'confirm' | 'cancel';
+
+export type ChatRequest = {
+  v: 1;
+  conversation: Conversation | null;
+  /**
+   * A message, or (step 6) the user's answer to every waiting call, keyed by call id: the request
+   * that resumes a paused turn.
+   */
+  input: { type: 'message'; text: string } | { type: 'decisions'; decisions: Record<string, Decision> };
+  context: Context;
+};
+
+export type ChatEvent =
+  | { type: 'text'; data: { delta: string } }
+  /** A tool call starts. `invalid` marks a call to no known tool, or with an input its schema refuses. */
+  | { type: 'status'; data: { tool: string; invalid?: true } }
+  /** A device action for the app to apply now: the tool's name and its arguments as the model gave them. */
+  | { type: 'action'; data: { id: string; name: string; args: unknown } }
+  /** Step 6: the turn has paused; each call waits for the user's tap on its card. `done` follows. */
+  | { type: 'confirm'; data: { calls: Card[] } }
+  /** Step 6: what a decided call did, for its card, before the model says anything about it. */
+  | {
+      type: 'outcome';
+      data: { id: string; status: string; code: string | null; message: string | null };
+    }
+  | { type: 'error'; data: { code: string; message: string } }
+  | {
+      type: 'done';
+      data: {
+        conversation: Conversation;
+        wrote: boolean;
+        usage: { todayUsd: number; limitUsd: number };
+      };
+    };
+
+export type Emit = (event: ChatEvent) => void;
+
+export type FailureCode = keyof typeof FAILURES;
+
+export type Effort = 'low' | 'medium' | 'high' | 'xhigh' | 'max';
+
+/** The server settings, from `[edge_runtime.secrets]`. Changing one is a secret and a restart. */
+export type Settings = {
+  provider: string;
+  model: string;
+  effort: Effort;
+  anthropicKey: string | null;
+  /** The open-weight hosts (task 36 step 4), for the comparison only: see `adapters/openaiMessages/index.ts`. */
+  mistralKey: string | null;
+  scalewayKey: string | null;
+  /** Scaleway's address carries the owner's project, so it comes from their console. */
+  scalewayBaseUrl: string | null;
+  dailyLimitUsd: number;
+  maxCallsPerTurn: number;
+  maxContextTokens: number;
+  fakeCostUsd: number;
+  /** The fake adapter's guard: it runs only against the local stack. */
+  supabaseUrl: string | null;
+};

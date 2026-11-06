@@ -1,4 +1,5 @@
 import * as db from './db/index.ts';
+import type { Db } from './db/types.ts';
 import { runTool } from './index.ts';
 
 jest.mock('./db/index.ts', () => {
@@ -6,7 +7,7 @@ jest.mock('./db/index.ts', () => {
   return { ...actual, profileOf: jest.fn() };
 });
 
-const DB = {} as db.Db;
+const DB = {} as Db;
 const ME = 'aaaaaaaa-0000-4000-8000-000000000001';
 const context = { db: DB, newId: () => 'unused', userId: ME, email: 'anna@example.com', turn: { searches: 0 } };
 

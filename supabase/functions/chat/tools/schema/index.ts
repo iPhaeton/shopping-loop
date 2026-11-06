@@ -1,3 +1,6 @@
+import { UUID } from './constants.ts';
+import type { JsonSchema } from './types.ts';
+
 /**
  * The JSON Schema subset the tools declare, and a validator for exactly that subset.
  *
@@ -8,22 +11,6 @@
  * Strict tool use does not support `minItems`, `maxItems` or `minLength`, so the schemas never carry
  * them. Each tool states its limits in its description and checks them itself (`Tool.check`).
  */
-export type JsonSchema =
-  | {
-      type: 'object';
-      properties: Record<string, JsonSchema>;
-      required: string[];
-      additionalProperties: false;
-      description?: string;
-    }
-  | { type: 'string'; format?: 'uuid'; enum?: readonly string[]; description?: string }
-  | { type: 'boolean'; description?: string }
-  | { type: 'null' }
-  | { type: 'array'; items: JsonSchema; description?: string }
-  | { anyOf: JsonSchema[]; description?: string };
-
-/** A UUID as the database returns it: lowercase, hyphenated. Anything else is refused. */
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
 export function isUuid(value: unknown): value is string {
   return typeof value === 'string' && UUID.test(value);

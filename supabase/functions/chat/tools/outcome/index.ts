@@ -1,25 +1,6 @@
-import type { DbResult } from '../db/index.ts';
-
-/**
- * What a write did, as the model is told: copied from `resultFor`, `verdictFor` and `writeResult` in
- * `src/lib/listsApi/index.ts` rather than re-derived, and read from the status and the SQLSTATE, never the
- * message text — except for the one message that means the session is gone.
- *
- * - `applied`: the write is in the database.
- * - `in_bin`: the database's `write_outcome` `target_deleted`. Nothing changed, because the list or
- *   the item is in the bin. Not a success: the model can offer a restore.
- * - `refused`: the database said no, with its SQLSTATE and its own `raise` text (`42501`, `P0002`,
- *   `22023`, `LM001`–`LM003`, …).
- * - `failed`: the network or the server; nothing is known to have changed.
- */
-export type WriteStatus = {
-  status: 'applied' | 'in_bin' | 'refused' | 'failed';
-  code: string | null;
-  message: string | null;
-};
-
-/** `session_still_valid()`'s words, and the ones `callerOf` answers a revoked session with. */
-export const SESSION_REVOKED_MESSAGE = 'this device has been signed out';
+import type { DbResult } from '../db/types.ts';
+import { LIMIT_CODES, SESSION_REVOKED_MESSAGE } from './constants.ts';
+import type { WriteStatus } from './types.ts';
 
 /** The caller's session was revoked mid-turn. The loop stops at once and the app signs out. */
 export class SessionRevoked extends Error {
@@ -27,9 +8,6 @@ export class SessionRevoked extends Error {
     super(SESSION_REVOKED_MESSAGE);
   }
 }
-
-/** `src/lib/limits/constants.ts`'s `LIMIT_CODES`. */
-const LIMIT_CODES: readonly string[] = ['LM001', 'LM002', 'LM003'];
 
 export function writeStatus({ data, error, status }: DbResult): WriteStatus {
   if (!error) {

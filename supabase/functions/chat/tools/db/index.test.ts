@@ -31,7 +31,9 @@ import {
 } from '../../../../../src/lib/notificationsApi';
 import { fetchProfile } from '../../../../../src/lib/profileApi';
 import { supabase } from '../../../../../src/lib/supabase';
+import { PAGE } from './constants.ts';
 import * as db from './index.ts';
+import type { Db } from './types.ts';
 
 /**
  * Each tool makes the call its twin in `src/lib/listsApi/index.ts`, `membersApi.ts`, `notificationsApi.ts`
@@ -64,7 +66,7 @@ function recorder() {
     calls.push(['rpc', args]);
     return result;
   };
-  return { calls, from, rpc, db: { from, rpc } as unknown as db.Db };
+  return { calls, from, rpc, db: { from, rpc } as unknown as Db };
 }
 
 /** What `run` makes `listsApi` call through the mocked client. */
@@ -78,7 +80,7 @@ async function appCalls(run: () => Promise<unknown>): Promise<Call[]> {
 }
 
 /** What `run` makes the chat's query function call. */
-async function chatCalls(run: (database: db.Db) => PromiseLike<unknown>): Promise<Call[]> {
+async function chatCalls(run: (database: Db) => PromiseLike<unknown>): Promise<Call[]> {
   const { calls, db: database } = recorder();
   await run(database);
   return calls;
@@ -91,31 +93,31 @@ const without = (calls: Call[], method: string) => calls.filter(([name]) => name
 
 describe('the reads make the calls of their listsApi twins', () => {
   it.each([
-    ['live lists, page 1', () => fetchLists('live', null, db.PAGE), (d: db.Db) => db.listPage(d, 'live', null, null)],
+    ['live lists, page 1', () => fetchLists('live', null, PAGE), (d: Db) => db.listPage(d, 'live', null, null)],
     [
       'live lists, a later page',
-      () => fetchLists('live', { createdAt: AT, id: LIST }, db.PAGE),
-      (d: db.Db) => db.listPage(d, 'live', { at: AT, id: LIST }, null),
+      () => fetchLists('live', { createdAt: AT, id: LIST }, PAGE),
+      (d: Db) => db.listPage(d, 'live', { at: AT, id: LIST }, null),
     ],
-    ['the lists bin, page 1', () => fetchLists('bin', null, db.PAGE), (d: db.Db) => db.listPage(d, 'bin', null, null)],
+    ['the lists bin, page 1', () => fetchLists('bin', null, PAGE), (d: Db) => db.listPage(d, 'bin', null, null)],
     [
       'the lists bin, a later page',
-      () => fetchLists('bin', { deletedAt: AT, id: LIST }, db.PAGE),
-      (d: db.Db) => db.listPage(d, 'bin', { at: AT, id: LIST }, null),
+      () => fetchLists('bin', { deletedAt: AT, id: LIST }, PAGE),
+      (d: Db) => db.listPage(d, 'bin', { at: AT, id: LIST }, null),
     ],
-    ['live items, page 1', () => fetchItems(LIST, 'live', null, db.PAGE), (d: db.Db) => db.itemPage(d, LIST, 'live', null, null)],
+    ['live items, page 1', () => fetchItems(LIST, 'live', null, PAGE), (d: Db) => db.itemPage(d, LIST, 'live', null, null)],
     [
       'live items, a later page',
-      () => fetchItems(LIST, 'live', { createdAt: AT, id: ITEM }, db.PAGE),
-      (d: db.Db) => db.itemPage(d, LIST, 'live', { at: AT, id: ITEM }, null),
+      () => fetchItems(LIST, 'live', { createdAt: AT, id: ITEM }, PAGE),
+      (d: Db) => db.itemPage(d, LIST, 'live', { at: AT, id: ITEM }, null),
     ],
     [
       'the items bin, a later page',
-      () => fetchItems(LIST, 'bin', { deletedAt: AT, id: ITEM }, db.PAGE),
-      (d: db.Db) => db.itemPage(d, LIST, 'bin', { at: AT, id: ITEM }, null),
+      () => fetchItems(LIST, 'bin', { deletedAt: AT, id: ITEM }, PAGE),
+      (d: Db) => db.itemPage(d, LIST, 'bin', { at: AT, id: ITEM }, null),
     ],
-    ['one list', () => fetchList(LIST), (d: db.Db) => db.listOne(d, LIST)],
-    ['the list counts', () => fetchListCounts(), (d: db.Db) => db.listCounts(d)],
+    ['one list', () => fetchList(LIST), (d: Db) => db.listOne(d, LIST)],
+    ['the list counts', () => fetchListCounts(), (d: Db) => db.listCounts(d)],
   ])('%s', async (_, app, chat) => {
     const expected = await appCalls(app);
     expect(expected.length).toBeGreaterThan(0);
@@ -123,10 +125,10 @@ describe('the reads make the calls of their listsApi twins', () => {
   });
 
   it.each([
-    ['live lists', (d: db.Db, p: string) => db.listPage(d, 'live', { at: AT, id: LIST }, p), () => fetchLists('live', { createdAt: AT, id: LIST }, db.PAGE), 'lists.name'],
-    ['the lists bin', (d: db.Db, p: string) => db.listPage(d, 'bin', null, p), () => fetchLists('bin', null, db.PAGE), 'lists.name'],
-    ['live items', (d: db.Db, p: string) => db.itemPage(d, LIST, 'live', null, p), () => fetchItems(LIST, 'live', null, db.PAGE), 'title'],
-    ['the items bin', (d: db.Db, p: string) => db.itemPage(d, LIST, 'bin', { at: AT, id: ITEM }, p), () => fetchItems(LIST, 'bin', { deletedAt: AT, id: ITEM }, db.PAGE), 'title'],
+    ['live lists', (d: Db, p: string) => db.listPage(d, 'live', { at: AT, id: LIST }, p), () => fetchLists('live', { createdAt: AT, id: LIST }, PAGE), 'lists.name'],
+    ['the lists bin', (d: Db, p: string) => db.listPage(d, 'bin', null, p), () => fetchLists('bin', null, PAGE), 'lists.name'],
+    ['live items', (d: Db, p: string) => db.itemPage(d, LIST, 'live', null, p), () => fetchItems(LIST, 'live', null, PAGE), 'title'],
+    ['the items bin', (d: Db, p: string) => db.itemPage(d, LIST, 'bin', { at: AT, id: ITEM }, p), () => fetchItems(LIST, 'bin', { deletedAt: AT, id: ITEM }, PAGE), 'title'],
   ])('a search of %s adds only its ilike, after the stream filter', async (_, chat, app, column) => {
     const calls = await chatCalls((d) => chat(d, '%milk%'));
     expect(without(calls, 'ilike')).toEqual(await appCalls(app));
@@ -138,13 +140,13 @@ describe('the reads make the calls of their listsApi twins', () => {
 
 describe('the writes make the calls of their listsApi twins', () => {
   it.each([
-    ['create a list', () => appInsertList(LIST, 'Groceries'), (d: db.Db) => db.insertList(d, LIST, 'Groceries')],
-    ['add an item', () => appAddItem(ITEM, LIST, 'Milk'), (d: db.Db) => db.addItem(d, ITEM, LIST, 'Milk')],
-    ['rename a list', () => appRenameList(LIST, 'Food'), (d: db.Db) => db.renameList(d, LIST, 'Food')],
-    ['rename an item', () => appRenameItem(ITEM, 'Oat milk'), (d: db.Db) => db.renameItem(d, ITEM, 'Oat milk')],
-    ['bin a list', () => appSetListDeleted(LIST, true), (d: db.Db) => db.setListDeleted(d, LIST, true)],
-    ['restore an item', () => appSetItemDeleted(ITEM, false), (d: db.Db) => db.setItemDeleted(d, ITEM, false)],
-    ['tick an item off', () => appSetItemDone(ITEM, true), (d: db.Db) => db.setItemDone(d, ITEM, true)],
+    ['create a list', () => appInsertList(LIST, 'Groceries'), (d: Db) => db.insertList(d, LIST, 'Groceries')],
+    ['add an item', () => appAddItem(ITEM, LIST, 'Milk'), (d: Db) => db.addItem(d, ITEM, LIST, 'Milk')],
+    ['rename a list', () => appRenameList(LIST, 'Food'), (d: Db) => db.renameList(d, LIST, 'Food')],
+    ['rename an item', () => appRenameItem(ITEM, 'Oat milk'), (d: Db) => db.renameItem(d, ITEM, 'Oat milk')],
+    ['bin a list', () => appSetListDeleted(LIST, true), (d: Db) => db.setListDeleted(d, LIST, true)],
+    ['restore an item', () => appSetItemDeleted(ITEM, false), (d: Db) => db.setItemDeleted(d, ITEM, false)],
+    ['tick an item off', () => appSetItemDone(ITEM, true), (d: Db) => db.setItemDone(d, ITEM, true)],
   ])('%s', async (_, app, chat) => {
     const expected = await appCalls(app);
     expect(expected.length).toBeGreaterThan(0);
@@ -157,32 +159,32 @@ const INVITATION = 'cccccccc-0000-4000-8000-000000000001';
 
 describe('the people, notification and account calls make the calls of their twins', () => {
   it.each([
-    ['the roster', () => fetchMembers(LIST), (d: db.Db) => db.membersOf(d, LIST)],
-    ['the open invitations', () => fetchInvitations(LIST), (d: db.Db) => db.invitationsOf(d, LIST)],
-    ['a name search', () => searchUsers('bob'), (d: db.Db) => db.searchPeople(d, 'bob', null)],
-    ['a name search for a list', () => searchUsers('bob', LIST), (d: db.Db) => db.searchPeople(d, 'bob', LIST)],
-    ['an invitation', () => appInviteToList(LIST, PERSON, 'reader'), (d: db.Db) => db.inviteToList(d, LIST, PERSON, 'reader')],
-    ['a role change', () => appSetMemberRole(LIST, PERSON, 'owner'), (d: db.Db) => db.setMemberRole(d, LIST, PERSON, 'owner')],
-    ['a removal', () => appRemoveMember(LIST, PERSON), (d: db.Db) => db.removeMember(d, LIST, PERSON)],
-    ['leaving', () => appLeaveList(LIST), (d: db.Db) => db.leaveList(d, LIST)],
-    ['a withdrawal', () => appWithdrawInvitation(INVITATION), (d: db.Db) => db.withdrawInvitation(d, INVITATION)],
-    ['notifications, page 1', () => fetchNotifications({ limit: db.PAGE }), (d: db.Db) => db.notificationPage(d, null)],
+    ['the roster', () => fetchMembers(LIST), (d: Db) => db.membersOf(d, LIST)],
+    ['the open invitations', () => fetchInvitations(LIST), (d: Db) => db.invitationsOf(d, LIST)],
+    ['a name search', () => searchUsers('bob'), (d: Db) => db.searchPeople(d, 'bob', null)],
+    ['a name search for a list', () => searchUsers('bob', LIST), (d: Db) => db.searchPeople(d, 'bob', LIST)],
+    ['an invitation', () => appInviteToList(LIST, PERSON, 'reader'), (d: Db) => db.inviteToList(d, LIST, PERSON, 'reader')],
+    ['a role change', () => appSetMemberRole(LIST, PERSON, 'owner'), (d: Db) => db.setMemberRole(d, LIST, PERSON, 'owner')],
+    ['a removal', () => appRemoveMember(LIST, PERSON), (d: Db) => db.removeMember(d, LIST, PERSON)],
+    ['leaving', () => appLeaveList(LIST), (d: Db) => db.leaveList(d, LIST)],
+    ['a withdrawal', () => appWithdrawInvitation(INVITATION), (d: Db) => db.withdrawInvitation(d, INVITATION)],
+    ['notifications, page 1', () => fetchNotifications({ limit: PAGE }), (d: Db) => db.notificationPage(d, null)],
     [
       'notifications, a later page',
-      () => fetchNotifications({ before: { createdAt: AT, id: ITEM }, limit: db.PAGE }),
-      (d: db.Db) => db.notificationPage(d, { at: AT, id: ITEM }),
+      () => fetchNotifications({ before: { createdAt: AT, id: ITEM }, limit: PAGE }),
+      (d: Db) => db.notificationPage(d, { at: AT, id: ITEM }),
     ],
-    ['an accept', () => appAcceptInvitation(INVITATION), (d: db.Db) => db.acceptInvitation(d, INVITATION)],
-    ['a decline', () => appDeclineInvitation(INVITATION), (d: db.Db) => db.declineInvitation(d, INVITATION)],
-    ['a block', () => appBlockInviter(INVITATION), (d: db.Db) => db.blockInviter(d, INVITATION)],
-    ['blocked people, page 1', () => fetchBlockedUsers({ limit: db.PAGE }), (d: db.Db) => db.blockedPage(d, null)],
+    ['an accept', () => appAcceptInvitation(INVITATION), (d: Db) => db.acceptInvitation(d, INVITATION)],
+    ['a decline', () => appDeclineInvitation(INVITATION), (d: Db) => db.declineInvitation(d, INVITATION)],
+    ['a block', () => appBlockInviter(INVITATION), (d: Db) => db.blockInviter(d, INVITATION)],
+    ['blocked people, page 1', () => fetchBlockedUsers({ limit: PAGE }), (d: Db) => db.blockedPage(d, null)],
     [
       'blocked people, a later page',
-      () => fetchBlockedUsers({ before: { blockedAt: AT, userId: PERSON }, limit: db.PAGE }),
-      (d: db.Db) => db.blockedPage(d, { at: AT, id: PERSON }),
+      () => fetchBlockedUsers({ before: { blockedAt: AT, userId: PERSON }, limit: PAGE }),
+      (d: Db) => db.blockedPage(d, { at: AT, id: PERSON }),
     ],
-    ['an unblock', () => appUnblockUser(PERSON), (d: db.Db) => db.unblockUser(d, PERSON)],
-    ['the own name', () => fetchProfile(PERSON), (d: db.Db) => db.profileOf(d, PERSON)],
+    ['an unblock', () => appUnblockUser(PERSON), (d: Db) => db.unblockUser(d, PERSON)],
+    ['the own name', () => fetchProfile(PERSON), (d: Db) => db.profileOf(d, PERSON)],
   ])('%s', async (_, app, chat) => {
     const expected = await appCalls(app);
     expect(expected.length).toBeGreaterThan(0);

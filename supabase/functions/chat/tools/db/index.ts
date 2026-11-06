@@ -1,3 +1,6 @@
+import { ITEM_COLUMNS, MEMBERSHIP_COLUMNS, PAGE } from './constants.ts';
+import type { Db, Keyset, Stream } from './types.ts';
+
 /**
  * Every read and write the tools make, each the same call its twin in `src/lib/listsApi/index.ts`,
  * `membersApi.ts`, `notificationsApi.ts` or `profileApi.ts` makes — same table or function, select
@@ -11,52 +14,6 @@
  *
  * `Db` is structural, so this module imports nothing from supabase-js and Jest can record it.
  */
-export type DbFailure = { message: string; code?: string | null };
-export type DbResult = { data: unknown; error: DbFailure | null; status: number };
-
-export interface Query extends PromiseLike<DbResult> {
-  select(columns: string): Query;
-  eq(column: string, value: unknown): Query;
-  is(column: string, value: null): Query;
-  not(column: string, operator: string, value: unknown): Query;
-  or(filters: string, options?: { referencedTable?: string }): Query;
-  gte(column: string, value: string): Query;
-  lte(column: string, value: string): Query;
-  ilike(column: string, pattern: string): Query;
-  order(column: string, options?: { ascending?: boolean }): Query;
-  limit(count: number): Query;
-  maybeSingle(): Query;
-}
-
-export type Db = {
-  from(table: string): { select(columns: string): Query; insert(values: object): PromiseLike<DbResult> };
-  rpc(fn: string, args?: object): PromiseLike<DbResult>;
-};
-
-export type Stream = 'live' | 'bin';
-
-/** Every keyset a page tool hands out: the two list and item streams, notifications, blocked people. */
-export type CursorStream = Stream | 'notifications' | 'blocked';
-
-/** Where the next page starts: the sort key of the last row read, and its id as the tie-break. */
-export type Keyset = { at: string; id: string };
-
-/** Rows per page, of lists and of items alike: plenty to answer from, small enough to read whole. */
-export const PAGE = 100;
-
-/** `listsApi`'s `MEMBERSHIP_COLUMNS` and `ITEM_COLUMNS`, verbatim. */
-export const MEMBERSHIP_COLUMNS = 'role, created_at, lists!inner ( id, name, deleted_at )';
-export const ITEM_COLUMNS = 'id, title, done_at, deleted_at, created_at';
-
-export type ListRow = { id: string; name: string; deleted_at: string | null };
-export type MembershipRow = { role: string; created_at: string; lists: ListRow };
-export type ItemRow = {
-  id: string;
-  title: string;
-  done_at: string | null;
-  deleted_at: string | null;
-  created_at: string;
-};
 
 /**
  * A search as an `ilike` pattern: what the user typed, anywhere in the name. The backslash is
