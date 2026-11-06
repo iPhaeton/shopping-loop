@@ -805,7 +805,7 @@ msgstr "Напуштање…"
 #. A row label on an AI assistant confirmation card, before the name of the list the action is about.
 #. The browser tab's title on a list's screen while the list's name is not known yet.
 #: src/components/ConfirmCard/index.tsx
-#: src/screens/ListDetailScreen/index.tsx
+#: src/screens/ListDetailScreen/useListDetailScreen.ts
 msgid "List"
 msgstr "Листа"
 
