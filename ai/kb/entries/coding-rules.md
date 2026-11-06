@@ -1,0 +1,119 @@
+---
+id: coding-rules
+title: Five coding rules say where code lives — no embedded functions, and types, hooks, components and constants each in their own files — and `npm run rules:check` enforces them
+type: convention
+status: current
+tags: [conventions, layout, refactoring, hooks, types, constants, components, styles]
+sources: [ai/tasks/37-coding-rules/description-step-1.md, ai/tasks/37-coding-rules/implementation-log-step-1.md]
+last_verified: 2026-11-06
+verify: npm run rules:check
+related: [screens-take-navigation-props, theme-tokens-only, lingui-message-conventions, queries-go-through-a11y-labels]
+indexed: false
+---
+
+> **Not in `INDEX.md`, still true.** The `verify:` runs the checker, so breaking a rule fails `npm run
+> kb:audit` whether or not anybody read this first. Reached from
+> [screens-take-navigation-props](screens-take-navigation-props.md).
+
+The owner set these rules in task 37. [scripts/code-rules.mjs](../../../scripts/code-rules.mjs) parses
+the code and prints `<file>:<line> <rule> <name>` for each breach; `--report` adds counts per rule.
+
+**Scope.** Rules 1, 2 and 5 read `src/`, `App.tsx` and `supabase/functions/`. Rules 3 and 4 read
+`src/` and `App.tsx`, because only they say "in the UI". `*.test.*`, `*.d.ts`, `src/locales/**` and
+everything outside those roots (`scripts/`, `.maestro/`, `ai/`, root config) are exempt.
+
+## Rule 1 — no embedded functions
+
+A function nested in another breaks the rule unless it is one of these:
+
+| | allowed | example |
+|---|---|---|
+| A1 | a named function in a custom hook that reads something the enclosing functions declare | `saveName` in `useAccountScreen` |
+| A2 | a callback passed straight to a React hook, its cleanup, or a state updater | `useEffect(() => …)`, `setX((prev) => …)` |
+| A3 | any unnamed lambda at its call site: a call or `new` argument, an immediately invoked function, a member of an object literal, or a JSX prop lambda of at most one statement | `.filter((x) => …)`, `inOrder(() => …)`, `{ text: (row) => row.name }` |
+| A4 | a render lambda (`.map`, `renderItem`) of at most 10 lines | `renderItem={({ item }) => <ItemRow … />}` |
+| A5 | anything else with a real reason in the allow-list | `createSseParser`'s closures over its buffer |
+
+What fails:
+
+- `rule1-named`: any named function in a component, however deep, `const x = useCallback(…)` included.
+  In a hook, one that closes over nothing, since it can be hoisted. In a plain function, every one: a
+  factory's closures are real, but the checker cannot tell a factory from a helper, so each one kept
+  is an allow-list entry with its reason.
+- `rule1-render`: a function holding JSX over 10 lines, named or not. It becomes a component.
+- `rule1-lambda`: a JSX prop lambda of more than one statement. It becomes a named handler in a hook.
+- `rule1-state`: a screen's or provider's `index.tsx` calling `useState`, `useRef`, `useEffect`,
+  `useLayoutEffect`, `useCallback`, `useMemo` or `useReducer`. Those belong in its own
+  `use<Screen>.ts`. Other components keep simple local state, and need a hook only when they would
+  otherwise hold a named function.
+
+**Lift, never rewrite.** Moving code to satisfy this rule keeps its statements in order and its
+comments attached, and adds no `useCallback`, `useMemo` or `memo`.
+
+## Rule 2 — types in `types.ts`
+
+`rule2-type`: every `type`, `interface` and `enum`, inside a function too, lives in a `types.ts` or a
+file holding nothing but types. `rule2-props`: a component's props are a named type, `Props`, never
+inline. An inline annotation on anything but a component stays. Doc comments travel with their fields.
+
+## Rule 3 — hooks in their own files
+
+`rule3-hook`: no `.tsx` file defines a hook. `rule3-styles`: `themedStyles(…)` is called only in a
+`styles.ts`, because it returns a hook.
+
+## Rule 4 — one component per file
+
+`rule4`: the component named for the file or folder stays, and each other one moves, or takes an
+allow-list entry saying why not. A PascalCase module-level function is a component even with no JSX:
+`AccountLocale` in `App.tsx` returns `null`. A provider is a component.
+
+## Rule 5 — constants in `constants.ts`
+
+`rule5`: a module-level `const` with an `UPPER_SNAKE` name, whatever its value, and any other holding
+pure literal data, lives in a `constants.ts` or a file holding nothing but constants. Functions and
+runtime instances are not constants, and nor are constants local to a function. A value built only
+from other constants is one. One computed from the environment at import is not, so `SUPABASE_URL`
+and `SUPABASE_ANON_KEY` stay in `src/lib/supabase` on the allow-list.
+
+**A constant never holds translated text.** Text stays a function, called at render
+([lingui-message-conventions](lingui-message-conventions.md)). A table of such functions moves like
+any other `UPPER_SNAKE` value, which is why a `constants.ts` may import Lingui's `t`. What it must
+never import is an `index` or a hook, or a constant could read as `undefined` through an import cycle.
+The checker does not test this: `git grep -nE "from '\./(index|use)" -- 'src/*/constants.ts'
+'src/*/types.ts'` does.
+
+## Layout
+
+```
+src/components/AddBar/
+  index.tsx         the component, and the only one in the file
+  types.ts          Props and any other type
+  constants.ts
+  styles.ts         const useStyles = themedStyles(…)
+  useAddBar.ts      its hook, when it has one
+  index.test.tsx    its suite, when it has one
+```
+
+`layout`: every component sits in a folder's `index.tsx`, under `src/components/`, `src/screens/` or
+`src/state/`, plus `src/navigation/RootNavigator/`. The exceptions are `App.tsx`, which `index.ts`
+registers, and the icons, each `src/components/icons/<Name>.tsx` behind a barrel `index.ts`.
+
+- A sub-component with one parent lives in that parent's folder; one with two or more lives in
+  `src/components/<Name>/`.
+- `index` re-exports nothing but that icon barrel. Consumers import `…/types` and `…/constants`
+  directly, or constants land back on a module tests `jest.mock`.
+- A module with no component gets a folder only when it has something to split. Same-named constants
+  stay per folder and are never merged.
+
+## The allow-list
+
+[scripts/code-rules.allow.json](../../../scripts/code-rules.allow.json) lists `{ file, rule, name,
+reason }`. A name carries no line number, so it survives the code around it changing; a repeat takes
+an ordinal (`ListsScreen.useState#3`), so one more is still a new breach.
+
+**It can only shrink.** An entry matching nothing is an error, so whoever fixes a breach deletes its
+entry. There is no flag to regenerate the file: a new breach gets fixed, or gets an entry whose reason
+says why it must stay. "Only if necessary" in Rules 1 and 4 is that reason.
+
+An entry whose reason is `baseline` is existing code that task 37 has yet to refactor. New code never
+gets one.

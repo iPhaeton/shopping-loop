@@ -14,6 +14,7 @@ npm start                         # dev server + QR code for Expo Go on a physic
 npm test                          # jest (jest-expo preset)
 npm run typecheck                 # tsc --noEmit
 npm run kb:audit                  # check every ai/kb entry still holds
+npm run rules:check               # check the coding rules
 npx jest src/state/listsReducer.test.ts        # one suite
 npx jest -t 'trims the name'                   # one test by name
 ```
@@ -45,3 +46,5 @@ npx jest -t 'trims the name'                   # one test by name
 - **Files under `ai/tasks/` are written for other agents,** so write them for precision and density,
   not for a human's comfort. Chat has a different reader: the rule at the top of this file, which a
   `UserPromptSubmit` hook also repeats on every message.
+- **Code follows [the coding rules](ai/kb/entries/coding-rules.md),** which `npm run rules:check`
+  enforces.
