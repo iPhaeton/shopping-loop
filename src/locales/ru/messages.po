@@ -1896,7 +1896,7 @@ msgid "You need a connection to change this setting."
 msgstr ""
 
 #. Shown when a change to who has access failed for lack of a connection.
-#: src/screens/SharingScreen/index.tsx
+#: src/screens/SharingScreen/useSharingScreen.ts
 msgid "You need a connection to change who has access."
 msgstr "Чтобы изменить доступ, нужно подключение к сети."
 

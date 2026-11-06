@@ -1,0 +1,174 @@
+import { useLingui } from '@lingui/react/macro';
+import { useCallback, useEffect, useState } from 'react';
+
+import type { Result } from '../../lib/listsApi/types';
+import { fetchInvitations, fetchMembers, inviteToList } from '../../lib/membersApi';
+import type { Member, PendingInvitation, UserSuggestion } from '../../lib/membersApi/types';
+import type { SharingScreenProps } from '../../navigation/types';
+import { useLists } from '../../state/ListsContext/useLists';
+import { canManageList } from '../../state/roles';
+import { useSession } from '../../state/SessionContext/useSession';
+import type { Role } from '../../state/types';
+
+export function useSharingScreen({ navigation, route }: SharingScreenProps) {
+  const { t } = useLingui();
+  const { listId } = route.params;
+  const { lists, userId, refresh, lastNudge } = useLists();
+  const { signOut } = useSession();
+  const list = lists.find((candidate) => candidate.id === listId);
+
+  const [members, setMembers] = useState<Member[] | null>(null);
+  // An owner's view only: the database answers anyone else with an empty list.
+  const [invitations, setInvitations] = useState<PendingInvitation[]>([]);
+  const [error, setError] = useState<string | null>(null);
+  const [pending, setPending] = useState(false);
+  const [query, setQuery] = useState('');
+  const [selected, setSelected] = useState<UserSuggestion | null>(null);
+  const [inviteRole, setInviteRole] = useState<Role>('writer');
+  const [confirmingLeave, setConfirmingLeave] = useState(false);
+  const [confirmingRemoveUserId, setConfirmingRemoveUserId] = useState<string | null>(null);
+  const [confirmingWithdrawId, setConfirmingWithdrawId] = useState<string | null>(null);
+  // How tall the header's sky is, so the status-bar strip draws the same slice of it.
+  const [skyHeight, setSkyHeight] = useState(224);
+
+  // The roster and the invitations, read together, since one change can move somebody from one to
+  // the other. Resolves to the roster, which `run` checks for your own row.
+  const load = useCallback(async () => {
+    const [roster, invited] = await Promise.all([fetchMembers(listId), fetchInvitations(listId)]);
+    if (invited.invitations) setInvitations(invited.invitations);
+
+    if (roster.members) {
+      setMembers(roster.members);
+      if (!invited.invitations) setError(invited.error);
+      return roster.members;
+    }
+
+    setError(roster.error);
+    return null;
+  }, [listId]);
+
+  useEffect(() => {
+    void load();
+  }, [load]);
+
+  // A realtime nudge for this list — someone joined, left, changed role, or was invited, or an
+  // invitation was answered or withdrawn — reaches the roster and the invitations this way rather
+  // than through `ListsContext`'s own reducer state, which this screen deliberately isn't part of.
+  // `listId === undefined` is a resubscribe or malformed payload, the same "not sure what changed,
+  // re-check" case `refreshSoon` treats as `dirty = 'all'`.
+  useEffect(() => {
+    if (!lastNudge) return;
+    if (lastNudge.listId !== undefined && lastNudge.listId !== listId) return;
+    void load();
+  }, [lastNudge, listId, load]);
+
+  const manageable = list ? canManageList(list.role) : false;
+  const owners = members?.filter((member) => member.role === 'owner') ?? [];
+  // Disabling your own demote and remove is a courtesy; the trigger is what actually decides, and
+  // two clients can race, so its refusal is still rendered when it comes.
+  const soleOwner = owners.length === 1 && owners[0].userId === userId;
+
+  /**
+   * Every membership write goes through here: disable the controls, send, then either say what went
+   * wrong or re-read both the roster and the lists. Returns whether the write went through, which
+   * `confirmingLeave` uses to collapse back to the plain "Leave list" button on a refusal — the same
+   * shape `AccountScreen`'s `pressConfirmEverywhere` uses for its own confirm row.
+   */
+  async function run(call: () => Promise<Result>): Promise<boolean> {
+    setPending(true);
+    setError(null);
+
+    const { error: failure, verdict, sessionRevoked } = await call();
+
+    if (failure) {
+      // This device's own session was revoked elsewhere — hand off to the sign-in screen rather than
+      // showing a refusal the roster will just repeat on the next attempt. Pending is left as-is,
+      // matching `SignInScreen.verifyCode`'s pattern for a path that's about to unmount.
+      if (sessionRevoked) {
+        void signOut('revoked');
+        return false;
+      }
+
+      // `verdict` rather than the status: `P0002` — "that account no longer exists" — arrives as a
+      // 500 and is classified by its SQLSTATE, so a vanished target does not read as an outage.
+      setError(
+        verdict === 'retryable'
+          ? t({
+              comment: 'Shown when a change to who has access failed for lack of a connection.',
+              message: 'You need a connection to change who has access.',
+            })
+          : failure
+      );
+      setPending(false);
+      return false;
+    }
+
+    const rows = await load();
+    void refresh();
+    setPending(false);
+
+    // Removing or demoting yourself is legal for an owner while another owner remains, and so is
+    // leaving as a reader/writer. If your own membership is gone, this list is no longer yours to
+    // look at.
+    if (rows && !rows.some((member) => member.userId === userId)) navigation.popToTop();
+    return true;
+  }
+
+  const canInvite = selected !== null && !pending;
+  // When `Invited …` is measured from. The ages move on at the next read, not by the minute.
+  const now = Date.now();
+
+  // A refusal — they are already a member, or already invited — is shown in the database's words,
+  // through `run`.
+  function invite() {
+    if (!selected) return;
+    void run(async () => {
+      const result = await inviteToList(listId, selected.userId, inviteRole);
+      if (!result.error) {
+        setQuery('');
+        setSelected(null);
+      }
+      return result;
+    });
+  }
+
+  function changeQuery(text: string) {
+    setQuery(text);
+    setSelected(null);
+  }
+
+  function selectUser(user: UserSuggestion) {
+    setSelected(user);
+    setQuery(user.name);
+  }
+
+  return {
+    listId,
+    userId,
+    list,
+    members,
+    invitations,
+    error,
+    pending,
+    query,
+    selected,
+    inviteRole,
+    setInviteRole,
+    confirmingLeave,
+    setConfirmingLeave,
+    confirmingRemoveUserId,
+    setConfirmingRemoveUserId,
+    confirmingWithdrawId,
+    setConfirmingWithdrawId,
+    skyHeight,
+    setSkyHeight,
+    manageable,
+    soleOwner,
+    run,
+    canInvite,
+    now,
+    invite,
+    changeQuery,
+    selectUser,
+  };
+}
