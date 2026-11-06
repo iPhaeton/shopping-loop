@@ -4,7 +4,7 @@ title: Five coding rules say where code lives — no embedded functions, and typ
 type: convention
 status: current
 tags: [conventions, layout, refactoring, hooks, types, constants, components, styles]
-sources: [ai/tasks/37-coding-rules/description-step-1.md, ai/tasks/37-coding-rules/implementation-log-step-1.md, ai/tasks/37-coding-rules/implementation-log-step-3.md, ai/tasks/37-coding-rules/implementation-log-step-4.md, ai/tasks/37-coding-rules/implementation-log-step-5.md, ai/tasks/37-coding-rules/implementation-log-step-6.md]
+sources: [ai/tasks/37-coding-rules/description-step-1.md, ai/tasks/37-coding-rules/implementation-log-step-1.md, ai/tasks/37-coding-rules/implementation-log-step-3.md, ai/tasks/37-coding-rules/implementation-log-step-4.md, ai/tasks/37-coding-rules/implementation-log-step-5.md, ai/tasks/37-coding-rules/implementation-log-step-6.md, ai/tasks/37-coding-rules/implementation-log-step-7.md]
 last_verified: 2026-11-06
 verify: npm run rules:check
 related: [screens-take-navigation-props, theme-tokens-only, lingui-message-conventions, queries-go-through-a11y-labels]

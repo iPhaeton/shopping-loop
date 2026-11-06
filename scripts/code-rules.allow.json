@@ -1,7 +1,4 @@
 [
-  { "file": "src/components/ItemRow/index.tsx", "rule": "rule1-lambda", "name": "ItemRow.onSubmit", "reason": "baseline" },
-  { "file": "src/components/AddBar/index.tsx", "rule": "rule1-named", "name": "AddBar.change", "reason": "baseline" },
-  { "file": "src/components/AddBar/index.tsx", "rule": "rule1-named", "name": "AddBar.submit", "reason": "baseline" },
   { "file": "src/lib/chatApi/index.ts", "rule": "rule1-named", "name": "readStream.cancel", "reason": "Added to and removed from the signal's abort listeners, so it must be one function closing over reader." },
   { "file": "src/lib/sse/index.ts", "rule": "rule1-named", "name": "createSseParser.dispatch", "reason": "Closes over the parser's frame, the mutable state createSseParser exists to hold." },
   { "file": "src/lib/sse/index.ts", "rule": "rule1-named", "name": "createSseParser.line", "reason": "Closes over the parser's frame, the mutable state createSseParser exists to hold." },

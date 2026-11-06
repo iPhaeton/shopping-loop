@@ -26,3 +26,10 @@ export type Props = {
   canSubmit?: boolean;
   autoCapitalize?: TextInputProps['autoCapitalize'];
 };
+
+/** What `useAddBar` works from, under the names `AddBar` reads them by. */
+export type AddBarInput = Pick<Props, 'onChangeText' | 'onSubmit'> & {
+  initialValue: string;
+  controlledValue: Props['value'];
+  submittable: Props['canSubmit'];
+};

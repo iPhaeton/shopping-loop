@@ -1,5 +1,5 @@
 import { useLingui } from '@lingui/react/macro';
-import { memo, useState } from 'react';
+import { memo } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
 import { bandAt } from '../../state/bands';
@@ -9,6 +9,7 @@ import { CheckIcon, PencilIcon, RestoreIcon, TrashIcon } from '../icons';
 import { IconButton } from '../IconButton';
 import { useStyles } from './styles';
 import type { Props } from './types';
+import { useItemRow } from './useItemRow';
 
 /**
  * One item on its own band of color — the same ramp as a `ListRow` on Lists, through `bandAt`, but
@@ -41,13 +42,7 @@ export const ItemRow = memo(function ItemRow({
   // into illegibility, and the checkbox stops working because there is nothing to check off.
   const deleted = item.deletedAt !== null;
 
-  // The rename editor, in place of the row rather than in a bar at the top of the screen, so on a
-  // long list it opens where the user just tapped. `AddBar` seeds its draft from the title when the
-  // editor opens and not after — a starting point rather than a controlled value, so a rename
-  // arriving from another device while this one is typing does not clobber the field. Row-local
-  // state, which a `FlatList` may discard if the row is scrolled far enough to be unmounted;
-  // accepted, as an open `AddBar` draft is.
-  const [editing, setEditing] = useState(false);
+  const { editing, setEditing, submitRename } = useItemRow({ item, onRename });
 
   if (editing) {
     return (
@@ -62,11 +57,7 @@ export const ItemRow = memo(function ItemRow({
             initialValue={item.title}
             autoFocus
             onCancel={() => setEditing(false)}
-            onSubmit={(draft) => {
-              // Unchanged is not a rename: nothing is queued, so nothing is sent.
-              if (draft.trim() !== item.title) onRename?.(item.id, draft);
-              setEditing(false);
-            }}
+            onSubmit={submitRename}
           />
         </View>
       </View>

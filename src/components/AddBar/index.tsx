@@ -1,10 +1,10 @@
 import { Trans, useLingui } from '@lingui/react/macro';
-import { useState } from 'react';
 import { Pressable, Text, TextInput, View } from 'react-native';
 
 import { useTheme } from '../../state/ThemeContext/useTheme';
 import { useStyles } from './styles';
 import type { Props } from './types';
+import { useAddBar } from './useAddBar';
 
 /**
  * Text field + submit button: adding a list or an item, renaming a list, sharing a list (through
@@ -31,21 +31,13 @@ export function AddBar({
   const styles = useStyles();
   const { t } = useLingui();
   const { colors, scheme } = useTheme();
-  const [draft, setDraft] = useState(initialValue);
-  const controlled = controlledValue !== undefined;
-  const value = controlled ? controlledValue : draft;
-  const canSubmit = submittable ?? value.trim().length > 0;
-
-  function change(text: string) {
-    if (!controlled) setDraft(text);
-    onChangeText?.(text);
-  }
-
-  function submit() {
-    if (!canSubmit) return;
-    onSubmit(value);
-    if (!controlled) setDraft('');
-  }
+  const { value, canSubmit, change, submit } = useAddBar({
+    initialValue,
+    controlledValue,
+    submittable,
+    onChangeText,
+    onSubmit,
+  });
 
   return (
     <View style={styles.container}>

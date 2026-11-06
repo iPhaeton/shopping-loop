@@ -13,3 +13,6 @@ export type Props = {
   /** Absent for a `reader`, who may neither bin an item nor bring one back. */
   onSetDeleted?: (itemId: string, deleted: boolean) => void;
 };
+
+/** What `useItemRow` reads from the row's props. */
+export type ItemRowInput = Pick<Props, 'item' | 'onRename'>;

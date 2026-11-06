@@ -11,7 +11,7 @@ related: [navigate-reuses-only-the-focused-route, rntl-14-api-changes, queries-g
 ---
 
 Screens receive `navigation` and `route` as props and never call `useNavigation()` or
-`useRoute()`. [src/navigation/types.ts](../../../src/navigation/types.ts) is the source of truth for
+`useRoute()`, and a screen's `use<Screen>` hook takes them from those props. [src/navigation/types.ts](../../../src/navigation/types.ts) is the source of truth for
 route params: `RootStackParamList`, plus the per-screen prop types derived from it.
 
 **Why it matters:** a component test renders a screen with a stub
@@ -21,7 +21,7 @@ whole `NavigationContainer`. See the header comment in
 takes `popToTop`, which sends you back when you remove your own membership.
 
 **A screen that reacts to coming back subscribes through the `navigation` prop too.**
-[NotificationsScreen](../../../src/screens/NotificationsScreen/index.tsx) listens to `blur` and `focus`
+[useNotificationsScreen](../../../src/screens/NotificationsScreen/useNotificationsScreen.ts) listens to `blur` and `focus`
 with `navigation.addListener` and reloads only on a focus that **follows a blur**: React Navigation
 emits `focus` when the screen is first pushed, while the mount read is still in flight, so reloading
 on every focus would read twice per visit. Its suite's stub supplies an `addListener` that records
