@@ -2,6 +2,7 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
+@.claude/chat-writing-rule.md
 @AGENTS.md
 @ai/kb/INDEX.md
 
@@ -41,8 +42,6 @@ npx jest -t 'trims the name'                   # one test by name
   out of yours. Batch what you have into one hand-off, and run one writer at a time. A subagent,
   which cannot spawn one, writes directly by [ai/kb/WRITING.md](ai/kb/WRITING.md) — as may anyone
   for a small fix. A hook checks each write's form as it is made.
-- **Write for whoever is reading.** In chat, explain things in simple words — assume a technical
-  person who doesn't know this code and hasn't read the documentation. When you refer to
-  something in the code, always say where it lives — the component, class, or function it
-  comes from. Files under `ai/tasks/` have a different reader: other agents. Write those for
-  precision and density, not for a human's comfort.
+- **Files under `ai/tasks/` are written for other agents,** so write them for precision and density,
+  not for a human's comfort. Chat has a different reader: the rule at the top of this file, which a
+  `UserPromptSubmit` hook also repeats on every message.
