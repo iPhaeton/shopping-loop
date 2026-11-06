@@ -1,4 +1,4 @@
-import { plural } from '@lingui/core/macro';
+import { plural, t } from '@lingui/core/macro';
 import { Trans, useLingui } from '@lingui/react/macro';
 import { useEffect, useState } from 'react';
 import { Platform, Pressable, Text, View } from 'react-native';
@@ -20,6 +20,22 @@ import { useTheme } from '../../state/ThemeContext/useTheme';
 import { CODE_LENGTH, RESEND_COOLDOWN_SECONDS } from './constants';
 import { useStyles } from './styles';
 
+/** Why this device is here, when it did not choose to be. One line, never two. */
+function noticeFor(reason: SignOutReason): string {
+  switch (reason) {
+    case 'revoked':
+      return t({
+        comment: 'Above the sign-in form after this device was signed out from another one. Keep it to one line.',
+        message: 'You were signed out on another device.',
+      });
+    case 'deleted':
+      return t({
+        comment: 'Above the sign-in form after the account was deleted. Keep it to one line.',
+        message: 'Your account was deleted.',
+      });
+  }
+}
+
 /**
  * Two phases in one screen: email, then the code that lands in the inbox. There is no separate
  * sign-up screen — `requestCode` creates the account when the address is new.
@@ -33,21 +49,6 @@ export function SignInScreen(_props: SignInScreenProps) {
   const { name: theme } = useTheme();
   const { requestCode, verifyCode, signInWithGoogle, signInWithApple, state } = useSession();
 
-  /** Why this device is here, when it did not choose to be. One line, never two. */
-  function noticeFor(reason: SignOutReason): string {
-    switch (reason) {
-      case 'revoked':
-        return t({
-          comment: 'Above the sign-in form after this device was signed out from another one. Keep it to one line.',
-          message: 'You were signed out on another device.',
-        });
-      case 'deleted':
-        return t({
-          comment: 'Above the sign-in form after the account was deleted. Keep it to one line.',
-          message: 'Your account was deleted.',
-        });
-    }
-  }
   const notice = state.status === 'signedOut' && state.reason ? noticeFor(state.reason) : null;
 
   const [phase, setPhase] = useState<'email' | 'code'>('email');

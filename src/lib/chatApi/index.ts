@@ -121,7 +121,6 @@ async function readStream(
       }
       case 'outcome':
         if (typeof payload.id === 'string' && typeof payload.status === 'string') {
-          const text = (value: unknown) => (typeof value === 'string' ? value : null);
           onEvent({
             type: 'outcome',
             id: payload.id,
@@ -175,19 +174,24 @@ async function readStream(
   return { kind: 'interrupted' };
 }
 
+function text(value: unknown) {
+  return typeof value === 'string' ? value : null;
+}
+
 function failure(code: string | null, message: string): ChatFailure {
   return { code, message, sessionRevoked: code === '42501' && message === SESSION_REVOKED_MESSAGE };
+}
+
+function named(target: unknown) {
+  if (target === null) return null;
+  const { id: targetId, name } = (target ?? {}) as Record<string, unknown>;
+  return typeof targetId === 'string' && typeof name === 'string' ? { id: targetId, name } : undefined;
 }
 
 /** A card as `confirm` carries it, or `null` for one this app can't draw. */
 function cardOf(value: unknown): ChatCard | null {
   if (typeof value !== 'object' || value === null) return null;
   const { id, kind, list, person, role } = value as Record<string, unknown>;
-  const named = (target: unknown) => {
-    if (target === null) return null;
-    const { id: targetId, name } = (target ?? {}) as Record<string, unknown>;
-    return typeof targetId === 'string' && typeof name === 'string' ? { id: targetId, name } : undefined;
-  };
   const shownList = named(list);
   const shownPerson = named(person);
   if (typeof id !== 'string' || !CARD_KINDS.includes(kind) || shownList === undefined || shownPerson === undefined) return null;
@@ -201,9 +205,12 @@ function usageOf(value: unknown): ChatUsage | null {
   return typeof todayUsd === 'number' && typeof limitUsd === 'number' ? { todayUsd, limitUsd } : null;
 }
 
+function pad(n: number) {
+  return String(n).padStart(2, '0');
+}
+
 /** `date` as ISO 8601 in the device's own zone, offset included: `2026-10-30T14:05:09+01:00`. */
 export function localIso(date: Date): string {
-  const pad = (n: number) => String(n).padStart(2, '0');
   const offset = -date.getTimezoneOffset();
   const sign = offset >= 0 ? '+' : '-';
   const abs = Math.abs(offset);

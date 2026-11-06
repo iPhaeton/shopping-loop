@@ -4,16 +4,15 @@ title: Five coding rules say where code lives — no embedded functions, and typ
 type: convention
 status: current
 tags: [conventions, layout, refactoring, hooks, types, constants, components, styles]
-sources: [ai/tasks/37-coding-rules/description-step-1.md, ai/tasks/37-coding-rules/implementation-log-step-1.md, ai/tasks/37-coding-rules/implementation-log-step-3.md, ai/tasks/37-coding-rules/implementation-log-step-4.md, ai/tasks/37-coding-rules/implementation-log-step-5.md]
+sources: [ai/tasks/37-coding-rules/description-step-1.md, ai/tasks/37-coding-rules/implementation-log-step-1.md, ai/tasks/37-coding-rules/implementation-log-step-3.md, ai/tasks/37-coding-rules/implementation-log-step-4.md, ai/tasks/37-coding-rules/implementation-log-step-5.md, ai/tasks/37-coding-rules/implementation-log-step-6.md]
 last_verified: 2026-11-06
 verify: npm run rules:check
 related: [screens-take-navigation-props, theme-tokens-only, lingui-message-conventions, queries-go-through-a11y-labels]
 indexed: false
 ---
 
-> **Not in `INDEX.md`, still true.** The `verify:` runs the checker, so breaking a rule fails `npm run
-> kb:audit` whether or not anybody read this first. Reached from
-> [screens-take-navigation-props](screens-take-navigation-props.md).
+> **Not in `INDEX.md`, still true.** The `verify:` runs the checker, so a breach fails `kb:audit`. Reached
+> from [screens-take-navigation-props](screens-take-navigation-props.md).
 
 The owner set these rules in task 37. [scripts/code-rules.mjs](../../../scripts/code-rules.mjs) parses
 the code and prints `<file>:<line> <rule> <name>` for each breach; `--report` adds counts per rule.
@@ -102,6 +101,7 @@ registers, and the icons, each `src/components/icons/<Name>.tsx` behind a barrel
 
 - A sub-component with one parent lives in that parent's folder; one with two or more lives in
   `src/components/<Name>/`. Its own styles and constants go with it; shared ones stay with the parent.
+- A hoisted helper stays in the file using it, or in the folder's `helpers.ts` when two files need it.
 - `index` re-exports nothing but that icon barrel. Consumers import `…/types` and `…/constants`
   directly, or constants land back on a module tests `jest.mock`.
 - A module with no component gets a folder only when it has something to split. Same-named constants

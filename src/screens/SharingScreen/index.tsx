@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { Trans, useLingui } from '@lingui/react/macro';
 import { useCallback, useEffect, useState } from 'react';
 import {
@@ -10,31 +11,19 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Avatar } from '../../components/Avatar';
-import { Card } from '../../components/Card';
 import { ChatButton } from '../../components/ChatButton';
 import { CHAT_CLEARANCE } from '../../components/ChatButton/constants';
 import { EmptyState } from '../../components/EmptyState';
 import { ErrorBanner } from '../../components/ErrorBanner';
 import { Hillside } from '../../components/Hillside';
-import { ChevronIcon, CloseIcon, TrashIcon } from '../../components/icons';
+import { ChevronIcon } from '../../components/icons';
 import { IconButton } from '../../components/IconButton';
-import { PillButton } from '../../components/PillButton';
 import { RolePicker } from '../../components/RolePicker';
 import { HEADER_GAP } from '../../components/ScreenHeader/constants';
 import { SkyFill } from '../../components/SkyFill';
 import { UserAutocomplete } from '../../components/UserAutocomplete';
-import { ago } from '../../lib/ago';
 import type { Result } from '../../lib/listsApi/types';
-import {
-  fetchInvitations,
-  fetchMembers,
-  inviteToList,
-  leaveList,
-  removeMember,
-  setMemberRole,
-  withdrawInvitation,
-} from '../../lib/membersApi';
+import { fetchInvitations, fetchMembers, inviteToList } from '../../lib/membersApi';
 import type { Member, PendingInvitation, UserSuggestion } from '../../lib/membersApi/types';
 import { chatAvailable } from '../../lib/supabaseTarget';
 import type { SharingScreenProps } from '../../navigation/types';
@@ -45,12 +34,20 @@ import { useSession } from '../../state/SessionContext/useSession';
 import { useTheme } from '../../state/ThemeContext/useTheme';
 import type { Role } from '../../state/types';
 import { spacing } from '../../theme';
+import { InvitationCard } from './InvitationCard';
+import { MemberCard } from './MemberCard';
 import { useStyles } from './styles';
 
-/** A member's name, falling back to their email for an account that hasn't cleared the name gate
- * yet (pre-migration rows) — never the reverse. */
-function displayNameFor(member: Member): string {
-  return member.name ?? member.email;
+/** The invite role picker's options, as VoiceOver names them. */
+function inviteAs(role: Role): string {
+  switch (role) {
+    case 'reader':
+      return t({ comment: 'VoiceOver only: the Reader option of the role a new person is invited with.', message: 'Invite as reader' });
+    case 'writer':
+      return t({ comment: 'VoiceOver only: the Writer option of the role a new person is invited with.', message: 'Invite as writer' });
+    case 'owner':
+      return t({ comment: 'VoiceOver only: the Owner option of the role a new person is invited with.', message: 'Invite as owner' });
+  }
 }
 
 /**
@@ -132,51 +129,6 @@ export function SharingScreen({ navigation, route }: SharingScreenProps) {
   // two clients can race, so its refusal is still rendered when it comes.
   const soleOwner = owners.length === 1 && owners[0].userId === userId;
 
-  const leaveListLabel = t({
-    comment: 'Button: leaves the list, for a member who is not an owner. Fits about 12 characters in its confirm, half of a row.',
-    message: 'Leave list',
-  });
-  const loseAccess = t({
-    comment: 'The confirm before leaving a list, or removing yourself from it: what it costs.',
-    message: "You'll lose access to this list until someone invites you again.",
-  });
-
-  /** A role as the badge on a member's or an invitation's row shows it: lowercase, capitalized by its style. */
-  function roleBadge(role: Role): string {
-    switch (role) {
-      case 'reader':
-        return t({ context: 'badge', comment: "A member's role, on a badge: can only see the list. Lowercase; the badge capitalizes the first letter.", message: 'reader' });
-      case 'writer':
-        return t({ context: 'badge', comment: "A member's role, on a badge: can add and change items. Lowercase; the badge capitalizes the first letter.", message: 'writer' });
-      case 'owner':
-        return t({ context: 'badge', comment: "A member's role, on a badge: can also share, rename and delete the list. Lowercase; the badge capitalizes the first letter.", message: 'owner' });
-    }
-  }
-
-  /** The invite role picker's options, as VoiceOver names them. */
-  function inviteAs(role: Role): string {
-    switch (role) {
-      case 'reader':
-        return t({ comment: 'VoiceOver only: the Reader option of the role a new person is invited with.', message: 'Invite as reader' });
-      case 'writer':
-        return t({ comment: 'VoiceOver only: the Writer option of the role a new person is invited with.', message: 'Invite as writer' });
-      case 'owner':
-        return t({ comment: 'VoiceOver only: the Owner option of the role a new person is invited with.', message: 'Invite as owner' });
-    }
-  }
-
-  /** A member row's role picker options, as VoiceOver names them. */
-  function setRoleOf(name: string, role: Role): string {
-    switch (role) {
-      case 'reader':
-        return t({ comment: "VoiceOver only: the Reader option on a member's row. {name} is a person's name as they typed it: never inflect it. Their gender is unknown, so avoid a gendered past tense.", message: `Set ${name} to reader` });
-      case 'writer':
-        return t({ comment: "VoiceOver only: the Writer option on a member's row. {name} is a person's name as they typed it: never inflect it. Their gender is unknown, so avoid a gendered past tense.", message: `Set ${name} to writer` });
-      case 'owner':
-        return t({ comment: "VoiceOver only: the Owner option on a member's row. {name} is a person's name as they typed it: never inflect it. Their gender is unknown, so avoid a gendered past tense.", message: `Set ${name} to owner` });
-    }
-  }
-
   /**
    * Every membership write goes through here: disable the controls, send, then either say what went
    * wrong or re-read both the roster and the lists. Returns whether the write went through, which
@@ -248,42 +200,20 @@ export function SharingScreen({ navigation, route }: SharingScreenProps) {
   const hintColor =
     contrastRatio(colors.textSecondary, ground.color) >= 4.5 ? colors.textSecondary : ground.ink;
 
-  /** Cancel and the one destructive step, under the sentence saying what that step costs. */
-  const confirm = (
-    sentence: string,
-    label: string,
-    visibleLabel: string,
-    onConfirm: () => void,
-    onCancel: () => void
-  ) => (
-    <View style={styles.confirm}>
-      <Text style={styles.confirmText}>{sentence}</Text>
-      <View style={styles.confirmActions}>
-        <PillButton
-          label={t({
-            comment:
-              'Button (verb): closes the confirm or editor without doing anything. Fits about 12 characters, half of a row of two buttons.',
-            message: 'Cancel',
-          })}
-          size="md"
-          disabled={pending}
-          onPress={onCancel}
-          style={styles.half}
-        />
-        {/* The label stays fixed while the visible text toggles during the request, same
-            convention as AccountScreen's "Sign out of all devices" confirm. */}
-        <PillButton
-          label={label}
-          visibleLabel={visibleLabel}
-          variant="danger"
-          size="md"
-          disabled={pending}
-          onPress={onConfirm}
-          style={styles.half}
-        />
-      </View>
-    </View>
-  );
+  // What each row of the two sections takes from here.
+  const memberCard = {
+    userId,
+    listId,
+    manageable,
+    soleOwner,
+    pending,
+    run,
+    confirmingLeave,
+    setConfirmingLeave,
+    confirmingRemoveUserId,
+    setConfirmingRemoveUserId,
+  };
+  const invitationCard = { now, pending, run, confirmingWithdrawId, setConfirmingWithdrawId };
 
   // Pinned, and opaque top to bottom, as List detail's header is and for the same reasons
   // (ai/kb/entries/list-headers-are-pinned-and-opaque.md): `SkyFill` behind the padded block,
@@ -411,114 +341,9 @@ export function SharingScreen({ navigation, route }: SharingScreenProps) {
                 />
               ) : (
                 <View style={styles.members}>
-                  {members.map((member) => {
-                    const you = member.userId === userId;
-                    const locked = pending || (you && soleOwner);
-                    const name = displayNameFor(member);
-                    const confirmingRemove = confirmingRemoveUserId === member.userId;
-
-                    return (
-                      <Card key={member.userId} style={styles.member}>
-                        <View style={styles.memberRow}>
-                          <Avatar id={member.userId} name={name} />
-                          <Text style={styles.name} numberOfLines={1}>
-                            {you
-                              ? t({
-                                  comment:
-                                    "The person's own row among a list's members. {name} is a person's name as they typed it: never inflect it. Their gender is unknown, so avoid a gendered past tense.",
-                                  message: `${name} (you)`,
-                                })
-                              : name}
-                          </Text>
-
-                          {manageable ? (
-                            confirmingRemove ? null : (
-                              <IconButton
-                                label={t({
-                                  comment: "VoiceOver only: the bin button on a member's row, which removes them from the list. {name} is a person's name as they typed it: never inflect it. Their gender is unknown, so avoid a gendered past tense.",
-                                  message: `Remove ${name}`,
-                                })}
-                                fill={colors.controlFill}
-                                disabled={locked}
-                                onPress={() => setConfirmingRemoveUserId(member.userId)}>
-                                <TrashIcon color={colors.text} />
-                              </IconButton>
-                            )
-                          ) : you ? (
-                            confirmingLeave ? null : (
-                              <PillButton
-                                label={leaveListLabel}
-                                tone="danger"
-                                disabled={pending}
-                                onPress={() => setConfirmingLeave(true)}
-                              />
-                            )
-                          ) : (
-                            <View style={styles.badge}>
-                              <Text style={styles.badgeText}>{roleBadge(member.role)}</Text>
-                            </View>
-                          )}
-                        </View>
-
-                        {manageable ? (
-                          confirmingRemove ? (
-                            confirm(
-                              you
-                                ? loseAccess
-                                : t({
-                                    comment: "The confirm before removing someone from a list: what it costs them. {name} is a person's name as they typed it: never inflect it. Their gender is unknown, so avoid a gendered past tense.",
-                                    message: `${name} will lose access to this list until someone invites them again.`,
-                                  }),
-                              t({
-                                comment: "VoiceOver only: the button that confirms removing someone from a list. {name} is a person's name as they typed it: never inflect it. Their gender is unknown, so avoid a gendered past tense.",
-                                message: `Confirm remove ${name}`,
-                              }),
-                              pending
-                                ? t({ comment: 'The Remove button while the removal is being sent. Fits about 12 characters.', message: 'Removing…' })
-                                : t({
-                                    comment: 'Button (verb) in a confirm: removes the member from the list. Fits about 12 characters, half of a row.',
-                                    message: 'Remove',
-                                  }),
-                              () => {
-                                // Cleared either way, not just on refusal: on success this member's row
-                                // is simply gone next render, but the id would otherwise sit in state
-                                // and wrongly re-open the confirm view if the same account is re-invited
-                                // later and lands back on the same userId.
-                                void run(() => removeMember(listId, member.userId)).then(() => {
-                                  setConfirmingRemoveUserId(null);
-                                });
-                              },
-                              () => setConfirmingRemoveUserId(null)
-                            )
-                          ) : (
-                            <View style={styles.memberPicker}>
-                              <RolePicker
-                                value={member.role}
-                                labelFor={(role) => setRoleOf(name, role)}
-                                disabled={locked}
-                                size="compact"
-                                onChange={(role) => void run(() => setMemberRole(listId, member.userId, role))}
-                              />
-                            </View>
-                          )
-                        ) : you && confirmingLeave ? (
-                          confirm(
-                            loseAccess,
-                            t({ comment: 'VoiceOver only: the button that confirms leaving a list.', message: 'Confirm leave list' }),
-                            pending
-                              ? t({ comment: 'The Leave list button while leaving is being sent. Fits about 12 characters.', message: 'Leaving…' })
-                              : leaveListLabel,
-                            () => {
-                              void run(() => leaveList(listId)).then((ok) => {
-                                if (!ok) setConfirmingLeave(false);
-                              });
-                            },
-                            () => setConfirmingLeave(false)
-                          )
-                        ) : null}
-                      </Card>
-                    );
-                  })}
+                  {members.map((member) => (
+                    <MemberCard key={member.userId} member={member} {...memberCard} />
+                  ))}
                 </View>
               )}
 
@@ -547,75 +372,9 @@ export function SharingScreen({ navigation, route }: SharingScreenProps) {
                     </Trans>
                   </Text>
                   <View style={styles.members}>
-                    {invitations.map((invitation) => {
-                      const confirmingWithdraw = confirmingWithdrawId === invitation.invitationId;
-                      const name = invitation.name;
-                      const age = ago(invitation.createdAt, now);
-
-                      return (
-                        <Card key={invitation.invitationId} style={styles.member}>
-                          <View style={styles.memberRow}>
-                            <Avatar id={invitation.userId} name={invitation.name} />
-                            <View style={styles.invitedText}>
-                              <Text style={styles.invitedName} numberOfLines={1}>
-                                {invitation.name}
-                              </Text>
-                              <Text style={styles.invitedAge}>
-                                {t({
-                                  comment:
-                                    'Under the name of someone invited to a list. {age} is how long ago, a whole phrase such as "5 min ago" or "just now". Avoid a participle that shows the gender of the person invited: their gender is unknown. Keep it to about 14 characters before the age: it sits beside a role badge.',
-                                  message: `Invited ${age}`,
-                                })}
-                              </Text>
-                            </View>
-                            <View style={styles.badge}>
-                              <Text style={styles.badgeText}>{roleBadge(invitation.role)}</Text>
-                            </View>
-                            {confirmingWithdraw ? null : (
-                              <IconButton
-                                label={t({
-                                  comment:
-                                    "VoiceOver only: the × button on an invitation, which withdraws it. {name} is a person's name as they typed it: never inflect it. Their gender is unknown, so avoid a gendered past tense. Phrase it so the name needs no ending, e.g. \"Withdraw the invitation for {name}\".",
-                                  message: `Withdraw ${name}'s invitation`,
-                                })}
-                                fill={colors.controlFill}
-                                disabled={pending}
-                                onPress={() => setConfirmingWithdrawId(invitation.invitationId)}>
-                                <CloseIcon color={colors.text} size={16} />
-                              </IconButton>
-                            )}
-                          </View>
-
-                          {confirmingWithdraw
-                            ? confirm(
-                                t({
-                                  comment:
-                                    "The confirm before withdrawing an invitation. {name} is a person's name as they typed it: never inflect it. Their gender is unknown, so avoid a gendered past tense. Phrase it so the name needs no ending.",
-                                  message: `${name}'s invitation will be withdrawn.`,
-                                }),
-                                t({
-                                  comment:
-                                    "VoiceOver only: the button that confirms withdrawing an invitation. {name} is a person's name as they typed it: never inflect it. Their gender is unknown, so avoid a gendered past tense. Phrase it so the name needs no ending.",
-                                  message: `Confirm withdraw ${name}'s invitation`,
-                                }),
-                                pending
-                                  ? t({ comment: 'The Withdraw button while the withdrawal is being sent. Fits about 12 characters.', message: 'Withdrawing…' })
-                                  : t({
-                                      comment: 'Button (verb) in a confirm: withdraws the invitation. Fits about 12 characters, half of a row.',
-                                      message: 'Withdraw',
-                                    }),
-                                () => {
-                                  // Cleared either way, as a removal's confirm is.
-                                  void run(() => withdrawInvitation(invitation.invitationId)).then(() => {
-                                    setConfirmingWithdrawId(null);
-                                  });
-                                },
-                                () => setConfirmingWithdrawId(null)
-                              )
-                            : null}
-                        </Card>
-                      );
-                    })}
+                    {invitations.map((invitation) => (
+                      <InvitationCard key={invitation.invitationId} invitation={invitation} {...invitationCard} />
+                    ))}
                   </View>
                 </>
               ) : null}

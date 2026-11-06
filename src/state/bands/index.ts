@@ -1,22 +1,22 @@
 import type { Palette } from '../../theme/types';
 import type { Band } from './types';
 
+function luminance(hex: string) {
+  const match = /^#([0-9a-f]{6})$/i.exec(hex);
+  if (!match) throw new Error(`contrastRatio: not a 6-digit hex color: ${hex}`);
+  const n = parseInt(match[1], 16);
+  const channels = [(n >> 16) & 0xff, (n >> 8) & 0xff, n & 0xff].map((c) => {
+    const cs = c / 255;
+    return cs <= 0.03928 ? cs / 12.92 : ((cs + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * channels[0] + 0.7152 * channels[1] + 0.0722 * channels[2];
+}
+
 /**
  * WCAG relative-luminance contrast ratio between two `#rrggbb` colors, 1–21. Symmetric in its
  * arguments. Only the 6-digit hex form is accepted — every palette value is one.
  */
 export function contrastRatio(a: string, b: string): number {
-  const luminance = (hex: string) => {
-    const match = /^#([0-9a-f]{6})$/i.exec(hex);
-    if (!match) throw new Error(`contrastRatio: not a 6-digit hex color: ${hex}`);
-    const n = parseInt(match[1], 16);
-    const channels = [(n >> 16) & 0xff, (n >> 8) & 0xff, n & 0xff].map((c) => {
-      const cs = c / 255;
-      return cs <= 0.03928 ? cs / 12.92 : ((cs + 0.055) / 1.055) ** 2.4;
-    });
-    return 0.2126 * channels[0] + 0.7152 * channels[1] + 0.0722 * channels[2];
-  };
-
   const [l1, l2] = [luminance(a), luminance(b)].sort((x, y) => y - x);
   return (l1 + 0.05) / (l2 + 0.05);
 }

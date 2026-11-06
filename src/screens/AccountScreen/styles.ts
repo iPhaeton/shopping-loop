@@ -112,13 +112,6 @@ export const useStyles = themedStyles((colors) => ({
     marginTop: 20,
     paddingHorizontal: 20,
   },
-  link: {
-    fontFamily: fonts.sans,
-    fontSize: 15,
-    lineHeight: 21,
-    color: colors.textSecondary,
-    textDecorationLine: 'underline',
-  },
   pressed: {
     opacity: 0.6,
   },

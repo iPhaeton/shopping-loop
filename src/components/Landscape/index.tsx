@@ -9,13 +9,21 @@ import {
   CEL_Y,
   EDGES,
   MOON_R,
-  RIM_H,
   STAR_FIELD_H,
   SUN_R,
   TRACED_H,
   TRACED_INSET_TOP,
   TRACED_W,
 } from './constants';
+import { RimGradient } from './RimGradient';
+
+function at(p: readonly (readonly [number, number])[], i: number) {
+  return p[Math.min(Math.max(i, 0), p.length - 1)];
+}
+
+function n(v: number) {
+  return +v.toFixed(2);
+}
 
 /**
  * A smooth curve through `points` (a Catmull-Rom spline, as cubic Béziers), stretched to the real
@@ -23,11 +31,9 @@ import {
  */
 export function smooth(points: readonly (readonly [number, number])[], sx: number, dy: number): string {
   const p = points.map(([x, y]) => [x * sx, y + dy] as const);
-  const at = (i: number) => p[Math.min(Math.max(i, 0), p.length - 1)];
-  const n = (v: number) => +v.toFixed(2);
   let d = `M${n(p[0][0])},${n(p[0][1])}`;
   for (let i = 0; i < p.length - 1; i++) {
-    const [p0, p1, p2, p3] = [at(i - 1), at(i), at(i + 1), at(i + 2)];
+    const [p0, p1, p2, p3] = [at(p, i - 1), at(p, i), at(p, i + 1), at(p, i + 2)];
     const c1 = [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6];
     const c2 = [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6];
     d += ` C${n(c1[0])},${n(c1[1])} ${n(c2[0])},${n(c2[1])} ${n(p2[0])},${n(p2[1])}`;
@@ -79,17 +85,7 @@ export function Landscape() {
           <Stop offset="1" stopColor={colors.celestial} stopOpacity={0} />
         </RadialGradient>
         {bands.map(({ top, bottom }, i) => (
-          <LinearGradient
-            key={i}
-            id={`lsRim${i}`}
-            x1="0"
-            y1={top}
-            x2="0"
-            y2={bottom + RIM_H}
-            gradientUnits="userSpaceOnUse">
-            <Stop offset="0" stopColor={colors.bandRim} stopOpacity={0.2} />
-            <Stop offset="1" stopColor={colors.bandRim} stopOpacity={0} />
-          </LinearGradient>
+          <RimGradient key={i} index={i} top={top} bottom={bottom} />
         ))}
       </Defs>
       <Rect x={0} y={0} width={width} height={STAR_FIELD_H + shift + 20} fill="url(#lsSky)" />

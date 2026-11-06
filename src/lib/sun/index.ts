@@ -79,14 +79,17 @@ export function sunEvents(
 ): { rise: Date | null; set: Date | null } {
   const dayStart = Date.UTC(day.getUTCFullYear(), day.getUTCMonth(), day.getUTCDate());
 
-  const event = (rise: boolean) => {
-    const estimate = crossing(rise, dayStart, latitude, longitude);
-    if (estimate === null) return null;
-    const refined = crossing(rise, dayStart + estimate * 60_000, latitude, longitude);
-    return refined === null ? null : new Date(dayStart + Math.round(refined * 60_000));
+  return {
+    rise: event(true, dayStart, latitude, longitude),
+    set: event(false, dayStart, latitude, longitude),
   };
+}
 
-  return { rise: event(true), set: event(false) };
+function event(rise: boolean, dayStart: number, latitude: number, longitude: number) {
+  const estimate = crossing(rise, dayStart, latitude, longitude);
+  if (estimate === null) return null;
+  const refined = crossing(rise, dayStart + estimate * 60_000, latitude, longitude);
+  return refined === null ? null : new Date(dayStart + Math.round(refined * 60_000));
 }
 
 /** The sun's centre above (+) or below (−) the horizon at `at`, in degrees, before refraction. */

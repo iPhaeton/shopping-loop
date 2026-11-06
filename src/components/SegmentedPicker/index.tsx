@@ -1,5 +1,6 @@
-import { Pressable, Text, View } from 'react-native';
+import { View } from 'react-native';
 
+import { Segment } from './Segment';
 import { useStyles } from './styles';
 import type { Props } from './types';
 
@@ -18,6 +19,7 @@ export function SegmentedPicker<T extends string>({
   onChange,
 }: Props<T>) {
   const styles = useStyles();
+  const segment = { value, labelFor, disabled, size, onChange };
 
   return (
     <View
@@ -28,34 +30,9 @@ export function SegmentedPicker<T extends string>({
         track === 'surface' && styles.trackSurface,
         disabled && styles.disabled,
       ]}>
-      {options.map((option) => {
-        const checked = option.value === value;
-
-        return (
-          <Pressable
-            key={option.value}
-            accessibilityRole="radio"
-            accessibilityState={{ checked, disabled }}
-            accessibilityLabel={labelFor(option.value)}
-            disabled={disabled}
-            onPress={() => onChange(option.value)}
-            style={[
-              styles.option,
-              size === 'small' && styles.optionSmall,
-              checked && styles.optionChecked,
-            ]}>
-            <Text
-              numberOfLines={1}
-              style={[
-                styles.text,
-                size === 'small' && styles.textSmall,
-                checked && styles.textChecked,
-              ]}>
-              {option.title}
-            </Text>
-          </Pressable>
-        );
-      })}
+      {options.map((option) => (
+        <Segment key={option.value} option={option} {...segment} />
+      ))}
     </View>
   );
 }

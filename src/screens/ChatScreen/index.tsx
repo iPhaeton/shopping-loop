@@ -113,6 +113,8 @@ export function ChatScreen({ navigation, route }: ChatScreenProps) {
     ? { accessibilityElementsHidden: true, importantForAccessibility: 'no-hide-descendants' as const }
     : {};
 
+  const entryProps = { hint, busy, newChatLabel, onNewChat: newChat, onDecide: decide };
+
   return (
     <View style={[styles.screen, { backgroundColor: ground.color }]}>
       <View style={styles.header} {...behindSheet}>
@@ -162,15 +164,7 @@ export function ChatScreen({ navigation, route }: ChatScreenProps) {
           onContentSizeChange={() => toEnd(true)}>
           {entries.length === 0 ? <Intro onPick={setDraft} /> : null}
           {entries.map((entry) => (
-            <Entry
-              key={entry.id}
-              entry={entry}
-              hint={hint}
-              busy={busy}
-              newChatLabel={newChatLabel}
-              onNewChat={newChat}
-              onDecide={decide}
-            />
+            <Entry key={entry.id} entry={entry} {...entryProps} />
           ))}
           {working ? (
             <View style={styles.working}>

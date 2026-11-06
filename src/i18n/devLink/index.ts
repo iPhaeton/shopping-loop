@@ -14,6 +14,11 @@ export function parseDevLocaleLink(url: string): DevLocaleTarget | null {
   return match && TARGETS.has(match[1]) ? (match[1] as DevLocaleTarget) : null;
 }
 
+function handle(url: string | null, apply: (target: DevLocaleTarget) => void) {
+  const target = url ? parseDevLocaleLink(url) : null;
+  if (target) apply(target);
+}
+
 /**
  * Dev builds only — `index.ts` requires this file behind `__DEV__`, so a production bundle never
  * contains it. Lets a Maestro flow, which finds everything by its English label, navigate in English,
@@ -21,13 +26,8 @@ export function parseDevLocaleLink(url: string): DevLocaleTarget | null {
  * app runs and one that cold-started it.
  */
 export function listenForDevLocaleLinks(apply: (target: DevLocaleTarget) => void): void {
-  const handle = (url: string | null) => {
-    const target = url ? parseDevLocaleLink(url) : null;
-    if (target) apply(target);
-  };
-
-  Linking.addEventListener('url', ({ url }) => handle(url));
-  void Linking.getInitialURL().then(handle);
+  Linking.addEventListener('url', ({ url }) => handle(url, apply));
+  void Linking.getInitialURL().then((url) => handle(url, apply));
 }
 
 /**

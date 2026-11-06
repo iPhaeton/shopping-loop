@@ -1,6 +1,6 @@
 import { Trans, useLingui } from '@lingui/react/macro';
 import { useRef, useState } from 'react';
-import { Linking, Pressable, ScrollView, Share, Text, View, type LayoutChangeEvent } from 'react-native';
+import { ScrollView, Share, Text, View, type LayoutChangeEvent } from 'react-native';
 
 import { Backdrop } from '../../components/Backdrop';
 import { Card } from '../../components/Card';
@@ -15,7 +15,6 @@ import { SegmentedPicker } from '../../components/SegmentedPicker';
 import type { SegmentedOption } from '../../components/SegmentedPicker/types';
 import { TextField } from '../../components/TextField';
 import { useScrollReveal } from '../../components/useScrollReveal';
-import { siteUrl } from '../../lib/siteLinks';
 import type { SitePage } from '../../lib/siteLinks/types';
 import { chatAvailable } from '../../lib/supabaseTarget';
 import type { ThemePreference } from '../../lib/themePreference/types';
@@ -25,10 +24,15 @@ import { useTheme } from '../../state/ThemeContext/useTheme';
 import { AssistantCard } from './AssistantCard';
 import { AssistantConsent } from './AssistantConsent';
 import { RELAY_DOMAIN } from './constants';
+import { SiteLink } from './SiteLink';
 import { useStyles } from './styles';
 
 const isRelayAddress = (email: string | undefined): email is string =>
   !!email && email.toLowerCase().endsWith(RELAY_DOMAIN);
+
+function appearanceLabel(appearances: SegmentedOption<ThemePreference>[], choice: ThemePreference) {
+  return appearances.find((option) => option.value === choice)?.title ?? choice;
+}
 
 /**
  * `navigation` goes back, and on to Blocked people (task 28). Like `SignInScreen`, a successful
@@ -41,7 +45,7 @@ const isRelayAddress = (email: string | undefined): email is string =>
  */
 export function AccountScreen({ navigation }: AccountScreenProps) {
   const styles = useStyles();
-  const { i18n, t } = useLingui();
+  const { t } = useLingui();
   const { preference, nextChange, setPreference } = useTheme();
   const { state, signOut, signOutEverywhere, deleteAccount, setName } = useSession();
   const scroll = useScrollReveal();
@@ -97,8 +101,6 @@ export function AccountScreen({ navigation }: AccountScreenProps) {
       }),
     },
   ];
-  const appearanceLabel = (choice: ThemePreference) =>
-    appearances.find((option) => option.value === choice)?.title ?? choice;
   const saveNameLabel = t({
     comment: 'Button: saves the name being edited. Fits about 11 characters, half of a row of two buttons.',
     message: 'Save name',
@@ -386,7 +388,7 @@ export function AccountScreen({ navigation }: AccountScreenProps) {
               <SegmentedPicker
                 options={appearances}
                 value={preference}
-                labelFor={appearanceLabel}
+                labelFor={(choice) => appearanceLabel(appearances, choice)}
                 onChange={setPreference}
               />
             </View>
@@ -514,15 +516,7 @@ export function AccountScreen({ navigation }: AccountScreenProps) {
         {/* On the sky under the last card, as the task 32 mockup places them. */}
         <View style={styles.links}>
           {siteLinks.map(({ page, label }) => (
-            <Pressable
-              key={page}
-              accessibilityRole="link"
-              accessibilityLabel={label}
-              hitSlop={12}
-              onPress={() => void Linking.openURL(siteUrl(page, i18n.locale)).catch(() => {})}
-              style={({ pressed }) => pressed && styles.pressed}>
-              <Text style={styles.link}>{label}</Text>
-            </Pressable>
+            <SiteLink key={page} page={page} label={label} />
           ))}
         </View>
 

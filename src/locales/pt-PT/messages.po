@@ -168,37 +168,37 @@ msgid "{minutes, plural, other {Sign in with Apple needs a few minutes to reset.
 msgstr "{minutes, plural, one {O serviço Iniciar sessão com a Apple precisa de alguns minutos para ser reposto. Tente novamente dentro de # minuto.} many {O serviço Iniciar sessão com a Apple precisa de alguns minutos para ser reposto. Tente novamente dentro de # minutos.} other {O serviço Iniciar sessão com a Apple precisa de alguns minutos para ser reposto. Tente novamente dentro de # minutos.}}"
 
 #. The person's own row among a list's members. {name} is a person's name as they typed it: never inflect it. Their gender is unknown, so avoid a gendered past tense.
-#: src/screens/SharingScreen/index.tsx
+#: src/screens/SharingScreen/MemberCard/index.tsx
 msgid "{name} (you)"
 msgstr "{name} (eu)"
 
 #. A notification: someone accepted this person's invitation to a list. {name} is a person's name as they typed it: never inflect it. Their gender is unknown, so avoid a gendered past tense; use a present tense, a passive or a label form. {listName} is the list's name as typed: never inflect it.
-#: src/screens/NotificationsScreen/index.tsx
+#: src/screens/NotificationsScreen/NotificationCard/index.tsx
 msgid "{name} accepted your invitation to {listName}"
 msgstr "{name} aceitou o seu convite para {listName}"
 
 #. A notification: someone declined this person's invitation to a list. {name} is a person's name as they typed it: never inflect it. Their gender is unknown, so avoid a gendered past tense; use a present tense, a passive or a label form. {listName} is the list's name as typed: never inflect it.
-#: src/screens/NotificationsScreen/index.tsx
+#: src/screens/NotificationsScreen/NotificationCard/index.tsx
 msgid "{name} declined your invitation to {listName}"
 msgstr "{name} recusou o seu convite para {listName}"
 
 #. A notification: someone invited this person to a list. {name} is a person's name as they typed it: never inflect it. Their gender is unknown, so avoid a gendered past tense; use a present tense, a passive or a label form. {listName} is the list's name as typed: never inflect it.
-#: src/screens/NotificationsScreen/index.tsx
+#: src/screens/NotificationsScreen/NotificationCard/index.tsx
 msgid "{name} invited you to {listName}"
 msgstr "{name} enviou-lhe um convite para {listName}"
 
 #. The confirm before blocking the person who sent an invitation. {name} is a person's name as they typed it: never inflect it. Their gender is unknown, so avoid a gendered past tense; use a present tense, a passive or a label form. “Blocked people” is the name of that screen: use its translation.
-#: src/screens/NotificationsScreen/index.tsx
+#: src/screens/NotificationsScreen/NotificationCard/index.tsx
 msgid "{name} will be told you declined, and you won't see invitations from them any more. Unblock them any time under Blocked people."
 msgstr "{name} vai saber que o convite foi recusado. Deixará de ver convites desta pessoa e pode desbloqueá-la a qualquer momento em Pessoas bloqueadas."
 
 #. The confirm before removing someone from a list: what it costs them. {name} is a person's name as they typed it: never inflect it. Their gender is unknown, so avoid a gendered past tense.
-#: src/screens/SharingScreen/index.tsx
+#: src/screens/SharingScreen/MemberCard/index.tsx
 msgid "{name} will lose access to this list until someone invites them again."
 msgstr "{name} perderá o acesso a esta lista até receber um novo convite."
 
 #. The confirm before withdrawing an invitation. {name} is a person's name as they typed it: never inflect it. Their gender is unknown, so avoid a gendered past tense. Phrase it so the name needs no ending.
-#: src/screens/SharingScreen/index.tsx
+#: src/screens/SharingScreen/InvitationCard/index.tsx
 msgid "{name}'s invitation will be withdrawn."
 msgstr "O convite para {name} será retirado."
 
@@ -254,30 +254,30 @@ msgstr "Uma lista tem de manter pelo menos um proprietário."
 
 #. VoiceOver only: a sort order, alphabetical.
 #. VoiceOver only: a sort order, alphabetical.
-#: src/components/SortButtons/index.tsx
+#: src/components/SortButtons/SortButton/index.tsx
 #: src/lib/searchCopy/index.ts
 msgid "A to Z"
 msgstr "De A a Z"
 
 #. Sort button, alphabetical: the first and last letters of the alphabet. Fits about 10 characters.
 #. Sort button, alphabetical: the first and last letters of the alphabet. Fits about 10 characters.
-#: src/components/SortButtons/index.tsx
+#: src/components/SortButtons/SortButton/index.tsx
 #: src/state/chatNotes.ts
 msgid "A–Z"
 msgstr "A–Z"
 
 #. Button (verb) on an invitation: joins the list. Fits about 12 characters, half of a row.
-#: src/screens/NotificationsScreen/index.tsx
+#: src/screens/NotificationsScreen/NotificationCard/index.tsx
 msgid "Accept"
 msgstr "Aceitar"
 
 #. VoiceOver only: the Accept button on an invitation. {listName} is the list's name as typed: never inflect it.
-#: src/screens/NotificationsScreen/index.tsx
+#: src/screens/NotificationsScreen/NotificationCard/index.tsx
 msgid "Accept invitation to {listName}"
 msgstr "Aceitar convite para {listName}"
 
 #. The Accept button while the answer is being sent. Fits about 12 characters.
-#: src/screens/NotificationsScreen/index.tsx
+#: src/screens/NotificationsScreen/NotificationCard/index.tsx
 msgid "Accepting…"
 msgstr "A aceitar…"
 
@@ -343,17 +343,17 @@ msgid "Apple's sign-in code is missing. Try again."
 msgstr "Falta o código de início de sessão da Apple. Tente novamente."
 
 #. Under a pending invitation: the role it offers, can only see the list. Short, small print.
-#: src/screens/NotificationsScreen/index.tsx
+#: src/screens/NotificationsScreen/NotificationCard/index.tsx
 msgid "as a reader"
 msgstr "como leitor"
 
 #. Under a pending invitation: the role it offers, can add and change items. Short, small print.
-#: src/screens/NotificationsScreen/index.tsx
+#: src/screens/NotificationsScreen/NotificationCard/index.tsx
 msgid "as a writer"
 msgstr "como editor"
 
 #. Under a pending invitation: the role it offers, can also share, rename and delete the list. Short, small print.
-#: src/screens/NotificationsScreen/index.tsx
+#: src/screens/NotificationsScreen/NotificationCard/index.tsx
 msgid "as an owner"
 msgstr "como proprietário"
 
@@ -383,12 +383,12 @@ msgstr "Voltar"
 #. Button (verb) in a confirm: blocks the person who sent the invitation. Fits about 12 characters (11 in Cyrillic), half of a row.
 #. Button (verb) on an AI assistant confirmation card: declines the invitation and blocks its sender. Fits about 12 characters (11 in Cyrillic), half of a row.
 #: src/components/ConfirmCard/index.tsx
-#: src/screens/NotificationsScreen/index.tsx
+#: src/screens/NotificationsScreen/NotificationCard/index.tsx
 msgid "Block"
 msgstr "Bloquear"
 
 #. Button under an invitation: opens the confirm to block its sender. Full width; a long name is cut with …. {name} is a person's name as they typed it: never inflect it. Their gender is unknown, so avoid a gendered past tense; use a present tense, a passive or a label form.
-#: src/screens/NotificationsScreen/index.tsx
+#: src/screens/NotificationsScreen/NotificationCard/index.tsx
 msgid "Block {name}"
 msgstr "Bloquear {name}"
 
@@ -418,7 +418,7 @@ msgstr "Bloqueados"
 #. The Block button of an AI assistant confirmation card once tapped, while the block is on its way. Fits about 12 characters (11 in Cyrillic).
 #. The Block button while the block is being sent. Fits about 12 characters.
 #: src/components/ConfirmCard/index.tsx
-#: src/screens/NotificationsScreen/index.tsx
+#: src/screens/NotificationsScreen/NotificationCard/index.tsx
 msgid "Blocking…"
 msgstr "A bloquear…"
 
@@ -432,14 +432,14 @@ msgstr "A bloquear…"
 #. Button beside a text field being edited: closes the editor without saving.
 #: src/components/AddBar/index.tsx
 #: src/components/ConfirmCard/index.tsx
+#: src/components/DangerConfirm/index.tsx
 #: src/screens/AccountScreen/index.tsx
-#: src/screens/NotificationsScreen/index.tsx
-#: src/screens/SharingScreen/index.tsx
+#: src/screens/NotificationsScreen/NotificationCard/index.tsx
 msgid "Cancel"
 msgstr "Cancelar"
 
 #. VoiceOver only: the Cancel button under the block confirm. {name} is a person's name as they typed it: never inflect it. Their gender is unknown, so avoid a gendered past tense; use a present tense, a passive or a label form.
-#: src/screens/NotificationsScreen/index.tsx
+#: src/screens/NotificationsScreen/NotificationCard/index.tsx
 msgid "Cancel blocking {name}"
 msgstr "Cancelar bloqueio de {name}"
 
@@ -454,7 +454,7 @@ msgid "Cancel editing name"
 msgstr "Cancelar edição do nome"
 
 #. On an AI assistant confirmation card: the user said no, or wrote something else instead, so nothing happened. Say it without a subject.
-#: src/components/ConfirmCard/index.tsx
+#: src/components/ConfirmCard/Outcome/index.tsx
 msgid "Cancelled"
 msgstr ""
 
@@ -499,7 +499,7 @@ msgid "Clear search"
 msgstr "Limpar pesquisa"
 
 #. VoiceOver only: the button that confirms blocking someone. {name} is a person's name as they typed it: never inflect it. Their gender is unknown, so avoid a gendered past tense; use a present tense, a passive or a label form.
-#: src/screens/NotificationsScreen/index.tsx
+#: src/screens/NotificationsScreen/NotificationCard/index.tsx
 msgid "Confirm block {name}"
 msgstr "Confirmar bloqueio de {name}"
 
@@ -509,12 +509,12 @@ msgid "Confirm delete account"
 msgstr "Confirmar eliminação da conta"
 
 #. VoiceOver only: the button that confirms leaving a list.
-#: src/screens/SharingScreen/index.tsx
+#: src/screens/SharingScreen/MemberCard/index.tsx
 msgid "Confirm leave list"
 msgstr "Confirmar saída da lista"
 
 #. VoiceOver only: the button that confirms removing someone from a list. {name} is a person's name as they typed it: never inflect it. Their gender is unknown, so avoid a gendered past tense.
-#: src/screens/SharingScreen/index.tsx
+#: src/screens/SharingScreen/MemberCard/index.tsx
 msgid "Confirm remove {name}"
 msgstr "Confirmar remoção de {name}"
 
@@ -524,7 +524,7 @@ msgid "Confirm sign out of all devices"
 msgstr "Confirmar terminar sessão em todos os dispositivos"
 
 #. VoiceOver only: the button that confirms withdrawing an invitation. {name} is a person's name as they typed it: never inflect it. Their gender is unknown, so avoid a gendered past tense. Phrase it so the name needs no ending.
-#: src/screens/SharingScreen/index.tsx
+#: src/screens/SharingScreen/InvitationCard/index.tsx
 msgid "Confirm withdraw {name}'s invitation"
 msgstr "Confirmar retirada do convite para {name}"
 
@@ -559,7 +559,7 @@ msgid "Create"
 msgstr "Criar"
 
 #. Sort button (noun): sorts by the date each list or item was added, its arrow showing the direction. Fits about 8 characters beside the arrow.
-#: src/components/SortButtons/index.tsx
+#: src/components/SortButtons/SortButton/index.tsx
 msgid "Date"
 msgstr "Data"
 
@@ -581,22 +581,22 @@ msgid "Day from {time}"
 msgstr "Dia a partir das {time}"
 
 #. Button (verb) on an invitation: says no to it. Fits about 12 characters, half of a row.
-#: src/screens/NotificationsScreen/index.tsx
+#: src/screens/NotificationsScreen/NotificationCard/index.tsx
 msgid "Decline"
 msgstr "Recusar"
 
 #. VoiceOver only: the Decline button on an invitation. {listName} is the list's name as typed: never inflect it.
-#: src/screens/NotificationsScreen/index.tsx
+#: src/screens/NotificationsScreen/NotificationCard/index.tsx
 msgid "Decline invitation to {listName}"
 msgstr "Recusar convite para {listName}"
 
 #. Under an invitation this person declined (a state, not a button). Short, small print.
-#: src/screens/NotificationsScreen/index.tsx
+#: src/screens/NotificationsScreen/NotificationCard/index.tsx
 msgid "Declined"
 msgstr "Recusado"
 
 #. The Decline button while the answer is being sent. Fits about 12 characters.
-#: src/screens/NotificationsScreen/index.tsx
+#: src/screens/NotificationsScreen/NotificationCard/index.tsx
 msgid "Declining…"
 msgstr "A recusar…"
 
@@ -656,7 +656,7 @@ msgid "Don't invite {person}"
 msgstr ""
 
 #. On an AI assistant confirmation card once confirmed: the action happened. Say it without a subject.
-#: src/components/ConfirmCard/index.tsx
+#: src/components/ConfirmCard/Outcome/index.tsx
 msgid "Done"
 msgstr ""
 
@@ -706,7 +706,7 @@ msgid "Invite"
 msgstr "Convidar"
 
 #. VoiceOver only: a suggested person under the invite field; tapping picks them. {name} is a person's name as they typed it: never inflect it. Their gender is unknown.
-#: src/components/UserAutocomplete/index.tsx
+#: src/components/UserAutocomplete/Suggestion/index.tsx
 msgid "Invite {name}"
 msgstr "Convidar {name}"
 
@@ -741,7 +741,7 @@ msgid "Invited"
 msgstr "Convites pendentes"
 
 #. Under the name of someone invited to a list. {age} is how long ago, a whole phrase such as "5 min ago" or "just now". Avoid a participle that shows the gender of the person invited: their gender is unknown. Keep it to about 14 characters before the age: it sits beside a role badge.
-#: src/screens/SharingScreen/index.tsx
+#: src/screens/SharingScreen/InvitationCard/index.tsx
 msgid "Invited {age}"
 msgstr "Convite enviado {age}"
 
@@ -791,14 +791,14 @@ msgid "Leave a list"
 msgstr ""
 
 #. Button: leaves the list, for a member who is not an owner. Fits about 12 characters in its confirm, half of a row.
-#: src/screens/SharingScreen/index.tsx
+#: src/screens/SharingScreen/MemberCard/index.tsx
 msgid "Leave list"
 msgstr "Sair da lista"
 
 #. The Leave button of an AI assistant confirmation card once tapped, while leaving is on its way. Fits about 12 characters (11 in Cyrillic).
 #. The Leave list button while leaving is being sent. Fits about 12 characters.
 #: src/components/ConfirmCard/index.tsx
-#: src/screens/SharingScreen/index.tsx
+#: src/screens/SharingScreen/MemberCard/index.tsx
 msgid "Leaving…"
 msgstr "A sair…"
 
@@ -959,7 +959,7 @@ msgid "newest first"
 msgstr "mais recentes primeiro"
 
 #. VoiceOver only: the date sort button's state, newest added first.
-#: src/components/SortButtons/index.tsx
+#: src/components/SortButtons/SortButton/index.tsx
 msgid "Newest first"
 msgstr "Mais recentes primeiro"
 
@@ -986,7 +986,7 @@ msgid "No lists yet"
 msgstr "Ainda sem listas"
 
 #. Under an invitation that can no longer be answered: the list was deleted or the invitation withdrawn. Short, small print.
-#: src/screens/NotificationsScreen/index.tsx
+#: src/screens/NotificationsScreen/NotificationCard/index.tsx
 msgid "No longer available"
 msgstr "Já não disponível"
 
@@ -1016,12 +1016,12 @@ msgid "not allowed to change this item"
 msgstr "Não tem permissão para alterar este artigo."
 
 #. On an AI assistant confirmation card once confirmed: the action didn't happen. Say it without a subject.
-#: src/components/ConfirmCard/index.tsx
+#: src/components/ConfirmCard/Outcome/index.tsx
 msgid "Not done"
 msgstr ""
 
 #. On an AI assistant confirmation card once confirmed: the action didn't happen, and why. {reason} is the server's explanation, already in the user's language.
-#: src/components/ConfirmCard/index.tsx
+#: src/components/ConfirmCard/Outcome/index.tsx
 msgid "Not done: {reason}"
 msgstr ""
 
@@ -1059,7 +1059,7 @@ msgid "Notifications"
 msgstr "Notificações"
 
 #. VoiceOver only: a sort button is switched off.
-#: src/components/SortButtons/index.tsx
+#: src/components/SortButtons/SortButton/index.tsx
 msgid "Off"
 msgstr "Desativado"
 
@@ -1075,7 +1075,7 @@ msgid "oldest first"
 msgstr "mais antigos primeiro"
 
 #. VoiceOver only: the date sort button's state, oldest added first.
-#: src/components/SortButtons/index.tsx
+#: src/components/SortButtons/SortButton/index.tsx
 msgid "Oldest first"
 msgstr "Mais antigos primeiro"
 
@@ -1126,7 +1126,7 @@ msgid "Only an owner can rename this list."
 msgstr "Só um proprietário pode mudar o nome desta lista."
 
 #. VoiceOver only: a notification card that opens its list. {listName} is the list's name as typed: never inflect it.
-#: src/screens/NotificationsScreen/index.tsx
+#: src/screens/NotificationsScreen/NotificationCard/index.tsx
 msgid "Open {listName}"
 msgstr "Abrir {listName}"
 
@@ -1166,7 +1166,7 @@ msgid "Other people in your lists will see this. It has to be unique."
 msgstr "As outras pessoas nas suas listas vão ver este nome. Tem de ser único."
 
 #. A member's role, on a badge: can also share, rename and delete the list. Lowercase; the badge capitalizes the first letter.
-#: src/screens/SharingScreen/index.tsx
+#: src/screens/SharingScreen/helpers.ts
 msgctxt "badge"
 msgid "owner"
 msgstr "proprietário"
@@ -1224,7 +1224,7 @@ msgid "Read only — you can see this list but not change it."
 msgstr "Só de leitura — pode ver esta lista, mas não alterá-la."
 
 #. A member's role, on a badge: can only see the list. Lowercase; the badge capitalizes the first letter.
-#: src/screens/SharingScreen/index.tsx
+#: src/screens/SharingScreen/helpers.ts
 msgctxt "badge"
 msgid "reader"
 msgstr "leitor"
@@ -1245,12 +1245,12 @@ msgstr "Leitor"
 #. Button (verb) in a confirm: removes the member from the list. Fits about 12 characters, half of a row.
 #. Button (verb) on an AI assistant confirmation card: removes the person from the list. Fits about 12 characters (11 in Cyrillic), half of a row.
 #: src/components/ConfirmCard/index.tsx
-#: src/screens/SharingScreen/index.tsx
+#: src/screens/SharingScreen/MemberCard/index.tsx
 msgid "Remove"
 msgstr "Remover"
 
 #. VoiceOver only: the bin button on a member's row, which removes them from the list. {name} is a person's name as they typed it: never inflect it. Their gender is unknown, so avoid a gendered past tense.
-#: src/screens/SharingScreen/index.tsx
+#: src/screens/SharingScreen/MemberCard/index.tsx
 msgid "Remove {name}"
 msgstr "Remover {name}"
 
@@ -1267,7 +1267,7 @@ msgstr ""
 #. The Remove button of an AI assistant confirmation card once tapped, while the removal is on its way. Fits about 12 characters (11 in Cyrillic).
 #. The Remove button while the removal is being sent. Fits about 12 characters.
 #: src/components/ConfirmCard/index.tsx
-#: src/screens/SharingScreen/index.tsx
+#: src/screens/SharingScreen/MemberCard/index.tsx
 msgid "Removing…"
 msgstr "A remover…"
 
@@ -1361,17 +1361,17 @@ msgid "Send code"
 msgstr "Enviar código"
 
 #. VoiceOver only: the Owner option on a member's row. {name} is a person's name as they typed it: never inflect it. Their gender is unknown, so avoid a gendered past tense.
-#: src/screens/SharingScreen/index.tsx
+#: src/screens/SharingScreen/MemberCard/index.tsx
 msgid "Set {name} to owner"
 msgstr "Definir {name} como proprietário"
 
 #. VoiceOver only: the Reader option on a member's row. {name} is a person's name as they typed it: never inflect it. Their gender is unknown, so avoid a gendered past tense.
-#: src/screens/SharingScreen/index.tsx
+#: src/screens/SharingScreen/MemberCard/index.tsx
 msgid "Set {name} to reader"
 msgstr "Definir {name} como leitor"
 
 #. VoiceOver only: the Writer option on a member's row. {name} is a person's name as they typed it: never inflect it. Their gender is unknown, so avoid a gendered past tense.
-#: src/screens/SharingScreen/index.tsx
+#: src/screens/SharingScreen/MemberCard/index.tsx
 msgid "Set {name} to writer"
 msgstr "Definir {name} como editor"
 
@@ -1470,17 +1470,17 @@ msgid "Some changes on this phone aren't saved yet. The assistant can't see them
 msgstr ""
 
 #. VoiceOver only: the sort button that sorts by when each was added.
-#: src/components/SortButtons/index.tsx
+#: src/components/SortButtons/SortButton/index.tsx
 msgid "Sort by date added"
 msgstr "Ordenar por data de adição"
 
 #. VoiceOver only: the sort button that sorts alphabetically.
-#: src/components/SortButtons/index.tsx
+#: src/components/SortButtons/SortButton/index.tsx
 msgid "Sort by name"
 msgstr "Ordenar por nome"
 
 #. VoiceOver only: the sort button that puts items still to do first or last.
-#: src/components/SortButtons/index.tsx
+#: src/components/SortButtons/SortButton/index.tsx
 msgid "Sort by to do"
 msgstr "Ordenar por pendentes"
 
@@ -1691,13 +1691,13 @@ msgid "to do first"
 msgstr "por fazer primeiro"
 
 #. VoiceOver only: the to-do sort button is on, items still to do first.
-#: src/components/SortButtons/index.tsx
+#: src/components/SortButtons/SortButton/index.tsx
 msgid "To do first"
 msgstr "Por fazer primeiro"
 
 #. Sort button: items still to do go first. Fits about 11 characters (10 in Cyrillic), one of three equal buttons: anything longer is cut off.
 #. Sort button: items still to do go first. Fits about 11 characters (10 in Cyrillic), one of three equal buttons: anything longer is cut off.
-#: src/components/SortButtons/index.tsx
+#: src/components/SortButtons/SortButton/index.tsx
 #: src/state/chatNotes.ts
 msgid "To Do First"
 msgstr "Por fazer 1.º"
@@ -1708,13 +1708,13 @@ msgid "to do last"
 msgstr "por fazer no fim"
 
 #. VoiceOver only: the to-do sort button is on, done items first.
-#: src/components/SortButtons/index.tsx
+#: src/components/SortButtons/SortButton/index.tsx
 msgid "To do last"
 msgstr "Por fazer no fim"
 
 #. Sort button (lit): items still to do go last, so done items come first. Fits about 11 characters (10 in Cyrillic), one of three equal buttons: anything longer is cut off.
 #. Sort button (lit): items still to do go last, so done items come first. Fits about 11 characters (10 in Cyrillic), one of three equal buttons: anything longer is cut off.
-#: src/components/SortButtons/index.tsx
+#: src/components/SortButtons/SortButton/index.tsx
 #: src/state/chatNotes.ts
 msgid "To Do Last"
 msgstr "Feitos 1.º"
@@ -1755,22 +1755,22 @@ msgid "Unable to validate email address: invalid format"
 msgstr "Não foi possível validar o endereço de e-mail: formato inválido."
 
 #. Button (verb) beside a blocked person: lets their invitations through again. Fits about 12 characters.
-#: src/screens/BlockedPeopleScreen/index.tsx
+#: src/screens/BlockedPeopleScreen/BlockedPersonCard/index.tsx
 msgid "Unblock"
 msgstr "Desbloquear"
 
 #. VoiceOver only: the Unblock button beside a blocked person. {name} is a person's name as they typed it: never inflect it. Their gender is unknown.
-#: src/screens/BlockedPeopleScreen/index.tsx
+#: src/screens/BlockedPeopleScreen/BlockedPersonCard/index.tsx
 msgid "Unblock {name}"
 msgstr "Desbloquear {name}"
 
 #. The Unblock button while the unblock is being sent. Fits about 12 characters.
-#: src/screens/BlockedPeopleScreen/index.tsx
+#: src/screens/BlockedPeopleScreen/BlockedPersonCard/index.tsx
 msgid "Unblocking…"
 msgstr "A desbloquear…"
 
 #. VoiceOver only: the dot on an avatar that marks a notification not seen before.
-#: src/screens/NotificationsScreen/index.tsx
+#: src/screens/NotificationsScreen/NotificationCard/index.tsx
 msgid "Unread"
 msgstr "Por ler"
 
@@ -1797,12 +1797,12 @@ msgstr ""
 #. Button (verb) in a confirm: withdraws the invitation. Fits about 12 characters, half of a row.
 #. Button (verb) on an AI assistant confirmation card: withdraws the invitation. Fits about 12 characters (11 in Cyrillic), half of a row.
 #: src/components/ConfirmCard/index.tsx
-#: src/screens/SharingScreen/index.tsx
+#: src/screens/SharingScreen/InvitationCard/index.tsx
 msgid "Withdraw"
 msgstr "Retirar"
 
 #. VoiceOver only: the × button on an invitation, which withdraws it. {name} is a person's name as they typed it: never inflect it. Their gender is unknown, so avoid a gendered past tense. Phrase it so the name needs no ending, e.g. "Withdraw the invitation for {name}".
-#: src/screens/SharingScreen/index.tsx
+#: src/screens/SharingScreen/InvitationCard/index.tsx
 msgid "Withdraw {name}'s invitation"
 msgstr "Retirar o convite para {name}"
 
@@ -1819,12 +1819,12 @@ msgstr ""
 #. The Withdraw button of an AI assistant confirmation card once tapped, while the withdrawal is on its way. Fits about 12 characters (11 in Cyrillic).
 #. The Withdraw button while the withdrawal is being sent. Fits about 12 characters.
 #: src/components/ConfirmCard/index.tsx
-#: src/screens/SharingScreen/index.tsx
+#: src/screens/SharingScreen/InvitationCard/index.tsx
 msgid "Withdrawing…"
 msgstr "A retirar…"
 
 #. A member's role, on a badge: can add and change items. Lowercase; the badge capitalizes the first letter.
-#: src/screens/SharingScreen/index.tsx
+#: src/screens/SharingScreen/helpers.ts
 msgctxt "badge"
 msgid "writer"
 msgstr "editor"
@@ -1881,7 +1881,7 @@ msgid "You haven't blocked anyone"
 msgstr "Não bloqueou ninguém"
 
 #. Under an invitation this person accepted: they are now a member of the list. Short, small print.
-#: src/screens/NotificationsScreen/index.tsx
+#: src/screens/NotificationsScreen/NotificationCard/index.tsx
 msgid "You joined"
 msgstr "Aderiu"
 
@@ -1946,7 +1946,7 @@ msgid "You'd need a new invitation to come back."
 msgstr ""
 
 #. The confirm before leaving a list, or removing yourself from it: what it costs.
-#: src/screens/SharingScreen/index.tsx
+#: src/screens/SharingScreen/MemberCard/index.tsx
 msgid "You'll lose access to this list until someone invites you again."
 msgstr "Perderá o acesso a esta lista até receber um novo convite."
 
@@ -1986,14 +1986,14 @@ msgstr "O seu nome"
 
 #. VoiceOver only: a sort order, reverse alphabetical.
 #. VoiceOver only: a sort order, reverse alphabetical.
-#: src/components/SortButtons/index.tsx
+#: src/components/SortButtons/SortButton/index.tsx
 #: src/lib/searchCopy/index.ts
 msgid "Z to A"
 msgstr "De Z a A"
 
 #. Sort button (lit), reverse alphabetical: the last and first letters of the alphabet. Fits about 10 characters.
 #. Sort button (lit), reverse alphabetical: the last and first letters of the alphabet. Fits about 10 characters.
-#: src/components/SortButtons/index.tsx
+#: src/components/SortButtons/SortButton/index.tsx
 #: src/state/chatNotes.ts
 msgid "Z–A"
 msgstr "Z–A"

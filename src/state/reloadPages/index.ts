@@ -28,26 +28,10 @@ export async function reloadListPages(
   previous: List[],
   fetchPage: FetchListPage
 ): Promise<ListPages> {
-  const reread = async <S extends Stream>(stream: S): Promise<Page[] | string> => {
-    const wanted = stampedLists(previous, stream);
-    const pages: Page[] = [];
-    let held = 0;
-    let next: CursorOf<S> | null = null;
-
-    do {
-      // Annotated: `next` is fed from this page, so TypeScript cannot infer the one from the other.
-      const page: { lists: List[] | null; next: CursorOf<S> | null; error: string | null } =
-        await fetchPage(stream, next);
-      if (page.lists === null) return page.error ?? t({ comment: 'Shown when the lists could not be read.', message: 'Could not load your lists.' });
-      pages.push({ lists: page.lists, stream: streamPage(stream, page.next) });
-      held += stampedLists(page.lists, stream);
-      next = page.next;
-    } while (next !== null && held < wanted);
-
-    return pages;
-  };
-
-  const [live, bin] = await Promise.all([reread('live'), reread('bin')]);
+  const [live, bin] = await Promise.all([
+    rereadLists('live', previous, fetchPage),
+    rereadLists('bin', previous, fetchPage),
+  ]);
   if (typeof live === 'string') return { lists: null, cursors: null, error: live };
   if (typeof bin === 'string') return { lists: null, cursors: null, error: bin };
 
@@ -100,54 +84,86 @@ export async function reloadPages(
     // row carries) needs the loop below at all.
     if (list.itemsLoaded) continue;
 
-    // One stream re-read into `lists`; `false` when a page failed.
-    const reread = async <S extends Stream>(stream: S, after: CursorOf<S> | null): Promise<boolean> => {
-      const wanted = loadedRows(before, stream);
-
-      let current = lists.find((candidate) => candidate.id === list.id) ?? list;
-      // Starts `null` — a fresh list carries no items at all now, so the first request is always
-      // for page 1. `exhausted`, not `next !== null`, is what ends the loop: `null` here means
-      // "haven't asked yet," not "stream ended".
-      let next = after;
-      let exhausted = false;
-      let asked = false;
-      // At least one page always goes out, even when `wanted` is 0: a stream that was empty last
-      // time is not proof it still is, and skipping the fetch left a list opened before its first
-      // item existed permanently stuck empty — every later hydrate and realtime nudge saw "0
-      // wanted, 0 held" and called that already caught up.
-      while (!exhausted && (!asked || loadedRows(current, stream) < wanted)) {
-        const page = await fetchPage(list.id, stream, next);
-        asked = true;
-        if (page.items === null) return false;
-
-        lists = listsReducer(
-          { ...initialState, lists },
-          {
-            type: 'items/pageLoaded',
-            listId: list.id,
-            items: page.items,
-            stream: streamPage(stream, page.next),
-          }
-        ).lists;
-        current = lists.find((candidate) => candidate.id === list.id) ?? list;
-        next = page.next;
-        exhausted = next === null;
-      }
-      return true;
-    };
-
-    const failed = !(await reread('live', list.nextLive)) || !(await reread('bin', list.nextBin));
+    const live = await rereadItems(lists, list, before, fetchPage, 'live', list.nextLive);
+    const bin = live && (await rereadItems(live, list, before, fetchPage, 'bin', list.nextBin));
+    const failed = !bin;
     if (failed) lists = replace(lists, list);
 
     // Flipped even when neither stream needed a fetch — a previously-opened, genuinely empty list
     // still counts as loaded, or a nudge would flash it into a spinner for nothing.
     if (!failed) {
-      lists = lists.map((candidate) =>
+      lists = bin.map((candidate) =>
         candidate.id === list.id ? { ...candidate, itemsLoaded: true } : candidate
       );
     }
   }
 
+  return lists;
+}
+
+async function rereadLists<S extends Stream>(
+  stream: S,
+  previous: List[],
+  fetchPage: FetchListPage
+): Promise<Page[] | string> {
+  const wanted = stampedLists(previous, stream);
+  const pages: Page[] = [];
+  let held = 0;
+  let next: CursorOf<S> | null = null;
+
+  do {
+    // Annotated: `next` is fed from this page, so TypeScript cannot infer the one from the other.
+    const page: { lists: List[] | null; next: CursorOf<S> | null; error: string | null } =
+      await fetchPage(stream, next);
+    if (page.lists === null) return page.error ?? t({ comment: 'Shown when the lists could not be read.', message: 'Could not load your lists.' });
+    pages.push({ lists: page.lists, stream: streamPage(stream, page.next) });
+    held += stampedLists(page.lists, stream);
+    next = page.next;
+  } while (next !== null && held < wanted);
+
+  return pages;
+}
+
+/** One stream re-read into `lists`, which it returns; `null` when a page failed. */
+async function rereadItems<S extends Stream>(
+  lists: List[],
+  list: List,
+  before: List,
+  fetchPage: FetchPage,
+  stream: S,
+  after: CursorOf<S> | null
+): Promise<List[] | null> {
+  const wanted = loadedRows(before, stream);
+
+  let current = lists.find((candidate) => candidate.id === list.id) ?? list;
+  // Starts `null` — a fresh list carries no items at all now, so the first request is always
+  // for page 1. `exhausted`, not `next !== null`, is what ends the loop: `null` here means
+  // "haven't asked yet," not "stream ended".
+  let next = after;
+  let exhausted = false;
+  let asked = false;
+  // At least one page always goes out, even when `wanted` is 0: a stream that was empty last
+  // time is not proof it still is, and skipping the fetch left a list opened before its first
+  // item existed permanently stuck empty — every later hydrate and realtime nudge saw "0
+  // wanted, 0 held" and called that already caught up.
+  while (!exhausted && (!asked || loadedRows(current, stream) < wanted)) {
+    const page = await fetchPage(list.id, stream, next);
+    asked = true;
+    if (page.items === null) return null;
+
+    lists = listsReducer(
+      { ...initialState, lists },
+      {
+        type: 'items/pageLoaded',
+        listId: list.id,
+        items: page.items,
+        stream: streamPage(stream, page.next),
+      }
+    ).lists;
+    current = lists.find((candidate) => candidate.id === list.id) ?? list;
+    next = page.next;
+    exhausted = next === null;
+  }
   return lists;
 }
 

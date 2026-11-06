@@ -4,9 +4,9 @@ title: Writing a Lingui message — never `t(plural())`, plural values as plain 
 type: convention
 status: current
 tags: [i18n, lingui, ui, copy]
-sources: [ai/tasks/29-languages/implementation-log-step-1.md, ai/tasks/29-languages/implementation-log-step-2.md, ai/tasks/29-languages/implementation-log-step-4.md, ai/tasks/29-languages/implementation-log-step-5.md, 3a8145b, e80388c, 7a05a9d, d151e7f]
+sources: [ai/tasks/37-coding-rules/implementation-log-step-6.md, ai/tasks/29-languages/implementation-log-step-1.md, ai/tasks/29-languages/implementation-log-step-2.md, ai/tasks/29-languages/implementation-log-step-4.md, ai/tasks/29-languages/implementation-log-step-5.md, 3a8145b, e80388c, 7a05a9d, d151e7f]
 last_verified: 2026-11-06
-verify: ! grep -rq --exclude-dir=locales 't(plural' src App.tsx && ! grep -rqE --exclude-dir=locales "import \{[^}]*\bplural\b[^}]*\} from '@lingui/react/macro'" src App.tsx && ! grep -q 'defaultComponent=' App.tsx && grep -q 'useLingui();' src/state/ThemeContext/index.tsx && grep -q 'useLingui();' src/navigation/RootNavigator/index.tsx && grep -q 'useLingui();' src/components/SortButtons/index.tsx && grep -q "context: 'short'" src/components/RolePicker/index.tsx
+verify: ! grep -rq --exclude-dir=locales 't(plural' src App.tsx && ! grep -rqE --exclude-dir=locales "import \{[^}]*\bplural\b[^}]*\} from '@lingui/react/macro'" src App.tsx && ! grep -q 'defaultComponent=' App.tsx && grep -q 'useLingui();' src/state/ThemeContext/index.tsx && grep -q 'useLingui();' src/navigation/RootNavigator/index.tsx && grep -q 'useLingui();' src/components/SortButtons/SortButton/index.tsx && grep -q "context: 'short'" src/components/RolePicker/index.tsx
 related: [translation-workflow, server-messages-recognised-on-the-phone, queries-go-through-a11y-labels, languages-are-checked-on-web]
 ---
 
@@ -32,7 +32,7 @@ How a message reaches a catalog and a translator: [translation-workflow](transla
   sentence, use a `msg` descriptor rendered with a runtime `<Trans {...d} />` and element values.
 - **Text in a module constant never changes language.** Every module constant that held text is now
   a function, called at render. A component that renders a helper's output (`ThemeProvider`,
-  `RootNavigator`, `SortButtons`) must call `useLingui()` itself, or it will not re-render on a
+  `RootNavigator`, `SortButton`) must call `useLingui()` itself, or it will not re-render on a
   switch. Text already stored in state keeps its language until something replaces it.
 
 ## Shapes to reuse

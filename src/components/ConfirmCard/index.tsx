@@ -1,12 +1,23 @@
+import { t } from '@lingui/core/macro';
 import { useLingui } from '@lingui/react/macro';
 import { Text, View } from 'react-native';
 
-import { useTheme } from '../../state/ThemeContext/useTheme';
 import { Card } from '../Card';
-import { CheckIcon } from '../icons';
 import { PillButton } from '../PillButton';
+import { Outcome } from './Outcome';
 import { useStyles } from './styles';
 import type { ConfirmCardData, Props } from './types';
+
+function roleName(role: NonNullable<ConfirmCardData['role']>): string {
+  switch (role) {
+    case 'reader':
+      return t({ comment: 'A role, as a value on an AI assistant confirmation card: can only see the list.', message: 'Reader' });
+    case 'writer':
+      return t({ comment: 'A role, as a value on an AI assistant confirmation card: can add and change items.', message: 'Writer' });
+    case 'owner':
+      return t({ comment: 'A role, as a value on an AI assistant confirmation card: can also share, rename and delete the list.', message: 'Owner' });
+  }
+}
 
 /**
  * A call the AI assistant made that waits for the user's tap (task 36 step 6), drawn to step 6's
@@ -25,7 +36,6 @@ import type { ConfirmCardData, Props } from './types';
  */
 export function ConfirmCard({ card, decision, outcome, busy, onDecide }: Props) {
   const styles = useStyles();
-  const { colors } = useTheme();
   const { t } = useLingui();
   // Plain identifiers, as Lingui's placeholders need.
   const person = card.person?.name ?? '';
@@ -111,46 +121,6 @@ export function ConfirmCard({ card, decision, outcome, busy, onDecide }: Props) 
     ]);
   }
 
-  function roleName(role: NonNullable<ConfirmCardData['role']>): string {
-    switch (role) {
-      case 'reader':
-        return t({ comment: 'A role, as a value on an AI assistant confirmation card: can only see the list.', message: 'Reader' });
-      case 'writer':
-        return t({ comment: 'A role, as a value on an AI assistant confirmation card: can add and change items.', message: 'Writer' });
-      case 'owner':
-        return t({ comment: 'A role, as a value on an AI assistant confirmation card: can also share, rename and delete the list.', message: 'Owner' });
-    }
-  }
-
-  const ending = (() => {
-    if (!outcome) return null;
-    if (outcome.status === 'applied') {
-      return (
-        <View style={styles.outcomeRow}>
-          <CheckIcon color={colors.text} size={16} />
-          <Text style={[styles.second, styles.done]}>
-            {t({ comment: "On an AI assistant confirmation card once confirmed: the action happened. Say it without a subject.", message: 'Done' })}
-          </Text>
-        </View>
-      );
-    }
-    if (outcome.status === 'cancelled') {
-      return (
-        <Text style={styles.second}>
-          {t({ comment: 'On an AI assistant confirmation card: the user said no, or wrote something else instead, so nothing happened. Say it without a subject.', message: 'Cancelled' })}
-        </Text>
-      );
-    }
-    const { reason } = outcome;
-    return (
-      <Text style={[styles.second, styles.failed]}>
-        {reason !== null
-          ? t({ comment: "On an AI assistant confirmation card once confirmed: the action didn't happen, and why. {reason} is the server's explanation, already in the user's language.", message: `Not done: ${reason}` })
-          : t({ comment: "On an AI assistant confirmation card once confirmed: the action didn't happen. Say it without a subject.", message: 'Not done' })}
-      </Text>
-    );
-  })();
-
   const answered = decision !== undefined;
   return (
     <Card style={styles.card}>
@@ -172,8 +142,10 @@ export function ConfirmCard({ card, decision, outcome, busy, onDecide }: Props) 
         </View>
       </View>
       {copy.note ? <Text style={[styles.second, styles.note]}>{copy.note}</Text> : null}
-      {ending ? (
-        <View style={styles.ending}>{ending}</View>
+      {outcome ? (
+        <View style={styles.ending}>
+          <Outcome outcome={outcome} />
+        </View>
       ) : (
         <View style={styles.actions}>
           <PillButton

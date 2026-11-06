@@ -1,16 +1,13 @@
 import { useLingui } from '@lingui/react/macro';
 import { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, FlatList, Text, View } from 'react-native';
+import { ActivityIndicator, FlatList, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Avatar } from '../../components/Avatar';
 import { Backdrop } from '../../components/Backdrop';
-import { Card } from '../../components/Card';
 import { ChatButton } from '../../components/ChatButton';
 import { EmptyState } from '../../components/EmptyState';
 import { ErrorBanner } from '../../components/ErrorBanner';
 import { HorizonFooter } from '../../components/HorizonFooter';
-import { PillButton } from '../../components/PillButton';
 import { ScreenHeader } from '../../components/ScreenHeader';
 import { ScreenSky } from '../../components/ScreenSky';
 import { Separator } from '../../components/Separator';
@@ -22,6 +19,7 @@ import type { BlockedPeopleScreenProps } from '../../navigation/types';
 import { useNotifications } from '../../state/NotificationsContext/useNotifications';
 import { useSession } from '../../state/SessionContext/useSession';
 import { useTheme } from '../../state/ThemeContext/useTheme';
+import { BlockedPersonCard } from './BlockedPersonCard';
 import { NONE } from './constants';
 import { useStyles } from './styles';
 
@@ -157,37 +155,6 @@ export function BlockedPeopleScreen({ navigation }: BlockedPeopleScreenProps) {
     if (remaining.length === 0) void loadMore();
   }
 
-  function renderCard(person: BlockedUser) {
-    const pending = unblocking.has(person.userId);
-    const name = person.name;
-    return (
-      <Card style={styles.card}>
-        <View style={styles.row}>
-          <Avatar id={person.userId} name={person.name} />
-          {/* Wraps, never cut: `set_name` has no upper bound. */}
-          <Text style={styles.name}>{person.name}</Text>
-          <PillButton
-            label={t({
-              comment:
-                "VoiceOver only: the Unblock button beside a blocked person. {name} is a person's name as they typed it: never inflect it. Their gender is unknown.",
-              message: `Unblock ${name}`,
-            })}
-            visibleLabel={
-              pending
-                ? t({ comment: 'The Unblock button while the unblock is being sent. Fits about 12 characters.', message: 'Unblocking…' })
-                : t({
-                    comment: 'Button (verb) beside a blocked person: lets their invitations through again. Fits about 12 characters.',
-                    message: 'Unblock',
-                  })
-            }
-            disabled={pending}
-            onPress={() => void unblock(person)}
-          />
-        </View>
-      </Card>
-    );
-  }
-
   const error = actionError ?? loadError;
 
   return (
@@ -202,7 +169,9 @@ export function BlockedPeopleScreen({ navigation }: BlockedPeopleScreenProps) {
         data={rows ?? NONE}
         keyExtractor={(person) => person.userId}
         renderItem={({ item, index }) => (
-          <View style={[styles.item, index === 0 && styles.first]}>{renderCard(item)}</View>
+          <View style={[styles.item, index === 0 && styles.first]}>
+            <BlockedPersonCard person={item} unblocking={unblocking} unblock={unblock} />
+          </View>
         )}
         extraData={unblocking}
         ItemSeparatorComponent={Separator}

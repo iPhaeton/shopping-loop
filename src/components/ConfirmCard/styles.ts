@@ -60,15 +60,4 @@ export const useStyles = themedStyles((colors) => ({
   ending: {
     marginTop: 12,
   },
-  outcomeRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-  },
-  done: {
-    color: colors.text,
-  },
-  failed: {
-    color: colors.error,
-  },
 }));

@@ -59,17 +59,18 @@ function bySun(now: Date, [latitude, longitude]: readonly [number, number], zone
   return { name, next, timeZone: zone };
 }
 
-function byClock(now: Date): ResolvedTheme {
-  const at = (dayOffset: number, hour: number) =>
-    new Date(now.getFullYear(), now.getMonth(), now.getDate() + dayOffset, hour);
+function at(now: Date, dayOffset: number, hour: number) {
+  return new Date(now.getFullYear(), now.getMonth(), now.getDate() + dayOffset, hour);
+}
 
-  if (now < at(0, DAY_FROM_HOUR)) {
-    return { name: 'night', next: { name: 'day', at: at(0, DAY_FROM_HOUR) }, timeZone: null };
+function byClock(now: Date): ResolvedTheme {
+  if (now < at(now, 0, DAY_FROM_HOUR)) {
+    return { name: 'night', next: { name: 'day', at: at(now, 0, DAY_FROM_HOUR) }, timeZone: null };
   }
-  if (now < at(0, NIGHT_FROM_HOUR)) {
-    return { name: 'day', next: { name: 'night', at: at(0, NIGHT_FROM_HOUR) }, timeZone: null };
+  if (now < at(now, 0, NIGHT_FROM_HOUR)) {
+    return { name: 'day', next: { name: 'night', at: at(now, 0, NIGHT_FROM_HOUR) }, timeZone: null };
   }
-  return { name: 'night', next: { name: 'day', at: at(1, DAY_FROM_HOUR) }, timeZone: null };
+  return { name: 'night', next: { name: 'day', at: at(now, 1, DAY_FROM_HOUR) }, timeZone: null };
 }
 
 /**

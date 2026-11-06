@@ -1,13 +1,13 @@
 import { useLingui } from '@lingui/react/macro';
 import { useEffect, useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { View } from 'react-native';
 
 import { searchUsers } from '../../lib/membersApi';
 import type { UserSuggestion } from '../../lib/membersApi/types';
 import { AddBar } from '../AddBar';
-import { Avatar } from '../Avatar';
 import { Card } from '../Card';
 import { DEBOUNCE_MS, MIN_QUERY_LENGTH } from './constants';
+import { Suggestion } from './Suggestion';
 import { useStyles } from './styles';
 import type { Props } from './types';
 
@@ -87,32 +87,9 @@ export function UserAutocomplete({
       />
       {suggestions.length > 0 ? (
         <Card style={styles.suggestions}>
-          {suggestions.map((user, index) => {
-            const name = user.name;
-            return (
-              <Pressable
-                key={user.userId}
-                accessibilityRole="button"
-                accessibilityLabel={t({
-                  comment:
-                    "VoiceOver only: a suggested person under the invite field; tapping picks them. {name} is a person's name as they typed it: never inflect it. Their gender is unknown.",
-                  message: `Invite ${name}`,
-                })}
-                accessibilityState={{ disabled }}
-                disabled={disabled}
-                onPress={() => onSelect(user)}
-                style={({ pressed }) => [
-                  styles.suggestion,
-                  index > 0 && styles.suggestionDivider,
-                  pressed && styles.pressed,
-                ]}>
-                <Avatar id={user.userId} name={name} size={30} />
-                <Text style={styles.suggestionText} numberOfLines={1}>
-                  {name}
-                </Text>
-              </Pressable>
-            );
-          })}
+          {suggestions.map((user, index) => (
+            <Suggestion key={user.userId} user={user} index={index} disabled={disabled} onSelect={onSelect} />
+          ))}
         </Card>
       ) : null}
     </View>

@@ -1,5 +1,5 @@
 import { useWindowDimensions, View } from 'react-native';
-import { Circle, Defs, G, LinearGradient, Path, RadialGradient, Stop, Svg } from 'react-native-svg';
+import { Circle, Defs, G, Path, RadialGradient, Stop, Svg } from 'react-native-svg';
 
 import { useTheme } from '../../state/ThemeContext/useTheme';
 import { SUN_FROM_RIGHT } from '../Horizon/constants';
@@ -11,12 +11,16 @@ import {
   FRONT,
   HILL,
   MOON_R,
-  RIM_H,
   SUN_R,
   TRACED_BOTTOM,
   TRACED_W,
 } from './constants';
+import { RimGradient } from './RimGradient';
 import { useStyles } from './styles';
+
+function land(edge: readonly (readonly [number, number])[], sx: number, dy: number, width: number) {
+  return `${smooth(edge, sx, dy)} L${width},${FOOTER_H} L0,${FOOTER_H} Z`;
+}
 
 /**
  * The foot of Account: a small sun (with its birds) or moon sinking behind a hill at the
@@ -38,8 +42,6 @@ export function HorizonFooter() {
   const cx = width - SUN_FROM_RIGHT;
   const cy = CEL_Y + dy;
   const r = isDay ? SUN_R : MOON_R;
-  const land = (edge: readonly (readonly [number, number])[]) =>
-    `${smooth(edge, sx, dy)} L${width},${FOOTER_H} L0,${FOOTER_H} Z`;
 
   return (
     <View
@@ -54,17 +56,7 @@ export function HorizonFooter() {
             <Stop offset="1" stopColor={colors.celestial} stopOpacity={0} />
           </RadialGradient>
           {[HILL, FRONT].map((edge, i) => (
-            <LinearGradient
-              key={i}
-              id={`hfRim${i}`}
-              x1="0"
-              y1={Math.min(...edge.map(([, y]) => y)) + dy}
-              x2="0"
-              y2={Math.max(...edge.map(([, y]) => y)) + dy + RIM_H}
-              gradientUnits="userSpaceOnUse">
-              <Stop offset="0" stopColor={colors.bandRim} stopOpacity={0.2} />
-              <Stop offset="1" stopColor={colors.bandRim} stopOpacity={0} />
-            </LinearGradient>
+            <RimGradient key={i} edge={edge} index={i} dy={dy} />
           ))}
         </Defs>
         <Circle cx={cx} cy={cy} r={r * 1.6} fill="url(#hfGlow)" />
@@ -76,10 +68,10 @@ export function HorizonFooter() {
             ))}
           </G>
         ) : null}
-        <Path d={land(HILL)} fill={colors.bands[0]} />
-        <Path d={land(HILL)} fill="url(#hfRim0)" />
-        <Path d={land(FRONT)} fill={colors.bands[1]} />
-        <Path d={land(FRONT)} fill="url(#hfRim1)" />
+        <Path d={land(HILL, sx, dy, width)} fill={colors.bands[0]} />
+        <Path d={land(HILL, sx, dy, width)} fill="url(#hfRim0)" />
+        <Path d={land(FRONT, sx, dy, width)} fill={colors.bands[1]} />
+        <Path d={land(FRONT, sx, dy, width)} fill="url(#hfRim1)" />
       </Svg>
       <View style={styles.below} />
     </View>

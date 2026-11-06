@@ -64,11 +64,14 @@ export function writeCachedLists(
   return inOrder(() => AsyncStorage.setItem(keyFor(userId), stored));
 }
 
+function cursor(c: unknown) {
+  return c === null || typeof c === 'object';
+}
+
 /** Both keys present — `null` or an object each — since `undefined` would read as "there is more". */
 function isCursors(value: unknown): value is ListCursors {
   if (typeof value !== 'object' || value === null) return false;
   const { live, bin } = value as { live?: unknown; bin?: unknown };
-  const cursor = (c: unknown) => c === null || typeof c === 'object';
   return cursor(live) && cursor(bin);
 }
 
