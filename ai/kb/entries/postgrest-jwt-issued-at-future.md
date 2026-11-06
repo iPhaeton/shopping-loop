@@ -4,9 +4,9 @@ title: Cloud PostgREST v14.5 now and then refuses a fresh token with 401 PGRST30
 type: gotcha
 status: current
 tags: [supabase, postgrest, auth, jwt, cloud, errors]
-sources: [ai/tasks/34-load-test/implementation-log-step-1.md, ai/tasks/34-load-test/results-cloud-2026-10-22.md, scripts/load-test.mjs, src/lib/listsApi.ts]
-last_verified: 2026-10-22
-verify: grep -qx 'v14.5' supabase/.temp/rest-version && grep -qF "if (status === 401) return 'retryable';" src/lib/listsApi.ts
+sources: [ai/tasks/34-load-test/implementation-log-step-1.md, ai/tasks/34-load-test/results-cloud-2026-10-22.md, scripts/load-test.mjs, src/lib/listsApi/index.ts]
+last_verified: 2026-11-06
+verify: grep -qx 'v14.5' supabase/.temp/rest-version && grep -qF "if (status === 401) return 'retryable';" src/lib/listsApi/index.ts
 related: [supabase-load-ceilings, writes-retry-from-an-outbox, postgrest-reads-retry-on-network-errors]
 indexed: false
 ---
@@ -19,7 +19,7 @@ backport #5233 in September 2026 (the `auto-update` time cache was removed) — 
 fix. PostgREST refuses before any SQL runs, so a retry is always safe.
 
 **What it means for the app (inferred from the code, never observed):** `verdictFor` in
-`src/lib/listsApi.ts` maps every 401 to `retryable`, assuming an expired JWT, and nothing tells this
+`src/lib/listsApi/index.ts` maps every 401 to `retryable`, assuming an expired JWT, and nothing tells this
 401 apart. So a queued write resends on the outbox's next attempt
 ([writes-retry-from-an-outbox](writes-retry-from-an-outbox.md)) and a read fails its hydration
 until the next one. A sporadic cloud 401 right after a sign-in or refresh is this, not a session or

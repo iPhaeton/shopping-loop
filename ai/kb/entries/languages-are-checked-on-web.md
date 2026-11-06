@@ -5,7 +5,7 @@ type: environment
 status: current
 tags: [i18n, web, playwright, verification, ios, maestro]
 sources: [ai/tasks/29-languages/implementation-log-step-1.md, ai/tasks/29-languages/implementation-log-step-2.md, ai/tasks/29-languages/implementation-log-step-5.md, 3a8145b, e80388c, d151e7f]
-last_verified: 2026-10-14
+last_verified: 2026-11-06
 indexed: false
 verify: grep -q "if (Platform.OS === 'web') exposeDevLocaleSwitch(apply);" src/i18n/index.ts && grep -q '^if (__DEV__) {' src/i18n/index.ts && grep -q 'openLink: shopping-list://dev/locale/' .maestro/flows/set-locale.yaml && ! grep -rq adjustsFontSizeToFit node_modules/react-native-web/dist
 related: [phone-is-the-product, lingui-message-conventions, maestro-drives-the-native-ui]
@@ -19,7 +19,7 @@ entry is what that check needs, and what it could not see.
 
 - **`globalThis.__setDevLocale(target)`** switches the catalog in place. `target` is a `locales.ts`
   tag, `'pseudo'`, or `'device'` to go back to the device's choice. It is set by
-  `exposeDevLocaleSwitch` in `src/i18n/devLink.ts`, but only in a dev bundle (`__DEV__`) and only
+  `exposeDevLocaleSwitch` in `src/i18n/devLink/index.ts`, but only in a dev bundle (`__DEV__`) and only
   when `Platform.OS === 'web'`. A production export contains none of `__setDevLocale`,
   `exposeDevLocaleSwitch` or `dev/locale`.
 - **The device's own choice:** on web, expo-localization's `getLocales()` reads

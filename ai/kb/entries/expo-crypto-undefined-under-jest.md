@@ -6,7 +6,7 @@ status: current
 tags: [testing, jest, expo, ids]
 sources: [ai/tasks/3/implementation-log-step-1.md, ai/tasks/4-offline-support/implementation-log-step-1.md, ai/tasks/5-supabase-cloud/implementation-log-step-1.md, ai/tasks/13-google-sign-in/implementation-log-step-2.md, ai/tasks/20-ux/implementation-log-step-3.md, ai/tasks/21-expo-sdk-57/implementation-log-step-1.md, ai/tasks/20-ux/implementation-log-step-5.md, jest.setup.ts, src/lib/ids.ts]
 last_verified: 2026-10-26
-verify: grep -q "jest.mock('expo-crypto'" jest.setup.ts && grep -q "jest.mock('@react-native-async-storage/async-storage'" jest.setup.ts && grep -q "jest.mock('react-native-safe-area-context'" jest.setup.ts && grep -q '"<rootDir>/jest.setup.ts"' package.json && grep -q 'digestStringAsync' jest.setup.ts && ! grep -q 'expo-apple-authentication' jest.setup.ts && ! grep -q 'expo-device' jest.setup.ts && grep -q "jest.mock('expo-device'" src/lib/supabaseTarget.test.ts && ! grep -qE 'react-native-svg|expo-blur' jest.setup.ts
+verify: grep -q "jest.mock('expo-crypto'" jest.setup.ts && grep -q "jest.mock('@react-native-async-storage/async-storage'" jest.setup.ts && grep -q "jest.mock('react-native-safe-area-context'" jest.setup.ts && grep -q '"<rootDir>/jest.setup.ts"' package.json && grep -q 'digestStringAsync' jest.setup.ts && ! grep -q 'expo-apple-authentication' jest.setup.ts && ! grep -q 'expo-device' jest.setup.ts && grep -q "jest.mock('expo-device'" src/lib/supabaseTarget/index.test.ts && ! grep -qE 'react-native-svg|expo-blur' jest.setup.ts
 related: [ids-minted-outside-reducer, writes-retry-from-an-outbox, list-cache-holds-acknowledged-rows, supabase-target-picked-at-runtime]
 indexed: false
 ---
@@ -36,7 +36,7 @@ cache read and write real storage, so step 4 added
 — the library ships an in-memory stand-in for exactly this. Two consequences worth knowing before
 writing a suite that touches storage:
 
-- **Nothing above it is mocked.** `src/lib/outbox.ts` and `src/lib/listCache.ts` run for real, so
+- **Nothing above it is mocked.** `src/lib/outbox/index.ts` and `src/lib/listCache/index.ts` run for real, so
   what a test asserts is the round trip through disk. That is the point: "the write survives a
   restart" is the promise being tested, and a mocked outbox would assert nothing.
 - **The store is shared and persists between tests.** Every suite that touches it does
@@ -44,7 +44,7 @@ writing a suite that touches storage:
   next one, which reads as a mysterious extra call.
 
 **`expo-device` is the third native module, and it deliberately is *not* in that file.** Step 5's
-[src/lib/supabaseTarget.test.ts](../../../src/lib/supabaseTarget.test.ts) mocks it inside the suite,
+[src/lib/supabaseTarget/index.test.ts](../../../src/lib/supabaseTarget/index.test.ts) mocks it inside the suite,
 because the whole point of the suite is to vary `Device.isDevice` per test — a global mock would
 freeze it at one value and the branch table would go untested. So the split is: **a native module
 whose behaviour every suite wants the same goes in `jest.setup.ts`; one whose value a suite needs to
@@ -62,7 +62,7 @@ from the library's own source, not assumed. Its shipped
 `jest.mock('react-native-safe-area-context', () =>
 require('react-native-safe-area-context/jest/mock').default)` fixes it the same way AsyncStorage's
 mock does: check whether the library ships one before writing a bespoke mock of your own. `expo-apple-authentication` stays out
-too: the suites mock `../lib/appleSignIn`, its one importer, whole. **Not
+too: the suites mock `../../lib/appleSignIn`, its one importer, whole. **Not
 every native module needs a decision here at all** — `react-native-svg`, added the same step, needed
 no `jest.setup.ts` entry: `jest-expo`'s native-module mocking covers it well enough that the full
 suite passes rendering real `<Svg>` trees. Task 20 step 5's `expo-blur` needed none either, though

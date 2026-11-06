@@ -4,14 +4,14 @@ title: The free @react-native-google-signin/google-signin module has no nonce op
 type: gotcha
 status: current
 tags: [auth, google-sign-in, ios, android]
-sources: [ai/tasks/13-google-sign-in/implementation-log-step-2.md, ai/tasks/15-session-revocation/implementation-log-step-2.md, src/lib/googleSignIn.ts, supabase/config.toml]
-last_verified: 2026-10-14
-verify: grep -q "skip_nonce_check = true" supabase/config.toml && grep -q "iosClientId:" src/lib/googleSignIn.ts && for f in $(grep -rl 'SessionProvider' src --include='*.test.tsx'); do grep -q "jest.mock('../lib/googleSignIn'" "$f" || exit 1; done
+sources: [ai/tasks/13-google-sign-in/implementation-log-step-2.md, ai/tasks/15-session-revocation/implementation-log-step-2.md, src/lib/googleSignIn/index.ts, supabase/config.toml]
+last_verified: 2026-11-06
+verify: grep -q "skip_nonce_check = true" supabase/config.toml && grep -q "iosClientId:" src/lib/googleSignIn/index.ts && for f in $(grep -rl 'SessionProvider' src --include='*.test.tsx'); do grep -qE "jest.mock\('[./]+/lib/googleSignIn'" "$f" || exit 1; done
 related: [supabase-client-module-boundary, native-build-toolchain, scope-boundaries]
 indexed: false
 ---
 
-`@react-native-google-signin/google-signin@16.1.5` ([src/lib/googleSignIn.ts](../../../src/lib/googleSignIn.ts))
+`@react-native-google-signin/google-signin@16.1.5` ([src/lib/googleSignIn/index.ts](../../../src/lib/googleSignIn/index.ts))
 is the free "Original" edition of that library. Two gaps in it only surfaced by reading the installed
 source directly (its README is a 30-line stub) and by actually building for each platform — not from
 any doc:
@@ -38,8 +38,8 @@ needs no such thing.
 fires the instant anything requires `@react-native-google-signin/google-signin`, and `SessionContext.tsx`
 imports `googleSignIn.ts` unconditionally — so every suite that renders `SessionProvider`, directly or
 via a screen that calls `useSession()`, needs
-`jest.mock('../lib/googleSignIn', () => ({ signInWithGoogle: jest.fn() }))` beside its
-`jest.mock('../lib/supabase', ...)`. Giving an existing screen a new `useSession()` call breaks every
+`jest.mock('../../lib/googleSignIn', () => ({ signInWithGoogle: jest.fn() }))` beside its
+`jest.mock('../../lib/supabase', ...)`. Giving an existing screen a new `useSession()` call breaks every
 render call site in that screen's own suite the same way — reading the diff does not show it, only
 running the suite does (`SharingScreen.test.tsx`, step 15).
 

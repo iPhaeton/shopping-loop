@@ -20,7 +20,7 @@ import { overQuota, usd } from './usage.ts';
  * come in as arguments, so Jest runs this with fakes.
  *
  * **The loop runs on the server, as the caller.** Every tool makes the call its twin in
- * `src/lib/*Api.ts` makes, with the caller's own token, so the model can do nothing the person
+ * `src/lib/*Api/index.ts` makes, with the caller's own token, so the model can do nothing the person
  * cannot do by tapping. Chat writes skip the outbox: they land on the server, and the realtime nudge
  * and the app's own re-read bring them to the screen.
  *

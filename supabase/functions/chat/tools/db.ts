@@ -1,5 +1,5 @@
 /**
- * Every read and write the tools make, each the same call its twin in `src/lib/listsApi.ts`,
+ * Every read and write the tools make, each the same call its twin in `src/lib/listsApi/index.ts`,
  * `membersApi.ts`, `notificationsApi.ts` or `profileApi.ts` makes — same table or function, select
  * string, filters, keyset and order — through the caller's own client, so that row-level security,
  * roles, the limits and `session_still_valid()` apply unchanged. The model can do nothing the person
@@ -61,7 +61,7 @@ export type ItemRow = {
 /**
  * A search as an `ilike` pattern: what the user typed, anywhere in the name. The backslash is
  * Postgres's default `LIKE` escape, so `%`, `_` and `\` match themselves. `ilike` folds case, not
- * accents — the app's own search folds both (`fold` in `src/state/arrange.ts`) — so the model may
+ * accents — the app's own search folds both (`fold` in `src/state/arrange/index.ts`) — so the model may
  * have to retry with another spelling.
  */
 export function likePattern(search: string): string {

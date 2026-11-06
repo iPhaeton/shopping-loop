@@ -1,13 +1,13 @@
 ---
 id: optimistic-list-writes
-title: List writes are optimistic and roll back by re-fetching; the queries live in src/lib/listsApi.ts
+title: List writes are optimistic and roll back by re-fetching; the queries live in src/lib/listsApi/index.ts
 type: decision
 status: superseded
 superseded_by: [writes-retry-from-an-outbox]
 tags: [state, persistence, supabase, architecture]
-sources: [ai/tasks/3/implementation-log-step-1.md, ai/tasks/4-offline-support/implementation-log-step-1.md, src/state/ListsContext.tsx, src/lib/listsApi.ts]
+sources: [ai/tasks/3/implementation-log-step-1.md, ai/tasks/4-offline-support/implementation-log-step-1.md, src/state/ListsContext/index.tsx, src/lib/listsApi/index.ts]
 last_verified: 2026-09-01
-verify: test "$(grep -rl 'useReducer(' src --include='*.ts' --include='*.tsx')" = src/state/ListsContext.tsx && grep -q "from './supabase'" src/lib/listsApi.ts && ! grep -q "lib/supabase'" src/state/ListsContext.tsx && ! grep -qE "removed'|deleted'" src/state/types.ts
+verify: test "$(grep -rl 'useReducer(' src --include='*.ts' --include='*.tsx')" = src/state/ListsContext/index.tsx && grep -q "from '../supabase'" src/lib/listsApi/index.ts && ! grep -q "lib/supabase'" src/state/ListsContext/index.tsx && ! grep -qE "removed'|deleted'" src/state/types.ts
 related: [writes-retry-from-an-outbox, list-data-scoped-by-rls, server-stamps-done-at, first-fetch-replaces-list-state, supabase-client-module-boundary, ids-minted-outside-reducer, persistence-isolated-to-provider]
 ---
 
@@ -19,9 +19,9 @@ related: [writes-retry-from-an-outbox, list-data-scoped-by-rls, server-stamps-do
 > actions, the `listsApi` seam, the provider mounted only while signed in) was carried forward
 > rather than reversed; read the superseding entry for the current form.
 
-Persistence landed in step 3. [src/state/ListsContext.tsx](../../../src/state/ListsContext.tsx)
+Persistence landed in step 3. [src/state/ListsContext/index.tsx](../../../src/state/ListsContext/index.tsx)
 hydrates on mount and owns every write; the four database calls — three PostgREST queries and one
-RPC — sit one module over in [src/lib/listsApi.ts](../../../src/lib/listsApi.ts), which is also the
+RPC — sit one module over in [src/lib/listsApi/index.ts](../../../src/lib/listsApi/index.ts), which is also the
 only place that knows the database's names (`done_at` becomes `doneAt` there, so no row shape
 reaches `src/state/`).
 
@@ -61,7 +61,7 @@ auth, where today they render a bare `<ListsProvider>`.
 [src/lib/supabase.ts](../../../src/lib/supabase.ts) the sole importer of `@supabase/supabase-js`
 (see [supabase-client-module-boundary](supabase-client-module-boundary.md)), and four plain functions
 are a far better test seam than a fake of PostgREST's chained builder. Every list suite does
-`jest.mock('../lib/listsApi', ...)`.
+`jest.mock('../../lib/listsApi', ...)`.
 
 This supersedes [persistence-isolated-to-provider](persistence-isolated-to-provider.md), which
 planned for storage to land *inside* `ListsContext` and nowhere else. It largely did — the reducer,

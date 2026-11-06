@@ -120,7 +120,7 @@ for (const name of args.catalog) if (!CATALOGS[name]) fail(`Not a catalog: ${nam
 const catalogs = (args.catalog.length ? [...new Set(args.catalog)] : Object.keys(CATALOGS)).map(loadCatalog);
 /** The app's English is the glossary's context, whichever catalogs a run translates. */
 const appEnglish = (catalogs.find(({ name }) => name === 'app') ?? loadCatalog('app')).english;
-const allTargets = targetLocales(read(path.join(ROOT, 'src/i18n/locales.ts')));
+const allTargets = targetLocales(read(path.join(ROOT, 'src/i18n/locales/index.ts')));
 
 for (const locale of args.locale) {
   if (locale === 'sr-Latn') fail('sr-Latn is generated from sr-Cyrl: translate sr-Cyrl instead.');

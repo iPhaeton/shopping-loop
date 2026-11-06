@@ -4,9 +4,9 @@ title: A second subscribeToChanges call for the same user shares, and can tear d
 type: gotcha
 status: current
 tags: [supabase, realtime, state, notifications]
-sources: [ai/tasks/19-remove-oneself/implementation-log-step-2.md, ai/tasks/19-remove-oneself/implementation-log-step-3.md, ai/tasks/28-invitations/implementation-log-step-3.md, 5ab9b85, src/lib/listsChannel.ts, src/state/ListsContext.tsx, src/state/NotificationsContext.tsx, src/screens/SharingScreen.tsx, src/screens/NotificationsScreen.tsx]
+sources: [ai/tasks/19-remove-oneself/implementation-log-step-2.md, ai/tasks/19-remove-oneself/implementation-log-step-3.md, ai/tasks/28-invitations/implementation-log-step-3.md, 5ab9b85, src/lib/listsChannel.ts, src/state/ListsContext/index.tsx, src/state/NotificationsContext/index.tsx, src/screens/SharingScreen/index.tsx, src/screens/NotificationsScreen/index.tsx]
 last_verified: 2026-10-14
-verify: test "$(grep -rn 'subscribeToChanges(userId' src --include='*.ts' --include='*.tsx' | grep -v '\.test\.' | wc -l | tr -d ' ')" = 1 && grep -q 'return subscribeToChanges(userId, onNudge, onResubscribe, onNotifications);' src/state/ListsContext.tsx && grep -q 'lastNudge: { listId: string | undefined } | null;' src/state/ListsContext.tsx && grep -q 'lastNotificationsNudge: object | null;' src/state/ListsContext.tsx && grep -q 'const onNotifications = () => setLastNotificationsNudge({});' src/state/ListsContext.tsx && grep -q 'const { lists, userId, refresh, lastNudge } = useLists();' src/screens/SharingScreen.tsx && grep -q 'const { lastNotificationsNudge } = useLists();' src/state/NotificationsContext.tsx && grep -q 'lastNotificationsNudge } = useLists();' src/screens/NotificationsScreen.tsx && ! grep -rq 'subscribeToChanges' src/screens src/state/NotificationsContext.tsx --exclude='*.test.tsx'
+verify: test "$(grep -rn 'subscribeToChanges(userId' src --include='*.ts' --include='*.tsx' | grep -v '\.test\.' | wc -l | tr -d ' ')" = 1 && grep -q 'return subscribeToChanges(userId, onNudge, onResubscribe, onNotifications);' src/state/ListsContext/index.tsx && grep -q 'lastNudge: { listId: string | undefined } | null;' src/state/ListsContext/index.tsx && grep -q 'lastNotificationsNudge: object | null;' src/state/ListsContext/index.tsx && grep -q 'const onNotifications = () => setLastNotificationsNudge({});' src/state/ListsContext/index.tsx && grep -q 'const { lists, userId, refresh, lastNudge } = useLists();' src/screens/SharingScreen/index.tsx && grep -q 'const { lastNotificationsNudge } = useLists();' src/state/NotificationsContext/index.tsx && grep -q 'lastNotificationsNudge } = useLists();' src/screens/NotificationsScreen/index.tsx && ! grep -rq 'subscribeToChanges' src/screens src/state/NotificationsContext/index.tsx --exclude='*.test.tsx'
 related: [realtime-is-a-nudge-to-a-per-user-inbox, writes-retry-from-an-outbox, queries-go-through-a11y-labels]
 indexed: false
 ---
@@ -16,13 +16,13 @@ already open, keyed by the topic string (confirmed by reading
 `node_modules/@supabase/realtime-js/src/RealtimeClient.ts` directly, not inferred). This app opens
 exactly one topic per signed-in user, `user:<uid>`
 ([realtime-is-a-nudge-to-a-per-user-inbox](realtime-is-a-nudge-to-a-per-user-inbox.md)), already held
-open for the whole `signedIn` session by [ListsContext](../../../src/state/ListsContext.tsx)'s one
+open for the whole `signedIn` session by [ListsContext](../../../src/state/ListsContext/index.tsx)'s one
 subscription effect. A second `subscribeToChanges(userId, …)` call anywhere else for the same user
 does not open a second socket subscription — it shares that instance. Its own `onChange` binding does
 fire correctly, but its **cleanup** (`removeChannel` → `unsubscribe()` + `teardown()`) tears down the
 *shared* channel, not just its own listener.
 
-Step 19-2 hit this while wiring [SharingScreen](../../../src/screens/SharingScreen.tsx)'s roster —
+Step 19-2 hit this while wiring [SharingScreen](../../../src/screens/SharingScreen/index.tsx)'s roster —
 local `useState`, deliberately outside `ListsContext`'s reducer, see
 [writes-retry-from-an-outbox](writes-retry-from-an-outbox.md) — to live-update on a nudge.
 `SharingScreen` unmounts on every "back" navigation; a second subscription opened there would have
@@ -40,8 +40,8 @@ anyone visited Sharing and navigated away.
   when it names this list or nothing.
 - **`lastNotificationsNudge`** (`object | null`), for `notifications/changed` — the channel's fourth
   callback, `onNotifications`, sets a fresh `{}` (task 28 step 3).
-  [NotificationsContext](../../../src/state/NotificationsContext.tsx)'s unread count and
-  [NotificationsScreen](../../../src/screens/NotificationsScreen.tsx) both read it.
+  [NotificationsContext](../../../src/state/NotificationsContext/index.tsx)'s unread count and
+  [NotificationsScreen](../../../src/screens/NotificationsScreen/index.tsx) both read it.
 
 `ListsContext`'s `onResubscribe` bumps **both**, since a reconnect may have missed either kind. Each
 is a fresh object on every nudge, so an effect keyed on it by reference always re-fires — two in a

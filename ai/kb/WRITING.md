@@ -70,7 +70,7 @@ you revise.
 
 A shell command run from the repo root; **exit 0 means the fact still holds**. Give one to every fact
 that can be checked mechanically, and make it assert the invariant rather than find a file:
-`! grep -q 'useNavigation(' src/screens/*.tsx` is a real check; `test -f src/screens/ListsScreen.tsx`
+`! grep -rq 'useNavigation(' src/screens` is a real check; `test -f src/screens/ListsScreen/index.tsx`
 is not. Run it and confirm it exits 0 now, then negative-test it on copies in your scratchpad
 directory — never the repo — to confirm it fails when the fact is violated. Rationale and scope
 carry no `verify:`.

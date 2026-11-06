@@ -23,7 +23,7 @@ ai/ux/source/render.sh <out-dir> <scene>...     # e.g. render.sh /tmp/m lists-sc
 - Needs Node ≥ 23.6 (type stripping), `python3`, and Playwright's `chrome-headless-shell`
   (`npx playwright install chromium-headless-shell`, or set `CHROME`). Env: `W H INSET INSET_BOTTOM` (390 844 47 34),
   `PORT` (8765). The SE needs `INSET_BOTTOM=0`.
-- It regenerates `tokens.json` (git-ignored) from `src/theme.ts` and `src/state/bands.ts`, then serves the repo root,
+- It regenerates `tokens.json` (git-ignored) from `src/theme/index.ts` and `src/state/bands/index.ts`, then serves the repo root,
   so `mock.html` can load the fonts from `node_modules/@expo-google-fonts`.
 
 ## Files

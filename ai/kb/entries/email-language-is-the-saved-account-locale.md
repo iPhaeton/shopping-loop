@@ -4,9 +4,9 @@ title: The sign-in code email's language is the account's saved user_metadata.lo
 type: decision
 status: current
 tags: [i18n, auth, email, otp, supabase]
-sources: [ai/tasks/29-languages/implementation-log-step-6.md, 1b1ded3, src/state/SessionContext.tsx, src/state/useAccountLocale.ts, App.tsx]
-last_verified: 2026-10-14
-verify: grep -q '^  useAccountLocale();' App.tsx && grep -q '<AccountLocale />' App.tsx && ! grep -qE '^import .*useAccountLocale|^ *useAccountLocale\(\)' src/state/SessionContext.tsx && grep -q 'isAppLocale(locale) && { data: { locale } }' src/state/SessionContext.tsx && grep -q 'isAppLocale(active)' src/state/useAccountLocale.ts && grep -q 'saveUserMetadata({ locale: active })' src/state/useAccountLocale.ts
+sources: [ai/tasks/29-languages/implementation-log-step-6.md, 1b1ded3, src/state/SessionContext/index.tsx, src/state/useAccountLocale.ts, App.tsx]
+last_verified: 2026-11-06
+verify: grep -q '^  useAccountLocale();' App.tsx && grep -q '<AccountLocale />' App.tsx && ! grep -qE '^import .*useAccountLocale|^ *useAccountLocale\(\)' src/state/SessionContext/index.tsx && grep -q 'isAppLocale(locale) && { data: { locale } }' src/state/SessionContext/index.tsx && grep -q 'isAppLocale(active)' src/state/useAccountLocale.ts && grep -q 'saveUserMetadata({ locale: active })' src/state/useAccountLocale.ts
 related: [user-metadata-writes-are-serialized, otp-email-templates-carry-the-code]
 indexed: false
 ---

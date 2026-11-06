@@ -4,9 +4,9 @@ title: React Navigation 7's navigate(name, params) reuses a route only when it i
 type: gotcha
 status: current
 tags: [navigation, react-navigation, chat]
-sources: [ai/tasks/36-ai-chat/implementation-log-step-5.md, node_modules/@react-navigation/routers/src/StackRouter.tsx, src/navigation/RootNavigator.tsx, src/state/ChatContext.tsx]
-last_verified: 2026-10-30
-verify: test "$(grep -c 'getId={({ params }) => params.listId}' src/navigation/RootNavigator.tsx)" = 2 && grep -q "{ pop: true }" src/state/ChatContext.tsx
+sources: [ai/tasks/36-ai-chat/implementation-log-step-5.md, node_modules/@react-navigation/routers/src/StackRouter.tsx, src/navigation/RootNavigator/index.tsx, src/state/ChatContext/index.tsx]
+last_verified: 2026-11-06
+verify: test "$(grep -c 'getId={({ params }) => params.listId}' src/navigation/RootNavigator/index.tsx)" = 2 && grep -q "{ pop: true }" src/state/ChatContext/index.tsx
 related: [screens-take-navigation-props]
 indexed: false
 ---

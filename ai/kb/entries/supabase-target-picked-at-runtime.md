@@ -4,13 +4,13 @@ title: The Supabase environment is chosen at runtime by platform, not compiled i
 type: decision
 status: current
 tags: [supabase, environment, expo, config, architecture]
-sources: [ai/tasks/5-supabase-cloud/implementation-log-step-1.md, ai/tasks/8-realtime/implementation-log-step-1.md, ai/tasks/13-google-sign-in/implementation-log-step-2.md, ai/tasks/22-sticky-headers/implementation-log-step-1.md, src/lib/supabaseTarget.ts, src/lib/supabase.ts, .env.example, ai/tasks/20-ux/implementation-log-step-6.md, ai/tasks/26-apple-sign-in/implementation-log-step-2.md, ai/tasks/26-apple-sign-in/implementation-log-step-4.md, b15d384, 78f86a4, ai/tasks/35-testflight-staging/implementation-log-step-1.md, ai/tasks/35-testflight-staging/implementation-log-step-2.md, App.tsx]
+sources: [ai/tasks/5-supabase-cloud/implementation-log-step-1.md, ai/tasks/8-realtime/implementation-log-step-1.md, ai/tasks/13-google-sign-in/implementation-log-step-2.md, ai/tasks/22-sticky-headers/implementation-log-step-1.md, src/lib/supabaseTarget/index.ts, src/lib/supabase.ts, .env.example, ai/tasks/20-ux/implementation-log-step-6.md, ai/tasks/26-apple-sign-in/implementation-log-step-2.md, ai/tasks/26-apple-sign-in/implementation-log-step-4.md, b15d384, 78f86a4, ai/tasks/35-testflight-staging/implementation-log-step-1.md, ai/tasks/35-testflight-staging/implementation-log-step-2.md, App.tsx]
 last_verified: 2026-10-23
-verify: grep -q "Platform.OS === 'web'" src/lib/supabaseTarget.ts && grep -q "Device.isDevice ? 'cloud' : 'local'" src/lib/supabaseTarget.ts && test "$(grep -c 'process\.env\.EXPO_PUBLIC_SUPABASE_\(URL\|ANON_KEY\)_\(LOCAL\|CLOUD\)' src/lib/supabaseTarget.ts)" = 4 && test "$(grep -rl 'process\.env\.EXPO_PUBLIC_SUPABASE' src --include='*.ts' --include='*.tsx' | grep -v '\.test\.')" = src/lib/supabaseTarget.ts && grep -q "from './supabaseTarget'" src/lib/supabase.ts && grep -q "10.0.2.2" src/lib/supabaseTarget.ts && p=$(grep -oE "PRODUCTION_URL = 'https://[a-z]+\.supabase\.co'" src/lib/supabaseTarget.ts | sed -E 's|.*https://([a-z]+)\..*|\1|') && test -n "$p" && test "$p" = "$(sed -n '/^\[remotes\.production\]$/,/^project_id/p' supabase/config.toml | grep -oE '"[a-z]+"' | tr -d '"')" && grep -q 'onStaging() && <StagingMarker' App.tsx
+verify: grep -q "Platform.OS === 'web'" src/lib/supabaseTarget/index.ts && grep -q "Device.isDevice ? 'cloud' : 'local'" src/lib/supabaseTarget/index.ts && test "$(grep -c 'process\.env\.EXPO_PUBLIC_SUPABASE_\(URL\|ANON_KEY\)_\(LOCAL\|CLOUD\)' src/lib/supabaseTarget/index.ts)" = 4 && test "$(grep -rl 'process\.env\.EXPO_PUBLIC_SUPABASE' src --include='*.ts' --include='*.tsx' | grep -v '\.test\.')" = src/lib/supabaseTarget/index.ts && grep -q "from './supabaseTarget'" src/lib/supabase.ts && grep -q "10.0.2.2" src/lib/supabaseTarget/index.ts && p=$(grep -oE "PRODUCTION_URL = 'https://[a-z]+\.supabase\.co'" src/lib/supabaseTarget/index.ts | sed -E 's|.*https://([a-z]+)\..*|\1|') && test -n "$p" && test "$p" = "$(sed -n '/^\[remotes\.production\]$/,/^project_id/p' supabase/config.toml | grep -oE '"[a-z]+"' | tr -d '"')" && grep -q 'onStaging() && <StagingMarker' App.tsx
 related: [supabase-local-stack, supabase-client-module-boundary, native-build-toolchain, supabase-config-push-sends-the-whole-root, expo-crypto-undefined-under-jest, theme-tokens-only]
 ---
 
-`pickTarget()` in [src/lib/supabaseTarget.ts](../../../src/lib/supabaseTarget.ts) decides, on every
+`pickTarget()` in [src/lib/supabaseTarget/index.ts](../../../src/lib/supabaseTarget/index.ts) decides, on every
 start, which Supabase the client talks to:
 
 | running on | target | why |
@@ -88,7 +88,7 @@ network call was driven from it.** The iOS Simulator really does share the Mac's
 `127.0.0.1:54321` reaches Docker as-is. The Android emulator runs its own network stack instead: a raw
 TCP connect to its own `127.0.0.1:54321` gets refused (confirmed with `adb shell`), and `10.0.2.2` is
 its fixed alias back to the host loopback. `localUrl()` in
-[supabaseTarget.ts](../../../src/lib/supabaseTarget.ts) rewrites
+[supabaseTarget.ts](../../../src/lib/supabaseTarget/index.ts) rewrites
 `EXPO_PUBLIC_SUPABASE_URL_LOCAL`'s host to `10.0.2.2` only when `Platform.OS === 'android' &&
 !Device.isDevice`; every other target keeps the literal env value. This shipped wrong for a full task
 (13's phase 1 only ever booted the app on the emulator, never called Supabase from it) until phase 2's

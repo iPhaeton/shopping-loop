@@ -17,7 +17,7 @@ model reads tool results whole with no injection protection (D5);  runs at
 once (D6).
 
 **It runs as the caller.** Every tool makes the same call its twin in
-[src/lib/listsApi.ts](../../../src/lib/listsApi.ts) makes, through the caller's own client
+[src/lib/listsApi/index.ts](../../../src/lib/listsApi/index.ts) makes, through the caller's own client
 (`callerOf`), so RLS, roles, the list limits and `session_still_valid()` apply unchanged
 ([session-still-valid-guards-writes](session-still-valid-guards-writes.md)). The service role touches
 only `ai_usage`, through `record_ai_usage`/`ai_usage_today`. `chat/tools/db.test.ts` records both

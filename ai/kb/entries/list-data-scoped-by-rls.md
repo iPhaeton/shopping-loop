@@ -5,7 +5,7 @@ type: constraint
 status: current
 tags: [supabase, postgres, rls, security, persistence, sharing, invitations]
 sources: [ai/tasks/3/implementation-log-step-1.md, ai/tasks/7-list-sharing/implementation-log-step-1.md, ai/tasks/7-list-sharing/implementation-log-step-2.md, ai/tasks/8-realtime/implementation-log-step-1.md, ai/tasks/9-deletion/implementation-log-step-1.md, ai/tasks/10-rename-item/implementation-log-step-1.md, ai/tasks/18-share-by-name/implementation-log-step-1.md, ai/tasks/25-account-deletion/implementation-log-step-2.md, ai/tasks/25-account-deletion/implementation-log-step-2-locks.md, ai/tasks/28-invitations/implementation-log-step-1.md, 47965d5, supabase/migrations/20261005100000_list_owner_locks.sql, supabase/migrations/20260831000000_lists.sql, supabase/migrations/20260907000000_list_sharing.sql, supabase/migrations/20261008000000_invitations.sql]
-last_verified: 2026-10-14
+last_verified: 2026-11-06
 verify: test "$(grep -c 'enable row level security' supabase/migrations/20260831000000_lists.sql)" = 2 && grep -q 'alter table public.list_members enable row level security;' supabase/migrations/20260907000000_list_sharing.sql && ! grep -rEA1 'create policy .* on public\.(lists|items)' supabase/migrations | grep -qi 'for delete' && ! grep -rqE "\.eq\('(owner_id|created_by|user_id)'" src && grep -q 'create policy "writers update items"' supabase/migrations/20260907000000_list_sharing.sql && grep -q '^grant update (name) on public.lists to authenticated;' supabase/migrations/20260907000000_list_sharing.sql && test "$(cat supabase/migrations/2026091*.sql | grep -c 'create policy')" = 0 && test "$(grep -cE '^alter table public\.(list_invitations|notifications|user_blocks) enable row level security;' supabase/migrations/20261008000000_invitations.sql)" = 3 && grep -q '^revoke all on public.list_invitations, public.notifications, public.user_blocks from anon, authenticated;' supabase/migrations/20261008000000_invitations.sql && ! grep -rqE 'create policy .* on public\.(list_invitations|notifications|user_blocks)' supabase/migrations && ! grep -rqiE '^grant .* on (table )?public\.(list_invitations|notifications|user_blocks)' supabase/migrations
 related: [read-rooted-at-list-members, select-policy-gates-update-and-delete, refused-writes-return-zero-rows, writes-retry-from-an-outbox, server-stamps-done-at, supabase-default-grants-defeat-revokes, realtime-is-a-nudge-to-a-per-user-inbox, deletion-is-a-tombstone, writes-can-land-on-a-tombstone, scope-boundaries, supabase-local-stack, session-still-valid-guards-writes, delete-account-locks-then-removes-sole-owned-lists, ownership-changes-lock-the-list-row-first]
 ---
@@ -24,7 +24,7 @@ holds ten policies across three tables: four on `list_members`, three each on `l
 **The client contributes nothing to this.** `fetchLists` sends no user filter — row-level security
 supplies `user_id = auth.uid()` on the membership row the read starts from — and inserts omit the
 owner column, which defaults to `auth.uid()` with a `with check` that rejects a forged one. Adding
-`.eq(...)` in [src/lib/listsApi.ts](../../../src/lib/listsApi.ts) would be redundant at best and, if
+`.eq(...)` in [src/lib/listsApi/index.ts](../../../src/lib/listsApi/index.ts) would be redundant at best and, if
 it ever disagreed with the policy, a bug wearing the costume of a safeguard. It would also cost the
 plan — see [read-rooted-at-list-members](read-rooted-at-list-members.md) for the shape the policies
 are written in and why nothing may be added to them casually.

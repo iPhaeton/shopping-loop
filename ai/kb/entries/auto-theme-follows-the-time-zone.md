@@ -6,14 +6,14 @@ status: current
 tags: [theme, time, hermes, intl, privacy, scope]
 sources: [ai/tasks/20-ux/description-step-2.md, ai/tasks/20-ux/implementation-log-step-2.md, ai/tasks/21-expo-sdk-57/implementation-log-step-1.md]
 last_verified: 2026-10-14
-verify: grep -q "DEFAULT: ThemePreference = 'auto'" src/lib/themePreference.ts && ! grep -qiE 'location' package.json app.json && grep -q "'Europe/Oslo': \[59.92, 10.75\]" src/lib/zoneCoords.ts && grep -q "'Iceland': \[64.15, -21.85\]" src/lib/zoneCoords.ts && ! grep -qE "^  '(UTC|UCT|GMT[^']*|Zulu|Universal|Greenwich|Etc/[^']*)':" src/lib/zoneCoords.ts && ! grep -qE 'get(Hours|Minutes|Date|Day|Month|FullYear|TimezoneOffset)\(' src/lib/sun.ts
+verify: grep -q "DEFAULT: ThemePreference = 'auto'" src/lib/themePreference/index.ts && ! grep -qiE 'location' package.json app.json && grep -q "'Europe/Oslo': \[59.92, 10.75\]" src/lib/zoneCoords.ts && grep -q "'Iceland': \[64.15, -21.85\]" src/lib/zoneCoords.ts && ! grep -qE "^  '(UTC|UCT|GMT[^']*|Zulu|Universal|Greenwich|Etc/[^']*)':" src/lib/zoneCoords.ts && ! grep -qE 'get(Hours|Minutes|Date|Day|Month|FullYear|TimezoneOffset)\(' src/lib/sun/index.ts
 related: [scope-boundaries, theme-reaches-native-surfaces, theme-provider-suites-fake-the-clock, metro-inspector-reads-live-app-state, phone-is-the-product]
 indexed: false
 ---
 
 **Auto** (task 20 step 2) is Night from local sunset until the next sunrise, Day otherwise, and the
 default for anyone who never chose; a stored `'day'`/`'night'` is kept. The pure
-`resolveTheme(preference, now, zone)` in [resolveTheme.ts](../../../src/state/resolveTheme.ts)
+`resolveTheme(preference, now, zone)` in [resolveTheme.ts](../../../src/state/resolveTheme/index.ts)
 decides; `ThemeProvider` feeds it `new Date()` and the zone from
 [deviceTimeZone.ts](../../../src/lib/deviceTimeZone.ts), and re-reads both at the switch it
 expects next and whenever `AppState` turns `active`.
@@ -50,7 +50,7 @@ release (2026c; the command is in the script header). macOS ships `zone.tab` in
 - **No `#`+hex text in the output** — `theme-tokens-only`'s `verify:` greps all of `src/` for colour
   literals, and `zone.tab`'s comments were the risk.
 
-**Own NOAA port, no dependency.** [sun.ts](../../../src/lib/sun.ts) is NOAA's calculator code
+**Own NOAA port, no dependency.** [sun.ts](../../../src/lib/sun/index.ts) is NOAA's calculator code
 (`gml.noaa.gov/grad/solcalc/main.js`) and matches it within 0.25 s; `suncalc` is a different
 algorithm and ships no types. No native module, no `app.json` change.
 

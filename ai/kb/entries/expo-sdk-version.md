@@ -26,7 +26,7 @@ The stack since task 21 (versions as [package.json](../../../package.json) asks 
 links. The unversioned docs track the newest SDK.
 
 **Do not downgrade.** Commit `4d55c18` once moved the project from 57 to 54, only so Expo Go on a
-phone could run it. That reason died in task 13: `src/lib/googleSignIn.ts` imports a native module
+phone could run it. That reason died in task 13: `src/lib/googleSignIn/index.ts` imports a native module
 Expo Go lacks, so Expo Go cannot run this app on any SDK. And SDK 54 cannot run on this Mac at all
 now. Xcode 27 builds it only with a setting overridden, and iOS 27 then kills it at launch for want
 of the scene life cycle ([ios-scene-support-is-opt-in](ios-scene-support-is-opt-in.md)). The iOS

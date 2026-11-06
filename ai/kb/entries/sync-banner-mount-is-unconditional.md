@@ -4,9 +4,9 @@ title: SyncBanner debounces its own paint; gating its mount on pending > 0 defea
 type: gotcha
 status: current
 tags: [ui, state, outbox]
-sources: [ai/tasks/16-sync-banner-flicker/implementation-log-step-1.md, ai/tasks/20-ux/implementation-log-step-3.md, ai/tasks/20-ux/implementation-log-step-4.md, src/components/SyncBanner.tsx, src/screens/ListsScreen.tsx, src/screens/ListDetailScreen.tsx]
+sources: [ai/tasks/16-sync-banner-flicker/implementation-log-step-1.md, ai/tasks/20-ux/implementation-log-step-3.md, ai/tasks/20-ux/implementation-log-step-4.md, src/components/SyncBanner/index.tsx, src/screens/ListsScreen/index.tsx, src/screens/ListDetailScreen/index.tsx]
 last_verified: 2026-10-14
-verify: grep -q 'SHOW_AFTER_MS = 400' src/components/SyncBanner.tsx && grep -q '<SyncBanner pending={pending} />' src/screens/ListsScreen.tsx && grep -q '<SyncBanner pending={pending} />' src/screens/ListDetailScreen.tsx && ! grep -qE 'pending *> *0 *\? *<SyncBanner' src/screens/ListsScreen.tsx src/screens/ListDetailScreen.tsx
+verify: grep -q 'SHOW_AFTER_MS = 400' src/components/SyncBanner/index.tsx && grep -q '<SyncBanner pending={pending} />' src/screens/ListsScreen/index.tsx && grep -q '<SyncBanner pending={pending} />' src/screens/ListDetailScreen/index.tsx && ! grep -qE 'pending *> *0 *\? *<SyncBanner' src/screens/ListsScreen/index.tsx src/screens/ListDetailScreen/index.tsx
 related: [writes-retry-from-an-outbox, queries-go-through-a11y-labels]
 indexed: false
 ---
@@ -16,11 +16,11 @@ for the split second between `pending` going 1 and the ack bringing it back to 0
 (`ListsContext.tsx`) always ticked 0 → 1 → 0 across a request; a fast round trip is not a failure
 worth interrupting the screen for.
 
-**The fix lives inside [SyncBanner](../../../src/components/SyncBanner.tsx), not in its callers.**
+**The fix lives inside [SyncBanner](../../../src/components/SyncBanner/index.tsx), not in its callers.**
 It holds its own `visible` state and only flips it true after `SHOW_AFTER_MS` (400) of `pending`
 staying continuously nonzero, clearing the timer the instant `pending` returns to 0. Both
-[ListsScreen](../../../src/screens/ListsScreen.tsx) and
-[ListDetailScreen](../../../src/screens/ListDetailScreen.tsx) render `<SyncBanner pending={pending}
+[ListsScreen](../../../src/screens/ListsScreen/index.tsx) and
+[ListDetailScreen](../../../src/screens/ListDetailScreen/index.tsx) render `<SyncBanner pending={pending}
 />` **unconditionally** now — before this they gated it on `{pending > 0 ? <SyncBanner .../> :
 null}`.
 

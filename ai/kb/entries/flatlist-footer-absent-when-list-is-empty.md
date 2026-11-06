@@ -4,9 +4,9 @@ title: FlatList's ListFooterComponent does not render when ListEmptyComponent is
 type: gotcha
 status: current
 tags: [ui, flatlist, react-native]
-sources: [ai/tasks/20-ux/implementation-log-step-3.md, src/screens/ListsScreen.tsx]
-last_verified: 2026-09-26
-verify: grep -q 'ListFooterComponent={loading || visible.length === 0 ? null' src/screens/ListsScreen.tsx && grep -q 'minHeight: SKY_HEIGHT' src/screens/ListsScreen.tsx && grep -q 'Band index={0} style={styles.footer}' src/screens/ListsScreen.tsx
+sources: [ai/tasks/20-ux/implementation-log-step-3.md, src/screens/ListsScreen/index.tsx]
+last_verified: 2026-11-06
+verify: grep -q 'ListFooterComponent={loading || visible.length === 0 ? null' src/screens/ListsScreen/index.tsx && grep -q 'minHeight: SKY_HEIGHT' src/screens/ListsScreen/index.tsx && grep -q 'Band index={0} style={styles.footer}' src/screens/ListsScreen/index.tsx
 related: [absolute-decoration-needs-pointer-events-on-its-wrapper]
 indexed: false
 ---

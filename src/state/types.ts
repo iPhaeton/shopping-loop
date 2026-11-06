@@ -115,7 +115,7 @@ export type ListCursors = { live: Cursor | null; bin: BinCursor | null };
 
 /**
  * How many live lists you own, and are on in total — what the database's two list limits count
- * (`src/lib/limits.ts`). Read from the server on every full re-read, because a paged client cannot
+ * (`src/lib/limits/index.ts`). Read from the server on every full re-read, because a paged client cannot
  * count lists it has not loaded; then moved by this device's own writes as they are made, so a list
  * created or binned here counts at once, sent or not.
  *
@@ -209,7 +209,7 @@ export type Action =
 
 /**
  * The seven actions that owe the database a write. They are the outbox's entries as well as the
- * reducer's actions — `src/lib/outbox.ts` stores exactly these — which is what lets a pending write
+ * reducer's actions — `src/lib/outbox/index.ts` stores exactly these — which is what lets a pending write
  * be folded back over fetched rows with the reducer itself (`src/state/replay.ts`). The four
  * reads are excluded: none of them owes anything, so none is queued and none is folded.
  */

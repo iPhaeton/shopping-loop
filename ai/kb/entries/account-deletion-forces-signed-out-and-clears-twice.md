@@ -4,9 +4,9 @@ title: After the server deletes the account the device forces `signedOut`/`delet
 type: gotcha
 status: current
 tags: [auth, state, persistence, account, deletion, outbox]
-sources: [ai/tasks/25-account-deletion/implementation-log-step-3.md, src/state/SessionContext.tsx, src/screens/AccountScreen.tsx, src/lib/outbox.ts, ai/tasks/29-languages/implementation-log-step-2.md, e80388c]
-last_verified: 2026-10-14
-verify: f=src/state/SessionContext.tsx && b=$(sed -n '/const deleteAccount = useCallback/,/}, \[state\]);/p' "$f") && n=$(for p in 'const result = await deleteOnServer(state.session);' 'if (result.error) return result;' 'deletedUserId.current = userId;' 'await forgetAccount(userId);' "signOutReason.current = 'deleted';" "await supabase.auth.signOut({ scope: 'local' });" "enterSignedOut('deleted');"; do echo "$b" | grep -nF "$p" | head -1 | cut -d: -f1; done) && test "$(echo "$n" | grep -c .)" = 7 && echo "$n" | sort -n -c && grep -qF "prev.status === 'signedOut' && prev.reason === 'deleted' ? prev" "$f" && grep -qF "if (state.status !== 'signedOut' || state.reason !== 'deleted' || !deletedUserId.current) return;" "$f" && grep -A3 "state.reason !== 'deleted' || !deletedUserId.current) return;" "$f" | grep -qF 'void forgetAccount(userId);' && grep -qF 'Promise.all([clearCachedLists(userId), clearCachedName(userId), clearOutbox(userId)])' "$f" && grep -A4 "message: 'Delete account'," src/screens/AccountScreen.tsx | grep -qF 'disabled={pending || pendingEverywhere}' && grep -A2 "message: 'Sign out' })}" src/screens/AccountScreen.tsx | grep -qF 'disabled={pending || pendingDelete}' && grep -A3 "message: 'Sign out of all devices' })}" src/screens/AccountScreen.tsx | grep -qF 'disabled={pendingDelete}'
+sources: [ai/tasks/25-account-deletion/implementation-log-step-3.md, src/state/SessionContext/index.tsx, src/screens/AccountScreen/index.tsx, src/lib/outbox/index.ts, ai/tasks/29-languages/implementation-log-step-2.md, e80388c]
+last_verified: 2026-11-06
+verify: f=src/state/SessionContext/index.tsx && b=$(sed -n '/const deleteAccount = useCallback/,/}, \[state\]);/p' "$f") && n=$(for p in 'const result = await deleteOnServer(state.session);' 'if (result.error) return result;' 'deletedUserId.current = userId;' 'await forgetAccount(userId);' "signOutReason.current = 'deleted';" "await supabase.auth.signOut({ scope: 'local' });" "enterSignedOut('deleted');"; do echo "$b" | grep -nF "$p" | head -1 | cut -d: -f1; done) && test "$(echo "$n" | grep -c .)" = 7 && echo "$n" | sort -n -c && grep -qF "prev.status === 'signedOut' && prev.reason === 'deleted' ? prev" "$f" && grep -qF "if (state.status !== 'signedOut' || state.reason !== 'deleted' || !deletedUserId.current) return;" "$f" && grep -A3 "state.reason !== 'deleted' || !deletedUserId.current) return;" "$f" | grep -qF 'void forgetAccount(userId);' && grep -qF 'Promise.all([clearCachedLists(userId), clearCachedName(userId), clearOutbox(userId)])' "$f" && grep -A4 "message: 'Delete account'," src/screens/AccountScreen/index.tsx | grep -qF 'disabled={pending || pendingEverywhere}' && grep -A2 "message: 'Sign out' })}" src/screens/AccountScreen/index.tsx | grep -qF 'disabled={pending || pendingDelete}' && grep -A3 "message: 'Sign out of all devices' })}" src/screens/AccountScreen/index.tsx | grep -qF 'disabled={pendingDelete}'
 indexed: false
 related: [delete-account-locks-then-removes-sole-owned-lists, session-revoked-write-redirects, writes-retry-from-an-outbox, signed-in-event-fires-on-restore-too, restored-session-state-waits-for-evidence]
 ---
@@ -15,7 +15,7 @@ What the device does once the server has deleted the account — the `delete_acc
 ([delete-account-locks-then-removes-sole-owned-lists](delete-account-locks-then-removes-sole-owned-lists.md)),
 or, for an account whose `app_metadata.providers` includes `apple`, the `delete-account` function,
 which revokes Apple's token first (`deleteOnServer` picks) — in `SessionContext.deleteAccount`
-([SessionContext.tsx](../../../src/state/SessionContext.tsx)). Every step below looks removable and
+([SessionContext.tsx](../../../src/state/SessionContext/index.tsx)). Every step below looks removable and
 is not.
 
 **The order.** Guard on `signedIn`/`nameRequired`, call `deleteOnServer`; on error return the result untouched

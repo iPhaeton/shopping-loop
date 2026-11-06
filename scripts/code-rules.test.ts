@@ -226,19 +226,16 @@ describe('Rule 1: screens and providers', () => {
   }`;
   const inFile = (file: string) => found(file, stateful).filter((violation) => violation.startsWith('rule1-state'));
 
-  it('fails state in a screen, before and after its move into a folder', () => {
-    const expected = [
+  it('fails state in a screen', () => {
+    expect(inFile(SCREEN)).toEqual([
       'rule1-state ListsScreen.useState',
       'rule1-state ListsScreen.useRef',
       'rule1-state ListsScreen.useEffect',
-    ];
-    expect(inFile(SCREEN)).toEqual(expected);
-    expect(inFile('src/screens/ListsScreen.tsx')).toEqual(expected);
+    ]);
   });
 
-  it('fails state in a provider, before and after its move into a folder', () => {
+  it('fails state in a provider', () => {
     expect(inFile('src/state/ChatContext/index.tsx')).toHaveLength(3);
-    expect(inFile('src/state/ChatContext.tsx')).toHaveLength(3);
   });
 
   it("passes it in any other component, a screen's children and the screen's hook included", () => {
@@ -435,11 +432,11 @@ describe('layout', () => {
 
 describe('scope', () => {
   it('reads source and skips suites, declarations and the catalogs', () => {
-    expect(inScope('src/lib/ago.ts')).toBe(true);
-    expect(inScope('src/screens/ListsScreen.tsx')).toBe(true);
-    expect(inScope('src/lib/ago.test.ts')).toBe(false);
-    expect(inScope('src/lib/ago.pl.test.ts')).toBe(false);
-    expect(inScope('src/screens/ListsScreen.test.tsx')).toBe(false);
+    expect(inScope('src/lib/ago/index.ts')).toBe(true);
+    expect(inScope('src/screens/ListsScreen/index.tsx')).toBe(true);
+    expect(inScope('src/lib/ago/index.test.ts')).toBe(false);
+    expect(inScope('src/lib/ago/pl.test.ts')).toBe(false);
+    expect(inScope('src/screens/ListsScreen/index.test.tsx')).toBe(false);
     expect(inScope('src/env.d.ts')).toBe(false);
     expect(inScope('src/locales/en/messages.ts')).toBe(false);
   });

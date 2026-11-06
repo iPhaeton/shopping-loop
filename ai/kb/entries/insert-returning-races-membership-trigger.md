@@ -4,9 +4,9 @@ title: A .select() on insertList would race the AFTER INSERT trigger that grants
 type: gotcha
 status: current
 tags: [supabase, postgres, rls, triggers, persistence]
-sources: [ai/tasks/15-session-revocation/implementation-log-step-1.md, ai/tasks/18-share-by-name/implementation-log-step-1.md, supabase/migrations/20260907000000_list_sharing.sql, src/lib/listsApi.ts]
-last_verified: 2026-10-14
-verify: grep -q "supabase.from('lists').insert({ id, name })" src/lib/listsApi.ts && ! grep -A3 "supabase.from('lists').insert" src/lib/listsApi.ts | grep -q '\.select('
+sources: [ai/tasks/15-session-revocation/implementation-log-step-1.md, ai/tasks/18-share-by-name/implementation-log-step-1.md, supabase/migrations/20260907000000_list_sharing.sql, src/lib/listsApi/index.ts]
+last_verified: 2026-11-06
+verify: grep -q "supabase.from('lists').insert({ id, name })" src/lib/listsApi/index.ts && ! grep -A3 "supabase.from('lists').insert" src/lib/listsApi/index.ts | grep -q '\.select('
 related: [refused-writes-return-zero-rows, server-stamps-done-at, list-data-scoped-by-rls, session-still-valid-guards-writes, limit-checks-pass-an-applied-resend]
 indexed: false
 ---
@@ -26,7 +26,7 @@ it** (reproduced identically after `npx supabase db reset` with that migration's
 ([list-data-scoped-by-rls](list-data-scoped-by-rls.md)), has taken effect. At that instant the
 creator is not yet a member of the list they just created, by this same policy's own account.
 
-**Why `insertList` never hits this.** [listsApi.ts](../../../src/lib/listsApi.ts) calls
+**Why `insertList` never hits this.** [listsApi.ts](../../../src/lib/listsApi/index.ts) calls
 `.insert({ id, name })` with no `.select()` — supabase-js only sends `Prefer: return=representation`
 when a `.select()` is chained, so the window this needs never opens. A retried insert is still
 detected safely, via `23505` catching the client's own earlier attempt, rather than a read-back.

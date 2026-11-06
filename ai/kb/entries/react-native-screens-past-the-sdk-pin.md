@@ -5,9 +5,9 @@ type: decision
 status: superseded
 superseded_by: [expo-sdk-version]
 tags: [expo, versions, navigation, ios, react-native-screens]
-sources: [ai/tasks/20-ux/implementation-log-step-4.md, package.json, src/navigation/RootNavigator.tsx]
-last_verified: 2026-09-27
-verify: grep -q '"react-native-screens": "~4.19' package.json && grep -q '"react-native-screens": "~4.16' node_modules/expo/bundledNativeModules.json && node -p "require('react-native-screens/package.json').version" | grep -qE '^4\.(19|[2-9][0-9])\.' && grep -q 'name="ListDetail" component={ListDetailScreen} options={{ headerShown: false }}' src/navigation/RootNavigator.tsx
+sources: [ai/tasks/20-ux/implementation-log-step-4.md, package.json, src/navigation/RootNavigator/index.tsx]
+last_verified: 2026-11-06
+verify: grep -q '"react-native-screens": "~4.19' package.json && grep -q '"react-native-screens": "~4.16' node_modules/expo/bundledNativeModules.json && node -p "require('react-native-screens/package.json').version" | grep -qE '^4\.(19|[2-9][0-9])\.' && grep -q 'name="ListDetail" component={ListDetailScreen} options={{ headerShown: false }}' src/navigation/RootNavigator/index.tsx
 related: [expo-sdk-version, screens-take-navigation-props, expo-sdk-54-pinned, native-build-toolchain, maestro-drives-the-native-ui]
 ---
 

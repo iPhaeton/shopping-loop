@@ -15,7 +15,7 @@ import { nextOf, readFailed, written, type Tool, type ToolOutput } from './tool.
 
 /**
  * The notification and block tools, in the order the registry declares them: the Notifications and
- * Blocked people screens' reads and writes, each the call its twin in `src/lib/notificationsApi.ts`
+ * Blocked people screens' reads and writes, each the call its twin in `src/lib/notificationsApi/index.ts`
  * makes.
  *
  * **Reading notifications here marks nothing read.** The Notifications screen marks what it shows,

@@ -5,8 +5,8 @@ type: convention
 status: current
 tags: [i18n, lingui, ui, copy]
 sources: [ai/tasks/29-languages/implementation-log-step-1.md, ai/tasks/29-languages/implementation-log-step-2.md, ai/tasks/29-languages/implementation-log-step-4.md, ai/tasks/29-languages/implementation-log-step-5.md, 3a8145b, e80388c, 7a05a9d, d151e7f]
-last_verified: 2026-10-14
-verify: ! grep -rq --exclude-dir=locales 't(plural' src App.tsx && ! grep -rqE --exclude-dir=locales "import \{[^}]*\bplural\b[^}]*\} from '@lingui/react/macro'" src App.tsx && ! grep -q 'defaultComponent=' App.tsx && grep -q 'useLingui();' src/state/ThemeContext.tsx && grep -q 'useLingui();' src/navigation/RootNavigator.tsx && grep -q 'useLingui();' src/components/SortButtons.tsx && grep -q "context: 'short'" src/components/RolePicker.tsx
+last_verified: 2026-11-06
+verify: ! grep -rq --exclude-dir=locales 't(plural' src App.tsx && ! grep -rqE --exclude-dir=locales "import \{[^}]*\bplural\b[^}]*\} from '@lingui/react/macro'" src App.tsx && ! grep -q 'defaultComponent=' App.tsx && grep -q 'useLingui();' src/state/ThemeContext/index.tsx && grep -q 'useLingui();' src/navigation/RootNavigator/index.tsx && grep -q 'useLingui();' src/components/SortButtons/index.tsx && grep -q "context: 'short'" src/components/RolePicker/index.tsx
 related: [translation-workflow, server-messages-recognised-on-the-phone, queries-go-through-a11y-labels, languages-are-checked-on-web]
 ---
 

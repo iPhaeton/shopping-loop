@@ -4,8 +4,8 @@ title: Blocking stops invitations only, is pressed on an invitation, and unblock
 type: decision
 status: current
 tags: [invitations, blocking, notifications, supabase, postgres]
-sources: [ai/tasks/28-invitations/implementation-log-step-1.md, ai/tasks/28-invitations/implementation-log-step-4.md, ai/tasks/28-invitations/implementation-log-step-4-unblock.md, supabase/migrations/20261008000000_invitations.sql, supabase/migrations/20261009100000_unblock_restores_invitations.sql, src/lib/notificationsApi.ts, 0508f98, 2916e6e]
-last_verified: 2026-10-09
+sources: [ai/tasks/28-invitations/implementation-log-step-1.md, ai/tasks/28-invitations/implementation-log-step-4.md, ai/tasks/28-invitations/implementation-log-step-4-unblock.md, supabase/migrations/20261008000000_invitations.sql, supabase/migrations/20261009100000_unblock_restores_invitations.sql, src/lib/notificationsApi/index.ts, 0508f98, 2916e6e]
+last_verified: 2026-11-06
 verify: grep -q '^create function public.block_inviter(p_invitation_id uuid)' supabase/migrations/20261008000000_invitations.sql && b="$(awk '/^create (or replace )?function public\.unblock_user\(/{b=""; on=1} on{b=b $0 "\n"} on && /^\$\$;/{on=0} END{printf "%s", b}' supabase/migrations/*.sql)" && printf '%s' "$b" | grep -q 'set suppressed = false' && printf '%s' "$b" | grep -q 'insert into public.notifications' && printf '%s' "$b" | grep -q "'list_invitation'" && printf '%s' "$b" | grep -q 'r.created_at'
 related: [scope-boundaries, session-still-valid-guards-writes, realtime-is-a-nudge-to-a-per-user-inbox]
 indexed: false

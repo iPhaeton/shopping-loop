@@ -17,7 +17,7 @@ const glossary = {
 };
 
 it('translates every catalog but the English and the transliterated Serbian, in LOCALES order', () => {
-  const targets = targetLocales(readFileSync(join(ROOT, 'src/i18n/locales.ts'), 'utf8'));
+  const targets = targetLocales(readFileSync(join(ROOT, 'src/i18n/locales/index.ts'), 'utf8'));
   expect(targets).toEqual(LOCALES.filter((locale) => locale !== 'en' && locale !== 'sr-Latn'));
   expect(Object.keys(LANGUAGES)).toEqual(targets);
 });

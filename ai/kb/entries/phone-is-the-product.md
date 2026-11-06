@@ -6,7 +6,7 @@ status: current
 tags: [product, verification, web, ios, android, design]
 sources: [ai/tasks/20-ux/description-step-1.md, ai/tasks/20-ux/implementation-log-step-1.md, ai/tasks/20-ux/implementation-log-step-3.md, ai/tasks/20-ux/implementation-log-step-4.md, ai/tasks/20-ux/implementation-log-step-5.md, ai/tasks/20-ux/description-step-6.md, ai/tasks/20-ux/implementation-log-step-6.md, ai/tasks/21-expo-sdk-57/implementation-log-step-1.md, ai/tasks/24-search-and-sort/implementation-log-step-1.md, ai/tasks/24-search-and-sort/implementation-log-step-3.md, ai/tasks/25-account-deletion/implementation-log-step-1.md, ai/tasks/26-apple-sign-in/implementation-log-step-1.md, ai/tasks/26-apple-sign-in/implementation-log-step-2.md, b4cafe0, b15d384, d58a9cf, 962533c, a7416fd, 3ccf224, ai/tasks/28-invitations/implementation-log-step-2.md, ai/tasks/28-invitations/implementation-log-step-4.md, d82484d, 0508f98, ai/tasks/29-languages/implementation-log-step-2.md, ai/tasks/29-languages/implementation-log-step-3.md, ai/tasks/29-languages/implementation-log-step-5.md, ai/tasks/29-languages/implementation-log-step-6.md, d151e7f, ai/tasks/32-in-app-links/implementation-log-step-1.md, ai/tasks/36-ai-chat/implementation-log-step-2.md]
 last_verified: 2026-10-30
-verify: ! grep -q accessibilityState node_modules/react-native-web/dist/modules/createDOMProps/index.js && ! grep -qE 'accessibilityValue([^A-Za-z]|$)' node_modules/react-native-web/dist/modules/createDOMProps/index.js && grep -q "Platform.OS === 'web'" src/state/ThemeContext.tsx && ! grep -rq 'linking={' src --include='*.tsx' && grep -q 'stopColor={colors.bandRim} stopOpacity={0.2}' src/components/Band.tsx && grep -q 'stopColor={colors.bandRim} stopOpacity={0.2}' src/components/Horizon.tsx && grep -q 'color & 0x00ffffff | alpha << 24' node_modules/react-native-svg/lib/module/lib/extract/extractGradient.js && grep -q 'bandAt(colors, index)' src/components/ItemRow.tsx && grep -q "from '../../../src/theme.ts'" ai/ux/source/tokens.mjs
+verify: ! grep -q accessibilityState node_modules/react-native-web/dist/modules/createDOMProps/index.js && ! grep -qE 'accessibilityValue([^A-Za-z]|$)' node_modules/react-native-web/dist/modules/createDOMProps/index.js && grep -q "Platform.OS === 'web'" src/state/ThemeContext/index.tsx && ! grep -rq 'linking={' src --include='*.tsx' && grep -q 'stopColor={colors.bandRim} stopOpacity={0.2}' src/components/Band/index.tsx && grep -q 'stopColor={colors.bandRim} stopOpacity={0.2}' src/components/Horizon/index.tsx && grep -q 'color & 0x00ffffff | alpha << 24' node_modules/react-native-svg/lib/module/lib/extract/extractGradient.js && grep -q 'bandAt(colors, index)' src/components/ItemRow/index.tsx && grep -q "from '../../../src/theme/index.ts'" ai/ux/source/tokens.mjs
 related: [maestro-drives-the-native-ui, list-headers-are-pinned-and-opaque, native-build-toolchain, theme-reaches-native-surfaces, supabase-local-stack, queries-go-through-a11y-labels, scope-boundaries, absolute-decoration-needs-pointer-events-on-its-wrapper, flatlist-footer-absent-when-list-is-empty, svg-percent-size-frozen-on-ios, screens-take-navigation-props, search-fold-fallbacks-ship, languages-are-checked-on-web]
 ---
 
@@ -24,7 +24,7 @@ for flows, not for looks.
 simplify or bend the phone design to suit web.** Typical cases: fonts, SVG, translucency and
 shadows, safe areas, overscroll, and anything native-only — `Appearance.setColorScheme` and
 `expo-system-ui` are skipped on web in
-[ThemeContext.tsx](../../../src/state/ThemeContext.tsx) because react-native-web has neither.
+[ThemeContext.tsx](../../../src/state/ThemeContext/index.tsx) because react-native-web has neither.
 
 **Where visual sign-off happens: the iOS simulator only.** No step since task 20 step 5 has been
 checked on the `Pixel_10` emulator, and task 25 rules it out for every step ("only on iPhone").
@@ -82,7 +82,7 @@ confirm has no image, by the user's call.
 `sign-in-screen-deleted*` has no Apple version. Each mockup step's log records its stems' geometry.
 
 **Mockups are rendered, never hand-drawn.** The harness in `ai/ux/source/`
-([README](../../../ai/ux/source/README.md)) imports `src/theme.ts` and `bandAt` directly, so the
+([README](../../../ai/ux/source/README.md)) imports `src/theme/index.ts` and `bandAt` directly, so the
 palettes are the real ones, and it is calibrated against simulator shots. Change a mockup by
 editing its scene and re-rendering, never by editing a PNG, and never overwrite one the user has
 not asked to change. It renders the set's 390×844 pt @3x, not the 18 Pro's size, and draws eight
@@ -94,7 +94,7 @@ design, and the harness's `AppleButton` (`APPLE_INSIDE`) is calibrated to the 18
 can hand-tune a look after the shots are taken. **The band rim on Lists is the known case: faint on
 purpose.** Task 20 step 3's `screenshots/step-3/lists-*` show a bright white top edge; the user made
 it fainter by hand in `d58a9cf`, and task 21 wrongly read that as an SDK 57 regression. Adjacent rows
-never share a colour (`src/state/bands.ts`), so the rim need not separate them. **Do not "restore"
+never share a colour (`src/state/bands/index.ts`), so the rim need not separate them. **Do not "restore"
 the bright edge from those shots.** The rim's brightness is `stopOpacity={0.2}` → `0` in `Band.tsx` and in
 `Horizon.tsx` (the first band). On native, react-native-svg replaces a stop colour's own alpha with
 `stopOpacity`, so the `bandRim` token's alpha (0.22 Day, 0.1 Night) changes nothing there. The

@@ -41,8 +41,8 @@ const STATE_HOOKS = new Set([
   'useReducer',
 ]);
 
-/** A screen or a provider, before and after task 37 gave each its folder. */
-const SCREEN_OR_PROVIDER = /^src\/(screens\/[^/]+|state\/[^/]+Context)(\/index)?\.tsx$/;
+/** A screen's or a provider's own file. */
+const SCREEN_OR_PROVIDER = /^src\/(screens\/[^/]+|state\/[^/]+Context)\/index\.tsx$/;
 const ICON = /^src\/components\/icons\/[^/]+\.tsx$/;
 
 /** Wrappers that leave the function inside them with the name they are assigned to. */

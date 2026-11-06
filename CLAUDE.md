@@ -15,7 +15,7 @@ npm test                          # jest (jest-expo preset)
 npm run typecheck                 # tsc --noEmit
 npm run kb:audit                  # check every ai/kb entry still holds
 npm run rules:check               # check the coding rules
-npx jest src/state/listsReducer.test.ts        # one suite
+npx jest src/state/listsReducer/index.test.ts        # one suite
 npx jest -t 'trims the name'                   # one test by name
 ```
 

@@ -1,10 +1,10 @@
-// Writes tokens.json beside this file: both palettes straight from src/theme.ts, each with
-// `bandList` = bandAt(palette, 0..63) from src/state/bands.ts, and `landHint`, the colour SharingScreen
+// Writes tokens.json beside this file: both palettes straight from src/theme/index.ts, each with
+// `bandList` = bandAt(palette, 0..63) from src/state/bands/index.ts, and `landHint`, the colour SharingScreen
 // gives a hint on band 0's land (`textSecondary` where it passes AA there, else the band's ink).
 // Node >= 23.6 strips the types.
 import { writeFileSync } from 'node:fs';
-import { day, night } from '../../../src/theme.ts';
-import { bandAt, contrastRatio } from '../../../src/state/bands.ts';
+import { day, night } from '../../../src/theme/index.ts';
+import { bandAt, contrastRatio } from '../../../src/state/bands/index.ts';
 
 const landHint = (palette) => {
   const ground = bandAt(palette, 0);

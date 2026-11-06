@@ -1,5 +1,5 @@
 // Mockup harness: the app's components, ported to HTML/SVG at their exact geometry.
-// Tokens come from src/theme.ts via tokens.json (tokens.mjs writes it). Every number below cites its
+// Tokens come from src/theme/index.ts via tokens.json (tokens.mjs writes it). Every number below cites its
 // component. How to render, and what was calibrated: README.md.
 'use strict';
 
@@ -31,7 +31,7 @@ const band = (i) => C.bandList[Math.max(i, 0)];
 let uid = 0;
 const id = (p) => `${p}${++uid}`;
 
-// ---------- icons (src/components/icons.tsx) ----------
+// ---------- icons (src/components/icons/index.tsx) ----------
 const ICON = {
   trash: '<path d="M4 6.5h16M9.5 6.5V4.5h5v2M6.5 6.5l1.1 12.6a1 1 0 0 0 1 .9h6.8a1 1 0 0 0 1-.9l1.1-12.6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
   restore: '<path d="M4.5 10a7.5 7.5 0 1 1 1.9 6.6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M4.5 5v5h5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
@@ -345,7 +345,7 @@ function EmptyState({ title, hint, ink }) {
     T({ fontFamily: fontOf.sans, fontSize: 15, color: ink, textAlign: 'center' }, hint));
 }
 
-// ---------- New (task 28): Avatar (src/components/Avatar.tsx) ----------
+// ---------- New (task 28): Avatar (src/components/Avatar/index.tsx) ----------
 // The initial on a disc in one of the first three bands, picked by the account id's hash, so a
 // person keeps their colour everywhere. The harness has no real ids: a person's `id` is their name
 // unless the scene gives one, and `band` pins the colour outright (calibration copies the shot's).
@@ -795,7 +795,7 @@ function BlockedPeopleScreen(s) {
   return Framed(s, 'Blocked people', '', body);
 }
 
-// ---------- New (task 28): SharingScreen (src/screens/SharingScreen.tsx) ----------
+// ---------- New (task 28): SharingScreen (src/screens/SharingScreen/index.tsx) ----------
 // List detail's pinned header — Back, the title (serif 40/52), an owner's invite bar 14 under it —
 // over Hillside on band 0, then the roster on band 0's land: `People with access` (serif 24/32, 11
 // under the land's top), cards x 20–370 10 apart, padded 14/13; a 36 avatar, the name 13 after it,

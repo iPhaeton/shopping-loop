@@ -1,5 +1,5 @@
 /*
- * shopping-loop.com. Colours are the app's own (src/theme.ts): by day `surface`, `text` and
+ * shopping-loop.com. Colours are the app's own (src/theme/index.ts): by day `surface`, `text` and
  * `textSecondary`; by night `skyTop`, `text` and `textSecondary`. System fonts only — the site loads
  * nothing from another domain.
  */

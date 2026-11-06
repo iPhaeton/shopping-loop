@@ -6,7 +6,7 @@ status: current
 tags: [navigation, screens, testing]
 sources: [ai/tasks/1/implementation-log-step-1.md, ai/tasks/2/implementation-log-step-2.md, ai/tasks/3/implementation-log-step-1.md, ai/tasks/7-list-sharing/implementation-log-step-2.md, ai/tasks/14-account-screen/implementation-log-step-1.md, ai/tasks/17-user-names/implementation-log-step-1.md, ai/tasks/20-ux/implementation-log-step-3.md, ai/tasks/20-ux/implementation-log-step-4.md, ai/tasks/20-ux/implementation-log-step-5.md, ai/tasks/20-ux/implementation-log-step-6.md, ai/tasks/21-expo-sdk-57/implementation-log-step-1.md, ai/tasks/28-invitations/implementation-log-step-3.md, ai/tasks/28-invitations/implementation-log-step-4.md, 6ef87a2, 5ab9b85, 0508f98, ai/tasks/29-languages/implementation-log-step-2.md, e80388c]
 last_verified: 2026-11-06
-verify: ! grep -rqE 'useNavigation\(|useRoute\(' src/screens --include='*.tsx' --exclude='*.test.tsx' && grep -q 'Sharing: { listId: string }' src/navigation/types.ts && grep -q 'SetName: undefined;' src/navigation/types.ts && grep -q 'Notifications: undefined;' src/navigation/types.ts && grep -q 'BlockedPeople: undefined;' src/navigation/types.ts && grep -q "navigation.addListener('blur'" src/screens/NotificationsScreen.tsx && grep -A1 "navigation.addListener('focus'" src/screens/NotificationsScreen.tsx | grep -q 'if (!left.current) return;' && grep -q 'addListener: jest.fn(' src/screens/NotificationsScreen.test.tsx && grep -q 'right?: ReactNode;' src/components/ScreenHeader.tsx && test "$(grep -c '<Stack.Screen' src/navigation/RootNavigator.tsx)" = "$(grep -c 'headerShown: false' src/navigation/RootNavigator.tsx)" && ! grep -rq 'headerRight' src --include='*.tsx' --exclude='*.test.tsx' && grep -q 'onBack={() => navigation.goBack()}' src/screens/AccountScreen.tsx && grep -A2 "message: 'Back' })}" src/screens/SharingScreen.tsx | grep -qF 'onPress={() => navigation.goBack()}' && grep -q 'setOptions).toHaveBeenCalledWith(expect.objectContaining({ title:' src/screens/ListDetailScreen.test.tsx
+verify: ! grep -rqE 'useNavigation\(|useRoute\(' src/screens --include='*.tsx' --exclude='*.test.tsx' && grep -q 'Sharing: { listId: string }' src/navigation/types.ts && grep -q 'SetName: undefined;' src/navigation/types.ts && grep -q 'Notifications: undefined;' src/navigation/types.ts && grep -q 'BlockedPeople: undefined;' src/navigation/types.ts && grep -q "navigation.addListener('blur'" src/screens/NotificationsScreen/index.tsx && grep -A1 "navigation.addListener('focus'" src/screens/NotificationsScreen/index.tsx | grep -q 'if (!left.current) return;' && grep -q 'addListener: jest.fn(' src/screens/NotificationsScreen/index.test.tsx && grep -q 'right?: ReactNode;' src/components/ScreenHeader/index.tsx && test "$(grep -c '<Stack.Screen' src/navigation/RootNavigator/index.tsx)" = "$(grep -c 'headerShown: false' src/navigation/RootNavigator/index.tsx)" && ! grep -rq 'headerRight' src --include='*.tsx' --exclude='*.test.tsx' && grep -q 'onBack={() => navigation.goBack()}' src/screens/AccountScreen/index.tsx && grep -A2 "message: 'Back' })}" src/screens/SharingScreen/index.tsx | grep -qF 'onPress={() => navigation.goBack()}' && grep -q 'setOptions).toHaveBeenCalledWith(expect.objectContaining({ title:' src/screens/ListDetailScreen/index.test.tsx
 related: [navigate-reuses-only-the-focused-route, rntl-14-api-changes, queries-go-through-a11y-labels, react-native-screens-past-the-sdk-pin, expo-sdk-version, phone-is-the-product, maestro-drives-the-native-ui, list-headers-are-pinned-and-opaque, coding-rules]
 ---
 
@@ -17,22 +17,22 @@ route params: `RootStackParamList`, plus the per-screen prop types derived from 
 **Why it matters:** a component test renders a screen with a stub
 (`{ navigate: jest.fn(), setOptions: jest.fn(), goBack: jest.fn() }`) instead of standing up a
 whole `NavigationContainer`. See the header comment in
-[src/screens/ListsScreen.test.tsx](../../../src/screens/ListsScreen.test.tsx). `SharingScreen` also
+[src/screens/ListsScreen/index.test.tsx](../../../src/screens/ListsScreen/index.test.tsx). `SharingScreen` also
 takes `popToTop`, which sends you back when you remove your own membership.
 
 **A screen that reacts to coming back subscribes through the `navigation` prop too.**
-[NotificationsScreen](../../../src/screens/NotificationsScreen.tsx) listens to `blur` and `focus`
+[NotificationsScreen](../../../src/screens/NotificationsScreen/index.tsx) listens to `blur` and `focus`
 with `navigation.addListener` and reloads only on a focus that **follows a blur**: React Navigation
 emits `focus` when the screen is first pushed, while the mount read is still in flight, so reloading
 on every focus would read twice per visit. Its suite's stub supplies an `addListener` that records
 listeners and returns an unsubscribe, plus an `emit('blur' | 'focus')` helper to fire them.
 
 **No screen has a native header, and none hands a control to the navigator (since task 20 step 5).**
-In [RootNavigator.tsx](../../../src/navigation/RootNavigator.tsx) all nine routes (Chat is registered only when `chatAvailable()`) carry
+In [RootNavigator.tsx](../../../src/navigation/RootNavigator/index.tsx) all nine routes (Chat is registered only when `chatAvailable()`) carry
 `headerShown: false`, and the stack's `screenOptions` hold only `contentStyle`. Each screen draws
 its own header inside its own scrolling tree: the round search, bell and Account buttons on Lists;
 Back, the Rename/Share pills and the serif title on List detail; on Account, Notifications and
-Blocked people a [ScreenHeader](../../../src/components/ScreenHeader.tsx) — a round `Back` over the
+Blocked people a [ScreenHeader](../../../src/components/ScreenHeader/index.tsx) — a round `Back` over the
 serif title, with an optional `right` node opposite Back (Notifications' `Blocked people` pill); and
 on Sharing, since task 20 step 6, the same `Back` `IconButton` and title drawn inline in its pinned
 header ([list-headers-are-pinned-and-opaque](list-headers-are-pinned-and-opaque.md)), its

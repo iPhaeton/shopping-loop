@@ -5,14 +5,14 @@ type: gotcha
 status: current
 tags: [ios, styling, text-input, fabric]
 sources: [ai/tasks/20-ux/implementation-log-step-1.md, ai/tasks/20-ux/implementation-log-step-5.md, ai/tasks/20-ux/implementation-log-step-6.md]
-last_verified: 2026-10-14
-verify: for f in $(grep -rl '<TextInput' src --include='*.tsx' | grep -v '\.test\.'); do grep -q 'letterSpacing: 0' "$f" || exit 1; done; grep -qE 'letterSpacing: [1-9]' src/screens/SignInScreen.tsx
+last_verified: 2026-11-06
+verify: for f in $(grep -rl '<TextInput' src --include='*.tsx' | grep -v '\.test\.'); do grep -q 'letterSpacing: 0' "$f" || exit 1; done; grep -qE 'letterSpacing: [1-9]' src/screens/SignInScreen/index.tsx
 related: [theme-tokens-only, phone-is-the-product]
 indexed: false
 ---
 
 **Symptom, iOS only:** once the sign-in code field (`codeField` in
-[SignInScreen](../../../src/screens/SignInScreen.tsx), `letterSpacing: 12` since task 20 step 5,
+[SignInScreen](../../../src/screens/SignInScreen/index.tsx), `letterSpacing: 12` since task 20 step 5,
 measured off the mockup) has existed in a JS session, other inputs' placeholders render spaced out —
 `N e w  l i s t  n a m e`, `Y o u r  n a m e`. Reproduced on the iPhone 17e: sign out → code phase →
 sign in → the Lists placeholder is spaced.
@@ -22,8 +22,8 @@ next style simply *omits* `letterSpacing`. Leaving the key out is not the same a
 
 **Fix, and the rule:** every style on a raw `TextInput` sets `letterSpacing: 0` explicitly, with a
 comment saying why. An agent tidying styles will read it as noise — it is not. Since step 5 there
-are two raw inputs: [TextField](../../../src/components/TextField.tsx), which every form field
-(sign-in, set-name, Account) goes through, and [AddBar](../../../src/components/AddBar.tsx), which
+are two raw inputs: [TextField](../../../src/components/TextField/index.tsx), which every form field
+(sign-in, set-name, Account) goes through, and [AddBar](../../../src/components/AddBar/index.tsx), which
 every bar does — Sharing's invite field too, since task 20 step 6. `TextField` sets the 0 in its
 base style and lays the caller's `style` over it, which is how the code field gets its 12 and
 nobody else does. A new input should go through `TextField` or `AddBar`; a new raw `<TextInput>`

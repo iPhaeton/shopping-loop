@@ -4,9 +4,9 @@ title: A queued write can land on something in the bin — `target_deleted` is n
 type: decision
 status: current
 tags: [state, persistence, offline, supabase, deletion, architecture]
-sources: [ai/tasks/9-deletion/implementation-log-step-1.md, ai/tasks/18-share-by-name/implementation-log-step-1.md, ai/tasks/23-list-limits/implementation-log-step-1.md, ai/tasks/23-list-limits/implementation-log-step-2.md, ai/tasks/24-search-and-sort/implementation-log-step-2.md, ai/suggestions/deletion.md, supabase/migrations/20260910000000_deletion.sql, src/state/restorePlan.ts, src/state/useBlockedWrites.ts, src/state/useOutbox.ts, src/lib/listsApi.ts]
-last_verified: 2026-10-14
-verify: grep -q "create type public.write_outcome as enum ('applied', 'target_deleted');" supabase/migrations/20260910000000_deletion.sql && grep -q "verdict === 'ok' && outcome === 'target_deleted'" src/state/useOutbox.ts && grep -B6 'setBlocked({ op' src/state/useOutbox.ts | grep -q 'await hydrate();' && grep -B4 'setBlocked({ op' src/state/useOutbox.ts | grep -q 'await fetchMissingTarget(op, loaded);' && grep -q '?? (await loadList(listId))' src/state/useOutbox.ts && grep -q 'queueFirst(queue.current, restore)' src/state/useBlockedWrites.ts && grep -q 'restorePlan(lists, blocked).length > 0' src/state/useBlockedWrites.ts && grep -q "rpc('add_item'" src/lib/listsApi.ts && grep -q "rpc('rename_list'" src/lib/listsApi.ts && awk '/create function public.set_item_done/,/^\$\$;/' supabase/migrations/20260910000000_deletion.sql | grep -E "raise exception|return 'target_deleted'" | tail -2 | head -1 | grep -q 'raise exception'
+sources: [ai/tasks/9-deletion/implementation-log-step-1.md, ai/tasks/18-share-by-name/implementation-log-step-1.md, ai/tasks/23-list-limits/implementation-log-step-1.md, ai/tasks/23-list-limits/implementation-log-step-2.md, ai/tasks/24-search-and-sort/implementation-log-step-2.md, ai/suggestions/deletion.md, supabase/migrations/20260910000000_deletion.sql, src/state/restorePlan/index.ts, src/state/useBlockedWrites.ts, src/state/useOutbox/index.ts, src/lib/listsApi/index.ts]
+last_verified: 2026-11-06
+verify: grep -q "create type public.write_outcome as enum ('applied', 'target_deleted');" supabase/migrations/20260910000000_deletion.sql && grep -q "verdict === 'ok' && outcome === 'target_deleted'" src/state/useOutbox/index.ts && grep -B6 'setBlocked({ op' src/state/useOutbox/index.ts | grep -q 'await hydrate();' && grep -B4 'setBlocked({ op' src/state/useOutbox/index.ts | grep -q 'await fetchMissingTarget(op, loaded);' && grep -q '?? (await loadList(listId))' src/state/useOutbox/index.ts && grep -q 'queueFirst(queue.current, restore)' src/state/useBlockedWrites.ts && grep -q 'restorePlan(lists, blocked).length > 0' src/state/useBlockedWrites.ts && grep -q "rpc('add_item'" src/lib/listsApi/index.ts && grep -q "rpc('rename_list'" src/lib/listsApi/index.ts && awk '/create function public.set_item_done/,/^\$\$;/' supabase/migrations/20260910000000_deletion.sql | grep -E "raise exception|return 'target_deleted'" | tail -2 | head -1 | grep -q 'raise exception'
 related: [deletion-is-a-tombstone, writes-retry-from-an-outbox, refused-writes-return-zero-rows, server-stamps-done-at, first-fetch-replaces-list-state, list-data-scoped-by-rls, queries-go-through-a11y-labels, session-revoked-write-redirects, limit-checks-pass-an-applied-resend]
 indexed: false
 ---
@@ -20,14 +20,14 @@ create type public.write_outcome as enum ('applied', 'target_deleted');
 ```
 
 `set_item_done`, `add_item` and `rename_list` return it. In
-[listsApi](../../../src/lib/listsApi.ts) `target_deleted` rides along with **`verdict: 'ok'`** — the
+[listsApi](../../../src/lib/listsApi/index.ts) `target_deleted` rides along with **`verdict: 'ok'`** — the
 request was accepted, the caller was allowed to make it, there was simply nothing live for it to land
 on. Classifying it `permanent` was the first attempt and is wrong: `dropDependents` would throw away
 the tick queued behind an add, so "keep my change" would restore the item unticked.
 
 **The server reports the fact; the client decides what to offer, from the role it already holds.**
 `write_outcome` says nothing about who may restore what.
-[restorePlan](../../../src/state/restorePlan.ts) answers that from `list.role`, which is the division
+[restorePlan](../../../src/state/restorePlan/index.ts) answers that from `list.role`, which is the division
 this codebase already keeps everywhere: roles choose which controls exist, never whether a write is
 allowed ([list-data-scoped-by-rls](list-data-scoped-by-rls.md)). So an owner is offered *"That list is
 in the bin. Restore it and keep your change?"* and a writer's write drops quietly, with no role logic
@@ -50,7 +50,7 @@ duplicated into a return value that could not enforce it anyway.
   elsewhere usually lands on page 1 — but not once more than a page of lists has been binned since
   (rare, not impossible); and an item is missing whenever its list's items were never opened, which
   is most blocked writes on items. So `fetchMissingTarget`
-  ([useOutbox.ts](../../../src/state/useOutbox.ts)) reads each by id before the announcement — the
+  ([useOutbox.ts](../../../src/state/useOutbox/index.ts)) reads each by id before the announcement — the
   list through `loadList`, then the item through `fetchItem` — and skipping either brings back the
   same silent discard. "fetches the list a blocked write landed on when the bin pages do not reach
   it" fails without the list read.
@@ -60,7 +60,7 @@ duplicated into a return value that could not enforce it anyway.
   item and asks a user who has already said yes to say it twice. `restoreBlocked`/`discardBlocked` and
   the auto-discard effect live in [useBlockedWrites.ts](../../../src/state/useBlockedWrites.ts), an ad
   hoc extraction from `ListsContext.tsx`; the `flush` loop that produces `blocked` in the first place
-  moved separately, into [useOutbox.ts](../../../src/state/useOutbox.ts) — the two hooks talk through
+  moved separately, into [useOutbox.ts](../../../src/state/useOutbox/index.ts) — the two hooks talk through
   `stuck`, `hydrate` and `flush` passed in as params, not a shared file.
 
 **An empty plan means discard, and that is a mechanism rather than a rendering choice.** When

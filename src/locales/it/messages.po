@@ -13,102 +13,102 @@ msgid ", "
 msgstr ", "
 
 #. A refusal from the server when a name is too short, under the name field on Set name and Account (# is the minimum, 3). The English is the database's own words, lowercase with no full stop: write a natural sentence, capitalised and punctuated as your language's UI would be.
-#: src/lib/serverMessages.ts
+#: src/lib/serverMessages/index.ts
 msgid "{characters, plural, other {please enter at least # characters}}"
 msgstr "{characters, plural, one {Inserisci almeno # carattere.} many {Inserisci almeno # caratteri.} other {Inserisci almeno # caratteri.}}"
 
 #. A link that is waiting before it can send another code. # is a countdown in seconds; "s" abbreviates seconds.
-#: src/screens/SignInScreen.tsx
+#: src/screens/SignInScreen/index.tsx
 msgid "{cooldown, plural, other {Resend code in #s}}"
 msgstr "{cooldown, plural, one {Invia di nuovo il codice tra # s} many {Invia di nuovo il codice tra # s} other {Invia di nuovo il codice tra # s}}"
 
 #. Title when a search of a list's items loaded so far finds nothing; the rest are still to load. # is how many were searched.
-#: src/lib/searchCopy.ts
+#: src/lib/searchCopy/index.ts
 msgid "{count, plural, other {No matches in the # loaded items}}"
 msgstr "{count, plural, one {Nessun risultato in # articolo caricato} many {Nessun risultato nei # articoli caricati} other {Nessun risultato nei # articoli caricati}}"
 
 #. Title when a search of the lists loaded so far finds nothing; the rest are still to load. # is how many were searched.
-#: src/lib/searchCopy.ts
+#: src/lib/searchCopy/index.ts
 msgid "{count, plural, other {No matches in the # loaded lists}}"
 msgstr "{count, plural, one {Nessun risultato in # lista caricata} many {Nessun risultato nelle # liste caricate} other {Nessun risultato nelle # liste caricate}}"
 
 #. Under the search field when the rest of a list's items could not load (offline). # is how many were searched.
-#: src/lib/searchCopy.ts
+#: src/lib/searchCopy/index.ts
 msgid "{count, plural, other {Searched the # loaded items. The rest need a connection.}}"
 msgstr "{count, plural, one {Ricerca effettuata in # articolo caricato. Per gli altri serve una connessione.} many {Ricerca effettuata tra i # articoli caricati. Per gli altri serve una connessione.} other {Ricerca effettuata tra i # articoli caricati. Per gli altri serve una connessione.}}"
 
 #. Under the search field when the rest of the lists could not load (offline). # is how many were searched.
-#: src/lib/searchCopy.ts
+#: src/lib/searchCopy/index.ts
 msgid "{count, plural, other {Searched the # loaded lists. The rest need a connection.}}"
 msgstr "{count, plural, one {Ricerca effettuata in # lista caricata. Per le altre serve una connessione.} many {Ricerca effettuata tra le # liste caricate. Per le altre serve una connessione.} other {Ricerca effettuata tra le # liste caricate. Per le altre serve una connessione.}}"
 
 #. Under the search field when only a list's first items could be searched: there are too many to load. # is how many.
-#: src/lib/searchCopy.ts
+#: src/lib/searchCopy/index.ts
 msgid "{count, plural, other {Searched the first # items.}}"
 msgstr "{count, plural, one {Ricerca effettuata nel primo articolo.} many {Ricerca effettuata nei primi # articoli.} other {Ricerca effettuata nei primi # articoli.}}"
 
 #. Under the search field when only the first lists could be searched: there are too many to load. # is how many.
-#: src/lib/searchCopy.ts
+#: src/lib/searchCopy/index.ts
 msgid "{count, plural, other {Searched the first # lists.}}"
 msgstr "{count, plural, one {Ricerca effettuata nella prima lista.} many {Ricerca effettuata nelle prime # liste.} other {Ricerca effettuata nelle prime # liste.}}"
 
 #. Under the search field while the rest of a list's items load in the background. # is how many are loaded so far.
-#: src/lib/searchCopy.ts
+#: src/lib/searchCopy/index.ts
 msgid "{count, plural, other {Searching # loaded items · loading the rest…}}"
 msgstr "{count, plural, one {Ricerca in # articolo caricato · caricamento degli altri…} many {Ricerca tra # articoli caricati · caricamento degli altri…} other {Ricerca tra # articoli caricati · caricamento degli altri…}}"
 
 #. Under the search field while the rest of the lists load in the background. # is how many are loaded so far.
-#: src/lib/searchCopy.ts
+#: src/lib/searchCopy/index.ts
 msgid "{count, plural, other {Searching # loaded lists · loading the rest…}}"
 msgstr "{count, plural, one {Ricerca in # lista caricata · caricamento delle altre…} many {Ricerca tra # liste caricate · caricamento delle altre…} other {Ricerca tra # liste caricate · caricamento delle altre…}}"
 
 #. Under the sort buttons when the rest of a list's items could not load (offline). # is how many were sorted.
-#: src/lib/searchCopy.ts
+#: src/lib/searchCopy/index.ts
 msgid "{count, plural, other {Sorted the # loaded items. The rest need a connection.}}"
 msgstr "{count, plural, one {Ordinato # articolo caricato. Per gli altri serve una connessione.} many {Ordinati i # articoli caricati. Per gli altri serve una connessione.} other {Ordinati i # articoli caricati. Per gli altri serve una connessione.}}"
 
 #. Under the sort buttons when the rest of the lists could not load (offline). # is how many were sorted.
-#: src/lib/searchCopy.ts
+#: src/lib/searchCopy/index.ts
 msgid "{count, plural, other {Sorted the # loaded lists. The rest need a connection.}}"
 msgstr "{count, plural, one {Ordinata # lista caricata. Per le altre serve una connessione.} many {Ordinate le # liste caricate. Per le altre serve una connessione.} other {Ordinate le # liste caricate. Per le altre serve una connessione.}}"
 
 #. Under the sort buttons when only a list's first items could be sorted: there are too many to load. # is how many.
-#: src/lib/searchCopy.ts
+#: src/lib/searchCopy/index.ts
 msgid "{count, plural, other {Sorted the first # items.}}"
 msgstr "{count, plural, one {Ordinato il primo articolo.} many {Ordinati i primi # articoli.} other {Ordinati i primi # articoli.}}"
 
 #. Under the sort buttons when only the first lists could be sorted: there are too many to load. # is how many.
-#: src/lib/searchCopy.ts
+#: src/lib/searchCopy/index.ts
 msgid "{count, plural, other {Sorted the first # lists.}}"
 msgstr "{count, plural, one {Ordinata la prima lista.} many {Ordinate le prime # liste.} other {Ordinate le prime # liste.}}"
 
 #. Under the sort buttons while the rest of a list's items load in the background. # is how many are loaded so far.
-#: src/lib/searchCopy.ts
+#: src/lib/searchCopy/index.ts
 msgid "{count, plural, other {Sorting # loaded items · loading the rest…}}"
 msgstr "{count, plural, one {Ordinamento di # articolo caricato · caricamento degli altri…} many {Ordinamento di # articoli caricati · caricamento degli altri…} other {Ordinamento di # articoli caricati · caricamento degli altri…}}"
 
 #. Under the sort buttons while the rest of the lists load in the background. # is how many are loaded so far.
-#: src/lib/searchCopy.ts
+#: src/lib/searchCopy/index.ts
 msgid "{count, plural, other {Sorting # loaded lists · loading the rest…}}"
 msgstr "{count, plural, one {Ordinamento di # lista caricata · caricamento delle altre…} many {Ordinamento di # liste caricate · caricamento delle altre…} other {Ordinamento di # liste caricate · caricamento delle altre…}}"
 
 #. How long ago something happened, in whole days, abbreviated: short, small print beside other text.
-#: src/lib/ago.ts
+#: src/lib/ago/index.ts
 msgid "{days, plural, other {# d ago}}"
 msgstr "{days, plural, one {# g fa} many {# g fa} other {# g fa}}"
 
 #. Under the title when a list's bin is empty: how long deleted items are kept. # is a number of days (30).
-#: src/screens/ListDetailScreen.tsx
+#: src/screens/ListDetailScreen/index.tsx
 msgid "{days, plural, other {Deleted items wait here for # days.}}"
 msgstr "{days, plural, one {Gli articoli eliminati restano qui per # giorno.} many {Gli articoli eliminati restano qui per # giorni.} other {Gli articoli eliminati restano qui per # giorni.}}"
 
 #. Under the title when the bin of lists is empty: how long deleted lists are kept. # is a number of days (30).
-#: src/screens/ListsScreen.tsx
+#: src/screens/ListsScreen/index.tsx
 msgid "{days, plural, other {Deleted lists wait here for # days.}}"
 msgstr "{days, plural, one {Le liste eliminate restano qui per # giorno.} many {Le liste eliminate restano qui per # giorni.} other {Le liste eliminate restano qui per # giorni.}}"
 
 #. How long ago something happened, in whole hours, abbreviated: short, small print beside other text.
-#: src/lib/ago.ts
+#: src/lib/ago/index.ts
 msgid "{hours, plural, other {# h ago}}"
 msgstr "{hours, plural, one {# h fa} many {# h fa} other {# h fa}}"
 
@@ -123,161 +123,161 @@ msgid "{list} sorted by date"
 msgstr ""
 
 #. VoiceOver only: a list someone else shared with this person. {listName} is the list's name as typed: never inflect it.
-#: src/components/ListRow.tsx
+#: src/components/ListRow/index.tsx
 msgid "{listName}, shared with you"
 msgstr "{listName}, condivisa con te"
 
 #. A refusal from the server on the Sharing screen: the member being made an owner already owns the most lists allowed (# is that limit, 100). "they" is one person whose gender is unknown: avoid gendered forms. The English is the database's own words, lowercase with no full stop: write a natural sentence, capitalised and punctuated as your language's UI would be.
-#: src/lib/serverMessages.ts
+#: src/lib/serverMessages/index.ts
 msgid "{max, plural, other {they already own # lists}}"
 msgstr "{max, plural, one {Questa persona è già proprietaria di # lista.} many {Questa persona è già proprietaria di # liste.} other {Questa persona è già proprietaria di # liste.}}"
 
 #. A refusal from the server on the Sharing screen: the person is already a member of the most lists allowed (# is that limit, 1,000). "they" is one person whose gender is unknown: avoid gendered forms. The English is the database's own words, lowercase with no full stop: write a natural sentence, capitalised and punctuated as your language's UI would be.
-#: src/lib/serverMessages.ts
+#: src/lib/serverMessages/index.ts
 msgid "{max, plural, other {they are already on # lists}}"
 msgstr "{max, plural, one {Questa persona fa già parte di # lista.} many {Questa persona fa già parte di # liste.} other {Questa persona fa già parte di # liste.}}"
 
 #. A refusal from the server: the list holds the most items allowed (# is that limit, 1,000). Rarely shown; the app usually says this in its own words. The English is the database's own words, lowercase with no full stop: write a natural sentence, capitalised and punctuated as your language's UI would be.
-#: src/lib/serverMessages.ts
+#: src/lib/serverMessages/index.ts
 msgid "{max, plural, other {this list already has # items}}"
 msgstr "{max, plural, one {Questa lista contiene già # articolo.} many {Questa lista contiene già # articoli.} other {Questa lista contiene già # articoli.}}"
 
 #. Shown when a list holds the most items allowed (# is that limit, 1,000).
-#: src/lib/limits.ts
+#: src/lib/limits/index.ts
 msgid "{max, plural, other {This list is full: # items at most.}}"
 msgstr "{max, plural, one {Questa lista è piena: massimo # articolo.} many {Questa lista è piena: massimo # articoli.} other {Questa lista è piena: massimo # articoli.}}"
 
 #. Shown when the person owns the most lists allowed (# is that limit, 100).
-#: src/lib/limits.ts
+#: src/lib/limits/index.ts
 msgid "{max, plural, other {You own # lists. Delete one or hand one over to make room.}}"
 msgstr "{max, plural, one {Possiedi # lista. Eliminala o trasferiscila per fare spazio.} many {Possiedi # liste. Eliminane una o trasferiscine una per fare spazio.} other {Possiedi # liste. Eliminane una o trasferiscine una per fare spazio.}}"
 
 #. Shown when the person is a member of the most lists allowed, their own and shared ones (# is that limit, 1,000).
-#: src/lib/limits.ts
+#: src/lib/limits/index.ts
 msgid "{max, plural, other {You're on # lists. Delete or leave one to make room.}}"
 msgstr "{max, plural, one {Fai parte di # lista. Eliminala o abbandonala per fare spazio.} many {Fai parte di # liste. Eliminane una o abbandonane una per fare spazio.} other {Fai parte di # liste. Eliminane una o abbandonane una per fare spazio.}}"
 
 #. How long ago something happened, in whole minutes, abbreviated: short, small print beside other text.
-#: src/lib/ago.ts
+#: src/lib/ago/index.ts
 msgid "{minutes, plural, other {# min ago}}"
 msgstr "{minutes, plural, one {# min fa} many {# min fa} other {# min fa}}"
 
 #. "Sign in with Apple" is Apple's feature: use the name Apple uses in this language. # is a number of minutes (5).
-#: src/lib/appleSignIn.ts
+#: src/lib/appleSignIn/index.ts
 msgid "{minutes, plural, other {Sign in with Apple needs a few minutes to reset. Try again in # minutes.}}"
 msgstr "{minutes, plural, one {Accedi con Apple ha bisogno di qualche minuto per reimpostarsi. Riprova tra # minuto.} many {Accedi con Apple ha bisogno di qualche minuto per reimpostarsi. Riprova tra # minuti.} other {Accedi con Apple ha bisogno di qualche minuto per reimpostarsi. Riprova tra # minuti.}}"
 
 #. The person's own row among a list's members. {name} is a person's name as they typed it: never inflect it. Their gender is unknown, so avoid a gendered past tense.
-#: src/screens/SharingScreen.tsx
+#: src/screens/SharingScreen/index.tsx
 msgid "{name} (you)"
 msgstr "{name} (tu)"
 
 #. A notification: someone accepted this person's invitation to a list. {name} is a person's name as they typed it: never inflect it. Their gender is unknown, so avoid a gendered past tense; use a present tense, a passive or a label form. {listName} is the list's name as typed: never inflect it.
-#: src/screens/NotificationsScreen.tsx
+#: src/screens/NotificationsScreen/index.tsx
 msgid "{name} accepted your invitation to {listName}"
 msgstr "{name} ha accettato il tuo invito a {listName}"
 
 #. A notification: someone declined this person's invitation to a list. {name} is a person's name as they typed it: never inflect it. Their gender is unknown, so avoid a gendered past tense; use a present tense, a passive or a label form. {listName} is the list's name as typed: never inflect it.
-#: src/screens/NotificationsScreen.tsx
+#: src/screens/NotificationsScreen/index.tsx
 msgid "{name} declined your invitation to {listName}"
 msgstr "{name} ha rifiutato il tuo invito a {listName}"
 
 #. A notification: someone invited this person to a list. {name} is a person's name as they typed it: never inflect it. Their gender is unknown, so avoid a gendered past tense; use a present tense, a passive or a label form. {listName} is the list's name as typed: never inflect it.
-#: src/screens/NotificationsScreen.tsx
+#: src/screens/NotificationsScreen/index.tsx
 msgid "{name} invited you to {listName}"
 msgstr "{name} ti invita a {listName}"
 
 #. The confirm before blocking the person who sent an invitation. {name} is a person's name as they typed it: never inflect it. Their gender is unknown, so avoid a gendered past tense; use a present tense, a passive or a label form. “Blocked people” is the name of that screen: use its translation.
-#: src/screens/NotificationsScreen.tsx
+#: src/screens/NotificationsScreen/index.tsx
 msgid "{name} will be told you declined, and you won't see invitations from them any more. Unblock them any time under Blocked people."
 msgstr "{name} saprà che hai rifiutato e non vedrai più i suoi inviti. Puoi sbloccare questa persona quando vuoi in Persone bloccate."
 
 #. The confirm before removing someone from a list: what it costs them. {name} is a person's name as they typed it: never inflect it. Their gender is unknown, so avoid a gendered past tense.
-#: src/screens/SharingScreen.tsx
+#: src/screens/SharingScreen/index.tsx
 msgid "{name} will lose access to this list until someone invites them again."
 msgstr "{name} perderà l’accesso a questa lista finché non riceverà un nuovo invito."
 
 #. The confirm before withdrawing an invitation. {name} is a person's name as they typed it: never inflect it. Their gender is unknown, so avoid a gendered past tense. Phrase it so the name needs no ending.
-#: src/screens/SharingScreen.tsx
+#: src/screens/SharingScreen/index.tsx
 msgid "{name}'s invitation will be withdrawn."
 msgstr "L’invito per {name} verrà ritirato."
 
 #. VoiceOver only: two sort orders in priority order, e.g. "to do first, then A to Z".
-#: src/lib/searchCopy.ts
+#: src/lib/searchCopy/index.ts
 msgid "{order}, then {next}"
 msgstr "{order}, poi {next}"
 
 #. A quiet banner while changes made offline wait to be sent. # is how many changes.
-#: src/components/SyncBanner.tsx
+#: src/components/SyncBanner/index.tsx
 msgid "{pending, plural, one {# change will sync when you're back online} other {# changes will sync when you're back online}}"
 msgstr "{pending, plural, one {# modifica verrà sincronizzata quando tornerai online} many {# modifiche verranno sincronizzate quando tornerai online} other {# modifiche verranno sincronizzate quando tornerai online}}"
 
 #. Under the email field on the sign-in screen: a new code was asked for too soon after the last one. # is how many seconds are left, and can be 0.
-#: src/lib/serverMessages.ts
+#: src/lib/serverMessages/index.ts
 msgid "{seconds, plural, other {For security purposes, you can only request this after # seconds.}}"
 msgstr "{seconds, plural, one {Per motivi di sicurezza, puoi richiederlo solo tra # secondo.} many {Per motivi di sicurezza, puoi richiederlo solo tra # secondi.} other {Per motivi di sicurezza, puoi richiederlo solo tra # secondi.}}"
 
 #. Under the search field when the rest of the lists could not load (offline). {loaded} is how many were searched; # is the approximate total.
-#: src/lib/searchCopy.ts
+#: src/lib/searchCopy/index.ts
 msgid "{total, plural, other {Searched {loaded} of # lists. The rest need a connection.}}"
 msgstr "{total, plural, one {Ricerca effettuata su {loaded} di # lista. Per le altre serve una connessione.} many {Ricerca effettuata su {loaded} di # liste. Per le altre serve una connessione.} other {Ricerca effettuata su {loaded} di # liste. Per le altre serve una connessione.}}"
 
 #. Under the search field while the rest of the lists load in the background. {loaded} is how many are loaded so far; # is the approximate total.
-#: src/lib/searchCopy.ts
+#: src/lib/searchCopy/index.ts
 msgid "{total, plural, other {Searching {loaded} of # lists · loading the rest…}}"
 msgstr "{total, plural, one {Ricerca su {loaded} di # lista · caricamento delle altre…} many {Ricerca su {loaded} di # liste · caricamento delle altre…} other {Ricerca su {loaded} di # liste · caricamento delle altre…}}"
 
 #. Under the sort buttons when the rest of the lists could not load (offline). {loaded} is how many were sorted; # is the approximate total.
-#: src/lib/searchCopy.ts
+#: src/lib/searchCopy/index.ts
 msgid "{total, plural, other {Sorted {loaded} of # lists. The rest need a connection.}}"
 msgstr "{total, plural, one {Ordinamento effettuato su {loaded} di # lista. Per le altre serve una connessione.} many {Ordinamento effettuato su {loaded} di # liste. Per le altre serve una connessione.} other {Ordinamento effettuato su {loaded} di # liste. Per le altre serve una connessione.}}"
 
 #. Under the sort buttons while the rest of the lists load in the background. {loaded} is how many are loaded so far; # is the approximate total.
-#: src/lib/searchCopy.ts
+#: src/lib/searchCopy/index.ts
 msgid "{total, plural, other {Sorting {loaded} of # lists · loading the rest…}}"
 msgstr "{total, plural, one {Ordinamento di {loaded} di # lista · caricamento delle altre…} many {Ordinamento di {loaded} di # liste · caricamento delle altre…} other {Ordinamento di {loaded} di # liste · caricamento delle altre…}}"
 
 #. VoiceOver only: the bell button's value, how many notifications are unread. # is that number.
-#: src/screens/ListsScreen.tsx
+#: src/screens/ListsScreen/index.tsx
 msgid "{unreadCount, plural, other {# unread}}"
 msgstr "{unreadCount, plural, one {# non letta} many {# non lette} other {# non lette}}"
 
 #. A refusal from the server on the Sharing screen: removing or demoting this owner would leave the list with none. The English is the database's own words, lowercase with no full stop: write a natural sentence, capitalised and punctuated as your language's UI would be.
-#: src/lib/serverMessages.ts
+#: src/lib/serverMessages/index.ts
 msgid "a list must keep at least one owner"
 msgstr "Una lista deve avere almeno un proprietario."
 
 #. Under the members, for a list's only owner: why they cannot leave or step down.
-#: src/screens/SharingScreen.tsx
+#: src/screens/SharingScreen/index.tsx
 msgid "A list must keep at least one owner."
 msgstr "Una lista deve avere almeno un proprietario."
 
 #. VoiceOver only: a sort order, alphabetical.
 #. VoiceOver only: a sort order, alphabetical.
-#: src/components/SortButtons.tsx
-#: src/lib/searchCopy.ts
+#: src/components/SortButtons/index.tsx
+#: src/lib/searchCopy/index.ts
 msgid "A to Z"
 msgstr "Dalla A alla Z"
 
 #. Sort button, alphabetical: the first and last letters of the alphabet. Fits about 10 characters.
 #. Sort button, alphabetical: the first and last letters of the alphabet. Fits about 10 characters.
-#: src/components/SortButtons.tsx
+#: src/components/SortButtons/index.tsx
 #: src/state/chatNotes.ts
 msgid "A–Z"
 msgstr "A–Z"
 
 #. Button (verb) on an invitation: joins the list. Fits about 12 characters, half of a row.
-#: src/screens/NotificationsScreen.tsx
+#: src/screens/NotificationsScreen/index.tsx
 msgid "Accept"
 msgstr "Accetta"
 
 #. VoiceOver only: the Accept button on an invitation. {listName} is the list's name as typed: never inflect it.
-#: src/screens/NotificationsScreen.tsx
+#: src/screens/NotificationsScreen/index.tsx
 msgid "Accept invitation to {listName}"
 msgstr "Accetta l’invito a {listName}"
 
 #. The Accept button while the answer is being sent. Fits about 12 characters.
-#: src/screens/NotificationsScreen.tsx
+#: src/screens/NotificationsScreen/index.tsx
 msgid "Accepting…"
 msgstr "Accetto…"
 
@@ -285,30 +285,30 @@ msgstr "Accetto…"
 #. The Account screen's title, and the label of the button that opens it.
 #. The Account screen's title, and the label of the button that opens it.
 #. The Account screen's title, and the label of the button that opens it.
-#: src/navigation/RootNavigator.tsx
-#: src/screens/AccountScreen.tsx
-#: src/screens/ListsScreen.tsx
+#: src/navigation/RootNavigator/index.tsx
+#: src/screens/AccountScreen/index.tsx
+#: src/screens/ListsScreen/index.tsx
 #: src/state/chatNotes.ts
 msgid "Account"
 msgstr "Account"
 
 #. Button (verb) beside the field: adds the item typed to the list. Fits about 10 characters.
-#: src/screens/ListDetailScreen.tsx
+#: src/screens/ListDetailScreen/index.tsx
 msgid "Add"
 msgstr "Aggiungi"
 
 #. Placeholder of the field where a new item is typed.
-#: src/screens/ListDetailScreen.tsx
+#: src/screens/ListDetailScreen/index.tsx
 msgid "Add an item"
 msgstr "Aggiungi un articolo"
 
 #. An example request to the AI assistant, on a new chat: tapping it puts it in the box to edit and send. Fits about 30 characters (26 in Cyrillic): one pill wide. A request a person would type; it names no list and no person.
-#: src/screens/ChatScreen.tsx
+#: src/screens/ChatScreen/index.tsx
 msgid "Add milk and eggs to my list"
 msgstr ""
 
 #. Under the title of an empty list, for someone who can add to it.
-#: src/screens/ListDetailScreen.tsx
+#: src/screens/ListDetailScreen/index.tsx
 msgid "Add your first item above."
 msgstr "Aggiungi il primo articolo qui sopra."
 
@@ -318,53 +318,53 @@ msgid "AI assistant"
 msgstr ""
 
 #. Label (noun) of the picker that chooses the light theme, the dark theme, or Auto.
-#: src/screens/AccountScreen.tsx
+#: src/screens/AccountScreen/index.tsx
 msgid "Appearance"
 msgstr "Aspetto"
 
 #. An error from the server, on Account when deleting an account: Apple could not be reached.
-#: src/lib/serverMessages.ts
+#: src/lib/serverMessages/index.ts
 msgid "Apple couldn't be reached. Try again in a minute."
 msgstr "Impossibile contattare Apple. Riprova tra un minuto."
 
 #. An error from the server: Apple refused to confirm the person signing in.
-#: src/lib/serverMessages.ts
+#: src/lib/serverMessages/index.ts
 msgid "Apple didn't confirm it's you. Try again."
 msgstr "Apple non ha confermato la tua identità. Riprova."
 
 #. Shown when Apple sign-in failed and could not recover by itself; trying again later may work.
-#: src/lib/appleSignIn.ts
+#: src/lib/appleSignIn/index.ts
 msgid "Apple sign-in couldn't finish. Try again in a minute."
 msgstr "Impossibile completare l’accesso con Apple. Riprova tra un minuto."
 
 #. An error from the server while finishing Apple sign-in: the code Apple gave the app did not arrive.
-#: src/lib/serverMessages.ts
+#: src/lib/serverMessages/index.ts
 msgid "Apple's sign-in code is missing. Try again."
 msgstr "Manca il codice di accesso di Apple. Riprova."
 
 #. Under a pending invitation: the role it offers, can only see the list. Short, small print.
-#: src/screens/NotificationsScreen.tsx
+#: src/screens/NotificationsScreen/index.tsx
 msgid "as a reader"
 msgstr "come lettore"
 
 #. Under a pending invitation: the role it offers, can add and change items. Short, small print.
-#: src/screens/NotificationsScreen.tsx
+#: src/screens/NotificationsScreen/index.tsx
 msgid "as a writer"
 msgstr "come editor"
 
 #. Under a pending invitation: the role it offers, can also share, rename and delete the list. Short, small print.
-#: src/screens/NotificationsScreen.tsx
+#: src/screens/NotificationsScreen/index.tsx
 msgid "as an owner"
 msgstr "come proprietario"
 
 #. Placeholder of the box the message to the AI assistant is typed in. Fits about 30 characters on one line.
-#: src/screens/ChatScreen.tsx
+#: src/screens/ChatScreen/index.tsx
 msgid "Ask about your lists"
 msgstr ""
 
 #. Appearance picker option: switches between the light and dark themes at sunrise and sunset. Fits about 8 characters, one of three equal segments.
 #. Appearance picker option: switches between the light and dark themes at sunrise and sunset. Fits about 8 characters, one of three equal segments.
-#: src/screens/AccountScreen.tsx
+#: src/screens/AccountScreen/index.tsx
 #: src/state/chatNotes.ts
 msgid "Auto"
 msgstr "Auto"
@@ -373,32 +373,32 @@ msgstr "Auto"
 #. VoiceOver only: the round arrow button that goes back to the previous screen.
 #. VoiceOver only: the round arrow button that goes back to the previous screen.
 #. VoiceOver only: the round arrow button that goes back to the previous screen.
-#: src/components/ScreenHeader.tsx
-#: src/screens/ChatScreen.tsx
-#: src/screens/ListDetailScreen.tsx
-#: src/screens/SharingScreen.tsx
+#: src/components/ScreenHeader/index.tsx
+#: src/screens/ChatScreen/index.tsx
+#: src/screens/ListDetailScreen/index.tsx
+#: src/screens/SharingScreen/index.tsx
 msgid "Back"
 msgstr "Indietro"
 
 #. Button (verb) in a confirm: blocks the person who sent the invitation. Fits about 12 characters (11 in Cyrillic), half of a row.
 #. Button (verb) on an AI assistant confirmation card: declines the invitation and blocks its sender. Fits about 12 characters (11 in Cyrillic), half of a row.
-#: src/components/ConfirmCard.tsx
-#: src/screens/NotificationsScreen.tsx
+#: src/components/ConfirmCard/index.tsx
+#: src/screens/NotificationsScreen/index.tsx
 msgid "Block"
 msgstr "Blocca"
 
 #. Button under an invitation: opens the confirm to block its sender. Full width; a long name is cut with …. {name} is a person's name as they typed it: never inflect it. Their gender is unknown, so avoid a gendered past tense; use a present tense, a passive or a label form.
-#: src/screens/NotificationsScreen.tsx
+#: src/screens/NotificationsScreen/index.tsx
 msgid "Block {name}"
 msgstr "Blocca {name}"
 
 #. VoiceOver only: the button that confirms a block on an AI assistant card. {person} is a person's name as they typed it: never inflect it. Their gender is unknown.
-#: src/components/ConfirmCard.tsx
+#: src/components/ConfirmCard/index.tsx
 msgid "Block {person}"
 msgstr ""
 
 #. Heading of an AI assistant confirmation card: the assistant asks to decline an invitation and block the person who sent it. Nothing happens until the user taps.
-#: src/components/ConfirmCard.tsx
+#: src/components/ConfirmCard/index.tsx
 msgid "Block a person"
 msgstr ""
 
@@ -407,18 +407,18 @@ msgstr ""
 #. The Blocked people screen: its title, and the buttons that open it from Account and Notifications. Fits about 15 characters (13 in Cyrillic): the screen's title is set large.
 #. The Blocked people screen: its title, and the buttons that open it from Account and Notifications. Fits about 15 characters (13 in Cyrillic): the screen's title is set large.
 #. The Blocked people screen: its title, and the buttons that open it from Account and Notifications. Fits about 15 characters (13 in Cyrillic): the screen's title is set large.
-#: src/navigation/RootNavigator.tsx
-#: src/screens/AccountScreen.tsx
-#: src/screens/BlockedPeopleScreen.tsx
-#: src/screens/NotificationsScreen.tsx
+#: src/navigation/RootNavigator/index.tsx
+#: src/screens/AccountScreen/index.tsx
+#: src/screens/BlockedPeopleScreen/index.tsx
+#: src/screens/NotificationsScreen/index.tsx
 #: src/state/chatNotes.ts
 msgid "Blocked people"
 msgstr "Persone bloccate"
 
 #. The Block button of an AI assistant confirmation card once tapped, while the block is on its way. Fits about 12 characters (11 in Cyrillic).
 #. The Block button while the block is being sent. Fits about 12 characters.
-#: src/components/ConfirmCard.tsx
-#: src/screens/NotificationsScreen.tsx
+#: src/components/ConfirmCard/index.tsx
+#: src/screens/NotificationsScreen/index.tsx
 msgid "Blocking…"
 msgstr "Blocco…"
 
@@ -430,394 +430,394 @@ msgstr "Blocco…"
 #. Button (verb): closes the confirm or editor without doing anything. Fits about 12 characters, half of a row of two buttons.
 #. Button beside a text field being edited: closes the editor without saving.
 #. Button beside a text field being edited: closes the editor without saving.
-#: src/components/AddBar.tsx
-#: src/components/ConfirmCard.tsx
-#: src/screens/AccountScreen.tsx
-#: src/screens/NotificationsScreen.tsx
-#: src/screens/SharingScreen.tsx
+#: src/components/AddBar/index.tsx
+#: src/components/ConfirmCard/index.tsx
+#: src/screens/AccountScreen/index.tsx
+#: src/screens/NotificationsScreen/index.tsx
+#: src/screens/SharingScreen/index.tsx
 msgid "Cancel"
 msgstr "Annulla"
 
 #. VoiceOver only: the Cancel button under the block confirm. {name} is a person's name as they typed it: never inflect it. Their gender is unknown, so avoid a gendered past tense; use a present tense, a passive or a label form.
-#: src/screens/NotificationsScreen.tsx
+#: src/screens/NotificationsScreen/index.tsx
 msgid "Cancel blocking {name}"
 msgstr "Non bloccare {name}"
 
 #. VoiceOver only: the Cancel button under the Delete account confirm.
-#: src/screens/AccountScreen.tsx
+#: src/screens/AccountScreen/index.tsx
 msgid "Cancel deleting account"
 msgstr "Annulla eliminazione account"
 
 #. VoiceOver only: the Cancel button under the name being edited.
-#: src/screens/AccountScreen.tsx
+#: src/screens/AccountScreen/index.tsx
 msgid "Cancel editing name"
 msgstr "Annulla modifica del nome"
 
 #. On an AI assistant confirmation card: the user said no, or wrote something else instead, so nothing happened. Say it without a subject.
-#: src/components/ConfirmCard.tsx
+#: src/components/ConfirmCard/index.tsx
 msgid "Cancelled"
 msgstr ""
 
 #. Heading of an AI assistant confirmation card: the assistant asks to change a member's role on a list. Nothing happens until the user taps.
-#: src/components/ConfirmCard.tsx
+#: src/components/ConfirmCard/index.tsx
 msgid "Change a role"
 msgstr ""
 
 #. Button (verb) on an AI assistant confirmation card: changes the role. Fits about 12 characters (11 in Cyrillic), half of a row.
-#: src/components/ConfirmCard.tsx
+#: src/components/ConfirmCard/index.tsx
 msgid "Change role"
 msgstr ""
 
 #. VoiceOver only: the button that confirms a role change on an AI assistant card. {person} is a person's name and {list} a list's name, as typed: never inflect either. The person's gender is unknown.
-#: src/components/ConfirmCard.tsx
+#: src/components/ConfirmCard/index.tsx
 msgid "Change the role of {person} on {list}"
 msgstr ""
 
 #. The Change role button of an AI assistant confirmation card once tapped, while the change is on its way. Fits about 12 characters (11 in Cyrillic).
-#: src/components/ConfirmCard.tsx
+#: src/components/ConfirmCard/index.tsx
 msgid "Changing…"
 msgstr ""
 
 #. Under the title when a search finds nothing.
-#: src/lib/searchCopy.ts
+#: src/lib/searchCopy/index.ts
 msgid "Check the spelling, or try fewer letters."
 msgstr "Controlla l’ortografia o prova con meno lettere."
 
 #. Title of the screen where the person types the code that was emailed to them.
-#: src/screens/SignInScreen.tsx
+#: src/screens/SignInScreen/index.tsx
 msgid "Check your email"
 msgstr "Controlla la tua email"
 
 #. The browser tab's title on web while a new account picks the name other people see.
-#: src/navigation/RootNavigator.tsx
+#: src/navigation/RootNavigator/index.tsx
 msgid "Choose a name"
 msgstr "Scegli un nome"
 
 #. VoiceOver only: the × button in the search field, which empties it.
-#: src/components/SearchField.tsx
+#: src/components/SearchField/index.tsx
 msgid "Clear search"
 msgstr "Cancella ricerca"
 
 #. VoiceOver only: the button that confirms blocking someone. {name} is a person's name as they typed it: never inflect it. Their gender is unknown, so avoid a gendered past tense; use a present tense, a passive or a label form.
-#: src/screens/NotificationsScreen.tsx
+#: src/screens/NotificationsScreen/index.tsx
 msgid "Confirm block {name}"
 msgstr "Conferma blocco di {name}"
 
 #. VoiceOver only: the button that confirms deleting the account.
-#: src/screens/AccountScreen.tsx
+#: src/screens/AccountScreen/index.tsx
 msgid "Confirm delete account"
 msgstr "Conferma eliminazione account"
 
 #. VoiceOver only: the button that confirms leaving a list.
-#: src/screens/SharingScreen.tsx
+#: src/screens/SharingScreen/index.tsx
 msgid "Confirm leave list"
 msgstr "Conferma uscita dalla lista"
 
 #. VoiceOver only: the button that confirms removing someone from a list. {name} is a person's name as they typed it: never inflect it. Their gender is unknown, so avoid a gendered past tense.
-#: src/screens/SharingScreen.tsx
+#: src/screens/SharingScreen/index.tsx
 msgid "Confirm remove {name}"
 msgstr "Conferma rimozione di {name}"
 
 #. VoiceOver only: the button that confirms signing out of every device.
-#: src/screens/AccountScreen.tsx
+#: src/screens/AccountScreen/index.tsx
 msgid "Confirm sign out of all devices"
 msgstr "Conferma uscita da tutti i dispositivi"
 
 #. VoiceOver only: the button that confirms withdrawing an invitation. {name} is a person's name as they typed it: never inflect it. Their gender is unknown, so avoid a gendered past tense. Phrase it so the name needs no ending.
-#: src/screens/SharingScreen.tsx
+#: src/screens/SharingScreen/index.tsx
 msgid "Confirm withdraw {name}'s invitation"
 msgstr "Conferma ritiro dell’invito per {name}"
 
 #. Button under the name field: saves the name and goes on into the app. A full-width button.
-#: src/screens/SetNameScreen.tsx
+#: src/screens/SetNameScreen/index.tsx
 msgid "Continue"
 msgstr "Continua"
 
 #. VoiceOver only: Apple's own sign-in button, whose visible words Apple draws in the device's language. Use Apple's wording for this button.
-#: src/screens/SignInScreen.tsx
+#: src/screens/SignInScreen/index.tsx
 msgid "Continue with Apple"
 msgstr "Continua con Apple"
 
 #. Button that signs in with a Google account. Use Google's usual wording for this button.
-#: src/screens/SignInScreen.tsx
+#: src/screens/SignInScreen/index.tsx
 msgid "Continue with Google"
 msgstr "Continua con Google"
 
 #. Shown when the lists could not be read.
-#: src/state/reloadPages.ts
+#: src/state/reloadPages/index.ts
 msgid "Could not load your lists."
 msgstr "Impossibile caricare le tue liste."
 
 #. Shown when the phone's own storage refuses to keep a change waiting to be sent.
-#: src/state/useOutbox.ts
+#: src/state/useOutbox/index.ts
 msgid "Could not save your changes on this device — they will be lost if the app closes."
 msgstr "Impossibile salvare le modifiche su questo dispositivo: andranno perse se l’app viene chiusa."
 
 #. Button (verb) beside the field: creates a list with the name typed. Fits about 10 characters.
-#: src/screens/ListsScreen.tsx
+#: src/screens/ListsScreen/index.tsx
 msgid "Create"
 msgstr "Crea"
 
 #. Sort button (noun): sorts by the date each list or item was added, its arrow showing the direction. Fits about 8 characters beside the arrow.
-#: src/components/SortButtons.tsx
+#: src/components/SortButtons/index.tsx
 msgid "Date"
 msgstr "Data"
 
 #. Appearance picker option: the light theme. Fits about 9 characters, one of three equal segments.
 #. Appearance picker option: the light theme. Fits about 9 characters, one of three equal segments.
-#: src/screens/AccountScreen.tsx
+#: src/screens/AccountScreen/index.tsx
 #: src/state/chatNotes.ts
 msgid "Day"
 msgstr "Giorno"
 
 #. Under the Appearance picker with Auto on, in a polar summer: the light theme stays on all day. "Day" is the name of the light theme in the picker.
-#: src/state/resolveTheme.ts
+#: src/state/resolveTheme/index.ts
 msgid "Day all day today"
 msgstr "Oggi sempre Giorno"
 
 #. Under the Appearance picker with Auto on: when the light theme ("Day" in the picker) comes on next. {time} is a clock time, e.g. 06:48. Short: it shares a line with the "Appearance" label.
-#: src/state/resolveTheme.ts
+#: src/state/resolveTheme/index.ts
 msgid "Day from {time}"
 msgstr "Giorno dalle {time}"
 
 #. Button (verb) on an invitation: says no to it. Fits about 12 characters, half of a row.
-#: src/screens/NotificationsScreen.tsx
+#: src/screens/NotificationsScreen/index.tsx
 msgid "Decline"
 msgstr "Rifiuta"
 
 #. VoiceOver only: the Decline button on an invitation. {listName} is the list's name as typed: never inflect it.
-#: src/screens/NotificationsScreen.tsx
+#: src/screens/NotificationsScreen/index.tsx
 msgid "Decline invitation to {listName}"
 msgstr "Rifiuta l’invito a {listName}"
 
 #. Under an invitation this person declined (a state, not a button). Short, small print.
-#: src/screens/NotificationsScreen.tsx
+#: src/screens/NotificationsScreen/index.tsx
 msgid "Declined"
 msgstr "Rifiutato"
 
 #. The Decline button while the answer is being sent. Fits about 12 characters.
-#: src/screens/NotificationsScreen.tsx
+#: src/screens/NotificationsScreen/index.tsx
 msgid "Declining…"
 msgstr "Rifiuto…"
 
 #. VoiceOver only: the bin button on an item, which deletes it. {itemName} is an item's name as the person typed it: never inflect it.
-#: src/components/ItemRow.tsx
+#: src/components/ItemRow/index.tsx
 msgid "Delete {itemName}"
 msgstr "Elimina {itemName}"
 
 #. VoiceOver only: the bin button on a list, which deletes it. {listName} is the list's name as typed: never inflect it.
-#: src/components/ListRow.tsx
+#: src/components/ListRow/index.tsx
 msgid "Delete {listName}"
 msgstr "Elimina {listName}"
 
 #. Button: starts deleting the account (a confirm follows). A full-width button.
-#: src/screens/AccountScreen.tsx
+#: src/screens/AccountScreen/index.tsx
 msgid "Delete account"
 msgstr "Elimina account"
 
 #. In place of the search field while a list's bin is shown: what the screen lists now.
-#: src/screens/ListDetailScreen.tsx
+#: src/screens/ListDetailScreen/index.tsx
 msgid "Deleted items, newest first."
 msgstr "Articoli eliminati, dal più recente."
 
 #. In place of the search field while the bin is shown: what the screen lists now.
-#: src/screens/ListsScreen.tsx
+#: src/screens/ListsScreen/index.tsx
 msgid "Deleted lists, newest first."
 msgstr "Liste eliminate, dalla più recente."
 
 #. The confirm under Delete account: what deleting costs.
-#: src/screens/AccountScreen.tsx
+#: src/screens/AccountScreen/index.tsx
 msgid "Deleting your account can't be undone. Lists you're the only owner of will be deleted, including for anyone you shared them with. Lists that have another owner will stay with their members."
 msgstr "L’eliminazione dell’account non può essere annullata. Le liste che non hanno altri proprietari verranno eliminate, anche per le persone con cui le hai condivise. Le liste con un altro proprietario resteranno ai loro membri."
 
 #. The confirm button while the account is being deleted.
-#: src/screens/AccountScreen.tsx
+#: src/screens/AccountScreen/index.tsx
 msgid "Deleting…"
 msgstr "Eliminazione…"
 
 #. Button (verb): drops the waiting change. Fits about 10 characters, beside "Restore and keep my change".
-#: src/components/BlockedBanner.tsx
+#: src/components/BlockedBanner/index.tsx
 msgid "Discard"
 msgstr "Scarta"
 
 #. VoiceOver only: the Discard button, which drops the waiting change.
-#: src/components/BlockedBanner.tsx
+#: src/components/BlockedBanner/index.tsx
 msgid "Discard my change"
 msgstr "Scarta la mia modifica"
 
 #. VoiceOver only: the Cancel button of a block's AI assistant card. {person} is a person's name as they typed it: never inflect it. Their gender is unknown.
-#: src/components/ConfirmCard.tsx
+#: src/components/ConfirmCard/index.tsx
 msgid "Don't block {person}"
 msgstr ""
 
 #. VoiceOver only: the Cancel button of an invitation's AI assistant card. {person} is a person's name as they typed it: never inflect it. Their gender is unknown.
-#: src/components/ConfirmCard.tsx
+#: src/components/ConfirmCard/index.tsx
 msgid "Don't invite {person}"
 msgstr ""
 
 #. On an AI assistant confirmation card once confirmed: the action happened. Say it without a subject.
-#: src/components/ConfirmCard.tsx
+#: src/components/ConfirmCard/index.tsx
 msgid "Done"
 msgstr ""
 
 #. Button (verb) beside the name: opens it for editing. Fits about 8 characters.
-#: src/screens/AccountScreen.tsx
+#: src/screens/AccountScreen/index.tsx
 msgid "Edit"
 msgstr "Modifica"
 
 #. VoiceOver only: the Edit button beside the name.
-#: src/screens/AccountScreen.tsx
+#: src/screens/AccountScreen/index.tsx
 msgid "Edit name"
 msgstr "Modifica nome"
 
 #. Label (noun) above the account's email address.
 #. Label (noun) above the account's email address.
-#: src/screens/AccountScreen.tsx
+#: src/screens/AccountScreen/index.tsx
 msgid "Email"
 msgstr "Email"
 
 #. The label of the email field on the sign-in screen.
-#: src/screens/SignInScreen.tsx
+#: src/screens/SignInScreen/index.tsx
 msgid "Email address"
 msgstr "Indirizzo email"
 
 #. Under the title when the list asked for is not there any more.
 #. Under the title when the list asked for is not there any more.
-#: src/screens/ListDetailScreen.tsx
-#: src/screens/SharingScreen.tsx
+#: src/screens/ListDetailScreen/index.tsx
+#: src/screens/SharingScreen/index.tsx
 msgid "Go back and pick a list from the list screen."
 msgstr "Torna indietro e scegli una lista dalla schermata delle liste."
 
 #. The first card of a new AI assistant chat: what it is and what it can do. It says it is an AI and can be wrong; never give it a name or a gender.
-#: src/screens/ChatScreen.tsx
+#: src/screens/ChatScreen/index.tsx
 msgid "I'm an AI assistant for your lists. I can add, tick off and remove items, make and share lists, and change settings, all from a message. I can get things wrong, so check what I've done."
 msgstr ""
 
 #. Under the title when there are no notifications.
-#: src/screens/NotificationsScreen.tsx
+#: src/screens/NotificationsScreen/index.tsx
 msgid "Invitations to shared lists show up here."
 msgstr "Gli inviti alle liste condivise vengono mostrati qui."
 
 #. Button (verb) beside the field: invites the person picked to the list. Fits about 10 characters.
 #. Button (verb) on an AI assistant confirmation card: sends the invitation. Fits about 12 characters (11 in Cyrillic), half of a row.
-#: src/components/ConfirmCard.tsx
-#: src/components/UserAutocomplete.tsx
+#: src/components/ConfirmCard/index.tsx
+#: src/components/UserAutocomplete/index.tsx
 msgid "Invite"
 msgstr "Invita"
 
 #. VoiceOver only: a suggested person under the invite field; tapping picks them. {name} is a person's name as they typed it: never inflect it. Their gender is unknown.
-#: src/components/UserAutocomplete.tsx
+#: src/components/UserAutocomplete/index.tsx
 msgid "Invite {name}"
 msgstr "Invita {name}"
 
 #. VoiceOver only: the button that confirms an invitation on an AI assistant card. {person} is a person's name and {list} a list's name, as typed: never inflect either. The person's gender is unknown.
-#: src/components/ConfirmCard.tsx
+#: src/components/ConfirmCard/index.tsx
 msgid "Invite {person} to {list}"
 msgstr ""
 
 #. VoiceOver only: the Owner option of the role a new person is invited with.
-#: src/screens/SharingScreen.tsx
+#: src/screens/SharingScreen/index.tsx
 msgid "Invite as owner"
 msgstr "Invita come proprietario"
 
 #. VoiceOver only: the Reader option of the role a new person is invited with.
-#: src/screens/SharingScreen.tsx
+#: src/screens/SharingScreen/index.tsx
 msgid "Invite as reader"
 msgstr "Invita come lettore"
 
 #. VoiceOver only: the Writer option of the role a new person is invited with.
-#: src/screens/SharingScreen.tsx
+#: src/screens/SharingScreen/index.tsx
 msgid "Invite as writer"
 msgstr "Invita come editor"
 
 #. Heading of an AI assistant confirmation card: the assistant asks to invite a person to a list. Nothing happens until the user taps.
-#: src/components/ConfirmCard.tsx
+#: src/components/ConfirmCard/index.tsx
 msgid "Invite to a list"
 msgstr ""
 
 #. Heading (adjective, plural) over the people invited to a list who have not answered yet.
-#: src/screens/SharingScreen.tsx
+#: src/screens/SharingScreen/index.tsx
 msgid "Invited"
 msgstr "Invitati"
 
 #. Under the name of someone invited to a list. {age} is how long ago, a whole phrase such as "5 min ago" or "just now". Avoid a participle that shows the gender of the person invited: their gender is unknown. Keep it to about 14 characters before the age: it sits beside a role badge.
-#: src/screens/SharingScreen.tsx
+#: src/screens/SharingScreen/index.tsx
 msgid "Invited {age}"
 msgstr "Invito inviato {age}"
 
 #. The Invite button of an AI assistant confirmation card once tapped, while the invitation is on its way. Fits about 12 characters (11 in Cyrillic).
-#: src/components/ConfirmCard.tsx
+#: src/components/ConfirmCard/index.tsx
 msgid "Inviting…"
 msgstr ""
 
 #. Placeholder of the field that renames an item on a shopping list.
-#: src/components/ItemRow.tsx
+#: src/components/ItemRow/index.tsx
 msgid "Item name"
 msgstr "Nome articolo"
 
 #. How long ago something happened: under a minute. Shown in small print beside other text.
-#: src/lib/ago.ts
+#: src/lib/ago/index.ts
 msgid "just now"
 msgstr "adesso"
 
 #. VoiceOver only: the Cancel button of a removal's AI assistant card. {person} is a person's name and {list} a list's name, as typed: never inflect either. The person's gender is unknown.
-#: src/components/ConfirmCard.tsx
+#: src/components/ConfirmCard/index.tsx
 msgid "Keep {person} on {list}"
 msgstr ""
 
 #. VoiceOver only: the Cancel button of a withdrawal's AI assistant card. {person} is the invited person's name as they typed it: never inflect it; phrase it so the name needs no ending. Their gender is unknown.
-#: src/components/ConfirmCard.tsx
+#: src/components/ConfirmCard/index.tsx
 msgid "Keep the invitation for {person}"
 msgstr ""
 
 #. VoiceOver only: the Cancel button of a role change's AI assistant card. {person} is a person's name as they typed it: never inflect it. Their gender is unknown.
-#: src/components/ConfirmCard.tsx
+#: src/components/ConfirmCard/index.tsx
 msgid "Keep the role of {person}"
 msgstr ""
 
 #. Button (verb) on an AI assistant confirmation card: the user leaves the list. Fits about 12 characters (11 in Cyrillic), half of a row.
-#: src/components/ConfirmCard.tsx
+#: src/components/ConfirmCard/index.tsx
 msgid "Leave"
 msgstr ""
 
 #. VoiceOver only: the button that confirms leaving a list on an AI assistant card. {list} is a list's name as typed: never inflect it.
-#: src/components/ConfirmCard.tsx
+#: src/components/ConfirmCard/index.tsx
 msgid "Leave {list}"
 msgstr ""
 
 #. Heading of an AI assistant confirmation card: the assistant asks to take the user off a list. Nothing happens until the user taps.
-#: src/components/ConfirmCard.tsx
+#: src/components/ConfirmCard/index.tsx
 msgid "Leave a list"
 msgstr ""
 
 #. Button: leaves the list, for a member who is not an owner. Fits about 12 characters in its confirm, half of a row.
-#: src/screens/SharingScreen.tsx
+#: src/screens/SharingScreen/index.tsx
 msgid "Leave list"
 msgstr "Lascia lista"
 
 #. The Leave button of an AI assistant confirmation card once tapped, while leaving is on its way. Fits about 12 characters (11 in Cyrillic).
 #. The Leave list button while leaving is being sent. Fits about 12 characters.
-#: src/components/ConfirmCard.tsx
-#: src/screens/SharingScreen.tsx
+#: src/components/ConfirmCard/index.tsx
+#: src/screens/SharingScreen/index.tsx
 msgid "Leaving…"
 msgstr "Uscita…"
 
 #. A row label on an AI assistant confirmation card, before the name of the list the action is about.
 #. The browser tab's title on a list's screen while the list's name is not known yet.
-#: src/components/ConfirmCard.tsx
-#: src/screens/ListDetailScreen.tsx
+#: src/components/ConfirmCard/index.tsx
+#: src/screens/ListDetailScreen/index.tsx
 msgid "List"
 msgstr "Lista"
 
 #. Placeholder of the field that renames a list.
-#: src/screens/ListDetailScreen.tsx
+#: src/screens/ListDetailScreen/index.tsx
 msgid "List name"
 msgstr "Nome lista"
 
 #. Title when the list asked for is not there any more (deleted, or access removed).
 #. Title when the list asked for is not there any more (deleted, or access removed).
-#: src/screens/ListDetailScreen.tsx
-#: src/screens/SharingScreen.tsx
+#: src/screens/ListDetailScreen/index.tsx
+#: src/screens/SharingScreen/index.tsx
 msgid "List not found"
 msgstr "Lista non trovata"
 
@@ -832,52 +832,52 @@ msgid "Lists sorted by date"
 msgstr ""
 
 #. VoiceOver only: a spinner while the blocked people load.
-#: src/screens/BlockedPeopleScreen.tsx
+#: src/screens/BlockedPeopleScreen/index.tsx
 msgid "Loading blocked people"
 msgstr "Caricamento persone bloccate"
 
 #. VoiceOver only: a spinner while a list is looked up.
-#: src/screens/ListDetailScreen.tsx
+#: src/screens/ListDetailScreen/index.tsx
 msgid "Loading list"
 msgstr "Caricamento lista"
 
 #. VoiceOver only: a spinner while a list's items load.
-#: src/screens/ListDetailScreen.tsx
+#: src/screens/ListDetailScreen/index.tsx
 msgid "Loading list items"
 msgstr "Caricamento articoli della lista"
 
 #. VoiceOver only: a spinner while the next page of blocked people loads.
-#: src/screens/BlockedPeopleScreen.tsx
+#: src/screens/BlockedPeopleScreen/index.tsx
 msgid "Loading more blocked people"
 msgstr "Caricamento di altre persone bloccate"
 
 #. VoiceOver only: a spinner while the next page of items loads.
-#: src/screens/ListDetailScreen.tsx
+#: src/screens/ListDetailScreen/index.tsx
 msgid "Loading more items"
 msgstr "Caricamento di altri articoli"
 
 #. VoiceOver only: a spinner while the next page of lists loads.
-#: src/screens/ListsScreen.tsx
+#: src/screens/ListsScreen/index.tsx
 msgid "Loading more lists"
 msgstr "Caricamento di altre liste"
 
 #. VoiceOver only: a spinner while the next page of notifications loads.
-#: src/screens/NotificationsScreen.tsx
+#: src/screens/NotificationsScreen/index.tsx
 msgid "Loading more notifications"
 msgstr "Caricamento di altre notifiche"
 
 #. VoiceOver only: a spinner while the notifications load.
-#: src/screens/NotificationsScreen.tsx
+#: src/screens/NotificationsScreen/index.tsx
 msgid "Loading notifications"
 msgstr "Caricamento notifiche"
 
 #. VoiceOver only: a spinner while a list's members load.
-#: src/screens/SharingScreen.tsx
+#: src/screens/SharingScreen/index.tsx
 msgid "Loading who has access"
 msgstr "Caricamento di chi ha accesso"
 
 #. VoiceOver only: a spinner while the lists load.
-#: src/screens/ListsScreen.tsx
+#: src/screens/ListsScreen/index.tsx
 msgid "Loading your lists"
 msgstr "Caricamento delle tue liste"
 
@@ -892,25 +892,25 @@ msgid "Making changes…"
 msgstr ""
 
 #. VoiceOver only: the hint on an unticked item, saying what a tap does.
-#: src/components/ItemRow.tsx
+#: src/components/ItemRow/index.tsx
 msgid "Marks this item as done"
 msgstr "Segna questo articolo come completato"
 
 #. VoiceOver only: the hint on a ticked item, saying what a tap does.
-#: src/components/ItemRow.tsx
+#: src/components/ItemRow/index.tsx
 msgid "Marks this item as not done"
 msgstr "Segna questo articolo come non completato"
 
 #. VoiceOver only: the box the message to the AI assistant is typed in.
-#: src/screens/ChatScreen.tsx
+#: src/screens/ChatScreen/index.tsx
 msgid "Message the assistant"
 msgstr ""
 
 #. Title (heading) of the app's main screen, which shows every list of the person's. Set large beside three round buttons: fits about 10 characters (9 in Cyrillic), so a plain 'Lists' is fine where 'My Lists' runs longer.
 #. Title (heading) of the app's main screen, which shows every list of the person's. Set large beside three round buttons: fits about 10 characters (9 in Cyrillic), so a plain 'Lists' is fine where 'My Lists' runs longer.
 #. Title (heading) of the app's main screen, which shows every list of the person's. Set large beside three round buttons: fits about 10 characters (9 in Cyrillic), so a plain 'Lists' is fine where 'My Lists' runs longer.
-#: src/navigation/RootNavigator.tsx
-#: src/screens/ListsScreen.tsx
+#: src/navigation/RootNavigator/index.tsx
+#: src/screens/ListsScreen/index.tsx
 #: src/state/chatNotes.ts
 msgid "My Lists"
 msgstr "Liste"
@@ -918,132 +918,132 @@ msgstr "Liste"
 #. A person's name: the label of a field or a value on screen.
 #. A person's name: the label of a field or a value on screen.
 #. A person's name: the label of a field or a value on screen.
-#: src/components/UserAutocomplete.tsx
-#: src/screens/AccountScreen.tsx
+#: src/components/UserAutocomplete/index.tsx
+#: src/screens/AccountScreen/index.tsx
 msgid "Name"
 msgstr "Nome"
 
 #. Under the title before the person has any list. "Groceries" is an example name for a shopping list.
-#: src/screens/ListsScreen.tsx
+#: src/screens/ListsScreen/index.tsx
 msgid "Name your first list above — for example, Groceries."
 msgstr "Dai un nome alla tua prima lista qui sopra, ad esempio Spesa."
 
 #. Button in the AI assistant chat: starts a new, empty conversation. Fits about 12 characters (10 in Cyrillic): beside Back and the small title while typing.
-#: src/screens/ChatScreen.tsx
+#: src/screens/ChatScreen/index.tsx
 msgid "New chat"
 msgstr ""
 
 #. VoiceOver only: the round + button that shows the field for adding an item.
-#: src/screens/ListDetailScreen.tsx
+#: src/screens/ListDetailScreen/index.tsx
 msgid "New item"
 msgstr "Nuovo articolo"
 
 #. VoiceOver only: the round + button that shows the field for naming a new list.
-#: src/screens/ListsScreen.tsx
+#: src/screens/ListsScreen/index.tsx
 msgid "New list"
 msgstr "Nuova lista"
 
 #. Placeholder of the field where a new list is named.
-#: src/screens/ListsScreen.tsx
+#: src/screens/ListsScreen/index.tsx
 msgid "New list name"
 msgstr "Nome della nuova lista"
 
 #. A row label on an AI assistant confirmation card, before the role a member's role changes to.
-#: src/components/ConfirmCard.tsx
+#: src/components/ConfirmCard/index.tsx
 msgid "New role"
 msgstr ""
 
 #. VoiceOver only: a sort order in force, by date added.
-#: src/lib/searchCopy.ts
+#: src/lib/searchCopy/index.ts
 msgid "newest first"
 msgstr "dal più recente"
 
 #. VoiceOver only: the date sort button's state, newest added first.
-#: src/components/SortButtons.tsx
+#: src/components/SortButtons/index.tsx
 msgid "Newest first"
 msgstr "Dal più recente"
 
 #. Appearance picker option: the dark theme. Fits about 9 characters, one of three equal segments.
 #. Appearance picker option: the dark theme. Fits about 9 characters, one of three equal segments.
-#: src/screens/AccountScreen.tsx
+#: src/screens/AccountScreen/index.tsx
 #: src/state/chatNotes.ts
 msgid "Night"
 msgstr "Notte"
 
 #. Under the Appearance picker with Auto on, in a polar winter: the dark theme stays on all day. "Night" is the name of the dark theme in the picker.
-#: src/state/resolveTheme.ts
+#: src/state/resolveTheme/index.ts
 msgid "Night all day today"
 msgstr "Oggi sempre Notte"
 
 #. Under the Appearance picker with Auto on: when the dark theme ("Night" in the picker) comes on next. {time} is a clock time, e.g. 19:12. Short: it shares a line with the "Appearance" label.
-#: src/state/resolveTheme.ts
+#: src/state/resolveTheme/index.ts
 msgid "Night from {time}"
 msgstr "Notte dalle {time}"
 
 #. Title of the Lists screen before the person has any list.
-#: src/screens/ListsScreen.tsx
+#: src/screens/ListsScreen/index.tsx
 msgid "No lists yet"
 msgstr "Ancora nessuna lista"
 
 #. Under an invitation that can no longer be answered: the list was deleted or the invitation withdrawn. Short, small print.
-#: src/screens/NotificationsScreen.tsx
+#: src/screens/NotificationsScreen/index.tsx
 msgid "No longer available"
 msgstr "Non più disponibile"
 
 #. Title when a search finds nothing. {query} is what the person typed, inserted as typed.
-#: src/lib/searchCopy.ts
+#: src/lib/searchCopy/index.ts
 msgid "No matches for \"{query}\""
 msgstr "Nessun risultato per “{query}”"
 
 #. Title of the Notifications screen when there are none.
-#: src/screens/NotificationsScreen.tsx
+#: src/screens/NotificationsScreen/index.tsx
 msgid "No notifications yet"
 msgstr "Ancora nessuna notifica"
 
 #. Under the title of an empty list, for someone who can only read it.
-#: src/screens/ListDetailScreen.tsx
+#: src/screens/ListDetailScreen/index.tsx
 msgid "Nobody has added anything yet."
 msgstr "Nessuno ha ancora aggiunto niente."
 
 #. A refusal from the server: the person may not add items to this list any more. Rarely shown; the app usually says this in its own words. The English is the database's own words, lowercase with no full stop: write a natural sentence, capitalised and punctuated as your language's UI would be.
-#: src/lib/serverMessages.ts
+#: src/lib/serverMessages/index.ts
 msgid "not allowed to add to this list"
 msgstr "Non puoi aggiungere articoli a questa lista."
 
 #. A refusal from the server: the person may not change this item any more. Rarely shown; the app usually says this in its own words. The English is the database's own words, lowercase with no full stop: write a natural sentence, capitalised and punctuated as your language's UI would be.
-#: src/lib/serverMessages.ts
+#: src/lib/serverMessages/index.ts
 msgid "not allowed to change this item"
 msgstr "Non puoi modificare questo articolo."
 
 #. On an AI assistant confirmation card once confirmed: the action didn't happen. Say it without a subject.
-#: src/components/ConfirmCard.tsx
+#: src/components/ConfirmCard/index.tsx
 msgid "Not done"
 msgstr ""
 
 #. On an AI assistant confirmation card once confirmed: the action didn't happen, and why. {reason} is the server's explanation, already in the user's language.
-#: src/components/ConfirmCard.tsx
+#: src/components/ConfirmCard/index.tsx
 msgid "Not done: {reason}"
 msgstr ""
 
 #. Button on the AI assistant consent sheet: leaves the assistant off. Fits about 26 characters (22 in Cyrillic): full width.
-#: src/components/ConsentSheet.tsx
+#: src/components/ConsentSheet/index.tsx
 msgid "Not now"
 msgstr ""
 
 #. Shown in place of the account's name while it has none yet.
-#: src/screens/AccountScreen.tsx
+#: src/screens/AccountScreen/index.tsx
 msgid "Not set"
 msgstr "Non impostato"
 
 #. Shown when an action needs an account and the app is signed out.
 #. Shown when an action needs an account and the app is signed out.
-#: src/lib/serverMessages.ts
-#: src/state/SessionContext.tsx
+#: src/lib/serverMessages/index.ts
+#: src/state/SessionContext/index.tsx
 msgid "Not signed in."
 msgstr "Accesso non effettuato."
 
 #. Title of a list with no items yet.
-#: src/screens/ListDetailScreen.tsx
+#: src/screens/ListDetailScreen/index.tsx
 msgid "Nothing on this list"
 msgstr "Questa lista è vuota"
 
@@ -1051,52 +1051,52 @@ msgstr "Questa lista è vuota"
 #. The Notifications screen: its title, and the label of the bell button that opens it.
 #. The Notifications screen: its title, and the label of the bell button that opens it.
 #. The Notifications screen: its title, and the label of the bell button that opens it.
-#: src/navigation/RootNavigator.tsx
-#: src/screens/ListsScreen.tsx
-#: src/screens/NotificationsScreen.tsx
+#: src/navigation/RootNavigator/index.tsx
+#: src/screens/ListsScreen/index.tsx
+#: src/screens/NotificationsScreen/index.tsx
 #: src/state/chatNotes.ts
 msgid "Notifications"
 msgstr "Notifiche"
 
 #. VoiceOver only: a sort button is switched off.
-#: src/components/SortButtons.tsx
+#: src/components/SortButtons/index.tsx
 msgid "Off"
 msgstr "Disattivato"
 
 #. The AI assistant's state on Account, under its name: turned off. A short word.
-#: src/screens/AccountScreen.tsx
+#: src/screens/AccountScreen/index.tsx
 msgctxt "setting"
 msgid "Off"
 msgstr ""
 
 #. VoiceOver only: a sort order in force, by date added.
-#: src/lib/searchCopy.ts
+#: src/lib/searchCopy/index.ts
 msgid "oldest first"
 msgstr "dal meno recente"
 
 #. VoiceOver only: the date sort button's state, oldest added first.
-#: src/components/SortButtons.tsx
+#: src/components/SortButtons/index.tsx
 msgid "Oldest first"
 msgstr "Dal meno recente"
 
 #. The AI assistant's state on Account, under its name: turned on. A short word.
-#: src/screens/AccountScreen.tsx
+#: src/screens/AccountScreen/index.tsx
 msgctxt "setting"
 msgid "On"
 msgstr ""
 
 #. A refusal from the server on the Sharing screen, when someone who is no longer an owner changes a member's role. The English is the database's own words, lowercase with no full stop: write a natural sentence, capitalised and punctuated as your language's UI would be.
-#: src/lib/serverMessages.ts
+#: src/lib/serverMessages/index.ts
 msgid "only an owner can change roles on this list"
 msgstr "Solo un proprietario può cambiare i ruoli in questa lista."
 
 #. Under the members, for someone who is not an owner of the list.
-#: src/screens/SharingScreen.tsx
+#: src/screens/SharingScreen/index.tsx
 msgid "Only an owner can change who has access."
 msgstr "Solo un proprietario può modificare chi ha accesso."
 
 #. A refusal from the server: only an owner may put the list in the bin or take it out. Rarely shown; the app usually says this in its own words. The English is the database's own words, lowercase with no full stop: write a natural sentence, capitalised and punctuated as your language's UI would be.
-#: src/lib/serverMessages.ts
+#: src/lib/serverMessages/index.ts
 msgid "only an owner can delete or restore this list"
 msgstr "Solo un proprietario può eliminare o ripristinare questa lista."
 
@@ -1106,17 +1106,17 @@ msgid "Only an owner can delete or restore this list."
 msgstr "Solo un proprietario può eliminare o ripristinare questa lista."
 
 #. A refusal from the server on the Sharing screen, when someone who is no longer an owner invites a person. The English is the database's own words, lowercase with no full stop: write a natural sentence, capitalised and punctuated as your language's UI would be.
-#: src/lib/serverMessages.ts
+#: src/lib/serverMessages/index.ts
 msgid "only an owner can invite people to this list"
 msgstr "Solo un proprietario può invitare persone a questa lista."
 
 #. A refusal from the server on the Sharing screen, when someone who is no longer an owner removes a member. The English is the database's own words, lowercase with no full stop: write a natural sentence, capitalised and punctuated as your language's UI would be.
-#: src/lib/serverMessages.ts
+#: src/lib/serverMessages/index.ts
 msgid "only an owner can remove members from this list"
 msgstr "Solo un proprietario può rimuovere membri da questa lista."
 
 #. A refusal from the server: only an owner may rename the list. Rarely shown; the app usually says this in its own words. The English is the database's own words, lowercase with no full stop: write a natural sentence, capitalised and punctuated as your language's UI would be.
-#: src/lib/serverMessages.ts
+#: src/lib/serverMessages/index.ts
 msgid "only an owner can rename this list"
 msgstr "Solo un proprietario può rinominare questa lista."
 
@@ -1126,7 +1126,7 @@ msgid "Only an owner can rename this list."
 msgstr "Solo un proprietario può rinominare questa lista."
 
 #. VoiceOver only: a notification card that opens its list. {listName} is the list's name as typed: never inflect it.
-#: src/screens/NotificationsScreen.tsx
+#: src/screens/NotificationsScreen/index.tsx
 msgid "Open {listName}"
 msgstr "Apri {listName}"
 
@@ -1161,306 +1161,306 @@ msgid "Opened Sharing for {list}"
 msgstr ""
 
 #. Unique: no two accounts can have the same name.
-#: src/screens/SetNameScreen.tsx
+#: src/screens/SetNameScreen/index.tsx
 msgid "Other people in your lists will see this. It has to be unique."
 msgstr "Le altre persone nelle tue liste vedranno questo nome. Deve essere unico."
 
 #. A member's role, on a badge: can also share, rename and delete the list. Lowercase; the badge capitalizes the first letter.
-#: src/screens/SharingScreen.tsx
+#: src/screens/SharingScreen/index.tsx
 msgctxt "badge"
 msgid "owner"
 msgstr "proprietario"
 
 #. A role, as a value on an AI assistant confirmation card: can also share, rename and delete the list.
 #. Role picker option (noun) on a member row: a member who can also rename, share and delete the list. Fits about 9 characters (8 in Cyrillic): one of three equal segments.
-#: src/components/ConfirmCard.tsx
-#: src/components/RolePicker.tsx
+#: src/components/ConfirmCard/index.tsx
+#: src/components/RolePicker/index.tsx
 msgid "Owner"
 msgstr "Titolare"
 
 #. Role picker option (noun) beside the invite field: a member who can also rename, share and delete the list. Fits about 6 characters (5 in Cyrillic): one of three segments of the narrowest picker. A short word; abbreviate with a period only if the language has none.
-#: src/components/RolePicker.tsx
+#: src/components/RolePicker/index.tsx
 msgctxt "short"
 msgid "Owner"
 msgstr "Propr."
 
 #. Heading over the members of a list on the Sharing screen.
-#: src/screens/SharingScreen.tsx
+#: src/screens/SharingScreen/index.tsx
 msgid "People with access"
 msgstr "Persone con accesso"
 
 #. Under the title when nobody is blocked. "Notifications" is the name of that screen.
-#: src/screens/BlockedPeopleScreen.tsx
+#: src/screens/BlockedPeopleScreen/index.tsx
 msgid "People you block from Notifications show up here."
 msgstr "Le persone che blocchi da Notifiche vengono mostrate qui."
 
 #. A row label on an AI assistant confirmation card, before the name of the person the action is about.
-#: src/components/ConfirmCard.tsx
+#: src/components/ConfirmCard/index.tsx
 msgid "Person"
 msgstr ""
 
 #. Title of the screen where a new account chooses the name other people see. Not a list's name.
-#: src/screens/SetNameScreen.tsx
+#: src/screens/SetNameScreen/index.tsx
 msgid "Pick a name"
 msgstr "Scegli un nome"
 
 #. A refusal from the server when a name is saved empty, under the name field on Set name and Account. The English is the database's own words, lowercase with no full stop: write a natural sentence, capitalised and punctuated as your language's UI would be.
-#: src/lib/serverMessages.ts
+#: src/lib/serverMessages/index.ts
 msgid "please enter a name"
 msgstr "Inserisci un nome."
 
 #. Link at the foot of the Account screen: opens ShoppingLoop's Privacy Policy on its website. Use this document's usual name in this language. The links wrap onto another line when they don't fit.
 #. Link at the foot of the Account screen: opens ShoppingLoop's Privacy Policy on its website. Use this document's usual name in this language. The links wrap onto another line when they don't fit.
 #. Link at the foot of the Account screen: opens ShoppingLoop's Privacy Policy on its website. Use this document's usual name in this language. The links wrap onto another line when they don't fit.
-#: src/components/ConsentSheet.tsx
-#: src/screens/AccountScreen.tsx
+#: src/components/ConsentSheet/index.tsx
+#: src/screens/AccountScreen/index.tsx
 #: src/state/chatNotes.ts
 msgid "Privacy Policy"
 msgstr "Informativa sulla privacy"
 
 #. Under the search field on a list this person can only read.
-#: src/screens/ListDetailScreen.tsx
+#: src/screens/ListDetailScreen/index.tsx
 msgid "Read only — you can see this list but not change it."
 msgstr "Sola lettura: puoi vedere questa lista ma non modificarla."
 
 #. A member's role, on a badge: can only see the list. Lowercase; the badge capitalizes the first letter.
-#: src/screens/SharingScreen.tsx
+#: src/screens/SharingScreen/index.tsx
 msgctxt "badge"
 msgid "reader"
 msgstr "lettore"
 
 #. A role, as a value on an AI assistant confirmation card: can only see the list.
 #. Role picker option (noun) on a member row: a member who can only see the list. Fits about 9 characters (8 in Cyrillic): one of three equal segments.
-#: src/components/ConfirmCard.tsx
-#: src/components/RolePicker.tsx
+#: src/components/ConfirmCard/index.tsx
+#: src/components/RolePicker/index.tsx
 msgid "Reader"
 msgstr "Lettore"
 
 #. Role picker option (noun) beside the invite field: a member who can only see the list. Fits about 6 characters (5 in Cyrillic): one of three segments of the narrowest picker. A short word; abbreviate with a period only if the language has none.
-#: src/components/RolePicker.tsx
+#: src/components/RolePicker/index.tsx
 msgctxt "short"
 msgid "Reader"
 msgstr "Lett."
 
 #. Button (verb) in a confirm: removes the member from the list. Fits about 12 characters, half of a row.
 #. Button (verb) on an AI assistant confirmation card: removes the person from the list. Fits about 12 characters (11 in Cyrillic), half of a row.
-#: src/components/ConfirmCard.tsx
-#: src/screens/SharingScreen.tsx
+#: src/components/ConfirmCard/index.tsx
+#: src/screens/SharingScreen/index.tsx
 msgid "Remove"
 msgstr "Rimuovi"
 
 #. VoiceOver only: the bin button on a member's row, which removes them from the list. {name} is a person's name as they typed it: never inflect it. Their gender is unknown, so avoid a gendered past tense.
-#: src/screens/SharingScreen.tsx
+#: src/screens/SharingScreen/index.tsx
 msgid "Remove {name}"
 msgstr "Rimuovi {name}"
 
 #. VoiceOver only: the button that confirms removing a person on an AI assistant card. {person} is a person's name and {list} a list's name, as typed: never inflect either. The person's gender is unknown.
-#: src/components/ConfirmCard.tsx
+#: src/components/ConfirmCard/index.tsx
 msgid "Remove {person} from {list}"
 msgstr ""
 
 #. Heading of an AI assistant confirmation card: the assistant asks to remove a person from a list. Nothing happens until the user taps.
-#: src/components/ConfirmCard.tsx
+#: src/components/ConfirmCard/index.tsx
 msgid "Remove from a list"
 msgstr ""
 
 #. The Remove button of an AI assistant confirmation card once tapped, while the removal is on its way. Fits about 12 characters (11 in Cyrillic).
 #. The Remove button while the removal is being sent. Fits about 12 characters.
-#: src/components/ConfirmCard.tsx
-#: src/screens/SharingScreen.tsx
+#: src/components/ConfirmCard/index.tsx
+#: src/screens/SharingScreen/index.tsx
 msgid "Removing…"
 msgstr "Rimozione…"
 
 #. Button (verb) in a list's header: renames the list. Fits about 10 characters (9 in Cyrillic): it shares the header with Share and two round buttons, and the two words together fit about 19 characters (16 in Cyrillic).
-#: src/screens/ListDetailScreen.tsx
+#: src/screens/ListDetailScreen/index.tsx
 msgid "Rename"
 msgstr "Rinomina"
 
 #. VoiceOver only: the pencil button on an item, which renames it. {itemName} is an item's name as the person typed it: never inflect it.
-#: src/components/ItemRow.tsx
+#: src/components/ItemRow/index.tsx
 msgid "Rename {itemName}"
 msgstr "Rinomina {itemName}"
 
 #. VoiceOver only: the Rename button in a list's header.
-#: src/screens/ListDetailScreen.tsx
+#: src/screens/ListDetailScreen/index.tsx
 msgid "Rename list"
 msgstr "Rinomina lista"
 
 #. A link under the code field: emails a new code.
-#: src/screens/SignInScreen.tsx
+#: src/screens/SignInScreen/index.tsx
 msgid "Resend code"
 msgstr "Invia di nuovo il codice"
 
 #. VoiceOver only: the button that takes a deleted item out of the bin. {itemName} is an item's name as the person typed it: never inflect it.
-#: src/components/ItemRow.tsx
+#: src/components/ItemRow/index.tsx
 msgid "Restore {itemName}"
 msgstr "Ripristina {itemName}"
 
 #. Takes a deleted list out of the bin: what VoiceOver reads for the icon on the Lists screen, and the visible label of the button on the list's own screen. {listName} is the list's name as typed: never inflect it.
 #. Takes a deleted list out of the bin: what VoiceOver reads for the icon on the Lists screen, and the visible label of the button on the list's own screen. {listName} is the list's name as typed: never inflect it.
-#: src/components/ListRow.tsx
-#: src/screens/ListDetailScreen.tsx
+#: src/components/ListRow/index.tsx
+#: src/screens/ListDetailScreen/index.tsx
 msgid "Restore {listName}"
 msgstr "Ripristina {listName}"
 
 #. Button: takes the deleted list or item out of the bin and sends the waiting change.
-#: src/components/BlockedBanner.tsx
+#: src/components/BlockedBanner/index.tsx
 msgid "Restore and keep my change"
 msgstr "Ripristina e mantieni la modifica"
 
 #. A row label on an AI assistant confirmation card, before the role a person is invited with.
-#: src/components/ConfirmCard.tsx
+#: src/components/ConfirmCard/index.tsx
 msgid "Role"
 msgstr ""
 
 #. Button beside a name being edited: saves the new name. Fits about 10 characters.
 #. Button beside a name being edited: saves the new name. Fits about 10 characters.
-#: src/components/ItemRow.tsx
-#: src/screens/ListDetailScreen.tsx
+#: src/components/ItemRow/index.tsx
+#: src/screens/ListDetailScreen/index.tsx
 msgid "Save"
 msgstr "Salva"
 
 #. Button: saves the name being edited. Fits about 11 characters, half of a row of two buttons.
-#: src/screens/AccountScreen.tsx
+#: src/screens/AccountScreen/index.tsx
 msgid "Save name"
 msgstr "Salva nome"
 
 #. The Save name button while the new name is being saved. Fits about 12 characters.
-#: src/screens/AccountScreen.tsx
+#: src/screens/AccountScreen/index.tsx
 msgid "Saving…"
 msgstr "Salvataggio…"
 
 #. VoiceOver only: a round magnifier button that shows the search field and sort buttons.
-#: src/components/ModeButton.tsx
+#: src/components/ModeButton/index.tsx
 msgid "Search and sort"
 msgstr "Cerca e ordina"
 
 #. Placeholder and label of the field that searches a list's items by name.
-#: src/screens/ListDetailScreen.tsx
+#: src/screens/ListDetailScreen/index.tsx
 msgid "Search items"
 msgstr "Cerca articoli"
 
 #. Placeholder and label of the field that searches the lists by name.
-#: src/screens/ListsScreen.tsx
+#: src/screens/ListsScreen/index.tsx
 msgid "Search lists"
 msgstr "Cerca liste"
 
 #. VoiceOver only: the search in force. {query} is what the person typed, inserted as typed.
-#: src/lib/searchCopy.ts
+#: src/lib/searchCopy/index.ts
 msgid "Searching {query}"
 msgstr "Ricerca: {query}"
 
 #. VoiceOver only: the round button that sends the message to the AI assistant.
-#: src/screens/ChatScreen.tsx
+#: src/screens/ChatScreen/index.tsx
 msgid "Send"
 msgstr ""
 
 #. Button: emails a sign-in code to the address typed. A full-width button.
-#: src/screens/SignInScreen.tsx
+#: src/screens/SignInScreen/index.tsx
 msgid "Send code"
 msgstr "Invia codice"
 
 #. VoiceOver only: the Owner option on a member's row. {name} is a person's name as they typed it: never inflect it. Their gender is unknown, so avoid a gendered past tense.
-#: src/screens/SharingScreen.tsx
+#: src/screens/SharingScreen/index.tsx
 msgid "Set {name} to owner"
 msgstr "Imposta {name} come proprietario"
 
 #. VoiceOver only: the Reader option on a member's row. {name} is a person's name as they typed it: never inflect it. Their gender is unknown, so avoid a gendered past tense.
-#: src/screens/SharingScreen.tsx
+#: src/screens/SharingScreen/index.tsx
 msgid "Set {name} to reader"
 msgstr "Imposta {name} come lettore"
 
 #. VoiceOver only: the Writer option on a member's row. {name} is a person's name as they typed it: never inflect it. Their gender is unknown, so avoid a gendered past tense.
-#: src/screens/SharingScreen.tsx
+#: src/screens/SharingScreen/index.tsx
 msgid "Set {name} to writer"
 msgstr "Imposta {name} come editor"
 
 #. Button (verb): shares something through the system share sheet, or opens who a list is shared with. Fits about 9 characters (8 in Cyrillic): in a list's header it shares the row with Rename and two round buttons, the two words together about 19 characters (16 in Cyrillic).
 #. Button (verb): shares something through the system share sheet, or opens who a list is shared with. Fits about 9 characters (8 in Cyrillic): in a list's header it shares the row with Rename and two round buttons, the two words together about 19 characters (16 in Cyrillic).
-#: src/screens/AccountScreen.tsx
-#: src/screens/ListDetailScreen.tsx
+#: src/screens/AccountScreen/index.tsx
+#: src/screens/ListDetailScreen/index.tsx
 msgid "Share"
 msgstr "Condividi"
 
 #. An example request to the AI assistant, on a new chat: tapping it puts it in the box to edit and send. Fits about 30 characters (26 in Cyrillic): one pill wide. A request a person would type; it names no list and no person.
-#: src/screens/ChatScreen.tsx
+#: src/screens/ChatScreen/index.tsx
 msgid "Share a list with a friend"
 msgstr ""
 
 #. VoiceOver only: the Share button beside the email address, which opens the system share sheet.
-#: src/screens/AccountScreen.tsx
+#: src/screens/AccountScreen/index.tsx
 msgid "Share email address"
 msgstr "Condividi indirizzo email"
 
 #. VoiceOver only: the Share button in a list's header, which opens who has access to the list.
-#: src/screens/ListDetailScreen.tsx
+#: src/screens/ListDetailScreen/index.tsx
 msgid "Share list"
 msgstr "Condividi lista"
 
 #. Under a list's name on the Lists screen: someone else's list that this person can change.
-#: src/components/ListRow.tsx
+#: src/components/ListRow/index.tsx
 msgid "Shared with you · can edit"
 msgstr "Condivisa con te · puoi modificare"
 
 #. Under a list's name on the Lists screen: someone else's list that this person can only read.
-#: src/components/ListRow.tsx
+#: src/components/ListRow/index.tsx
 msgid "Shared with you · view only"
 msgstr "Condivisa con te · sola lettura"
 
 #. Title (heading) of the screen that shows who has access to a list, and lets an owner invite people.
 #. Title (heading) of the screen that shows who has access to a list, and lets an owner invite people.
-#: src/navigation/RootNavigator.tsx
-#: src/screens/SharingScreen.tsx
+#: src/navigation/RootNavigator/index.tsx
+#: src/screens/SharingScreen/index.tsx
 msgid "Sharing"
 msgstr "Condivisione"
 
 #. A switch that shows only the deleted lists or items (the bin) instead of the live ones. Its label sits beside it on the screen. Fits about 17 characters (14 in Cyrillic): a drawing of the sun and birds sits to its right.
 #. A switch that shows only the deleted lists or items (the bin) instead of the live ones. Its label sits beside it on the screen. Fits about 17 characters (14 in Cyrillic): a drawing of the sun and birds sits to its right.
-#: src/components/ShowDeletedToggle.tsx
+#: src/components/ShowDeletedToggle/index.tsx
 msgid "Show deleted"
 msgstr "Mostra eliminati"
 
 #. Button (verb) under the code field: signs in with the code typed. A full-width button.
-#: src/screens/SignInScreen.tsx
+#: src/screens/SignInScreen/index.tsx
 msgctxt "button"
 msgid "Sign in"
 msgstr "Accedi"
 
 #. Title of the sign-in screen (heading), above the email field.
-#: src/screens/SignInScreen.tsx
+#: src/screens/SignInScreen/index.tsx
 msgctxt "heading"
 msgid "Sign in"
 msgstr "Accedi"
 
 #. "Sign in with Apple" is Apple's feature: use the name Apple uses in this language. An error from the server: it is missing its Apple settings.
-#: src/lib/serverMessages.ts
+#: src/lib/serverMessages/index.ts
 msgid "Sign in with Apple isn't set up on the server."
 msgstr "Accedi con Apple non è configurato sul server."
 
 #. Button: signs out of this device only. A full-width button.
-#: src/screens/AccountScreen.tsx
+#: src/screens/AccountScreen/index.tsx
 msgid "Sign out"
 msgstr "Esci"
 
 #. Button: signs out of every device at once. A full-width button. Fits about 30 characters.
-#: src/screens/AccountScreen.tsx
+#: src/screens/AccountScreen/index.tsx
 msgid "Sign out of all devices"
 msgstr "Esci da tutti i dispositivi"
 
 #. Shown when Apple or Google sign-in finished but sent back nothing to sign in with.
 #. Shown when Apple or Google sign-in finished but sent back nothing to sign in with.
-#: src/lib/appleSignIn.ts
-#: src/lib/googleSignIn.ts
+#: src/lib/appleSignIn/index.ts
+#: src/lib/googleSignIn/index.ts
 msgid "Sign-in did not return an identity token"
 msgstr "L’accesso non ha restituito un token di identità."
 
 #. The confirm button while every device is being signed out.
-#: src/screens/AccountScreen.tsx
+#: src/screens/AccountScreen/index.tsx
 msgid "Signing out…"
 msgstr "Uscita in corso…"
 
 #. The label of the field where the emailed six-digit code is typed.
-#: src/screens/SignInScreen.tsx
+#: src/screens/SignInScreen/index.tsx
 msgid "Six-digit code"
 msgstr "Codice di sei cifre"
 
@@ -1470,32 +1470,32 @@ msgid "Some changes on this phone aren't saved yet. The assistant can't see them
 msgstr ""
 
 #. VoiceOver only: the sort button that sorts by when each was added.
-#: src/components/SortButtons.tsx
+#: src/components/SortButtons/index.tsx
 msgid "Sort by date added"
 msgstr "Ordina per data di aggiunta"
 
 #. VoiceOver only: the sort button that sorts alphabetically.
-#: src/components/SortButtons.tsx
+#: src/components/SortButtons/index.tsx
 msgid "Sort by name"
 msgstr "Ordina per nome"
 
 #. VoiceOver only: the sort button that puts items still to do first or last.
-#: src/components/SortButtons.tsx
+#: src/components/SortButtons/index.tsx
 msgid "Sort by to do"
 msgstr "Ordina per completamento"
 
 #. Placeholder of the field on the Sharing screen where an owner looks up someone to invite. Fits about 22 characters (20 in Cyrillic) beside the Invite button.
-#: src/components/UserAutocomplete.tsx
+#: src/components/UserAutocomplete/index.tsx
 msgid "Start typing a name"
 msgstr "Inizia a digitare un nome"
 
 #. VoiceOver only: the Cancel button of an AI assistant card that would take the user off a list. {list} is a list's name as typed: never inflect it.
-#: src/components/ConfirmCard.tsx
+#: src/components/ConfirmCard/index.tsx
 msgid "Stay on {list}"
 msgstr ""
 
 #. VoiceOver only: the round button that stops the AI assistant while it answers.
-#: src/screens/ChatScreen.tsx
+#: src/screens/ChatScreen/index.tsx
 msgid "Stop"
 msgstr ""
 
@@ -1506,97 +1506,97 @@ msgstr ""
 
 #. Link at the foot of the Account screen: opens the help page on ShoppingLoop's website, with answers to common questions and the support email address. A short word.
 #. Link at the foot of the Account screen: opens the help page on ShoppingLoop's website, with answers to common questions and the support email address. A short word.
-#: src/screens/AccountScreen.tsx
+#: src/screens/AccountScreen/index.tsx
 #: src/state/chatNotes.ts
 msgid "Support"
 msgstr "Supporto"
 
 #. An example request to the AI assistant, on a new chat: tapping it puts it in the box to edit and send. Fits about 30 characters (26 in Cyrillic): one pill wide. A request a person would type; it names no list and no person.
-#: src/screens/ChatScreen.tsx
+#: src/screens/ChatScreen/index.tsx
 msgid "Switch to the night theme"
 msgstr ""
 
 #. Link at the foot of the Account screen: opens ShoppingLoop's Terms of Use on its website. Use this document's usual name in this language. The links wrap onto another line when they don't fit.
 #. Link at the foot of the Account screen: opens ShoppingLoop's Terms of Use on its website. Use this document's usual name in this language. The links wrap onto another line when they don't fit.
-#: src/screens/AccountScreen.tsx
+#: src/screens/AccountScreen/index.tsx
 #: src/state/chatNotes.ts
 msgid "Terms of Use"
 msgstr "Condizioni d’uso"
 
 #. A refusal from the server on the Sharing screen: the person being invited deleted their account meanwhile. The English is the database's own words, lowercase with no full stop: write a natural sentence, capitalised and punctuated as your language's UI would be.
-#: src/lib/serverMessages.ts
+#: src/lib/serverMessages/index.ts
 msgid "that account no longer exists"
 msgstr "Questo account non esiste più."
 
 #. An error from the server: the Apple ID used is not the one linked to this account.
-#: src/lib/serverMessages.ts
+#: src/lib/serverMessages/index.ts
 msgid "That Apple ID isn't the one this account signs in with."
 msgstr "Questo ID Apple non è quello con cui accedi a questo account."
 
 #. A change made earlier, refused when it reached the server.
-#: src/lib/listsApi.ts
+#: src/lib/listsApi/index.ts
 msgid "That change is no longer valid."
 msgstr "Questa modifica non è più valida."
 
 #. A change made earlier is waiting: the item it was made to has since been deleted (put in the bin).
-#: src/components/BlockedBanner.tsx
+#: src/components/BlockedBanner/index.tsx
 msgid "That item is in the bin. Restore it and keep your change?"
 msgstr "Questo articolo è nel Cestino. Vuoi ripristinarlo e mantenere la modifica?"
 
 #. A change made earlier is waiting: the list it was made to has since been deleted (put in the bin).
-#: src/components/BlockedBanner.tsx
+#: src/components/BlockedBanner/index.tsx
 msgid "That list is in the bin. Restore it and keep your change?"
 msgstr "Questa lista è nel Cestino. Vuoi ripristinarla e mantenere la modifica?"
 
 #. A refusal from the server when another account already uses this name, under the name field on Set name and Account. The English is the database's own words, lowercase with no full stop: write a natural sentence, capitalised and punctuated as your language's UI would be.
-#: src/lib/serverMessages.ts
+#: src/lib/serverMessages/index.ts
 msgid "that name is taken"
 msgstr "Questo nome è già in uso."
 
 #. A refusal from the server on the Sharing screen: the member whose role was changed, or who was removed, has already left. The English is the database's own words, lowercase with no full stop: write a natural sentence, capitalised and punctuated as your language's UI would be.
-#: src/lib/serverMessages.ts
+#: src/lib/serverMessages/index.ts
 msgid "that person is not a member of this list"
 msgstr "Questa persona non fa parte di questa lista."
 
 #. A notice in the AI assistant chat: answering the message took more steps than one turn allows.
-#: src/lib/serverMessages.ts
+#: src/lib/serverMessages/index.ts
 msgid "That took too many steps. Try asking in smaller parts."
 msgstr ""
 
 #. A notice in the AI assistant chat: the AI declined to answer the message.
-#: src/lib/serverMessages.ts
+#: src/lib/serverMessages/index.ts
 msgid "The assistant can't help with that."
 msgstr ""
 
 #. An error in the AI assistant chat: the server could not read what this version of the app sent.
-#: src/lib/serverMessages.ts
+#: src/lib/serverMessages/index.ts
 msgid "The assistant couldn't read that request. Update the app and try again."
 msgstr ""
 
 #. A notice in the AI assistant chat, above a New chat button: the assistant changed on the server, so this conversation cannot go on.
-#: src/lib/serverMessages.ts
+#: src/lib/serverMessages/index.ts
 msgid "The assistant has been updated. Start a new chat."
 msgstr ""
 
 #. The AI assistant consent sheet, first line: what the assistant is. It must say plainly it is an AI and can be wrong.
-#: src/components/ConsentSheet.tsx
+#: src/components/ConsentSheet/index.tsx
 msgid "The assistant is an AI. It can make mistakes, so check what it does."
 msgstr ""
 
 #. An error in the AI assistant chat: the AI service could not be reached or is overloaded.
-#: src/lib/serverMessages.ts
+#: src/lib/serverMessages/index.ts
 msgid "The assistant isn't available right now. Try again in a minute."
 msgstr ""
 
 #. An error in the AI assistant chat: the server is missing its settings for the assistant.
-#: src/lib/serverMessages.ts
+#: src/lib/serverMessages/index.ts
 msgid "The assistant isn't set up on the server."
 msgstr ""
 
 #. Title when the bin (the deleted lists or items) is empty.
 #. Title when the bin (the deleted lists or items) is empty.
-#: src/screens/ListDetailScreen.tsx
-#: src/screens/ListsScreen.tsx
+#: src/screens/ListDetailScreen/index.tsx
+#: src/screens/ListsScreen/index.tsx
 msgid "The bin is empty"
 msgstr "Il Cestino è vuoto"
 
@@ -1606,7 +1606,7 @@ msgid "The connection dropped. Changes made so far are kept."
 msgstr ""
 
 #. On an AI assistant card that blocks a person: what it does. "them" is that one person, whose gender is unknown: avoid gendered forms; use a present tense, a passive or a label form. 'Blocked people' is the name of that screen: use its translation.
-#: src/components/ConfirmCard.tsx
+#: src/components/ConfirmCard/index.tsx
 msgid "The invitation is declined, and you won't see invitations from them. Unblock them any time under Blocked people."
 msgstr ""
 
@@ -1616,254 +1616,254 @@ msgid "Theme set to {theme}"
 msgstr ""
 
 #. The AI assistant consent sheet: each account may use the assistant only so much per day.
-#: src/components/ConsentSheet.tsx
+#: src/components/ConsentSheet/index.tsx
 msgid "There's a daily limit on how much you can use it."
 msgstr ""
 
 #. A refusal from the server on the Sharing screen: the person being invited is already a member of the list. "they" is one person whose gender is unknown: avoid gendered forms. The English is the database's own words, lowercase with no full stop: write a natural sentence, capitalised and punctuated as your language's UI would be.
-#: src/lib/serverMessages.ts
+#: src/lib/serverMessages/index.ts
 msgid "they already have this list"
 msgstr "Questa persona fa già parte di questa lista."
 
 #. A refusal from the server on the Sharing screen: the person being invited already has an open invitation to the list. "they" is one person whose gender is unknown: avoid gendered forms. The English is the database's own words, lowercase with no full stop: write a natural sentence, capitalised and punctuated as your language's UI would be.
-#: src/lib/serverMessages.ts
+#: src/lib/serverMessages/index.ts
 msgid "they have already been invited"
 msgstr "Questa persona ha già ricevuto un invito."
 
 #. An error from the server, on Account when deleting an account that does not sign in with Apple.
-#: src/lib/serverMessages.ts
+#: src/lib/serverMessages/index.ts
 msgid "This account doesn't sign in with Apple."
 msgstr "Questo account non usa Accedi con Apple."
 
 #. Under an Apple Hide My Email address. “Sign in with Apple” is Apple's feature: use the name Apple uses in this language.
-#: src/screens/AccountScreen.tsx
+#: src/screens/AccountScreen/index.tsx
 msgid "This address hides your real email. On another iPhone, use Sign in with Apple. On Android or the web, sign in with this address, and Apple forwards the code to your inbox."
 msgstr "Questo indirizzo nasconde la tua email reale. Su un altro iPhone, usa Accedi con Apple. Su Android o sul web, accedi con questo indirizzo e Apple inoltrerà il codice alla tua casella di posta."
 
 #. On an AI assistant card that removes a person from a list: what it costs. "they" is that one person, whose gender is unknown: avoid gendered forms.
-#: src/components/ConfirmCard.tsx
+#: src/components/ConfirmCard/index.tsx
 msgid "This can't be undone: they'd need a new invitation to come back."
 msgstr ""
 
 #. A notice in the AI assistant chat, above a New chat button: the conversation has grown too long to go on.
-#: src/lib/serverMessages.ts
+#: src/lib/serverMessages/index.ts
 msgid "This chat is long. Start a new one."
 msgstr ""
 
 #. A refusal from the server on the Notifications or Sharing screen: the invitation was already answered or withdrawn. The English is the database's own words, lowercase with no full stop: write a natural sentence, capitalised and punctuated as your language's UI would be.
-#: src/lib/serverMessages.ts
+#: src/lib/serverMessages/index.ts
 msgid "this invitation is no longer open"
 msgstr "Questo invito non è più attivo."
 
 #. A refusal from the server on the Notifications screen: the person who sent the invitation is no longer an owner of the list. The English is the database's own words, lowercase with no full stop: write a natural sentence, capitalised and punctuated as your language's UI would be.
-#: src/lib/serverMessages.ts
+#: src/lib/serverMessages/index.ts
 msgid "this invitation is no longer valid"
 msgstr "Questo invito non è più valido."
 
 #. A refusal from the server on the Notifications screen: the list in the invitation was put in the bin. The English is the database's own words, lowercase with no full stop: write a natural sentence, capitalised and punctuated as your language's UI would be.
-#: src/lib/serverMessages.ts
+#: src/lib/serverMessages/index.ts
 msgid "this list has been deleted"
 msgstr "Questa lista è stata eliminata."
 
 #. A refusal from the server on the Sharing screen: nobody can be invited to a list in the bin. "the bin" is where deleted lists wait 30 days. The English is the database's own words, lowercase with no full stop: write a natural sentence, capitalised and punctuated as your language's UI would be.
-#: src/lib/serverMessages.ts
+#: src/lib/serverMessages/index.ts
 msgid "this list is in the bin"
 msgstr "Questa lista è nel Cestino."
 
 #. On a deleted list's own screen. “Show deleted” is the switch of that name: use its translation.
-#: src/screens/ListDetailScreen.tsx
+#: src/screens/ListDetailScreen/index.tsx
 msgid "This list is in the bin. Restoring it brings back everything except the items you deleted separately — those are one tick of Show deleted away."
 msgstr "Questa lista è nel Cestino. Ripristinandola recupererai tutto tranne gli articoli che hai eliminato singolarmente: puoi vederli attivando Mostra eliminati."
 
 #. The confirm under Sign out of all devices: what it does.
-#: src/screens/AccountScreen.tsx
+#: src/screens/AccountScreen/index.tsx
 msgid "This signs every device out, not just this one."
 msgstr "Verrà effettuata l’uscita da tutti i dispositivi, non solo da questo."
 
 #. The AI assistant consent sheet: what leaves the phone and where it goes. Anthropic is a company name: never translate it. Keep every item the sentence lists; the privacy policy says the same.
-#: src/components/ConsentSheet.tsx
+#: src/components/ConsentSheet/index.tsx
 msgid "To answer you, it sends your messages to Anthropic, in the USA, with what it reads to answer them: list and item names, and the names of people on your shared lists and in invitations, including what other members typed."
 msgstr ""
 
 #. VoiceOver only: a sort order in force, items still to do before done ones.
-#: src/lib/searchCopy.ts
+#: src/lib/searchCopy/index.ts
 msgid "to do first"
 msgstr "da fare prima"
 
 #. VoiceOver only: the to-do sort button is on, items still to do first.
-#: src/components/SortButtons.tsx
+#: src/components/SortButtons/index.tsx
 msgid "To do first"
 msgstr "Da fare prima"
 
 #. Sort button: items still to do go first. Fits about 11 characters (10 in Cyrillic), one of three equal buttons: anything longer is cut off.
 #. Sort button: items still to do go first. Fits about 11 characters (10 in Cyrillic), one of three equal buttons: anything longer is cut off.
-#: src/components/SortButtons.tsx
+#: src/components/SortButtons/index.tsx
 #: src/state/chatNotes.ts
 msgid "To Do First"
 msgstr "Prima da fare"
 
 #. VoiceOver only: a sort order in force, done items before those still to do.
-#: src/lib/searchCopy.ts
+#: src/lib/searchCopy/index.ts
 msgid "to do last"
 msgstr "da fare dopo"
 
 #. VoiceOver only: the to-do sort button is on, done items first.
-#: src/components/SortButtons.tsx
+#: src/components/SortButtons/index.tsx
 msgid "To do last"
 msgstr "Da fare dopo"
 
 #. Sort button (lit): items still to do go last, so done items come first. Fits about 11 characters (10 in Cyrillic), one of three equal buttons: anything longer is cut off.
 #. Sort button (lit): items still to do go last, so done items come first. Fits about 11 characters (10 in Cyrillic), one of three equal buttons: anything longer is cut off.
-#: src/components/SortButtons.tsx
+#: src/components/SortButtons/index.tsx
 #: src/state/chatNotes.ts
 msgid "To Do Last"
 msgstr "Da fare dopo"
 
 #. Under the code field on the sign-in screen: the six-digit code typed was wrong, or too old. The English is the server's own words, with no full stop: write it as your language's UI would.
-#: src/lib/serverMessages.ts
+#: src/lib/serverMessages/index.ts
 msgid "Token has expired or is invalid"
 msgstr "Il codice è scaduto o non è valido."
 
 #. Button beside a line saying some lists or items could not load: loads them again. Fits about 10 characters.
-#: src/components/CoverageLine.tsx
+#: src/components/CoverageLine/index.tsx
 msgid "Try again"
 msgstr "Riprova"
 
 #. A small heading on a new AI assistant chat, above example requests to tap.
-#: src/screens/ChatScreen.tsx
+#: src/screens/ChatScreen/index.tsx
 msgid "Try asking"
 msgstr ""
 
 #. Button on the AI assistant consent sheet: agrees and turns the assistant on. Fits about 26 characters (22 in Cyrillic): full width.
-#: src/components/ConsentSheet.tsx
+#: src/components/ConsentSheet/index.tsx
 msgid "Turn on"
 msgstr ""
 
 #. Title of the sheet that asks before the AI assistant is turned on. Two lines at most.
-#: src/components/ConsentSheet.tsx
+#: src/components/ConsentSheet/index.tsx
 msgid "Turn on the AI assistant?"
 msgstr ""
 
 #. An error in the AI assistant chat: the assistant is turned off for this account, so it must be turned on before a message can be sent.
-#: src/lib/serverMessages.ts
+#: src/lib/serverMessages/index.ts
 msgid "Turn on the assistant first."
 msgstr ""
 
 #. Under the email field on the sign-in screen: what was typed is not an email address.
-#: src/lib/serverMessages.ts
+#: src/lib/serverMessages/index.ts
 msgid "Unable to validate email address: invalid format"
 msgstr "Impossibile verificare l’indirizzo email: formato non valido."
 
 #. Button (verb) beside a blocked person: lets their invitations through again. Fits about 12 characters.
-#: src/screens/BlockedPeopleScreen.tsx
+#: src/screens/BlockedPeopleScreen/index.tsx
 msgid "Unblock"
 msgstr "Sblocca"
 
 #. VoiceOver only: the Unblock button beside a blocked person. {name} is a person's name as they typed it: never inflect it. Their gender is unknown.
-#: src/screens/BlockedPeopleScreen.tsx
+#: src/screens/BlockedPeopleScreen/index.tsx
 msgid "Unblock {name}"
 msgstr "Sblocca {name}"
 
 #. The Unblock button while the unblock is being sent. Fits about 12 characters.
-#: src/screens/BlockedPeopleScreen.tsx
+#: src/screens/BlockedPeopleScreen/index.tsx
 msgid "Unblocking…"
 msgstr "Sblocco…"
 
 #. VoiceOver only: the dot on an avatar that marks a notification not seen before.
-#: src/screens/NotificationsScreen.tsx
+#: src/screens/NotificationsScreen/index.tsx
 msgid "Unread"
 msgstr "Non letta"
 
 #. A link under the code field: goes back to type a different email address.
-#: src/screens/SignInScreen.tsx
+#: src/screens/SignInScreen/index.tsx
 msgid "Use a different email"
 msgstr "Usa un’altra email"
 
 #. Under the title. {address} is the email address the person typed, inserted as typed.
-#: src/screens/SignInScreen.tsx
+#: src/screens/SignInScreen/index.tsx
 msgid "We sent a six-digit code to {address}."
 msgstr "Abbiamo inviato un codice di sei cifre a {address}."
 
 #. Under the sign-in title: how signing in works.
-#: src/screens/SignInScreen.tsx
+#: src/screens/SignInScreen/index.tsx
 msgid "We'll email you a six-digit code. No password needed."
 msgstr "Ti invieremo via email un codice di sei cifre. Non serve nessuna password."
 
 #. An example request to the AI assistant, on a new chat: tapping it puts it in the box to edit and send. Fits about 30 characters (26 in Cyrillic): one pill wide. A request a person would type; it names no list and no person.
-#: src/screens/ChatScreen.tsx
+#: src/screens/ChatScreen/index.tsx
 msgid "What's still left to buy?"
 msgstr ""
 
 #. Button (verb) in a confirm: withdraws the invitation. Fits about 12 characters, half of a row.
 #. Button (verb) on an AI assistant confirmation card: withdraws the invitation. Fits about 12 characters (11 in Cyrillic), half of a row.
-#: src/components/ConfirmCard.tsx
-#: src/screens/SharingScreen.tsx
+#: src/components/ConfirmCard/index.tsx
+#: src/screens/SharingScreen/index.tsx
 msgid "Withdraw"
 msgstr "Ritira"
 
 #. VoiceOver only: the × button on an invitation, which withdraws it. {name} is a person's name as they typed it: never inflect it. Their gender is unknown, so avoid a gendered past tense. Phrase it so the name needs no ending, e.g. "Withdraw the invitation for {name}".
-#: src/screens/SharingScreen.tsx
+#: src/screens/SharingScreen/index.tsx
 msgid "Withdraw {name}'s invitation"
 msgstr "Ritira l’invito per {name}"
 
 #. Heading of an AI assistant confirmation card: the assistant asks to withdraw an invitation to a list that has not been answered. Nothing happens until the user taps.
-#: src/components/ConfirmCard.tsx
+#: src/components/ConfirmCard/index.tsx
 msgid "Withdraw an invitation"
 msgstr ""
 
 #. VoiceOver only: the button that confirms withdrawing an invitation on an AI assistant card. {person} is the invited person's name as they typed it: never inflect it; phrase it so the name needs no ending. Their gender is unknown.
-#: src/components/ConfirmCard.tsx
+#: src/components/ConfirmCard/index.tsx
 msgid "Withdraw the invitation for {person}"
 msgstr ""
 
 #. The Withdraw button of an AI assistant confirmation card once tapped, while the withdrawal is on its way. Fits about 12 characters (11 in Cyrillic).
 #. The Withdraw button while the withdrawal is being sent. Fits about 12 characters.
-#: src/components/ConfirmCard.tsx
-#: src/screens/SharingScreen.tsx
+#: src/components/ConfirmCard/index.tsx
+#: src/screens/SharingScreen/index.tsx
 msgid "Withdrawing…"
 msgstr "Ritiro…"
 
 #. A member's role, on a badge: can add and change items. Lowercase; the badge capitalizes the first letter.
-#: src/screens/SharingScreen.tsx
+#: src/screens/SharingScreen/index.tsx
 msgctxt "badge"
 msgid "writer"
 msgstr "editor"
 
 #. A role, as a value on an AI assistant confirmation card: can add and change items.
 #. Role picker option (noun) on a member row: a member who can add, tick off and rename items. Fits about 9 characters (8 in Cyrillic): one of three equal segments.
-#: src/components/ConfirmCard.tsx
-#: src/components/RolePicker.tsx
+#: src/components/ConfirmCard/index.tsx
+#: src/components/RolePicker/index.tsx
 msgid "Writer"
 msgstr "Editor"
 
 #. Role picker option (noun) beside the invite field: a member who can add, tick off and rename items. Fits about 6 characters (5 in Cyrillic): one of three segments of the narrowest picker. A short word; abbreviate with a period only if the language has none.
-#: src/components/RolePicker.tsx
+#: src/components/RolePicker/index.tsx
 msgctxt "short"
 msgid "Writer"
 msgstr "Editor"
 
 #. Button: confirms deleting the account. Shares a row with Cancel. Fits about 20 characters (16 in Cyrillic).
-#: src/screens/AccountScreen.tsx
+#: src/screens/AccountScreen/index.tsx
 msgid "Yes, delete my account"
 msgstr "Sì, elimina account"
 
 #. Button: confirms signing out of every device. Shares a row with Cancel. Fits about 20 characters (16 in Cyrillic).
-#: src/screens/AccountScreen.tsx
+#: src/screens/AccountScreen/index.tsx
 msgid "Yes, sign out everywhere"
 msgstr "Sì, esci ovunque"
 
 #. A refusal from the server on the Sharing screen: the person tried to invite themselves. The English is the database's own words, lowercase with no full stop: write a natural sentence, capitalised and punctuated as your language's UI would be.
-#: src/lib/serverMessages.ts
+#: src/lib/serverMessages/index.ts
 msgid "you already have this list"
 msgstr "Fai già parte di questa lista."
 
 #. A refusal from the server on the Sharing screen, when leaving a list the person was already removed from. The English is the database's own words, lowercase with no full stop: write a natural sentence, capitalised and punctuated as your language's UI would be.
-#: src/lib/serverMessages.ts
+#: src/lib/serverMessages/index.ts
 msgid "you are not a member of this list"
 msgstr "Non fai parte di questa lista."
 
 #. The AI assistant consent sheet, last line. "Account" is the name of the Account screen.
-#: src/components/ConsentSheet.tsx
+#: src/components/ConsentSheet/index.tsx
 msgid "You can turn it off any time in Account."
 msgstr ""
 
@@ -1876,77 +1876,77 @@ msgid "You have read-only access to this list."
 msgstr "Hai accesso in sola lettura a questa lista."
 
 #. Title of the Blocked people screen when nobody is blocked.
-#: src/screens/BlockedPeopleScreen.tsx
+#: src/screens/BlockedPeopleScreen/index.tsx
 msgid "You haven't blocked anyone"
 msgstr "Non hai bloccato nessuno"
 
 #. Under an invitation this person accepted: they are now a member of the list. Short, small print.
-#: src/screens/NotificationsScreen.tsx
+#: src/screens/NotificationsScreen/index.tsx
 msgid "You joined"
 msgstr "Accettato"
 
 #. Shown when answering an invitation failed for lack of a connection.
-#: src/screens/NotificationsScreen.tsx
+#: src/screens/NotificationsScreen/index.tsx
 msgid "You need a connection to answer an invitation."
 msgstr "Per rispondere a un invito serve una connessione."
 
 #. Shown when turning the AI assistant on or off failed for lack of a connection.
-#: src/state/ChatContext.tsx
+#: src/state/ChatContext/index.tsx
 msgid "You need a connection to change this setting."
 msgstr ""
 
 #. Shown when a change to who has access failed for lack of a connection.
-#: src/screens/SharingScreen.tsx
+#: src/screens/SharingScreen/index.tsx
 msgid "You need a connection to change who has access."
 msgstr "Per modificare chi ha accesso serve una connessione."
 
 #. Shown when saving a new name failed for lack of a connection.
-#: src/screens/AccountScreen.tsx
+#: src/screens/AccountScreen/index.tsx
 msgid "You need a connection to change your name."
 msgstr "Per cambiare il tuo nome serve una connessione."
 
 #. Shown when deleting the account failed for lack of a connection.
-#: src/screens/AccountScreen.tsx
+#: src/screens/AccountScreen/index.tsx
 msgid "You need a connection to delete your account."
 msgstr "Per eliminare il tuo account serve una connessione."
 
 #. Shown when the list of blocked people could not load for lack of a connection.
-#: src/screens/BlockedPeopleScreen.tsx
+#: src/screens/BlockedPeopleScreen/index.tsx
 msgid "You need a connection to see who you've blocked."
 msgstr "Per vedere chi hai bloccato serve una connessione."
 
 #. Shown when the notifications could not load for lack of a connection.
-#: src/screens/NotificationsScreen.tsx
+#: src/screens/NotificationsScreen/index.tsx
 msgid "You need a connection to see your notifications."
 msgstr "Per vedere le tue notifiche serve una connessione."
 
 #. Shown when saving the name failed for lack of a connection.
-#: src/screens/SetNameScreen.tsx
+#: src/screens/SetNameScreen/index.tsx
 msgid "You need a connection to set your name."
 msgstr "Per impostare il tuo nome serve una connessione."
 
 #. Shown when unblocking someone failed for lack of a connection.
-#: src/screens/BlockedPeopleScreen.tsx
+#: src/screens/BlockedPeopleScreen/index.tsx
 msgid "You need a connection to unblock someone."
 msgstr "Per sbloccare qualcuno serve una connessione."
 
 #. A change made earlier, refused when it reached the server: the role changed meanwhile.
-#: src/lib/listsApi.ts
+#: src/lib/listsApi/index.ts
 msgid "You no longer have permission to make that change."
 msgstr "Non hai più il permesso di apportare questa modifica."
 
 #. Above the sign-in form after this device was signed out from another one. Keep it to one line.
-#: src/screens/SignInScreen.tsx
+#: src/screens/SignInScreen/index.tsx
 msgid "You were signed out on another device."
 msgstr "Disconnessione effettuata da un altro dispositivo."
 
 #. On an AI assistant card that takes the user off a list: what it costs. Address the user; their gender is unknown.
-#: src/components/ConfirmCard.tsx
+#: src/components/ConfirmCard/index.tsx
 msgid "You'd need a new invitation to come back."
 msgstr ""
 
 #. The confirm before leaving a list, or removing yourself from it: what it costs.
-#: src/screens/SharingScreen.tsx
+#: src/screens/SharingScreen/index.tsx
 msgid "You'll lose access to this list until someone invites you again."
 msgstr "Perderai l’accesso a questa lista finché qualcuno non ti inviterà di nuovo."
 
@@ -1956,22 +1956,22 @@ msgid "You're offline. Your message wasn't sent."
 msgstr ""
 
 #. A notice in the AI assistant chat: this account has used its daily allowance of the assistant. {time} is a clock time in the phone's own format (e.g. 01:00 or 1:00 AM): when the allowance starts again, at midnight UTC.
-#: src/lib/serverMessages.ts
+#: src/lib/serverMessages/index.ts
 msgid "You've used today's assistant allowance. It resets at {time}."
 msgstr ""
 
 #. Placeholder of the email field: an example address. Localize it if your language has a usual example, keeping it a valid address.
-#: src/screens/SignInScreen.tsx
+#: src/screens/SignInScreen/index.tsx
 msgid "you@example.com"
 msgstr "tu@example.com"
 
 #. Above the sign-in form after the account was deleted. Keep it to one line.
-#: src/screens/SignInScreen.tsx
+#: src/screens/SignInScreen/index.tsx
 msgid "Your account was deleted."
 msgstr "Il tuo account è stato eliminato."
 
 #. Under the AI assistant switch on Account: where messages go, and what turning it off does. Anthropic is a company name: never translate it.
-#: src/screens/AccountScreen.tsx
+#: src/screens/AccountScreen/index.tsx
 msgid "Your messages, and what the assistant reads to answer them, go to Anthropic. Turning it off clears the chat."
 msgstr ""
 
@@ -1979,21 +1979,21 @@ msgstr ""
 #. Placeholder and label of the field holding the name other people see for this account.
 #. Placeholder and label of the field holding the name other people see for this account.
 #. Placeholder and label of the field holding the name other people see for this account.
-#: src/screens/AccountScreen.tsx
-#: src/screens/SetNameScreen.tsx
+#: src/screens/AccountScreen/index.tsx
+#: src/screens/SetNameScreen/index.tsx
 msgid "Your name"
 msgstr "Il tuo nome"
 
 #. VoiceOver only: a sort order, reverse alphabetical.
 #. VoiceOver only: a sort order, reverse alphabetical.
-#: src/components/SortButtons.tsx
-#: src/lib/searchCopy.ts
+#: src/components/SortButtons/index.tsx
+#: src/lib/searchCopy/index.ts
 msgid "Z to A"
 msgstr "Dalla Z alla A"
 
 #. Sort button (lit), reverse alphabetical: the last and first letters of the alphabet. Fits about 10 characters.
 #. Sort button (lit), reverse alphabetical: the last and first letters of the alphabet. Fits about 10 characters.
-#: src/components/SortButtons.tsx
+#: src/components/SortButtons/index.tsx
 #: src/state/chatNotes.ts
 msgid "Z–A"
 msgstr "Z–A"

@@ -4,14 +4,14 @@ title: Search's accent fold and A–Z collator ship with fallbacks that iOS neve
 type: constraint
 status: current
 tags: [search, sort, hermes, android, intl]
-sources: [ai/tasks/24-search-and-sort/implementation-log-step-3.md, src/state/arrange.ts, src/state/arrange.test.ts]
-last_verified: 2026-10-03
-verify: grep -qF "'é'.normalize('NFD').length === 2" src/state/arrange.ts && grep -qF ": (text) => foldByTable(text).replace(MARKS, '').toLowerCase();" src/state/arrange.ts && grep -qF "if (intl.compare('Item 2', 'Item 10') >= 0 || intl.compare('a', 'Á') !== 0) return null;" src/state/arrange.ts && grep -qF 'const compareText: (a: string, b: string) => number = collator() ?? compareFolded;' src/state/arrange.ts && grep -qF 'for (let code = 0xc0; code <= 0x17f; code++)' src/state/arrange.test.ts
+sources: [ai/tasks/24-search-and-sort/implementation-log-step-3.md, src/state/arrange/index.ts, src/state/arrange/index.test.ts]
+last_verified: 2026-11-06
+verify: grep -qF "'é'.normalize('NFD').length === 2" src/state/arrange/index.ts && grep -qF ": (text) => foldByTable(text).replace(MARKS, '').toLowerCase();" src/state/arrange/index.ts && grep -qF "if (intl.compare('Item 2', 'Item 10') >= 0 || intl.compare('a', 'Á') !== 0) return null;" src/state/arrange/index.ts && grep -qF 'const compareText: (a: string, b: string) => number = collator() ?? compareFolded;' src/state/arrange/index.ts && grep -qF 'for (let code = 0xc0; code <= 0x17f; code++)' src/state/arrange/index.test.ts
 related: [metro-inspector-reads-live-app-state, phone-is-the-product, native-build-toolchain]
 indexed: false
 ---
 
-**[src/state/arrange.ts](../../../src/state/arrange.ts) picks each of its two text primitives once,
+**[src/state/arrange/index.ts](../../../src/state/arrange/index.ts) picks each of its two text primitives once,
 at module load, by feature test — and both fallbacks are real, tested code paths.**
 
 | primitive | primary path | taken when | fallback |
@@ -20,7 +20,7 @@ at module load, by feature test — and both fallbacks are real, tested code pat
 | `compareText` (A–Z sort) | `Intl.Collator`, `sensitivity: 'base'`, `numeric: true` | the collator exists and `Item 2` < `Item 10` and `a` == `Á` | `compareFolded`: folded strings by code unit, digit runs as numbers |
 
 The fold table was generated from Node's `normalize`, and
-[arrange.test.ts](../../../src/state/arrange.test.ts) loads the module afresh with each feature taken
+[arrange.test.ts](../../../src/state/arrange/index.test.ts) loads the module afresh with each feature taken
 away and checks the fallback against the primary path over the table's whole range.
 
 **Measured on iOS, not on Android.** On the iOS 27 simulator, Hermes `250829098.0.17`: NFD

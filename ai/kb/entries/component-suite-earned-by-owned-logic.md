@@ -4,9 +4,9 @@ title: A component gets its own test suite only once it owns real logic — ever
 type: convention
 status: current
 tags: [testing, components, architecture]
-sources: [ai/tasks/18-share-by-name/implementation-log-step-1.md, ai/tasks/20-ux/implementation-log-step-1.md, ai/tasks/20-ux/implementation-log-step-3.md, ai/tasks/20-ux/implementation-log-step-4.md, ai/tasks/20-ux/implementation-log-step-5.md, src/components/UserAutocomplete.tsx, src/components/UserAutocomplete.test.tsx, ai/tasks/24-search-and-sort/implementation-log-step-3.md, src/components/useScrollReveal.ts]
+sources: [ai/tasks/18-share-by-name/implementation-log-step-1.md, ai/tasks/20-ux/implementation-log-step-1.md, ai/tasks/20-ux/implementation-log-step-3.md, ai/tasks/20-ux/implementation-log-step-4.md, ai/tasks/20-ux/implementation-log-step-5.md, src/components/UserAutocomplete/index.tsx, src/components/UserAutocomplete/index.test.tsx, ai/tasks/24-search-and-sort/implementation-log-step-3.md, src/components/useScrollReveal.ts]
 last_verified: 2026-10-23
-verify: test "$(ls src/components/*.test.tsx 2>/dev/null | wc -l | tr -d ' ')" = 1 && test -f src/components/UserAutocomplete.test.tsx && grep -q 'setTimeout' src/components/UserAutocomplete.tsx && grep -q 'useFakeTimers' src/components/UserAutocomplete.test.tsx
+verify: test "$(ls src/components/*/*.test.tsx 2>/dev/null | wc -l | tr -d ' ')" = 1 && test -f src/components/UserAutocomplete/index.test.tsx && grep -q 'setTimeout' src/components/UserAutocomplete/index.tsx && grep -q 'useFakeTimers' src/components/UserAutocomplete/index.test.tsx
 related: [rntl-14-api-changes, queries-go-through-a11y-labels, supabase-client-module-boundary]
 indexed: false
 ---
@@ -18,20 +18,20 @@ Every component under [src/components/](../../../src/components/) — `ItemRow`,
 `Backdrop`, `Card`, `HorizonFooter`, `Landscape`, `ScreenHeader` and `TextField`; and since task 24
 `BarSentence`, `ModeButton`, `SearchField`, `SortButtons` and `CoverageLine` — is exercised only
 through the screen that renders it; none has its own `.test.tsx`. Task 24's search and sort logic
-went the `bands.ts` way below, into `src/state/arrange.ts` with its own `arrange.test.ts`. [UserAutocomplete](../../../src/components/UserAutocomplete.tsx),
+went the `bands.ts` way below, into `src/state/arrange/index.ts` with its own `arrange.test.ts`. [UserAutocomplete](../../../src/components/UserAutocomplete/index.tsx),
 added in step 18, is the first and only exception, and the reason is not "it's new" — it's that it owns
 logic none of the others do: a debounce timer, a fetch, and an in-flight-response race (`cancelled`) that a screen-level test
 would have to reach through two layers of indirection and fake timers to exercise at all. Step 3's
 six new components are purely presentational (colors and geometry from props and theme tokens),
 which is why none of them earned a suite either, despite being the single biggest batch of new
 components any step has added — the logic worth testing there (contrast, band color) lives in
-[src/state/bands.ts](../../../src/state/bands.ts) instead, which has its own
-`src/state/bands.test.ts`. Step 5's contrast rules went the same way, into `src/theme.test.ts`.
+[src/state/bands/index.ts](../../../src/state/bands/index.ts) instead, which has its own
+`src/state/bands/index.test.ts`. Step 5's contrast rules went the same way, into `src/theme/index.test.ts`.
 The one step-5 piece with state of its own, the `useKeyboardReveal` hook (keyboard events plus a
 scroll offset), has no suite either: it was checked only on the iPhone 17e simulator, with the
 keyboard up on every form. Task 25's `useScrollReveal` (a scroll offset and frame height, no
 timer or fetch) is covered through `AccountScreen` the same way, and task 35's `StagingMarker` through
-`App.tsx`'s screens — its one decision, `onStaging()`, lives and is tested in `src/lib/supabaseTarget.ts`.
+`App.tsx`'s screens — its one decision, `onStaging()`, lives and is tested in `src/lib/supabaseTarget/index.ts`.
 
 **The line is "does this component own async logic of its own," not "is it new" or "is it complex
 to render."** `RolePicker` has real branching (three roles, a `labelFor` prop, disabled state) but

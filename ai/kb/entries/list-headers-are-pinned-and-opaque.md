@@ -6,7 +6,7 @@ status: current
 tags: [ui, layout, flatlist, scrollview, ios, design, sharing]
 sources: [ai/tasks/22-sticky-headers/description-step-1.md, ai/tasks/22-sticky-headers/implementation-log-step-1.md, ai/tasks/22-sticky-headers/implementation-log-step-2.md, ai/tasks/20-ux/description-step-6.md, ai/tasks/20-ux/implementation-log-step-6.md, ai/tasks/23-list-limits/implementation-log-step-1.md, ai/tasks/24-search-and-sort/implementation-log-step-2.md, ai/tasks/24-search-and-sort/implementation-log-step-3.md, ai/tasks/28-invitations/implementation-log-step-3.md, 5ab9b85]
 last_verified: 2026-10-14
-verify: grep -q 'stickyHeaderIndices={\[0\]}' src/screens/ListsScreen.tsx && grep -q 'stickyHeaderIndices={\[0\]}' src/screens/ListDetailScreen.tsx && grep -q 'ListHeaderComponent={header}' src/screens/ListsScreen.tsx && grep -q 'ListHeaderComponent={header}' src/screens/ListDetailScreen.tsx && grep -q 'style={styles.headerSky}' src/screens/ListsScreen.tsx && test "$(grep -c '<Sky height={SKY_HEIGHT} />' src/screens/ListsScreen.tsx)" = 2 && ! grep -q statusBarSky src/screens/ListsScreen.tsx && grep -q 'styles.statusBarSky, { height: insets.top }' src/screens/ListDetailScreen.tsx && grep -q '<View style={styles.header}>' src/screens/ListDetailScreen.tsx && grep -A1 '^  header: {' src/screens/ListDetailScreen.tsx | grep -q 'backgroundColor: colors.skyHorizon' && grep -q 'stickyHeaderIndices={\[0\]}' src/screens/SharingScreen.tsx && grep -q 'styles.statusBarSky, { height: insets.top }' src/screens/SharingScreen.tsx && grep -A1 '^  header: {' src/screens/SharingScreen.tsx | grep -q 'backgroundColor: colors.skyHorizon'
+verify: grep -q 'stickyHeaderIndices={\[0\]}' src/screens/ListsScreen/index.tsx && grep -q 'stickyHeaderIndices={\[0\]}' src/screens/ListDetailScreen/index.tsx && grep -q 'ListHeaderComponent={header}' src/screens/ListsScreen/index.tsx && grep -q 'ListHeaderComponent={header}' src/screens/ListDetailScreen/index.tsx && grep -q 'style={styles.headerSky}' src/screens/ListsScreen/index.tsx && test "$(grep -c '<Sky height={SKY_HEIGHT} />' src/screens/ListsScreen/index.tsx)" = 2 && ! grep -q statusBarSky src/screens/ListsScreen/index.tsx && grep -q 'styles.statusBarSky, { height: insets.top }' src/screens/ListDetailScreen/index.tsx && grep -q '<View style={styles.header}>' src/screens/ListDetailScreen/index.tsx && grep -A1 '^  header: {' src/screens/ListDetailScreen/index.tsx | grep -q 'backgroundColor: colors.skyHorizon' && grep -q 'stickyHeaderIndices={\[0\]}' src/screens/SharingScreen/index.tsx && grep -q 'styles.statusBarSky, { height: insets.top }' src/screens/SharingScreen/index.tsx && grep -A1 '^  header: {' src/screens/SharingScreen/index.tsx | grep -q 'backgroundColor: colors.skyHorizon'
 related: [header-controls-fill-the-longer-languages, phone-is-the-product, screens-take-navigation-props, maestro-drives-the-native-ui, svg-percent-size-frozen-on-ios, absolute-decoration-needs-pointer-events-on-its-wrapper]
 indexed: false
 ---
@@ -36,7 +36,7 @@ layer, List detail's `overscrollSky`) fills the space above it unchanged.
 
 **Every header must be opaque top to bottom, because rows now scroll up behind it.**
 
-- [ListsScreen](../../../src/screens/ListsScreen.tsx)'s header carries its own clipped
+- [ListsScreen](../../../src/screens/ListsScreen/index.tsx)'s header carries its own clipped
   `<Sky height={SKY_HEIGHT} />` (`styles.headerSky`). It is the same drawing from the same top as
   the screen-wide `Sky` layer, so at rest it matches pixel for pixel and **looks redundant. It is
   not**: without it the rows show through, above the hill's curve most of all, where `Horizon` is
@@ -44,7 +44,7 @@ layer, List detail's `overscrollSky`) fills the space above it unchanged.
   [svg-percent-size-frozen-on-ios](svg-percent-size-frozen-on-ios.md), and its wrapper carries
   `pointerEvents="none"` per
   [absolute-decoration-needs-pointer-events-on-its-wrapper](absolute-decoration-needs-pointer-events-on-its-wrapper.md).
-- [ListDetailScreen](../../../src/screens/ListDetailScreen.tsx)'s header has three layers:
+- [ListDetailScreen](../../../src/screens/ListDetailScreen/index.tsx)'s header has three layers:
   `SkyFill` behind the padded block, `Hillside`'s own sky rect under the hill, and a
   `skyHorizon` fill on the outer `View` (`styles.header`) under both. **The fill also looks
   redundant, and iOS proves it invisible: a HEAD-vs-fix relaunch on the iPhone 17e was

@@ -5,7 +5,7 @@ type: gotcha
 status: current
 tags: [testing, rntl]
 sources: [ai/tasks/1/implementation-log-step-1.md, ai/tasks/2/implementation-log-step-2.md, ai/tasks/3/implementation-log-step-1.md]
-last_verified: 2026-10-30
+last_verified: 2026-11-06
 verify: grep -q '"@testing-library/react-native": "\^14' package.json
 related: [queries-go-through-a11y-labels, screens-take-navigation-props, supabase-client-module-boundary, tsconfig-explicit-types-array]
 indexed: false
@@ -43,7 +43,7 @@ already wrapped, which is why this only shows up for callbacks the test holds. *
 promise by hand is the same case:** step 3's loading-spinner test holds a deferred `fetchLists` and
 settles it with `await act(async () => settle({ lists: [], error: null }))`, for exactly this reason.
 
-**A synchronous `act(() => void promise)` is not flushed under RNTL 14:** later state updates stay queued and a hook's value reads stale (found in `src/state/ChatContext.test.tsx`). Use `await act(async () => { void promise; })`.
+**A synchronous `act(() => void promise)` is not flushed under RNTL 14:** later state updates stay queued and a hook's value reads stale (found in `src/state/ChatContext/index.test.tsx`). Use `await act(async () => { void promise; })`.
 
 **What to do:** `await` every `render`, `fireEvent` and `unmount` call. Retire this entry if the
 project ever moves off RNTL 14 — the `verify:` command pins the major version — but note that the

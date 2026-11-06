@@ -4,9 +4,9 @@ title: PostgREST's `max_rows` silently caps embedded arrays too — `MAX_ROWS` m
 type: gotcha
 status: current
 tags: [supabase, postgrest, pagination, config, persistence]
-sources: [ai/tasks/11-pagination/implementation-log-step-1.md, ai/suggestions/pagination.md, supabase/config.toml, src/lib/listsApi.ts, ai/tasks/13-google-sign-in/implementation-log-step-1.md, ai/tasks/18-share-by-name/implementation-log-step-1.md, ai/tasks/23-list-limits/implementation-log-step-1.md, ai/tasks/24-search-and-sort/implementation-log-step-2.md, ai/tasks/35-testflight-staging/implementation-log-step-1.md]
-last_verified: 2026-10-30
-verify: test "$(grep -oE '^max_rows = [0-9]+' supabase/config.toml | grep -oE '[0-9]+')" = "$(grep -oE '^export const MAX_ROWS = [0-9]+' src/lib/listsApi.ts | grep -oE '[0-9]+')" && test "$(grep -oE '^export const PAGE_SIZE = [0-9]+' src/lib/listsApi.ts | grep -oE '[0-9]+')" -le "$(grep -oE '^export const MAX_ROWS = [0-9]+' src/lib/listsApi.ts | grep -oE '[0-9]+')" && test "$(grep -oE '^export const LIST_PAGE_SIZE = [0-9]+' src/lib/listsApi.ts | grep -oE '[0-9]+')" -le "$(grep -oE '^export const MAX_ROWS = [0-9]+' src/lib/listsApi.ts | grep -oE '[0-9]+')" && ! awk '/^\[remotes\./{f=1} f' supabase/config.toml | grep -q '^max_rows' && test "$(grep -c '\.limit(limit)' src/lib/listsApi.ts)" = 4 && test "$(grep -c '\.limit(' src/lib/listsApi.ts)" = 4 && test "$(grep -c 'if (limit > MAX_ROWS)' src/lib/listsApi.ts)" = 2 && test "$(grep -c 'rows.length < limit' src/lib/listsApi.ts)" = 2 && ! grep -q 'limit(MAX_ROWS)' src/lib/listsApi.ts
+sources: [ai/tasks/11-pagination/implementation-log-step-1.md, ai/suggestions/pagination.md, supabase/config.toml, src/lib/listsApi/index.ts, ai/tasks/13-google-sign-in/implementation-log-step-1.md, ai/tasks/18-share-by-name/implementation-log-step-1.md, ai/tasks/23-list-limits/implementation-log-step-1.md, ai/tasks/24-search-and-sort/implementation-log-step-2.md, ai/tasks/35-testflight-staging/implementation-log-step-1.md]
+last_verified: 2026-11-06
+verify: test "$(grep -oE '^max_rows = [0-9]+' supabase/config.toml | grep -oE '[0-9]+')" = "$(grep -oE '^export const MAX_ROWS = [0-9]+' src/lib/listsApi/index.ts | grep -oE '[0-9]+')" && test "$(grep -oE '^export const PAGE_SIZE = [0-9]+' src/lib/listsApi/index.ts | grep -oE '[0-9]+')" -le "$(grep -oE '^export const MAX_ROWS = [0-9]+' src/lib/listsApi/index.ts | grep -oE '[0-9]+')" && test "$(grep -oE '^export const LIST_PAGE_SIZE = [0-9]+' src/lib/listsApi/index.ts | grep -oE '[0-9]+')" -le "$(grep -oE '^export const MAX_ROWS = [0-9]+' src/lib/listsApi/index.ts | grep -oE '[0-9]+')" && ! awk '/^\[remotes\./{f=1} f' supabase/config.toml | grep -q '^max_rows' && test "$(grep -c '\.limit(limit)' src/lib/listsApi/index.ts)" = 4 && test "$(grep -c '\.limit(' src/lib/listsApi/index.ts)" = 4 && test "$(grep -c 'if (limit > MAX_ROWS)' src/lib/listsApi/index.ts)" = 2 && test "$(grep -c 'rows.length < limit' src/lib/listsApi/index.ts)" = 2 && ! grep -q 'limit(MAX_ROWS)' src/lib/listsApi/index.ts
 related: [keyset-paging-in-the-order-shown, read-rooted-at-list-members, deletion-is-a-tombstone, supabase-config-push-sends-the-whole-root, scope-boundaries, supabase-local-stack]
 indexed: false
 ---
@@ -26,7 +26,7 @@ the assertion below is the only guard left.
 
 **What holds it together, all of it by hand.**
 
-- `MAX_ROWS` in [src/lib/listsApi.ts](../../../src/lib/listsApi.ts) mirrors the config value. Keep
+- `MAX_ROWS` in [src/lib/listsApi/index.ts](../../../src/lib/listsApi/index.ts) mirrors the config value. Keep
   the two equal; the `verify:` command is the only thing that notices when they drift.
 - `PAGE_SIZE` (400 items, from a 100 kB-per-request budget at ~40-character titles) and
   `LIST_PAGE_SIZE` (100 lists, the user's number) stay `<= MAX_ROWS`, and `fetchItems` and

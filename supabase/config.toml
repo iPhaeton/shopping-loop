@@ -16,7 +16,7 @@ extra_search_path = ["public", "extensions"]
 # The maximum number of rows returns from a view, table, or stored procedure. Limits payload size
 # for accidental or malicious requests.
 # A silent ceiling on embedded arrays as well as top-level rows (measured on PostgREST 14.5, no
-# error and no header). Mirrored as `MAX_ROWS` in `src/lib/listsApi.ts`; keep the two equal.
+# error and no header). Mirrored as `MAX_ROWS` in `src/lib/listsApi/index.ts`; keep the two equal.
 max_rows = 1000
 # Controls whether new tables, views, sequences and functions created in the `public` schema by
 # `postgres` are reachable through the Data API roles (`anon`, `authenticated`, `service_role`)
@@ -340,7 +340,7 @@ redirect_uri = ""
 # or any other third-party OIDC providers.
 url = ""
 # Unlike Google's free module, expo-apple-authentication's `signInAsync` takes a nonce: Apple gets
-# its SHA-256, Supabase the raw value, and GoTrue checks the pair (`src/lib/appleSignIn.ts`).
+# its SHA-256, Supabase the raw value, and GoTrue checks the pair (`src/lib/appleSignIn/index.ts`).
 skip_nonce_check = false
 # `public.users.email` is `not null`. Apple's token carries `email` (the `@privaterelay.appleid.com`
 # address when the user hides theirs) while the user's consent stands. For a few minutes after a

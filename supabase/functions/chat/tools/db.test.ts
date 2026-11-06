@@ -34,7 +34,7 @@ import { supabase } from '../../../../src/lib/supabase';
 import * as db from './db.ts';
 
 /**
- * Each tool makes the call its twin in `src/lib/listsApi.ts`, `membersApi.ts`, `notificationsApi.ts`
+ * Each tool makes the call its twin in `src/lib/listsApi/index.ts`, `membersApi.ts`, `notificationsApi.ts`
  * or `profileApi.ts` makes (the spec's "same rooting and keyset"). Rather than restate those calls
  * here, both sides are recorded through the same stub — `listsApi.test.ts`'s `respondWith`, extended
  * to `insert` and `ilike` — and compared, so a change to either one that the other misses fails here.

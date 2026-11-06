@@ -111,8 +111,8 @@ diff: git diff <base> -- <files>
 - <slug> — check-write — written during the task; title overlaps <slug>
 - <slug> — demote — to make room for <new slug>
 
-### T1 — review-on-touch — ground: src/lib/listsApi.ts
-diff: git diff <base> -- src/lib/listsApi.ts
+### T1 — review-on-touch — ground: src/lib/listsApi/index.ts
+diff: git diff <base> -- src/lib/listsApi/index.ts
 - <slug>
 - <slug>
 

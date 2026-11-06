@@ -37,7 +37,7 @@ npm start         # dev server; the dev client on a phone connects to it
 | App Store build (`production` profile, EAS `production` environment) | production, `squnmieznquwjqchhxrc` | your real inbox |
 
 On staging the app shows a small amber `STAGING` pill under the status bar
-([`src/components/StagingMarker.tsx`](src/components/StagingMarker.tsx)). It is worked out from the
+([`src/components/StagingMarker/index.tsx`](src/components/StagingMarker/index.tsx)). It is worked out from the
 cloud address, so local and production never show it.
 
 A phone cannot reach this machine's `127.0.0.1:54321`, which is why it gets a cloud project
@@ -47,7 +47,7 @@ instead. The simulator shares the host's loopback, so it stays local with the br
 makes the six-digit code machine-readable, so the whole sign-in flow can be driven by a script. On
 a device the code lands in a real inbox and a human has to read it.
 
-The choice is made at runtime in [`src/lib/supabaseTarget.ts`](src/lib/supabaseTarget.ts), not at
+The choice is made at runtime in [`src/lib/supabaseTarget/index.ts`](src/lib/supabaseTarget/index.ts), not at
 build time — a single `expo start` serves the browser and the dev build from the same bundle, so
 nothing compiled in could tell them apart. Set `EXPO_PUBLIC_SUPABASE_TARGET=local|cloud` in `.env`
 to override it, which is how you put two clients on one database.
@@ -82,7 +82,7 @@ Google secrets, and the comment at the end of [`supabase/config.toml`](supabase/
 why that matters and how to review the diff.
 
 `npm run ios` and `npm run android` build the native dev client and install it. Expo Go cannot run
-this app: native Google sign-in ([`src/lib/googleSignIn.ts`](src/lib/googleSignIn.ts)) loads a
+this app: native Google sign-in ([`src/lib/googleSignIn/index.ts`](src/lib/googleSignIn/index.ts)) loads a
 module Expo Go does not carry. iOS needs Xcode, an iOS simulator runtime and CocoaPods; Android
 needs the Android SDK and Java 17 or newer. All of them are installed on this machine. `app.json`
 sets `ios.bundleIdentifier` and `android.package` to `com.shoppingloop.app`, and the paid Apple
@@ -156,9 +156,9 @@ double-apply — and the **database** stamps `done_at` from its own clock, throu
 `set_item_done` function. Clients are not granted `update` on `items` at all, so a device whose
 clock is wrong cannot record when an item was checked off; it can only say *that* it was.
 
-Auth lives in [`src/state/SessionContext.tsx`](src/state/SessionContext.tsx), which models the
+Auth lives in [`src/state/SessionContext/index.tsx`](src/state/SessionContext/index.tsx), which models the
 session as a union (`loading` / `signedOut` / `signedIn`) that
-[`RootNavigator`](src/navigation/RootNavigator.tsx) switches on to pick a stack. `users` in the
+[`RootNavigator`](src/navigation/RootNavigator/index.tsx) switches on to pick a stack. `users` in the
 database mirrors `auth.users`, populated by a trigger rather than by the client, and row-level
 security limits each account to its own row.
 

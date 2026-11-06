@@ -2,7 +2,7 @@ import type { DbResult } from './db.ts';
 
 /**
  * What a write did, as the model is told: copied from `resultFor`, `verdictFor` and `writeResult` in
- * `src/lib/listsApi.ts` rather than re-derived, and read from the status and the SQLSTATE, never the
+ * `src/lib/listsApi/index.ts` rather than re-derived, and read from the status and the SQLSTATE, never the
  * message text — except for the one message that means the session is gone.
  *
  * - `applied`: the write is in the database.
@@ -28,7 +28,7 @@ export class SessionRevoked extends Error {
   }
 }
 
-/** `src/lib/limits.ts`'s `LIMIT_CODES`. */
+/** `src/lib/limits/index.ts`'s `LIMIT_CODES`. */
 const LIMIT_CODES: readonly string[] = ['LM001', 'LM002', 'LM003'];
 
 export function writeStatus({ data, error, status }: DbResult): WriteStatus {

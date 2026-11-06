@@ -4,9 +4,9 @@ title: pg_trgm's GIN index cannot accelerate a query under 3 characters — clie
 type: gotcha
 status: current
 tags: [supabase, postgres, pg_trgm, performance, search]
-sources: [ai/tasks/18-share-by-name/implementation-log-step-1.md, ai/tasks/18-share-by-name/implementation-log-step-2.md, ai/tasks/18-share-by-name/seed-1m-users.sql, ai/tasks/18-share-by-name/seed-1m-users-output.txt, supabase/migrations/20260922000000_share_by_name.sql, supabase/migrations/20260923000000_set_name_min_length.sql, src/components/UserAutocomplete.tsx, ai/tasks/20-ux/implementation-log-step-5.md, ai/tasks/28-invitations/implementation-log-step-1.md, 47965d5, supabase/migrations/20261008000000_invitations.sql, src/lib/membersApi.ts]
-last_verified: 2026-10-14
-verify: grep -q 'const MIN_QUERY_LENGTH = 3;' src/components/UserAutocomplete.tsx && grep -q 'using gin (lower(name) gin_trgm_ops)' supabase/migrations/20260922000000_share_by_name.sql && grep -q 'char_length(trimmed) < 3' supabase/migrations/20260923000000_set_name_min_length.sql && grep -q '^drop function public.search_users_by_name(text);' supabase/migrations/20261008000000_invitations.sql && test "$(cat supabase/migrations/*.sql | grep -E '^create (or replace )?function public\.search_users_by_name\(' | tail -1)" = 'create function public.search_users_by_name(p_query text, p_list_id uuid default null)' && sed -n '/^create function public.search_users_by_name(p_query text, p_list_id/,/^\$\$;/p' supabase/migrations/20261008000000_invitations.sql | grep -q "lower(u.name) like '%' || lower("
+sources: [ai/tasks/18-share-by-name/implementation-log-step-1.md, ai/tasks/18-share-by-name/implementation-log-step-2.md, ai/tasks/18-share-by-name/seed-1m-users.sql, ai/tasks/18-share-by-name/seed-1m-users-output.txt, supabase/migrations/20260922000000_share_by_name.sql, supabase/migrations/20260923000000_set_name_min_length.sql, src/components/UserAutocomplete/index.tsx, ai/tasks/20-ux/implementation-log-step-5.md, ai/tasks/28-invitations/implementation-log-step-1.md, 47965d5, supabase/migrations/20261008000000_invitations.sql, src/lib/membersApi/index.ts]
+last_verified: 2026-11-06
+verify: grep -q 'const MIN_QUERY_LENGTH = 3;' src/components/UserAutocomplete/index.tsx && grep -q 'using gin (lower(name) gin_trgm_ops)' supabase/migrations/20260922000000_share_by_name.sql && grep -q 'char_length(trimmed) < 3' supabase/migrations/20260923000000_set_name_min_length.sql && grep -q '^drop function public.search_users_by_name(text);' supabase/migrations/20261008000000_invitations.sql && test "$(cat supabase/migrations/*.sql | grep -E '^create (or replace )?function public\.search_users_by_name\(' | tail -1)" = 'create function public.search_users_by_name(p_query text, p_list_id uuid default null)' && sed -n '/^create function public.search_users_by_name(p_query text, p_list_id/,/^\$\$;/p' supabase/migrations/20261008000000_invitations.sql | grep -q "lower(u.name) like '%' || lower("
 related: [scope-boundaries, read-rooted-at-list-members, session-still-valid-guards-writes, supabase-local-stack]
 indexed: false
 ---
@@ -29,7 +29,7 @@ warm, and under build load hit the 8 s `statement_timeout`: the index keeps a wa
 a cold one ([supabase-local-stack](supabase-local-stack.md)).
 
 **As of step 18's second half this is closed, on both ends.**
-[UserAutocomplete](../../../src/components/UserAutocomplete.tsx)'s `MIN_QUERY_LENGTH` moved from 2
+[UserAutocomplete](../../../src/components/UserAutocomplete/index.tsx)'s `MIN_QUERY_LENGTH` moved from 2
 to 3, so the client no longer fires a search short enough to force the scan. And
 [set_name](../../../supabase/migrations/20260923000000_set_name_min_length.sql) now rejects any
 name under 3 characters at the database, as a second `if` kept deliberately distinct from the
@@ -44,7 +44,7 @@ one-argument one — dropped and recreated, never overloaded, so PostgREST never
 the default keeps a `p_query`-only call working. When the caller owns `p_list_id`, its members and
 pending invitees are excluded **before** `limit 5`, so the filter never shrinks the five; a list the
 caller does not own is ignored, so a list id cannot probe a roster. `UserAutocomplete` passes Sharing's
-`listId` through `searchUsers` ([src/lib/membersApi.ts](../../../src/lib/membersApi.ts)). The filter
+`listId` through `searchUsers` ([src/lib/membersApi/index.ts](../../../src/lib/membersApi/index.ts)). The filter
 is one hashed subplan and costs nothing measurable (`jor` about 8–11 ms warm at 1M users); the
 trigram probe is unchanged.
 

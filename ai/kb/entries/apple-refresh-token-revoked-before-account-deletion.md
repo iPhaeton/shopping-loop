@@ -5,8 +5,8 @@ type: decision
 status: current
 tags: [auth, apple, supabase, edge-functions, deletion, account, security]
 sources: [ai/tasks/26-apple-sign-in/implementation-log-step-2.md, ai/tasks/26-apple-sign-in/implementation-log-step-3.md, ai/tasks/26-apple-sign-in/implementation-log-step-4.md, b15d384, 9421c3c, 42cd547, ops-2026-10-20, ai/tasks/35-testflight-staging/implementation-log-step-1.md]
-last_verified: 2026-10-23
-verify: M=supabase/migrations/20261007000000_apple_tokens.sql; F=supabase/functions/delete-account/index.ts; grep -q '^revoke all on public.apple_tokens from anon, authenticated;' "$M" && grep -q '^alter table public.apple_tokens enable row level security;' "$M" && ! grep -rqiE 'policy.*apple_tokens' supabase/migrations && grep -q 'references auth.users on delete cascade' "$M" && ! grep -q 'reauthorizeWithApple' src/lib/appleSignIn.ts && grep -q '^  storeAppleToken(credential.authorizationCode);' src/lib/appleSignIn.ts && grep -q "appleError === 'invalid_grant'" "$F" && LC_ALL=C awk '/await revoke\(/ && !r {r=NR} /rpc\(.delete_account.\)/ && !d {d=NR} END{exit !(r && d && r<d)}' "$F" && grep -q "providers?.includes('apple')" src/state/SessionContext.tsx
+last_verified: 2026-11-06
+verify: M=supabase/migrations/20261007000000_apple_tokens.sql; F=supabase/functions/delete-account/index.ts; grep -q '^revoke all on public.apple_tokens from anon, authenticated;' "$M" && grep -q '^alter table public.apple_tokens enable row level security;' "$M" && ! grep -rqiE 'policy.*apple_tokens' supabase/migrations && grep -q 'references auth.users on delete cascade' "$M" && ! grep -q 'reauthorizeWithApple' src/lib/appleSignIn/index.ts && grep -q '^  storeAppleToken(credential.authorizationCode);' src/lib/appleSignIn/index.ts && grep -q "appleError === 'invalid_grant'" "$F" && LC_ALL=C awk '/await revoke\(/ && !r {r=NR} /rpc\(.delete_account.\)/ && !d {d=NR} END{exit !(r && d && r<d)}' "$F" && grep -q "providers?.includes('apple')" src/state/SessionContext/index.tsx
 related: [apple-revoke-leaves-an-email-less-returning-sheet, edge-functions-local-dev-loop, delete-account-locks-then-removes-sole-owned-lists, supabase-default-grants-defeat-revokes, session-revoked-write-redirects, scope-boundaries]
 ---
 
@@ -15,7 +15,7 @@ deleted. This app keeps the token on the server at every sign-in, so the revoke 
 at deletion, and works from web and Android as well as iOS. Do not add a sheet to deletion.
 
 **Stored at every sign-in.** After a successful `signInWithIdToken`, `signInWithApple()` in
-[src/lib/appleSignIn.ts](../../../src/lib/appleSignIn.ts) calls
+[src/lib/appleSignIn/index.ts](../../../src/lib/appleSignIn/index.ts) calls
 `storeAppleToken(credential.authorizationCode)`, which runs
 `functions.invoke('store-apple-token', …).catch(() => undefined)` — **not awaited**, so a sign-in never
 waits on Apple or a cold start, and a failure only leaves the account with no stored token.
@@ -26,7 +26,7 @@ identities (`identity_data?.sub ?? id`, else 403 `apple_account_mismatch`), and 
 sign-in replaces the token, not only the first: after Stop Using and a new consent the old one is dead.
 
 **Revoked at deletion.** `deleteOnServer` in
-[src/state/SessionContext.tsx](../../../src/state/SessionContext.tsx) sends an account whose
+[src/state/SessionContext/index.tsx](../../../src/state/SessionContext/index.tsx) sends an account whose
 `app_metadata.providers` includes `apple` to `deleteAccountWithApple()` → `delete-account`; every
 other account calls the `delete_account` RPC directly.
 [delete-account](../../../supabase/functions/delete-account/index.ts) takes no body:

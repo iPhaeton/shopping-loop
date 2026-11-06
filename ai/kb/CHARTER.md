@@ -24,7 +24,7 @@ wrong — it was true on 2026-08-25. The KB is what is true *now*.
 > **Would a competent agent, reading this code carefully, get this wrong without being told?**
 
 If the code answers it, the KB stays silent. No entry for "the reducer is pure" — that is visible in
-[src/state/listsReducer.ts](../../src/state/listsReducer.ts). Yes to *why* ids are minted outside
+[src/state/listsReducer/index.ts](../../src/state/listsReducer/index.ts). Yes to *why* ids are minted outside
 it, because no amount of reading reveals that.
 
 What earns an entry: rationale behind a non-obvious choice, environment constraints, scope

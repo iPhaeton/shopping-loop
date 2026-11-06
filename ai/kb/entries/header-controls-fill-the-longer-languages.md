@@ -5,8 +5,8 @@ type: constraint
 status: current
 tags: [ui, layout, header, languages, chat]
 sources: [ai/tasks/28-invitations/implementation-log-step-2.md, ai/tasks/29-languages/implementation-log-step-5.md, ai/tasks/36-ai-chat/description-step-1.md, ai/tasks/36-ai-chat/description-step-2.md, ai/tasks/36-ai-chat/implementation-log-step-2.md]
-last_verified: 2026-10-28
-verify: grep -q 'fits about 10 characters (9 in Cyrillic)' src/screens/ListsScreen.tsx && grep -q 'together about 19 characters (16 in Cyrillic)' src/screens/ListDetailScreen.tsx
+last_verified: 2026-11-06
+verify: grep -q 'fits about 10 characters (9 in Cyrillic)' src/screens/ListsScreen/index.tsx && grep -q 'together about 19 characters (16 in Cyrillic)' src/screens/ListDetailScreen/index.tsx
 related: [list-headers-are-pinned-and-opaque, lingui-message-conventions, phone-is-the-product]
 indexed: false
 ---

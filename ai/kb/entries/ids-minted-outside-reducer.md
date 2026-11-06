@@ -5,13 +5,13 @@ type: convention
 status: current
 tags: [state, reducer, testing]
 sources: [ai/tasks/1/implementation-log-step-1.md, ai/tasks/3/implementation-log-step-1.md, ai/tasks/7-list-sharing/implementation-log-step-1.md, ai/tasks/7-list-sharing/implementation-log-step-2.md, ai/tasks/23-list-limits/implementation-log-step-1.md, src/state/useListWrites.ts]
-last_verified: 2026-10-14
-verify: ! grep -qE 'randomUUID|Date\.now|Math\.random|toISOString|newId' src/state/listsReducer.ts && grep -q 'newId()' src/state/useListWrites.ts && grep -q 'joinedAt: null,' src/state/listsReducer.ts && ! grep -qE 'joinedAt|createdAt' src/state/useListWrites.ts
+last_verified: 2026-11-06
+verify: ! grep -qE 'randomUUID|Date\.now|Math\.random|toISOString|newId' src/state/listsReducer/index.ts && grep -q 'newId()' src/state/useListWrites.ts && grep -q 'joinedAt: null,' src/state/listsReducer/index.ts && ! grep -qE 'joinedAt|createdAt' src/state/useListWrites.ts
 related: [writes-retry-from-an-outbox, server-stamps-done-at, update-list-identity-preserving, expo-crypto-undefined-under-jest]
 indexed: false
 ---
 
-[src/state/listsReducer.ts](../../../src/state/listsReducer.ts) generates nothing non-deterministic.
+[src/state/listsReducer/index.ts](../../../src/state/listsReducer/index.ts) generates nothing non-deterministic.
 Every action that creates something carries the new id on it
 (`{ type: 'list/created', id, name }`), and
 [src/state/useListWrites.ts](../../../src/state/useListWrites.ts) mints it at dispatch time via
@@ -57,7 +57,7 @@ which is a native call — hence the mock in `jest.setup.ts`, and why that call 
 see [expo-crypto-undefined-under-jest](expo-crypto-undefined-under-jest.md).
 
 **Why it matters:** it keeps the reducer pure and deterministic, so
-[src/state/listsReducer.test.ts](../../../src/state/listsReducer.test.ts) passes literal ids
+[src/state/listsReducer/index.test.ts](../../../src/state/listsReducer/index.test.ts) passes literal ids
 (`'l1'`, `'i1'`) and fixed timestamp strings, and needs no fake timers and no uuid mocking. Minting
 the id up front is also what makes the optimistic write possible — the row is on screen under the
 same id the insert was given, so a retry cannot duplicate it. Since step 4 that property is load

@@ -4,13 +4,13 @@ title: The list cache holds rows the database acknowledged — never the replaye
 type: gotcha
 status: current
 tags: [state, persistence, offline, cache]
-sources: [ai/tasks/4-offline-support/implementation-log-step-1.md, ai/tasks/7-list-sharing/implementation-log-step-1.md, ai/tasks/7-list-sharing/implementation-log-step-2.md, ai/tasks/8-realtime/implementation-log-step-1.md, ai/tasks/9-deletion/implementation-log-step-1.md, ai/tasks/11-pagination/implementation-log-step-1.md, ai/tasks/11-pagination/implementation-log-step-2.md, ai/tasks/18-share-by-name/implementation-log-step-1.md, ai/tasks/23-list-limits/implementation-log-step-1.md, ai/tasks/23-list-limits/implementation-log-step-2.md, ai/tasks/24-search-and-sort/implementation-log-step-2.md, src/lib/listCache.ts, src/state/ListsContext.tsx, src/state/useHydration.ts]
-last_verified: 2026-10-14
-verify: grep -q "status === 'ready' && pending === 0" src/state/ListsContext.tsx && grep -q 'writeCachedLists(userId, lists, pages.cursors, read.counts)' src/state/useHydration.ts && grep -q 'writeCachedLists(userId, state.lists, state.listCursors, state.listCounts)' src/state/ListsContext.tsx && ! grep -q 'writeCachedLists(.*replay' src/state/useHydration.ts && ! grep -q 'writeCachedLists(userId, loaded' src/state/useHydration.ts && grep -q '!isCounts(stored.counts)' src/lib/listCache.ts && grep -q 'const VERSION = 8;' src/lib/listCache.ts && grep -q 'const VERSION = 1;' src/lib/outbox.ts
+sources: [ai/tasks/4-offline-support/implementation-log-step-1.md, ai/tasks/7-list-sharing/implementation-log-step-1.md, ai/tasks/7-list-sharing/implementation-log-step-2.md, ai/tasks/8-realtime/implementation-log-step-1.md, ai/tasks/9-deletion/implementation-log-step-1.md, ai/tasks/11-pagination/implementation-log-step-1.md, ai/tasks/11-pagination/implementation-log-step-2.md, ai/tasks/18-share-by-name/implementation-log-step-1.md, ai/tasks/23-list-limits/implementation-log-step-1.md, ai/tasks/23-list-limits/implementation-log-step-2.md, ai/tasks/24-search-and-sort/implementation-log-step-2.md, src/lib/listCache/index.ts, src/state/ListsContext/index.tsx, src/state/useHydration/index.ts]
+last_verified: 2026-11-06
+verify: grep -q "status === 'ready' && pending === 0" src/state/ListsContext/index.tsx && grep -q 'writeCachedLists(userId, lists, pages.cursors, read.counts)' src/state/useHydration/index.ts && grep -q 'writeCachedLists(userId, state.lists, state.listCursors, state.listCounts)' src/state/ListsContext/index.tsx && ! grep -q 'writeCachedLists(.*replay' src/state/useHydration/index.ts && ! grep -q 'writeCachedLists(userId, loaded' src/state/useHydration/index.ts && grep -q '!isCounts(stored.counts)' src/lib/listCache/index.ts && grep -q 'const VERSION = 8;' src/lib/listCache/index.ts && grep -q 'const VERSION = 1;' src/lib/outbox/index.ts
 related: [writes-retry-from-an-outbox, first-fetch-replaces-list-state, update-list-identity-preserving, realtime-is-a-nudge-to-a-per-user-inbox, deletion-is-a-tombstone, supabase-local-stack, expo-crypto-undefined-under-jest]
 ---
 
-[src/lib/listCache.ts](../../../src/lib/listCache.ts) keeps the last known rows under
+[src/lib/listCache/index.ts](../../../src/lib/listCache/index.ts) keeps the last known rows under
 `lists:<userId>` so a cold start with no signal shows the lists instead of claiming the account has
 none. What goes in it is the part that is easy to get wrong, in two opposite directions — and both
 were hit.
@@ -72,7 +72,7 @@ new field happening to fail closed. Task 23 step 1's `joinedAt`: read as *stampe
 loaded list when `hydrate` sizes its re-read, and sorted among fetched ones. Task 23 step 2's
 `counts`: `undefined >= 100` is `false`, so at a limit the Create bar came back until the first
 fetch. The comparison bites outside the cache too, where no version helps: `toList` / `toItem` in
-[listsApi](../../../src/lib/listsApi.ts) coalesce the timestamps with `?? null`, because a column
+[listsApi](../../../src/lib/listsApi/index.ts) coalesce the timestamps with `?? null`, because a column
 left out of the `select` string arrives `undefined`. **Task 24 step 2's bump added no field: a cursor
 changed meaning.** The bin now pages newest deletion first, so `cursors.bin` and every list's
 `nextBin` are `(deletedAt, id)` positions, and a v7 one is a `(createdAt, id)` place in the old order.

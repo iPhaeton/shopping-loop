@@ -4,9 +4,9 @@ title: onAuthStateChange's literal 'SIGNED_IN' event fires for a cold-start rest
 type: gotcha
 status: current
 tags: [supabase, auth]
-sources: [ai/tasks/17-user-names/implementation-log-step-1.md, src/state/SessionContext.tsx, node_modules/@supabase/auth-js/dist/module/GoTrueClient.js]
-last_verified: 2026-10-14
-verify: grep -q "hasResolvedOnce.current ? 'live' : 'restored'" src/state/SessionContext.tsx && grep -q "_recoverAndRefresh" src/state/SessionContext.tsx && grep -q "_notifyAllSubscribers('SIGNED_IN', currentSession)" node_modules/@supabase/auth-js/dist/module/GoTrueClient.js
+sources: [ai/tasks/17-user-names/implementation-log-step-1.md, src/state/SessionContext/index.tsx, node_modules/@supabase/auth-js/dist/module/GoTrueClient.js]
+last_verified: 2026-11-06
+verify: grep -q "hasResolvedOnce.current ? 'live' : 'restored'" src/state/SessionContext/index.tsx && grep -q "_recoverAndRefresh" src/state/SessionContext/index.tsx && grep -q "_notifyAllSubscribers('SIGNED_IN', currentSession)" node_modules/@supabase/auth-js/dist/module/GoTrueClient.js
 related: [session-still-valid-guards-writes, supabase-client-module-boundary, restored-session-state-waits-for-evidence]
 indexed: false
 ---
@@ -28,7 +28,7 @@ in the same file broadcasts. No version of the docs states this; it is only visi
 read to use the library gives no hint of it.
 
 **What `SessionContext` does about it.**
-[SessionContext.tsx](../../../src/state/SessionContext.tsx) sets a `hasResolvedOnce` ref the instant
+[SessionContext.tsx](../../../src/state/SessionContext/index.tsx) sets a `hasResolvedOnce` ref the instant
 its own `getSession()` call resolves for the first time. Any `'SIGNED_IN'` the listener sees *before*
 that ref flips is folded into the same cold-start restore `getSession()` is about to report anyway
 (`origin: 'restored'`); any it sees after is treated as a genuine live sign-in (`origin: 'live'`).

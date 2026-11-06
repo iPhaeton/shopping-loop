@@ -4,8 +4,8 @@ title: postgrest-js retries every read 3 times (1 s/2 s/4 s) on a network error,
 type: gotcha
 status: current
 tags: [supabase, postgrest, network, offline, paging]
-sources: [ai/tasks/24-search-and-sort/implementation-log-step-3.md, src/lib/listsApi.ts]
-last_verified: 2026-10-14
+sources: [ai/tasks/24-search-and-sort/implementation-log-step-3.md, src/lib/listsApi/index.ts]
+last_verified: 2026-11-06
 verify: grep -q '"version": "2\.112\.' node_modules/@supabase/postgrest-js/package.json && grep -q '^const DEFAULT_MAX_RETRIES = 3;$' node_modules/@supabase/postgrest-js/dist/index.mjs && grep -qF 'Math.min(1e3 * 2 ** attemptIndex, 3e4)' node_modules/@supabase/postgrest-js/dist/index.mjs && grep -qF 'const RETRYABLE_STATUS_CODES = [520, 503];' node_modules/@supabase/postgrest-js/dist/index.mjs && ! grep -rqF '.retry(false)' src
 related: [first-fetch-replaces-list-state, writes-retry-from-an-outbox, supabase-local-stack, supabase-client-module-boundary, postgrest-jwt-issued-at-future]
 indexed: false
@@ -28,7 +28,7 @@ one logical request and stopped, as designed. So:
   timeout past that.
 - **Writes are untouched**: every write here is an RPC (POST), which postgrest-js never retries, so
   each gets exactly one attempt unless the outbox gives it another — the comment on the error
-  classifier in [src/lib/listsApi.ts](../../../src/lib/listsApi.ts) relies on this.
+  classifier in [src/lib/listsApi/index.ts](../../../src/lib/listsApi/index.ts) relies on this.
 
 **Deliberately not changed.** A per-query `.retry(false)` exists, and nothing in `src/` calls it.
 Turning retries off app-wide, or for the completion loop only, is a decision for the user — do not

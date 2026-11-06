@@ -4,9 +4,9 @@ title: Row-level security refuses a client UPDATE or DELETE with zero rows, whic
 type: gotcha
 status: current
 tags: [supabase, postgrest, rls, persistence, offline, security]
-sources: [ai/tasks/7-list-sharing/implementation-log-step-2.md, ai/tasks/9-deletion/implementation-log-step-1.md, ai/tasks/18-share-by-name/implementation-log-step-1.md, ai/tasks/19-remove-oneself/implementation-log-step-1.md, ai/suggestions/list-sharing-ui.md, src/lib/listsApi.ts, supabase/migrations/20260924000000_leave_list.sql]
-last_verified: 2026-10-14
-verify: test "$(grep -c '\.update(\|\.delete(' src/lib/listsApi.ts)" = "$(grep -A4 '\.update(\|\.delete(' src/lib/listsApi.ts | grep -c '\.select(')" && grep -q "if (!error) return { error: null, verdict: 'ok' };" src/lib/listsApi.ts && grep -q "rpc('rename_list'" src/lib/listsApi.ts
+sources: [ai/tasks/7-list-sharing/implementation-log-step-2.md, ai/tasks/9-deletion/implementation-log-step-1.md, ai/tasks/18-share-by-name/implementation-log-step-1.md, ai/tasks/19-remove-oneself/implementation-log-step-1.md, ai/suggestions/list-sharing-ui.md, src/lib/listsApi/index.ts, supabase/migrations/20260924000000_leave_list.sql]
+last_verified: 2026-11-06
+verify: test "$(grep -c '\.update(\|\.delete(' src/lib/listsApi/index.ts)" = "$(grep -A4 '\.update(\|\.delete(' src/lib/listsApi/index.ts | grep -c '\.select(')" && grep -q "if (!error) return { error: null, verdict: 'ok' };" src/lib/listsApi/index.ts && grep -q "rpc('rename_list'" src/lib/listsApi/index.ts
 related: [server-stamps-done-at, select-policy-gates-update-and-delete, writes-retry-from-an-outbox, list-data-scoped-by-rls, writes-can-land-on-a-tombstone, supabase-local-stack, insert-returning-races-membership-trigger]
 indexed: false
 ---
@@ -23,7 +23,7 @@ from a write that did exactly what it was told. Measured on the local stack as a
 | reader: `DELETE /rest/v1/list_members?list_id=eq.<id>&user_id=eq.<self>` | **`204`**, and `psql` shows the row is still there |
 
 **Why this is worse than an ordinary silent failure here:** `resultFor` in
-[src/lib/listsApi.ts](../../../src/lib/listsApi.ts) reads "no error" as `verdict: 'ok'`, so the
+[src/lib/listsApi/index.ts](../../../src/lib/listsApi/index.ts) reads "no error" as `verdict: 'ok'`, so the
 outbox removes the write **as delivered** ([writes-retry-from-an-outbox](writes-retry-from-an-outbox.md)).
 The optimistic row stays on screen looking saved, nothing retries it, and the old value reappears at
 the next fetch with nothing to explain it. This is the same failure

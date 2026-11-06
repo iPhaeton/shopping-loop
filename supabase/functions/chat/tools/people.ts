@@ -14,7 +14,7 @@ import { readFailed, written, type Tool } from './tool.ts';
 
 /**
  * The people and sharing tools, in the order the registry declares them: the Sharing screen's reads
- * and writes, each the call its twin in `src/lib/membersApi.ts` makes.
+ * and writes, each the call its twin in `src/lib/membersApi/index.ts` makes.
  *
  * **Every write here waits behind a card** (task 36 step 6, `cards.ts`): the three Sharing confirms
  * first, and invite and role change, which reach another person picked by a fuzzy name search. A card

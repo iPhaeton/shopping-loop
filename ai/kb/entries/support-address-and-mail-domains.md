@@ -5,7 +5,7 @@ type: environment
 status: current
 tags: [email, support, contact, dns, cloudflare, resend, gmail, release]
 sources: [ai/tasks/32-in-app-links/implementation-log-step-1.md]
-last_verified: 2026-10-19
+last_verified: 2026-11-06
 verify: ! grep -rq 'mailto:' src && grep -q 'support@shopping-loop.com' site/free/support.md
 related: [cloud-auth-mail-goes-through-resend, otp-email-templates-carry-the-code, site-pages-markdown-conventions]
 ---
@@ -16,7 +16,7 @@ Apple publishes as the EU Digital Services Act trader contact on EU product page
 shopping-loop.com's Support page, Privacy Policy (the GDPR controller contact) and Terms; the
 footer of the sign-in code email (a `mailto:` in `supabase/templates/otp-code.html`). **The app
 itself shows no address and has no `mailto:`** — by the owner's choice (task 32), Account's `Support`
-link opens the site's Support page ([src/lib/siteLinks.ts](../../../src/lib/siteLinks.ts)), which
+link opens the site's Support page ([src/lib/siteLinks/index.ts](../../../src/lib/siteLinks/index.ts)), which
 carries the address. Never use `no-reply@mail.shopping-loop.com` (send-only), any
 `@inbox.shopping-loop.com` address (no human reads it), or the owner's personal address.
 
