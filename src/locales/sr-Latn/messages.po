@@ -1911,7 +1911,7 @@ msgid "You need a connection to delete your account."
 msgstr "Potrebna vam je internet veza da biste obrisali nalog."
 
 #. Shown when the list of blocked people could not load for lack of a connection.
-#: src/screens/BlockedPeopleScreen/index.tsx
+#: src/screens/BlockedPeopleScreen/useBlockedPeopleScreen.ts
 msgid "You need a connection to see who you've blocked."
 msgstr "Potrebna vam je internet veza da biste videli koga ste blokirali."
 
@@ -1926,7 +1926,7 @@ msgid "You need a connection to set your name."
 msgstr "Potrebna vam je internet veza da biste postavili ime."
 
 #. Shown when unblocking someone failed for lack of a connection.
-#: src/screens/BlockedPeopleScreen/index.tsx
+#: src/screens/BlockedPeopleScreen/useBlockedPeopleScreen.ts
 msgid "You need a connection to unblock someone."
 msgstr "Potrebna vam je internet veza da biste nekoga deblokirali."
 

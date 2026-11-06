@@ -1911,7 +1911,7 @@ msgid "You need a connection to delete your account."
 msgstr "Za izbris računa potrebujete povezavo."
 
 #. Shown when the list of blocked people could not load for lack of a connection.
-#: src/screens/BlockedPeopleScreen/index.tsx
+#: src/screens/BlockedPeopleScreen/useBlockedPeopleScreen.ts
 msgid "You need a connection to see who you've blocked."
 msgstr "Za prikaz blokiranih oseb potrebujete povezavo."
 
@@ -1926,7 +1926,7 @@ msgid "You need a connection to set your name."
 msgstr "Za nastavitev imena potrebujete povezavo."
 
 #. Shown when unblocking someone failed for lack of a connection.
-#: src/screens/BlockedPeopleScreen/index.tsx
+#: src/screens/BlockedPeopleScreen/useBlockedPeopleScreen.ts
 msgid "You need a connection to unblock someone."
 msgstr "Za odblokiranje osebe potrebujete povezavo."
 

@@ -1911,7 +1911,7 @@ msgid "You need a connection to delete your account."
 msgstr "Aby usunąć konto, potrzebujesz połączenia z internetem."
 
 #. Shown when the list of blocked people could not load for lack of a connection.
-#: src/screens/BlockedPeopleScreen/index.tsx
+#: src/screens/BlockedPeopleScreen/useBlockedPeopleScreen.ts
 msgid "You need a connection to see who you've blocked."
 msgstr "Aby zobaczyć zablokowane osoby, potrzebujesz połączenia z internetem."
 
@@ -1926,7 +1926,7 @@ msgid "You need a connection to set your name."
 msgstr "Aby ustawić imię, potrzebujesz połączenia z internetem."
 
 #. Shown when unblocking someone failed for lack of a connection.
-#: src/screens/BlockedPeopleScreen/index.tsx
+#: src/screens/BlockedPeopleScreen/useBlockedPeopleScreen.ts
 msgid "You need a connection to unblock someone."
 msgstr "Aby kogoś odblokować, potrzebujesz połączenia z internetem."
 

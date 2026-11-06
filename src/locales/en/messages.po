@@ -1911,7 +1911,7 @@ msgid "You need a connection to delete your account."
 msgstr "You need a connection to delete your account."
 
 #. Shown when the list of blocked people could not load for lack of a connection.
-#: src/screens/BlockedPeopleScreen/index.tsx
+#: src/screens/BlockedPeopleScreen/useBlockedPeopleScreen.ts
 msgid "You need a connection to see who you've blocked."
 msgstr "You need a connection to see who you've blocked."
 
@@ -1926,7 +1926,7 @@ msgid "You need a connection to set your name."
 msgstr "You need a connection to set your name."
 
 #. Shown when unblocking someone failed for lack of a connection.
-#: src/screens/BlockedPeopleScreen/index.tsx
+#: src/screens/BlockedPeopleScreen/useBlockedPeopleScreen.ts
 msgid "You need a connection to unblock someone."
 msgstr "You need a connection to unblock someone."
 

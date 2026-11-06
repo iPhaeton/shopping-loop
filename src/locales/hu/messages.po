@@ -1911,7 +1911,7 @@ msgid "You need a connection to delete your account."
 msgstr "A fiókod törléséhez internetkapcsolat kell."
 
 #. Shown when the list of blocked people could not load for lack of a connection.
-#: src/screens/BlockedPeopleScreen/index.tsx
+#: src/screens/BlockedPeopleScreen/useBlockedPeopleScreen.ts
 msgid "You need a connection to see who you've blocked."
 msgstr "A letiltott személyek megtekintéséhez internetkapcsolat kell."
 
@@ -1926,7 +1926,7 @@ msgid "You need a connection to set your name."
 msgstr "A neved beállításához internetkapcsolat kell."
 
 #. Shown when unblocking someone failed for lack of a connection.
-#: src/screens/BlockedPeopleScreen/index.tsx
+#: src/screens/BlockedPeopleScreen/useBlockedPeopleScreen.ts
 msgid "You need a connection to unblock someone."
 msgstr "A letiltás feloldásához internetkapcsolat kell."
 

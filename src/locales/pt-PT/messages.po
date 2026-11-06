@@ -1911,7 +1911,7 @@ msgid "You need a connection to delete your account."
 msgstr "Precisa de ligação para apagar a sua conta."
 
 #. Shown when the list of blocked people could not load for lack of a connection.
-#: src/screens/BlockedPeopleScreen/index.tsx
+#: src/screens/BlockedPeopleScreen/useBlockedPeopleScreen.ts
 msgid "You need a connection to see who you've blocked."
 msgstr "Precisa de ligação para ver quem bloqueou."
 
@@ -1926,7 +1926,7 @@ msgid "You need a connection to set your name."
 msgstr "Precisa de ligação para definir o seu nome."
 
 #. Shown when unblocking someone failed for lack of a connection.
-#: src/screens/BlockedPeopleScreen/index.tsx
+#: src/screens/BlockedPeopleScreen/useBlockedPeopleScreen.ts
 msgid "You need a connection to unblock someone."
 msgstr "Precisa de ligação para desbloquear alguém."
 

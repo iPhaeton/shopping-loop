@@ -1911,7 +1911,7 @@ msgid "You need a connection to delete your account."
 msgstr "Tarvitset verkkoyhteyden, jotta voit poistaa tilisi."
 
 #. Shown when the list of blocked people could not load for lack of a connection.
-#: src/screens/BlockedPeopleScreen/index.tsx
+#: src/screens/BlockedPeopleScreen/useBlockedPeopleScreen.ts
 msgid "You need a connection to see who you've blocked."
 msgstr "Tarvitset verkkoyhteyden, jotta näet, kenet olet estänyt."
 
@@ -1926,7 +1926,7 @@ msgid "You need a connection to set your name."
 msgstr "Tarvitset verkkoyhteyden, jotta voit asettaa nimesi."
 
 #. Shown when unblocking someone failed for lack of a connection.
-#: src/screens/BlockedPeopleScreen/index.tsx
+#: src/screens/BlockedPeopleScreen/useBlockedPeopleScreen.ts
 msgid "You need a connection to unblock someone."
 msgstr "Tarvitset verkkoyhteyden, jotta voit poistaa eston."
 

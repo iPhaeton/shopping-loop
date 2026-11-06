@@ -1911,7 +1911,7 @@ msgid "You need a connection to delete your account."
 msgstr "Ke smazání účtu potřebujete připojení."
 
 #. Shown when the list of blocked people could not load for lack of a connection.
-#: src/screens/BlockedPeopleScreen/index.tsx
+#: src/screens/BlockedPeopleScreen/useBlockedPeopleScreen.ts
 msgid "You need a connection to see who you've blocked."
 msgstr "K zobrazení blokovaných osob potřebujete připojení."
 
@@ -1926,7 +1926,7 @@ msgid "You need a connection to set your name."
 msgstr "K nastavení jména potřebujete připojení."
 
 #. Shown when unblocking someone failed for lack of a connection.
-#: src/screens/BlockedPeopleScreen/index.tsx
+#: src/screens/BlockedPeopleScreen/useBlockedPeopleScreen.ts
 msgid "You need a connection to unblock someone."
 msgstr "K odblokování potřebujete připojení."
 

@@ -1911,7 +1911,7 @@ msgid "You need a connection to delete your account."
 msgstr "Du behöver en anslutning för att radera ditt konto."
 
 #. Shown when the list of blocked people could not load for lack of a connection.
-#: src/screens/BlockedPeopleScreen/index.tsx
+#: src/screens/BlockedPeopleScreen/useBlockedPeopleScreen.ts
 msgid "You need a connection to see who you've blocked."
 msgstr "Du behöver en anslutning för att se vilka du har blockerat."
 
@@ -1926,7 +1926,7 @@ msgid "You need a connection to set your name."
 msgstr "Du behöver en anslutning för att ange ditt namn."
 
 #. Shown when unblocking someone failed for lack of a connection.
-#: src/screens/BlockedPeopleScreen/index.tsx
+#: src/screens/BlockedPeopleScreen/useBlockedPeopleScreen.ts
 msgid "You need a connection to unblock someone."
 msgstr "Du behöver en anslutning för att avblockera någon."
 
