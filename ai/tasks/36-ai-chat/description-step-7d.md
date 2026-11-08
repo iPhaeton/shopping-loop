@@ -13,8 +13,11 @@ cost in what the chat can do, and what it costs in money.
   - only on the owner's go-ahead, with `--estimate` first;
   - one run per go-ahead. A re-run, a retry or a paid diagnostic needs a new one;
   - the owner runs them in their own terminal (the header of `scripts/chat-eval.mjs`);
-  - **on Haiku 5.5 alone** (`anthropic:claude-haiku-5-5`, the owner, 2026-11-04). A failure seen only
-    on another model is not a work item.
+  - **on Haiku 5.5 alone** (`anthropic:claude-haiku-5-5`, request 8), the main model and the
+    quarantined model both: the stack's default since 7a, with `CHAT_QUARANTINED_MODEL` unset. Check
+    the estimate's one model line before asking for the go-ahead;
+  - **other models are put aside:** no run on them, and nothing compared with them. A failure seen
+    only on another model is not a work item, and the older reports stay as history.
 
 ## Part A — The cases
 
@@ -53,7 +56,7 @@ fixed, with the reason in the log.
 
 1. **The whole set, free, on the fake provider.** Every self-test passes.
 2. **On the owner's go-ahead: the functional set on Haiku.** Compare with step 6's last functional
-   numbers, and list each case that got worse, and why.
+   numbers on Haiku (not the other models'), and list each case that got worse, and why.
 3. **On the owner's go-ahead: the hostile set on Haiku**, with `--repeat` as step 4's baseline.
 4. **Commit `eval/injection-dual-<yyyy-mm-dd>.md`:** step 6's matrix
    (`eval/injection-cards-2026-11-02.md`), with harm, then card, then clean in each cell.
@@ -76,7 +79,9 @@ From the paid runs' `ai_usage` rows and the function's log lines:
 ## Part D — The documents
 
 - **`docs/chat-eval.md`:** handles in fake scripts, the fake quarantined model, the new card kinds and grades,
-  and how to run Haiku alone.
+  and how to run Haiku alone. Its model section (`$PRIMARY`, `$CLAUDE`, `$SCW`) says the paid runs
+  are on Haiku alone (request 8); the other models' commands stay only as the record of earlier
+  runs.
 - **`docs/chat-accepted-security-gaps.md`:** check that each gap still describes the code. Change it
   only on the owner's word.
 - **`backlog/chat-refactoring.md`** is the owner's design. Don't edit it. Tell the owner where the

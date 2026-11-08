@@ -67,6 +67,15 @@ User requests (2026-10-27), verbatim, in order. This whole task comes from them:
    handles, a quarantined model with no tools, marks, and choose cards. "Step 7" elsewhere means
    all four. The gaps the owner accepted are in
    [docs/chat-accepted-security-gaps.md](../../../docs/chat-accepted-security-gaps.md).
+8. Said on 2026-11-04, after paid eval runs where Haiku 5.5 passed most and cost least:
+   > Fix only haiku and run the tests only for haiku. From now on it is the only primary model.
+
+   And on 2026-11-08, about steps 7a–7d:
+   > One clarification: the paid tests should run only on Haiku. Other models are put aside.
+
+   So D1's model is Claude Haiku 5.5, and step 7a makes it the code's default. Every paid run, the
+   quarantined model's calls included, is on Haiku alone. Other models' adapters and prices stay in
+   the code, unused; a failure seen only on one of them is not a work item.
 
 The design is [ai/suggestions/ai-chat.md](../../suggestions/ai-chat.md) (2026-10-26). It is background,
 not scope. **Where it differs from these descriptions, these descriptions win.** The requests overrule
@@ -74,7 +83,8 @@ four parts of it:
 
 1. **The trusted/untrusted split comes last** (D5). Steps 1–6 build without it: the model reads what
    the tools return. Step 7 adds the owner's own design for it (request 7), not the suggestion's.
-2. **The model is Claude Sonnet 5.5** (D1), not a small model picked by an eval.
+2. **The model is Claude Haiku 5.5** (D1, as request 8 changed it). Request 1 started on Sonnet 5.5;
+   the paid evals led the owner to Haiku.
 3. **Only the app's own tools** (D3). Level 4b and every server tool are out.
 4. **The scope is what the UI already does** (D4), not the suggestion's four levels. Level 3a (device
    actions) is in. Level 3b holds only as far as the tools reach. Level 3c, level 3d's one-transaction
@@ -89,7 +99,7 @@ open (its D1–D5).
 
 | # | decision |
 |---|---|
-| D1 | **Claude Sonnet 5.5 (`claude-sonnet-5-5`) on Anthropic's own API**, `output_config.effort: 'low'`, adaptive thinking (no `thinking` field). Low is Anthropic's starting point for chat; it skips thinking on most simple requests. **No server-side fallbacks:** on Sonnet 5.5 they retry only `cyber` and `frontier_llm` declines, which these tools can't reach. A refusal ends the turn with a fixed sentence. |
+| D1 | **Claude Haiku 5.5 (`claude-haiku-5-5`) on Anthropic's own API** (request 8; until 2026-11-04 Claude Sonnet 5.5, `claude-sonnet-5-5`, which stays the code's default until step 7a), `output_config.effort: 'low'`, adaptive thinking (no `thinking` field). Low is Anthropic's starting point for chat; it skips thinking on most simple requests. **No server-side fallbacks:** on Sonnet 5.5 they retry only `cyber` and `frontier_llm` declines, which these tools can't reach. A refusal ends the turn with a fixed sentence. |
 | D2 | **The provider and the model are server settings**: `CHAT_PROVIDER`, `CHAT_MODEL`, `CHAT_EFFORT`. The loop talks only to a `ModelAdapter`. Changing the model is a secret and a restart. A new provider is one adapter file plus its prices. Neither needs an app release. **Step 4 writes the second adapter**, OpenAI-compatible, for open-weight models on EU hosts (request 4). It is used for the comparison; production stays on D1. A conversation made on another model or prompt version is refused (`conversation_outdated`), and the app starts a new one. |
 | D3 | **Only custom tools**: the catalogue in steps 1, 3 and 6. No server tools (web search, web fetch, code execution, memory, tool search), no MCP. The model's own knowledge is not a tool: "what do I need for risotto?" may still produce ingredients it then adds with `add_items`. That is neither a goal nor prevented. |
 | D4 | **UI parity.** The catalogue covers every action the signed-in UI offers, and nothing it doesn't: no "who ticked it", no one-transaction merge, no reminders, no language change, nothing from the web. Also out: the outbox's blocked-write prompt (`restoreBlocked`/`discardBlocked`, about this device's queue), Account's system Share sheet for a hidden email, and pull to refresh. **From step 6 on, also out:** signing out, signing out of all devices and deleting the account (request 6). |

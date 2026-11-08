@@ -33,7 +33,8 @@ part is marked **Owner**. Ask for each one in turn, and wait.
    npx supabase secrets set CHAT_ANTHROPIC_API_KEY=<staging key> CHAT_DAILY_LIMIT_USD=0.25
    ```
    Leave `CHAT_PROVIDER`, `CHAT_MODEL`, `CHAT_QUARANTINED_MODEL` (step 7b) and `CHAT_EFFORT` unset: the
-   defaults are D1's. **Never set
+   defaults are D1's, Haiku 5.5 for both models since step 7a. Every message sent on staging is a
+   paid run, so it is on Haiku alone (request 8). **Never set
    `CHAT_PROVIDER=fake` on a cloud project**; the fake refuses there anyway (step 1).
    - The agent checks each secret's digest without printing it, by the KB entry's
      `secrets list` and `shasum` recipe.
@@ -109,8 +110,8 @@ Then **a recommendation, for the owner's decision on production**:
 
 - the daily allowance;
 - whether the owner-paid model holds at 100 and at 1,000 active users. The alternatives are the
-  suggestion's D1: a subscription, which needs trader status first, or a mix;
-- whether to rerun step 4 on a cheaper model.
+  suggestion's D1: a subscription, which needs trader status first, or a mix.
+
 State what production would still need: this decision, step 8's pages published, the App Store
 label, and removing `chatAvailable()`'s gate.
 

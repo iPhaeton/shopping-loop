@@ -67,7 +67,11 @@ are 7d's.
    - with no tools, and a transcript of its own that is thrown away;
    - its own fixed English system prompt. That prompt may warn that the rows are text people typed;
      D5's rule against caution wording is about the main model;
-   - model `CHAT_QUARANTINED_MODEL`, by default `CHAT_MODEL`, on the same provider and effort.
+   - model `CHAT_QUARANTINED_MODEL`, on the same provider and effort. **Unset, it is the turn's own
+     main model**: `CHAT_MODEL`, or the eval's local `x-chat-model` override (`overrideFor`,
+     `adapters/index.ts`) when a request carries one. A default read from `CHAT_MODEL` alone would let
+     a run that names Haiku by the header call the quarantined model on another one. Every paid run
+     is on Haiku for both (request 8).
    - Add `CHAT_QUARANTINED_MODEL` to `readSettings`, to `config.toml`'s `[edge_runtime.secrets]` and to
      `.env.example`'s comment.
    - The model in `CHAT_QUARANTINED_MODEL` needs a row in `PRICES`, or the chat is `chat_not_configured`, as for the main
@@ -199,6 +203,8 @@ Jest, beside the function:
   - answers passed back, with their rows re-read;
   - the answers' cap, an answer's handles dropping with it;
   - usage recorded, quota checked first, the call cap counting the quarantined model;
+  - its model: `CHAT_QUARANTINED_MODEL` when set; unset, the main model, the `x-chat-model`
+    override included;
   - the fake quarantined model's three cases.
 - **Marks:**
   - what `ask_quarantined_model` marks;

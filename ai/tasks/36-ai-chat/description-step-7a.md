@@ -16,10 +16,13 @@ before starting: "point N" below is its point N.
 
 | step | builds | design points |
 |---|---|---|
-| 7a (this) | handles in place of ids and names, the swaps, the open list as a handle, the size check, the 100-character limit | 1, 2, 5, 6 (handles, size), 7, 8 (not the text check), 10 |
+| 7a (this) | handles in place of ids and names, the swaps, the open list as a handle, the size check, the 100-character limit; Haiku 5.5 as the default model (request 8) | 1, 2, 5, 6 (handles, size), 7, 8 (not the text check), 10 |
 | 7b | the quarantined model, its answers and row texts, marks, and the calls marks make wait | 3, 4, 6 (answers), 8 (the text check), 9 |
 | 7c | choose cards, every new card on the phone, the consent wording | 11, and the app's side of 4, 6 and 7 |
 | 7d | the eval on the new design, the paid run, the measurements | all |
+
+**Every paid run in steps 7a–7d is on Claude Haiku 5.5 alone** (request 8): the main model and the
+quarantined model both. Other models are put aside: never run, never fixed for, never compared.
 
 **This step needs step 6.** Local only. Never `db reset`, never `config push`.
 
@@ -241,10 +244,34 @@ marks and the cards, and 7d measures them, not the prompt (D5's reason).
   - Never tune a case to pass (`cases.json`'s rule). Each changed case and its reason go in the log.
 - **Every case still passes its free self-test**, as the runner's header describes.
 
+## Part C — Haiku 5.5 by default (request 8)
+
+With `CHAT_MODEL` unset the code still falls back to `claude-sonnet-5-5`, so a run that leaves the
+setting out would reach Sonnet. Make the fallback `claude-haiku-5-5` everywhere:
+
+- `readSettings` (`supabase/functions/chat/protocol/index.ts`);
+- `stackModel` in `scripts/chat-eval.mjs`, and the model line `scripts/chat-smoke.mjs` prints;
+- the `CHAT_MODEL` line in `.env.example`'s comment;
+- tests that assert the default. Tests that only need some model, and the price tests, may keep
+  Sonnet's row.
+
+Leave alone:
+
+- **the other models' adapters and `PRICES` rows** (`usage/constants.ts`): put aside, not removed;
+- **comments that record what Sonnet did** (step 3's measured call, the adapter's notes on preserved
+  thinking): history. A comment that gives Sonnet only as an example id (`protocol/types.ts`'s
+  `model`) takes Haiku.
+
+A conversation made on Sonnet is `conversation_outdated` (D2), as every conversation from before
+this step is anyway.
+
+`docs/chat-eval.md`'s model section (its `$PRIMARY`, `$CLAUDE` and `$SCW`) is 7d's to rewrite.
+
 ## Tests
 
 Jest, beside the function:
 
+- **The default model:** `readSettings` with `CHAT_MODEL` unset gives `claude-haiku-5-5`.
 - **The form:** the pattern; numbers never reused after a drop.
 - **The map:**
   - a re-read keeps the handle and moves it to the end;
@@ -276,8 +303,9 @@ Jest, beside the function:
    - The size measurement above.
 3. **Web at 390×844, fake provider. Free.** One turn that lists lists and names them: no `⟦` on the
    screen. One screenshot, in `screenshots/step-7a/`.
-4. **Optional, paid, only on the owner's go-ahead:** the functional cases on Haiku 5.5 alone (the
-   owner, 2026-11-04). `--estimate` first. The owner runs it in their own terminal (the runner's
+4. **Optional, paid, only on the owner's go-ahead:** the functional cases on Haiku 5.5 alone
+   (request 8), by the stack's own default after part C, with no `--models`. `--estimate` first, and
+   check that its one model line is `anthropic:claude-haiku-5-5`. The owner runs it in their own terminal (the runner's
    header). Record which cases fail for want of the quarantined model (language matching is expected to) and
    which fail for another reason.
 5. `npm run kb:audit`. Investigate any failure. Never change code or a check to make one pass.
@@ -291,6 +319,9 @@ Jest, beside the function:
   - **chat-confirmation-cards-name-only-what-was-read:** names now come from the map;
   - **chat-open-list-name-poses-as-system-text:** the open list reaches the model as a handle only;
   - **scope-boundaries:** names and titles are capped at 100 characters, in the database and in the
-    app;
+    app; the chat's model is Claude Haiku 5.5, not Sonnet;
+  - **chat-eval-is-the-owners-paid-run:** with `CHAT_MODEL` unset the code now falls back to Haiku
+    5.5, and paid runs are on Haiku alone (request 8). Its "the code does not say so" note no longer
+    holds;
   - the measured conversation size, with its date.
 - Do not run `/librarian deposit`.

@@ -23,8 +23,8 @@ up the current terms".
 5. **Minors:** Anthropic's conditions for products minors can use, against the app's own line ("not
    meant for children under 16") and its App Store age rating. **If they conflict, stop and ask the
    owner** before writing anything.
-6. **Where inference runs** for `claude-sonnet-5-5` on Anthropic's API (`inference_geo` offers only
-   `us` or `global`, per the suggestion; confirm it).
+6. **Where inference runs** for `claude-haiku-5-5`, the chat's only model (request 8), on
+   Anthropic's API (`inference_geo` offers only `us` or `global`, per the suggestion; confirm it).
 
 ## The changes
 
