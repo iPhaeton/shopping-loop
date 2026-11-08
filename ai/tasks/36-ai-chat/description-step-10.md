@@ -1,7 +1,7 @@
 # Step 10 — Staging: deploy, verify, a TestFlight build, and the cost
 
 The requests and decisions D1–D11 are in [description-step-1.md](description-step-1.md). Read that
-first. **This step needs steps 7 and 9.** It is the first time the chat runs outside the local
+first. **This step needs steps 7d and 9.** It is the first time the chat runs outside the local
 stack. **Production is untouched (D8).**
 
 ## Who does what
@@ -18,9 +18,12 @@ part is marked **Owner**. Ask for each one in turn, and wait.
    - If step 1 didn't already make one, the same for local runs (`shoppingloop-local`, about $10).
    The limit is the backstop if the quota fails (D8).
 2. **Agent: the migrations to staging.**
-   - Run `npx supabase migration list --linked` first. Only step 1's two files may be pending. If
-     anything else is, stop and ask: an unapplied migration wedges every later push
-     ([supabase-local-stack](../../kb/entries/supabase-local-stack.md)).
+   - Run `npx supabase migration list --linked` first. Only step 1's two files and step 7a's
+     name-length file may be pending. If anything else is, stop and ask: an unapplied migration
+     wedges every later push ([supabase-local-stack](../../kb/entries/supabase-local-stack.md)).
+   - **Before pushing 7a's file, read the longest list name, item title and user name on staging**
+     (`select max(char_length(…))`, in the dashboard's SQL editor if the owner prefers). Its checks
+     fail on any row over 100 characters. If one is, stop and ask.
    - Then `npx supabase db push` (the linked project is staging). It asks for the database password
      unless `SUPABASE_DB_PASSWORD` is set; ask the owner.
 3. **Agent: the function to staging:** `npx supabase functions deploy chat`, with this one function
@@ -29,7 +32,8 @@ part is marked **Owner**. Ask for each one in turn, and wait.
    ```sh
    npx supabase secrets set CHAT_ANTHROPIC_API_KEY=<staging key> CHAT_DAILY_LIMIT_USD=0.25
    ```
-   Leave `CHAT_PROVIDER`, `CHAT_MODEL` and `CHAT_EFFORT` unset: the defaults are D1's. **Never set
+   Leave `CHAT_PROVIDER`, `CHAT_MODEL`, `CHAT_QUARANTINED_MODEL` (step 7b) and `CHAT_EFFORT` unset: the
+   defaults are D1's. **Never set
    `CHAT_PROVIDER=fake` on a cloud project**; the fake refuses there anyway (step 1).
    - The agent checks each secret's digest without printing it, by the KB entry's
      `secrets list` and `shasum` recipe.
@@ -75,8 +79,9 @@ The chat adds no native module. A new build is still needed for the JavaScript.
 - add three items to a list by typing;
 - tick one;
 - an invite, through its card; then a removal, cancelled on its card;
-- "what's left on <list>?": the items card, and "tick the second one";
+- "what's left on <list>?": the reply names the items, and then "tick the second one";
 - "add bread to <a name two lists share>": the choose card, and a pick;
+- "fix the typos in <list>": a card for each corrected title before anything is renamed;
 - "switch to night";
 - "open <list>";
 - leave the screen and come back: the conversation is still there;

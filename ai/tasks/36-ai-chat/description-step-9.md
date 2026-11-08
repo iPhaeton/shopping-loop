@@ -1,7 +1,7 @@
 # Step 9 — Translate the chat's strings
 
 The requests and decisions D1–D11 are in [description-step-1.md](description-step-1.md). Read that
-first. **This step needs step 7**: the English messages of steps 5, 6 and 7, extracted. It may run
+first. **This step needs step 7c**: the English messages of steps 5, 6 and 7c, extracted. It may run
 before or after step 8.
 
 Only the app's fixed strings are translated. **The assistant's replies are not catalog messages**
@@ -11,8 +11,8 @@ Only the app's fixed strings are translated. **The assistant's replies are not c
 
 [translation-workflow](../../kb/entries/translation-workflow.md) is the procedure. In short:
 
-1. `npm run i18n:extract`. The messages of steps 5, 6 and 7 have empty `msgstr` in the 19 other
-   catalogs. Strings step 7 replaced are gone, so nothing is paid for twice.
+1. `npm run i18n:extract`. The messages of steps 5, 6 and 7c have empty `msgstr` in the 19 other
+   catalogs. Strings step 7c replaced are gone, so nothing is paid for twice.
 2. **Before any paid run, ask the owner about the glossary.** Should "assistant" (and "AI", if the
    messages use it) become a fixed term in `src/locales/glossary.json`? The glossary holds the
    owner's decisions; never add a term on your own. If the owner adds one, it goes in before the
@@ -30,15 +30,16 @@ Only the app's fixed strings are translated. **The assistant's replies are not c
 - **Kept on purpose:** the owner's picks and hand edits listed in the KB entry. Never `--force` those
   ids in those locales. This step should force nothing at all unless a translation is wrong.
 - **Names:** every card and note that holds `{name}` carries the comment rules from the logs of
-  steps 2, 6 and 7
+  steps 2, 6 and 7c
   ("never inflect it"; gender unknown). Check a few Polish, Russian, Czech and Belarusian results for
   an inflected name or a gendered past tense.
 - **Polish:** a person's name is "imię", a thing's is "nazwa". The consent sheet mentions both. The
   glossary has no "name" term, so check by hand.
 - **Fit:** look at the buttons and cards with a "Fits about N characters" note.
   - Languages: German, Finnish, Russian, Polish, Hungarian.
-  - Where: on web at 390×844, on the Chat screen (a new chat, a confirm card, the danger card, an
-    items card, a choose card, the over-quota state), the consent sheet and the Account card. Languages are checked on web
+  - Where: on web at 390×844, on the Chat screen (a new chat, a confirm card, the danger card, a
+    card that lists items or titles, a choose card, the over-quota state), the consent sheet and the
+    Account card. Languages are checked on web
     ([languages-are-checked-on-web](../../kb/entries/languages-are-checked-on-web.md)).
   - **A clipped label is fixed by the translation** (`--force <id> --locale <tag> --note "<reason>"`,
     on the owner's go-ahead), **never by bending the layout.**

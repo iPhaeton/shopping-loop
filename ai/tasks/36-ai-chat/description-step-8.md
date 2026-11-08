@@ -1,8 +1,8 @@
 # Step 8 — The public pages and the App Store privacy label
 
 The requests and decisions D1–D11 are in [description-step-1.md](description-step-1.md). Read that
-first. **This step needs step 7**: the pages describe the finished design, and match its consent
-sheet (as step 7 reworded it) word for word where they overlap. It changes no app code.
+first. **This step needs step 7c**: the pages describe the finished design, and match its consent
+sheet (as step 7c reworded it) word for word where they overlap. It changes no app code.
 
 The pages are the owner's legal text. Draft them; the owner reviews and decides what is published,
 and when. **Every fact about Anthropic comes from Anthropic's current published terms, read on the
@@ -33,14 +33,13 @@ Follow [site-pages-markdown-conventions](../../kb/entries/site-pages-markdown-co
 `Legal basis:` line needs a blank line above it, and the `[[TODO` dates are the owner's.
 
 - **What we collect and why:** a new entry for the assistant.
-  - **What is sent, after step 7's split:**
+  - **What is sent, after step 7** (the model that talks to you sees handles in place of names;
+    a second model, with no tools, reads names only when it must; step 7b):
     - **always:** your messages;
-    - **when you ask about your account:** your own name and email address;
-    - **only when the assistant must match your words loosely** (a quarantined pick): the names of
-      your lists, or the item names on one list.
-    - **Never:** other people's display names.
-  - **Other people's data:** on a shared list, a pick can include items **other members typed**. It
-    is sent because you asked.
+    - **only when the assistant must read them to answer you:** the names of the lists, items and
+      people it reads, and email addresses, yours and other people's.
+  - **Other people's data:** what the assistant reads can include items **other members typed** on a
+    shared list, and **other people's names and email addresses**. It is sent because you asked.
   - **What we keep:** we keep no conversation. It lives on your phone, in memory, until you close the
     app, sign out or start a new chat.
   - **The usage counter:** a daily count per account of messages, model calls, tokens and cost. It
@@ -48,8 +47,8 @@ Follow [site-pages-markdown-conventions](../../kb/entries/site-pages-markdown-co
   - **Legal basis:**
     - for your own data, your consent, which you give in the app and can withdraw on the Account
       screen (Art. 6(1)(a));
-    - for other members' items sent in a pick because you asked, the legitimate interest of
-      providing the feature you used (Art. 6(1)(f)).
+    - for other people's data sent because you asked (their items, names and email addresses), the
+      legitimate interest of providing the feature you used (Art. 6(1)(f)).
     The owner confirms both.
   - **The usage counter's legal basis:** legitimate interest in keeping the service's costs bounded.
 - **Who can see your data:** Anthropic, with its role as found (item 1).
@@ -95,6 +94,7 @@ isn't in production (D8). Write a checklist in the log for the production task.
   - the user's messages: user content;
   - list and item names: user content;
   - other people's names: names, or contacts. Apple's guidance decides which;
+  - email addresses, the user's and other people's: email address, or contacts, the same way;
   - the usage counter: product interaction.
 - **The third party:** Anthropic.
 - **Guideline 5.1.2(i)'s disclosure and consent:** where the app shows them (step 5's consent sheet
@@ -107,7 +107,7 @@ isn't in production (D8). Write a checklist in the log for the production task.
 - Every claim about the app matches the code: the 90 days, nothing stored server-side, memory-only on
   the device, the consent key, the allowance in UTC.
 - The consent sheet's English and the privacy page agree. If they can't, the log says which should
-  change; changing the app's string is step 7's or step 9's, never this step's.
+  change; changing the app's string is step 7c's or step 9's, never this step's.
 - `npm run site:build` succeeds.
 - `npm run kb:audit` passes, or each failure is explained.
 

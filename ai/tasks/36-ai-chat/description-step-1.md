@@ -58,13 +58,22 @@ User requests (2026-10-27), verbatim, in order. This whole task comes from them:
    So step 6 takes `sign_out`, `sign_out_everywhere` and `delete_account` out of the catalogue,
    rather than putting the last two behind cards. The user does all three on Account. This narrows
    D4 and D6.
+7. Said on 2026-11-08, after the owner wrote their own design for the protection:
+   > Update ai/tasks/36-ai-chat. Replace step 7 with one or several steps that implement
+   > backlog/chat-refactoring.md.
+
+   So step 7 became four steps, 7a–7d, which build
+   [backlog/chat-refactoring.md](../../../backlog/chat-refactoring.md): a main model that sees only
+   handles, a quarantined model with no tools, marks, and choose cards. "Step 7" elsewhere means
+   all four. The gaps the owner accepted are in
+   [docs/chat-accepted-security-gaps.md](../../../docs/chat-accepted-security-gaps.md).
 
 The design is [ai/suggestions/ai-chat.md](../../suggestions/ai-chat.md) (2026-10-26). It is background,
 not scope. **Where it differs from these descriptions, these descriptions win.** The requests overrule
 four parts of it:
 
 1. **The trusted/untrusted split comes last** (D5). Steps 1–6 build without it: the model reads what
-   the tools return. Step 7 adds it.
+   the tools return. Step 7 adds the owner's own design for it (request 7), not the suggestion's.
 2. **The model is Claude Sonnet 5.5** (D1), not a small model picked by an eval.
 3. **Only the app's own tools** (D3). Level 4b and every server tool are out.
 4. **The scope is what the UI already does** (D4), not the suggestion's four levels. Level 3a (device
@@ -102,16 +111,20 @@ open (its D1–D5).
 | 4 | the eval set and its runner, hostile cases included; an OpenAI-compatible adapter; a run per model, Claude and open-weight: the injection baseline. Paid runs on the owner's go-ahead |
 | 5 | the app: Chat screen, `ChatProvider`, consent sheet, Account card, entry points. English strings only |
 | 6 | confirmation cards: their mockups, the round trip, cards in front of six actions, the session tools removed, the hostile cases again |
-| 7 | prompt-injection protection: the trusted/untrusted split, result cards, matching in code, quarantined calls, the hostile cases again |
+| 7a | prompt-injection protection, part 1: handles in place of ids and names, the open list as a handle, the size check, the 100-character name limit |
+| 7b | part 2: the quarantined model, its answers and row texts, marks, and the calls marks make wait |
+| 7c | part 3: choose cards, the new cards on the phone, the consent wording |
+| 7d | part 4: the eval on the new design, the hostile cases again, the cost |
 | 8 | the public pages (privacy EN + PL, support, terms), and the App Store privacy-label checklist. No app code |
 | 9 | translations of every new string (paid, on the owner's go-ahead) |
 | 10 | staging: migration push, deploy, secrets, verification, a TestFlight build, cost measurement |
 
 - Steps 1 and 2 are independent.
 - Step 3 needs step 1. Step 4 needs step 3. Step 5 needs steps 2 and 3.
-- Step 6 needs steps 4 and 5. Step 7 needs step 6.
-- Steps 8 and 9 need step 7: the pages describe, and the catalogs hold, the finished design.
-- Step 10 needs steps 7 and 9. Publishing step 8's pages is the owner's call.
+- Step 6 needs steps 4 and 5. Step 7a needs step 6, 7b needs 7a, 7c needs 7b (its mockups may start
+  after 7a), and 7d needs 7c.
+- Steps 8 and 9 need step 7c: the pages describe, and the catalogs hold, the finished design.
+- Step 10 needs steps 7d and 9. Publishing step 8's pages is the owner's call.
 
 **Not in this task:** production (D8), voice, Siri and deep links (the suggestion's extensions).
 
@@ -272,7 +285,7 @@ Refusals before the turn starts are JSON `{ code, message }` with the status fro
 | `action` | `{ id, name, args }` | step 3: a device action to apply now |
 | `confirm` | `{ calls }` | step 6: the turn has paused for the user's decisions |
 | `outcome` | `{ id, status, code, message }` | step 6: what a confirmed call did |
-| `card` | `{ id, kind, data }` | step 7: content for the user only, never for the model |
+| `card` | — | never built: step 7 shows the user names through its replies and its cards (7a) |
 | `error` | `{ code, message }` | the turn ended early. A `done` still follows, unless the code is `42501` |
 | `done` | `{ conversation, wrote, usage: { todayUsd, limitUsd } }` | the turn's last event. `wrote` is true when any write was `applied` |
 
