@@ -1,4 +1,15 @@
-import { checkLinks, findTodos, footerLinks, langOf, layout, renderPage, slug, urlPathOf } from './render.mjs';
+import {
+  APP_STORE_ID,
+  APPLE_CREDIT,
+  checkLinks,
+  findTodos,
+  footerLinks,
+  langOf,
+  layout,
+  renderPage,
+  slug,
+  urlPathOf,
+} from './render.mjs';
 
 /**
  * What `scripts/build-site.mjs` writes to shopping-loop.com. The pages link to each other's headings
@@ -74,6 +85,19 @@ describe('renderPage', () => {
     expect(links).toEqual(['/terms#6-reporting-illegal-content', '/pl/privacy#dane-na-urz%C4%85dzeniu']);
   });
 
+  it('takes the lead from the first paragraph, as plain text', () => {
+    expect(renderPage('# ShoppingLoop\n\nLists you **share**.\n\n- An item\n\nMore.\n').lead).toBe('Lists you share.');
+    expect(renderPage('# Only a heading\n').lead).toBe('');
+  });
+
+  it('renders an image link, as the home page writes its App Store badge', () => {
+    const { html, links } = renderPage('[![Download on the App Store](/app-store-badge.svg)](https://apps.apple.com/app/id6818991409)\n');
+    expect(html).toBe(
+      '<p><a href="https://apps.apple.com/app/id6818991409"><img src="/app-store-badge.svg" alt="Download on the App Store"></a></p>\n',
+    );
+    expect(links).toEqual([]);
+  });
+
   it('marks placeholders only in a draft', () => {
     const markdown = 'Last updated: [[TODO: publication date]]\n';
     expect(renderPage(markdown).html).not.toContain('<mark>');
@@ -121,6 +145,31 @@ describe('layout', () => {
   it('loads nothing from another domain', () => {
     const html = layout({ body: '<p>x</p>', title: 'Support', lang: 'en', path: '/support' });
     expect(html).not.toMatch(/(src|href)="(https?:)?\/\//);
+    const home = layout({ body: '<p>x</p>', title: 'ShoppingLoop', lang: 'en', path: '/', lead: 'Lists.' });
+    expect(home).not.toMatch(/(src|href)="(https?:)?\/\//);
+  });
+
+  it("puts Safari's App Store banner on every page", () => {
+    for (const path of ['/', '/support', '/pl/privacy']) {
+      const html = layout({ body: '<p>x</p>', title: 'x', lang: path.startsWith('/pl') ? 'pl' : 'en', path, lead: 'Lists.' });
+      expect(html).toContain(`<meta name="apple-itunes-app" content="app-id=${APP_STORE_ID}">`);
+    }
+  });
+
+  it('describes the home page alone, from its lead, for search and link previews', () => {
+    const home = layout({ body: '<p>x</p>', title: 'ShoppingLoop', lang: 'en', path: '/', lead: 'Lists you "share" & sync.' });
+    expect(home).toContain('<meta name="description" content="Lists you &quot;share&quot; &amp; sync.">');
+    expect(home).toContain('<meta property="og:description" content="Lists you &quot;share&quot; &amp; sync.">');
+    expect(home).toContain('<meta property="og:image" content="https://shopping-loop.com/og-image.png">');
+    const support = layout({ body: '<p>x</p>', title: 'Support', lang: 'en', path: '/support', lead: 'Help.' });
+    expect(support).not.toContain('name="description"');
+    expect(support).not.toContain('og:');
+  });
+
+  it("credits Apple's trademarks once, on the home page that shows the badge", () => {
+    const home = layout({ body: '<p>x</p>', title: 'ShoppingLoop', lang: 'en', path: '/', lead: 'Lists.' });
+    expect(home).toContain(`<p class="credit">${APPLE_CREDIT}</p>`);
+    expect(layout({ body: '<p>x</p>', title: 'Terms', lang: 'en', path: '/terms' })).not.toContain('Apple Inc.');
   });
 });
 

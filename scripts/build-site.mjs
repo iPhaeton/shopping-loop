@@ -60,8 +60,8 @@ if (todos.length && !args.draft) fail(`${todos.length} placeholder(s) left. Fill
 const pages = sources.map(({ file, markdown }) => {
   const lang = langOf(file);
   const urlPath = urlPathOf(file);
-  const { html, title, ids, links } = renderPage(markdown, { draft: args.draft });
-  return { file, lang, path: urlPath, title, ids, links: [...links, ...footerLinks(lang)], html };
+  const { html, title, lead, ids, links } = renderPage(markdown, { draft: args.draft });
+  return { file, lang, path: urlPath, title, lead, ids, links: [...links, ...footerLinks(lang)], html };
 });
 
 const problems = checkLinks(pages);
@@ -71,13 +71,18 @@ rmSync(OUT, { recursive: true, force: true });
 for (const page of pages) {
   const target = path.join(OUT, page.file.replace(/\.md$/, '.html'));
   mkdirSync(path.dirname(target), { recursive: true });
-  writeFileSync(target, layout({ body: page.html, title: page.title, lang: page.lang, path: page.path }));
+  writeFileSync(target, layout({ body: page.html, title: page.title, lang: page.lang, path: page.path, lead: page.lead }));
 }
-copyFileSync(path.join(ROOT, 'scripts/site/style.css'), path.join(OUT, 'style.css'));
+// The stylesheet, and Apple's App Store badge exactly as Apple supplies it: the guidelines forbid changing it.
+for (const file of ['style.css', 'app-store-badge.svg']) {
+  copyFileSync(path.join(ROOT, 'scripts/site', file), path.join(OUT, file));
+}
 // The app icon: day and night in the header, and the rounded PNG as the favicon.
 for (const file of ['icon-light.svg', 'icon-dark.svg', 'favicon.png']) {
   copyFileSync(path.join(ROOT, 'assets/icon', file), path.join(OUT, file));
 }
+// The picture link previews show. Square and full-bleed, as the App Store shows the icon.
+copyFileSync(path.join(ROOT, 'assets/icon/icon-light.png'), path.join(OUT, 'og-image.png'));
 if (!existsSync(path.join(OUT, '404.html'))) fail('404.html was not written', [OUT]);
 
 console.log(`Wrote ${pages.length} pages to ${path.relative(ROOT, OUT)}/${args.draft ? ' (draft)' : ''}:`);

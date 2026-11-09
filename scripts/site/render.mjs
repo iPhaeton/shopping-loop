@@ -3,14 +3,26 @@
  * `scripts/build-site.mjs` reads the files, checks what these report and writes what they return.
  *
  * Hosted on Cloudflare Pages, which serves `privacy.html` as `/privacy`. Every page is self-contained
- * apart from `/style.css` and the icon images: nothing loads from another domain, and the privacy
- * pages' "This website" section says so.
+ * apart from `/style.css` and the site's own images (the icon, the App Store badge): nothing loads
+ * from another domain, and the privacy pages' "This website" section says so.
  */
 
 import MarkdownIt from 'markdown-it';
 
 export const SUPPORT = 'support@shopping-loop.com';
 const SITE = 'ShoppingLoop';
+const ORIGIN = 'https://shopping-loop.com';
+
+/**
+ * The app on the App Store. The home page's badge (`site/free/index.md`) links to the same product
+ * page, written out there because Markdown cannot read this constant.
+ */
+export const APP_STORE_ID = '6818991409';
+
+/** Apple's credit line, owed once on a site that shows the App Store badge (App Store Marketing Guidelines). */
+export const APPLE_CREDIT =
+  'Apple and the Apple logo are trademarks of Apple Inc., registered in the U.S. and other countries. ' +
+  'App Store is a service mark of Apple Inc., registered in the U.S. and other countries.';
 
 /**
  * Raw HTML in the Markdown is shown as text, not run. No linkify: it would also link
@@ -98,6 +110,7 @@ const TODO_PATTERN = /\[\[TODO[^\]]*(\]\])?/;
 /**
  * One page's body as HTML, with what the build checks:
  *   - `title`: the text of its `#` heading;
+ *   - `lead`: the text of its first paragraph, the home page's description for search and link previews;
  *   - `ids`: every heading's `id`, the targets of `/page#id` links;
  *   - `links`: every link to this site (`/…`), as written.
  * With `draft`, each placeholder is marked so it stands out in a preview.
@@ -110,13 +123,18 @@ export function renderPage(markdown, { draft = false } = {}) {
   const links = [];
   const seen = new Map();
   let title = '';
+  let lead = null;
+
+  const textOf = (inline) =>
+    inline.children
+      .filter((child) => child.type === 'text' || child.type === 'code_inline')
+      .map((child) => child.content)
+      .join('');
 
   tokens.forEach((token, i) => {
+    if (token.type === 'paragraph_open' && lead === null) lead = textOf(tokens[i + 1]);
     if (token.type === 'heading_open') {
-      const text = tokens[i + 1].children
-        .filter((child) => child.type === 'text' || child.type === 'code_inline')
-        .map((child) => child.content)
-        .join('');
+      const text = textOf(tokens[i + 1]);
       const base = slug(text);
       const count = seen.get(base) ?? 0;
       seen.set(base, count + 1);
@@ -134,7 +152,7 @@ export function renderPage(markdown, { draft = false } = {}) {
     }
   });
 
-  return { html: md.renderer.render(tokens, md.options, env), title, ids, links };
+  return { html: md.renderer.render(tokens, md.options, env), title, lead: lead ?? '', ids, links };
 }
 
 /**
@@ -193,8 +211,28 @@ function appIcon(size) {
   );
 }
 
-/** A whole HTML document around a page's body. `path` is the address it is served at. */
-export function layout({ body, title, lang, path }) {
+/**
+ * What the home page tells search engines and link previews (iMessage, WhatsApp, Slack): its lead
+ * paragraph, and the app icon as the picture. Previews need absolute addresses.
+ */
+function homeMeta(lead) {
+  if (!lead) return '';
+  const description = escapeHtml(lead);
+  return `  <meta name="description" content="${description}">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="${ORIGIN}/">
+  <meta property="og:title" content="${SITE}">
+  <meta property="og:description" content="${description}">
+  <meta property="og:image" content="${ORIGIN}/og-image.png">
+`;
+}
+
+/**
+ * A whole HTML document around a page's body. `path` is the address it is served at, `lead` the
+ * page's first paragraph. Every page carries the Smart App Banner: Safari on an iPhone shows a bar
+ * above the page that opens the app, or its App Store page if it isn't installed.
+ */
+export function layout({ body, title, lang, path, lead = '' }) {
   const home = path === '/';
   const { main, other } = FOOTER[lang];
   const header = home
@@ -206,7 +244,8 @@ export function layout({ body, title, lang, path }) {
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
-  <title>${home ? SITE : `${escapeHtml(title)} · ${SITE}`}</title>
+  <meta name="apple-itunes-app" content="app-id=${APP_STORE_ID}">
+${home ? homeMeta(lead) : ''}  <title>${home ? SITE : `${escapeHtml(title)} · ${SITE}`}</title>
   <link rel="icon" type="image/png" href="/favicon.png">
   <link rel="stylesheet" href="/style.css">
 </head>
@@ -217,7 +256,7 @@ ${body.trimEnd()}
   <footer>
     <nav>${anchors(main)}</nav>
     <p lang="${other.lang}">${escapeHtml(other.label)} ${anchors(other.links)}</p>
-  </footer>
+${home ? `    <p class="credit">${escapeHtml(APPLE_CREDIT)}</p>\n` : ''}  </footer>
 </body>
 </html>
 `;
