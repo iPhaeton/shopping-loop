@@ -1,11 +1,11 @@
 ---
 id: coding-rules
-title: Five coding rules say where code lives — no embedded functions, and types, hooks, components and constants each in their own files — and `npm run rules:check` enforces them
+title: Six coding rules say where code lives — no embedded functions, and types, hooks, components, constants and the chat function's classes each in their own files — and `npm run rules:check` enforces them
 type: convention
 status: current
 tags: [conventions, layout, refactoring, hooks, types, constants, components, styles]
-sources: [ai/tasks/37-coding-rules/description-step-1.md, ai/tasks/37-coding-rules/implementation-log-step-1.md, ai/tasks/37-coding-rules/implementation-log-step-3.md, ai/tasks/37-coding-rules/implementation-log-step-4.md, ai/tasks/37-coding-rules/implementation-log-step-5.md, ai/tasks/37-coding-rules/implementation-log-step-6.md, ai/tasks/37-coding-rules/implementation-log-step-7.md, ai/tasks/37-coding-rules/implementation-log-step-9.md]
-last_verified: 2026-11-06
+sources: [ai/tasks/36-ai-chat/implementation-log-step-7a.md, ai/tasks/37-coding-rules/description-step-1.md, ai/tasks/37-coding-rules/implementation-log-step-1.md, ai/tasks/37-coding-rules/implementation-log-step-3.md, ai/tasks/37-coding-rules/implementation-log-step-4.md, ai/tasks/37-coding-rules/implementation-log-step-5.md, ai/tasks/37-coding-rules/implementation-log-step-6.md, ai/tasks/37-coding-rules/implementation-log-step-7.md, ai/tasks/37-coding-rules/implementation-log-step-9.md]
+last_verified: 2026-11-09
 verify: npm run rules:check
 related: [screens-take-navigation-props, theme-tokens-only, lingui-message-conventions, queries-go-through-a11y-labels]
 indexed: false
@@ -14,11 +14,12 @@ indexed: false
 > **Not in `INDEX.md`, still true.** The `verify:` runs the checker, so a breach fails `kb:audit`. Reached
 > from [screens-take-navigation-props](screens-take-navigation-props.md).
 
-The owner set these rules in task 37. [scripts/code-rules.mjs](../../../scripts/code-rules.mjs) parses
+The owner set Rules 1–5 in task 37 and Rule 6 in task 36. [scripts/code-rules.mjs](../../../scripts/code-rules.mjs) parses
 the code and prints `<file>:<line> <rule> <name>` for each breach; `--report` adds counts per rule.
 
 **Scope.** Rules 1, 2 and 5 read `src/`, `App.tsx` and `supabase/functions/`. Rules 3 and 4 read
-`src/` and `App.tsx`, because only they say "in the UI". `*.test.*`, `*.d.ts`, `src/locales/**` and
+`src/` and `App.tsx`, because only they say "in the UI". Rule 6 reads `supabase/functions/chat/` alone, where the
+owner set it. `*.test.*`, `*.d.ts`, `src/locales/**` and
 everything outside those roots (`scripts/`, `.maestro/`, `ai/`, root config) are exempt.
 
 ## Rule 1 — no embedded functions
@@ -83,6 +84,14 @@ a constant could read as `undefined` through one. So what is derived from someth
 stays too, on the allow-list: the type `TargetName`, and `HILL`, built by `hillEdge`. The checker does
 not test this: `git grep -nE "from '(\./(index|use)|.*/index\.ts')" -- 'src/*/constants.ts' 'src/*/types.ts'
 'supabase/functions/*/constants.ts' 'supabase/functions/*/types.ts'` does.
+
+## Rule 6 — one class per file in `supabase/functions/chat`
+
+The owner, 2026-11-09: "when a class is defined, it should be defined in a separate file". `rule6-class`: a class
+is declared at module level in `<Class>.ts` beside the module using it (`tools/handles/HandleMap.ts`,
+`adapters/ModelFailure.ts`); a second class, a class expression or one inside a function fails. `rule6-export`: that
+file exports nothing else but types, which Rule 2 moves anyway. Helpers the class keeps to itself stay with it, and
+importers point at the file. `AppleFailure`, in `supabase/functions/_shared/apple/`, is outside the rule.
 
 ## Layout
 

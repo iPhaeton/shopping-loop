@@ -1,0 +1,54 @@
+---
+id: chat-model-sees-handles-never-text-or-ids
+title: The chat's main model sees every list, item, person, invitation and email as a handle like `⟦L3⟧`, never as typed text or an id; a per-conversation map turns them back
+type: decision
+status: current
+tags: [chat, edge-functions, injection, handles, step-7a]
+sources: [ai/tasks/36-ai-chat/implementation-log-step-7a.md, ai/tasks/36-ai-chat/description-step-7a.md, supabase/functions/chat/tools/handles/HandleMap.ts, supabase/functions/chat/tools/handles/ReplySwap.ts, supabase/functions/chat/tools/handles/index.ts, supabase/functions/chat/tools/handles/constants.ts, supabase/functions/chat/tools/Resolver.ts, supabase/functions/chat/tools/index.ts, supabase/functions/chat/protocol/index.ts, supabase/functions/chat/protocol/constants.ts]
+last_verified: 2026-11-09
+verify: grep -q 'MAX_ENTRIES = 2000' supabase/functions/chat/tools/handles/constants.ts && grep -q 'MAX_HANDLE_BYTES = 300_000' supabase/functions/chat/tools/handles/constants.ts && grep -q 'MAX_CONVERSATION_BYTES = 900_000' supabase/functions/chat/protocol/constants.ts && grep -q "handles === null) return 'conversation_outdated'" supabase/functions/chat/protocol/index.ts && grep -q 'parseHandles' supabase/functions/chat/protocol/index.ts && test -f supabase/functions/chat/tools/handles/ReplySwap.ts
+related: [chat-confirmation-cards-name-only-what-was-read, chat-open-list-name-poses-as-system-text, chat-eval-is-the-owners-paid-run, chat-runs-as-the-caller-conversation-on-the-device]
+indexed: false
+---
+
+Task 36 step 7a (design points 1, 2, 6, 7, 8 of `backlog/chat-refactoring.md`). It replaced step 6's
+`conversation.seen`.
+
+**The rule.** A name or title a user typed never reaches the main model, and neither does an id: a
+list, item, person, invitation or email is `⟦L3⟧` (letters `L` list, `I` item, `P` person, `V`
+invitation, `E` email, `N` next page). `HandleMap` (`tools/handles/HandleMap.ts`) holds handle → id/name
+for one conversation; it rides in `conversation.handles`, which the phone keeps and sends back. A
+planted name therefore cannot pose as an instruction, and a card's names come from the map
+([chat-confirmation-cards-name-only-what-was-read](chat-confirmation-cards-name-only-what-was-read.md)).
+
+**Coming back.**
+- `resolve()` (`tools/index.ts`, walking the input with `tools/Resolver.ts`) turns id arguments into ids
+  before any card or run. A handle the map lacks gives `look_up_first` ("read it again with <tool>"); a
+  raw UUID fails the schema `pattern`.
+- Text arguments (`title`, `titles`, `name`, `query`) are swapped in **one pass** (`swapText`), so a name
+  that holds handle-shaped text stays literal. `V` and `N` in text are `invalid_input`. The 100-code-point
+  limit is checked **after** the swap.
+- Replies: `ReplySwap` writes names into the streamed events and holds back a partial handle across
+  deltas. The transcript keeps the handles as the model wrote them.
+- `next`/`after` is an `N` handle standing for the keyset (the owner chose the spec's `N` over the
+  design's last-row handle, 2026-11-09).
+- Strict tool schemas carry `pattern` (`^⟦L[1-9][0-9]*⟧$`); the owner allowed it, 2026-11-09, after an
+  adapter test had forbidden it. Anthropic lists simple regexes as supported, but **no paid run has
+  confirmed the non-ASCII literal**.
+
+**Caps and refusals.** `MAX_ENTRIES = 2000` and `MAX_HANDLE_BYTES = 300_000`, whichever comes first;
+oldest dropped first; an invitation goes with its list or person; numbers are never reused (`next` only
+grows). `parseHandles` refuses a forged map as `invalid_request`. A conversation with no `handles`
+(step 6's) is `conversation_outdated` (`checkConversation`). `MAX_CONVERSATION_BYTES = 900_000` gives
+`conversation_full`, but a decisions request (a card tap) is exempt so the tap still lands (the owner,
+2026-11-09).
+
+**Gotcha.** A list's handle moves to the end of the map only when the list itself is read again. Paging
+its items past page 1 does not, so about 1,600 newer rows drop it.
+
+**Measured 2026-11-09** (log "Size"; a fake chat reading two lists of 1,000 items, the transcript holding
+each result once): a full 300 KB map of 100-character names holds ~1,640 rows (ASCII) or ~1,080
+(Cyrillic), not 2,000 — the byte cap binds first. The conversation with it is ~520 KB (map ~300 KB,
+transcript ~220 KB), leaving ~380 KB before 900 KB; a real model's transcript should meet
+`CHAT_MAX_CONTEXT_TOKENS` (60,000, ~180–240 KB of JSON at 3–4 bytes a token, an estimate) first. No
+number was changed. Re-measure before raising either cap.

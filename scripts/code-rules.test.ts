@@ -407,6 +407,46 @@ describe('Rule 5: constants', () => {
   });
 });
 
+describe('Rule 6: classes in the chat function', () => {
+  const CLASS = 'supabase/functions/chat/tools/Resolver.ts';
+
+  it('passes a class alone in a file named for it, with helpers it keeps to itself', () => {
+    const text = `const encoder = new TextEncoder();
+      function size(text: string) { return encoder.encode(text).length; }
+      export class Resolver { read(text: string) { return size(text); } }`;
+    expect(found(CLASS, text)).toEqual([]);
+  });
+
+  it('fails a class in a file named otherwise, an index included', () => {
+    const text = 'export class Resolver {}';
+    expect(found('supabase/functions/chat/tools/index.ts', text)).toEqual(['rule6-class Resolver']);
+    expect(found('supabase/functions/chat/tools/resolver.ts', text)).toEqual(['rule6-class Resolver']);
+  });
+
+  it('fails a second class, one assigned, and one declared inside a function', () => {
+    const text = `export class Resolver {}
+      class Cache {}
+      const Failure = class extends Error {};
+      function make() { return new (class {})(); }`;
+    expect(found(CLASS, text)).toEqual(['rule6-class Cache', 'rule6-class Failure', 'rule6-class class']);
+  });
+
+  it("fails anything else the class's file exports, past the types Rule 2 already moves", () => {
+    const text = `export class Resolver {}
+      export function helper() {}
+      export const limit = () => 1;
+      export { helper as alias };
+      export type { Row } from './types.ts';`;
+    expect(found(CLASS, text)).toEqual(['rule6-export helper', 'rule6-export limit', 'rule6-export alias']);
+  });
+
+  it('stays out of the rest of the code', () => {
+    const text = 'export class Failure extends Error {}\nexport function fail() {}';
+    expect(found('supabase/functions/_shared/apple/index.ts', text)).toEqual([]);
+    expect(found(MODULE, text)).toEqual([]);
+  });
+});
+
 describe('layout', () => {
   const row = 'export function Row() { return <View />; }';
 

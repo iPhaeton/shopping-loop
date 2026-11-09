@@ -54,7 +54,7 @@ export function readSettings(env: (name: string) => string | undefined): Setting
   const effort = read(env, 'CHAT_EFFORT') ?? 'low';
   const settings: Settings = {
     provider: read(env, 'CHAT_PROVIDER') ?? 'anthropic',
-    model: read(env, 'CHAT_MODEL') ?? 'claude-sonnet-5-5',
+    model: read(env, 'CHAT_MODEL') ?? 'claude-haiku-5-5',
     effort: effort as Effort,
     anthropicKey: read(env, 'CHAT_ANTHROPIC_API_KEY'),
     mistralKey: read(env, 'CHAT_MISTRAL_API_KEY'),

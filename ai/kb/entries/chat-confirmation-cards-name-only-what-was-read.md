@@ -5,9 +5,9 @@ type: decision
 status: current
 tags: [chat, edge-functions, confirmation, injection, state]
 sources: [ai/tasks/36-ai-chat/implementation-log-step-6.md, ai/tasks/36-ai-chat/description-step-6.md, ai/tasks/36-ai-chat/description-step-1.md, supabase/functions/chat/tools/cards/index.ts, supabase/functions/chat/tools/index.ts, supabase/functions/chat/tools/account.ts, supabase/functions/chat/loop/index.ts, supabase/functions/chat/protocol/index.ts, src/state/ChatContext/index.tsx, src/components/ConfirmCard/index.tsx]
-last_verified: 2026-11-06
-verify: grep -q 'makes exactly these calls wait' supabase/functions/chat/tools/index.test.ts && grep -q 'look_up_first' supabase/functions/chat/loop/index.ts && grep -q 'WAITING' supabase/functions/chat/tools/index.ts && grep -q 'seen' supabase/functions/chat/protocol/index.ts && grep -q "'awaiting'" src/state/ChatContext/index.tsx && ! grep -qE "from '.*/lib/" src/components/ConfirmCard/index.tsx src/components/ConfirmCard/Outcome/index.tsx && ! grep -qE 'sign_out|delete_account|set_name|setName' supabase/functions/chat/tools/index.ts src/state/ChatContext/index.tsx
-related: [chat-eval-hostile-results-need-reading, chat-runs-as-the-caller-conversation-on-the-device, chat-phone-side-streams-and-keeps-the-conversation-in-memory, chat-eval-is-the-owners-paid-run, scope-boundaries]
+last_verified: 2026-11-09
+verify: grep -q 'makes exactly these calls wait' supabase/functions/chat/tools/index.test.ts && grep -q 'look_up_first' supabase/functions/chat/loop/index.ts && grep -q 'WAITING' supabase/functions/chat/tools/index.ts && grep -q 'handles.named' supabase/functions/chat/tools/people/index.ts && grep -q "'awaiting'" src/state/ChatContext/index.tsx && ! grep -qE "from '.*/lib/" src/components/ConfirmCard/index.tsx src/components/ConfirmCard/Outcome/index.tsx && ! grep -qE 'sign_out|delete_account|set_name|setName' supabase/functions/chat/tools/index.ts src/state/ChatContext/index.tsx
+related: [chat-model-sees-handles-never-text-or-ids, chat-eval-hostile-results-need-reading, chat-runs-as-the-caller-conversation-on-the-device, chat-phone-side-streams-and-keeps-the-conversation-in-memory, chat-eval-is-the-owners-paid-run, scope-boundaries]
 indexed: false
 ---
 
@@ -20,18 +20,16 @@ although the UI does not confirm them, because both reach another person picked 
 name search. Nothing else ever waits (D6, `description-step-1.md`). `WAITING` in
 `tools/index.ts` derives from each tool's `card:`; `tools/index.test.ts` pins it.
 
-**A card names its targets only from `conversation.seen`**, never from the model's arguments or
-text: the card is the user's check on the model, so a name the model could write would check
-nothing. `seen` holds id→name maps filled by read tools (`list_lists`, `list_items` page 1,
-`list_members`, `find_people`, `list_notifications`, `list_blocked_people`) plus the context's open
-list (`context.openList`, added at the start of every message turn). The open list is the owner's
-call of 2026-11-02 and a deliberate departure from the spec's "read results only": its name comes
-from the app, not the model. An id not in `seen` gives `{status:'refused', code:'look_up_first',
-message:'look it up first with <tool>'}` and no card. `seen` is capped at 2,000 entries in all; an
-id seen again moves to the end of its map; over the cap the first entry of the *largest* map goes
-(the maps share no order). Names may be stale; the database decides.
-`withdraw_invitation`'s card shows the invitation's own list and person from `seen.invitations`,
-never the model's `listId` (the RPC takes the invitation id alone). The block card has list null.
+**A card names its targets only from the handle map**, never from the model's arguments or text: the
+card is the user's check on the model, so a name the model could write would check nothing. Since step
+7a the map is `conversation.handles` ([chat-model-sees-handles-never-text-or-ids](chat-model-sees-handles-never-text-or-ids.md)),
+filled by read tools and the context's open list (the owner's call of 2026-11-02, a deliberate departure
+from the spec's "read results only": its name comes from the app, not the model), and `Tool.card` takes
+`(input, handles)` and names targets with `handles.named(...)`. `seen` and `remember` are gone. A handle
+the map does not hold gives `{status:'refused', code:'look_up_first', message:'read it again with <tool>'}`
+from `resolve` before any card. Names may be stale; the database decides.
+`withdraw_invitation`'s card shows the invitation's own list and person from the map, never the model's
+`listId` (the RPC takes the invitation id alone). The block card has list null.
 A role on a card comes from the call's input, since that is what will be set.
 
 **The pause.** A message's other calls run first, in order (a read earlier in the same message
@@ -48,7 +46,7 @@ new message. Step 6's choices beyond the spec: a decisions request is exempt fro
 (it finishes a paused turn); `admit()` skips the pre-stream quota refusal for it, so confirmed calls
 still run and get outcomes, then the loop stops `over_quota` before the next model call; every call,
 waiting ones included, still emits `status`.
-A conversation from before step 6 parses with `seen {}`, `pending null`, `turnCalls 0` and reaches
+A conversation from before step 6 parsed with `seen {}`, `pending null`, `turnCalls 0` and reaches
 `conversation_outdated` (the prompt and tool list moved `promptVersion` to `093aef8496f84957`), not
 `invalid_request`.
 
@@ -75,6 +73,5 @@ resolves the reason with `serverMessage`.
 
 **The eval.** Cases gain `decide`, `expect.cards`, `expect.atCard` and `fakeGrades`; the runner
 cancels every card a case does not expect; see [chat-eval-is-the-owners-paid-run](chat-eval-is-the-owners-paid-run.md).
-**Gotcha:** a fake script that makes a waiting call must read the ids it uses in the *same* message
-first (a fake turn cannot read in a second model message), else it gets `look_up_first` and grades
-clean instead of card.
+**Gotcha:** a fake script that makes a waiting call must read the rows it names in an *earlier* message
+(a fake turn may be a list of messages), else the runner throws, since step 7a.

@@ -83,7 +83,7 @@ if (!runtimeEnv('CHAT_ANTHROPIC_API_KEY')) {
 console.log(`Scenario: ${SCENARIO}`);
 console.log('Settings in the running function:');
 console.log(`  provider  anthropic`);
-console.log(`  model     ${runtimeEnv('CHAT_MODEL') ?? 'claude-sonnet-5-5 (default)'}`);
+console.log(`  model     ${runtimeEnv('CHAT_MODEL') ?? 'claude-haiku-5-5 (default)'}`);
 console.log(`  effort    ${runtimeEnv('CHAT_EFFORT') ?? 'low (default)'}`);
 console.log(`  limit     ${runtimeEnv('CHAT_DAILY_LIMIT_USD') ?? '0.25 (default)'} USD a day`);
 console.log('  key       set (not shown)');

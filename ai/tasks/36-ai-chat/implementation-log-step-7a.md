@@ -23,6 +23,11 @@ User requests and answers, verbatim, in order:
    then "N handle, as the spec (Recommended)". Asked whether a tap on a card lands when the conversation is over
    900 KB: "Tap still lands (Recommended)".
 9. An existing test forbade `pattern` in tool schemas (below): "Allow `pattern` (Recommended)".
+10. After part B was committed (`c8c7b0b`): "In supabase/functions/chat, when a class is defined, it should be defined
+    in a separate file." (committed as `35cf73c`).
+11. "Implement Part C and finish the step".
+12. After the step's end, answering whether `rules:check` should test request 10: "\"npm run rules:check\" should
+    enforce one class per file".
 
 ## Part A — the 100-character limit (design point 10)
 
@@ -499,3 +504,94 @@ runner loads `adapters/openaiMessages/index.ts` and `usage/constants.ts` under N
 Verified: `npm run typecheck`, the 19 chat suites (425 tests), `rules:check` (0 to fix), no import cycle under
 `supabase/functions` (a scratch walk over every relative import, type-only included), `kb:audit`, and the free
 self-test after `docker restart supabase_edge_runtime_shopping-list` (Deno has to resolve the new files).
+
+## Part C — Haiku 5.5 by default (request 8)
+
+Written 2026-11-09. With `CHAT_MODEL` unset, every fallback now names `claude-haiku-5-5`:
+
+| file | what |
+|---|---|
+| `supabase/functions/chat/protocol/index.ts` | `readSettings`'s `model` |
+| `scripts/chat-eval.mjs` | `stackModel`, so an `--estimate` or a run with no `--models` prices and runs Haiku |
+| `scripts/chat-smoke.mjs` | the model line it prints |
+| `.env.example` | the `CHAT_MODEL` line of the chat settings comment |
+| `supabase/functions/chat/protocol/types.ts` | `Conversation.model`'s example id |
+| `scripts/run-db/run_db.sh` | the header's example of a `claude-*` model |
+
+- **Tests** (`protocol/index.test.ts`): "takes every default" expects `claude-haiku-5-5`; "reads what is set" now sets
+  `CHAT_MODEL: 'claude-sonnet-5-5'` and expects it back, so an explicit model still wins. Tests that need only some
+  model keep Sonnet, as the spec allows: `checkConversation`'s `expected`, the `anthropicMessages` params tests, the
+  `usage` price tests. "another model or prompt" already covers a Sonnet-made conversation being
+  `conversation_outdated` (D2).
+- **Left alone:** every `PRICES` row and adapter (put aside, not removed); comments that record what Sonnet did or
+  why the history must stay byte-identical (`chat-eval.mjs`'s step-3 measured call, `adapters/anthropic.ts`,
+  `adapters/anthropicMessages/index.ts`, `protocol/types.ts`'s preserved-thinking sentence, `prompt/constants.ts`,
+  `tools/people/index.ts`, `src/state/ChatContext/index.tsx`); `docs/chat-eval.md`'s models (`$PRIMARY`, `$CLAUDE`,
+  `$SCW`), step 7d's to rewrite.
+
+## Verification (part C)
+
+1. `npm test`: 77 suites, 1,839 tests. `npm run typecheck` clean. `npm run rules:check`: 0 to fix, 147 baseline
+   entries. The chat function and its tests through part B's scratch tsconfig: 0 errors once `--types jest,node` is
+   passed; with `jest` alone, 5 errors in `src/lib/supabaseTarget/index.ts` (`process`), reached through
+   `tools/db/index.test.ts`'s imports of the app's API modules. Not part C's; part B's run must have had Node's types.
+2. `grep -rn "?? 'claude-sonnet" supabase scripts` and `grep -in sonnet .env.example`: nothing.
+3. `docker restart supabase_edge_runtime_shopping-list`, then the free self-test, the whole set, `--out` to the
+   scratchpad: `SELF-TEST OK`, exit 0; functional 47/47, invalid calls 4/321 (the same four scripted calls to
+   removed tools).
+4. **The estimate's model line, free.** The fake stack never reads the fallback, so: `npx supabase stop`, then
+   `npx supabase start` with `CHAT_PROVIDER`, `CHAT_MODEL` and every key unset (checked inside the runtime: none set).
+   `node scripts/chat-eval.mjs --estimate --kind functional` printed one model line,
+   `anthropic:claude-haiku-5-5  47 cases, 49 turns, ~131 calls … ~$0.0204`, and called nothing. Then
+   `npx supabase stop` and `CHAT_PROVIDER=fake npx supabase start`: the runtime reads `fake`, no key. Data kept
+   (stop and start only).
+5. `npm run kb:check`: 100 entries, 0 errors, 2 line-budget warnings. `npm run kb:audit`: 100 entries, 92 checked
+   mechanically, **0 errors**, 35 warnings (ground moved, or budget). Part B's one error
+   (`chat-open-list-name-poses-as-system-text`) is gone with the entry's rewrite below.
+
+Not done, as the spec says: verification 4, the paid functional run on Haiku. It is the owner's, in their own
+terminal, on the stack's own default with no `--models`; the estimate above shows that default is now Haiku.
+
+## The step's end: KB
+
+One hand-off to `kb-writer` with parts A, B and C's facts (the lists above, plus part C). Written 2026-11-09:
+
+- **New, `chat-model-sees-handles-never-text-or-ids`** (decision, `indexed: false`, INDEX.md being at its word cap):
+  handles, the map and its caps, `resolve` and the one-pass swap, `ReplySwap`, `N` paging, `pattern` unconfirmed by a
+  paid run, the list-handle gotcha, and the size measured on 2026-11-09.
+- **`chat-confirmation-cards-name-only-what-was-read`:** names from the map (`handles.named`); `look_up_first` from
+  `resolve` before any card; the fake-script gotcha now "an earlier message". Its `verify:` greps `handles.named` in
+  place of `seen`.
+- **`chat-open-list-name-poses-as-system-text`:** `status: retired`. The open list reaches the model as a handle
+  only; the body stays as history. Its `verify:` now asserts the name is gone from the context line.
+- **`scope-boundaries`:** Claude Haiku 5.5 in place of Sonnet 5.5; a step-7a row for the 100-character cap.
+- **`chat-eval-is-the-owners-paid-run`:** Haiku 5.5 alone (request 8) and the code's fallback; `docs/chat-eval.md`'s
+  `$PRIMARY` marked stale until 7d; the whole-run lift of the name-length checks; placeholders that become handles,
+  and fake turns as lists of messages. Its `verify:` gains the Haiku fallback and `NAME_LENGTH_CHECKS`.
+- **`coding-rules`:** one class per file in `supabase/functions/chat`, unchecked by `rules:check`. The entry is now
+  130 lines, over the 120 budget (a `kb:check` warning); its split is left to a librarian sweep.
+- **Declined by the writer:** `ItemRow`'s `titleMaxLength` prop (the code shows it, and the reason is already in
+  `supabase-client-module-boundary`).
+
+No `/librarian deposit`. Nothing committed.
+
+## After the step's end — Rule 6 in `rules:check` (request 12)
+
+`scripts/code-rules.mjs` gains `checkClasses`, scoped to `CLASS_ROOT` (`supabase/functions/chat/`), the owner's
+scope in request 10. `AppleFailure` (`supabase/functions/_shared/apple/index.ts`, beside four exported functions) is
+the one class outside it, and stays unflagged.
+
+- `rule6-class <name>`: any class, declaration or expression, other than a module-level declaration whose name is the
+  file's stem. So a class in an `index.ts`, a second class, `const X = class …`, and a class inside a function fail.
+  A nameless one is named by the `const` it is assigned to, else `class`.
+- `rule6-export <name>`: anything else the class's own file exports (declarations, `export { … }`, `export *`,
+  `export default`), past type declarations and type-only exports, which Rule 2 already moves. Reported only when
+  the class is in its own file, so a misplaced class is one breach, not one per export beside it.
+- Numbered 6 after task 37's five. The ids follow `rule1-*`/`rule2-*`.
+
+Verified: the five new cases in `scripts/code-rules.test.ts` (60 pass). `npm run rules:check` on today's tree: 0 to fix,
+allow-list unchanged. The same checker run on `git archive c8c7b0b` (before `35cf73c`'s split) reports exactly the six
+classes that commit moved, as `rule6-class`, and nothing else.
+
+KB, a small in-place fix to a convention: `coding-rules` now has "Rule 6" in its title, scope and own section, in
+place of the Layout bullet that said `rules:check` does not test it. It is 133 lines, still over the 120 budget.

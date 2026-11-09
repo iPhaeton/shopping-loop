@@ -20,9 +20,13 @@ import ts from 'typescript';
 
 const ALLOW_LIST = 'scripts/code-rules.allow.json';
 
-/** Rules 1, 2 and 5 read all of these. Rules 3 and 4 say "in the UI", so they stop at `isUi`. */
+/**
+ * Rules 1, 2 and 5 read all of these. Rules 3 and 4 say "in the UI", so they stop at `isUi`. Rule 6
+ * reads `CLASS_ROOT` alone, the folder the owner set it for.
+ */
 const ROOTS = ['App.tsx', 'src', 'supabase/functions'];
 const LOCALES = 'src/locales/';
+const CLASS_ROOT = 'supabase/functions/chat/';
 
 const HOOK = /^use[A-Z]/;
 const UPPER_SNAKE = /^[A-Z][A-Z0-9]*(_[A-Z0-9]+)*$/;
@@ -354,6 +358,53 @@ function checkConstants(source, file, report) {
   }
 }
 
+/** A class's own name, or the one it is assigned to. */
+function className(node) {
+  if (node.name) return node.name.text;
+  const holder = outsideCasts(node);
+  return ts.isVariableDeclaration(holder) && ts.isIdentifier(holder.name) ? holder.name.text : 'class';
+}
+
+const isExported = (statement) =>
+  ts.canHaveModifiers(statement) &&
+  (ts.getModifiers(statement) ?? []).some((modifier) => modifier.kind === ts.SyntaxKind.ExportKeyword);
+
+/** What a module-level statement exports, past types: Rule 2 already moves those. */
+function exportedNames(statement) {
+  if (ts.isExportAssignment(statement)) return ['default'];
+  if (ts.isExportDeclaration(statement)) {
+    const clause = statement.exportClause;
+    if (statement.isTypeOnly) return [];
+    if (!clause) return ['*'];
+    if (ts.isNamespaceExport(clause)) return [clause.name.text];
+    return clause.elements.filter((element) => !element.isTypeOnly).map((element) => element.name.text);
+  }
+  if (!isExported(statement) || isTypeDeclaration(statement)) return [];
+  if (!ts.isVariableStatement(statement)) return [statement.name?.text ?? 'default'];
+  const names = new Set();
+  for (const declaration of statement.declarationList.declarations) addBoundNames(declaration.name, names);
+  return [...names];
+}
+
+/**
+ * Rule 6: a class is declared at module level in a file named for it, which exports nothing else.
+ * Helpers the class keeps to itself stay beside it.
+ */
+function checkClasses(source, file, report) {
+  if (!file.startsWith(CLASS_ROOT)) return;
+  const stem = path.posix.basename(file).replace(/\.tsx?$/, '');
+  const own = source.statements.find((statement) => ts.isClassDeclaration(statement) && statement.name?.text === stem);
+  const visit = (node) => {
+    if (ts.isClassLike(node) && node !== own) report(node, 'rule6-class', className(node));
+    ts.forEachChild(node, visit);
+  };
+  visit(source);
+  if (!own) return;
+  for (const statement of source.statements) {
+    if (statement !== own) for (const name of exportedNames(statement)) report(statement, 'rule6-export', name);
+  }
+}
+
 /**
  * Every breach in one file, in source order, as `{ file, line, rule, name }`. A name carries no line
  * number, so an entry survives the code above it changing. A repeat takes an ordinal instead, so
@@ -373,6 +424,7 @@ export function violationsIn(file, text) {
   walkBody(source, file, report);
   checkTypes(source, file, report, components);
   checkConstants(source, file, report);
+  checkClasses(source, file, report);
   if (isUi(file)) checkUi(file, report, functions, components);
 
   const seen = new Map();

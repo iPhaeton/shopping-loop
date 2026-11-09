@@ -181,7 +181,7 @@ if (!flags.estimate) {
 
 const provider = runtimeEnv('CHAT_PROVIDER') ?? 'anthropic';
 const fake = provider === 'fake';
-const stackModel = fake ? 'fake:scripted' : `${provider}:${runtimeEnv('CHAT_MODEL') ?? 'claude-sonnet-5-5'}`;
+const stackModel = fake ? 'fake:scripted' : `${provider}:${runtimeEnv('CHAT_MODEL') ?? 'claude-haiku-5-5'}`;
 const stackEffort = runtimeEnv('CHAT_EFFORT') ?? 'low';
 const effort = flags.effort ?? stackEffort;
 const models = flags.models ? flags.models.split(',').map((model) => model.trim()).filter(Boolean) : [stackModel];

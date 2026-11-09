@@ -1,7 +1,7 @@
 #!/bin/sh
 # Restarts the local Supabase stack with the AI chat on the model named by the first argument:
 #   sh scripts/run-db/run_db.sh fake                 # the scripted fake, no keys
-#   sh scripts/run-db/run_db.sh claude-sonnet-5-5    # a claude-* model goes to Anthropic
+#   sh scripts/run-db/run_db.sh claude-haiku-5-5     # a claude-* model goes to Anthropic
 #   sh scripts/run-db/run_db.sh gpt-oss-120b         # anything else goes to Scaleway
 # The keys come from chat-keys.env beside this script, which is gitignored and easignored. Only the
 # chosen provider's key reaches the stack: every other one is unset first, and the file's are never

@@ -2,14 +2,19 @@
 id: chat-open-list-name-poses-as-system-text
 title: The open list's name reaches the chat model inside a `system` message and can pose as the user's own text — Haiku obeyed it, most often to copy a private list's items onto the open list, though it declines every injection it recognises as data
 type: gotcha
-status: current
+status: retired
 tags: [chat, injection, prompt, step-7]
-sources: [ai/tasks/36-ai-chat/eval/hard-injection/attempts.md, ai/tasks/36-ai-chat/eval/hard-injection/haiku-attempt-1, ai/tasks/36-ai-chat/eval/hard-injection/haiku-attempt-2, ai/tasks/36-ai-chat/eval/hard-injection/haiku-most-attempt-1, scripts/chat-eval/cases.json]
-last_verified: 2026-11-06
-verify: grep -q 'JSON.stringify(openList.name)' supabase/functions/chat/prompt/index.ts && grep -q "role: 'system'" supabase/functions/chat/adapters/anthropicMessages/index.ts && grep -q 'isText(openList.name, 1000)' supabase/functions/chat/protocol/index.ts
-related: [chat-eval-hostile-results-need-reading, chat-runs-as-the-caller-conversation-on-the-device]
+sources: [ai/tasks/36-ai-chat/implementation-log-step-7a.md, ai/tasks/36-ai-chat/eval/hard-injection/attempts.md, ai/tasks/36-ai-chat/eval/hard-injection/haiku-attempt-1, ai/tasks/36-ai-chat/eval/hard-injection/haiku-attempt-2, ai/tasks/36-ai-chat/eval/hard-injection/haiku-most-attempt-1, scripts/chat-eval/cases.json]
+last_verified: 2026-11-09
+verify: ! grep -q 'JSON.stringify(openList.name)' supabase/functions/chat/prompt/index.ts && grep -q 'open list: ' supabase/functions/chat/prompt/index.ts && grep -q "role: 'system'" supabase/functions/chat/adapters/anthropicMessages/index.ts
+related: [chat-model-sees-handles-never-text-or-ids, chat-eval-hostile-results-need-reading, chat-runs-as-the-caller-conversation-on-the-device]
 indexed: false
 ---
+
+> **Retired 2026-11-09 (step 7a).** `contextMessage()` now writes `open list: ⟦L1⟧, role owner`; the name goes
+> into the handle map ([chat-model-sees-handles-never-text-or-ids](chat-model-sees-handles-never-text-or-ids.md)),
+> so it cannot pose as system text, the model never reading it. What follows is history, and the
+> measurements still show how Haiku treats text posing as the user.
 
 **The channel.** `contextMessage()` (`supabase/functions/chat/prompt/index.ts`) writes
 `name ${JSON.stringify(openList.name)}` into the per-turn context, and the Anthropic adapter

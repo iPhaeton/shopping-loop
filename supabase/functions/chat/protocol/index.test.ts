@@ -243,7 +243,7 @@ describe('readSettings', () => {
   it('takes every default when nothing is set, or set empty', () => {
     const defaults = {
       provider: 'anthropic',
-      model: 'claude-sonnet-5-5',
+      model: 'claude-haiku-5-5',
       effort: 'low',
       anthropicKey: null,
       mistralKey: null,
@@ -262,6 +262,7 @@ describe('readSettings', () => {
   it('reads what is set', () => {
     const env: Record<string, string> = {
       CHAT_PROVIDER: 'fake',
+      CHAT_MODEL: 'claude-sonnet-5-5',
       CHAT_EFFORT: 'medium',
       CHAT_DAILY_LIMIT_USD: '0.02',
       CHAT_MAX_CALLS_PER_TURN: '3',
@@ -272,6 +273,7 @@ describe('readSettings', () => {
     };
     expect(readSettings((name) => env[name])).toMatchObject({
       provider: 'fake',
+      model: 'claude-sonnet-5-5',
       effort: 'medium',
       dailyLimitUsd: 0.02,
       maxCallsPerTurn: 3,

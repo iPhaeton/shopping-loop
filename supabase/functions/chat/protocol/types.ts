@@ -28,7 +28,7 @@ export type Context = {
  */
 export type Conversation = {
   v: 1;
-  /** `${provider}:${model}`, e.g. `anthropic:claude-sonnet-5-5`. */
+  /** `${provider}:${model}`, e.g. `anthropic:claude-haiku-5-5`. */
   model: string;
   /** `promptVersion()` of the system prompt and the tools the conversation was made with. */
   prompt: string;
