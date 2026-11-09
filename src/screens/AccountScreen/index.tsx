@@ -12,6 +12,7 @@ import { ScreenSky } from '../../components/ScreenSky';
 import { SegmentedPicker } from '../../components/SegmentedPicker';
 import type { SegmentedOption } from '../../components/SegmentedPicker/types';
 import { TextField } from '../../components/TextField';
+import { MAX_NAME_LENGTH } from '../../lib/limits/constants';
 import type { SitePage } from '../../lib/siteLinks/types';
 import { chatAvailable } from '../../lib/supabaseTarget';
 import type { ThemePreference } from '../../lib/themePreference/types';
@@ -220,6 +221,7 @@ export function AccountScreen({ navigation }: AccountScreenProps) {
                   accessibilityLabel={t({ comment: 'Placeholder and label of the field holding the name other people see for this account.', message: 'Your name' })}
                   autoCapitalize="words"
                   autoCorrect={false}
+                  maxLength={MAX_NAME_LENGTH}
                   editable={!namePending}
                 />
                 <View style={styles.actions}>

@@ -124,6 +124,12 @@ it('clears the input after creating a list', async () => {
   expect(screen.getByLabelText('New list name')).toHaveDisplayValue('');
 });
 
+it("stops a new list's name at the database's 100 characters", async () => {
+  await renderScreen();
+
+  expect(screen.getByLabelText('New list name')).toHaveProp('maxLength', 100);
+});
+
 it('does not create a list from blank input', async () => {
   await renderScreen();
 

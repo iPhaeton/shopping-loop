@@ -22,6 +22,7 @@ import { ShowDeletedToggle } from '../../components/ShowDeletedToggle';
 import { SkyFill } from '../../components/SkyFill';
 import { SortButtons } from '../../components/SortButtons';
 import { SyncBanner } from '../../components/SyncBanner';
+import { MAX_NAME_LENGTH } from '../../lib/limits/constants';
 import { coverageLine, noMatchesHint, noMatchesTitle, searchSummary } from '../../lib/searchCopy';
 import { chatAvailable } from '../../lib/supabaseTarget';
 import type { ListDetailScreenProps } from '../../navigation/types';
@@ -87,6 +88,15 @@ export function ListDetailScreen({ navigation, route }: ListDetailScreenProps) {
   } = useListDetailScreen({ navigation, route });
   const days = PURGE_DAYS;
 
+  // What every row shares, spread into each as Notifications spreads its cards'.
+  const row = {
+    editable,
+    onToggle: toggle,
+    onRename: editable ? rename : undefined,
+    onSetDeleted: editable ? setDeleted : undefined,
+    titleMaxLength: MAX_NAME_LENGTH,
+  };
+
   // Live mode only, once the rows are in, and only where there is a create mode to switch to — so
   // never for a reader or on a binned list. Hidden over an empty, complete list in create mode,
   // where there is nothing to search; the first item brings it back.
@@ -147,6 +157,7 @@ export function ListDetailScreen({ navigation, route }: ListDetailScreenProps) {
             message: 'Add',
           })}
           autoFocus={focusAdd}
+          maxLength={MAX_NAME_LENGTH}
           onSubmit={(title) => addItem(list.id, title)}
         />
       );
@@ -258,6 +269,7 @@ export function ListDetailScreen({ navigation, route }: ListDetailScreenProps) {
                 message: 'Save',
               })}
               initialValue={list.name}
+              maxLength={MAX_NAME_LENGTH}
               onSubmit={submitRename}
             />
           </View>
@@ -389,16 +401,7 @@ export function ListDetailScreen({ navigation, route }: ListDetailScreenProps) {
         <FlatList
           data={visible}
           keyExtractor={(item) => item.id}
-          renderItem={({ item, index }) => (
-            <ItemRow
-              item={item}
-              index={index}
-              editable={editable}
-              onToggle={toggle}
-              onRename={editable ? rename : undefined}
-              onSetDeleted={editable ? setDeleted : undefined}
-            />
-          )}
+          renderItem={({ item, index }) => <ItemRow item={item} index={index} {...row} />}
           ListHeaderComponent={header}
           // With a `ListHeaderComponent`, index 0 is the header itself.
           stickyHeaderIndices={[0]}

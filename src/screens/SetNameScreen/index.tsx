@@ -5,6 +5,7 @@ import { AuthFrame } from '../../components/AuthFrame';
 import { ErrorBanner } from '../../components/ErrorBanner';
 import { PillButton } from '../../components/PillButton';
 import { TextField } from '../../components/TextField';
+import { MAX_NAME_LENGTH } from '../../lib/limits/constants';
 import type { SetNameScreenProps } from '../../navigation/types';
 import { useStyles } from './styles';
 import { useSetNameScreen } from './useSetNameScreen';
@@ -45,6 +46,7 @@ export function SetNameScreen(_props: SetNameScreenProps) {
         accessibilityLabel={t({ comment: 'Placeholder and label of the field holding the name other people see for this account.', message: 'Your name' })}
         autoCapitalize="words"
         autoCorrect={false}
+        maxLength={MAX_NAME_LENGTH}
         returnKeyType="done"
         onSubmitEditing={() => void submit()}
       />

@@ -1,5 +1,5 @@
 /**
- * The three limits, mirrored from `supabase/migrations/20261001000000_list_limits.sql`, where the
+ * The three list limits, mirrored from `supabase/migrations/20261001000000_list_limits.sql`, where the
  * database enforces them. Keep the two equal by hand, the way `MAX_ROWS` and `config.toml` are: the
  * database is the authority, and these exist only so the app can warn before the tap and say what a
  * refusal meant.
@@ -18,3 +18,14 @@ export const LIMIT_CODES = {
   lists: 'LM002',
   items: 'LM003',
 } as const;
+
+/**
+ * The longest list name, item title or user name, mirrored from
+ * `supabase/migrations/20261109000000_name_length.sql` and kept equal by hand. Every field that
+ * writes one stops here, so a write queued offline is never refused when it syncs.
+ *
+ * The database counts code points and React Native's `maxLength` UTF-16 units, where an emoji is
+ * two, so the field is never looser than the database. A component imports nothing from `lib/`, so
+ * `ItemRow` is handed this as a prop.
+ */
+export const MAX_NAME_LENGTH = 100;

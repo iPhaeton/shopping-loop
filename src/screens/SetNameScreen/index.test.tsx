@@ -88,6 +88,12 @@ it('disables Continue below 3 trimmed characters', async () => {
   expect(screen.getByLabelText('Continue')).toBeDisabled();
 });
 
+it("stops the name at the database's 100 characters", async () => {
+  await renderScreen();
+
+  expect(screen.getByLabelText('Your name')).toHaveProp('maxLength', 100);
+});
+
 it('enables Continue at exactly 3 trimmed characters', async () => {
   await renderScreen();
 

@@ -415,7 +415,8 @@ function humanize(error: NonNullable<Failure>): string {
         message: 'You no longer have permission to make that change.',
       });
 
-    // The only check constraint a queued write can reach is `length(trim(...)) > 0`.
+    // A check constraint: a blank name or title, or one over 100 characters. The fields stop at 100
+    // (`MAX_NAME_LENGTH`), so only a write an older build queued reaches the second.
     case '23514':
       return t({
         comment: 'A change made earlier, refused when it reached the server.',

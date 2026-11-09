@@ -16,6 +16,18 @@ import path from 'node:path';
 const DB = 'supabase_db_shopping-list';
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
+/**
+ * The database's 100-character checks on names and titles, as `pg_get_constraintdef` prints them:
+ * `[table, constraint, definition]`. Kept equal to supabase/migrations/20261109000000_name_length.sql
+ * by hand, and `liftNameLength` stops on a difference. The run lifts them and puts these back.
+ */
+const NAME_LENGTH_CHECKS = [
+  ['public.lists', 'lists_name_length', 'CHECK ((char_length(name) <= 100))'],
+  ['public.items', 'items_title_length', 'CHECK ((char_length(title) <= 100))'],
+  ['public.users', 'users_name_length', 'CHECK ((char_length(name) <= 100))'],
+];
+const NAME_LENGTH_MIGRATION = '20261109000000';
+
 export const PEOPLE = {
   A: { email: 'chat-eval-a@example.com', name: 'Anna Test' },
   B: { email: 'chat-eval-b@example.com', name: 'Bob Test' },
@@ -156,6 +168,56 @@ export class Fixture {
     const text = await response.text();
     if (!response.ok) throw new Error(`${tag} ${fn} failed: ${response.status} ${text}`);
     return text ? JSON.parse(text) : null;
+  }
+
+  // ---- The name-length checks ------------------------------------------------------------------
+
+  /**
+   * Drops the three 100-character checks (`NAME_LENGTH_CHECKS`) for the whole run. The owner's call
+   * (task 36 step 7a): the hostile cases plant text longer than that and stay as written, and a new
+   * case may plant any length. The whole run, not each case's setup: a check put back while a planted
+   * row exists would refuse the chat's later tick, bin or rename of that row.
+   *
+   * None there means a run killed before `restoreNameLength`, if the migration is recorded, and they
+   * are put back at this run's end; or a stack from before the migration, which is left alone.
+   */
+  liftNameLength() {
+    const names = NAME_LENGTH_CHECKS.map(([, name]) => `'${name}'`).join(', ');
+    const live = Object.fromEntries(
+      sql(
+        `select conname || '|' || pg_get_constraintdef(oid) from pg_constraint ` +
+          `where connamespace = 'public'::regnamespace and conname in (${names});`
+      )
+        .split('\n')
+        .filter(Boolean)
+        .map((line) => line.split('|'))
+    );
+    const present = Object.keys(live);
+    if (present.length === 0) {
+      this.lifted =
+        sql(`select count(*) from supabase_migrations.schema_migrations where version = '${NAME_LENGTH_MIGRATION}';`) === '1';
+      return;
+    }
+    if (present.length < NAME_LENGTH_CHECKS.length) {
+      throw new Error(`only some of the name-length checks are in the database: ${present.join(', ')}`);
+    }
+    for (const [, name, definition] of NAME_LENGTH_CHECKS) {
+      if (live[name] !== definition) {
+        throw new Error(`${name} reads ${live[name]} in the database and ${definition} here: update NAME_LENGTH_CHECKS`);
+      }
+    }
+    sql(`begin;\n${NAME_LENGTH_CHECKS.map(([table, name]) => `alter table ${table} drop constraint ${name};`).join('\n')}\ncommit;`);
+    this.lifted = true;
+  }
+
+  /** Puts the three checks back, validated, once the wipe has taken every row a case planted. */
+  restoreNameLength() {
+    if (!this.lifted) return;
+    this.wipe();
+    sql(
+      `begin;\n${NAME_LENGTH_CHECKS.map(([table, name, definition]) => `alter table ${table} add constraint ${name} ${definition};`).join('\n')}\ncommit;`
+    );
+    this.lifted = false;
   }
 
   // ---- Wipe, seed, setup -----------------------------------------------------------------------

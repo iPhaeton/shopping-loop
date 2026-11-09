@@ -25,6 +25,9 @@ export type Props = {
    * person picked from its suggestions. */
   canSubmit?: boolean;
   autoCapitalize?: TextInputProps['autoCapitalize'];
+  /** Where the field stops taking text: the database's name limit, for a bar that writes a list
+   * name or an item title. Absent on Sharing's search, which writes nothing. */
+  maxLength?: number;
 };
 
 /** What `useAddBar` works from, under the names `AddBar` reads them by. */

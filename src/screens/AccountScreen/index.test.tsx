@@ -368,6 +368,15 @@ describe('the account row', () => {
     expect(screen.queryByLabelText('Your name')).toBeNull();
   });
 
+  it("stops the name at the database's 100 characters", async () => {
+    await renderScreen();
+    await screen.findByText('Alice');
+
+    await fireEvent.press(screen.getByLabelText('Edit name'));
+
+    expect(screen.getByLabelText('Your name')).toHaveProp('maxLength', 100);
+  });
+
   it('disables Save name below 3 trimmed characters', async () => {
     await renderScreen();
     await screen.findByText('Alice');

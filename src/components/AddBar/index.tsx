@@ -27,6 +27,7 @@ export function AddBar({
   onChangeText,
   canSubmit: submittable,
   autoCapitalize,
+  maxLength,
 }: Props) {
   const styles = useStyles();
   const { t } = useLingui();
@@ -51,6 +52,7 @@ export function AddBar({
         selectionColor={colors.primary}
         accessibilityLabel={accessibilityLabel}
         autoCapitalize={autoCapitalize}
+        maxLength={maxLength}
         autoFocus={autoFocus}
         returnKeyType="done"
         onSubmitEditing={submit}

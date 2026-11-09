@@ -12,6 +12,9 @@ export type Props = {
   onRename?: (itemId: string, title: string) => void;
   /** Absent for a `reader`, who may neither bin an item nor bring one back. */
   onSetDeleted?: (itemId: string, deleted: boolean) => void;
+  /** Where the rename field stops: the database's limit on a title. A prop because a component
+   * imports nothing from `lib/`, where the screen reads it (`MAX_NAME_LENGTH`). */
+  titleMaxLength: number;
 };
 
 /** What `useItemRow` reads from the row's props. */

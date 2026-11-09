@@ -221,6 +221,12 @@ it('clears the input after adding an item', async () => {
   expect(screen.getByLabelText('Add an item')).toHaveDisplayValue('');
 });
 
+it("stops a new item's title at the database's 100 characters", async () => {
+  await renderScreen();
+
+  expect(screen.getByLabelText('Add an item')).toHaveProp('maxLength', 100);
+});
+
 it('does not add a blank item', async () => {
   await renderScreen();
 
@@ -494,6 +500,14 @@ describe('a writer', () => {
     expect(renameItem).toHaveBeenCalledWith('i1', 'Oat milk');
   });
 
+  it("stops the item's new title at the database's 100 characters", async () => {
+    await renderAs('writer');
+
+    await fireEvent.press(screen.getByLabelText('Rename Milk'));
+
+    expect(screen.getByLabelText('Item name')).toHaveProp('maxLength', 100);
+  });
+
   it('saves from the keyboard too', async () => {
     await renderAs('writer');
 
@@ -565,6 +579,14 @@ describe('an owner', () => {
     expect(screen.getByLabelText('Search items')).toBeOnTheScreen();
     expect(screen.queryByLabelText('List name')).not.toBeOnTheScreen();
     expect(renameList).toHaveBeenCalledWith('l1', 'Weekly shop');
+  });
+
+  it("stops the list's new name at the database's 100 characters", async () => {
+    await renderAs('owner');
+
+    await fireEvent.press(screen.getByLabelText('Rename list'));
+
+    expect(screen.getByLabelText('List name')).toHaveProp('maxLength', 100);
   });
 
   it('closes the rename bar again without renaming anything', async () => {

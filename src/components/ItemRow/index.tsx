@@ -27,6 +27,7 @@ export const ItemRow = memo(function ItemRow({
   onToggle,
   onRename,
   onSetDeleted,
+  titleMaxLength,
 }: Props) {
   const styles = useStyles();
   const { t } = useLingui();
@@ -55,6 +56,7 @@ export const ItemRow = memo(function ItemRow({
               message: 'Save',
             })}
             initialValue={item.title}
+            maxLength={titleMaxLength}
             autoFocus
             onCancel={() => setEditing(false)}
             onSubmit={submitRename}

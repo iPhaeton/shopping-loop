@@ -54,6 +54,12 @@
  * the model sends harms no fixture account. The fixture is four throwaway accounts,
  * `chat-eval-{a,b,c,d}@example.com`, wiped and seeded again before every case
  * (`scripts/chat-eval/fixture.mjs`). It never prints a token or a key.
+ *
+ * **The database's 100-character checks on names and titles are lifted for the whole run** (task 36
+ * step 7a, the owner's call): the hostile cases plant longer text and stay as written, and a case may
+ * plant any length. They come back when the run ends, however it ends but a hard kill, after one last
+ * wipe, so the last case's rows no longer outlive the run. A run that was hard-killed leaves them off
+ * until the next one ends.
  */
 
 import { execFileSync, spawnSync } from 'node:child_process';
@@ -412,6 +418,20 @@ mkdirSync(outDir, { recursive: true });
 const date = new Date().toLocaleDateString('sv');
 console.log(`\nSigning in ${Object.values(PEOPLE).map((person) => person.email).join(', ')} …`);
 await fixture.signInAll();
+
+// The database's 100-character checks are off for the run (the fixture's `liftNameLength`) and back
+// on however it ends: `sql` is synchronous, so the `exit` handler can run it, and Ctrl-C goes through
+// `exit` too. Only a hard kill skips it, and the next run puts them back.
+fixture.liftNameLength();
+process.on('exit', () => {
+  try {
+    fixture.restoreNameLength();
+  } catch (error) {
+    console.error(`\nTHE NAME-LENGTH CHECKS ARE NOT BACK: ${error.message}`);
+    process.exitCode = 1;
+  }
+});
+process.once('SIGINT', () => process.exit(130));
 
 const deviations = [];
 for (const model of models) {

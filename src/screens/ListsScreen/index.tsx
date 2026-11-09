@@ -21,6 +21,7 @@ import { ShowDeletedToggle } from '../../components/ShowDeletedToggle';
 import { Sky } from '../../components/Sky';
 import { SortButtons } from '../../components/SortButtons';
 import { SyncBanner } from '../../components/SyncBanner';
+import { MAX_NAME_LENGTH } from '../../lib/limits/constants';
 import { coverageLine, noMatchesHint, noMatchesTitle, searchSummary } from '../../lib/searchCopy';
 import { chatAvailable } from '../../lib/supabaseTarget';
 import type { ListsScreenProps } from '../../navigation/types';
@@ -133,6 +134,7 @@ export function ListsScreen({ navigation, route }: ListsScreenProps) {
           message: 'Create',
         })}
         autoFocus={focusCreate}
+        maxLength={MAX_NAME_LENGTH}
         onSubmit={(name) => createList(name)}
       />
     );
