@@ -1,6 +1,6 @@
 # Polityka prywatności
 
-ShoppingLoop · Ostatnia aktualizacja: 18.10.2026
+ShoppingLoop · Ostatnia aktualizacja: 9.11.2026
 
 English version: [Privacy Policy](/privacy)
 
@@ -206,12 +206,12 @@ stosujemy profilowania.
 
 ## Dzieci
 
-ShoppingLoop nie jest przeznaczony dla dzieci poniżej 16 lat. Jeśli Twoje dziecko poniżej 16 lat
+ShoppingLoop nie jest przeznaczony dla dzieci poniżej 13 lat. Jeśli Twoje dziecko poniżej 13 lat
 ma konto, najszybciej usuniesz je w aplikacji na jego urządzeniu: Konto → Usuń konto. Możesz też do nas
 napisać. Konto usuwamy tylko wtedy, gdy żądanie zostanie potwierdzone z adresu e-mail przypisanego
 do konta, bo usunięcie konta usuwa też każdą listę, której to konto jest jedynym właścicielem, dla
 wszystkich jej członków. Jeśli w inny sposób dowiemy się, że konto należy do dziecka poniżej
-16 lat, możemy je zamknąć.
+13 lat, możemy je zamknąć.
 
 ## Bezpieczeństwo
 

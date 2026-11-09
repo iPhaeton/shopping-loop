@@ -1,6 +1,6 @@
 # Regulamin
 
-ShoppingLoop · Ostatnia aktualizacja: 18.10.2026
+ShoppingLoop · Ostatnia aktualizacja: 9.11.2026
 
 English version: [Terms of Use](/terms)
 
@@ -51,7 +51,7 @@ Ten regulamin dotyczy usługi konta i synchronizacji, z którą łączy się apl
 
 ## 4. Konto
 
-- Konto może założyć osoba, która ukończyła 16 lat.
+- Konto może założyć osoba, która ukończyła 13 lat.
 - Logujesz się jednorazowym kodem wysłanym na Twój adres e-mail albo przez Google lub Apple.
   Dbaj o bezpieczeństwo swojej skrzynki e-mail i tych kont. Nigdy nikomu nie podawaj kodu
   logowania. My nigdy o niego nie poprosimy.

@@ -1,6 +1,6 @@
 # Privacy Policy
 
-ShoppingLoop · Last updated: 18.10.2026
+ShoppingLoop · Last updated: 9.11.2026
 
 Polska wersja: [Polityka prywatności](/pl/privacy)
 
@@ -194,11 +194,11 @@ We make no decisions about you by automated means alone, and we don't profile yo
 
 ## Children
 
-ShoppingLoop is not meant for children under 16. If your child under 16 has an account, the
+ShoppingLoop is not meant for children under 13. If your child under 13 has an account, the
 quickest way to remove it is in the app on their device: Account → Delete account. You can also
 write to us. We delete an account only when the request is confirmed from the account's email
 address, because deleting an account also deletes every list it alone owns, for everyone on that
-list. If it becomes clear to us in another way that an account belongs to a child under 16, we may
+list. If it becomes clear to us in another way that an account belongs to a child under 13, we may
 close it.
 
 ## Security
