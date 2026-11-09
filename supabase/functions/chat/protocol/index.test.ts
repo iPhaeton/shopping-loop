@@ -1,5 +1,5 @@
 import { MAX_ENTRIES } from '../tools/handles/constants.ts';
-import { HandleMap } from '../tools/handles/index.ts';
+import { HandleMap } from '../tools/handles/HandleMap.ts';
 import { FAILURES, MAX_BODY_BYTES, MAX_CONVERSATION_BYTES } from './constants.ts';
 import { checkConversation, checkInput, conversationBytes, parseRequest, readSettings } from './index.ts';
 import type { ChatRequest } from './types.ts';

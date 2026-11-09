@@ -2,7 +2,8 @@ import OpenAI from 'npm:openai@7.45.1';
 
 import type { Settings } from '../protocol/types.ts';
 import { costMicros, priceOf } from '../usage/index.ts';
-import { Aborted, ModelFailure } from './index.ts';
+import { Aborted } from './Aborted.ts';
+import { ModelFailure } from './ModelFailure.ts';
 import {
   afterAnswer,
   appendAdd,

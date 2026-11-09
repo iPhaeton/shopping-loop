@@ -1,5 +1,5 @@
 import type { Settings } from '../../protocol/types.ts';
-import { Aborted } from '../index.ts';
+import { Aborted } from '../Aborted.ts';
 import type { Add, ModelAdapter } from '../types.ts';
 import { MAX_WAIT_MS } from './constants.ts';
 import type { Entry, Reply } from './types.ts';

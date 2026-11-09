@@ -1,13 +1,13 @@
 import { fakeAdapter } from '../adapters/fake/index.ts';
-import { ModelFailure } from '../adapters/index.ts';
+import { ModelFailure } from '../adapters/ModelFailure.ts';
 import type { Add, ModelAdapter, Stop, ToolCall } from '../adapters/types.ts';
 import { MAX_CONVERSATION_BYTES } from '../protocol/constants.ts';
 import { conversationBytes, readSettings } from '../protocol/index.ts';
 import type { ChatEvent, ChatRequest, Conversation } from '../protocol/types.ts';
-import { HandleMap } from '../tools/handles/index.ts';
+import { HandleMap } from '../tools/handles/HandleMap.ts';
 import type { HandleStore } from '../tools/handles/types.ts';
 import { cardFor, resolve as registryResolve, runTool as registryTool } from '../tools/index.ts';
-import { SessionRevoked } from '../tools/outcome/index.ts';
+import { SessionRevoked } from '../tools/outcome/SessionRevoked.ts';
 import type { Resolved } from '../tools/types.ts';
 import { admit, runTurn } from './index.ts';
 import type { CardFor, Resolve, RunTool, UsageStore } from './types.ts';

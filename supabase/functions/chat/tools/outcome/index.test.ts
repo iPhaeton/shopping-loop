@@ -1,4 +1,5 @@
-import { SessionRevoked, writeStatus } from './index.ts';
+import { writeStatus } from './index.ts';
+import { SessionRevoked } from './SessionRevoked.ts';
 
 describe('writeStatus', () => {
   const error = (status: number, code: string, message = 'words') => ({ data: null, error: { code, message }, status });

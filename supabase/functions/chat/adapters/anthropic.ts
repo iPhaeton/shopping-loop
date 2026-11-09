@@ -3,7 +3,8 @@ import Anthropic from 'npm:@anthropic-ai/sdk@0.133.0';
 import type { Settings } from '../protocol/types.ts';
 import { costMicros, priceOf } from '../usage/index.ts';
 import { afterAnswer, appendAdd, buildParams, stopOf, usageOf, validateTranscript } from './anthropicMessages/index.ts';
-import { Aborted, ModelFailure } from './index.ts';
+import { Aborted } from './Aborted.ts';
+import { ModelFailure } from './ModelFailure.ts';
 import type { ModelAdapter } from './types.ts';
 
 /**

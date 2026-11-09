@@ -472,3 +472,30 @@ result once, as a real model's would). After the wrapper fix:
   (Cyrillic) at 300 KB, and the conversation with it is ~520 KB.
 - **A gotcha:** a list's handle moves to the end only when the list itself is read again. Paging its items past
   page 1 does not move it, so ~1,600 newer rows drop it.
+- **A convention (the owner, 2026-11-09):** in `supabase/functions/chat`, a class is defined in a file of its own,
+  named after it (see "After part B" below). `rules:check` does not test it.
+
+## After part B — one class per file (the owner, 2026-11-09)
+
+The owner: "In supabase/functions/chat, when a class is defined, it should be defined in a separate file." Each of
+the six classes moved, unchanged, to `<Class>.ts` beside the module that held it, with its module-private helpers
+(rule "a hoisted helper stays in the file using it"). Every importer points at the new file, since an `index`
+re-exports nothing (coding rules, Layout).
+
+| class | was | now |
+|---|---|---|
+| `HandleMap` (+ `entryOf`, `reverseKey`, `byteLength`, `isRecord`, `encoder`) | `tools/handles/index.ts` | `tools/handles/HandleMap.ts` |
+| `ReplySwap` | `tools/handles/index.ts` | `tools/handles/ReplySwap.ts` |
+| `Resolver` (was module-private, now exported) | `tools/index.ts` | `tools/Resolver.ts` |
+| `SessionRevoked` | `tools/outcome/index.ts` | `tools/outcome/SessionRevoked.ts` |
+| `ModelFailure` | `adapters/index.ts` | `adapters/ModelFailure.ts` |
+| `Aborted` | `adapters/index.ts` | `adapters/Aborted.ts` |
+
+`tools/handles/index.ts` keeps `parseHandles` and `swapText`; the suites stay where they were, with only their
+imports changed. `chat-eval-is-the-owners-paid-run` named `ModelFailure`'s old file, and was corrected in place: the
+runner loads `adapters/openaiMessages/index.ts` and `usage/constants.ts` under Node's type stripping, and
+`ModelFailure`, `ReplySwap` and `Resolver` each have a parameter property, so neither module may import them as values.
+
+Verified: `npm run typecheck`, the 19 chat suites (425 tests), `rules:check` (0 to fix), no import cycle under
+`supabase/functions` (a scratch walk over every relative import, type-only included), `kb:audit`, and the free
+self-test after `docker restart supabase_edge_runtime_shopping-list` (Deno has to resolve the new files).

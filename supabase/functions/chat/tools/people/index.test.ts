@@ -1,6 +1,6 @@
 import * as db from '../db/index.ts';
 import type { Db } from '../db/types.ts';
-import { HandleMap } from '../handles/index.ts';
+import { HandleMap } from '../handles/HandleMap.ts';
 import { cardFor, resolve, runTool } from '../index.ts';
 import type { ToolContext } from '../tool/types.ts';
 import { MAX_SEARCHES } from './constants.ts';

@@ -1,21 +1,7 @@
-import type { Effort, FailureCode, Settings } from '../protocol/types.ts';
+import type { Effort, Settings } from '../protocol/types.ts';
 import { priceOf } from '../usage/index.ts';
 import { LOCAL_SUPABASE_URL, OVERRIDE_EFFORTS } from './constants.ts';
 import type { AdapterFactory, ModelAdapter, Override } from './types.ts';
-
-/** A model call that failed for a reason the app can be told, as a `FAILURES` code. */
-export class ModelFailure extends Error {
-  constructor(readonly code: Extract<FailureCode, 'model_unavailable' | 'chat_not_configured' | 'invalid_request'>) {
-    super(code);
-  }
-}
-
-/** The request's signal fired: the client is gone, and nothing more is spent. */
-export class Aborted extends Error {
-  constructor() {
-    super('aborted');
-  }
-}
 
 /**
  * The adapter the settings name, or `null` when they name none that can run here: an unknown

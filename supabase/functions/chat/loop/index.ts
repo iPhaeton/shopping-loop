@@ -1,13 +1,15 @@
-import { Aborted, ModelFailure } from '../adapters/index.ts';
+import { Aborted } from '../adapters/Aborted.ts';
+import { ModelFailure } from '../adapters/ModelFailure.ts';
 import type { Add, ModelAdapter, ToolCall, ToolSpec } from '../adapters/types.ts';
 import { contextMessage } from '../prompt/index.ts';
 import { FAILURES, MAX_CONVERSATION_BYTES } from '../protocol/constants.ts';
 import { conversationBytes } from '../protocol/index.ts';
 import type { ChatRequest, Conversation, Emit, FailureCode, Pending, PendingCall, ToolResult } from '../protocol/types.ts';
 import { lookUpFirst } from '../tools/cards/index.ts';
-import { HandleMap, ReplySwap } from '../tools/handles/index.ts';
+import { HandleMap } from '../tools/handles/HandleMap.ts';
+import { ReplySwap } from '../tools/handles/ReplySwap.ts';
 import { SESSION_REVOKED_MESSAGE } from '../tools/outcome/constants.ts';
-import { SessionRevoked } from '../tools/outcome/index.ts';
+import { SessionRevoked } from '../tools/outcome/SessionRevoked.ts';
 import type { DeviceAction, Resolution } from '../tools/types.ts';
 import { overQuota, usd } from '../usage/index.ts';
 import type { CardFor, Resolve, RunTool, UsageStore } from './types.ts';

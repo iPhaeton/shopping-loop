@@ -1,4 +1,4 @@
-import { HandleMap } from '../handles/index.ts';
+import { HandleMap } from '../handles/HandleMap.ts';
 import { resolve, runTool } from '../index.ts';
 
 const LIST = '0b6f6d3e-6a43-4a8c-9a59-1f1f6f1f6f1f';

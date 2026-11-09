@@ -1,13 +1,7 @@
 import type { DbResult } from '../db/types.ts';
 import { LIMIT_CODES, SESSION_REVOKED_MESSAGE } from './constants.ts';
+import { SessionRevoked } from './SessionRevoked.ts';
 import type { WriteStatus } from './types.ts';
-
-/** The caller's session was revoked mid-turn. The loop stops at once and the app signs out. */
-export class SessionRevoked extends Error {
-  constructor() {
-    super(SESSION_REVOKED_MESSAGE);
-  }
-}
 
 export function writeStatus({ data, error, status }: DbResult): WriteStatus {
   if (!error) {

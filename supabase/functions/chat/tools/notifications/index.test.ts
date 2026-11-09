@@ -1,7 +1,7 @@
 import { PAGE } from '../db/constants.ts';
 import * as db from '../db/index.ts';
 import type { Db } from '../db/types.ts';
-import { HandleMap } from '../handles/index.ts';
+import { HandleMap } from '../handles/HandleMap.ts';
 import { cardFor, resolve, runTool } from '../index.ts';
 
 /** The database faked at the query-function seam; `db/index.test.ts` checks the queries themselves. */

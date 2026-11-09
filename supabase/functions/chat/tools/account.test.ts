@@ -1,6 +1,6 @@
 import * as db from './db/index.ts';
 import type { Db } from './db/types.ts';
-import { HandleMap } from './handles/index.ts';
+import { HandleMap } from './handles/HandleMap.ts';
 import { resolve, runTool } from './index.ts';
 
 jest.mock('./db/index.ts', () => {

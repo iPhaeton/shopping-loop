@@ -1,5 +1,7 @@
 import { HANDLE, MAX_ENTRIES, MAX_HANDLE_BYTES } from './constants.ts';
-import { HandleMap, parseHandles, ReplySwap, swapText } from './index.ts';
+import { HandleMap } from './HandleMap.ts';
+import { parseHandles, swapText } from './index.ts';
+import { ReplySwap } from './ReplySwap.ts';
 import type { Handles } from './types.ts';
 
 const id = (n: number) => `aaaaaaaa-0000-4000-8000-${String(n).padStart(12, '0')}`;

@@ -1,5 +1,5 @@
 import type { ToolCall } from '../adapters/types.ts';
-import { HandleMap } from './handles/index.ts';
+import { HandleMap } from './handles/HandleMap.ts';
 import { cardFor, resolve, runTool, toolSpecs, WAITING } from './index.ts';
 import type { Resolution, Resolved } from './types.ts';
 
