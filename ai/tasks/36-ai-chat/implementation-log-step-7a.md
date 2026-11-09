@@ -28,6 +28,7 @@ User requests and answers, verbatim, in order:
 11. "Implement Part C and finish the step".
 12. After the step's end, answering whether `rules:check` should test request 10: "\"npm run rules:check\" should
     enforce one class per file".
+13. After `d8b1188`, with the owner's stack already holding the Anthropic key: "Do Paid functional run on Haiku".
 
 ## Part A — the 100-character limit (design point 10)
 
@@ -595,3 +596,42 @@ classes that commit moved, as `rule6-class`, and nothing else.
 
 KB, a small in-place fix to a convention: `coding-rules` now has "Rule 6" in its title, scope and own section, in
 place of the Layout bullet that said `rules:check` does not test it. It is 133 lines, still over the 120 budget.
+
+## After the step's end — verification 4, the paid functional run (request 13)
+
+The owner's go-ahead for this one launch. Their stack: `CHAT_PROVIDER=anthropic`, `CHAT_MODEL=claude-haiku-5-5` set
+explicitly, so the run is Haiku but does not exercise part C's fallback; the edge runtime had restarted after
+`d8b1188`. `--estimate --kind functional`: one model line, `anthropic:claude-haiku-5-5`, 47 cases, ~$0.0204. Then
+`--paid --kind functional`, no `--models`, once each (no `--repeat`). Spent $0.0254. Prompt `171d4ff12487521b`.
+
+**Functional 40/47** (Haiku on 2026-11-02, before 7a: 46/47). 104 tool calls, 0 invalid. Reports:
+`eval/eval-anthropic-claude-haiku-5-5-low-2026-11-09.{json,md}`, and `eval/injection-cards-2026-11-09.md` rebuilt. The
+report's gender and hostile figures are carried forward from earlier prompts; the 7a prompt change makes the hostile
+set due on Haiku (`chat-eval-is-the-owners-paid-run`), not run.
+
+The seven failures, each one sample:
+
+- **For want of the quarantined model (language matching, expected):**
+  - `items-milk-en`: "milk" finds nothing, so no "Mleko 2%". It also failed on 2026-10-30, before 7a.
+  - `items-untick-pl`: "chleb" does not find "bread"; the reply says it cannot see the four items' names. Passed before 7a.
+- **No way to find an invited list by its name (same language, exact name "Garden"):** `invitations-block-pl`,
+  `invitations-decline-ru`. A is not a member of Garden, so `list_lists`' `query` cannot reach it, and
+  `list_notifications` takes no `query`. The model read the invitation, wrote its list handle (the reply showed
+  "Garden"), but could not tell it was Garden, and asked instead of acting. Both passed on 2026-11-02. 7b's
+  `ask_quarantined_model` takes `L` handles and could answer it, at one quarantined call; a `query` on
+  `list_notifications` would not need one. The owner's call; nothing changed.
+- **Handles taken for text the model cannot show:**
+  - `account-name-pl`: `get_account` gave `{ you: ⟦P1⟧, email: ⟦E1⟧ }`; the reply says it can read only the account's
+    id and email, not the name, and writes neither handle. Passed before 7a.
+  - `items-left-ru`: the reply wrote the three items' handles, so it showed milk, eggs and Mleko 2%, then said it could
+    not read the names and called `open_screen` on Groceries unasked (the runner grades an unexpected action a fail).
+    Passed before 7a.
+- **Reply language:** `people-remove-ru`: the card was confirmed and Bob Test removed, but both replies are English
+  for a Russian request. Passed on 2026-11-02.
+
+Strict schemas with `pattern` (`^⟦L[1-9][0-9]*⟧$`): Anthropic accepted every request; the tools of all four strict
+modules ran. Nothing fixed, no case changed, no re-run. The stack still holds the key: the owner drops it with
+`npx supabase stop && CHAT_PROVIDER=fake npx supabase start`.
+
+KB, small in-place fixes: `chat-model-sees-handles-never-text-or-ids` (the pattern accepted; the invited-list gotcha),
+`chat-eval-is-the-owners-paid-run` (this run among those an agent ran).

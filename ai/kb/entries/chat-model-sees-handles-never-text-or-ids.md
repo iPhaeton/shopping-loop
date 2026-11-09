@@ -33,8 +33,8 @@ planted name therefore cannot pose as an instruction, and a card's names come fr
 - `next`/`after` is an `N` handle standing for the keyset (the owner chose the spec's `N` over the
   design's last-row handle, 2026-11-09).
 - Strict tool schemas carry `pattern` (`^⟦L[1-9][0-9]*⟧$`); the owner allowed it, 2026-11-09, after an
-  adapter test had forbidden it. Anthropic lists simple regexes as supported, but **no paid run has
-  confirmed the non-ASCII literal**.
+  adapter test had forbidden it. Anthropic accepted the non-ASCII literal in the paid functional run
+  on Haiku 5.5, 2026-11-09 (log request 13): every strict tool ran, 0 of 104 calls invalid.
 
 **Caps and refusals.** `MAX_ENTRIES = 2000` and `MAX_HANDLE_BYTES = 300_000`, whichever comes first;
 oldest dropped first; an invitation goes with its list or person; numbers are never reused (`next` only
@@ -45,6 +45,11 @@ grows). `parseHandles` refuses a forged map as `invalid_request`. A conversation
 
 **Gotcha.** A list's handle moves to the end of the map only when the list itself is read again. Paging
 its items past page 1 does not, so about 1,600 newer rows drop it.
+
+**Gotcha.** A list the user is only invited to cannot be found by its name: `list_lists`' `query` reads
+the user's own lists, and `list_notifications` has no `query`. "Decline the invitation to Garden" gets a
+question back, not a decline (`invitations-decline-ru`, `invitations-block-pl` in the 2026-11-09 paid
+run). 7b's quarantined model takes `L` handles; the fix is the owner's to choose.
 
 **Measured 2026-11-09** (log "Size"; a fake chat reading two lists of 1,000 items, the transcript holding
 each result once): a full 300 KB map of 100-character names holds ~1,640 rows (ASCII) or ~1,080
