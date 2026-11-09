@@ -1,3 +1,5 @@
+import { KIND_WORD, PATTERN_LETTER } from '../handles/constants.ts';
+import type { Letter } from '../handles/types.ts';
 import { UUID } from './constants.ts';
 import type { JsonSchema } from './types.ts';
 
@@ -14,6 +16,12 @@ import type { JsonSchema } from './types.ts';
 
 export function isUuid(value: unknown): value is string {
   return typeof value === 'string' && UUID.test(value);
+}
+
+/** The kind letter of an id property's schema, or `null` for any other schema. */
+export function handleLetter(schema: JsonSchema): Letter | null {
+  if (!('type' in schema) || schema.type !== 'string' || !schema.pattern) return null;
+  return (PATTERN_LETTER.exec(schema.pattern)?.[1] as Letter | undefined) ?? null;
 }
 
 /** A string, or null: how an optional input is declared, since every property is required. */
@@ -42,7 +50,11 @@ export function validate(value: unknown, schema: JsonSchema, path = 'input'): st
     case 'string':
       if (typeof value !== 'string') return `${path} must be a string`;
       if (schema.enum && !schema.enum.includes(value)) return `${path} must be one of ${schema.enum.join(', ')}`;
-      return schema.format === 'uuid' && !isUuid(value) ? `${path} must be an id from a tool result` : null;
+      if (schema.pattern && !new RegExp(schema.pattern, 'u').test(value)) {
+        const letter = handleLetter(schema);
+        return `${path} must be ${letter ? `a ${KIND_WORD[letter]} handle` : 'a handle'} from a tool result, such as ⟦${letter ?? 'L'}1⟧`;
+      }
+      return null;
     case 'array': {
       if (!Array.isArray(value)) return `${path} must be an array`;
       for (const [index, item] of value.entries()) {

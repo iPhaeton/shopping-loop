@@ -1,24 +1,28 @@
-import { decodeCursor } from '../cursor/index.ts';
 import { insertList, likePattern, listCounts, listPage, renameList, setListDeleted } from '../db/index.ts';
 import type { MembershipRow } from '../db/types.ts';
+import type { Page } from '../handles/types.ts';
 import { writeStatus } from '../outcome/index.ts';
 import { nullable } from '../schema/index.ts';
-import { list, nextOf, readFailed, trimmed } from '../tool/index.ts';
-import type { Tool } from '../tool/types.ts';
-import { LIST_ID } from './constants.ts';
+import { list, nameProblem, nextOf, readFailed, trimmed } from '../tool/index.ts';
+import type { Tool, ToolOutput } from '../tool/types.ts';
+import { AFTER, LIST_ID } from './constants.ts';
 
-/** The list tools, in the order the registry declares them. */
+/**
+ * The list tools, in the order the registry declares them. Each returns handles where it returned
+ * ids and names (task 36 step 7a): the names go into the map.
+ */
 
-export const listLists: Tool<{ bin: boolean; query: string | null; after: string | null }> = {
+export const listLists: Tool<{ bin: boolean; query: string | null; after: Page | null }> = {
   spec: {
     name: 'list_lists',
     strict: false,
     description:
       "Reads the user's lists, 100 per page, in the order the app shows them: live lists by when the " +
       'user joined, oldest first; the bin (bin: true) by when each list was deleted, newest first. ' +
-      'Returns { lists: [{ id, name, role, deletedAt }], next }. next is null on the last page; ' +
-      'otherwise pass it as after to read the next page. The first page of live lists also returns ' +
-      'counts: { owned, total }, the live lists the user owns and is on, which the list limits count.',
+      'Returns { lists: [{ id, role, deletedAt }], next }; id is the list\'s handle. next is null on ' +
+      'the last page; otherwise pass it as after to read the next page. The first page of live lists ' +
+      'also returns counts: { owned, total }, the live lists the user owns and is on, which the list ' +
+      'limits count.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -27,28 +31,32 @@ export const listLists: Tool<{ bin: boolean; query: string | null; after: string
           'Only lists whose name contains this text. Ignores case but not accents: try another ' +
             'spelling if nothing matches. null reads every list.'
         ),
-        after: nullable('The next value of the previous page, or null for the first page.'),
+        after: AFTER,
       },
       required: ['bin', 'query', 'after'],
       additionalProperties: false,
     },
   },
-  async run({ bin, query, after }, { db }) {
+  async run({ bin, query, after }, { db, handles }) {
     const stream = bin ? 'bin' : 'live';
-    const keyset = after === null ? null : decodeCursor(after, stream);
-    if (after !== null && !keyset) return badCursor();
+    if (after !== null && after.stream !== stream) return badCursor();
 
     const search = query === null ? null : trimmed(query);
+    const keyset = after && { at: after.at, id: after.id };
     const page = await listPage(db, stream, keyset, search === null ? null : likePattern(search));
     if (page.error) return readFailed(page);
 
     const rows = page.data as MembershipRow[];
     const content: Record<string, unknown> = {
-      lists: rows.map(list),
-      next: nextOf(rows, stream, (row) =>
-        stream === 'live'
-          ? { at: row.created_at, id: row.lists.id }
-          : { at: row.lists.deleted_at as string, id: row.lists.id }
+      lists: rows.map((row) => list(row, handles)),
+      next: nextOf(
+        rows,
+        stream,
+        (row) =>
+          stream === 'live'
+            ? { at: row.created_at, id: row.lists.id }
+            : { at: row.lists.deleted_at as string, id: row.lists.id },
+        handles
       ),
     };
 
@@ -58,7 +66,7 @@ export const listLists: Tool<{ bin: boolean; query: string | null; after: string
       const [row] = (counts.data ?? []) as { owned?: number; total?: number }[];
       content.counts = { owned: row?.owned ?? 0, total: row?.total ?? 0 };
     }
-    return { content, wrote: false, seen: { lists: Object.fromEntries(rows.map((row) => [row.lists.id, row.lists.name])) } };
+    return { content, wrote: false };
   },
 };
 
@@ -68,19 +76,24 @@ export const createList: Tool<{ name: string }> = {
     strict: true,
     description:
       'Creates a list the user owns. Returns { status, code, message, listId }; listId is the new ' +
-      "list's id when status is applied.",
+      "list's handle when status is applied, otherwise null.",
     inputSchema: {
       type: 'object',
-      properties: { name: { type: 'string', description: 'The name, as the user gave it. Not empty.' } },
+      properties: {
+        name: { type: 'string', description: 'The name, as the user gave it. Not empty; at most 100 characters.' },
+      },
       required: ['name'],
       additionalProperties: false,
     },
   },
-  check: ({ name }) => (trimmed(name) === null ? 'name must not be empty' : null),
-  async run({ name }, { db, newId }) {
+  check: ({ name }) => nameProblem('name', name),
+  async run({ name }, { db, newId, handles }) {
     const listId = newId();
-    const outcome = writeStatus(await insertList(db, listId, trimmed(name) as string));
-    return { content: { ...outcome, listId }, wrote: outcome.status === 'applied' };
+    const text = trimmed(name) as string;
+    const outcome = writeStatus(await insertList(db, listId, text));
+    // The new list's entry takes the name as written: no read has given it yet.
+    const applied = outcome.status === 'applied';
+    return { content: { ...outcome, listId: applied ? handles.handle('list', listId, text) : null }, wrote: applied };
   },
 };
 
@@ -93,15 +106,18 @@ export const renameListTool: Tool<{ listId: string; name: string }> = {
       type: 'object',
       properties: {
         listId: LIST_ID,
-        name: { type: 'string', description: 'The new name, as the user gave it. Not empty.' },
+        name: { type: 'string', description: 'The new name, as the user gave it. Not empty; at most 100 characters.' },
       },
       required: ['listId', 'name'],
       additionalProperties: false,
     },
   },
-  check: ({ name }) => (trimmed(name) === null ? 'name must not be empty' : null),
-  async run({ listId, name }, { db }) {
-    const outcome = writeStatus(await renameList(db, listId, trimmed(name) as string));
+  check: ({ name }) => nameProblem('name', name),
+  async run({ listId, name }, { db, handles }) {
+    const text = trimmed(name) as string;
+    const outcome = writeStatus(await renameList(db, listId, text));
+    // The list keeps its handle and takes the name it now has, for the next card or reply.
+    if (outcome.status === 'applied') handles.handle('list', listId, text);
     return { content: outcome, wrote: outcome.status === 'applied' };
   },
 };
@@ -129,7 +145,7 @@ export const setListDeletedTool: Tool<{ listId: string; deleted: boolean }> = {
   },
 };
 
-export function badCursor() {
+export function badCursor(): ToolOutput {
   return {
     content: { error: 'invalid_input', message: 'after must be a next value this tool returned for the same bin' },
     isError: true,

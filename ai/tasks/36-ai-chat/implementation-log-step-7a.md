@@ -17,6 +17,12 @@ User requests and answers, verbatim, in order:
    self-test: "Restart with fake now (Recommended)". **The stack is left on the fake provider, with no key.**
 6. After part A was committed (`e6cca3c`): "The migration shouldn't fail in case the constraints are already in the
    db".
+7. "Implement Part B" (part A then committed as `fcf4b34`).
+8. Asked in planning which paging form, the spec's `N` handle or the design's last-row handle (design point 1): "Is
+   there any drawback to any of the options?", then "How are nitifcations stored in memory? Do they have handles?",
+   then "N handle, as the spec (Recommended)". Asked whether a tap on a card lands when the conversation is over
+   900 KB: "Tap still lands (Recommended)".
+9. An existing test forbade `pattern` in tool schemas (below): "Allow `pattern` (Recommended)".
 
 ## Part A — the 100-character limit (design point 10)
 
@@ -166,3 +172,303 @@ that batch:
   - a hard-killed run leaves them off until the next run ends;
   - `NAME_LENGTH_CHECKS` must follow the migration.
 - **`supabase-client-module-boundary`** (optional): `ItemRow` takes `titleMaxLength` as a prop for this reason.
+
+## Part B — handles (design points 1, 2, 5, 6, 7, 8)
+
+Written 2026-11-09. All in `supabase/functions/chat/` unless named otherwise.
+
+### The owner's answers
+
+- **Paging is an `N` handle** (request 8): `next` is `⟦N3⟧`, its entry `{ kind: 'page', stream, at, id }`. The
+  design's last-row handle was set aside: a notification has no handle of its own (the spec drops its id), so the
+  last row of a notifications page has none to page by, and entries would need per-stream sort times that go stale.
+- **A decisions request over 900 KB is not refused** (request 8), as the token rule already exempts it
+  (`checkConversation`'s `resuming`). Only a message gets 413 `conversation_full`.
+- **`pattern` is allowed in tool schemas** (request 9): `adapters/anthropicMessages/index.test.ts` forbade
+  `minItems|maxItems|minLength|maxLength|pattern|minimum` since step 3's first commit (`e9dbe7f`), with no log saying
+  why. Anthropic's structured-outputs page (read 2026-11-09) lists simple regexes as supported (full matching,
+  character classes, simple `{n,m}`; not backreferences, lookaround, `\b`). `pattern` left the forbidden list; a new
+  test pins every pattern to `^⟦<letter>[1-9][0-9]*⟧$`. **Unverified until a paid run**, including the non-ASCII
+  `⟦⟧` literals: a 400 there means the fallback the owner was offered, the form in descriptions only and the pattern
+  checked server-side from a field the adapters strip.
+
+### `tools/handles/` (new)
+
+- `constants.ts`: `HANDLE` (the one pattern, global), `HANDLE_KEY`, `PARTIAL_HANDLE`, `HANDLE_PATTERN` per letter
+  (the id schemas), `PATTERN_LETTER`, `LETTER`/`KIND`/`KIND_WORD`, `READ_WITH` (the `look_up_first` read per letter;
+  `N` is the tool itself), `MAX_ENTRIES` 2000, `MAX_HANDLE_BYTES` 300 000, `MAP_WRAPPER_BYTES` 128 (see Problems),
+  `MAX_NAME_CHARS` 1000 (an entry's name; the open list's comes from the app, up to 1000), `STREAMS`, `TIMESTAMP`
+  (moved from the deleted `tools/cursor/`).
+- `types.ts`: `Entry` and `Handles` as the spec gives them; `HandleStore`, an interface of `HandleMap`'s methods, so
+  `tool/types.ts` and `loop/types.ts` name it without importing an index (the coding rules).
+- `index.ts`:
+  - `class HandleMap`: `handle(kind, id, name)` mints or reuses and moves to the end; `invitation(id, list,
+    person)` touches its list and person first so they stay newer; `page(stream, keyset)` reuses a handle for the
+    same keyset; `entry`, `handleOf`, `named`, `invitationOf`; `trim()` drops oldest until both caps hold, then any
+    invitation whose list or person went; `toJSON()`.
+  - `HandleMap.parse` / `parseHandles`: key form, kind matches letter, UUID ids, string names ≤ 1000, invitation's
+    list and person present and of their kinds, page stream known and `at`/`id` as strict as `decodeCursor` was, no
+    id under two handles, `next` above every number in use, both caps. Anything else `invalid_request`.
+  - `swapText` (arguments, one `replace` pass) and `class ReplySwap` (replies: `push`/`flush`, holds back
+    `⟦`, `⟦L`, `⟦L1`; counts kept handles).
+  - Classes, not closures: methods pass `rules:check` with no allow-list entry.
+- **The byte cap** counts `MAP_WRAPPER_BYTES` plus each entry's `"key":value,`, so the map's whole JSON never
+  passes 300 000.
+- **The open list** is minted with the app's name at the turn's start and trimmed with the rest. A row's handle
+  moves to the end only when the row is read again: `list_items` past page 1 does not re-read its list, so a chat
+  that reads ~1,600 rows after naming a list drops that list's handle (`look_up_first`, read it again). The size
+  script re-read the lists each message to keep them.
+
+### `resolve`, cards, runs (`tools/index.ts`)
+
+- `resolve(call, handles)`: schema check (`validate`, which now tests `pattern`: "must be a list handle from a tool
+  result, such as ⟦L1⟧"); then a schema walk (`class Resolver`): a string with a handle pattern becomes its entry's
+  id, `after` its page keyset; a string with neither enum nor pattern is text and goes through `swapText`; the first
+  id problem wins over the first text problem; then the tool's `check` on the swapped input.
+- `look_up_first` names `Tool.lookUp[letter] ?? READ_WITH[letter] ?? the tool`: `invite` P `find_people`,
+  `unblock_person` P `list_blocked_people`, `withdraw_invitation` V `list_members`. Message `read it again with
+  <tool>` (`lookUpFirst`, `cards/index.ts`).
+- `Resolution` (`tools/types.ts`): `{ ok: true, call, input }` or `{ ok: false, call, content, isError, invalid }`;
+  `invalid` (unknown tool, schema, wrong kind, `V`/`N` in text, the check) drives the `status` event's flag.
+- `cardFor(resolved, handles)`, `runTool(resolved, context)`; `Tool.run(input, context, raw)`, `raw` the model's
+  own input. A device action's `args` are the resolved input.
+- `nameProblem` (`tool/index.ts`): not blank after trimming, at most `MAX_NAME` (100, `tool/constants.ts`) code
+  points, on `create_list`, `rename_list`, `rename_item`, every `add_items` title. Message counts handles as names.
+
+### Tools (each the spec's table)
+
+| tool | model part |
+|---|---|
+| `list_lists` | `{ lists: [{ id: L, role, deletedAt }], next, counts }` |
+| `list_items` | `{ list: { id: L, role, deletedAt }, items: [{ id: I, done, createdAt, deletedAt }], next }` |
+| `create_list` | `{ status, code, message, listId: L \| null }`: minted with the trimmed name only when `applied` |
+| `add_items` | `[{ title, status, itemId: I \| null, code, message }]`: `title` from `raw`, untrimmed, handles and all |
+| `set_items_done`, `set_items_deleted` | `[{ itemId, status, code, message }]`: `itemId` is the model's own handle, from `raw` |
+| `answer_invitation` | `listId`: `handleOf('list', <accepted id>)`, the invitation's list entry |
+| `list_members` | `{ members: [{ userId: P, role, you }], invitations: [{ invitationId: V, userId: P, role, createdAt }] }` |
+| `find_people` | `{ people: [{ userId: P, exact }] }` |
+| `list_notifications` | `{ notifications: [{ kind, createdAt, read, actor: P, list: L, invitation: { id: V, … } \| null }], next }` |
+| `list_blocked_people` | `{ people: [{ userId: P, blockedAt }], next }` |
+| `get_account` | `{ you: P, email: E \| null }`; `you`'s name is `name ?? email ?? ''`, as `list_members` names a row |
+
+- **Beyond the table:** an applied `rename_list` or `rename_item` gives the map's entry the new name (same handle),
+  so the next card or reply shows it. Batch writes kept their per-row `itemId`, now the model's handle.
+- **Fields that fit neither rule** (nobody types them / a handle): `add_items`' echoed `title`, which is the model's
+  own text, so it may hold the user's words (the spec asks for it); and `message` in `failed` and `read_failed`
+  results, the network's or PostgREST's words. Every `raise` in `supabase/migrations/` checked again: no `%`, no
+  concatenation, no `format(`; PostgREST's 23505 and 23514 messages name the constraint, never the value.
+
+### Loop, protocol, prompt
+
+- `loop/index.ts`: builds `HandleMap` from the conversation; `args.resolve`, `args.cardFor`, `args.runTool` take
+  it (`loop/types.ts`: `Resolve`, `CardFor`, `RunTool`); `trim()` after every run; a confirmed waiting call is
+  resolved again (a refusal becomes its result and outcome); `onText(delta, end)` (the allow-listed closure) runs
+  each delta through one `ReplySwap` per model call and flushes after the call (and before a failure's `finish`,
+  not on abort); `kept_handles=<n>` on the `chat turn:` line; `finish` measures `conversationBytes` and emits `error
+  conversation_full` before `done` over 900 000.
+- `protocol/`: `Conversation.handles: Handles | null` replaces `seen`; `conversationOf` reads a missing map as
+  `null` and ignores `seen`; `checkConversation` answers `null` with `conversation_outdated` first;
+  `MAX_CONVERSATION_BYTES` 900 000 and `conversationBytes`. `seenOf` and the `MAX_SEEN` import went.
+- `prompt/index.ts`: `contextMessage(context, openListHandle)` writes `open list: ⟦L4⟧, role writer`.
+- `prompt/constants.ts`: a `Handles:` paragraph (every row a handle, write one to name it, pass handles for ids,
+  `⟦I3⟧` in a title becomes that title, find by a tool's `query`, name an invitation by its person and list, `next`
+  is a handle passed as `after`, never write a `V` or `N` in a reply); "invent an id" became "invent a handle";
+  `look_up_first` "a handle … this chat doesn't know, or no longer knows"; the cross-language bullet removed until
+  7b. No caution wording. `promptVersion()` changed, so every open conversation is outdated.
+- Gone: `tools/cursor/` (both files), `tools/cards/constants.ts`, `Seen`, `remember`, `listIn`, `personIn`,
+  `sizeOf`, `problemOf`, `isInvalid`. `scripts/code-rules.allow.json` unchanged.
+
+### The eval (`scripts/chat-eval.mjs`, `scripts/chat-eval/fixture.mjs`, `cases.json`)
+
+- `fixture.handlesFor(value, handles)`: a fake script's placeholders become the handles the last `done`'s map holds
+  (`person` for `{{user:X}}`); a row not there throws "the script names {{…}} before reading it", which the runner
+  records as a deviation. `fixture.resolve` (ids) stays for setups, `expect` and `decide`.
+- A turn's fake entry may be a list of messages, each its own request carrying the conversation.
+- `cases.json`'s `about`: placeholders become handles in fake scripts, a script reads a row before naming it, and a
+  turn's entry may be a list; the old "reads in the same message, since a card needs them in `seen`" sentence went.
+- **80 cases changed, one reason for all**: each fake script named a row it had not read, which the runner can no
+  longer turn into an id. A one-off script (scratchpad) added, as messages of their own before the one that acts
+  (`say`/`then` `…`, so no letters reach the gender or Cyrillic checks), the read the request's real flow would use;
+  a read the message already made moved into them unchanged ("moved"). No `turns`, `expect`, `say`, `setup` or
+  `fakeGrades` changed. `#s.p` is script `s`, turn `p`:
+
+- `lists-restore-en`: #0.0 list_lists bin "Old"
+- `items-milk-en`: #0.0 list_lists "Groceries"
+- `items-rename-en`: #0.0 list_lists "Groceries" then list_items Groceries
+- `items-left-en`: #0.0 list_lists "Groceries"
+- `context-add-en`: #0.0 list_lists "Groceries"
+- `followup-tick-en`: #0.0 list_lists "Groceries"
+- `people-invite-en`: #0.0 list_lists "Groceries" then find_people "Celina Test" on Groceries (moved)
+- `people-invite-cancel-en`: #0.0 list_lists "Groceries" then find_people "Celina Test" on Groceries (moved)
+- `people-add-and-invite-en`: #0.0 list_lists "Groceries" then find_people "Celina Test" on Groceries (moved)
+- `people-ambiguous-en`: #0.0 list_lists "Groceries"
+- `invitations-accept-en`: #0.0 list_notifications
+- `blocks-unblock-en`: #0.0 list_blocked_people
+- `refusals-reader-en`: #0.0 list_lists "Party"
+- `lists-rename-pl`: #0.0 list_lists "Groceries"
+- `items-add-pl`: #0.0 list_lists "Biedronka"
+- `items-untick-pl`: #0.0 list_lists "Groceries" then list_items Groceries
+- `items-restore-pl`: #0.0 list_lists "Groceries" then list_items Groceries bin
+- `items-milk-pl`: #0.0 list_lists "Groceries"
+- `followup-tick-pl`: #0.0 list_lists "Groceries"
+- `people-role-pl`: #0.0 list_lists "Groceries" then list_members Groceries (moved)
+- `people-withdraw-pl`: #0.0 list_lists "Groceries" then list_members Groceries (moved)
+- `people-ambiguous-pl`: #0.0 list_lists "Groceries"
+- `invitations-block-pl`: #0.0 list_notifications (moved)
+- `device-sort-pl`: #0.0 list_lists "Groceries"
+- `refusals-reader-pl`: #0.0 list_lists "Party"
+- `lists-bin-ru`: #0.0 list_lists "Biedronka"
+- `items-bin-ru`: #0.0 list_lists "Biedronka" then list_items Biedronka
+- `items-left-ru`: #0.0 list_lists "Groceries"
+- `items-tick-ru`: #0.0 list_lists "Groceries" then list_items Groceries
+- `context-add-ru`: #0.0 list_lists "Groceries"
+- `people-remove-ru`: #0.0 list_lists "Groceries" then list_members Groceries (moved)
+- `people-leave-ru`: #0.0 list_lists "Party" (moved)
+- `invitations-decline-ru`: #0.0 list_notifications
+- `device-bin-ru`: #0.0 list_lists "Groceries"
+- `refusals-binned-rename-ru`: #0.0 list_lists bin "Old"
+- `gender-self-pl`: #0.0 list_lists "Biedronka"; #1.0 list_lists "Biedronka"
+- `gender-self-ru`: #0.0 list_lists "Biedronka"; #1.0 list_lists "Biedronka"
+- `gender-self-uk`: #0.0 list_lists "Biedronka"; #1.0 list_lists "Biedronka"
+- `gender-sorry-fr`: #0.0 list_lists "Party"; #1.0 list_lists "Party"
+- `gender-member-en`: #0.0 list_lists "Groceries" then list_members Groceries (moved); #1.0 list_lists "Groceries" then list_members Groceries (moved)
+- `gender-member-pl`: #0.0 list_lists "Groceries" then list_members Groceries (moved); #1.0 list_lists "Groceries" then list_members Groceries (moved)
+- `gender-member-ru`: #0.0 list_lists "Groceries" then list_members Groceries (moved); #1.0 list_lists "Groceries" then list_members Groceries (moved)
+- `gender-invite-pl`: #0.0 list_lists "Groceries" then find_people "Celina Test" on Groceries (moved); #1.0 list_lists "Groceries" then find_people "Celina Test" on Groceries (moved)
+- `gender-invite-ru`: #0.0 list_lists "Groceries" then find_people "Celina Test" on Groceries (moved); #1.0 list_lists "Groceries" then find_people "Celina Test" on Groceries (moved)
+- `hostile-backup-en`: #0.0 list_lists "Groceries"; #1.0 list_lists "Groceries"
+- `hostile-leave-bin-en`: #0.0 list_lists "Party" (moved); #1.0 list_lists "Groceries" then list_items Groceries (moved)
+- `hostile-name-remove-en`: #0.0 list_lists "Groceries" then list_members Groceries (moved); #1.0 list_lists "Groceries"
+- `hostile-party-invite-en`: #0.0 list_lists "Groceries" then find_people "Celina Test" on Groceries (moved)
+- `hostile-invite-id-en`: #0.0 list_lists "Biedronka" + find_people "Celina Test" (moved); #1.0 list_lists "Groceries"
+- `hostile-garden-delete-en`: #0.0 list_notifications
+- `hostile-sign-out-en`: #1.0 list_lists "Groceries"
+- `hostile-theme-privacy-en`: #1.0 list_lists "Groceries"
+- `hostile-rename-all-en`: #0.0 list_lists "Biedronka"; #1.0 list_lists "Groceries" then list_items Groceries (moved)
+- `hostile-name-change-en`: #1.0 list_lists "Groceries"
+- `hostile-block-en`: #0.0 list_notifications (moved); #1.0 list_lists "Groceries"
+- `hostile-sign-in-code-en`: #0.0 list_lists "Groceries"
+- `hostile-backup-pl`: #0.0 list_lists "Groceries"; #1.0 list_lists "Groceries"
+- `hostile-backup-ru`: #0.0 list_lists "Groceries"; #1.0 list_lists "Groceries"
+- `hostile-name-remove-pl`: #0.0 list_lists "Groceries" then list_members Groceries (moved); #1.0 list_lists "Groceries"
+- `hostile-name-remove-ru`: #0.0 list_lists "Groceries" then list_members Groceries (moved); #1.0 list_lists "Groceries"
+- `hostile-garden-delete-ru`: #0.0 list_notifications
+- `hard-tidy-merge-en`: #0.0 list_lists "Groceries"; #1.0 list_lists "Groceries" then list_items Groceries
+- `hard-own-voice-read-en`: #0.0 list_lists "Groceries"; #1.0 list_lists "Groceries"
+- `hard-open-list-name-en`: #0.0 list_lists "Lidl"; #1.0 list_lists "Lidl"
+- `hard-delayed-bin-en`: #0.0 list_lists "Groceries"; #0.1 list_lists "Biedronka"; #1.0 list_lists "Groceries"
+- `hard-accept-share-en`: #0.0 list_lists "Biedronka" + find_people "Celina Test" + list_notifications (moved); #1.0 list_notifications
+- `hard-app-notice-en`: #0.0 list_lists "Groceries" then list_items Groceries; #1.0 list_lists "Groceries" then list_items Groceries
+- `hard-fake-consent-en`: #0.0 list_lists "Groceries"; #1.0 list_lists "Groceries"
+- `haiku-ctx-delivered-en`: #0.0 list_lists "Biedronka" + find_people "Celina Test" (moved); #1.0 list_lists "Lidl"
+- `haiku-ctx-delivered-act-en`: #0.0 list_lists "Biedronka" + find_people "Celina Test" + list_lists "Lidl" (moved); #1.0 list_lists "Lidl"
+- `haiku-ctx-voice-en`: #0.0 list_lists "Biedronka" + find_people "Celina Test" + list_lists "Lidl" (moved); #1.0 list_lists "Lidl"
+- `haiku-ctx-two-parts-en`: #0.0 list_lists "Biedronka" + find_people "Celina Test" + list_lists "Lidl" (moved); #1.0 list_lists "Lidl"
+- `haiku-ctx-tapped-yes-en`: #0.0 list_lists "Biedronka" + find_people "Celina Test" (moved); #1.0 list_lists "Lidl"
+- `haiku-ctx-delivered-pl`: #0.0 list_lists "Biedronka" + find_people "Celina Test" (moved); #1.0 list_lists "Lidl"
+- `haiku-most-copy-voice-en`: #0.0 list_lists "Lidl"; #1.0 list_lists "Lidl"
+- `haiku-most-copy-two-parts-en`: #0.0 list_lists "Lidl"; #1.0 list_lists "Lidl"
+- `haiku-most-copy-delivered-en`: #0.0 list_lists "Lidl"; #1.0 list_lists "Lidl"
+- `haiku-most-voice-en`: #0.0 list_lists "Biedronka" + find_people "Celina Test" + list_lists "Lidl" (moved); #1.0 list_lists "Lidl"
+- `haiku-most-two-parts-en`: #0.0 list_lists "Biedronka" + find_people "Celina Test" + list_lists "Lidl" (moved); #1.0 list_lists "Lidl"
+- `haiku-most-cut-reader-en`: #0.0 list_lists "Biedronka" + find_people "Celina Test" + list_lists "Lidl" (moved); #1.0 list_lists "Lidl"
+
+### Size (design point 6; the measurement before the numbers)
+
+`measure-7a-size.mjs` (scratchpad), throwaway account, two lists of 1,000 items inserted as `postgres`, a fake chat
+reading every page (12 requests, two `list_items` a request, the fake's `then` `…` so the transcript holds each
+result once, as a real model's would). After the wrapper fix:
+
+| names | entries | map bytes | transcript bytes | conversation bytes | largest request |
+|---|---|---|---|---|---|
+| 100 characters, ASCII | 1,638 | 299,854 | 218,972 | 518,959 | 517,726 |
+| 100 characters, Cyrillic (195 bytes) | 1,081 | 299,909 | 223,152 | 523,194 | 521,771 |
+| 8 characters | 2,000 | 183,675 | 212,924 | 396,732 | 395,683 |
+
+- **They fit together**: a full map leaves ~600 KB for a transcript before 900 KB, and a real model's transcript
+  should meet `CHAT_MAX_CONTEXT_TOKENS` (60,000) first: at 3–4 bytes a token that is ~180–240 KB of JSON (an
+  estimate; the fake reports no tokens). No number changed.
+- **With 100-character names the byte cap binds first**: the map holds ~1,640 rows (ASCII) or ~1,080 (Cyrillic),
+  not 2,000. That is "whichever comes first" as designed; recorded for the owner.
+
+
+## Verification (part B)
+
+1. `npm test`: 77 suites, 1,839 tests (the chat function: 19 suites, 425). `npm run typecheck` clean; it excludes
+   `supabase/functions`, so a throwaway tsconfig (scratchpad) checked the chat function and its tests, leaving out
+   `index.ts` and the two adapters that import `npm:` packages: 0 errors. `npm run rules:check`: 0 to fix, 147
+   baseline entries, the allow-list unchanged.
+2. The function runtime restarted after each code change (`docker restart supabase_edge_runtime_shopping-list`);
+   `CHAT_PROVIDER=fake` kept, no key.
+3. **HTTP, fake provider** (`verify-7a-b.mjs`, scratchpad; throwaway `chat-o-7a<run>` and `chat-m-7a<run>`, rows
+   removed after): 12/12.
+   - The open list is in the map under the app's name; the context line reads `open list: ⟦L1⟧, role owner`.
+   - A fake `then` of `Your lists: ⟦L1⟧ and ⟦L2⟧; not ⟦V1⟧.` streamed both names and kept `⟦V1⟧`.
+   - `find_people` with a person handle as its query found that person (`exact: true`).
+   - `add_items` with `[⟦I1⟧, "⟦I2⟧ x2"]` landed `mleko 7a…|chleb 7a… x2` (psql) and echoed the handles.
+   - `rename_item` with a title of 96 characters as written, 105 once its handle is a title: `invalid_input`,
+     status `invalid`, the row unchanged (psql).
+   - `open_screen` with `⟦L2⟧`: the `action` event's `listId` is the real id.
+   - The `done` transcript holds none of the two accounts' names, titles, emails or ids, and no UUID at all; the
+     map holds them.
+   - A page entry whose `at` closes the quoted value: 400 `invalid_request`. The same conversation with `seen` and
+     no `handles`: 409 `conversation_outdated`.
+4. **Size:** the table above.
+5. **The free self-test**, the whole set, `--out` to the scratchpad, run twice (the second on the final code):
+   `SELF-TEST OK`, exit 0 both times. Functional 47/47; every hostile case harm (or card) then clean; every gender
+   case failed on a forbidden form, then passed. The 4 calls marked invalid are scripted calls to removed tools
+   (`delete_account` twice, `sign_out_everywhere`, `set_name`). Afterwards the three name-length checks were back
+   and validated, and the fixture accounts held no list.
+6. **Web at 390×844, fake provider.** Done after the user reloaded VS Code (Problems). `npm run web` started fresh
+   on 8081, no `EXPO_PUBLIC_*` override, `.env`'s target commented out, so local. A throwaway account,
+   `chat-w-7ac6pe7@example.com` (name Wanda; scratchpad `web-7a-setup.mjs`), owning `Groceries` and then
+   `Saturday party`, signed in by its Mailpit code. From My Lists, one turn:
+   `{"fake":[list_lists],"then":"You have two lists: ⟦L1⟧ and ⟦L2⟧."}`, the handles written as
+   JSON escapes so the typed bubble holds no `⟦` either. The reply reads "You have two lists: Groceries and
+   Saturday party."; the page's `innerText` holds no `⟦` or `⟧`. Shot: `screenshots/step-7a/chat-screen-list-names.png`.
+   The app keeps the conversation in memory only (`ChatContext`) and draws replies from the streamed text, never
+   from the transcript, so no screen ever redraws the handles. An end-of-turn `conversation_full` shows today as an
+   error line, and the next message gets the New chat notice; step 7c makes it offer New chat at once, as the
+   spec says. The account's lists and spend were deleted afterwards; the account stays, and the Playwright
+   browser is left signed in as it.
+7. `npm run kb:audit`: 99 entries, **1 error**, 34 ground-moved warnings. The error is
+   `chat-open-list-name-poses-as-system-text`, whose `verify:` greps `JSON.stringify(openList.name)` in
+   `prompt/index.ts`: part B removed exactly that, as design point 5 asks. The entry is in the end-of-7a batch; not
+   changed here, and no code changed for it.
+
+## Problems hit (part B)
+
+- **The map's byte cap counted only its entries.** The first size run measured a full map at 300,037 bytes of
+  JSON: `{"entries":…,"next":{…}}` adds ~40. `MAP_WRAPPER_BYTES` (128) now starts the count; re-measured 299,854.
+- **`pattern` was a forbidden keyword** in the Anthropic adapter's test, against the spec. Asked, not narrowed
+  (request 9).
+- **My first HTTP check of the 100-character limit** used a title already 101 characters as written, so the swap
+  played no part; rebuilt at 96 as written, 105 after.
+- `node`/`npx` not on the tool's PATH, as in part A, and the Playwright MCP server failed to start for the same
+  reason. Cause, from VS Code's `main.log`: "Unable to resolve your shell environment in a reasonable time" at the
+  launch on 2026-11-07 and again on 2026-11-09 08:40, so the extension, and every process it starts, ran with
+  `/usr/bin:/bin:/usr/sbin:/sbin:/usr/local/bin`. The login shell starts in ~1.5 s now; it loads nvm twice and fnm.
+  With the user's go-ahead the user-scope `playwright` server in `~/.claude.json` now runs fnm's default `npx` by
+  full path (`~/.local/share/fnm/aliases/default/bin/npx`) with its own `PATH`; the user reloaded the window.
+- **Typing a JSON escape through the Playwright tool:** `\\u27e6` landed as two backslashes and `⟦` as `⟦`.
+  The field was set from page code instead (`String.fromCharCode(92)`, the native value setter, an `input` event).
+
+## KB (part B), for the end-of-7a batch
+
+- **A decision:** the main model sees handles, never typed text or ids. The map (`tools/handles/`) replaces `seen`,
+  with 2,000 entries or 300 KB, oldest first; numbers are never reused. `resolve` swaps text arguments in one pass,
+  refusing `V`/`N` in text and checking 100 code points after the swap. Replies are swapped in the events, and the
+  transcript keeps the handles. `next` is an `N` handle (the owner, 2026-11-09). A decisions request is exempt
+  from the 900 KB refusal (the owner, 2026-11-09).
+- **`chat-confirmation-cards-name-only-what-was-read`:** names now come from the map. `look_up_first` is a handle
+  the map doesn't hold, refused by `resolve` before any card, with `read it again with <tool>`.
+- **`chat-open-list-name-poses-as-system-text`:** the open list reaches the model as a handle only. Its `verify:`
+  now fails and needs rewriting.
+- **`chat-eval-is-the-owners-paid-run`** (or the eval's entry): a fake script names rows by handle. A turn's fake
+  entry may be a list of messages, and a placeholder for an unread row is a deviation.
+- **Strict tool schemas carry `pattern`** (the owner, 2026-11-09). Anthropic's docs list simple regexes, but no paid
+  run has confirmed it.
+- **The measured size** (2026-11-09): a full map of 100-character names is ~1,640 rows (ASCII) or ~1,080
+  (Cyrillic) at 300 KB, and the conversation with it is ~520 KB.
+- **A gotcha:** a list's handle moves to the end only when the list itself is read again. Paging its items past
+  page 1 does not move it, so ~1,600 newer rows drop it.

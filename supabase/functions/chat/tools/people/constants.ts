@@ -1,9 +1,16 @@
+import { HANDLE_PATTERN } from '../handles/constants.ts';
+
 export const LIST_ID = {
   type: 'string',
-  format: 'uuid',
-  description: 'A list id from a tool result or the context.',
+  pattern: HANDLE_PATTERN.L,
+  description: 'A list handle from a tool result or the context.',
 } as const;
-export const USER_ID = { type: 'string', format: 'uuid', description: 'A person id from a tool result.' } as const;
+export const USER_ID = { type: 'string', pattern: HANDLE_PATTERN.P, description: 'A person handle from a tool result.' } as const;
+export const INVITATION_ID = {
+  type: 'string',
+  pattern: HANDLE_PATTERN.V,
+  description: 'An invitation handle from list_members.',
+} as const;
 export const ROLE = {
   type: 'string',
   enum: ['reader', 'writer', 'owner'],

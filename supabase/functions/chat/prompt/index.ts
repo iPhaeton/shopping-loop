@@ -5,8 +5,12 @@ import type { Context } from '../protocol/types.ts';
  * The per-turn facts, as one compact block in a fixed order, headed as coming from the app. The
  * adapter places it right after the user's message as a mid-conversation system message, so the
  * cached prefix — tools, system prompt, history — never changes.
+ *
+ * **The open list is named by its handle only** (task 36 step 7a, design point 5): its name, which
+ * anyone on the list can set, would otherwise reach the model inside a system message. The loop puts
+ * the list in the map with the app's name and passes the handle here.
  */
-export function contextMessage(context: Context): string {
+export function contextMessage(context: Context, openListHandle: string | null): string {
   const { openList, listSort, itemSort } = context;
   return [
     'From the app:',
@@ -14,7 +18,7 @@ export function contextMessage(context: Context): string {
     `time zone: ${context.timeZone}`,
     `app language: ${context.locale}`,
     `screen: ${context.screen ?? 'none'}`,
-    `open list: ${openList ? `id ${openList.id}, name ${JSON.stringify(openList.name)}, role ${openList.role}` : 'none'}`,
+    `open list: ${openList && openListHandle ? `${openListHandle}, role ${openList.role}` : 'none'}`,
     `theme: ${context.theme}`,
     `list sort: a-z ${listSort.az ?? 'off'}, date ${listSort.date}`,
     `item sort: ${

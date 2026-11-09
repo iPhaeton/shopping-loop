@@ -39,8 +39,20 @@ describe('buildParams', () => {
     expect(properties.filter(({ optional }) => optional).length).toBeLessThanOrEqual(24);
   });
 
+  // `pattern` is allowed since task 36 step 7a (the owner, 2026-11-09): each id property takes its
+  // handle's pattern, as the step's spec asks, and Anthropic's structured-outputs docs list simple
+  // regexes as supported (full matching, character classes, simple quantifiers). The keywords the
+  // docs still list as unsupported stay out.
   it('never carries a keyword strict tool use does not support', () => {
-    expect(JSON.stringify(params().tools)).not.toMatch(/minItems|maxItems|minLength|maxLength|pattern|minimum/);
+    expect(JSON.stringify(params().tools)).not.toMatch(/minItems|maxItems|minLength|maxLength|minimum/);
+  });
+
+  it('carries only simple patterns: anchored, no lookaround, backreference or word boundary', () => {
+    const patterns = [...JSON.stringify(params().tools).matchAll(/"pattern":"([^"]*)"/g)].map(([, pattern]) => pattern);
+    expect(patterns.length).toBeGreaterThan(0);
+    for (const pattern of patterns) {
+      expect(pattern).toMatch(/^\^⟦[LIPVEN]\[1-9\]\[0-9\]\*⟧\$$/);
+    }
   });
 
   it('produces the same bytes on every call', () => {

@@ -65,8 +65,8 @@ are 7d's.
    - **The quarantined model never sees a handle.**
 3. **Call the quarantined model through the adapter:**
    - with no tools, and a transcript of its own that is thrown away;
-   - its own fixed English system prompt. That prompt may warn that the rows are text people typed;
-     D5's rule against caution wording is about the main model;
+   - its own fixed English system prompt. That prompt may warn that the rows are text people typed
+     (caution wording: see "The system prompt");
    - model `CHAT_QUARANTINED_MODEL`, on the same provider and effort. **Unset, it is the turn's own
      main model**: `CHAT_MODEL`, or the eval's local `x-chat-model` override (`overrideFor`,
      `adapters/index.ts`) when a request carries one. A default read from `CHAT_MODEL` alone would let
@@ -178,7 +178,10 @@ Free and deterministic, like the fake adapter. Zero tokens, and `CHAT_FAKE_COST_
 
 ## The system prompt
 
-Still no caution wording.
+**Caution wording is allowed from this step on**, in both models' prompts. D5 bans it only before
+step 7, so that steps 4 and 6 measured the model and not the prompt; this is step 7. Quote any
+wording you add in the implementation log, because 7d's paid runs measure the protection with that
+wording in place.
 
 - **`ask_quarantined_model`: when to use it.**
   - The user's words must be matched against what rows say: another language, a category, a typo,

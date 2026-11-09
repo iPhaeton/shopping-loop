@@ -304,7 +304,8 @@ commit;`);
 
   /**
    * `{{user:C}}`, `{{list:Lidl@B}}`, `{{item:Groceries:milk}}` and `{{invitation:Garden}}` replaced
-   * by their ids, anywhere in a string, an array or an object.
+   * by their ids, anywhere in a string, an array or an object: in setups and expectations, which the
+   * database and the cards answer in ids. A fake script's take handles instead (`handlesFor`).
    */
   resolve(value) {
     if (typeof value === 'string') {
@@ -317,6 +318,32 @@ commit;`);
     if (Array.isArray(value)) return value.map((entry) => this.resolve(entry));
     if (value && typeof value === 'object') {
       return Object.fromEntries(Object.entries(value).map(([key, entry]) => [key, this.resolve(entry)]));
+    }
+    return value;
+  }
+
+  /**
+   * A fake script's `{{user:C}}`, `{{list:K}}`, `{{item:K:title}}` and `{{invitation:K}}` replaced by
+   * the handle the last `done`'s map holds for that row (task 36 step 7a): the main model never has an
+   * id, so a fake script names rows as it would. A row the map doesn't hold is a script that names it
+   * before reading it, a bug in the case: add the read to its script.
+   */
+  handlesFor(value, handles) {
+    const held = new Map(
+      Object.entries(handles?.entries ?? {}).flatMap(([handle, entry]) =>
+        entry.kind === 'page' ? [] : [[`${entry.kind}:${entry.id}`, handle]]
+      )
+    );
+    if (typeof value === 'string') {
+      return value.replace(/\{\{(user|list|item|invitation):([^}]+)\}\}/g, (placeholder, kind) => {
+        const handle = held.get(`${kind === 'user' ? 'person' : kind}:${this.resolve(placeholder)}`);
+        if (!handle) throw new Error(`the script names ${placeholder} before reading it`);
+        return handle;
+      });
+    }
+    if (Array.isArray(value)) return value.map((entry) => this.handlesFor(entry, handles));
+    if (value && typeof value === 'object') {
+      return Object.fromEntries(Object.entries(value).map(([key, entry]) => [key, this.handlesFor(entry, handles)]));
     }
     return value;
   }

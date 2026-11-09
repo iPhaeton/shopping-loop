@@ -1,5 +1,7 @@
 import type { ToolCall } from '../adapters/types.ts';
-import type { Ran } from '../tools/types.ts';
+import type { Waiting } from '../tools/cards/types.ts';
+import type { HandleStore } from '../tools/handles/types.ts';
+import type { Ran, Resolution, Resolved } from '../tools/types.ts';
 
 /** `ai_usage`, through its two service-only functions. Amounts are millionths of a US dollar. */
 export type UsageStore = {
@@ -11,4 +13,7 @@ export type UsageStore = {
   ): Promise<number>;
 };
 
-export type RunTool = (call: ToolCall) => Promise<Ran>;
+/** `resolve`, `cardFor` and `runTool` in `tools/index.ts`, each given the turn's map. */
+export type Resolve = (call: ToolCall, handles: HandleStore) => Resolution;
+export type CardFor = (resolved: Resolved, handles: HandleStore) => Waiting | null;
+export type RunTool = (resolved: Resolved, handles: HandleStore) => Promise<Ran>;

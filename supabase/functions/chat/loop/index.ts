@@ -1,15 +1,16 @@
 import { Aborted, ModelFailure } from '../adapters/index.ts';
 import type { Add, ModelAdapter, ToolCall, ToolSpec } from '../adapters/types.ts';
 import { contextMessage } from '../prompt/index.ts';
-import { FAILURES } from '../protocol/constants.ts';
-import type { ChatRequest, Emit, FailureCode, Pending, PendingCall, ToolResult } from '../protocol/types.ts';
-import { lookUpFirst, remember } from '../tools/cards/index.ts';
-import type { Seen, Waiting } from '../tools/cards/types.ts';
+import { FAILURES, MAX_CONVERSATION_BYTES } from '../protocol/constants.ts';
+import { conversationBytes } from '../protocol/index.ts';
+import type { ChatRequest, Conversation, Emit, FailureCode, Pending, PendingCall, ToolResult } from '../protocol/types.ts';
+import { lookUpFirst } from '../tools/cards/index.ts';
+import { HandleMap, ReplySwap } from '../tools/handles/index.ts';
 import { SESSION_REVOKED_MESSAGE } from '../tools/outcome/constants.ts';
 import { SessionRevoked } from '../tools/outcome/index.ts';
-import type { DeviceAction } from '../tools/types.ts';
+import type { DeviceAction, Resolution } from '../tools/types.ts';
 import { overQuota, usd } from '../usage/index.ts';
-import type { RunTool, UsageStore } from './types.ts';
+import type { CardFor, Resolve, RunTool, UsageStore } from './types.ts';
 
 /**
  * One turn of the chat: the checks before the stream opens (`admit`), then the model calls and the
@@ -21,8 +22,13 @@ import type { RunTool, UsageStore } from './types.ts';
  * cannot do by tapping. Chat writes skip the outbox: they land on the server, and the realtime nudge
  * and the app's own re-read bring them to the screen.
  *
- * **Never log** message text, tool inputs or results, names, ids or the conversation. One line per
- * model call and one per turn: codes, token counts, cost and durations.
+ * **Never log** message text, tool inputs or results, names, ids, handles or the conversation. One
+ * line per model call and one per turn: codes, token counts, cost and durations.
+ *
+ * **Handles** (step 7a): the turn owns the conversation's handles map. Every call is resolved against
+ * it once (`resolve` in `tools/index.ts`), for its card and its run; every tool adds what it read; and
+ * every reply has its handles swapped for names on the way to the phone, while the transcript keeps
+ * what the model wrote.
  */
 
 /**
@@ -65,18 +71,22 @@ export async function admit(args: {
  * card (`decisions`): a confirmed call runs then, a cancelled one is answered `cancelled`, each card
  * gets its `outcome` before the model says anything, and the paused turn goes on — its calls counted
  * on both sides of the pause, its quota checked before the next call as before any call. A message
- * instead cancels every waiting call. A call whose ids are not in `seen` gets `look_up_first`, not a
- * card.
+ * instead cancels every waiting call. A call naming a handle the map doesn't hold gets
+ * `look_up_first`, not a card. A waiting call keeps the model's own input, and is resolved again when
+ * the user confirms it.
+ *
+ * **Size:** before `done`, a conversation over `MAX_CONVERSATION_BYTES` adds `error
+ * conversation_full`, and the next message is refused (`checkConversation`).
  */
 export async function runTurn(args: {
   adapter: ModelAdapter;
   system: string;
   tools: ToolSpec[];
+  /** A call's input made real against the map, or why it cannot run (`resolve`). */
+  resolve: Resolve;
+  /** A resolved call's card, the read it needs first, or `null` when it runs at once (`cardFor`). */
+  cardFor: CardFor;
   runTool: RunTool;
-  /** A call's card, the read it needs first, or `null` when it runs at once (`cardFor`). */
-  cardFor: (call: ToolCall, seen: Seen) => Waiting | null;
-  /** A call that names no tool, or whose input its schema refuses: its `status` event says so. */
-  isInvalid: (call: ToolCall) => boolean;
   usage: UsageStore;
   userId: string;
   prompt: string;
@@ -96,15 +106,18 @@ export async function runTurn(args: {
 
   let incoming = conversation?.transcript ?? [];
   let lastInputTokens = conversation?.lastInputTokens ?? 0;
-  let seen: Seen = conversation?.seen ?? {};
+  const handles = new HandleMap(conversation?.handles);
   let calls = resuming ? (conversation?.turnCalls ?? 0) : 0;
   let spent = 0;
   let today = args.todayMicros;
   let wrote = false;
   let textSent = false;
+  let kept = 0;
 
   const turnLine = (end: string) =>
-    log(`chat turn: ${end} calls=${calls} wrote=${wrote} cost_micros=${spent} ms=${now() - started}`);
+    log(
+      `chat turn: ${end} calls=${calls} wrote=${wrote} cost_micros=${spent} kept_handles=${kept} ms=${now() - started}`
+    );
 
   let add: Add[];
   const pending = conversation?.pending ?? null;
@@ -113,11 +126,18 @@ export async function runTurn(args: {
     const decided = new Map<string, ToolResult>();
     for (const call of pending.calls) {
       let result: ToolResult;
-      if (request.input.decisions[call.id] === 'confirm') {
+      const resolution: Resolution | null =
+        request.input.decisions[call.id] === 'confirm'
+          ? args.resolve({ id: call.id, name: call.name, input: call.input }, handles)
+          : null;
+      if (resolution && !resolution.ok) {
+        result = refusal(resolution);
+      } else if (resolution) {
         try {
-          const ran = await args.runTool(call);
+          const ran = await args.runTool(resolution, handles);
           result = ran.result;
           wrote ||= ran.wrote;
+          handles.trim();
         } catch (error) {
           if (error instanceof SessionRevoked) {
             emit({ type: 'error', data: { code: '42501', message: SESSION_REVOKED_MESSAGE } });
@@ -145,12 +165,14 @@ export async function runTurn(args: {
       incoming = adapter.append(incoming, [{ kind: 'results', results }]);
     }
     // The open list's name comes from the app, never from the model: it may name a card (the owner's
-    // call, 2026-11-02), so acting on the open list needs no lookup first.
+    // call, 2026-11-02), so acting on the open list needs no lookup first. The model gets its handle
+    // alone (design point 5).
     const open = request.context.openList;
-    if (open) seen = remember(seen, { lists: { [open.id]: open.name } });
+    const openHandle = open ? handles.handle('list', open.id, open.name) : null;
+    handles.trim();
     add = [
       { kind: 'user', text: (request.input as { text: string }).text },
-      { kind: 'context', text: contextMessage(request.context) },
+      { kind: 'context', text: contextMessage(request.context, openHandle) },
     ];
   }
   let transcript = incoming;
@@ -160,22 +182,23 @@ export async function runTurn(args: {
     // Results the turn produced but never sent still answer their calls — unless the turn paused,
     // when they wait in `pending` for the decisions.
     const final = !paused && add[0]?.kind === 'results' ? adapter.append(transcript, add) : transcript;
+    const saved: Conversation = {
+      v: 1,
+      model: adapter.id,
+      prompt: args.prompt,
+      transcript: final,
+      lastInputTokens,
+      handles: handles.toJSON(),
+      pending: paused,
+      turnCalls: paused ? calls : 0,
+    };
+    // Measured before it goes back to the phone, which would send it with the next request.
+    if (conversationBytes(saved) > MAX_CONVERSATION_BYTES) {
+      emit({ type: 'error', data: { code: 'conversation_full', message: FAILURES.conversation_full.message } });
+    }
     emit({
       type: 'done',
-      data: {
-        conversation: {
-          v: 1,
-          model: adapter.id,
-          prompt: args.prompt,
-          transcript: final,
-          lastInputTokens,
-          seen,
-          pending: paused,
-          turnCalls: paused ? calls : 0,
-        },
-        wrote,
-        usage: { todayUsd: usd(today), limitUsd: usd(args.limitMicros) },
-      },
+      data: { conversation: saved, wrote, usage: { todayUsd: usd(today), limitUsd: usd(args.limitMicros) } },
     });
     turnLine(end);
   };
@@ -187,14 +210,18 @@ export async function runTurn(args: {
       if (calls >= args.maxCalls) return finish('turn_limit');
     }
 
-    // Text from successive calls in one turn is joined by a blank line.
+    // Text from successive calls in one turn is joined by a blank line. Each piece has its handles
+    // swapped for names (design point 7); a possible partial handle waits for the next piece, and
+    // `end` gives it up when the call is over.
     let separate = textSent;
-    const onText = (delta: string) => {
-      if (delta === '') return;
+    const swap = new ReplySwap(handles);
+    const onText = (delta: string, end = false) => {
+      const text = end ? swap.flush() : swap.push(delta);
+      if (text === '') return;
       if (separate) emit({ type: 'text', data: { delta: '\n\n' } });
       separate = false;
       textSent = true;
-      emit({ type: 'text', data: { delta } });
+      emit({ type: 'text', data: { delta: text } });
     };
 
     const callStarted = now();
@@ -203,8 +230,12 @@ export async function runTurn(args: {
       answer = await adapter.call({ system: args.system, tools: args.tools, transcript, add, onText, signal });
     } catch (error) {
       if (error instanceof Aborted || signal.aborted) return turnLine('aborted');
+      onText('', true);
+      kept += swap.kept;
       return finish(error instanceof ModelFailure ? error.code : 'model_unavailable');
     }
+    onText('', true);
+    kept += swap.kept;
     calls += 1;
 
     const { usage } = answer;
@@ -237,10 +268,15 @@ export async function runTurn(args: {
     const results: ToolResult[] = [];
     const waiting: PendingCall[] = [];
     for (const call of answer.calls) {
-      const invalid = args.isInvalid(call);
+      const resolution = args.resolve(call, handles);
+      const invalid = !resolution.ok && resolution.invalid;
       emit({ type: 'status', data: invalid ? { tool: call.name, invalid } : { tool: call.name } });
+      if (!resolution.ok) {
+        results.push(refusal(resolution));
+        continue;
+      }
 
-      const waits = invalid ? null : args.cardFor(call, seen);
+      const waits = args.cardFor(resolution, handles);
       if (waits && 'card' in waits) {
         waiting.push({ id: call.id, name: call.name, input: call.input, card: { id: call.id, ...waits.card } });
         results.push({ callId: call.id, content: null, isError: false });
@@ -252,10 +288,10 @@ export async function runTurn(args: {
       }
 
       try {
-        const ran = await args.runTool(call);
+        const ran = await args.runTool(resolution, handles);
         results.push(ran.result);
         wrote ||= ran.wrote;
-        seen = remember(seen, ran.seen);
+        handles.trim();
         if (ran.action) sendAction(emit, ran.action);
       } catch (error) {
         if (error instanceof SessionRevoked) {
@@ -273,6 +309,11 @@ export async function runTurn(args: {
     }
     add = [{ kind: 'results', results }];
   }
+}
+
+/** What a call `resolve` refused answers with: the result the model reads. */
+function refusal({ call, content, isError }: Extract<Resolution, { ok: false }>): ToolResult {
+  return { callId: call.id, content, isError };
 }
 
 function outcome(emit: Emit, { callId, content, isError }: ToolResult) {

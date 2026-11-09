@@ -26,6 +26,7 @@ export const LIMIT_CODES = {
  *
  * The database counts code points and React Native's `maxLength` UTF-16 units, where an emoji is
  * two, so the field is never looser than the database. A component imports nothing from `lib/`, so
- * `ItemRow` is handed this as a prop.
+ * `ItemRow` is handed this as a prop. The chat's tools keep their own copy (`MAX_NAME` in
+ * `supabase/functions/chat/tools/tool/constants.ts`), checked once handles are swapped for names.
  */
 export const MAX_NAME_LENGTH = 100;

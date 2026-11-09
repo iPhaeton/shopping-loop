@@ -1,12 +1,16 @@
 import { fakeAdapter } from '../adapters/fake/index.ts';
 import { ModelFailure } from '../adapters/index.ts';
 import type { Add, ModelAdapter, Stop, ToolCall } from '../adapters/types.ts';
-import { readSettings } from '../protocol/index.ts';
+import { MAX_CONVERSATION_BYTES } from '../protocol/constants.ts';
+import { conversationBytes, readSettings } from '../protocol/index.ts';
 import type { ChatEvent, ChatRequest, Conversation } from '../protocol/types.ts';
-import { cardFor, problemOf, runTool as registryTool } from '../tools/index.ts';
+import { HandleMap } from '../tools/handles/index.ts';
+import type { HandleStore } from '../tools/handles/types.ts';
+import { cardFor, resolve as registryResolve, runTool as registryTool } from '../tools/index.ts';
 import { SessionRevoked } from '../tools/outcome/index.ts';
+import type { Resolved } from '../tools/types.ts';
 import { admit, runTurn } from './index.ts';
-import type { RunTool, UsageStore } from './types.ts';
+import type { CardFor, Resolve, RunTool, UsageStore } from './types.ts';
 
 const SETTINGS = readSettings((name) => ({ CHAT_PROVIDER: 'fake', SUPABASE_URL: 'http://kong:8000' })[name])!;
 
@@ -53,15 +57,36 @@ function fakeCalls(...names: string[]) {
 
 /** A tool runner whose every call answers with its own name, and writes when `writes` says so. */
 function tools(writes = false) {
-  return jest.fn<ReturnType<RunTool>, Parameters<RunTool>>(async (call) => ({
+  return jest.fn<ReturnType<RunTool>, Parameters<RunTool>>(async ({ call }) => ({
     result: { callId: call.id, content: { ran: call.name }, isError: false },
     wrote: writes,
   }));
 }
 
+/** Every call through as the model wrote it: the loop's own tests need no handles. */
+const passThrough: Resolve = (call) => ({ ok: true, call, input: call.input });
+
 /** A conversation as the server hands it back, from the fields a test cares about. */
 function conversationOf(fields: Partial<Conversation> & { transcript: unknown[] }): Conversation {
-  return { v: 1, model: 'scripted:test', prompt: 'p1', lastInputTokens: 0, seen: {}, pending: null, turnCalls: 0, ...fields };
+  return {
+    v: 1,
+    model: 'scripted:test',
+    prompt: 'p1',
+    lastInputTokens: 0,
+    handles: { entries: {}, next: {} },
+    pending: null,
+    turnCalls: 0,
+    ...fields,
+  };
+}
+
+/** The real registry, its tools run over `db` with the turn's map. */
+function registryOver(db: unknown, userId = 'u1') {
+  const context = { db: db as never, newId: () => '11111111-2222-4333-8444-555555555555', userId, email: null, turn: { searches: 0 } };
+  return {
+    resolve: registryResolve,
+    runTool: (resolved: Resolved, handles: HandleStore) => registryTool(resolved, { ...context, handles }),
+  };
 }
 
 async function turn(options: {
@@ -70,9 +95,9 @@ async function turn(options: {
   decisions?: Record<string, 'confirm' | 'cancel'>;
   openList?: ChatRequest['context']['openList'];
   conversation?: Conversation | null;
+  resolve?: Resolve;
+  cardFor?: CardFor;
   runTool?: RunTool;
-  cardFor?: typeof cardFor;
-  isInvalid?: (call: ToolCall) => boolean;
   usage?: UsageStore;
   limitMicros?: number;
   maxCalls?: number;
@@ -85,9 +110,9 @@ async function turn(options: {
     adapter: options.adapter ?? fakeAdapter(SETTINGS, async () => {}),
     system: 'system',
     tools: [],
-    runTool: options.runTool ?? tools(),
+    resolve: options.resolve ?? passThrough,
     cardFor: options.cardFor ?? (() => null),
-    isInvalid: options.isInvalid ?? (() => false),
+    runTool: options.runTool ?? tools(),
     usage: options.usage ?? memoryUsage().usage,
     userId: 'u1',
     prompt: 'p1',
@@ -154,7 +179,7 @@ describe('runTurn', () => {
           { role: 'assistant', text: 'Fake echo: hello', calls: [] },
         ],
         lastInputTokens: 0,
-        seen: {},
+        handles: { entries: {}, next: {} },
         pending: null,
         turnCalls: 0,
       },
@@ -184,7 +209,7 @@ describe('runTurn', () => {
     const runTool = tools();
     const { done } = await turn({ text: fakeCalls('list_lists', 'list_items'), runTool });
 
-    expect(runTool.mock.calls.map(([call]) => call.name)).toEqual(['list_lists', 'list_items']);
+    expect(runTool.mock.calls.map(([{ call }]) => call.name)).toEqual(['list_lists', 'list_items']);
     const results = (done?.conversation.transcript as { role: string; results?: unknown[] }[]).filter(
       ({ role }) => role === 'results'
     );
@@ -262,7 +287,7 @@ describe('runTurn', () => {
   it('makes no further call once the client has gone', async () => {
     const controller = new AbortController();
     const { adapter, seen } = scripted([ONE_CALL, { stop: 'done' }]);
-    const runTool = jest.fn<ReturnType<RunTool>, Parameters<RunTool>>(async (call) => {
+    const runTool = jest.fn<ReturnType<RunTool>, Parameters<RunTool>>(async ({ call }) => {
       controller.abort();
       return { result: { callId: call.id, content: {}, isError: false }, wrote: true };
     });
@@ -318,16 +343,9 @@ describe('device actions', () => {
   const LIST = '0b6f6d3e-6a43-4a8c-9a59-1f1f6f1f6f1f';
   const at = (id: string, name: string, input: unknown): ToolCall => ({ id, name, input });
 
-  /** The real registry, over a database that applies every write or refuses it as `rpc` says. */
-  function registry(rpc = jest.fn(async () => ({ data: null, error: null, status: 204 }))) {
-    const context = {
-      db: { rpc, from: jest.fn() } as never,
-      newId: () => '11111111-2222-4333-8444-555555555555',
-      userId: 'u1',
-      email: null,
-      turn: { searches: 0 },
-    };
-    return { runTool: (call: ToolCall) => registryTool(call, context), rpc };
+  /** The real registry, over a database that applies every write. */
+  function registry() {
+    return registryOver({ rpc: jest.fn(async () => ({ data: null, error: null, status: 204 })), from: jest.fn() });
   }
 
   it('sends each device action the moment its call runs, and the model goes on', async () => {
@@ -335,7 +353,7 @@ describe('device actions', () => {
       { stop: 'tools', calls: [at('c1', 'set_theme', { theme: 'night' }), at('c2', 'open_site_page', { page: 'terms' })] },
       { stop: 'done', text: 'Done.' },
     ]);
-    const { events } = await turn({ adapter, runTool: registry().runTool });
+    const { events } = await turn({ adapter, ...registry() });
 
     expect(events.slice(0, 4)).toEqual([
       { type: 'status', data: { tool: 'set_theme' } },
@@ -359,7 +377,7 @@ describe('device actions', () => {
   // result the model reads, no action for the app, and the turn goes on.
   it.each(['sign_out', 'sign_out_everywhere', 'delete_account'])('%s gets unknown_tool, sends nothing, and the model goes on', async (name) => {
     const { adapter, seen } = scripted([{ stop: 'tools', calls: [at('c1', name, {})] }, { stop: 'done', text: 'On Account.' }]);
-    const { events, done } = await turn({ adapter, runTool: registry().runTool, isInvalid: (call) => problemOf(call) !== null });
+    const { events, done } = await turn({ adapter, ...registry() });
 
     expect(events.filter(({ type }) => type === 'action')).toEqual([]);
     expect(events[0]).toEqual({ type: 'status', data: { tool: name, invalid: true } });
@@ -378,13 +396,26 @@ describe('device actions', () => {
       { stop: 'tools', calls: [at('c1', 'open_screen', { screen: 'Sharing', listId: null, showDeleted: null })] },
       { stop: 'done' },
     ]);
-    const { events } = await turn({ adapter, runTool: registry().runTool, isInvalid: (call) => problemOf(call) !== null });
+    const { events } = await turn({ adapter, ...registry() });
 
     expect(events[0]).toEqual({ type: 'status', data: { tool: 'open_screen', invalid: true } });
     expect(events.filter(({ type }) => type === 'action')).toEqual([]);
     expect(seen[1]).toEqual([
       { kind: 'results', results: [{ callId: 'c1', content: expect.objectContaining({ error: 'invalid_input' }), isError: true }] },
     ]);
+  });
+
+  // Step 7a: the phone opens a list by its real id, never by the handle the model passed.
+  it("sends the open list's real id for its handle", async () => {
+    const { adapter } = scripted([
+      { stop: 'tools', calls: [at('c1', 'open_screen', { screen: 'Sharing', listId: '⟦L1⟧', showDeleted: null })] },
+      { stop: 'done' },
+    ]);
+    const { events } = await turn({ adapter, ...registry(), openList: { id: LIST, name: 'Groceries', role: 'owner' } });
+    expect(events.find(({ type }) => type === 'action')).toEqual({
+      type: 'action',
+      data: { id: 'c1', name: 'open_screen', args: { screen: 'Sharing', listId: LIST, showDeleted: null } },
+    });
   });
 });
 
@@ -403,7 +434,7 @@ describe('invalid calls', () => {
       },
       { stop: 'done' },
     ]);
-    const { events } = await turn({ adapter, isInvalid: (call) => problemOf(call) !== null });
+    const { events } = await turn({ adapter, resolve: registryResolve });
 
     expect(events.filter(({ type }) => type === 'status').map(({ data }) => data)).toEqual([
       { tool: 'set_theme' },
@@ -416,15 +447,21 @@ describe('invalid calls', () => {
 
 // Step 6: six calls wait for the user's tap, on the real registry over a database faked at `rpc`.
 describe('confirmation cards', () => {
-  const ME = 'u1';
+  const ME = 'aaaaaaaa-0000-4000-8000-000000000001';
   const LIST = '0b6f6d3e-6a43-4a8c-9a59-1f1f6f1f6f1f';
   const BOB = 'aaaaaaaa-0000-4000-8000-000000000002';
-  const SEEN = { lists: { [LIST]: 'Groceries' }, people: { [BOB]: 'Bob' } };
+  /** The map as earlier reads left it: ⟦L1⟧ Groceries, ⟦P1⟧ Bob. */
+  const HANDLES = (() => {
+    const map = new HandleMap();
+    map.handle('list', LIST, 'Groceries');
+    map.handle('person', BOB, 'Bob');
+    return map.toJSON();
+  })();
   const at = (id: string, name: string, input: unknown): ToolCall => ({ id, name, input });
-  const ADD = at('c1', 'add_items', { listId: LIST, titles: ['Milk'] });
-  const INVITE = at('c2', 'invite', { listId: LIST, userId: BOB, role: 'reader' });
+  const ADD = at('c1', 'add_items', { listId: '⟦L1⟧', titles: ['Milk'] });
+  const INVITE = at('c2', 'invite', { listId: '⟦L1⟧', userId: '⟦P1⟧', role: 'reader' });
   const THEME = at('c3', 'set_theme', { theme: 'night' });
-  const REMOVE = at('c4', 'remove_member', { listId: LIST, userId: BOB });
+  const REMOVE = at('c4', 'remove_member', { listId: '⟦L1⟧', userId: '⟦P1⟧' });
   const INVITE_CARD = {
     id: 'c2',
     kind: 'invite',
@@ -452,33 +489,27 @@ describe('confirmation cards', () => {
       if (fn === 'pending_invitations_of') return { data: [], error: null, status: 200 };
       return { data: null, error: null, status: 204 };
     });
-    const context = {
-      db: { rpc, from: jest.fn() } as never,
-      newId: () => '11111111-2222-4333-8444-555555555555',
-      userId: ME,
-      email: null,
-      turn: { searches: 0 },
-    };
-    return { runTool: (call: ToolCall) => registryTool(call, context), rpc };
+    return { ...registryOver({ rpc, from: jest.fn() }, ME), rpc };
   }
 
   const called = (rpc: jest.Mock, fn: string) => rpc.mock.calls.filter(([name]) => name === fn).length;
 
   /** Turn 1 pauses on `calls`; the returned conversation is what the app sends back. */
-  async function paused(calls: ToolCall[], more: { seen?: object; maxCalls?: number } = {}) {
+  async function paused(calls: ToolCall[], more: { maxCalls?: number } = {}) {
     const { adapter, seen } = scripted([{ stop: 'tools', calls }, { stop: 'done', text: 'Done.' }, { stop: 'done' }]);
     const db = database();
     const first = await turn({
       adapter,
+      resolve: db.resolve,
       runTool: db.runTool,
       cardFor,
-      conversation: conversationOf({ transcript: [], seen: more.seen ?? SEEN }),
+      conversation: conversationOf({ transcript: [], handles: HANDLES }),
       maxCalls: more.maxCalls,
     });
     return { adapter, seen, db, first };
   }
 
-  it('runs the ready calls once, in order, and pauses the waiting ones as cards drawn from seen', async () => {
+  it('runs the ready calls once, in order, and pauses the waiting ones as cards named from the map', async () => {
     const { seen, db, first } = await paused([ADD, INVITE, THEME, REMOVE]);
 
     expect(first.events.map(({ type }) => type)).toEqual(['status', 'status', 'status', 'action', 'status', 'confirm', 'done']);
@@ -512,6 +543,7 @@ describe('confirmation cards', () => {
     const { usage, recorded } = memoryUsage();
     const second = await turn({
       adapter,
+      resolve: db.resolve,
       runTool: db.runTool,
       cardFor,
       usage,
@@ -545,7 +577,7 @@ describe('confirmation cards', () => {
 
   it('cancels a waiting call without running it', async () => {
     const { adapter, db, first } = await paused([REMOVE]);
-    const second = await turn({ adapter, runTool: db.runTool, cardFor, conversation: first.done!.conversation, decisions: { c4: 'cancel' } });
+    const second = await turn({ adapter, resolve: db.resolve, runTool: db.runTool, cardFor, conversation: first.done!.conversation, decisions: { c4: 'cancel' } });
 
     expect(called(db.rpc, 'remove_member')).toBe(0);
     expect(second.events[0]).toEqual({ type: 'outcome', data: { id: 'c4', status: 'cancelled', code: null, message: 'the user cancelled' } });
@@ -555,7 +587,7 @@ describe('confirmation cards', () => {
   it("shows a confirmed call the database refuses as its refusal, in the card's outcome", async () => {
     const { adapter, first } = await paused([INVITE]);
     const refused = database({ invite_to_list: { data: null, error: { code: '22023', message: 'they already have this list' }, status: 400 } });
-    const second = await turn({ adapter, runTool: refused.runTool, cardFor, conversation: first.done!.conversation, decisions: { c2: 'confirm' } });
+    const second = await turn({ adapter, resolve: refused.resolve, runTool: refused.runTool, cardFor, conversation: first.done!.conversation, decisions: { c2: 'confirm' } });
 
     expect(second.events[0]).toEqual({
       type: 'outcome',
@@ -564,35 +596,55 @@ describe('confirmation cards', () => {
     expect(second.done?.wrote).toBe(false);
   });
 
-  it('answers a call whose ids are not in seen with look_up_first, and no card', async () => {
+  it('answers a call naming handles the map does not hold with look_up_first, and no card', async () => {
     const { adapter, seen } = scripted([{ stop: 'tools', calls: [INVITE] }, { stop: 'done' }]);
-    const { events } = await turn({ adapter, runTool: database().runTool, cardFor });
+    const db = database();
+    const { events } = await turn({ adapter, ...db, cardFor });
 
     expect(events.map(({ type }) => type)).not.toContain('confirm');
+    expect(events[0]).toEqual({ type: 'status', data: { tool: 'invite' } });
     expect(seen[1]).toEqual([
       {
         kind: 'results',
-        results: [{ callId: 'c2', content: { status: 'refused', code: 'look_up_first', message: 'look it up first with list_lists' }, isError: false }],
+        results: [{ callId: 'c2', content: { status: 'refused', code: 'look_up_first', message: 'read it again with list_lists' }, isError: false }],
       },
     ]);
   });
 
   it("takes the open list's name from the app, and a read earlier in the message counts", async () => {
-    const { adapter } = scripted([{ stop: 'tools', calls: [at('c1', 'list_members', { listId: LIST }), REMOVE] }]);
-    const { events, done } = await turn({
-      adapter,
-      runTool: database().runTool,
-      cardFor,
-      openList: { id: LIST, name: 'Groceries', role: 'owner' },
-    });
+    const remove = at('c4', 'remove_member', { listId: '⟦L1⟧', userId: '⟦P2⟧' });
+    const { adapter } = scripted([{ stop: 'tools', calls: [at('c1', 'list_members', { listId: '⟦L1⟧' }), remove] }]);
+    const db = database();
+    const { events, done } = await turn({ adapter, ...db, cardFor, openList: { id: LIST, name: 'Groceries', role: 'owner' } });
 
     expect(events.find(({ type }) => type === 'confirm')).toEqual({ type: 'confirm', data: { calls: [REMOVE_CARD] } });
-    expect(done?.conversation.seen).toEqual({ lists: { [LIST]: 'Groceries' }, people: { [ME]: 'Anna', [BOB]: 'Bob' } });
+    expect(done?.conversation.handles).toEqual({
+      entries: {
+        '⟦L1⟧': { kind: 'list', id: LIST, name: 'Groceries' },
+        '⟦P1⟧': { kind: 'person', id: ME, name: 'Anna' },
+        '⟦P2⟧': { kind: 'person', id: BOB, name: 'Bob' },
+      },
+      next: { L: 2, P: 3 },
+    });
+  });
+
+  // A waiting call keeps the model's input, handles and all, and is resolved again on Confirm.
+  it('resolves a confirmed call again, refusing it when its handle has gone from the map', async () => {
+    const { adapter, db, first } = await paused([REMOVE]);
+    const conversation = first.done!.conversation;
+    const without = { ...conversation, handles: { ...conversation.handles!, entries: { '⟦L1⟧': conversation.handles!.entries['⟦L1⟧'] } } };
+    const second = await turn({ adapter, ...db, cardFor, conversation: without, decisions: { c4: 'confirm' } });
+
+    expect(called(db.rpc, 'remove_member')).toBe(0);
+    expect(second.events[0]).toEqual({
+      type: 'outcome',
+      data: { id: 'c4', status: 'refused', code: 'look_up_first', message: 'read it again with list_members' },
+    });
   });
 
   it('cancels every waiting call when a message comes instead, before the message', async () => {
     const { adapter, seen, db, first } = await paused([INVITE, REMOVE]);
-    const second = await turn({ adapter, runTool: db.runTool, cardFor, conversation: first.done!.conversation, text: 'never mind' });
+    const second = await turn({ adapter, resolve: db.resolve, runTool: db.runTool, cardFor, conversation: first.done!.conversation, text: 'never mind' });
 
     const instead = { status: 'cancelled', message: 'the user wrote something else instead' };
     expect(second.events.slice(0, 2)).toEqual([
@@ -618,6 +670,7 @@ describe('confirmation cards', () => {
     const { adapter, seen, db, first } = await paused([INVITE]);
     const second = await turn({
       adapter,
+      resolve: db.resolve,
       runTool: db.runTool,
       cardFor,
       conversation: first.done!.conversation,
@@ -639,6 +692,7 @@ describe('confirmation cards', () => {
     const { adapter, seen, db, first } = await paused([INVITE], { maxCalls: 1 });
     const second = await turn({
       adapter,
+      resolve: db.resolve,
       runTool: db.runTool,
       cardFor,
       conversation: first.done!.conversation,
@@ -654,12 +708,109 @@ describe('confirmation cards', () => {
   it('stops at once when the session was revoked by the resume: error 42501, no done', async () => {
     const { adapter, seen, first } = await paused([INVITE, REMOVE]);
     const revoked = database({ invite_to_list: { data: null, error: { code: '42501', message: 'this device has been signed out' }, status: 403 } });
-    const second = await turn({ adapter, runTool: revoked.runTool, cardFor, conversation: first.done!.conversation, decisions: { c2: 'confirm', c4: 'confirm' } });
+    const second = await turn({ adapter, resolve: revoked.resolve, runTool: revoked.runTool, cardFor, conversation: first.done!.conversation, decisions: { c2: 'confirm', c4: 'confirm' } });
 
     expect(second.done).toBeUndefined();
     expect(second.events).toEqual([{ type: 'error', data: { code: '42501', message: 'this device has been signed out' } }]);
     expect(called(revoked.rpc, 'remove_member')).toBe(0);
     expect(seen).toHaveLength(1);
+  });
+});
+
+// Step 7a: the model reads and writes handles; the phone reads names.
+describe('handles', () => {
+  const LIST = '0b6f6d3e-6a43-4a8c-9a59-1f1f6f1f6f1f';
+  const ITEM = '7c1d2e3f-4a5b-4c6d-8e7f-000000000001';
+  /** ⟦L1⟧ Groceries, ⟦I1⟧ milk. */
+  const HANDLES = (() => {
+    const map = new HandleMap();
+    map.handle('list', LIST, 'Groceries');
+    map.handle('item', ITEM, 'milk');
+    return map.toJSON();
+  })();
+
+  /** A model that streams `pieces` as separate deltas, then stops. */
+  function streaming(pieces: string[]): ModelAdapter {
+    return {
+      id: 'scripted:test',
+      append: (transcript, add) => [...transcript, ...add],
+      validateTranscript: () => true,
+      async call({ transcript, add, onText }) {
+        for (const piece of pieces) onText(piece);
+        return {
+          transcript: [...transcript, ...add, { assistant: pieces.join('') }],
+          calls: [],
+          stop: 'done',
+          usage: { input: 1, output: 1, cacheRead: 0, cacheWrite: 0, costMicros: 1 },
+        };
+      },
+    };
+  }
+  const texts = (events: ChatEvent[]) => events.flatMap((event) => (event.type === 'text' ? [event.data.delta] : []));
+
+  it('swaps handles for names in the events, and leaves the transcript as the model wrote it', async () => {
+    const conversation = conversationOf({ transcript: [], handles: HANDLES });
+    const { events, done, logs } = await turn({ adapter: streaming(['Buy ⟦I1⟧ on ⟦L1⟧, not ⟦V1⟧ or ⟦L9⟧.']), conversation });
+
+    expect(texts(events).join('')).toBe('Buy milk on Groceries, not ⟦V1⟧ or ⟦L9⟧.');
+    const transcript = done?.conversation.transcript as { assistant?: string }[];
+    expect(transcript[transcript.length - 1]).toEqual({ assistant: 'Buy ⟦I1⟧ on ⟦L1⟧, not ⟦V1⟧ or ⟦L9⟧.' });
+    // The kept ones are counted, never logged.
+    expect(logs[logs.length - 1]).toMatch(/ kept_handles=2 /);
+    for (const line of logs) expect(line).not.toMatch(/⟦|milk|Groceries/);
+  });
+
+  it('holds a handle split across two deltas, and across three', async () => {
+    const conversation = conversationOf({ transcript: [], handles: HANDLES });
+    expect(texts((await turn({ adapter: streaming(['On ⟦L', '1⟧ there is ⟦', 'I', '1⟧']), conversation })).events)).toEqual([
+      'On ',
+      'Groceries there is ',
+      'milk',
+    ]);
+  });
+
+  it('flushes a partial handle at the end of the model call', async () => {
+    const conversation = conversationOf({ transcript: [], handles: HANDLES });
+    expect(texts((await turn({ adapter: streaming(['the end ⟦L']), conversation })).events)).toEqual(['the end ', '⟦L']);
+  });
+
+  it('swaps the fake model’s echo of a handle too: replies and asides are text events alike', async () => {
+    const conversation = conversationOf({ transcript: [], handles: HANDLES });
+    const { events, done } = await turn({ adapter: fakeAdapter(SETTINGS, async () => {}), text: 'add ⟦I1⟧', conversation });
+    expect(texts(events)).toEqual(['Fake echo: add milk']);
+    expect((done?.conversation.transcript as { text: string }[]).at(-1)).toEqual({ role: 'assistant', text: 'Fake echo: add ⟦I1⟧', calls: [] });
+  });
+
+  it("puts the open list in the map with the app's name, and names it by its handle alone", async () => {
+    const { adapter, seen } = scripted([{ stop: 'done' }]);
+    const conversation = conversationOf({ transcript: [], handles: HANDLES });
+    const { done } = await turn({ adapter, conversation, openList: { id: '0b6f6d3e-6a43-4a8c-9a59-000000000002', name: 'Party "now"', role: 'writer' } });
+
+    const context = seen[0].find((part) => part.kind === 'context') as { text: string };
+    expect(context.text).toContain('open list: ⟦L2⟧, role writer');
+    expect(context.text).not.toContain('Party');
+    expect(done?.conversation.handles?.entries['⟦L2⟧']).toEqual({ kind: 'list', id: '0b6f6d3e-6a43-4a8c-9a59-000000000002', name: 'Party "now"' });
+  });
+
+  it('gives an open list read before its own handle again', async () => {
+    const { adapter, seen } = scripted([{ stop: 'done' }]);
+    await turn({ adapter, conversation: conversationOf({ transcript: [], handles: HANDLES }), openList: { id: LIST, name: 'Groceries', role: 'owner' } });
+    expect((seen[0].find((part) => part.kind === 'context') as { text: string }).text).toContain('open list: ⟦L1⟧, role owner');
+  });
+
+  it(`ends a turn whose conversation passes ${MAX_CONVERSATION_BYTES} bytes with conversation_full, then done`, async () => {
+    const small = await turn({ adapter: scripted([{ stop: 'done' }]).adapter });
+    expect(small.events.map(({ type }) => type)).toEqual(['done']);
+
+    // Just under the cap as it comes in; the turn's own message takes it over.
+    const base = conversationOf({ transcript: [''] });
+    const padding = MAX_CONVERSATION_BYTES - 200 - conversationBytes(base);
+    const conversation = conversationOf({ transcript: ['x'.repeat(padding)] });
+    const { events, done } = await turn({ adapter: scripted([{ stop: 'done', text: 'Hi.' }]).adapter, conversation });
+
+    expect(events.map(({ type }) => type)).toEqual(['text', 'error', 'done']);
+    expect(events[1]).toEqual({ type: 'error', data: { code: 'conversation_full', message: 'This chat is long. Start a new one.' } });
+    expect(conversationBytes(done!.conversation)).toBeGreaterThan(MAX_CONVERSATION_BYTES);
   });
 });
 

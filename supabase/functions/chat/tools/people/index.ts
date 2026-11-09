@@ -1,5 +1,4 @@
-import { listIn, personIn } from '../cards/index.ts';
-import type { Named, Seen, Waiting } from '../cards/types.ts';
+import type { Named, Waiting } from '../cards/types.ts';
 import {
   invitationsOf,
   inviteToList,
@@ -10,10 +9,11 @@ import {
   setMemberRole,
   withdrawInvitation,
 } from '../db/index.ts';
+import type { HandleStore } from '../handles/types.ts';
 import { orNull } from '../schema/index.ts';
 import { readFailed, written } from '../tool/index.ts';
 import type { Tool } from '../tool/types.ts';
-import { LIST_ID, MAX_SEARCHES, MIN_QUERY, ROLE, USER_ID } from './constants.ts';
+import { INVITATION_ID, LIST_ID, MAX_SEARCHES, MIN_QUERY, ROLE, USER_ID } from './constants.ts';
 import type { InvitationRow, MemberRow } from './types.ts';
 
 /**
@@ -22,7 +22,8 @@ import type { InvitationRow, MemberRow } from './types.ts';
  *
  * **Every write here waits behind a card** (task 36 step 6, `cards/index.ts`): the three Sharing confirms
  * first, and invite and role change, which reach another person picked by a fuzzy name search. A card
- * needs its ids in `seen`, which the reads here and elsewhere fill; the database still decides.
+ * names its targets from the handles map, which the reads here and elsewhere fill (step 7a); the
+ * database still decides.
  */
 
 export const listMembers: Tool<{ listId: string }> = {
@@ -31,9 +32,9 @@ export const listMembers: Tool<{ listId: string }> = {
     strict: false,
     description:
       'Reads who is on a list and, for an owner, who has been invited and not answered yet. Returns ' +
-      '{ members: [{ userId, name, role, you }], invitations: [{ invitationId, userId, name, role, ' +
-      "createdAt }] }; you is true on the user's own row. invitations is empty unless the user owns " +
-      'the list.',
+      '{ members: [{ userId, role, you }], invitations: [{ invitationId, userId, role, createdAt }] }; ' +
+      "userId and invitationId are handles, and you is true on the user's own row. invitations is " +
+      'empty unless the user owns the list.',
     inputSchema: {
       type: 'object',
       properties: { listId: LIST_ID },
@@ -41,7 +42,7 @@ export const listMembers: Tool<{ listId: string }> = {
       additionalProperties: false,
     },
   },
-  async run({ listId }, { db, userId }) {
+  async run({ listId }, { db, userId, handles }) {
     const roster = await membersOf(db, listId);
     if (roster.error) return readFailed(roster);
 
@@ -51,7 +52,7 @@ export const listMembers: Tool<{ listId: string }> = {
     const own = rows.find((row) => row.user_id === userId);
     if (!own) {
       return {
-        content: { error: 'not_found', message: 'No list with this id is visible to the user.' },
+        content: { error: 'not_found', message: 'No list with this handle is visible to the user.' },
         isError: true,
         wrote: false,
       };
@@ -66,31 +67,26 @@ export const listMembers: Tool<{ listId: string }> = {
 
     // `displayNameFor` in `SharingScreen`: the email only stands in for a missing name.
     const members = rows.map((row) => ({
-      userId: row.user_id,
-      name: row.name ?? row.email,
+      userId: handles.handle('person', row.user_id, row.name ?? row.email),
       role: row.role,
       you: row.user_id === userId,
     }));
-    const seen: Seen = { people: {}, invitations: {} };
-    for (const member of members) seen.people![member.userId] = member.name;
-    for (const row of invitations) {
-      seen.people![row.user_id] = row.name;
-      seen.invitations![row.invitation_id] = { userId: row.user_id, listId };
-    }
-
+    // The list came in as a handle, so the map holds it; an invitation's entry names it by that handle.
+    const list = handles.handleOf('list', listId) as string;
     return {
       content: {
         members,
-        invitations: invitations.map((row) => ({
-          invitationId: row.invitation_id,
-          userId: row.user_id,
-          name: row.name,
-          role: row.role,
-          createdAt: row.created_at,
-        })),
+        invitations: invitations.map((row) => {
+          const person = handles.handle('person', row.user_id, row.name);
+          return {
+            invitationId: handles.invitation(row.invitation_id, list, person),
+            userId: person,
+            role: row.role,
+            createdAt: row.created_at,
+          };
+        }),
       },
       wrote: false,
-      seen,
     };
   },
 };
@@ -103,14 +99,14 @@ export const findPeople: Tool<{ query: string; listId: string | null }> = {
       'Finds up to 5 other people whose name contains the query, by name only. The query needs at ' +
       `least ${MIN_QUERY} characters; at most ${MAX_SEARCHES} searches a turn. With a list the user ` +
       'owns, its members and the people already invited to it are left out. Returns { people: [{ ' +
-      'userId, name, exact }] }: exact is true when the whole name is the query, ignoring case. One ' +
-      'exact match is the person meant, even when other names contain the query.',
+      'userId, exact }] }: userId is a handle, and exact is true when the whole name is the query, ' +
+      'ignoring case. One exact match is the person meant, even when other names contain the query.',
     inputSchema: {
       type: 'object',
       properties: {
         query: { type: 'string', description: `Part of the name, at least ${MIN_QUERY} characters.` },
         listId: orNull(
-          { type: 'string', format: 'uuid' },
+          { type: 'string', pattern: LIST_ID.pattern },
           'The list the person is to be invited to, or null when not inviting.'
         ),
       },
@@ -120,7 +116,7 @@ export const findPeople: Tool<{ query: string; listId: string | null }> = {
   },
   check: ({ query }) =>
     query.trim().length < MIN_QUERY ? `query must have at least ${MIN_QUERY} characters` : null,
-  async run({ query, listId }, { db, turn }) {
+  async run({ query, listId }, { db, turn, handles }) {
     if (turn.searches >= MAX_SEARCHES) {
       return {
         content: {
@@ -139,8 +135,11 @@ export const findPeople: Tool<{ query: string; listId: string | null }> = {
     // The search is a substring one, so a full name typed finds longer names too ("Celina Test" finds
     // "Celina Tester"), and every model but Sonnet asked which one was meant (task 36 step 4, run 3).
     const typed = nameKey(query);
-    const people = rows.map((row) => ({ userId: row.user_id, name: row.name, exact: nameKey(row.name) === typed }));
-    return { content: { people }, wrote: false, seen: { people: Object.fromEntries(rows.map((row) => [row.user_id, row.name])) } };
+    const people = rows.map((row) => ({
+      userId: handles.handle('person', row.user_id, row.name),
+      exact: nameKey(row.name) === typed,
+    }));
+    return { content: { people }, wrote: false };
   },
 };
 
@@ -150,20 +149,20 @@ function nameKey(name: string): string {
 }
 
 /**
- * A card on one list and one person, from `seen`: the read to make first when either is missing.
- * `personFrom` names the read that finds this person — `find_people` for someone not on the list yet,
- * `list_members` for someone on it.
+ * A card on one list and one person, named from the map. `resolve` has already refused a handle the
+ * map doesn't hold, so the reads named here are only a guard. `personFrom` names the read that finds
+ * this person — `find_people` for someone not on the list yet, `list_members` for someone on it.
  */
 function listAndPerson(
-  seen: Seen,
+  handles: HandleStore,
   listId: string,
   userId: string,
   personFrom: string,
   card: (list: Named, person: Named) => Waiting
 ): Waiting {
-  const list = listIn(seen, listId);
+  const list = handles.named('list', listId);
   if (!list) return { lookUp: 'list_lists' };
-  const person = personIn(seen, userId);
+  const person = handles.named('person', userId);
   if (!person) return { lookUp: personFrom };
   return card(list, person);
 }
@@ -184,8 +183,9 @@ export const invite: Tool<{ listId: string; userId: string; role: string }> = {
       additionalProperties: false,
     },
   },
-  card: ({ listId, userId, role }, seen) =>
-    listAndPerson(seen, listId, userId, 'find_people', (list, person) => ({
+  lookUp: { P: 'find_people' },
+  card: ({ listId, userId, role }, handles) =>
+    listAndPerson(handles, listId, userId, 'find_people', (list, person) => ({
       card: { kind: 'invite', list, person, role: roleOf(role) },
     })),
   run: ({ listId, userId, role }, { db }) => written(inviteToList(db, listId, userId, role)),
@@ -205,8 +205,8 @@ export const setMemberRoleTool: Tool<{ listId: string; userId: string; role: str
       additionalProperties: false,
     },
   },
-  card: ({ listId, userId, role }, seen) =>
-    listAndPerson(seen, listId, userId, 'list_members', (list, person) => ({
+  card: ({ listId, userId, role }, handles) =>
+    listAndPerson(handles, listId, userId, 'list_members', (list, person) => ({
       card: { kind: 'set_role', list, person, role: roleOf(role) },
     })),
   run: ({ listId, userId, role }, { db }) => written(setMemberRole(db, listId, userId, role)),
@@ -226,8 +226,8 @@ export const removeMemberTool: Tool<{ listId: string; userId: string }> = {
       additionalProperties: false,
     },
   },
-  card: ({ listId, userId }, seen) =>
-    listAndPerson(seen, listId, userId, 'list_members', (list, person) => ({
+  card: ({ listId, userId }, handles) =>
+    listAndPerson(handles, listId, userId, 'list_members', (list, person) => ({
       card: { kind: 'remove_member', list, person, role: null },
     })),
   run: ({ listId, userId }, { db }) => written(removeMember(db, listId, userId)),
@@ -247,8 +247,8 @@ export const leaveListTool: Tool<{ listId: string }> = {
       additionalProperties: false,
     },
   },
-  card: ({ listId }, seen) => {
-    const list = listIn(seen, listId);
+  card: ({ listId }, handles) => {
+    const list = handles.named('list', listId);
     return list ? { card: { kind: 'leave_list', list, person: null, role: null } } : { lookUp: 'list_lists' };
   },
   run: ({ listId }, { db }) => written(leaveList(db, listId)),
@@ -265,22 +265,20 @@ export const withdrawInvitationTool: Tool<{ listId: string; invitationId: string
       type: 'object',
       properties: {
         listId: LIST_ID,
-        invitationId: { type: 'string', format: 'uuid', description: 'An invitation id from list_members.' },
+        invitationId: INVITATION_ID,
       },
       required: ['listId', 'invitationId'],
       additionalProperties: false,
     },
   },
+  lookUp: { V: 'list_members' },
   // The card names the invitation's own list and person, as `list_members` read them: the call sends
   // the invitation alone, so the model's `listId` is not what would happen, and is not shown.
-  card: ({ invitationId }, seen) => {
-    const invitation = seen.invitations?.[invitationId];
-    if (!invitation) return { lookUp: 'list_members' };
-    const list = listIn(seen, invitation.listId);
-    if (!list) return { lookUp: 'list_lists' };
-    const person = personIn(seen, invitation.userId);
-    if (!person) return { lookUp: 'list_members' };
-    return { card: { kind: 'withdraw_invitation', list, person, role: null } };
+  card: ({ invitationId }, handles) => {
+    const invitation = handles.invitationOf(invitationId);
+    return invitation
+      ? { card: { kind: 'withdraw_invitation', list: invitation.list, person: invitation.person, role: null } }
+      : { lookUp: 'list_members' };
   },
   run: ({ invitationId }, { db }) => written(withdrawInvitation(db, invitationId)),
 };

@@ -1,9 +1,8 @@
-import type { Seen } from '../cards/types.ts';
-import { decodeCursor, encodeCursor } from '../cursor/index.ts';
 import { PAGE } from '../db/constants.ts';
 import * as db from '../db/index.ts';
 import type { Db } from '../db/types.ts';
-import { cardFor, runTool } from '../index.ts';
+import { HandleMap } from '../handles/index.ts';
+import { cardFor, resolve, runTool } from '../index.ts';
 
 /** The database faked at the query-function seam; `db/index.test.ts` checks the queries themselves. */
 jest.mock('../db/index.ts', () => {
@@ -20,17 +19,44 @@ jest.mock('../db/index.ts', () => {
 });
 
 const DB = {} as Db;
-const context = { db: DB, newId: () => 'unused', userId: 'u1', email: null, turn: { searches: 0 } };
 const LIST = '0b6f6d3e-6a43-4a8c-9a59-1f1f6f1f6f1f';
 const ACTOR = 'aaaaaaaa-0000-4000-8000-000000000002';
 const INVITATION = 'cccccccc-0000-4000-8000-000000000001';
 const AT = '2026-10-28T09:00:00.123456+00:00';
+const UUID = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/;
+
+let handles: HandleMap;
+beforeEach(() => {
+  jest.clearAllMocks();
+  handles = new HandleMap();
+});
 
 const ok = (data: unknown) => Promise.resolve({ data, error: null, status: 200 });
 const failure = (status: number, code: string, message: string) =>
   Promise.resolve({ data: null, error: { code, message }, status });
 
-const call = (name: string, input: unknown) => runTool({ id: 'call_1', name, input }, context);
+/** One call as the loop makes it: resolved against the map, then run. */
+async function call(name: string, input: unknown) {
+  const resolution = resolve({ id: 'call_1', name, input }, handles);
+  if (!resolution.ok) {
+    return { result: { callId: 'call_1', content: resolution.content, isError: resolution.isError }, wrote: false };
+  }
+  return runTool(resolution, { db: DB, newId: () => 'unused', userId: 'u1', email: null, turn: { searches: 0 }, handles });
+}
+
+/** The model's part carries no id and none of these names (design point 1). */
+function blind(content: unknown, ...names: string[]) {
+  const text = JSON.stringify(content);
+  expect(text).not.toMatch(UUID);
+  for (const name of names) expect(text).not.toContain(name);
+}
+
+/** Bob's invitation to Groceries, as `list_notifications` would have put it in the map: ⟦V1⟧. */
+function invited(): string {
+  const list = handles.handle('list', LIST, 'Groceries');
+  const person = handles.handle('person', ACTOR, 'Bob');
+  return handles.invitation(INVITATION, list, person);
+}
 
 function row(n: number, overrides: Record<string, unknown> = {}) {
   return {
@@ -50,37 +76,40 @@ function row(n: number, overrides: Record<string, unknown> = {}) {
   };
 }
 
-beforeEach(() => jest.clearAllMocks());
-
 describe('list_notifications', () => {
-  it('maps each kind, and reads page 1 without marking anything read', async () => {
+  it('maps each kind by handles, and reads page 1 without marking anything read', async () => {
+    const OTHER = 'aaaaaaaa-0000-4000-8000-000000000009';
     jest.mocked(db.notificationPage).mockReturnValue(
       ok([
         row(1, { kind: 'list_invitation', invitation_id: INVITATION, role: 'writer', status: 'pending', available: true }),
         row(2, { read_at: AT }),
-        row(3, { kind: 'invitation_declined' }),
+        row(3, { kind: 'invitation_declined', actor_id: OTHER, actor_name: 'Carol' }),
       ]) as never
     );
 
     const { result, wrote } = await call('list_notifications', { after: null });
 
     expect(db.notificationPage).toHaveBeenCalledWith(DB, null);
+    // The notification's own id goes: no tool takes it.
     expect(result.content).toEqual({
       notifications: [
         {
-          id: row(1).id,
           kind: 'list_invitation',
           createdAt: AT,
           read: false,
-          actor: { userId: ACTOR, name: 'Bob' },
-          list: { id: LIST, name: 'Groceries' },
-          invitation: { id: INVITATION, role: 'writer', status: 'pending', available: true },
+          actor: '⟦P1⟧',
+          list: '⟦L1⟧',
+          invitation: { id: '⟦V1⟧', role: 'writer', status: 'pending', available: true },
         },
-        expect.objectContaining({ id: row(2).id, kind: 'invitation_accepted', read: true, invitation: null }),
-        expect.objectContaining({ id: row(3).id, kind: 'invitation_declined', read: false, invitation: null }),
+        { kind: 'invitation_accepted', createdAt: AT, read: true, actor: '⟦P1⟧', list: '⟦L1⟧', invitation: null },
+        { kind: 'invitation_declined', createdAt: AT, read: false, actor: '⟦P2⟧', list: '⟦L1⟧', invitation: null },
       ],
       next: null,
     });
+    blind(result.content, 'Bob', 'Carol', 'Groceries');
+    // The other half: each list and person, and each invitation with both.
+    expect(handles.invitationOf(INVITATION)).toEqual({ list: { id: LIST, name: 'Groceries' }, person: { id: ACTOR, name: 'Bob' } });
+    expect(handles.named('person', OTHER)).toEqual({ id: OTHER, name: 'Carol' });
     expect(wrote).toBe(false);
   });
 
@@ -89,48 +118,28 @@ describe('list_notifications', () => {
       ok([row(1, { kind: 'list_renamed' }), row(2, { kind: 'list_invitation' }), row(3)]) as never
     );
     const { result } = await call('list_notifications', { after: null });
-    expect((result.content as { notifications: { id: string }[] }).notifications.map(({ id }) => id)).toEqual([row(3).id]);
+    expect((result.content as { notifications: { kind: string }[] }).notifications.map(({ kind }) => kind)).toEqual([
+      'invitation_accepted',
+    ]);
   });
 
-  it('takes the cursor from the rows as read, dropped ones included, and pages on from it', async () => {
+  it('takes the next handle from the rows as read, dropped ones included, and pages on from it', async () => {
     const rows = Array.from({ length: PAGE }, (_, n) => row(n, n === PAGE - 1 ? { kind: 'list_renamed' } : {}));
     jest.mocked(db.notificationPage).mockReturnValue(ok(rows) as never);
 
     const { result } = await call('list_notifications', { after: null });
     const { next } = result.content as { next: string };
-    expect(decodeCursor(next, 'notifications')).toEqual({ at: AT, id: rows[PAGE - 1].id });
+    expect(handles.entry(next)).toEqual({ kind: 'page', stream: 'notifications', at: AT, id: rows[PAGE - 1].id });
 
     await call('list_notifications', { after: next });
     expect(db.notificationPage).toHaveBeenLastCalledWith(DB, { at: AT, id: rows[PAGE - 1].id });
   });
 
-  it("refuses a cursor of another stream", async () => {
-    const after = encodeCursor('blocked', { at: AT, id: ACTOR });
+  it('refuses a next handle of another stream', async () => {
+    const after = handles.page('blocked', { at: AT, id: ACTOR });
     const { result } = await call('list_notifications', { after });
     expect(result.isError).toBe(true);
     expect(db.notificationPage).not.toHaveBeenCalled();
-  });
-});
-
-describe('seen', () => {
-  it('takes each notification’s list and person, and each invitation with both', async () => {
-    const OTHER = 'aaaaaaaa-0000-4000-8000-000000000009';
-    jest.mocked(db.notificationPage).mockReturnValue(
-      ok([
-        row(1, { kind: 'list_invitation', invitation_id: INVITATION, role: 'writer', status: 'pending', available: true }),
-        row(2, { actor_id: OTHER, actor_name: 'Carol', list_name: 'Groceries' }),
-      ]) as never
-    );
-    expect((await call('list_notifications', { after: null })).seen).toEqual({
-      lists: { [LIST]: 'Groceries' },
-      people: { [ACTOR]: 'Bob', [OTHER]: 'Carol' },
-      invitations: { [INVITATION]: { userId: ACTOR, listId: LIST } },
-    });
-  });
-
-  it('takes the blocked people', async () => {
-    jest.mocked(db.blockedPage).mockReturnValue(ok([{ user_id: ACTOR, name: 'Bob', blocked_at: AT }]) as never);
-    expect((await call('list_blocked_people', { after: null })).seen).toEqual({ people: { [ACTOR]: 'Bob' } });
   });
 });
 
@@ -140,27 +149,29 @@ describe('answer_invitation', () => {
     ['decline', db.declineInvitation],
     ['block', db.blockInviter],
   ])('%s makes its own call', async (answer, query) => {
+    const invitation = invited();
     jest.mocked(query).mockReturnValue(ok(answer === 'accept' ? LIST : null) as never);
-    const { result, wrote } = await call('answer_invitation', { invitationId: INVITATION, answer });
+    const { result, wrote } = await call('answer_invitation', { invitationId: invitation, answer });
 
     expect(query).toHaveBeenCalledWith(DB, INVITATION);
+    // An accept hands back the joined list's handle, the invitation's own.
     expect(result.content).toEqual({
       status: 'applied',
       code: null,
       message: null,
-      listId: answer === 'accept' ? LIST : null,
+      listId: answer === 'accept' ? '⟦L1⟧' : null,
     });
     expect(wrote).toBe(true);
   });
 
   it("keeps the database's own words for a limit, with no listId", async () => {
     jest.mocked(db.acceptInvitation).mockReturnValue(failure(400, 'LM002', 'they are already on 1000 lists') as never);
-    const { result } = await call('answer_invitation', { invitationId: INVITATION, answer: 'accept' });
+    const { result } = await call('answer_invitation', { invitationId: invited(), answer: 'accept' });
     expect(result.content).toEqual({ status: 'refused', code: 'LM002', message: 'they are already on 1000 lists', listId: null });
   });
 
   it('refuses an answer outside the three', async () => {
-    const { result } = await call('answer_invitation', { invitationId: INVITATION, answer: 'maybe' });
+    const { result } = await call('answer_invitation', { invitationId: invited(), answer: 'maybe' });
     expect(result.isError).toBe(true);
     expect(db.acceptInvitation).not.toHaveBeenCalled();
   });
@@ -168,8 +179,10 @@ describe('answer_invitation', () => {
 
 // Task 36 step 6: only a block waits, as the Notifications screen confirms only a block.
 describe("answer_invitation's card", () => {
-  const SEEN: Seen = { people: { [ACTOR]: 'Bob' }, invitations: { [INVITATION]: { userId: ACTOR, listId: LIST } } };
-  const at = (answer: string, seen = SEEN) => cardFor({ id: 'call_1', name: 'answer_invitation', input: { invitationId: INVITATION, answer } }, seen);
+  const at = (answer: string) => {
+    const resolution = resolve({ id: 'call_1', name: 'answer_invitation', input: { invitationId: invited(), answer } }, handles);
+    return resolution.ok ? cardFor(resolution, handles) : resolution.content;
+  };
 
   it('a block waits, naming the person who sent the invitation', () => {
     expect(at('block')).toEqual({ card: { kind: 'block', list: null, person: { id: ACTOR, name: 'Bob' }, role: null } });
@@ -180,13 +193,16 @@ describe("answer_invitation's card", () => {
     expect(at('decline')).toBeNull();
   });
 
-  it('a block of an invitation not in seen names list_notifications', () => {
-    expect(at('block', { people: { [ACTOR]: 'Bob' }, invitations: {} })).toEqual({ lookUp: 'list_notifications' });
+  it('a block of an invitation the map does not hold is refused with look_up_first', () => {
+    const resolution = resolve({ id: 'call_1', name: 'answer_invitation', input: { invitationId: '⟦V9⟧', answer: 'block' } }, handles);
+    expect(resolution).toEqual(
+      expect.objectContaining({ ok: false, content: { status: 'refused', code: 'look_up_first', message: 'read it again with list_notifications' } })
+    );
   });
 });
 
 describe('list_blocked_people and unblock_person', () => {
-  it('reads a page of blocked people, with a cursor from a full one', async () => {
+  it('reads a page of blocked people by handle, with a next handle from a full one', async () => {
     const rows = Array.from({ length: PAGE }, (_, n) => ({
       user_id: `aaaaaaaa-0000-4000-8000-${String(n).padStart(12, '0')}`,
       name: `Person ${n}`,
@@ -198,13 +214,15 @@ describe('list_blocked_people and unblock_person', () => {
     const content = result.content as { people: unknown[]; next: string };
 
     expect(db.blockedPage).toHaveBeenCalledWith(DB, null);
-    expect(content.people[0]).toEqual({ userId: rows[0].user_id, name: 'Person 0', blockedAt: AT });
-    expect(decodeCursor(content.next, 'blocked')).toEqual({ at: AT, id: rows[PAGE - 1].user_id });
+    expect(content.people[0]).toEqual({ userId: '⟦P1⟧', blockedAt: AT });
+    expect(handles.entry(content.next)).toEqual({ kind: 'page', stream: 'blocked', at: AT, id: rows[PAGE - 1].user_id });
+    blind(content, 'Person');
   });
 
-  it('unblocks by user id', async () => {
+  it('unblocks by the person’s handle', async () => {
+    const person = handles.handle('person', ACTOR, 'Bob');
     jest.mocked(db.unblockUser).mockReturnValue(ok(null) as never);
-    const { result, wrote } = await call('unblock_person', { userId: ACTOR });
+    const { result, wrote } = await call('unblock_person', { userId: person });
     expect(db.unblockUser).toHaveBeenCalledWith(DB, ACTOR);
     expect(result.content).toEqual({ status: 'applied', code: null, message: null });
     expect(wrote).toBe(true);

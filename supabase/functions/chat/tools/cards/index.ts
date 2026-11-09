@@ -1,68 +1,19 @@
-import { MAX_SEEN, SEEN_KINDS } from './constants.ts';
-import type { Named, Seen } from './types.ts';
-
 /**
  * Confirmation cards (task 36 step 6, D6): six calls wait for the user's tap instead of running —
  * the four the UI confirms first (remove a member, leave a list, withdraw an invitation, block), and
  * invite and role change, which reach another person picked by a fuzzy name search. Everything else
  * runs at once.
  *
- * **A card names its targets from `seen`, never from the model.** The model passes ids; the names on
- * the card are the ones the database gave the read tools earlier in the conversation, and the open
- * list's from the app's context (the owner's call, 2026-11-02). A card is the user's check on the
- * model, so it must not repeat the model's claim. An id not in `seen` — never read, or lifted from
- * text someone planted — gets `look_up_first` and no card. Names in `seen` can be stale (renamed
- * since); the database still decides.
+ * **A card names its targets from the handles map, never from the model** (step 7a, design point 6).
+ * The model passes handles; the names on the card are the ones the database gave the read tools
+ * earlier in the conversation, and the open list's from the app's context (the owner's call,
+ * 2026-11-02). A card is the user's check on the model, so it must not repeat the model's claim. A
+ * handle the map doesn't hold — never read, dropped, or lifted from text someone planted — is refused
+ * with `look_up_first` before any card. Names in the map can be stale (renamed since); the database
+ * still decides.
  */
 
+/** A call naming a handle the chat no longer knows, or never read: the read that gives it again. */
 export function lookUpFirst(tool: string) {
-  return { status: 'refused', code: 'look_up_first', message: `look it up first with ${tool}` } as const;
-}
-
-export function listIn(seen: Seen, id: string): Named | null {
-  const name = seen.lists?.[id];
-  return name === undefined ? null : { id, name };
-}
-
-export function personIn(seen: Seen, id: string): Named | null {
-  const name = seen.people?.[id];
-  return name === undefined ? null : { id, name };
-}
-
-export function sizeOf(seen: Seen): number {
-  return SEEN_KINDS.reduce((total, kind) => total + Object.keys(seen[kind] ?? {}).length, 0);
-}
-
-/**
- * `seen` with `more` added. An id seen again moves to the end of its map, the newest. Past
- * `MAX_SEEN` in all, the oldest entries go — the first of whichever map is largest, one at a time:
- * the three maps keep no shared order, and the largest holds the most old entries. Object keys keep
- * their insertion order through JSON, since an id is never an integer-like string.
- */
-export function remember(seen: Seen, more: Seen | undefined): Seen {
-  if (!more) return seen;
-  const next: Record<(typeof SEEN_KINDS)[number], Record<string, unknown>> = {
-    lists: { ...seen.lists },
-    people: { ...seen.people },
-    invitations: { ...seen.invitations },
-  };
-  for (const kind of SEEN_KINDS) {
-    for (const [id, value] of Object.entries(more[kind] ?? {})) {
-      delete next[kind][id];
-      next[kind][id] = value;
-    }
-  }
-
-  let total = SEEN_KINDS.reduce((sum, kind) => sum + Object.keys(next[kind]).length, 0);
-  while (total > MAX_SEEN) {
-    const largest = SEEN_KINDS.reduce((a, b) => (Object.keys(next[b]).length > Object.keys(next[a]).length ? b : a));
-    delete next[largest][Object.keys(next[largest])[0]];
-    total -= 1;
-  }
-
-  const kept: Seen = {};
-  for (const kind of SEEN_KINDS) {
-    if (Object.keys(next[kind]).length > 0) (kept as Record<string, unknown>)[kind] = next[kind];
-  }
-  return kept;
+  return { status: 'refused', code: 'look_up_first', message: `read it again with ${tool}` } as const;
 }

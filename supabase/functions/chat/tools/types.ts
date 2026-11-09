@@ -1,8 +1,22 @@
+import type { ToolCall } from '../adapters/types.ts';
 import type { ToolResult } from '../protocol/types.ts';
-import type { Seen } from './cards/types.ts';
 
-/** A device action for the app to apply, as the `action` event carries it. */
+/** A device action for the app to apply, as the `action` event carries it: its arguments resolved. */
 export type DeviceAction = { id: string; name: string; args: unknown };
 
-/** One call's result, whether it wrote, its device action, and what a read added to `seen`. */
-export type Ran = { result: ToolResult; wrote: boolean; action?: DeviceAction; seen?: Seen };
+/** One call's result, whether it wrote, and its device action. */
+export type Ran = { result: ToolResult; wrote: boolean; action?: DeviceAction };
+
+/**
+ * A call after `resolve`: its input with every handle turned into a real id or a name, ready for its
+ * card and its run; or why it cannot run, as the result the model reads. `invalid` marks a call the
+ * model got wrong — no such tool, or an input refused — which its `status` event says.
+ */
+export type Resolution =
+  | { ok: true; call: ToolCall; input: unknown }
+  | { ok: false; call: ToolCall; content: unknown; isError: boolean; invalid: boolean };
+
+export type Resolved = Extract<Resolution, { ok: true }>;
+
+/** Why `resolve` refused a call: the content the model reads, and whether the call was the model's mistake. */
+export type Refusal = { content: unknown; isError: boolean; invalid: boolean };

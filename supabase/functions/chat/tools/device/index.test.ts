@@ -1,26 +1,38 @@
-import { runTool } from '../index.ts';
+import { HandleMap } from '../handles/index.ts';
+import { resolve, runTool } from '../index.ts';
 
-/** Device tools run nothing here: no database at all, so a context with none proves it. */
-const context = { db: {} as never, newId: () => 'unused', userId: 'u1', email: null, turn: { searches: 0 } };
 const LIST = '0b6f6d3e-6a43-4a8c-9a59-1f1f6f1f6f1f';
 
-const call = (name: string, input: unknown) => runTool({ id: 'call_9', name, input }, context);
+/** The open list, ⟦L1⟧, as the loop puts it in the map. */
+const handles = new HandleMap();
+handles.handle('list', LIST, 'Groceries');
+
+/** Device tools run nothing here: no database at all, so a context with none proves it. */
+const context = { db: {} as never, newId: () => 'unused', userId: 'u1', email: null, turn: { searches: 0 }, handles };
+
+async function call(name: string, input: unknown) {
+  const resolution = resolve({ id: 'call_9', name, input }, handles);
+  if (!resolution.ok) {
+    return { result: { callId: 'call_9', content: resolution.content, isError: resolution.isError }, wrote: false };
+  }
+  return runTool(resolution, context);
+}
 
 describe('the device actions', () => {
   it.each([
-    ['set_theme', { theme: 'night' }],
-    ['set_sort', { listId: null, todo: null, az: 'asc', date: 'desc' }],
-    ['set_sort', { listId: LIST, todo: 'first', az: null, date: 'asc' }],
-    ['open_screen', { screen: 'ListDetail', listId: LIST, showDeleted: true }],
-    ['open_screen', { screen: 'Notifications', listId: null, showDeleted: null }],
-    // Passed on as given: the app ignores a list id and a bin flag where a screen takes none.
-    ['open_screen', { screen: 'Account', listId: LIST, showDeleted: false }],
-    ['open_site_page', { page: 'privacy' }],
-  ])('%s %j goes to the app as given', async (name, input) => {
+    ['set_theme', { theme: 'night' }, { theme: 'night' }],
+    ['set_sort', { listId: null, todo: null, az: 'asc', date: 'desc' }, { listId: null, todo: null, az: 'asc', date: 'desc' }],
+    ['set_sort', { listId: '⟦L1⟧', todo: 'first', az: null, date: 'asc' }, { listId: LIST, todo: 'first', az: null, date: 'asc' }],
+    ['open_screen', { screen: 'ListDetail', listId: '⟦L1⟧', showDeleted: true }, { screen: 'ListDetail', listId: LIST, showDeleted: true }],
+    ['open_screen', { screen: 'Notifications', listId: null, showDeleted: null }, { screen: 'Notifications', listId: null, showDeleted: null }],
+    // Passed on: the app ignores a list id and a bin flag where a screen takes none.
+    ['open_screen', { screen: 'Account', listId: '⟦L1⟧', showDeleted: false }, { screen: 'Account', listId: LIST, showDeleted: false }],
+    ['open_site_page', { page: 'privacy' }, { page: 'privacy' }],
+  ])('%s %j goes to the app with its arguments resolved: a list by its real id', async (name, input, args) => {
     expect(await call(name, input)).toEqual({
       result: { callId: 'call_9', content: { status: 'sent_to_device' }, isError: false },
       wrote: false,
-      action: { id: 'call_9', name, args: input },
+      action: { id: 'call_9', name, args },
     });
   });
 
@@ -30,10 +42,11 @@ describe('the device actions', () => {
     ['Sharing without a list', 'open_screen', { screen: 'Sharing', listId: null, showDeleted: null }],
     ['a theme outside the three', 'set_theme', { theme: 'dark' }],
     ['a screen the app does not have', 'open_screen', { screen: 'Settings', listId: null, showDeleted: null }],
+    ['a real list id in place of its handle', 'open_screen', { screen: 'ListDetail', listId: LIST, showDeleted: null }],
   ])('refuses %s, and sends nothing', async (_, name, input) => {
     const ran = await call(name, input);
     expect(ran.result).toEqual(expect.objectContaining({ isError: true, content: expect.objectContaining({ error: 'invalid_input' }) }));
-    expect(ran.action).toBeUndefined();
+    expect('action' in ran && ran.action).toBeFalsy();
   });
 });
 

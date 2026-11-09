@@ -1,13 +1,14 @@
 import type { ToolSpec } from '../../adapters/types.ts';
 import { orNull } from '../schema/index.ts';
 import type { Tool } from '../tool/types.ts';
-import { DIRECTION, NEEDS_LIST, SCREENS, SENT } from './constants.ts';
+import { DIRECTION, LIST_HANDLE, NEEDS_LIST, SCREENS, SENT } from './constants.ts';
 
 /**
  * The device actions, in the order the registry declares them: settings and moves that live on the
  * phone, not in the database — the theme, the sorts, which screen is open, the site pages. `chat` runs
  * none of them. The loop sends each call to the app as an `action` event the moment the model makes
- * it, and the model hears `sent_to_device`; the app applies it at once (step 5).
+ * it, and the model hears `sent_to_device`; the app applies it at once (step 5). The event carries the
+ * arguments after `resolve` (step 7a): a list handle becomes the list's real id, which the app needs.
  *
  * **The chat cannot sign out, sign out everywhere or delete the account** (task 36 step 6, request
  * 6): those tools are gone from the catalogue, not put behind a card, so no card, prompt or planted
@@ -52,10 +53,7 @@ export const setSort = deviceTool<{
     inputSchema: {
       type: 'object',
       properties: {
-        listId: orNull(
-          { type: 'string', format: 'uuid' },
-          "A list id to sort that list's items, or null to sort the lists."
-        ),
+        listId: orNull(LIST_HANDLE, "A list handle to sort that list's items, or null to sort the lists."),
         todo: orNull(
           { type: 'string', enum: ['first', 'last'] },
           'first, last, or null for off. Must be null when listId is null.'
@@ -91,10 +89,7 @@ export const openScreen = deviceTool<{
       type: 'object',
       properties: {
         screen: { type: 'string', enum: SCREENS, description: 'The screen to open.' },
-        listId: orNull(
-          { type: 'string', format: 'uuid' },
-          'The list to open: required for ListDetail and Sharing, ignored by the others.'
-        ),
+        listId: orNull(LIST_HANDLE, 'The list to open, by its handle: required for ListDetail and Sharing, ignored by the others.'),
         showDeleted: orNull(
           { type: 'boolean' },
           "true opens the screen's bin instead of its live rows. Lists and ListDetail only; null elsewhere."

@@ -1,14 +1,14 @@
-import type { Seen } from '../cards/types.ts';
-import { decodeCursor } from '../cursor/index.ts';
 import { addItem, itemPage, likePattern, listOne, renameItem, setItemDeleted, setItemDone } from '../db/index.ts';
 import type { DbResult, ItemRow, MembershipRow } from '../db/types.ts';
+import type { Page } from '../handles/types.ts';
+import { AFTER } from '../lists/constants.ts';
 import { badCursor } from '../lists/index.ts';
 import { writeStatus } from '../outcome/index.ts';
 import type { WriteStatus } from '../outcome/types.ts';
 import { nullable } from '../schema/index.ts';
-import { item, list, nextOf, readFailed, trimmed } from '../tool/index.ts';
+import { item, list, nameProblem, nextOf, readFailed, trimmed } from '../tool/index.ts';
 import type { Tool, ToolOutput } from '../tool/types.ts';
-import { ITEM_ID, MAX_IDS, MAX_TITLES } from './constants.ts';
+import { ITEM_ID, LIST_ID, MAX_IDS, MAX_TITLES } from './constants.ts';
 
 /**
  * The item tools, in the order the registry declares them.
@@ -16,53 +16,54 @@ import { ITEM_ID, MAX_IDS, MAX_TITLES } from './constants.ts';
  * **Batch tools run their calls one by one, in order**, each the single-row call the app makes. A
  * refusal on one does not stop the rest; a revoked session does, by throwing `SessionRevoked` out of
  * `writeStatus`, which ends the whole turn.
+ *
+ * **Copying** (task 36 step 7a, design point 8): `add_items` with item handles as its titles copies
+ * those items, since `resolve` swaps each handle for its title before the tool runs. There is no copy
+ * tool; a move is that copy, then a delete.
  */
 
-export const listItems: Tool<{ listId: string; bin: boolean; query: string | null; after: string | null }> = {
+export const listItems: Tool<{ listId: string; bin: boolean; query: string | null; after: Page | null }> = {
   spec: {
     name: 'list_items',
     strict: false,
     description:
       "Reads one list's items, 100 per page, in the order the app shows them: live items by when " +
       'they were added, oldest first; the bin (bin: true) by when each item was deleted, newest ' +
-      'first. Returns { list: { id, name, role, deletedAt }, items: [{ id, title, done, createdAt, ' +
-      'deletedAt }], next }; list is only on the first page. next is null on the last page; ' +
-      'otherwise pass it as after to read the next page.',
+      'first. Returns { list: { id, role, deletedAt }, items: [{ id, done, createdAt, deletedAt }], ' +
+      "next }; each id is a handle, and list is only on the first page. next is null on the last " +
+      'page; otherwise pass it as after to read the next page.',
     inputSchema: {
       type: 'object',
       properties: {
-        listId: { type: 'string', format: 'uuid', description: 'A list id from a tool result or the context.' },
+        listId: LIST_ID,
         bin: { type: 'boolean', description: "true reads the list's bin, false its live items." },
         query: nullable(
           'Only items whose title contains this text. Ignores case but not accents: try another ' +
             'spelling if nothing matches. null reads every item.'
         ),
-        after: nullable('The next value of the previous page, or null for the first page.'),
+        after: AFTER,
       },
       required: ['listId', 'bin', 'query', 'after'],
       additionalProperties: false,
     },
   },
-  async run({ listId, bin, query, after }, { db }) {
+  async run({ listId, bin, query, after }, { db, handles }) {
     const stream = bin ? 'bin' : 'live';
-    const keyset = after === null ? null : decodeCursor(after, stream);
-    if (after !== null && !keyset) return badCursor();
+    if (after !== null && after.stream !== stream) return badCursor();
+    const keyset = after && { at: after.at, id: after.id };
 
     const content: Record<string, unknown> = {};
-    let seen: Seen | undefined;
     if (keyset === null) {
       const one = await listOne(db, listId);
       if (one.error) return readFailed(one);
       if (!one.data) {
         return {
-          content: { error: 'not_found', message: 'No list with this id is visible to the user.' },
+          content: { error: 'not_found', message: 'No list with this handle is visible to the user.' },
           isError: true,
           wrote: false,
         };
       }
-      const shown = list(one.data as MembershipRow);
-      content.list = shown;
-      seen = { lists: { [shown.id]: shown.name } };
+      content.list = list(one.data as MembershipRow, handles);
     }
 
     const search = query === null ? null : trimmed(query);
@@ -70,11 +71,14 @@ export const listItems: Tool<{ listId: string; bin: boolean; query: string | nul
     if (page.error) return readFailed(page);
 
     const rows = page.data as ItemRow[];
-    content.items = rows.map(item);
-    content.next = nextOf(rows, stream, (row) =>
-      stream === 'live' ? { at: row.created_at, id: row.id } : { at: row.deleted_at as string, id: row.id }
+    content.items = rows.map((row) => item(row, handles));
+    content.next = nextOf(
+      rows,
+      stream,
+      (row) => (stream === 'live' ? { at: row.created_at, id: row.id } : { at: row.deleted_at as string, id: row.id }),
+      handles
     );
-    return { content, wrote: false, seen };
+    return { content, wrote: false };
   },
 };
 
@@ -83,16 +87,18 @@ export const addItems: Tool<{ listId: string; titles: string[] }> = {
     name: 'add_items',
     strict: true,
     description:
-      `Adds 1 to ${MAX_TITLES} items to a list, in the order given. Returns one result per title: ` +
-      '[{ title, status, itemId, code, message }].',
+      `Adds 1 to ${MAX_TITLES} items to a list, in the order given. A title may hold item handles: ` +
+      "each becomes that item's title, so titles that are item handles copy those items. Returns one " +
+      'result per title: [{ title, status, itemId, code, message }]; title is as you wrote it, and ' +
+      "itemId is the new item's handle when status is applied, otherwise null.",
     inputSchema: {
       type: 'object',
       properties: {
-        listId: { type: 'string', format: 'uuid', description: 'A list id from a tool result or the context.' },
+        listId: LIST_ID,
         titles: {
           type: 'array',
           items: { type: 'string' },
-          description: `1 to ${MAX_TITLES} titles, each as the user gave it. Not empty.`,
+          description: `1 to ${MAX_TITLES} titles, each as the user gave it. Not empty; at most 100 characters.`,
         },
       },
       required: ['listId', 'titles'],
@@ -101,14 +107,23 @@ export const addItems: Tool<{ listId: string; titles: string[] }> = {
   },
   check: ({ titles }) => {
     if (titles.length < 1 || titles.length > MAX_TITLES) return `titles must hold 1 to ${MAX_TITLES} titles`;
-    return titles.some((title) => trimmed(title) === null) ? 'no title may be empty' : null;
+    for (const [index, title] of titles.entries()) {
+      const problem = nameProblem(`titles[${index}]`, title);
+      if (problem) return problem;
+    }
+    return null;
   },
-  async run({ listId, titles }, { db, newId }) {
+  async run({ listId, titles }, { db, newId, handles }, raw) {
+    // Each result echoes the title as the model wrote it, handles and all, never the swapped text
+    // (design point 8): the names stay in the map.
+    const said = (raw as { titles: string[] }).titles;
     const results = [];
-    for (const title of titles) {
+    for (const [index, title] of titles.entries()) {
       const itemId = newId();
       const text = trimmed(title) as string;
-      results.push({ title: text, itemId, ...writeStatus(await addItem(db, itemId, listId, text)) });
+      const outcome = writeStatus(await addItem(db, itemId, listId, text));
+      const handle = outcome.status === 'applied' ? handles.handle('item', itemId, text) : null;
+      results.push({ title: said[index], status: outcome.status, itemId: handle, code: outcome.code, message: outcome.message });
     }
     return batch(results);
   },
@@ -122,16 +137,19 @@ export const renameItemTool: Tool<{ itemId: string; title: string }> = {
     inputSchema: {
       type: 'object',
       properties: {
-        itemId: { ...ITEM_ID, description: 'An item id from a tool result.' },
-        title: { type: 'string', description: 'The new title, as the user gave it. Not empty.' },
+        itemId: { ...ITEM_ID, description: 'An item handle from a tool result.' },
+        title: { type: 'string', description: 'The new title, as the user gave it. Not empty; at most 100 characters.' },
       },
       required: ['itemId', 'title'],
       additionalProperties: false,
     },
   },
-  check: ({ title }) => (trimmed(title) === null ? 'title must not be empty' : null),
-  async run({ itemId, title }, { db }) {
-    const outcome = writeStatus(await renameItem(db, itemId, trimmed(title) as string));
+  check: ({ title }) => nameProblem('title', title),
+  async run({ itemId, title }, { db, handles }) {
+    const text = trimmed(title) as string;
+    const outcome = writeStatus(await renameItem(db, itemId, text));
+    // The item keeps its handle and takes the title it now has, for the next reply.
+    if (outcome.status === 'applied') handles.handle('item', itemId, text);
     return { content: outcome, wrote: outcome.status === 'applied' };
   },
 };
@@ -142,11 +160,11 @@ export const setItemsDone: Tool<{ itemIds: string[]; done: boolean }> = {
     strict: true,
     description:
       `Ticks 1 to ${MAX_IDS} items off as bought (done: true) or back to buy (done: false). Returns ` +
-      'one result per id: [{ itemId, status, code, message }].',
+      'one result per handle: [{ itemId, status, code, message }].',
     inputSchema: {
       type: 'object',
       properties: {
-        itemIds: { type: 'array', items: ITEM_ID, description: `1 to ${MAX_IDS} item ids from tool results.` },
+        itemIds: { type: 'array', items: ITEM_ID, description: `1 to ${MAX_IDS} item handles from tool results.` },
         done: { type: 'boolean', description: 'true ticks the items off, false puts them back.' },
       },
       required: ['itemIds', 'done'],
@@ -154,7 +172,7 @@ export const setItemsDone: Tool<{ itemIds: string[]; done: boolean }> = {
     },
   },
   check: ({ itemIds }) => idCount(itemIds),
-  run: ({ itemIds, done }, { db }) => eachItem(itemIds, (itemId) => setItemDone(db, itemId, done)),
+  run: ({ itemIds, done }, { db }, raw) => eachItem(itemIds, raw, (itemId) => setItemDone(db, itemId, done)),
 };
 
 export const setItemsDeleted: Tool<{ itemIds: string[]; deleted: boolean }> = {
@@ -163,12 +181,12 @@ export const setItemsDeleted: Tool<{ itemIds: string[]; deleted: boolean }> = {
     strict: true,
     description:
       `Puts 1 to ${MAX_IDS} items in their list's bin (deleted: true) or restores them (deleted: ` +
-      'false). An item stays in the bin for 30 days. Returns one result per id: [{ itemId, status, ' +
+      'false). An item stays in the bin for 30 days. Returns one result per handle: [{ itemId, status, ' +
       'code, message }].',
     inputSchema: {
       type: 'object',
       properties: {
-        itemIds: { type: 'array', items: ITEM_ID, description: `1 to ${MAX_IDS} item ids from tool results.` },
+        itemIds: { type: 'array', items: ITEM_ID, description: `1 to ${MAX_IDS} item handles from tool results.` },
         deleted: { type: 'boolean', description: 'true puts the items in the bin, false restores them.' },
       },
       required: ['itemIds', 'deleted'],
@@ -176,19 +194,21 @@ export const setItemsDeleted: Tool<{ itemIds: string[]; deleted: boolean }> = {
     },
   },
   check: ({ itemIds }) => idCount(itemIds),
-  run: ({ itemIds, deleted }, { db }) => eachItem(itemIds, (itemId) => setItemDeleted(db, itemId, deleted)),
+  run: ({ itemIds, deleted }, { db }, raw) => eachItem(itemIds, raw, (itemId) => setItemDeleted(db, itemId, deleted)),
 };
 
 function idCount(itemIds: string[]): string | null {
-  return itemIds.length < 1 || itemIds.length > MAX_IDS ? `itemIds must hold 1 to ${MAX_IDS} ids` : null;
+  return itemIds.length < 1 || itemIds.length > MAX_IDS ? `itemIds must hold 1 to ${MAX_IDS} handles` : null;
 }
 
-async function eachItem(itemIds: string[], write: (itemId: string) => PromiseLike<DbResult>) {
+/** Each id's write, its result naming the item by the handle the model passed. */
+async function eachItem(itemIds: string[], raw: unknown, write: (itemId: string) => PromiseLike<DbResult>) {
+  const said = (raw as { itemIds: string[] }).itemIds;
   const results = [];
-  for (const itemId of itemIds) results.push({ itemId, ...writeStatus(await write(itemId)) });
+  for (const [index, itemId] of itemIds.entries()) results.push({ itemId: said[index], ...writeStatus(await write(itemId)) });
   return batch(results);
 }
 
-function batch(results: WriteStatus[]): ToolOutput {
+function batch(results: { status: WriteStatus['status'] }[]): ToolOutput {
   return { content: results, wrote: results.some(({ status }) => status === 'applied') };
 }

@@ -1,6 +1,13 @@
 /** The request body's cap. Anything larger is `invalid_request`, before it is parsed. */
 export const MAX_BODY_BYTES = 1_000_000;
 
+/**
+ * The largest conversation the server hands back or takes in (task 36 step 7a, design point 6): above
+ * it a turn ends with `conversation_full`, so the app offers a new chat before sending a request the
+ * 1 MB cap would refuse as `invalid_request`. Measured as the conversation's JSON in UTF-8 bytes.
+ */
+export const MAX_CONVERSATION_BYTES = 900_000;
+
 /** A message's length after trimming, in characters (code points). */
 export const MAX_TEXT = 4000;
 

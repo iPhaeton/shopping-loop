@@ -1,8 +1,8 @@
-import { decodeCursor, encodeCursor } from '../cursor/index.ts';
 import { PAGE } from '../db/constants.ts';
 import * as db from '../db/index.ts';
 import type { Db } from '../db/types.ts';
-import { runTool } from '../index.ts';
+import { HandleMap } from '../handles/index.ts';
+import { resolve, runTool } from '../index.ts';
 import { SessionRevoked } from '../outcome/index.ts';
 
 /** The database faked at the query-function seam; `db/index.test.ts` checks the queries themselves. */
@@ -22,9 +22,20 @@ jest.mock('../db/index.ts', () => {
 const DB = {} as Db;
 const LIST = '0b6f6d3e-6a43-4a8c-9a59-1f1f6f1f6f1f';
 const ids = (n: number) => Array.from({ length: n }, (_, i) => `7c1d2e3f-4a5b-4c6d-8e7f-${String(i).padStart(12, '0')}`);
+const UUID = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/;
 
 let minted = 0;
-const context = { db: DB, newId: () => ids(60)[minted++], userId: 'u1', email: null, turn: { searches: 0 } };
+const newId = () => `11111111-2222-4333-8444-${String(minted++).padStart(12, '0')}`;
+
+/** The turn's map: the list `LIST` is ⟦L1⟧. */
+let handles: HandleMap;
+
+beforeEach(() => {
+  jest.clearAllMocks();
+  minted = 0;
+  handles = new HandleMap();
+  handles.handle('list', LIST, 'Groceries');
+});
 
 const ok = (data: unknown) => Promise.resolve({ data, error: null, status: 200 });
 const failure = (status: number, code: string, message: string) =>
@@ -40,14 +51,26 @@ function itemRow(n: number, done = false) {
   };
 }
 
+/** One call as the loop makes it: resolved against the map, then run. */
 async function call(name: string, input: unknown) {
-  return runTool({ id: 'call_1', name, input }, context);
+  const resolution = resolve({ id: 'call_1', name, input }, handles);
+  if (!resolution.ok) {
+    return { result: { callId: 'call_1', content: resolution.content, isError: resolution.isError }, wrote: false };
+  }
+  return runTool(resolution, { db: DB, newId, userId: 'u1', email: null, turn: { searches: 0 }, handles });
 }
 
-beforeEach(() => {
-  jest.clearAllMocks();
-  minted = 0;
-});
+/** The model's part carries no id and none of these names (design point 1). */
+function blind(content: unknown, ...names: string[]) {
+  const text = JSON.stringify(content);
+  expect(text).not.toMatch(UUID);
+  for (const name of names) expect(text).not.toContain(name);
+}
+
+/** Items 0…n-1 put in the map as a read would, ⟦I1⟧…. */
+function known(count: number): string[] {
+  return Array.from({ length: count }, (_, n) => handles.handle('item', ids(200)[n], `Item ${n}`));
+}
 
 describe('list_items', () => {
   it('reads page 1 with the list, and maps done from done_at', async () => {
@@ -56,37 +79,46 @@ describe('list_items', () => {
     );
     jest.mocked(db.itemPage).mockReturnValue(ok([itemRow(0), itemRow(1, true)]) as never);
 
-    const { result, seen } = await call('list_items', { listId: LIST, bin: false, query: 'milk', after: null });
+    const { result } = await call('list_items', { listId: '⟦L1⟧', bin: false, query: 'milk', after: null });
 
     expect(db.itemPage).toHaveBeenCalledWith(DB, LIST, 'live', null, '%milk%');
-    // Step 6: the name a card may show.
-    expect(seen).toEqual({ lists: { [LIST]: 'Groceries' } });
     expect(result.content).toEqual({
-      list: { id: LIST, name: 'Groceries', role: 'writer', deletedAt: null },
+      list: { id: '⟦L1⟧', role: 'writer', deletedAt: null },
       items: [
-        { id: ids(200)[0], title: 'Item 0', done: false, createdAt: itemRow(0).created_at, deletedAt: null },
-        { id: ids(200)[1], title: 'Item 1', done: true, createdAt: itemRow(1).created_at, deletedAt: null },
+        { id: '⟦I1⟧', done: false, createdAt: itemRow(0).created_at, deletedAt: null },
+        { id: '⟦I2⟧', done: true, createdAt: itemRow(1).created_at, deletedAt: null },
       ],
       next: null,
     });
+    blind(result.content, 'Groceries', 'Item 0', 'Item 1');
+    expect(handles.entry('⟦I2⟧')).toEqual({ kind: 'item', id: ids(200)[1], name: 'Item 1' });
   });
 
-  it('reads a later page without the list, and gives a full page a cursor', async () => {
+  it('reads a later page without the list, and gives a full page a next handle', async () => {
     const rows = Array.from({ length: PAGE }, (_, n) => itemRow(n));
     jest.mocked(db.itemPage).mockReturnValue(ok(rows) as never);
-    const after = encodeCursor('live', { at: '2026-09-01T11:00:00+00:00', id: ids(1)[0] });
+    const after = handles.page('live', { at: '2026-09-01T11:00:00+00:00', id: ids(1)[0] });
 
-    const { result } = await call('list_items', { listId: LIST, bin: false, query: null, after });
+    const { result } = await call('list_items', { listId: '⟦L1⟧', bin: false, query: null, after });
 
     expect(db.listOne).not.toHaveBeenCalled();
+    expect(db.itemPage).toHaveBeenCalledWith(DB, LIST, 'live', { at: '2026-09-01T11:00:00+00:00', id: ids(1)[0] }, null);
     const { next, list } = result.content as { next: string; list?: unknown };
     expect(list).toBeUndefined();
-    expect(decodeCursor(next, 'live')).toEqual({ at: rows[PAGE - 1].created_at, id: rows[PAGE - 1].id });
+    expect(handles.entry(next)).toEqual({ kind: 'page', stream: 'live', at: rows[PAGE - 1].created_at, id: rows[PAGE - 1].id });
+    blind(result.content);
+  });
+
+  it('refuses a next handle of the bin for the live items', async () => {
+    const after = handles.page('bin', { at: '2026-09-01T11:00:00+00:00', id: ids(1)[0] });
+    const { result } = await call('list_items', { listId: '⟦L1⟧', bin: false, query: null, after });
+    expect(result).toEqual(expect.objectContaining({ isError: true, content: expect.objectContaining({ error: 'invalid_input' }) }));
+    expect(db.itemPage).not.toHaveBeenCalled();
   });
 
   it("says so when the list isn't visible to the user", async () => {
     jest.mocked(db.listOne).mockReturnValue(ok(null) as never);
-    const { result } = await call('list_items', { listId: LIST, bin: false, query: null, after: null });
+    const { result } = await call('list_items', { listId: '⟦L1⟧', bin: false, query: null, after: null });
     expect(result).toEqual(expect.objectContaining({ isError: true, content: expect.objectContaining({ error: 'not_found' }) }));
     expect(db.itemPage).not.toHaveBeenCalled();
   });
@@ -100,19 +132,33 @@ describe('add_items', () => {
       .mockReturnValueOnce(failure(400, 'LM003', 'this list already has 1000 items') as never)
       .mockReturnValueOnce(ok('applied') as never);
 
-    const { result, wrote } = await call('add_items', { listId: LIST, titles: [' Milk ', 'Eggs', 'Bread'] });
+    const { result, wrote } = await call('add_items', { listId: '⟦L1⟧', titles: [' Milk ', 'Eggs', 'Bread'] });
 
     expect(jest.mocked(db.addItem).mock.calls).toEqual([
-      [DB, ids(3)[0], LIST, 'Milk'],
-      [DB, ids(3)[1], LIST, 'Eggs'],
-      [DB, ids(3)[2], LIST, 'Bread'],
+      [DB, newIdAt(0), LIST, 'Milk'],
+      [DB, newIdAt(1), LIST, 'Eggs'],
+      [DB, newIdAt(2), LIST, 'Bread'],
     ]);
+    // Each new row comes back as a new handle; a refused one has none.
     expect(result.content).toEqual([
-      { title: 'Milk', itemId: ids(3)[0], status: 'applied', code: null, message: null },
-      { title: 'Eggs', itemId: ids(3)[1], status: 'refused', code: 'LM003', message: 'this list already has 1000 items' },
-      { title: 'Bread', itemId: ids(3)[2], status: 'applied', code: null, message: null },
+      { title: ' Milk ', status: 'applied', itemId: '⟦I1⟧', code: null, message: null },
+      { title: 'Eggs', status: 'refused', itemId: null, code: 'LM003', message: 'this list already has 1000 items' },
+      { title: 'Bread', status: 'applied', itemId: '⟦I2⟧', code: null, message: null },
     ]);
+    expect(handles.entry('⟦I1⟧')).toEqual({ kind: 'item', id: newIdAt(0), name: 'Milk' });
     expect(wrote).toBe(true);
+  });
+
+  // Design point 8: no copy tool. The result echoes the handles as the model wrote them.
+  it('copies items by their handles, echoing the handles, never the titles', async () => {
+    const [one, two] = known(2);
+    jest.mocked(db.addItem).mockReturnValue(ok('applied') as never);
+
+    const { result } = await call('add_items', { listId: '⟦L1⟧', titles: [one, `${two} x2`] });
+
+    expect(jest.mocked(db.addItem).mock.calls.map(([, , , title]) => title)).toEqual(['Item 0', 'Item 1 x2']);
+    expect((result.content as { title: string }[]).map(({ title }) => title)).toEqual(['⟦I1⟧', '⟦I2⟧ x2']);
+    blind(result.content, 'Item 0', 'Item 1');
   });
 
   it('reads a binned list as in_bin, and a reader’s refusal as refused', async () => {
@@ -121,7 +167,7 @@ describe('add_items', () => {
       .mockReturnValueOnce(ok('target_deleted') as never)
       .mockReturnValueOnce(failure(403, '42501', 'not allowed to add to this list') as never);
 
-    const { result, wrote } = await call('add_items', { listId: LIST, titles: ['Milk', 'Eggs'] });
+    const { result, wrote } = await call('add_items', { listId: '⟦L1⟧', titles: ['Milk', 'Eggs'] });
 
     expect((result.content as { status: string }[]).map(({ status }) => status)).toEqual(['in_bin', 'refused']);
     expect(wrote).toBe(false);
@@ -133,7 +179,7 @@ describe('add_items', () => {
       .mockReturnValueOnce(ok('applied') as never)
       .mockReturnValueOnce(failure(403, '42501', 'this device has been signed out') as never);
 
-    await expect(call('add_items', { listId: LIST, titles: ['Milk', 'Eggs', 'Bread'] })).rejects.toBeInstanceOf(SessionRevoked);
+    await expect(call('add_items', { listId: '⟦L1⟧', titles: ['Milk', 'Eggs', 'Bread'] })).rejects.toBeInstanceOf(SessionRevoked);
     expect(db.addItem).toHaveBeenCalledTimes(2);
   });
 
@@ -141,37 +187,39 @@ describe('add_items', () => {
     ['no titles', []],
     ['51 titles', Array.from({ length: 51 }, (_, n) => `Item ${n}`)],
     ['an empty title', ['Milk', '  ']],
+    ['a title of 101 characters', ['x'.repeat(101)]],
   ])('refuses %s before writing', async (_, titles) => {
-    const { result } = await call('add_items', { listId: LIST, titles });
+    const { result } = await call('add_items', { listId: '⟦L1⟧', titles });
     expect(result.isError).toBe(true);
     expect(db.addItem).not.toHaveBeenCalled();
   });
 });
 
 describe('set_items_done and set_items_deleted', () => {
-  it('ticks each item off in order', async () => {
+  it('ticks each item off in order, each result naming its item by handle', async () => {
+    const items = known(2);
     jest.mocked(db.setItemDone).mockReturnValueOnce(ok('applied') as never).mockReturnValueOnce(ok('target_deleted') as never);
-    const { result, wrote } = await call('set_items_done', { itemIds: ids(2), done: true });
+    const { result, wrote } = await call('set_items_done', { itemIds: items, done: true });
 
     expect(jest.mocked(db.setItemDone).mock.calls).toEqual([
       [DB, ids(2)[0], true],
       [DB, ids(2)[1], true],
     ]);
     expect(result.content).toEqual([
-      { itemId: ids(2)[0], status: 'applied', code: null, message: null },
-      { itemId: ids(2)[1], status: 'in_bin', code: null, message: null },
+      { itemId: '⟦I1⟧', status: 'applied', code: null, message: null },
+      { itemId: '⟦I2⟧', status: 'in_bin', code: null, message: null },
     ]);
     expect(wrote).toBe(true);
   });
 
   it('restores items from the bin', async () => {
     jest.mocked(db.setItemDeleted).mockReturnValue(ok(null) as never);
-    await call('set_items_deleted', { itemIds: ids(1), deleted: false });
+    await call('set_items_deleted', { itemIds: known(1), deleted: false });
     expect(db.setItemDeleted).toHaveBeenCalledWith(DB, ids(1)[0], false);
   });
 
-  it('refuses more than 200 ids, or none', async () => {
-    for (const itemIds of [[], ids(201)]) {
+  it('refuses more than 200 handles, or none', async () => {
+    for (const itemIds of [[], known(201)]) {
       const { result } = await call('set_items_deleted', { itemIds, deleted: true });
       expect(result.isError).toBe(true);
     }
@@ -180,10 +228,16 @@ describe('set_items_done and set_items_deleted', () => {
 });
 
 describe('rename_item', () => {
-  it('renames with the title trimmed', async () => {
+  it('renames with the title trimmed, and the map takes the new title', async () => {
+    const [item] = known(1);
     jest.mocked(db.renameItem).mockReturnValue(ok('applied') as never);
-    const { result } = await call('rename_item', { itemId: ids(1)[0], title: ' Oat milk ' });
+    const { result } = await call('rename_item', { itemId: item, title: ' Oat milk ' });
     expect(db.renameItem).toHaveBeenCalledWith(DB, ids(1)[0], 'Oat milk');
     expect(result.content).toEqual({ status: 'applied', code: null, message: null });
+    expect(handles.entry(item)).toEqual({ kind: 'item', id: ids(1)[0], name: 'Oat milk' });
   });
 });
+
+function newIdAt(n: number): string {
+  return `11111111-2222-4333-8444-${String(n).padStart(12, '0')}`;
+}

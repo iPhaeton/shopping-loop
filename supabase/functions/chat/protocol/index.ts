@@ -1,6 +1,5 @@
-import { MAX_SEEN } from '../tools/cards/constants.ts';
-import { sizeOf } from '../tools/cards/index.ts';
-import type { Card, CardKind, Named, Seen } from '../tools/cards/types.ts';
+import type { Card, CardKind, Named } from '../tools/cards/types.ts';
+import { parseHandles } from '../tools/handles/index.ts';
 import { isUuid } from '../tools/schema/index.ts';
 import {
   CARD_KINDS,
@@ -9,6 +8,7 @@ import {
   EFFORTS,
   FAILURES,
   MAX_BODY_BYTES,
+  MAX_CONVERSATION_BYTES,
   MAX_TEXT,
   ROLES,
   SCREENS,
@@ -116,10 +116,13 @@ export function parseRequest(body: Uint8Array): ChatRequest | null {
 }
 
 /**
- * Why an otherwise well-formed conversation cannot be continued, or `null` when it can. `full` is
- * judged from the count the conversation carries, so it needs no server state: the turn that went
- * over the cap still finishes, and the *next* request is the one refused. A decisions request
- * (`resuming`) is that same turn going on, so it is never `full`: the user's tap still lands.
+ * Why an otherwise well-formed conversation cannot be continued, or `null` when it can.
+ *
+ * - **Outdated:** made before step 7a (no handles map), on another model, or under another prompt.
+ * - **Full:** over the token count the conversation carries, or over `MAX_CONVERSATION_BYTES`. Both
+ *   need no server state: the turn that went over still finishes, and the *next* request is the one
+ *   refused. A decisions request (`resuming`) is that same turn going on, so it is never `full`: the
+ *   user's tap still lands (the owner's call for the size, 2026-11-09).
  */
 export function checkConversation(
   conversation: Conversation | null,
@@ -132,12 +135,19 @@ export function checkConversation(
   }
 ): 'conversation_outdated' | 'conversation_full' | 'invalid_request' | null {
   if (!conversation) return null;
+  if (conversation.handles === null) return 'conversation_outdated';
   if (conversation.model !== expected.model || conversation.prompt !== expected.prompt) {
     return 'conversation_outdated';
   }
   if (!expected.validTranscript(conversation.transcript)) return 'invalid_request';
-  if (!expected.resuming && conversation.lastInputTokens > expected.maxContextTokens) return 'conversation_full';
-  return null;
+  if (expected.resuming) return null;
+  if (conversation.lastInputTokens > expected.maxContextTokens) return 'conversation_full';
+  return conversationBytes(conversation) > MAX_CONVERSATION_BYTES ? 'conversation_full' : null;
+}
+
+/** A conversation's size as the phone stores and sends it: its JSON, in UTF-8 bytes. */
+export function conversationBytes(conversation: Conversation): number {
+  return new TextEncoder().encode(JSON.stringify(conversation)).byteLength;
 }
 
 /**
@@ -159,8 +169,10 @@ export function checkInput(request: ChatRequest, waiting: readonly string[]): 'i
 
 /**
  * `undefined` when malformed, since `null` is a valid conversation (a new chat). Step 6's fields are
- * read as empty when absent, so a conversation from before them reaches `checkConversation` and is
- * refused as `conversation_outdated`, which the app answers with a new chat.
+ * read as empty when absent, and a missing handles map as `null`, so a conversation from before them
+ * reaches `checkConversation` and is refused as `conversation_outdated`, which the app answers with a
+ * new chat, rather than as `invalid_request`, which it answers with "update the app". Step 6's `seen`
+ * is ignored. A handles map that is there must pass `parseHandles`.
  */
 function conversationOf(value: unknown): Conversation | undefined {
   if (!isRecord(value) || value.v !== 1) return undefined;
@@ -168,10 +180,10 @@ function conversationOf(value: unknown): Conversation | undefined {
   if (!isText(model, 200) || !isText(prompt, 64) || !Array.isArray(transcript)) return undefined;
   if (!Number.isSafeInteger(lastInputTokens) || (lastInputTokens as number) < 0) return undefined;
 
-  const seen = value.seen === undefined ? {} : seenOf(value.seen);
+  const handles = value.handles === undefined ? null : parseHandles(value.handles);
   const pending = value.pending === undefined || value.pending === null ? null : pendingOf(value.pending);
   const turnCalls = value.turnCalls ?? 0;
-  if (!seen || pending === undefined) return undefined;
+  if ((value.handles !== undefined && !handles) || pending === undefined) return undefined;
   if (!Number.isSafeInteger(turnCalls) || (turnCalls as number) < 0) return undefined;
   return {
     v: 1,
@@ -179,36 +191,10 @@ function conversationOf(value: unknown): Conversation | undefined {
     prompt,
     transcript,
     lastInputTokens: lastInputTokens as number,
-    seen,
+    handles,
     pending,
     turnCalls: turnCalls as number,
   };
-}
-
-function seenOf(value: unknown): Seen | null {
-  if (!isRecord(value)) return null;
-  const { lists, people, invitations } = value;
-  if (!names(lists) || !names(people)) return null;
-  if (
-    invitations !== undefined &&
-    !(
-      isRecord(invitations) &&
-      Object.entries(invitations).every(
-        ([id, at]) => isUuid(id) && isRecord(at) && isUuid(at.userId) && isUuid(at.listId)
-      )
-    )
-  ) {
-    return null;
-  }
-  const seen = value as Seen;
-  return sizeOf(seen) <= MAX_SEEN ? { lists: seen.lists, people: seen.people, invitations: seen.invitations } : null;
-}
-
-function names(map: unknown): boolean {
-  return (
-    map === undefined ||
-    (isRecord(map) && Object.entries(map).every(([id, name]) => isUuid(id) && typeof name === 'string'))
-  );
 }
 
 /** `undefined` when malformed. Every waiting call must have its slot among `ready`. */

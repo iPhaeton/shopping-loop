@@ -13,7 +13,7 @@ import { MAX_BODY_BYTES } from './protocol/constants.ts';
 import { checkConversation, checkInput, fail, parseRequest, readSettings } from './protocol/index.ts';
 import { eventStream } from './sse/index.ts';
 import type { Db } from './tools/db/types.ts';
-import { cardFor, problemOf, runTool, toolSpecs, WAITING } from './tools/index.ts';
+import { cardFor, resolve, runTool, toolSpecs, WAITING } from './tools/index.ts';
 import type { ToolContext } from './tools/tool/types.ts';
 import { limitMicros } from './usage/index.ts';
 
@@ -95,8 +95,9 @@ async function chat(request: Request): Promise<Response> {
   }
   if ('code' in admitted) return fail(admitted.code);
 
-  // One per request, so the turn's counters (`find_people`'s searches) last exactly one turn.
-  const context: ToolContext = {
+  // One per request, so the turn's counters (`find_people`'s searches) last exactly one turn. The
+  // loop owns the conversation's handles map and hands it to each call.
+  const context: Omit<ToolContext, 'handles'> = {
     db: supabase as unknown as Db,
     newId: () => crypto.randomUUID(),
     userId: user.id,
@@ -108,9 +109,9 @@ async function chat(request: Request): Promise<Response> {
       adapter,
       system: SYSTEM_PROMPT,
       tools: TOOLS,
-      runTool: (call) => runTool(call, context),
+      resolve,
       cardFor,
-      isInvalid: (call) => problemOf(call) !== null,
+      runTool: (resolved, handles) => runTool(resolved, { ...context, handles }),
       usage,
       userId: user.id,
       prompt,

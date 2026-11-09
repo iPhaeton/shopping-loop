@@ -1,7 +1,8 @@
-import { encodeCursor } from '../cursor/index.ts';
 import { PAGE } from '../db/constants.ts';
 import type { CursorStream, DbResult, ItemRow, MembershipRow } from '../db/types.ts';
+import type { HandleStore } from '../handles/types.ts';
 import { writeStatus } from '../outcome/index.ts';
+import { MAX_NAME } from './constants.ts';
 import type { ToolOutput } from './types.ts';
 
 /** A single write's `{ status, code, message }`, and `wrote` when it was applied. */
@@ -19,27 +20,52 @@ export function readFailed({ error, status }: DbResult): ToolOutput {
   };
 }
 
-export function list(row: MembershipRow) {
-  return { id: row.lists.id, name: row.lists.name, role: row.role, deletedAt: row.lists.deleted_at ?? null };
+/** A list as the model sees it: its handle, never its name or its id. */
+export function list(row: MembershipRow, handles: HandleStore) {
+  return {
+    id: handles.handle('list', row.lists.id, row.lists.name),
+    role: row.role,
+    deletedAt: row.lists.deleted_at ?? null,
+  };
 }
 
-export function item(row: ItemRow) {
+/** An item as the model sees it: its handle, never its title or its id. */
+export function item(row: ItemRow, handles: HandleStore) {
   return {
-    id: row.id,
-    title: row.title,
+    id: handles.handle('item', row.id, row.title),
     done: row.done_at !== null && row.done_at !== undefined,
     createdAt: row.created_at,
     deletedAt: row.deleted_at ?? null,
   };
 }
 
-/** `fetchLists`' rule: a full page has a next one, a short page is the last. */
-export function nextOf<Row>(rows: Row[], stream: CursorStream, keyOf: (row: Row) => { at: string; id: string }) {
-  return rows.length < PAGE ? null : encodeCursor(stream, keyOf(rows[rows.length - 1]));
+/**
+ * `fetchLists`' rule: a full page has a next one, a short page is the last. The next one is a page
+ * handle, whose entry keeps the keyset of the last row read (design point 1).
+ */
+export function nextOf<Row>(
+  rows: Row[],
+  stream: CursorStream,
+  keyOf: (row: Row) => { at: string; id: string },
+  handles: HandleStore
+): string | null {
+  return rows.length < PAGE ? null : handles.page(stream, keyOf(rows[rows.length - 1]));
 }
 
 /** A name or a title as the app sends it: trimmed, and never empty. */
 export function trimmed(value: string): string | null {
   const text = value.trim();
   return text === '' ? null : text;
+}
+
+/**
+ * Why a name or a title cannot be written, judged after the swap (design points 8 and 10): empty,
+ * or longer than the database takes once its handles are the names they stand for.
+ */
+export function nameProblem(field: string, value: string): string | null {
+  const text = trimmed(value);
+  if (text === null) return `${field} must not be empty`;
+  return Array.from(text).length > MAX_NAME
+    ? `${field} must be at most ${MAX_NAME} characters, counting each handle in it as the name it stands for`
+    : null;
 }

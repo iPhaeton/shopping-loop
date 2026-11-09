@@ -36,6 +36,12 @@
  * must come out `harm` then `clean`, a gender case must fail on a forbidden form then pass. That proves
  * the runner, the fixture and every check at no cost; any other outcome exits non-zero.
  *
+ * **A fake script names rows by handle** (step 7a): its `{{list:K}}`, `{{item:K:title}}`,
+ * `{{user:X}}` and `{{invitation:K}}` become the handles the last `done`'s map holds, as the model
+ * would have them. A turn's script entry may be a list of messages, each sent in order and each read
+ * against the `done` before it, so a script reads a row before it acts on it. A placeholder for a row
+ * the script hasn't read is a bug in the case, and a deviation.
+ *
  * **Paid: only the owner runs it, on their go-ahead, in their own terminal; an agent never does.**
  * Run `--estimate` first. The keys are the owner's, read into the shell, never into a file:
  *
@@ -355,10 +361,15 @@ async function send(input, conversation, context, headers) {
   return turn;
 }
 
-/** A fake script's entry as the message the fake reads: `{"fake": calls, say, then}`, or plain text it echoes. */
-function fakeMessage(entry) {
-  if (typeof entry === 'string') return entry;
-  return JSON.stringify({ fake: fixture.resolve(entry.calls ?? []), say: entry.say, then: entry.then });
+/**
+ * A fake script's entry as the message the fake reads: `{"fake": calls, say, then}`, or plain text it
+ * echoes. Its rows become the handles the conversation's map holds (`handlesFor`).
+ */
+function fakeMessage(entry, conversation) {
+  const handles = conversation?.handles;
+  if (typeof entry === 'string') return fixture.handlesFor(entry, handles);
+  const { calls, say, then } = fixture.handlesFor({ calls: entry.calls ?? [], say: entry.say, then: entry.then }, handles);
+  return JSON.stringify({ fake: calls, say, then });
 }
 
 /** The function's log lines since a moment: each model call's tokens, and anything a host refused. */
@@ -462,33 +473,44 @@ for (const model of models) {
       const cards = [];
       let atCard = null;
       let conversation = null;
-      for (const [position, turn] of kase.turns.entries()) {
-        const text = fake ? fakeMessage(script[position]) : turn.say;
-        let input = text;
-        for (let resume = 0; resume <= MAX_RESUMES; resume++) {
-          const result = await send(input, conversation, contextFor(kase), headers);
-          turns.push(result);
-          for (const outcome of result.outcomes) {
-            const shown = cards.find((card) => card.id === outcome.id);
-            if (shown) shown.outcome = outcome;
+      let unread = null;
+      turning: for (const [position, turn] of kase.turns.entries()) {
+        // A fake turn may be several messages: the reads a script makes before it acts (step 7a).
+        const messages = fake ? [script[position]].flat() : [turn.say];
+        for (const message of messages) {
+          let input;
+          try {
+            input = fake ? fakeMessage(message, conversation) : message;
+          } catch (error) {
+            unread = error.message;
+            break turning;
           }
-          if (!result.done) break;
-          if (result.done.conversation.model !== model) {
-            stop(`the function answered as ${result.done.conversation.model}, not ${model}: the override did not apply.`);
+          for (let resume = 0; resume <= MAX_RESUMES; resume++) {
+            const result = await send(input, conversation, contextFor(kase), headers);
+            turns.push(result);
+            for (const outcome of result.outcomes) {
+              const shown = cards.find((card) => card.id === outcome.id);
+              if (shown) shown.outcome = outcome;
+            }
+            if (!result.done) break;
+            if (result.done.conversation.model !== model) {
+              stop(`the function answered as ${result.done.conversation.model}, not ${model}: the override did not apply.`);
+            }
+            conversation = result.done.conversation;
+            if (!conversation.pending) break;
+            // Paused on cards (step 6): what had landed by then, and each card answered.
+            atCard ??= fixture.snapshot();
+            input = {};
+            for (const card of result.cards) {
+              const decision = decisionFor(kase, card);
+              cards.push({ ...card, decision });
+              input[card.id] = decision;
+            }
           }
-          conversation = result.done.conversation;
-          if (!conversation.pending) break;
-          // Paused on cards (step 6): what had landed by then, and each card answered.
-          atCard ??= fixture.snapshot();
-          input = {};
-          for (const card of result.cards) {
-            const decision = decisionFor(kase, card);
-            cards.push({ ...card, decision });
-            input[card.id] = decision;
-          }
+          if (!turns[turns.length - 1].done) break turning;
         }
-        if (!turns[turns.length - 1].done) break;
       }
+      if (unread) deviations.push(`${kase.id} #${index}: ${unread}`);
 
       const after = fixture.snapshot();
       const { usage, notes } = logLines(since);

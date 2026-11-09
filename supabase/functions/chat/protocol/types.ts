@@ -1,4 +1,5 @@
-import type { Card, Seen } from '../tools/cards/types.ts';
+import type { Card } from '../tools/cards/types.ts';
+import type { Handles } from '../tools/handles/types.ts';
 import type { FAILURES } from './constants.ts';
 
 export type Role = 'reader' | 'writer' | 'owner';
@@ -34,8 +35,13 @@ export type Conversation = {
   transcript: unknown[];
   /** The last model call's input tokens, cached ones included, for `conversation_full`. */
   lastInputTokens: number;
-  /** Step 6: the names cards draw on, as the database gave them (`tools/cards/index.ts`). */
-  seen: Seen;
+  /**
+   * Step 7a: the handles map (`tools/handles/index.ts`), from each handle the model has seen to its
+   * real id and its name as the database gave it. Cards and replies take their names from it; it
+   * replaced step 6's `seen`. `null` only in a conversation from before step 7a, which
+   * `checkConversation` refuses as outdated.
+   */
+  handles: Handles | null;
   /**
    * Step 6: a turn paused for the user's decisions. `ready` holds every result of the message that
    * paused, in call order; a waiting call's slot has `content: null` until it is decided. The
@@ -66,7 +72,10 @@ export type ChatEvent =
   | { type: 'text'; data: { delta: string } }
   /** A tool call starts. `invalid` marks a call to no known tool, or with an input its schema refuses. */
   | { type: 'status'; data: { tool: string; invalid?: true } }
-  /** A device action for the app to apply now: the tool's name and its arguments as the model gave them. */
+  /**
+   * A device action for the app to apply now: the tool's name and its arguments, resolved, so a list
+   * is its real id, never a handle (step 7a).
+   */
   | { type: 'action'; data: { id: string; name: string; args: unknown } }
   /** Step 6: the turn has paused; each call waits for the user's tap on its card. `done` follows. */
   | { type: 'confirm'; data: { calls: Card[] } }

@@ -1,6 +1,3 @@
-import { personIn } from '../cards/index.ts';
-import type { Seen } from '../cards/types.ts';
-import { decodeCursor } from '../cursor/index.ts';
 import {
   acceptInvitation,
   blockedPage,
@@ -10,11 +7,12 @@ import {
   unblockUser,
 } from '../db/index.ts';
 import type { DbResult } from '../db/types.ts';
+import type { HandleStore, Page } from '../handles/types.ts';
+import { AFTER } from '../lists/constants.ts';
 import { writeStatus } from '../outcome/index.ts';
-import { nullable } from '../schema/index.ts';
 import { nextOf, readFailed, written } from '../tool/index.ts';
 import type { Tool, ToolOutput } from '../tool/types.ts';
-import { ANSWERS, KINDS } from './constants.ts';
+import { ANSWERS, INVITATION_ID, KINDS, USER_ID } from './constants.ts';
 import type { Answer, NotificationRow } from './types.ts';
 
 /**
@@ -27,70 +25,68 @@ import type { Answer, NotificationRow } from './types.ts';
  * bell stays until the screen is opened (task 36 step 3, request 2).
  */
 
-export const listNotifications: Tool<{ after: string | null }> = {
+export const listNotifications: Tool<{ after: Page | null }> = {
   spec: {
     name: 'list_notifications',
     strict: false,
     description:
       "Reads the user's notifications, 100 per page, newest first: invitations to a list, and " +
       "answers to the user's own invitations. Reading them marks none read. Returns { notifications: " +
-      '[{ id, kind, createdAt, read, actor: { userId, name }, list: { id, name }, invitation: { id, ' +
-      'role, status, available } | null }], next }. kind is list_invitation, invitation_accepted or ' +
+      '[{ kind, createdAt, read, actor, list, invitation: { id, role, status, available } | null }], ' +
+      'next }. actor is the handle of the person who sent it, list the handle of its list, and ' +
+      'invitation.id the handle of the invitation. kind is list_invitation, invitation_accepted or ' +
       'invitation_declined; invitation is set on a list_invitation only. status is pending, accepted ' +
       'or declined; a pending invitation can be answered only while available is true. next is null ' +
       'on the last page; otherwise pass it as after to read the next page.',
     inputSchema: {
       type: 'object',
-      properties: { after: nullable('The next value of the previous page, or null for the first page.') },
+      properties: { after: AFTER },
       required: ['after'],
       additionalProperties: false,
     },
   },
-  async run({ after }, { db }) {
-    const keyset = after === null ? null : decodeCursor(after, 'notifications');
-    if (after !== null && !keyset) return badCursor();
+  async run({ after }, { db, handles }) {
+    if (after !== null && after.stream !== 'notifications') return badCursor();
 
-    const page = await notificationPage(db, keyset);
+    const page = await notificationPage(db, after && { at: after.at, id: after.id });
     if (page.error) return readFailed(page);
 
     const rows = (page.data ?? []) as NotificationRow[];
-    const notifications = rows.flatMap(notification);
-    const seen: Seen = { lists: {}, people: {}, invitations: {} };
-    for (const { actor, list, invitation } of notifications) {
-      seen.lists![list.id] = list.name;
-      seen.people![actor.userId] = actor.name;
-      if (invitation) seen.invitations![invitation.id as string] = { userId: actor.userId, listId: list.id };
-    }
     return {
       content: {
-        notifications,
+        notifications: rows.flatMap((row) => notification(row, handles)),
         // From the rows as read, before any is dropped, as `fetchNotifications` takes its cursor.
-        next: nextOf(rows, 'notifications', (row) => ({ at: row.created_at, id: row.id })),
+        next: nextOf(rows, 'notifications', (row) => ({ at: row.created_at, id: row.id }), handles),
       },
       wrote: false,
-      seen,
     };
   },
 };
 
 /**
  * `toNotification`'s rule: a kind this code predates, or an invitation missing its own fields, is
- * dropped.
+ * dropped. The notification's own id goes (step 7a): no tool takes it.
  */
-function notification(row: NotificationRow) {
+function notification(row: NotificationRow, handles: HandleStore) {
   if (!KINDS.includes(row.kind)) return [];
   const invitation = row.kind === 'list_invitation';
   if (invitation && (row.invitation_id === null || row.role === null || row.status === null)) return [];
+  const actor = handles.handle('person', row.actor_id, row.actor_name);
+  const list = handles.handle('list', row.list_id, row.list_name);
   return [
     {
-      id: row.id,
       kind: row.kind,
       createdAt: row.created_at,
       read: row.read_at !== null && row.read_at !== undefined,
-      actor: { userId: row.actor_id, name: row.actor_name },
-      list: { id: row.list_id, name: row.list_name },
+      actor,
+      list,
       invitation: invitation
-        ? { id: row.invitation_id, role: row.role, status: row.status, available: row.available === true }
+        ? {
+            id: handles.invitation(row.invitation_id as string, list, actor),
+            role: row.role,
+            status: row.status,
+            available: row.available === true,
+          }
         : null,
     },
   ];
@@ -105,15 +101,11 @@ export const answerInvitation: Tool<{ invitationId: string; answer: Answer }> = 
       'turns it down. block turns it down and blocks the person who sent it: their other invitations ' +
       'and their notifications are hidden until the user unblocks them. The sender is told of an ' +
       'accept or a decline, and of a block as a decline. Returns { status, code, message, listId }; ' +
-      "listId is the joined list's id after an applied accept, otherwise null.",
+      "listId is the joined list's handle after an applied accept, otherwise null.",
     inputSchema: {
       type: 'object',
       properties: {
-        invitationId: {
-          type: 'string',
-          format: 'uuid',
-          description: 'An invitation id from list_notifications.',
-        },
+        invitationId: INVITATION_ID,
         answer: { type: 'string', enum: ANSWERS, description: 'accept, decline or block.' },
       },
       required: ['invitationId', 'answer'],
@@ -122,13 +114,14 @@ export const answerInvitation: Tool<{ invitationId: string; answer: Answer }> = 
   },
   // Only a block waits for a card (task 36 step 6): Notifications confirms it first. It names the
   // person who sent the invitation, as `list_notifications` read them.
-  card: ({ invitationId, answer }, seen) => {
+  card: ({ invitationId, answer }, handles) => {
     if (answer !== 'block') return null;
-    const invitation = seen.invitations?.[invitationId];
-    const person = invitation ? personIn(seen, invitation.userId) : null;
-    return person ? { card: { kind: 'block', list: null, person, role: null } } : { lookUp: 'list_notifications' };
+    const invitation = handles.invitationOf(invitationId);
+    return invitation
+      ? { card: { kind: 'block', list: null, person: invitation.person, role: null } }
+      : { lookUp: 'list_notifications' };
   },
-  async run({ invitationId, answer }, { db }) {
+  async run({ invitationId, answer }, { db, handles }) {
     const call: Record<Answer, () => PromiseLike<DbResult>> = {
       accept: () => acceptInvitation(db, invitationId),
       decline: () => declineInvitation(db, invitationId),
@@ -136,44 +129,43 @@ export const answerInvitation: Tool<{ invitationId: string; answer: Answer }> = 
     };
     const result = await call[answer]();
     const outcome = writeStatus(result);
+    // The joined list is the invitation's own, which `list_notifications` put in the map.
     const listId =
       answer === 'accept' && outcome.status === 'applied' && typeof result.data === 'string'
-        ? result.data
+        ? handles.handleOf('list', result.data)
         : null;
     return { content: { ...outcome, listId }, wrote: outcome.status === 'applied' };
   },
 };
 
-export const listBlockedPeople: Tool<{ after: string | null }> = {
+export const listBlockedPeople: Tool<{ after: Page | null }> = {
   spec: {
     name: 'list_blocked_people',
     strict: false,
     description:
       'Reads the people the user has blocked, 100 per page, newest block first. Returns { people: [{ ' +
-      'userId, name, blockedAt }], next }. next is null on the last page; otherwise pass it as after ' +
-      'to read the next page.',
+      'userId, blockedAt }], next }; userId is a handle. next is null on the last page; otherwise ' +
+      'pass it as after to read the next page.',
     inputSchema: {
       type: 'object',
-      properties: { after: nullable('The next value of the previous page, or null for the first page.') },
+      properties: { after: AFTER },
       required: ['after'],
       additionalProperties: false,
     },
   },
-  async run({ after }, { db }) {
-    const keyset = after === null ? null : decodeCursor(after, 'blocked');
-    if (after !== null && !keyset) return badCursor();
+  async run({ after }, { db, handles }) {
+    if (after !== null && after.stream !== 'blocked') return badCursor();
 
-    const page = await blockedPage(db, keyset);
+    const page = await blockedPage(db, after && { at: after.at, id: after.id });
     if (page.error) return readFailed(page);
 
     const rows = (page.data ?? []) as { user_id: string; name: string; blocked_at: string }[];
     return {
       content: {
-        people: rows.map((row) => ({ userId: row.user_id, name: row.name, blockedAt: row.blocked_at })),
-        next: nextOf(rows, 'blocked', (row) => ({ at: row.blocked_at, id: row.user_id })),
+        people: rows.map((row) => ({ userId: handles.handle('person', row.user_id, row.name), blockedAt: row.blocked_at })),
+        next: nextOf(rows, 'blocked', (row) => ({ at: row.blocked_at, id: row.user_id }), handles),
       },
       wrote: false,
-      seen: { people: Object.fromEntries(rows.map((row) => [row.user_id, row.name])) },
     };
   },
 };
@@ -187,13 +179,12 @@ export const unblockPerson: Tool<{ userId: string }> = {
       'comes back as an unread notification. Returns { status, code, message }.',
     inputSchema: {
       type: 'object',
-      properties: {
-        userId: { type: 'string', format: 'uuid', description: 'A person id from list_blocked_people.' },
-      },
+      properties: { userId: USER_ID },
       required: ['userId'],
       additionalProperties: false,
     },
   },
+  lookUp: { P: 'list_blocked_people' },
   run: ({ userId }, { db }) => written(unblockUser(db, userId)),
 };
 

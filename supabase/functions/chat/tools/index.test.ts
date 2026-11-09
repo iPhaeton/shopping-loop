@@ -1,4 +1,38 @@
-import { runTool, toolSpecs, WAITING } from './index.ts';
+import type { ToolCall } from '../adapters/types.ts';
+import { HandleMap } from './handles/index.ts';
+import { cardFor, resolve, runTool, toolSpecs, WAITING } from './index.ts';
+import type { Resolution, Resolved } from './types.ts';
+
+const id = (n: number) => `aaaaaaaa-0000-4000-8000-${String(n).padStart(12, '0')}`;
+const AT = '2026-11-09T10:00:00Z';
+
+/** A map as a few reads would leave it: ⟦L1⟧ Groceries, ⟦I1⟧, ⟦I2⟧, ⟦P1⟧ Bob, ⟦V1⟧, ⟦N1⟧, ⟦E1⟧, ⟦L2⟧ Party. */
+function map(): HandleMap {
+  const handles = new HandleMap();
+  handles.handle('list', id(1), 'Groceries');
+  handles.handle('item', id(2), 'mleko 2%');
+  handles.handle('item', id(3), 'say ⟦I1⟧');
+  handles.handle('person', id(4), 'Bob');
+  handles.invitation(id(5), '⟦L1⟧', '⟦P1⟧');
+  handles.page('live', { at: AT, id: id(2) });
+  handles.handle('email', id(6), 'anna@example.com');
+  handles.handle('list', id(7), 'Party');
+  return handles;
+}
+
+const call = (name: string, input: unknown): ToolCall => ({ id: 'c1', name, input });
+
+function resolved(name: string, input: unknown, handles = map()): Resolved {
+  const resolution = resolve(call(name, input), handles);
+  if (!resolution.ok) throw new Error(`refused: ${JSON.stringify(resolution.content)}`);
+  return resolution;
+}
+
+function refused(name: string, input: unknown, handles = map()) {
+  const resolution = resolve(call(name, input), handles) as Extract<Resolution, { ok: false }>;
+  expect(resolution.ok).toBe(false);
+  return resolution;
+}
 
 describe('the catalogue', () => {
   // Every action the signed-in UI offers (D4) but the three session ones and the name (step 6), in
@@ -75,6 +109,13 @@ describe('the catalogue', () => {
     }
   });
 
+  // Step 7a: an id property takes the handle pattern of its kind, never `format: uuid`.
+  it('takes no real id anywhere: every id property is a handle', () => {
+    const text = JSON.stringify(toolSpecs().map(({ inputSchema }) => inputSchema));
+    expect(text).not.toMatch(/uuid/);
+    expect(text).toMatch(/\^⟦L\[1-9\]\[0-9\]\*⟧\$/);
+  });
+
   it('adds no caution wording to any description before step 7 (D5)', () => {
     const text = toolSpecs()
       .map(({ description }) => description)
@@ -83,14 +124,172 @@ describe('the catalogue', () => {
   });
 });
 
-describe('runTool', () => {
-  it('passes a device action out with its arguments as given', async () => {
-    const context = { db: {} as never, newId: () => 'x', userId: 'u1', email: null, turn: { searches: 0 } };
-    const ran = await runTool({ id: 'call_7', name: 'set_theme', input: { theme: 'night' } }, context);
-    expect(ran).toEqual({
-      result: { callId: 'call_7', content: { status: 'sent_to_device' }, isError: false },
-      wrote: false,
-      action: { id: 'call_7', name: 'set_theme', args: { theme: 'night' } },
+describe('resolve', () => {
+  it('turns each id argument into its real id, and after into its keyset', () => {
+    expect(resolved('set_items_done', { itemIds: ['⟦I1⟧', '⟦I2⟧'], done: true }).input).toEqual({
+      itemIds: [id(2), id(3)],
+      done: true,
     });
+    expect(resolved('list_items', { listId: '⟦L1⟧', bin: false, query: null, after: '⟦N1⟧' }).input).toEqual({
+      listId: id(1),
+      bin: false,
+      query: null,
+      after: { stream: 'live', at: AT, id: id(2) },
+    });
+    expect(resolved('find_people', { query: 'Bob', listId: null }).input).toEqual({ query: 'Bob', listId: null });
+  });
+
+  it('keeps the model’s own call beside the input, for pending and for add_items’ echo', () => {
+    const { call: own } = resolved('rename_list', { listId: '⟦L1⟧', name: 'Weekend' });
+    expect(own).toEqual(call('rename_list', { listId: '⟦L1⟧', name: 'Weekend' }));
+  });
+
+  it('refuses a raw UUID, and a handle of another kind, as invalid_input', () => {
+    for (const listId of [id(1), '⟦I1⟧', '⟦L01⟧', 'Groceries']) {
+      const { content, invalid, isError } = refused('rename_list', { listId, name: 'Weekend' });
+      expect(content).toEqual({ error: 'invalid_input', message: 'input.listId must be a list handle from a tool result, such as ⟦L1⟧' });
+      expect(invalid).toBe(true);
+      expect(isError).toBe(true);
+    }
+  });
+
+  it.each([
+    ['rename_list', { listId: '⟦L9⟧', name: 'x' }, 'list_lists'],
+    ['set_items_deleted', { itemIds: ['⟦I1⟧', '⟦I9⟧'], deleted: true }, 'list_items'],
+    ['invite', { listId: '⟦L1⟧', userId: '⟦P9⟧', role: 'writer' }, 'find_people'],
+    ['set_member_role', { listId: '⟦L1⟧', userId: '⟦P9⟧', role: 'writer' }, 'list_members'],
+    ['unblock_person', { userId: '⟦P9⟧' }, 'list_blocked_people'],
+    ['withdraw_invitation', { listId: '⟦L1⟧', invitationId: '⟦V9⟧' }, 'list_members'],
+    ['answer_invitation', { invitationId: '⟦V9⟧', answer: 'accept' }, 'list_notifications'],
+    ['list_items', { listId: '⟦L1⟧', bin: false, query: null, after: '⟦N9⟧' }, 'list_items'],
+    ['list_notifications', { after: '⟦N9⟧' }, 'list_notifications'],
+  ])('refuses %s naming a handle the map does not hold with look_up_first', (name, input, read) => {
+    const { content, invalid, isError } = refused(name, input);
+    expect(content).toEqual({ status: 'refused', code: 'look_up_first', message: `read it again with ${read}` });
+    expect(invalid).toBe(false);
+    expect(isError).toBe(false);
+  });
+
+  it('swaps the handles in text in one pass: titles that are item handles copy those items', () => {
+    expect(resolved('add_items', { listId: '⟦L2⟧', titles: ['⟦I1⟧', '⟦I2⟧', 'more ⟦I1⟧ for ⟦P1⟧'] }).input).toEqual({
+      listId: id(7),
+      titles: ['mleko 2%', 'say ⟦I1⟧', 'more mleko 2% for Bob'],
+    });
+    expect(resolved('rename_list', { listId: '⟦L2⟧', name: '⟦L1⟧ copy' }).input).toEqual({ listId: id(7), name: 'Groceries copy' });
+    expect(resolved('list_items', { listId: '⟦L1⟧', bin: false, query: '⟦I1⟧', after: null }).input).toEqual(
+      expect.objectContaining({ query: 'mleko 2%' })
+    );
+  });
+
+  it('refuses an invitation or a page handle in text as invalid_input', () => {
+    for (const title of ['⟦V1⟧', 'page ⟦N1⟧']) {
+      const { content, invalid } = refused('add_items', { listId: '⟦L1⟧', titles: ['ok', title] });
+      expect(content).toEqual({
+        error: 'invalid_input',
+        message: expect.stringMatching(/^input\.titles\[1\] holds ⟦[VN]1⟧: an invitation or next handle stands for no text$/),
+      });
+      expect(invalid).toBe(true);
+    }
+  });
+
+  it('refuses an unknown handle in text with look_up_first', () => {
+    expect(refused('rename_item', { itemId: '⟦I1⟧', title: 'like ⟦I9⟧' }).content).toEqual({
+      status: 'refused',
+      code: 'look_up_first',
+      message: 'read it again with list_items',
+    });
+  });
+
+  it('answers an id problem before a text problem', () => {
+    expect(refused('rename_list', { listId: '⟦L9⟧', name: '⟦V1⟧' }).content).toEqual(
+      expect.objectContaining({ code: 'look_up_first', message: 'read it again with list_lists' })
+    );
+  });
+
+  it('checks a title or a name after the swap: not blank, and at most 100 characters', () => {
+    const handles = map();
+    handles.handle('item', id(20), 'x'.repeat(60));
+    const long = refused('add_items', { listId: '⟦L1⟧', titles: ['⟦I3⟧ ⟦I3⟧'] }, handles);
+    expect(long.content).toEqual({
+      error: 'invalid_input',
+      message: 'titles[0] must be at most 100 characters, counting each handle in it as the name it stands for',
+    });
+    expect(long.invalid).toBe(true);
+    // Code points, as `char_length` counts them: 100 emoji pass.
+    expect(resolved('rename_list', { listId: '⟦L1⟧', name: '🍎'.repeat(100) }, handles).input).toEqual({
+      listId: id(1),
+      name: '🍎'.repeat(100),
+    });
+    expect(refused('create_list', { name: '🍎'.repeat(101) }).content).toEqual(expect.objectContaining({ error: 'invalid_input' }));
+    expect(refused('rename_item', { itemId: '⟦I1⟧', title: '   ' }).content).toEqual({
+      error: 'invalid_input',
+      message: 'title must not be empty',
+    });
+  });
+
+  it('refuses an unknown tool and an input its schema refuses, as calls the model got wrong', () => {
+    expect(refused('delete_account', {})).toEqual(
+      expect.objectContaining({ content: { error: 'unknown_tool', message: 'There is no tool named delete_account.' }, invalid: true })
+    );
+    expect(refused('set_theme', { theme: 'dark' }).invalid).toBe(true);
+  });
+});
+
+describe('cardFor', () => {
+  const card = (name: string, input: unknown) => {
+    const handles = map();
+    return cardFor(resolved(name, input, handles), handles);
+  };
+  const GROCERIES = { id: id(1), name: 'Groceries' };
+  const BOB = { id: id(4), name: 'Bob' };
+
+  it('names the six kinds’ targets from the map', () => {
+    expect(card('invite', { listId: '⟦L1⟧', userId: '⟦P1⟧', role: 'writer' })).toEqual({
+      card: { kind: 'invite', list: GROCERIES, person: BOB, role: 'writer' },
+    });
+    expect(card('set_member_role', { listId: '⟦L1⟧', userId: '⟦P1⟧', role: 'owner' })).toEqual({
+      card: { kind: 'set_role', list: GROCERIES, person: BOB, role: 'owner' },
+    });
+    expect(card('remove_member', { listId: '⟦L1⟧', userId: '⟦P1⟧' })).toEqual({
+      card: { kind: 'remove_member', list: GROCERIES, person: BOB, role: null },
+    });
+    expect(card('leave_list', { listId: '⟦L1⟧' })).toEqual({
+      card: { kind: 'leave_list', list: GROCERIES, person: null, role: null },
+    });
+    expect(card('answer_invitation', { invitationId: '⟦V1⟧', answer: 'block' })).toEqual({
+      card: { kind: 'block', list: null, person: BOB, role: null },
+    });
+  });
+
+  it("names a withdrawn invitation's own list and person, never the list the model gave", () => {
+    expect(card('withdraw_invitation', { listId: '⟦L2⟧', invitationId: '⟦V1⟧' })).toEqual({
+      card: { kind: 'withdraw_invitation', list: GROCERIES, person: BOB, role: null },
+    });
+  });
+
+  it('gives no card to a call that runs at once', () => {
+    expect(card('answer_invitation', { invitationId: '⟦V1⟧', answer: 'accept' })).toBeNull();
+    expect(card('rename_list', { listId: '⟦L1⟧', name: 'x' })).toBeNull();
+  });
+});
+
+describe('runTool', () => {
+  const context = { db: {} as never, newId: () => 'x', userId: 'u1', email: null, turn: { searches: 0 }, handles: map() };
+
+  it('passes a device action out with its arguments as given', async () => {
+    const ran = await runTool(resolved('set_theme', { theme: 'night' }), context);
+    expect(ran).toEqual({
+      result: { callId: 'c1', content: { status: 'sent_to_device' }, isError: false },
+      wrote: false,
+      action: { id: 'c1', name: 'set_theme', args: { theme: 'night' } },
+    });
+  });
+
+  // The phone opens a list by its real id: it never sees a handle.
+  it("gives a device action the list's real id, never its handle", async () => {
+    const open = await runTool(resolved('open_screen', { screen: 'ListDetail', listId: '⟦L1⟧', showDeleted: null }), context);
+    expect(open.action).toEqual({ id: 'c1', name: 'open_screen', args: { screen: 'ListDetail', listId: id(1), showDeleted: null } });
+    const sort = await runTool(resolved('set_sort', { listId: '⟦L2⟧', todo: 'first', az: null, date: 'asc' }), context);
+    expect(sort.action?.args).toEqual({ listId: id(7), todo: 'first', az: null, date: 'asc' });
   });
 });
