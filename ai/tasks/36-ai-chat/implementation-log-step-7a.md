@@ -46,6 +46,7 @@ User requests and answers, verbatim, in order:
 22. After the run's one "Party Party" reply: "Do the further prompt change for this one reply".
 23. With the owner's stack back on the Anthropic key: "Check on haiku".
 24. After the check, on the recommendation to revert: "I reverted the changes" (the working tree back to `9a710d9`).
+25. "Rerun the paid tests once again to confirm the results we have."
 
 ## Part A — the 100-character limit (design point 10)
 
@@ -869,3 +870,21 @@ Request 24: the owner reverted it, the working tree back to `9a710d9` (request 2
 report). So: **never show the doubled form in the prompt, even as a forbidden example.** Request 23's report is gone
 from `eval/`; its run log is in the session's scratchpad (`paid-functional-2026-11-10c.log`). The edge runtime was
 restarted afterwards (`docker restart`, the stack still on the key) so it serves the reverted prompt.
+
+## The confirming paid functional run (request 25, 2026-11-10)
+
+The owner's go-ahead for this one launch, on request 21's prompt after the revert. Stack: `anthropic`, Haiku 5.5, key
+present; runtime restarted 12:38Z, after the revert (12:37Z). Estimate ~$0.0208; `--paid --kind functional` once;
+spent $0.0244. Prompt `7355698edf2f7abf`, request 21's: the revert is exact. 0 invalid calls; 141 of 142 model calls
+read the prompt cache. Request 21's runs stay in `9a710d9`; the day's report now holds this run. Log: the session's
+scratchpad (`paid-functional-2026-11-10d.log`).
+
+Request 21's results hold:
+- **Functional 46/47**, the same failure (`items-milk-en`, cross-language, 7b).
+- **Handle talk: none** (request 21: none). `followup-tick-en` and `-pl` list the items by name with no comment.
+- **A list's name twice: 2 replies** (request 21: 1), now bracketed with the user's word first: "Groceries (⟦L1⟧)"
+  (`followup-tick-en`), "Party (⟦L1⟧)" (`refusals-reader-en`). Request 21's `refusals-reader-pl` is clean this time.
+  `items-milk-pl` again writes "mleko: ⟦I1⟧". So about 1–2 in 47, moving between cases, against 9 before request 19.
+- **Gendered forms** (not graded): 9 of 30 (request 21: 7).
+
+Nothing changed.
