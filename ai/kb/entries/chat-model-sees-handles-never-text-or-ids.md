@@ -46,10 +46,13 @@ grows). `parseHandles` refuses a forged map as `invalid_request`. A conversation
 **Gotcha.** A list's handle moves to the end of the map only when the list itself is read again. Paging
 its items past page 1 does not, so about 1,600 newer rows drop it.
 
-**Gotcha.** A list the user is only invited to cannot be found by its name: `list_lists`' `query` reads
-the user's own lists, and `list_notifications` has no `query`. "Decline the invitation to Garden" gets a
-question back, not a decline (`invitations-decline-ru`, `invitations-block-pl` in the 2026-11-09 paid
-run). 7b's quarantined model takes `L` handles; the fix is the owner's to choose.
+**A row the model can't name is found by a `query`, or not at all.** The 2026-11-09 paid run lost two
+cases to an invited list (`list_lists` reads only the user's own lists) and stretched a member removal
+to six calls (`list_members` showed only handles). So `list_notifications` and `list_members` took a
+`query` on 2026-11-10 (the owner). Their database calls take no search, as the app's twins call them,
+so both match after the read: the roster whole, the notifications page by page with `next` from every
+row read, so a page may match nothing while `next` is set. A new read that returns rows the user
+names needs a `query` too.
 
 **Measured 2026-11-09** (log "Size"; a fake chat reading two lists of 1,000 items, the transcript holding
 each result once): a full 300 KB map of 100-character names holds ~1,640 rows (ASCII) or ~1,080

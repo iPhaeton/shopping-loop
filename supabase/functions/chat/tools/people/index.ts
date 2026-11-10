@@ -10,8 +10,8 @@ import {
   withdrawInvitation,
 } from '../db/index.ts';
 import type { HandleStore } from '../handles/types.ts';
-import { orNull } from '../schema/index.ts';
-import { readFailed, written } from '../tool/index.ts';
+import { nullable, orNull } from '../schema/index.ts';
+import { holds, readFailed, trimmed, written } from '../tool/index.ts';
 import type { Tool } from '../tool/types.ts';
 import { INVITATION_ID, LIST_ID, MAX_SEARCHES, MIN_QUERY, ROLE, USER_ID } from './constants.ts';
 import type { InvitationRow, MemberRow } from './types.ts';
@@ -26,23 +26,30 @@ import type { InvitationRow, MemberRow } from './types.ts';
  * database still decides.
  */
 
-export const listMembers: Tool<{ listId: string }> = {
+export const listMembers: Tool<{ listId: string; query: string | null }> = {
   spec: {
     name: 'list_members',
     strict: false,
     description:
       'Reads who is on a list and, for an owner, who has been invited and not answered yet. Returns ' +
       '{ members: [{ userId, role, you }], invitations: [{ invitationId, userId, role, createdAt }] }; ' +
-      "userId and invitationId are handles, and you is true on the user's own row. invitations is " +
-      'empty unless the user owns the list.',
+      "`userId` and `invitationId` are handles, and `you` is true on the user's own row. To show a " +
+      "person's name in a reply, write the handle that `userId` holds. `invitations` is empty unless " +
+      'the user owns the list.',
     inputSchema: {
       type: 'object',
-      properties: { listId: LIST_ID },
-      required: ['listId'],
+      properties: {
+        listId: LIST_ID,
+        query: nullable(
+          'Only people whose name contains this text, members and invitations alike. Ignores case but ' +
+            'not accents: try another spelling if nothing matches. null reads everyone.'
+        ),
+      },
+      required: ['listId', 'query'],
       additionalProperties: false,
     },
   },
-  async run({ listId }, { db, userId, handles }) {
+  async run({ listId, query }, { db, userId, handles }) {
     const roster = await membersOf(db, listId);
     if (roster.error) return readFailed(roster);
 
@@ -65,8 +72,14 @@ export const listMembers: Tool<{ listId: string }> = {
       invitations = (invited.data ?? []) as InvitationRow[];
     }
 
+    // The roster is read whole, as `fetchMembers` reads it, and matched here on the name the model's
+    // handle stands for. Only what matches gets a handle: the map holds what the model was shown.
+    const search = query === null ? null : trimmed(query);
+    const shown = search === null ? rows : rows.filter((row) => holds(row.name ?? row.email, search));
+    if (search !== null) invitations = invitations.filter((row) => holds(row.name, search));
+
     // `displayNameFor` in `SharingScreen`: the email only stands in for a missing name.
-    const members = rows.map((row) => ({
+    const members = shown.map((row) => ({
       userId: handles.handle('person', row.user_id, row.name ?? row.email),
       role: row.role,
       you: row.user_id === userId,
@@ -96,11 +109,12 @@ export const findPeople: Tool<{ query: string; listId: string | null }> = {
     name: 'find_people',
     strict: false,
     description:
-      'Finds up to 5 other people whose name contains the query, by name only. The query needs at ' +
-      `least ${MIN_QUERY} characters; at most ${MAX_SEARCHES} searches a turn. With a list the user ` +
-      'owns, its members and the people already invited to it are left out. Returns { people: [{ ' +
-      'userId, exact }] }: userId is a handle, and exact is true when the whole name is the query, ' +
-      'ignoring case. One exact match is the person meant, even when other names contain the query.',
+      'Finds up to 5 other people whose name contains `query`, by name only. `query` needs at least ' +
+      `${MIN_QUERY} characters; at most ${MAX_SEARCHES} searches a turn. With a list the user owns, ` +
+      'its members and the people already invited to it are left out. Returns { people: [{ userId, ' +
+      'exact }] }: `userId` is a handle, to write in a reply to show the name, and `exact` is true ' +
+      'when the whole name is `query`, ignoring case. One exact match is the person meant, even when ' +
+      'other names contain `query`.',
     inputSchema: {
       type: 'object',
       properties: {

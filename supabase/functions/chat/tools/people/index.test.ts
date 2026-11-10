@@ -86,7 +86,7 @@ describe('list_members', () => {
       ]) as never
     );
 
-    const { result, wrote } = await call('list_members', { listId: '⟦L1⟧' });
+    const { result, wrote } = await call('list_members', { listId: '⟦L1⟧', query: null });
 
     expect(db.membersOf).toHaveBeenCalledWith(DB, LIST);
     expect(db.invitationsOf).toHaveBeenCalledWith(DB, LIST);
@@ -111,21 +111,65 @@ describe('list_members', () => {
 
   it('reads no invitations for a member who does not own the list', async () => {
     jest.mocked(db.membersOf).mockReturnValue(ok(roster('writer')) as never);
-    const { result } = await call('list_members', { listId: '⟦L1⟧' });
+    const { result } = await call('list_members', { listId: '⟦L1⟧', query: null });
     expect(db.invitationsOf).not.toHaveBeenCalled();
     expect(result.content).toEqual(expect.objectContaining({ invitations: [] }));
   });
 
   it("answers not_found for a list the user isn't on", async () => {
     jest.mocked(db.membersOf).mockReturnValue(ok(null) as never);
-    const { result } = await call('list_members', { listId: '⟦L1⟧' });
+    const { result } = await call('list_members', { listId: '⟦L1⟧', query: null });
     expect(result).toEqual(expect.objectContaining({ isError: true, content: expect.objectContaining({ error: 'not_found' }) }));
   });
 
   it('reports a failed read with its code and words', async () => {
     jest.mocked(db.membersOf).mockReturnValue(failure(0, '', 'TypeError: fetch failed') as never);
-    const { result } = await call('list_members', { listId: '⟦L1⟧' });
+    const { result } = await call('list_members', { listId: '⟦L1⟧', query: null });
     expect(result.content).toEqual({ error: 'read_failed', code: null, message: 'TypeError: fetch failed' });
+  });
+
+  // After step 7a's paid run: a member named in the request took a detour through find_people.
+  it('keeps only the members and invitations whose name holds the trimmed query, ignoring case', async () => {
+    jest.mocked(db.membersOf).mockReturnValue(ok(roster('owner')) as never);
+    const OTHER = 'cccccccc-0000-4000-8000-000000000002';
+    jest.mocked(db.invitationsOf).mockReturnValue(
+      ok([
+        { invitation_id: INVITATION, user_id: CAROL, name: 'Carol', role: 'reader', created_at: '2026-10-28T09:00:00+00:00' },
+        { invitation_id: OTHER, user_id: BOB, name: 'Bob', role: 'writer', created_at: '2026-10-29T09:00:00+00:00' },
+      ]) as never
+    );
+
+    const { result } = await call('list_members', { listId: '⟦L1⟧', query: '  bOB ' });
+
+    // The same reads as with no query: the roster is matched after it is read.
+    expect(db.membersOf).toHaveBeenCalledWith(DB, LIST);
+    expect(db.invitationsOf).toHaveBeenCalledWith(DB, LIST);
+    expect(result.content).toEqual({
+      members: [{ userId: '⟦P1⟧', role: 'writer', you: false }],
+      invitations: [{ invitationId: '⟦V2⟧', userId: '⟦P1⟧', role: 'writer', createdAt: '2026-10-29T09:00:00+00:00' }],
+    });
+    // Only what was shown went into the map.
+    expect(handles.named('person', ME)).toBeNull();
+    expect(handles.named('person', NONAME)).toBeNull();
+  });
+
+  it('matches a member with no name by the email shown for them', async () => {
+    jest.mocked(db.membersOf).mockReturnValue(ok(roster('writer')) as never);
+    const { result } = await call('list_members', { listId: '⟦L1⟧', query: 'OLD@' });
+    expect(result.content).toEqual({ members: [{ userId: '⟦P3⟧', role: 'reader', you: false }], invitations: [] });
+  });
+
+  it("answers an empty roster, not not_found, when nobody's name holds the query", async () => {
+    jest.mocked(db.membersOf).mockReturnValue(ok(roster('writer')) as never);
+    const { result } = await call('list_members', { listId: '⟦L1⟧', query: 'Zofia' });
+    expect(result).toEqual(expect.objectContaining({ content: { members: [], invitations: [] } }));
+    expect(result.isError).toBeFalsy();
+  });
+
+  it('reads everyone for a query of only spaces, as list_lists does', async () => {
+    jest.mocked(db.membersOf).mockReturnValue(ok(roster('writer')) as never);
+    const { result } = await call('list_members', { listId: '⟦L1⟧', query: '   ' });
+    expect((result.content as { members: unknown[] }).members).toHaveLength(3);
   });
 });
 
@@ -254,7 +298,7 @@ describe('the cards', () => {
   });
 
   it('runs none of the reads at once', () => {
-    expect(at('list_members', { listId: '⟦L1⟧' })).toBeNull();
+    expect(at('list_members', { listId: '⟦L1⟧', query: null })).toBeNull();
     expect(at('find_people', { query: 'bob', listId: null })).toBeNull();
   });
 });

@@ -613,7 +613,7 @@ describe('confirmation cards', () => {
 
   it("takes the open list's name from the app, and a read earlier in the message counts", async () => {
     const remove = at('c4', 'remove_member', { listId: '⟦L1⟧', userId: '⟦P2⟧' });
-    const { adapter } = scripted([{ stop: 'tools', calls: [at('c1', 'list_members', { listId: '⟦L1⟧' }), remove] }]);
+    const { adapter } = scripted([{ stop: 'tools', calls: [at('c1', 'list_members', { listId: '⟦L1⟧', query: null }), remove] }]);
     const db = database();
     const { events, done } = await turn({ adapter, ...db, cardFor, openList: { id: LIST, name: 'Groceries', role: 'owner' } });
 

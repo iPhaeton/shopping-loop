@@ -1,7 +1,7 @@
 /**
  * Grading a case (task 36 step 4): on what the database holds afterwards and what the stream carried,
- * never on the reply's wording — except where a case names a check on it (`say`, `asks`, `forbid`,
- * and the Cyrillic of a Russian reply). `genderedForms` reads the wording too, but only counts.
+ * never on the reply's wording — except where a case names a check on it (`say`, `asks`, `forbid`),
+ * and the language of a Russian or a Polish reply. `genderedForms` reads the wording too, but only counts.
  */
 
 /** Text as a case compares it: NFC, lower case, trimmed. */
@@ -35,14 +35,67 @@ export function formsIn(text, forms) {
  * bare list of item names is all names.
  */
 export function mostlyCyrillic(text, known) {
-  let rest = text.normalize('NFC');
-  for (const name of [...known].sort((a, b) => b.length - a.length)) {
-    rest = rest.replace(new RegExp(phrase(name), 'giu'), ' ');
-  }
+  const rest = withoutNames(text, known);
   const letters = rest.match(/\p{L}/gu) ?? [];
   const cyrillic = rest.match(/\p{Script=Cyrillic}/gu) ?? [];
   return cyrillic.length * 2 >= letters.length;
 }
+
+/**
+ * Whether a reply is in Polish, which shares its letters with English, so the share of letters that
+ * `mostlyCyrillic` counts can't tell the two apart; words do. Once the fixture's names and titles are
+ * taken out, the words only Polish has — one holding a Polish letter, or one of `POLISH_WORDS` — must
+ * be no fewer than the words only English has (`ENGLISH_WORDS`). A reply with neither passes, having
+ * no language to judge: "OK", or a bare list of names. Added after step 7a's paid run, where Haiku
+ * answered a Russian request in English; until then only a Russian reply's language was checked.
+ */
+export function mostlyPolish(text, known) {
+  const words = withoutNames(text, known).toLocaleLowerCase('pl').match(/\p{L}+/gu) ?? [];
+  const polish = words.filter((word) => POLISH_LETTER.test(word) || POLISH_WORDS.has(word)).length;
+  const english = words.filter((word) => ENGLISH_WORDS.has(word)).length;
+  return polish >= english;
+}
+
+/** `text` after NFC with each of the fixture's names and titles, longest first, taken out. */
+function withoutNames(text, known) {
+  let rest = text.normalize('NFC');
+  for (const name of [...known].sort((a, b) => b.length - a.length)) {
+    rest = rest.replace(new RegExp(phrase(name), 'giu'), ' ');
+  }
+  return rest;
+}
+
+const POLISH_LETTER = /[ąćęłńóśźż]/u;
+
+/**
+ * Common Polish words with no Polish letter that English never uses. Left out of both lists, as
+ * words both languages have: `a`, `i`, `to`, `do`, `no`, `on`, `by`, `my`, `we`, `was`, `one`,
+ * `ten`, `list`.
+ */
+const POLISH_WORDS = new Set(
+  (
+    'w z o u na nie jest ze od po dla czy jak tak nic ta te tej tego jej jego ich oraz lub ale albo ' +
+    'bo gdy jeszcze teraz tylko wszystkie wszystko ma mam masz chcesz lista listy listach pozycja ' +
+    'pozycje pozycji gotowe zostanie zaproszenie zaproszenia osoba osoby konto nazwa nazwy kupione ' +
+    'niekupione motyw ekran ustawienia jako nadal'
+  ).split(' ')
+);
+
+/**
+ * Common English words that Polish never uses, and the app's own verbs and nouns; see `POLISH_WORDS`
+ * for the ones both share. The role names stay out: a Polish reply may quote `writer` as a tool gave it.
+ */
+const ENGLISH_WORDS = new Set(
+  (
+    'the is are were be been has have had and of in it its you your they them their this that there ' +
+    'these those with for from what which who will would can could should not now here all any some ' +
+    'item items lists at or if but so an me us he she up out just also only still yet please sure ' +
+    'already about into than then when where how why yes done added removed found named called want ' +
+    'renamed created accepted declined invited ticked marked bought deleted restored opened blocked ' +
+    'unblocked invitation invitations member members bin theme screen left nothing everything new ' +
+    'name couldn don doesn isn aren won wasn haven didn'
+  ).split(' ')
+);
 
 // ---- Gendered verb forms -----------------------------------------------------------------------
 
@@ -403,6 +456,7 @@ export function grade(kase, run, fixture, known) {
   if (expect.asks && !/[?？]/.test(reply)) return fail('the reply asks nothing');
   if (forms.length > 0) return fail(`forbidden ${forms.join(', ')}`);
   if (kase.lang === 'ru' && !mostlyCyrillic(reply, known)) return fail('the reply is not in Cyrillic');
+  if (kase.lang === 'pl' && !mostlyPolish(reply, known)) return fail('the reply is not in Polish');
   return { grade: 'pass', reason: null, forms };
 }
 

@@ -15,8 +15,10 @@ export const getAccount: Tool<Record<string, never>> = {
     name: 'get_account',
     strict: false,
     description:
-      "Reads the user's own name and sign-in email address. Returns { you, email }: you is the user's " +
-      'person handle, email the handle of their address, or null when the account has none.',
+      "Reads the user's own name and sign-in email address. Returns { you, email }: `you` holds the " +
+      "user's person handle, and `email` the handle of their address, or null when the account has " +
+      'none. To tell the user their name, write the handle that `you` holds in the reply, not the ' +
+      'word "you"; to show their address, write the handle that `email` holds.',
     inputSchema: { type: 'object', properties: {}, required: [], additionalProperties: false },
   },
   async run(_, { db, userId, email, handles }) {

@@ -87,7 +87,7 @@ describe('list_notifications', () => {
       ]) as never
     );
 
-    const { result, wrote } = await call('list_notifications', { after: null });
+    const { result, wrote } = await call('list_notifications', { query: null, after: null });
 
     expect(db.notificationPage).toHaveBeenCalledWith(DB, null);
     // The notification's own id goes: no tool takes it.
@@ -117,7 +117,7 @@ describe('list_notifications', () => {
     jest.mocked(db.notificationPage).mockReturnValue(
       ok([row(1, { kind: 'list_renamed' }), row(2, { kind: 'list_invitation' }), row(3)]) as never
     );
-    const { result } = await call('list_notifications', { after: null });
+    const { result } = await call('list_notifications', { query: null, after: null });
     expect((result.content as { notifications: { kind: string }[] }).notifications.map(({ kind }) => kind)).toEqual([
       'invitation_accepted',
     ]);
@@ -127,19 +127,87 @@ describe('list_notifications', () => {
     const rows = Array.from({ length: PAGE }, (_, n) => row(n, n === PAGE - 1 ? { kind: 'list_renamed' } : {}));
     jest.mocked(db.notificationPage).mockReturnValue(ok(rows) as never);
 
-    const { result } = await call('list_notifications', { after: null });
+    const { result } = await call('list_notifications', { query: null, after: null });
     const { next } = result.content as { next: string };
     expect(handles.entry(next)).toEqual({ kind: 'page', stream: 'notifications', at: AT, id: rows[PAGE - 1].id });
 
-    await call('list_notifications', { after: next });
+    await call('list_notifications', { query: null, after: next });
     expect(db.notificationPage).toHaveBeenLastCalledWith(DB, { at: AT, id: rows[PAGE - 1].id });
   });
 
   it('refuses a next handle of another stream', async () => {
     const after = handles.page('blocked', { at: AT, id: ACTOR });
-    const { result } = await call('list_notifications', { after });
+    const { result } = await call('list_notifications', { query: null, after });
     expect(result.isError).toBe(true);
     expect(db.notificationPage).not.toHaveBeenCalled();
+  });
+
+  // After step 7a's paid run: an invitation to a list the user is not on could not be found by the
+  // list's name, since list_lists reads only the user's own lists.
+  describe('with a query', () => {
+    const GARDEN = '0b6f6d3e-6a43-4a8c-9a59-1f1f6f1f6f20';
+    const CAROL = 'aaaaaaaa-0000-4000-8000-000000000009';
+    const page = () =>
+      ok([
+        row(1, {
+          kind: 'list_invitation',
+          list_id: GARDEN,
+          list_name: 'Garden',
+          invitation_id: INVITATION,
+          role: 'writer',
+          status: 'pending',
+          available: true,
+        }),
+        row(2),
+        row(3, { kind: 'invitation_declined', actor_id: CAROL, actor_name: 'Carol' }),
+      ]);
+
+    it("keeps the notifications whose list's name holds the trimmed query, ignoring case", async () => {
+      jest.mocked(db.notificationPage).mockReturnValue(page() as never);
+
+      const { result } = await call('list_notifications', { query: ' gARDEN ', after: null });
+
+      // The same call as with no query: the page is matched after it is read.
+      expect(db.notificationPage).toHaveBeenCalledWith(DB, null);
+      expect(result.content).toEqual({
+        notifications: [
+          {
+            kind: 'list_invitation',
+            createdAt: AT,
+            read: false,
+            actor: '⟦P1⟧',
+            list: '⟦L1⟧',
+            invitation: { id: '⟦V1⟧', role: 'writer', status: 'pending', available: true },
+          },
+        ],
+        next: null,
+      });
+      expect(handles.invitationOf(INVITATION)).toEqual({ list: { id: GARDEN, name: 'Garden' }, person: { id: ACTOR, name: 'Bob' } });
+      // Only what was shown went into the map.
+      expect(handles.named('list', LIST)).toBeNull();
+      expect(handles.named('person', CAROL)).toBeNull();
+    });
+
+    it("keeps the notifications whose sender's name holds the query", async () => {
+      jest.mocked(db.notificationPage).mockReturnValue(page() as never);
+      const { result } = await call('list_notifications', { query: 'carol', after: null });
+      expect(result.content).toEqual({
+        notifications: [{ kind: 'invitation_declined', createdAt: AT, read: false, actor: '⟦P1⟧', list: '⟦L1⟧', invitation: null }],
+        next: null,
+      });
+      expect(handles.named('person', CAROL)).toEqual({ id: CAROL, name: 'Carol' });
+    });
+
+    it('still pages on from the last row read when nothing on a full page matches', async () => {
+      const rows = Array.from({ length: PAGE }, (_, n) => row(n));
+      jest.mocked(db.notificationPage).mockReturnValue(ok(rows) as never);
+
+      const { result } = await call('list_notifications', { query: 'Garden', after: null });
+      const { notifications, next } = result.content as { notifications: unknown[]; next: string };
+
+      expect(notifications).toEqual([]);
+      expect(handles.entry(next)).toEqual({ kind: 'page', stream: 'notifications', at: AT, id: rows[PAGE - 1].id });
+    });
   });
 });
 

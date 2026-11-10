@@ -59,6 +59,15 @@ export function trimmed(value: string): string | null {
 }
 
 /**
+ * Whether `name` holds `search`, as `ilike` with `likePattern` (`db/index.ts`) judges it: case folded,
+ * accents kept. For reads whose database call takes no search, so the rows are matched after the
+ * read: a roster, read whole, and a notification page, whose `next` comes from every row read.
+ */
+export function holds(name: string | null, search: string): boolean {
+  return name !== null && name.toLowerCase().includes(search.toLowerCase());
+}
+
+/**
  * Why a name or a title cannot be written, judged after the swap (design points 8 and 10): empty,
  * or longer than the database takes once its handles are the names they stand for.
  */

@@ -162,7 +162,7 @@ describe('resolve', () => {
     ['withdraw_invitation', { listId: '⟦L1⟧', invitationId: '⟦V9⟧' }, 'list_members'],
     ['answer_invitation', { invitationId: '⟦V9⟧', answer: 'accept' }, 'list_notifications'],
     ['list_items', { listId: '⟦L1⟧', bin: false, query: null, after: '⟦N9⟧' }, 'list_items'],
-    ['list_notifications', { after: '⟦N9⟧' }, 'list_notifications'],
+    ['list_notifications', { query: null, after: '⟦N9⟧' }, 'list_notifications'],
   ])('refuses %s naming a handle the map does not hold with look_up_first', (name, input, read) => {
     const { content, invalid, isError } = refused(name, input);
     expect(content).toEqual({ status: 'refused', code: 'look_up_first', message: `read it again with ${read}` });

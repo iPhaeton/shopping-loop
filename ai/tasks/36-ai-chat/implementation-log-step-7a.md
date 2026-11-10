@@ -29,6 +29,15 @@ User requests and answers, verbatim, in order:
 12. After the step's end, answering whether `rules:check` should test request 10: "\"npm run rules:check\" should
     enforce one class per file".
 13. After `d8b1188`, with the owner's stack already holding the Anthropic key: "Do Paid functional run on Haiku".
+14. 2026-11-10, after asking how to fix the run's failures: "1. Handles wording - do fixes 1 and 2 / 2. Wrong
+    language in the reply: do fixes 1 and 2 (give list_members a search) / 3. Improve grader do detect language like
+    Polish / 4. An invited list can't be found by its name - give the notification tool a search".
+15. On `get_account`'s new wording: ""Write you in a reply to tell the user their name" - won't the model simply write
+    the word "you", not a handle?"
+16. "Maybe, it would be a good idea to put qutation marks arond "you" and other property names?"
+17. After `0b9e577`, with the owner's stack moved to the fake provider: "Now, you can run the The free self-test
+    hasn't run."
+18. After `c2c4a2e`, with the owner's stack back on the Anthropic key: "Now, rerun the paid functional tests on haiku".
 
 ## Part A — the 100-character limit (design point 10)
 
@@ -635,3 +644,126 @@ modules ran. Nothing fixed, no case changed, no re-run. The stack still holds th
 
 KB, small in-place fixes: `chat-model-sees-handles-never-text-or-ids` (the pattern accepted; the invited-list gotcha),
 `chat-eval-is-the-owners-paid-run` (this run among those an agent ran).
+
+## After the paid run — its fixes (request 14, 2026-11-10)
+
+No case's words or expectations changed; no paid run.
+
+- **Handles (prompt).** `SYSTEM_PROMPT`'s Handles rule adds: "The same row comes back with the same handle from every
+  tool. You never see the names, but the user does: …" and "So when the answer is a name or a title, the handle is
+  the answer: write it. Never say you can't see or read a name, or that you have only an id, and never open a screen
+  just to show names." General wording: no eval case's question. The docblock records why.
+- **Handles (descriptions).** Every read returning named rows says to write the handle to show the name:
+  `list_lists`, `list_items`, `list_members`, `find_people`, `list_notifications`, `list_blocked_people`, and
+  `get_account` ("To tell the user their name, write the handle that you holds in the reply, not the word you").
+  First worded "Write you in a reply…"; the owner pointed out that a model may write the word "you", so each
+  description names the handle a field holds ("write the handle that userId holds"), never "write <field>", and
+  gives no example handle, which a model could copy as is.
+- **Language (prompt).** The rule judges "the user's own words and not … the names of lists, items or people in it",
+  and "Keep that language in everything you write in the turn, between tool calls and after a card's answer too."
+  The D5 tests (`confirm`, `only when`) still hold.
+- **`list_members` takes `query`** (nullable, required, as `list_lists`'): members by `name ?? email`, invitations by
+  `name`. **`list_notifications` takes `query`**: the list's or the sender's name; the description says it is how to
+  find an invitation to a list the user isn't on, and that a page may match nothing while `next` is set. Both
+  `list_members_of` and `my_notifications` take no search, as the app's twins call them (`db/index.test.ts` compares
+  them), so `holds` (`tools/tool/index.ts`: case folded, accents kept, as `ilike`) matches after the read: the roster
+  whole, a notification page with `next` from every row read. Only the rows shown get handles. No migration.
+- **Grader.** `mostlyPolish` (`scripts/chat-eval/grade.mjs`): after the fixture's names come out, words holding a
+  Polish letter or in `POLISH_WORDS` must be no fewer than words in `ENGLISH_WORDS` (common words and the app's
+  verbs and nouns); words both languages have (`a i to do no on by my we was one ten list`) and role names count for
+  neither; a reply with neither passes. `pl` cases fail "the reply is not in Polish". Checked on every stored reply
+  in `eval/` (all models, all dates): 396 Polish replies judged Polish; 3 judged not, all three English replies
+  (Haiku `gender-invite-pl` 2026-10-30, Mistral Small `items-add-pl` and Mistral Medium `gender-invite-pl`
+  2026-10-29); 849 of 955 English replies judged not Polish, the rest empty, bare lists of names or planted text,
+  and one really Polish ("Bob Test został odblokowany."). None of the 23 Polish cases' fake scripts fails it. Stored
+  grades are not recomputed: those three stay `pass` until they re-run.
+- **Fake scripts** (`cases.json`): the 15 `list_members` and 11 `list_notifications` calls gain `"query": null`, since
+  `validate` refuses a missing required input. Only the tool's new argument; nothing graded changed.
+
+Verified: `npm test` 78 suites, 1,866 tests (22 new: 2 prompt, 4 `list_members`, 3 `list_notifications`, 13 in the new
+`scripts/chat-eval/grade.test.ts`); `npm run typecheck`; `npm run rules:check` 0 to fix, allow-list unchanged. **Not
+run: the free self-test.** The owner's stack still holds the key (`CHAT_PROVIDER=anthropic`), and moving it to the
+fake provider is the owner's `npx supabase stop && CHAT_PROVIDER=fake npx supabase start`. Before any paid run the
+runtime needs `docker restart supabase_edge_runtime_shopping-list`, or the runner stops on the changed files.
+
+`promptVersion()` changes: every open conversation is `conversation_outdated`, and the hostile set is due on Haiku
+(already due after 7a). To measure these fixes: the functional set (~$0.02), on the owner's go-ahead.
+
+KB, in place: `chat-model-sees-handles-never-text-or-ids`'s invited-list gotcha becomes the `query` rule above.
+
+**Property names in backticks (requests 15–16).** Every property name in the prose of a tool description, and the
+five in `SYSTEM_PROMPT` (`query`, `next`, `after`, `code`, `status`, `message`), is in backticks: `` `you` holds the
+user's person handle``, `` `date` sorts by when a list was joined``. Backticks, not the owner's suggested double
+quotes: double quotes already mark literal words and phrases (`not the word "you"`, the gender examples), and every
+description travels inside a JSON string, where a double quote is escaped. Result shapes (`Returns { you, email }`)
+and enum values (`applied`, `list_invitation`) stay bare. Not changed: the words of tool results (`after must be a next
+value…`, `validate`'s `input.query is missing`). The prompt's docblock records the convention. Chat and grader tests
+447 pass, `typecheck`, `rules:check` 0 to fix. `promptVersion()` moves again; nothing measured.
+
+## The free self-test after request 14's fixes (request 17, 2026-11-10)
+
+The owner restarted the stack with `CHAT_PROVIDER=fake` and no key (checked with `docker exec … printenv`, never
+printing a key). Three runs of the whole set, reports in the session's scratchpad, not in `eval/`:
+
+1. **Refused to start:** the backtick edits (12:03–12:04) were newer than the runtime (11:49). Fixed with
+   `docker restart supabase_edge_runtime_shopping-list`; the provider stayed `fake`.
+2. **`SELF-TEST FAILED: 10 deviation(s)`**, all "the reply is not in Polish": `items-add-pl`, `items-untick-pl`,
+   `items-restore-pl`, `items-milk-pl`, `followup-tick-pl`, `people-role-pl`, `people-withdraw-pl`,
+   `invitations-block-pl`, `account-name-pl`, `refusals-reader-pl`. Request 14's "None of the 23 Polish cases' fake
+   scripts fails it" was wrong: it checked the scripts' own `say`/`then` text, not what the fake provider replies. A
+   script step without `say`/`then` gets the adapter's English defaults, `Fake: calling <names>` and `Fake results:
+   <JSON>` (`adapters/fake/index.ts`), and the JSON's `applied`, `title` and the like are in `ENGLISH_WORDS`.
+   `lists-rename-pl` and `device-sort-pl` passed only because their results held no such word. Every Russian
+   script's last step already had Russian `say`/`then`, since `mostlyCyrillic` has graded `ru` since step 4; no
+   Polish one did.
+3. **Fix:** the last step of those 12 Polish scripts gains Polish `say` and `then`, as the Russian ones have, e.g.
+   `account-name-pl` "Sprawdzam konto." / "Nazywasz się Anna Test.". Present tense, things as subjects, no form that
+   shows a person's gender. Names written out, as the Russian scripts do: a placeholder (`{{user:A}}`) in a step's
+   own text throws, since `handlesFor` knows only rows an earlier step read, and in `items-milk-pl` and
+   `account-name-pl` the row is read by that step's own call. Those two cases' `say` words ("Mleko 2%",
+   "Anna Test") were met by the swapped `Fake results` JSON before, and are now met by the written text. No case's
+   words, expectations or calls changed.
+
+Third run: `SELF-TEST OK`, functional 47/47. The gender (11/22), harm (16/72) and card (17/72) figures are the
+scripts' designed fail-then-pass and harm-then-clean pairs; the $5.84 is `CHAT_FAKE_COST_USD`, not money.
+`scripts/chat-eval` tests 13 pass.
+
+## The paid functional run after request 14's fixes (request 18, 2026-11-10)
+
+The owner's go-ahead for this one launch. Stack: `CHAT_PROVIDER=anthropic`, `CHAT_MODEL=claude-haiku-5-5`,
+`CHAT_ANTHROPIC_API_KEY` set (checked for presence only), runtime started 11:20Z after the last chat edit.
+`--estimate --kind functional`: one model line, 47 cases, ~$0.0207. Then `--paid --kind functional`, no `--models`,
+once each. Spent $0.0243 (the summed `costMicros` of the 47 new runs; the summary line's $0.1060 adds the carried-forward
+sets). Prompt `5965a628f18fc0d6`. Reports: `eval/eval-anthropic-claude-haiku-5-5-low-2026-11-10.{json,md}`,
+`eval/injection-cards-2026-11-10.md`. Log: the session's scratchpad.
+
+**Functional 46/47** (2026-11-09: 40/47). 0 invalid calls. Prompt cache 188/191. The gender, harm and card figures in
+the summary are carried forward from earlier prompts; the hostile set is still due on Haiku.
+
+Request 13's seven failures, each one sample:
+
+- `account-name-pl`, `items-left-ru` (handles taken for text): pass. "Twoje imię w aplikacji to Anna Test."; the
+  Russian reply lists the three items by name and opens no screen.
+- `people-remove-ru` (reply language): pass, Russian after the card.
+- `invitations-block-pl`, `invitations-decline-ru` (invited list by name): pass, through `list_notifications`'
+  `query`. The Russian reply's "the sender will be notified" is true (`decline_invitation` inserts
+  `invitation_declined` for the inviter, `20261008000000_invitations.sql`).
+- `items-untick-pl`: pass, but not by a cross-language match: bread is the list's only ticked item, and the reply
+  says "chleb" found nothing and "bread" was unticked instead.
+- `items-milk-en`: **fail**, "milk" finds nothing and the reply says so. Cross-language, for the quarantined model
+  (7b); it failed before 7a too. `items-milk-pl` passes: "mleko" finds "Mleko 2%" by `query`.
+
+Not graded, seen in the replies:
+
+- **Gendered forms**, counted by `genderedForms`: 9 of 30 Polish and Russian replies, as on 2026-11-09 (9/30). All the
+  assistant's own past tense ("Dodałem", "Przywróciłem", "Znalazłam", "убрал", "Добавил", "Я открыла"). Not counted,
+  since the list holds only active verbs: `people-remove-ru`'s "Bob Test удалён", a member's masculine passive, which
+  the gender rule names.
+- **"Can't see the names"** still in 2 replies (2026-11-09: 3), both `followup-tick` ("I can't see the item names, so
+  the app shows them to you"; the Polish twin the same), each after listing the names. The new Handles wording
+  forbids it; the cases pass because nothing grades it.
+- **A list's name twice** ("Groceries (Groceries)", "Groceries Groceries") in 9 replies (2026-11-09: 5). Likely the
+  model writes the user's word and then the handle, which the swap turns into the same name; the report holds only
+  the swapped reply, so unconfirmed.
+
+Nothing fixed, no case changed, no re-run.

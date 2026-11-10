@@ -18,11 +18,11 @@ export const listLists: Tool<{ bin: boolean; query: string | null; after: Page |
     strict: false,
     description:
       "Reads the user's lists, 100 per page, in the order the app shows them: live lists by when the " +
-      'user joined, oldest first; the bin (bin: true) by when each list was deleted, newest first. ' +
-      'Returns { lists: [{ id, role, deletedAt }], next }; id is the list\'s handle. next is null on ' +
-      'the last page; otherwise pass it as after to read the next page. The first page of live lists ' +
-      'also returns counts: { owned, total }, the live lists the user owns and is on, which the list ' +
-      'limits count.',
+      'user joined, oldest first; the bin (`bin`: true) by when each list was deleted, newest first. ' +
+      "Returns { lists: [{ id, role, deletedAt }], next }; `id` is the list's handle, to write in a " +
+      "reply to show the list's name. `next` is null on the last page; otherwise pass it as `after` " +
+      'to read the next page. The first page of live lists also returns `counts`: { owned, total }, ' +
+      'the live lists the user owns and is on, which the list limits count.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -75,8 +75,8 @@ export const createList: Tool<{ name: string }> = {
     name: 'create_list',
     strict: true,
     description:
-      'Creates a list the user owns. Returns { status, code, message, listId }; listId is the new ' +
-      "list's handle when status is applied, otherwise null.",
+      'Creates a list the user owns. Returns { status, code, message, listId }; `listId` is the new ' +
+      "list's handle when `status` is applied, otherwise null.",
     inputSchema: {
       type: 'object',
       properties: {
@@ -127,7 +127,7 @@ export const setListDeletedTool: Tool<{ listId: string; deleted: boolean }> = {
     name: 'set_list_deleted',
     strict: true,
     description:
-      'Puts a list in the bin (deleted: true) or restores it from the bin (deleted: false). Only its ' +
+      'Puts a list in the bin (`deleted`: true) or restores it from the bin (`deleted`: false). Only its ' +
       'owner may. A list stays in the bin for 30 days. Returns { status, code, message }.',
     inputSchema: {
       type: 'object',

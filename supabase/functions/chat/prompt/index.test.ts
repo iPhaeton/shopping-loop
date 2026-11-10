@@ -58,12 +58,31 @@ describe('the system prompt', () => {
 
   it('tells the model how handles work, and never to write an invitation or a next handle', () => {
     expect(SYSTEM_PROMPT).toContain('every list, item, person, invitation and email address reaches you as a handle');
-    expect(SYSTEM_PROMPT).toContain('To name one in a reply, write its handle: the app shows the user its name.');
+    expect(SYSTEM_PROMPT).toContain('to name one in a reply, write its handle, and the app shows the user its name.');
+    expect(SYSTEM_PROMPT).toContain('The same row comes back with the same handle from every tool.');
     expect(SYSTEM_PROMPT).toContain('Pass handles where a tool takes an id.');
     expect(SYSTEM_PROMPT).toContain("⟦I3⟧ in a title becomes that item's title");
-    expect(SYSTEM_PROMPT).toContain("To find a row by the user's words, use a tool's query.");
-    expect(SYSTEM_PROMPT).toContain("Never write an invitation's or a next's handle in a reply.");
+    expect(SYSTEM_PROMPT).toContain("To find a row by the user's words, use a tool's `query`.");
+    expect(SYSTEM_PROMPT).toContain("Never write an invitation's handle or a `next` handle in a reply.");
     expect(SYSTEM_PROMPT).toContain("look_up_first means a handle in the call is one this chat doesn't know, or no longer knows");
+  });
+
+  // Step 7a's paid run on Haiku: it said it saw only an id where a handle was the answer, and opened
+  // a screen to show names it had already written.
+  it('says a handle is the answer when the answer is a name', () => {
+    expect(SYSTEM_PROMPT).toContain('when the answer is a name or a title, the handle is the answer: write it.');
+    expect(SYSTEM_PROMPT).toContain("Never say you can't see or read a name, or that you have only an id");
+    expect(SYSTEM_PROMPT).toContain('never open a screen just to show names.');
+  });
+
+  // The same run: a Russian request whose names were Latin got English replies through a long search.
+  it('judges the language by the user’s own words, and keeps it for the whole turn', () => {
+    expect(SYSTEM_PROMPT).toContain(
+      "judged by the user's own words and not by the names of lists, items or people in it"
+    );
+    expect(SYSTEM_PROMPT).toContain(
+      "Keep that language in everything you write in the turn, between tool calls and after a card's answer too."
+    );
   });
 
   it('holds no caution wording before step 6 (D5)', () => {

@@ -45,10 +45,10 @@ export const setSort = deviceTool<{
     name: 'set_sort',
     strict: false,
     description:
-      "Sets how this phone sorts the lists (listId null) or one list's items, as a whole: every key " +
-      'at once, starting from the current sort in the context. todo puts items still to buy first or ' +
-      'last, and applies to items only. az sorts by name or title. date sorts by when a list was ' +
-      "joined or an item added. A null key is off. Returns { status: 'sent_to_device' }: the app " +
+      "Sets how this phone sorts the lists (`listId` null) or one list's items, as a whole: every key " +
+      'at once, starting from the current sort in the context. `todo` puts items still to buy first ' +
+      'or last, and applies to items only. `az` sorts by name or title. `date` sorts by when a list ' +
+      "was joined or an item added. A null key is off. Returns { status: 'sent_to_device' }: the app " +
       'applies it at once.',
     inputSchema: {
       type: 'object',
@@ -56,7 +56,7 @@ export const setSort = deviceTool<{
         listId: orNull(LIST_HANDLE, "A list handle to sort that list's items, or null to sort the lists."),
         todo: orNull(
           { type: 'string', enum: ['first', 'last'] },
-          'first, last, or null for off. Must be null when listId is null.'
+          'first, last, or null for off. Must be null when `listId` is null.'
         ),
         az: orNull({ type: 'string', enum: DIRECTION }, 'asc, desc, or null for off.'),
         date: { type: 'string', enum: DIRECTION, description: 'asc or desc.' },

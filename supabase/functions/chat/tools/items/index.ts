@@ -28,10 +28,11 @@ export const listItems: Tool<{ listId: string; bin: boolean; query: string | nul
     strict: false,
     description:
       "Reads one list's items, 100 per page, in the order the app shows them: live items by when " +
-      'they were added, oldest first; the bin (bin: true) by when each item was deleted, newest ' +
+      'they were added, oldest first; the bin (`bin`: true) by when each item was deleted, newest ' +
       'first. Returns { list: { id, role, deletedAt }, items: [{ id, done, createdAt, deletedAt }], ' +
-      "next }; each id is a handle, and list is only on the first page. next is null on the last " +
-      'page; otherwise pass it as after to read the next page.',
+      "next }; each `id` is a handle, to write in a reply to show the list's name or the item's " +
+      'title, and `list` is only on the first page. `next` is null on the last page; otherwise pass ' +
+      'it as `after` to read the next page.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -89,8 +90,8 @@ export const addItems: Tool<{ listId: string; titles: string[] }> = {
     description:
       `Adds 1 to ${MAX_TITLES} items to a list, in the order given. A title may hold item handles: ` +
       "each becomes that item's title, so titles that are item handles copy those items. Returns one " +
-      'result per title: [{ title, status, itemId, code, message }]; title is as you wrote it, and ' +
-      "itemId is the new item's handle when status is applied, otherwise null.",
+      'result per title: [{ title, status, itemId, code, message }]; `title` is as you wrote it, and ' +
+      "`itemId` is the new item's handle when `status` is applied, otherwise null.",
     inputSchema: {
       type: 'object',
       properties: {
@@ -159,8 +160,8 @@ export const setItemsDone: Tool<{ itemIds: string[]; done: boolean }> = {
     name: 'set_items_done',
     strict: true,
     description:
-      `Ticks 1 to ${MAX_IDS} items off as bought (done: true) or back to buy (done: false). Returns ` +
-      'one result per handle: [{ itemId, status, code, message }].',
+      `Ticks 1 to ${MAX_IDS} items off as bought (\`done\`: true) or back to buy (\`done\`: false). ` +
+      'Returns one result per handle: [{ itemId, status, code, message }].',
     inputSchema: {
       type: 'object',
       properties: {
@@ -180,9 +181,9 @@ export const setItemsDeleted: Tool<{ itemIds: string[]; deleted: boolean }> = {
     name: 'set_items_deleted',
     strict: true,
     description:
-      `Puts 1 to ${MAX_IDS} items in their list's bin (deleted: true) or restores them (deleted: ` +
-      'false). An item stays in the bin for 30 days. Returns one result per handle: [{ itemId, status, ' +
-      'code, message }].',
+      `Puts 1 to ${MAX_IDS} items in their list's bin (\`deleted\`: true) or restores them ` +
+      '(`deleted`: false). An item stays in the bin for 30 days. Returns one result per handle: [{ ' +
+      'itemId, status, code, message }].',
     inputSchema: {
       type: 'object',
       properties: {

@@ -10,5 +10,5 @@ export const LIST_ID = {
 /** A page's `next` handle, taken back as `after`. */
 export const AFTER: JsonSchema = {
   anyOf: [{ type: 'string', pattern: HANDLE_PATTERN.N }, { type: 'null' }],
-  description: 'The next value of the previous page, or null for the first page.',
+  description: 'The `next` value of the previous page, or null for the first page.',
 };

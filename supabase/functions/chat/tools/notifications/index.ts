@@ -10,7 +10,8 @@ import type { DbResult } from '../db/types.ts';
 import type { HandleStore, Page } from '../handles/types.ts';
 import { AFTER } from '../lists/constants.ts';
 import { writeStatus } from '../outcome/index.ts';
-import { nextOf, readFailed, written } from '../tool/index.ts';
+import { nullable } from '../schema/index.ts';
+import { holds, nextOf, readFailed, trimmed, written } from '../tool/index.ts';
 import type { Tool, ToolOutput } from '../tool/types.ts';
 import { ANSWERS, INVITATION_ID, KINDS, USER_ID } from './constants.ts';
 import type { Answer, NotificationRow } from './types.ts';
@@ -25,7 +26,7 @@ import type { Answer, NotificationRow } from './types.ts';
  * bell stays until the screen is opened (task 36 step 3, request 2).
  */
 
-export const listNotifications: Tool<{ after: Page | null }> = {
+export const listNotifications: Tool<{ query: string | null; after: Page | null }> = {
   spec: {
     name: 'list_notifications',
     strict: false,
@@ -33,28 +34,42 @@ export const listNotifications: Tool<{ after: Page | null }> = {
       "Reads the user's notifications, 100 per page, newest first: invitations to a list, and " +
       "answers to the user's own invitations. Reading them marks none read. Returns { notifications: " +
       '[{ kind, createdAt, read, actor, list, invitation: { id, role, status, available } | null }], ' +
-      'next }. actor is the handle of the person who sent it, list the handle of its list, and ' +
-      'invitation.id the handle of the invitation. kind is list_invitation, invitation_accepted or ' +
-      'invitation_declined; invitation is set on a list_invitation only. status is pending, accepted ' +
-      'or declined; a pending invitation can be answered only while available is true. next is null ' +
-      'on the last page; otherwise pass it as after to read the next page.',
+      'next }. `actor` is the handle of the person who sent it, `list` the handle of its list, and ' +
+      '`invitation.id` the handle of the invitation. To show a name in a reply, write the handle that ' +
+      '`actor` or `list` holds. `kind` is list_invitation, invitation_accepted or invitation_declined; ' +
+      '`invitation` is set on a list_invitation only. `status` is pending, accepted or declined; a ' +
+      'pending invitation can be answered only while `available` is true. `next` is null on the last ' +
+      'page; otherwise pass it as `after` to read the next page, with the same `query`.',
     inputSchema: {
       type: 'object',
-      properties: { after: AFTER },
-      required: ['after'],
+      properties: {
+        query: nullable(
+          "Only notifications whose list's name or sender's name contains this text: the way to find an " +
+            "invitation to a list the user is not on yet, which list_lists can't. Ignores case but not " +
+            'accents. The page is searched, so a page may match nothing while `next` is not null. null ' +
+            'reads them all.'
+        ),
+        after: AFTER,
+      },
+      required: ['query', 'after'],
       additionalProperties: false,
     },
   },
-  async run({ after }, { db, handles }) {
+  async run({ query, after }, { db, handles }) {
     if (after !== null && after.stream !== 'notifications') return badCursor();
 
     const page = await notificationPage(db, after && { at: after.at, id: after.id });
     if (page.error) return readFailed(page);
 
+    // `my_notifications` takes no search, as `fetchNotifications` calls it, so the page is matched
+    // here. `next` still comes from every row read, so the model can search the next page.
     const rows = (page.data ?? []) as NotificationRow[];
+    const search = query === null ? null : trimmed(query);
+    const shown =
+      search === null ? rows : rows.filter((row) => holds(row.list_name, search) || holds(row.actor_name, search));
     return {
       content: {
-        notifications: rows.flatMap((row) => notification(row, handles)),
+        notifications: shown.flatMap((row) => notification(row, handles)),
         // From the rows as read, before any is dropped, as `fetchNotifications` takes its cursor.
         next: nextOf(rows, 'notifications', (row) => ({ at: row.created_at, id: row.id }), handles),
       },
@@ -101,7 +116,7 @@ export const answerInvitation: Tool<{ invitationId: string; answer: Answer }> = 
       'turns it down. block turns it down and blocks the person who sent it: their other invitations ' +
       'and their notifications are hidden until the user unblocks them. The sender is told of an ' +
       'accept or a decline, and of a block as a decline. Returns { status, code, message, listId }; ' +
-      "listId is the joined list's handle after an applied accept, otherwise null.",
+      "`listId` is the joined list's handle after an applied accept, otherwise null.",
     inputSchema: {
       type: 'object',
       properties: {
@@ -144,8 +159,8 @@ export const listBlockedPeople: Tool<{ after: Page | null }> = {
     strict: false,
     description:
       'Reads the people the user has blocked, 100 per page, newest block first. Returns { people: [{ ' +
-      'userId, blockedAt }], next }; userId is a handle. next is null on the last page; otherwise ' +
-      'pass it as after to read the next page.',
+      'userId, blockedAt }], next }; `userId` is a handle, to write in a reply to show the name. ' +
+      '`next` is null on the last page; otherwise pass it as `after` to read the next page.',
     inputSchema: {
       type: 'object',
       properties: { after: AFTER },
