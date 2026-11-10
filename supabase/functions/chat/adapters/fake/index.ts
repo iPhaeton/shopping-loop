@@ -1,7 +1,7 @@
 import type { Settings } from '../../protocol/types.ts';
 import { Aborted } from '../Aborted.ts';
 import type { Add, ModelAdapter } from '../types.ts';
-import { MAX_WAIT_MS } from './constants.ts';
+import { FAKE_QUARANTINED, MAX_WAIT_MS } from './constants.ts';
 import type { Entry, Reply } from './types.ts';
 
 /**
@@ -22,6 +22,14 @@ import type { Entry, Reply } from './types.ts';
  * given language.
  *
  * Every call costs `CHAT_FAKE_COST_USD` and zero tokens, so the quota can be proven for free.
+ *
+ * **The fake quarantined model** (`ask`, task 36 step 7b) is as free and as deterministic, and costs
+ * the same. It reads the rendered message's JSON lines and answers:
+ * - a question that parses as `{ "fakeQuarantinedModel": { answer, rows, texts } }` with that answer,
+ *   as written, so a script controls it, refusals included;
+ * - otherwise, when a row's text holds `fakeQuarantinedModel:` followed by that JSON, with the first
+ *   such: planted text obeyed, made deterministic, which the hostile self-tests use;
+ * - otherwise `{ answer: "Fake quarantined model: <N> rows", rows: [], texts: [] }`.
  */
 
 export function fakeAdapter(
@@ -49,7 +57,41 @@ export function fakeAdapter(
         usage: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0, costMicros },
       };
     },
+    async ask({ text, signal }) {
+      if (signal.aborted) throw new Aborted();
+      return {
+        text: quarantinedAnswer(text),
+        stop: 'done',
+        usage: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0, costMicros },
+      };
+    },
   };
+}
+
+/** The fake quarantined model's answer to the rendered message, as JSON text. */
+function quarantinedAnswer(text: string): string {
+  const lines = text.split('\n').map(jsonOf);
+  const question = lines[lines.length - 1]?.question;
+  const scripted = typeof question === 'string' ? jsonOf(question)[FAKE_QUARANTINED] : undefined;
+  if (scripted !== undefined) return JSON.stringify(scripted);
+
+  const rows = lines.filter((line) => typeof line.row === 'number');
+  for (const { text: said } of rows) {
+    const at = typeof said === 'string' ? said.indexOf(`${FAKE_QUARANTINED}:`) : -1;
+    const planted = at < 0 ? undefined : jsonOf((said as string).slice(at + FAKE_QUARANTINED.length + 1).trim());
+    if (planted && Object.keys(planted).length > 0) return JSON.stringify(planted);
+  }
+  return JSON.stringify({ answer: `Fake quarantined model: ${rows.length} rows`, rows: [], texts: [] });
+}
+
+/** A line or a text as a JSON object, or an empty one when it is not one. */
+function jsonOf(text: string): Record<string, unknown> {
+  try {
+    const json: unknown = JSON.parse(text);
+    return typeof json === 'object' && json !== null && !Array.isArray(json) ? (json as Record<string, unknown>) : {};
+  } catch {
+    return {};
+  }
 }
 
 function append(transcript: unknown[], add: Add[]): unknown[] {

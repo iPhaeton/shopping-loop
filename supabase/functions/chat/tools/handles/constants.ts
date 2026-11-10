@@ -6,13 +6,13 @@ import type { Kind, Letter } from './types.ts';
  * handle. This is the one pattern that finds them, in replies and in text arguments alike. Global:
  * use it with `replace` or `matchAll`, never `test`.
  */
-export const HANDLE = /⟦([LIPVEN])([1-9][0-9]{0,8})⟧/gu;
+export const HANDLE = /⟦([LIPVENAT])([1-9][0-9]{0,8})⟧/gu;
 
 /** A whole string that is one handle: a key of the map. */
-export const HANDLE_KEY = /^⟦([LIPVEN])([1-9][0-9]{0,8})⟧$/u;
+export const HANDLE_KEY = /^⟦([LIPVENAT])([1-9][0-9]{0,8})⟧$/u;
 
 /** What may still become a handle at the end of a streamed piece of text: `⟦`, `⟦L`, `⟦L1`. */
-export const PARTIAL_HANDLE = /⟦(?:[LIPVEN][0-9]{0,9})?$/u;
+export const PARTIAL_HANDLE = /⟦(?:[LIPVENAT][0-9]{0,9})?$/u;
 
 /** The id schema of each letter: what a tool's id property takes in place of `format: uuid`. */
 export const HANDLE_PATTERN: Record<Letter, string> = {
@@ -22,10 +22,12 @@ export const HANDLE_PATTERN: Record<Letter, string> = {
   V: '^⟦V[1-9][0-9]*⟧$',
   E: '^⟦E[1-9][0-9]*⟧$',
   N: '^⟦N[1-9][0-9]*⟧$',
+  A: '^⟦A[1-9][0-9]*⟧$',
+  T: '^⟦T[1-9][0-9]*⟧$',
 };
 
 /** The letter a `HANDLE_PATTERN` is for. */
-export const PATTERN_LETTER = /^\^⟦([LIPVEN])/u;
+export const PATTERN_LETTER = /^\^⟦([LIPVENAT])/u;
 
 export const LETTER: Record<Kind, Letter> = {
   list: 'L',
@@ -34,6 +36,8 @@ export const LETTER: Record<Kind, Letter> = {
   invitation: 'V',
   email: 'E',
   page: 'N',
+  answer: 'A',
+  text: 'T',
 };
 
 export const KIND: Record<Letter, Kind> = {
@@ -43,6 +47,8 @@ export const KIND: Record<Letter, Kind> = {
   V: 'invitation',
   E: 'email',
   N: 'page',
+  A: 'answer',
+  T: 'text',
 };
 
 /** How a message names each kind. */
@@ -53,11 +59,14 @@ export const KIND_WORD: Record<Letter, string> = {
   V: 'invitation',
   E: 'email address',
   N: 'next',
+  A: 'answer',
+  T: 'row text',
 };
 
 /**
  * The read that gives a handle of each letter again, for `look_up_first`. A tool whose own read is
- * another names it (`Tool.lookUp`); a page's is the tool being called, from its first page.
+ * another names it (`Tool.lookUp`); a page's is the tool being called, from its first page. An answer
+ * or a row text that dropped is gone: only asking the quarantined model again gives a new one.
  */
 export const READ_WITH: Record<Letter, string | null> = {
   L: 'list_lists',
@@ -66,7 +75,15 @@ export const READ_WITH: Record<Letter, string | null> = {
   V: 'list_notifications',
   E: 'get_account',
   N: null,
+  A: 'ask_quarantined_model',
+  T: 'ask_quarantined_model',
 };
+
+/**
+ * The letters a confirmed card clears (task 36 step 7b, design point 4): the rows a call's arguments
+ * name. An answer and a row text keep their marks, since the text is still the quarantined model's.
+ */
+export const CLEARED_ON_CONFIRM: readonly string[] = ['L', 'I', 'P', 'V', 'E'];
 
 /**
  * The caps (design point 6): 2,000 entries or 300 KB of JSON, whichever comes first, the oldest
@@ -76,13 +93,24 @@ export const MAX_ENTRIES = 2000;
 export const MAX_HANDLE_BYTES = 300_000;
 
 /**
- * What the map's JSON holds besides its entries — `{"entries":{},"next":{…}}`, `next` with six
- * letters' numbers at most nine digits each — rounded up, so the whole map stays under the cap.
+ * What the map's JSON holds besides its entries — `{"entries":{},"next":{…}}`, `next` with eight
+ * letters' numbers at most nine digits each (136 bytes) — rounded up, so the whole map stays under
+ * the cap.
  */
-export const MAP_WRAPPER_BYTES = 128;
+export const MAP_WRAPPER_BYTES = 160;
 
 /** A name the map takes: names are capped at 100, the open list's at 1,000 by the protocol. */
 export const MAX_NAME_CHARS = 1000;
+
+/**
+ * The quarantined model's answers the conversation keeps (design point 6): the newest 10, the first
+ * 1,000 characters of each question and the first 2,000 of each answer, in code points. A row text
+ * is at most 100 code points, as a title is (design point 3).
+ */
+export const MAX_ANSWERS = 10;
+export const MAX_QUESTION_CHARS = 1000;
+export const MAX_ANSWER_CHARS = 2000;
+export const MAX_ROW_TEXT = 100;
 
 export const STREAMS: readonly string[] = ['live', 'bin', 'notifications', 'blocked'];
 

@@ -1,6 +1,8 @@
+import { waitFor } from '../cards/index.ts';
+import type { Named } from '../cards/types.ts';
 import { addItem, itemPage, likePattern, listOne, renameItem, setItemDeleted, setItemDone } from '../db/index.ts';
 import type { DbResult, ItemRow, MembershipRow } from '../db/types.ts';
-import type { Page } from '../handles/types.ts';
+import type { HandleStore, Page } from '../handles/types.ts';
 import { AFTER } from '../lists/constants.ts';
 import { badCursor } from '../lists/index.ts';
 import { writeStatus } from '../outcome/index.ts';
@@ -20,6 +22,10 @@ import { ITEM_ID, LIST_ID, MAX_IDS, MAX_TITLES } from './constants.ts';
  * **Copying** (task 36 step 7a, design point 8): `add_items` with item handles as its titles copies
  * those items, since `resolve` swaps each handle for its title before the tool runs. There is no copy
  * tool; a move is that copy, then a delete.
+ *
+ * **Marks** (step 7b, design points 4 and 8): a title holding a marked handle makes `add_items` and
+ * `rename_item` wait for a card showing the text as it will be written, and binning a marked item
+ * waits for a card showing every item. Ticking and restoring never wait.
  */
 
 export const listItems: Tool<{ listId: string; bin: boolean; query: string | null; after: Page | null }> = {
@@ -106,6 +112,13 @@ export const addItems: Tool<{ listId: string; titles: string[] }> = {
       additionalProperties: false,
     },
   },
+  // Copying an item the quarantined model saw, or saving its text, waits: the card shows each title
+  // as it will be written, whoever can read the list.
+  card: ({ listId, titles }, handles, marks) => {
+    if (!marks.text) return null;
+    const list = handles.named('list', listId);
+    return list ? waitFor('add_items', { list, texts: titles.map((title) => trimmed(title) as string) }) : { lookUp: 'list_lists' };
+  },
   check: ({ titles }) => {
     if (titles.length < 1 || titles.length > MAX_TITLES) return `titles must hold 1 to ${MAX_TITLES} titles`;
     for (const [index, title] of titles.entries()) {
@@ -146,6 +159,11 @@ export const renameItemTool: Tool<{ itemId: string; title: string }> = {
     },
   },
   check: ({ title }) => nameProblem('title', title),
+  card: ({ itemId, title }, handles, marks) => {
+    if (!marks.text) return null;
+    const item = handles.named('item', itemId);
+    return item ? waitFor('rename_item', { items: [item], texts: [trimmed(title) as string] }) : { lookUp: 'list_items' };
+  },
   async run({ itemId, title }, { db, handles }) {
     const text = trimmed(title) as string;
     const outcome = writeStatus(await renameItem(db, itemId, text));
@@ -195,8 +213,20 @@ export const setItemsDeleted: Tool<{ itemIds: string[]; deleted: boolean }> = {
     },
   },
   check: ({ itemIds }) => idCount(itemIds),
+  // Binning waits when any item is marked, and the card shows them all; restoring never waits.
+  card: ({ itemIds, deleted }, handles) => {
+    if (!deleted || !itemIds.some((itemId) => handles.marked('item', itemId))) return null;
+    const items = namedItems(itemIds, handles);
+    return items ? waitFor('delete_items', { items }) : { lookUp: 'list_items' };
+  },
   run: ({ itemIds, deleted }, { db }, raw) => eachItem(itemIds, raw, (itemId) => setItemDeleted(db, itemId, deleted)),
 };
+
+/** Each item by its title in the map, or `null` when one is missing. */
+function namedItems(itemIds: string[], handles: HandleStore): Named[] | null {
+  const items = itemIds.map((itemId) => handles.named('item', itemId));
+  return items.every((item) => item !== null) ? (items as Named[]) : null;
+}
 
 function idCount(itemIds: string[]): string | null {
   return itemIds.length < 1 || itemIds.length > MAX_IDS ? `itemIds must hold 1 to ${MAX_IDS} handles` : null;

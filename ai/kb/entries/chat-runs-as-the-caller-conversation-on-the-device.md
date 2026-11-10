@@ -5,9 +5,9 @@ type: decision
 status: current
 tags: [chat, edge-functions, supabase, rls, ai_usage, ilike]
 sources: [supabase/functions/chat/adapters/anthropicMessages/index.ts, supabase/functions/chat/adapters/anthropic.ts, https://platform.claude.com/docs/en/build-with-claude/structured-outputs.md, supabase/functions/chat/tools/device/index.ts, supabase/functions/chat/tools/index.ts, supabase/functions/chat/tools/people/index.ts, supabase/functions/chat/tools/notifications/index.ts, ai/tasks/36-ai-chat/description-step-3.md, ai/tasks/36-ai-chat/description-step-1.md, supabase/functions/chat/index.ts, supabase/functions/chat/protocol/index.ts, supabase/functions/chat/prompt/index.ts, supabase/functions/chat/tools/db/index.test.ts, supabase/migrations/20261027000000_ai_usage.sql, ai/tasks/36-ai-chat/implementation-log-step-1.md]
-last_verified: 2026-11-06
+last_verified: 2026-11-10
 verify: test -f supabase/functions/chat/tools/db/index.test.ts && grep -q 'conversation_outdated' supabase/functions/chat/protocol/index.ts && grep -q 'promptVersion' supabase/functions/chat/prompt/index.ts && grep -q '^alter table public.ai_usage enable row level security;' supabase/migrations/20261027000000_ai_usage.sql && grep -q '^revoke all on public.ai_usage from anon, authenticated;' supabase/migrations/20261027000000_ai_usage.sql && test "$(grep -c '^grant execute on function public\.[a-z_]*(.*) to service_role;' supabase/migrations/20261027000000_ai_usage.sql)" = 2 && ! grep -q 'postgres_changes' supabase/functions/chat/index.ts && grep -q 'strict: tool.strict' supabase/functions/chat/adapters/anthropicMessages/index.ts && grep -q 'makes exactly the database writes strict' supabase/functions/chat/tools/index.test.ts
-related: [chat-confirmation-cards-name-only-what-was-read, chat-phone-side-streams-and-keeps-the-conversation-in-memory, chat-eval-is-the-owners-paid-run, edge-functions-local-dev-loop, writes-retry-from-an-outbox, deletion-is-a-tombstone, session-still-valid-guards-writes, supabase-default-grants-defeat-revokes, list-data-scoped-by-rls]
+related: [chat-quarantined-model-reads-typed-text-the-main-model-never-sees, chat-confirmation-cards-name-only-what-was-read, chat-phone-side-streams-and-keeps-the-conversation-in-memory, chat-eval-is-the-owners-paid-run, edge-functions-local-dev-loop, writes-retry-from-an-outbox, deletion-is-a-tombstone, session-still-valid-guards-writes, supabase-default-grants-defeat-revokes, list-data-scoped-by-rls]
 indexed: false
 ---
 
@@ -34,6 +34,8 @@ changes the prompt, any tool's description, schema or order, or the model ends e
 conversation instead of editing its history.** Why: the prompt cache is a prefix match, and Sonnet
 5.5's preserved thinking rejects replayed thinking blocks whose history changed. `conversation_full`
 (413) is `lastInputTokens > CHAT_MAX_CONTEXT_TOKENS`, carried in the conversation, so no server state.
+
+Since step 7a the conversation also holds the handles map, and since 7b `answers` (at most 10, the first 1,000 characters of a question and 2,000 of an answer; an answer that drops takes its `⟦A⟧` and `⟦T⟧`s with it). `parseMemory` validates map and answers together; a missing `answers` reads as `[]`. `promptVersion()` now hashes the quarantined prompt too ([quarantined model](chat-quarantined-model-reads-typed-text-the-main-model-never-sees.md)).
 
 **The transcript is always left in a shape the API accepts.** A mid-conversation `role: system`
 message (the per-turn context, right after the user message) must be followed by an assistant turn or

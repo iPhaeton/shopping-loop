@@ -1,8 +1,12 @@
-import { HANDLE, MAX_ENTRIES, MAX_HANDLE_BYTES } from './constants.ts';
+import { HANDLE, MAX_ANSWER_CHARS, MAX_ANSWERS, MAX_ENTRIES, MAX_HANDLE_BYTES, MAX_QUESTION_CHARS } from './constants.ts';
 import { HandleMap } from './HandleMap.ts';
-import { parseHandles, swapText } from './index.ts';
+import { parseMemory, swapText } from './index.ts';
+import { MarkingStore } from './MarkingStore.ts';
 import { ReplySwap } from './ReplySwap.ts';
 import type { Handles } from './types.ts';
+
+/** The map alone, as `parseMemory` checks it with no answers. */
+const parseHandles = (value: unknown) => parseMemory(value, [])?.handles ?? null;
 
 const id = (n: number) => `aaaaaaaa-0000-4000-8000-${String(n).padStart(12, '0')}`;
 
@@ -16,8 +20,8 @@ function lists(count: number, name = (n: number) => `List ${n}`): HandleMap {
 describe('the written form', () => {
   it('is ⟦, a kind letter, a number from 1 with no leading zero, ⟧', () => {
     const found = (text: string) => [...text.matchAll(HANDLE)].map(([handle]) => handle);
-    expect(found('⟦L3⟧ ⟦I12⟧ ⟦P1⟧ ⟦V2⟧ ⟦E1⟧ ⟦N7⟧')).toEqual(['⟦L3⟧', '⟦I12⟧', '⟦P1⟧', '⟦V2⟧', '⟦E1⟧', '⟦N7⟧']);
-    expect(found('⟦L0⟧ ⟦L01⟧ ⟦X1⟧ [L1] ⟦l1⟧ ⟦L⟧ ⟦A1⟧')).toEqual([]);
+    expect(found('⟦L3⟧ ⟦I12⟧ ⟦P1⟧ ⟦V2⟧ ⟦E1⟧ ⟦N7⟧ ⟦A1⟧ ⟦T4⟧')).toEqual(['⟦L3⟧', '⟦I12⟧', '⟦P1⟧', '⟦V2⟧', '⟦E1⟧', '⟦N7⟧', '⟦A1⟧', '⟦T4⟧']);
+    expect(found('⟦L0⟧ ⟦L01⟧ ⟦X1⟧ [L1] ⟦l1⟧ ⟦L⟧ ⟦Z1⟧')).toEqual([]);
   });
 
   it('counts per kind, from 1', () => {
@@ -183,12 +187,12 @@ describe('swapText', () => {
   };
 
   it('swaps list, item, person and email handles for their names', () => {
-    expect(swapText('⟦I1⟧ from ⟦L1⟧ for ⟦P1⟧', map())).toEqual({ text: 'mleko 2% from Groceries for Bob' });
-    expect(swapText('plain words', map())).toEqual({ text: 'plain words' });
+    expect(swapText('⟦I1⟧ from ⟦L1⟧ for ⟦P1⟧', map())).toEqual({ text: 'mleko 2% from Groceries for Bob', marked: false });
+    expect(swapText('plain words', map())).toEqual({ text: 'plain words', marked: false });
   });
 
   it('swaps in one pass: a name holding handle-shaped text stays literal', () => {
-    expect(swapText('⟦I2⟧', map())).toEqual({ text: 'buy ⟦I1⟧ now' });
+    expect(swapText('⟦I2⟧', map())).toEqual({ text: 'buy ⟦I1⟧ now', marked: false });
   });
 
   it('refuses an invitation or a page handle as invalid_input, whether or not the map holds it', () => {
@@ -243,5 +247,175 @@ describe('ReplySwap', () => {
     const { out, kept } = stream(['⟦I1⟧ ⟦V1⟧ ⟦N2⟧ ⟦L9⟧']);
     expect(out.join('')).toBe('say ⟦L2⟧ ⟦V1⟧ ⟦N2⟧ ⟦L9⟧');
     expect(kept).toBe(3);
+  });
+});
+
+// Step 7b: answers, row texts and marks (design points 3, 4 and 6).
+describe('marks', () => {
+  it('keeps a mark when the row is read again, and the row takes the fresh name', () => {
+    const map = lists(2);
+    map.mark('⟦L1⟧');
+    expect(map.handle('list', id(1), 'Renamed')).toBe('⟦L1⟧');
+    expect(map.entry('⟦L1⟧')).toEqual({ kind: 'list', id: id(1), name: 'Renamed', marked: true });
+    expect(map.marked('list', id(1))).toBe(true);
+    expect(map.marked('list', id(2))).toBe(false);
+  });
+
+  it('changes no entry’s age, and counts its bytes', () => {
+    const map = lists(2);
+    const before = map.bytes;
+    map.mark('⟦L1⟧');
+    expect(Object.keys(map.toJSON().entries)).toEqual(['⟦L1⟧', '⟦L2⟧']);
+    expect(map.bytes).toBe(before + ',"marked":true'.length);
+  });
+
+  it('clears on a confirmed card the list, item, person, invitation and email handles in the arguments, ids and text alike', () => {
+    const map = new HandleMap();
+    const list = map.handle('list', id(1), 'Groceries');
+    const item = map.handle('item', id(2), 'milk');
+    const person = map.handle('person', id(3), 'Bob');
+    const invitation = map.invitation(id(4), list, person);
+    const other = map.handle('item', id(5), 'bread');
+    const { answer, texts } = map.remember({ question: 'q', text: 'a', rows: [item], texts: [{ row: item, text: 'Milk' }] });
+    for (const handle of [list, item, person, invitation, other]) map.mark(handle);
+
+    map.clearConfirmed({ listId: list, titles: [`${item} and ${texts[0].text}`, answer], invitationId: invitation });
+
+    expect([list, item, invitation].map((handle) => map.entry(handle)?.marked)).toEqual([undefined, undefined, undefined]);
+    // Not in the arguments: the person, and the other item. An answer and a row text keep theirs.
+    expect([person, other, answer, texts[0].text].map((handle) => map.entry(handle)?.marked)).toEqual([true, true, true, true]);
+  });
+});
+
+describe('MarkingStore', () => {
+  it('marks every handle the tool’s output mints or reuses through it, and nothing else', () => {
+    const map = lists(1);
+    map.handle('person', id(9), 'Bob');
+    const store = new MarkingStore(map);
+
+    expect(store.handle('list', id(1), 'List 1')).toBe('⟦L1⟧');
+    const item = store.handle('item', id(2), 'milk');
+    const page = store.page('live', { at: '2026-11-09T10:00:00Z', id: id(2) });
+    expect(store.handleOf('person', id(9))).toBe('⟦P1⟧');
+
+    for (const handle of ['⟦L1⟧', item, page, '⟦P1⟧']) expect(map.entry(handle)?.marked).toBe(true);
+    expect(store.named('item', id(2))).toEqual({ id: id(2), name: 'milk' });
+  });
+});
+
+describe('answers', () => {
+  const remembered = () => {
+    const map = new HandleMap();
+    const flour = map.handle('item', id(1), 'mąka');
+    const milk = map.handle('item', id(2), 'mlko');
+    const kept = map.remember({
+      question: 'Which of ⟦I1⟧ ⟦I2⟧ is flour?',
+      text: 'Row 1 is flour.',
+      rows: [flour],
+      texts: [{ row: milk, text: 'mleko' }],
+    });
+    return { map, flour, milk, kept };
+  };
+
+  it('mints a marked answer and a marked row text, and keeps the answer’s text out of the map', () => {
+    const { map, milk, kept } = remembered();
+    expect(kept).toEqual({ answer: '⟦A1⟧', texts: [{ row: milk, text: '⟦T1⟧' }] });
+    expect(map.entry('⟦A1⟧')).toEqual({ kind: 'answer', marked: true });
+    expect(map.entry('⟦T1⟧')).toEqual({ kind: 'text', row: milk, text: 'mleko', marked: true });
+    expect(map.answersJSON()).toEqual([
+      { handle: '⟦A1⟧', question: 'Which of ⟦I1⟧ ⟦I2⟧ is flour?', text: 'Row 1 is flour.', rows: ['⟦I1⟧'], texts: { [milk]: '⟦T1⟧' } },
+    ]);
+    expect(map.textOf('⟦A1⟧')).toBe('Row 1 is flour.');
+    expect(map.textOf('⟦T1⟧')).toBe('mleko');
+  });
+
+  it('keeps the first 1,000 characters of a question and the first 2,000 of an answer, in code points', () => {
+    const map = new HandleMap();
+    map.remember({ question: '🥛'.repeat(MAX_QUESTION_CHARS + 5), text: 'é'.repeat(MAX_ANSWER_CHARS + 5), rows: [], texts: [] });
+    const [answer] = map.answersJSON();
+    expect(Array.from(answer.question)).toHaveLength(MAX_QUESTION_CHARS);
+    expect(Array.from(answer.text)).toHaveLength(MAX_ANSWER_CHARS);
+  });
+
+  it(`keeps ${MAX_ANSWERS} answers: the oldest drops, and its answer and row text handles with it`, () => {
+    const { map } = remembered();
+    for (let n = 2; n <= MAX_ANSWERS + 1; n++) map.remember({ question: `q${n}`, text: `a${n}`, rows: [], texts: [] });
+    expect(map.answersJSON()).toHaveLength(MAX_ANSWERS);
+    expect(map.answerOf('⟦A1⟧')).toBeNull();
+    expect(map.entry('⟦A1⟧')).toBeUndefined();
+    expect(map.entry('⟦T1⟧')).toBeUndefined();
+    expect(map.textOf('⟦A1⟧')).toBeNull();
+    // Numbers are never reused.
+    expect(map.remember({ question: 'q', text: 'a', rows: [], texts: [] }).answer).toBe(`⟦A${MAX_ANSWERS + 2}⟧`);
+  });
+
+  it('drops an answer whose handle the map dropped, with its row texts', () => {
+    const { map } = remembered();
+    for (let n = 3; n < MAX_ENTRIES + 3; n++) map.handle('list', id(n), 'L');
+    map.trim();
+    expect(map.answersJSON()).toEqual([]);
+    expect(map.entry('⟦T1⟧')).toBeUndefined();
+  });
+
+  it('goes through the conversation and back', () => {
+    const { map } = remembered();
+    const memory = parseMemory(JSON.parse(JSON.stringify(map.toJSON())), JSON.parse(JSON.stringify(map.answersJSON())));
+    expect(memory).toEqual({ handles: map.toJSON(), answers: map.answersJSON() });
+    const again = new HandleMap(memory!.handles, memory!.answers);
+    expect(again.textOf('⟦A1⟧')).toBe('Row 1 is flour.');
+  });
+
+  it.each([
+    ['an answer whose handle is no answer', (a: Record<string, unknown>[]) => (a[0].handle = '⟦I1⟧')],
+    ['a row text held by no answer', (a: Record<string, unknown>[]) => (a[0].texts = {})],
+    ['a row text under another row', (a: Record<string, unknown>[]) => (a[0].texts = { '⟦I1⟧': '⟦T1⟧' })],
+    ['an answer twice', (a: Record<string, unknown>[]) => a.push({ ...a[0] })],
+    ['a question over the cap', (a: Record<string, unknown>[]) => (a[0].question = 'q'.repeat(MAX_QUESTION_CHARS + 1))],
+    ['rows that are no row handles', (a: Record<string, unknown>[]) => (a[0].rows = ['⟦A1⟧'])],
+    ['no answers at all', (a: Record<string, unknown>[]) => a.splice(0)],
+  ])('refuses %s', (_, change) => {
+    const { map } = remembered();
+    const answers = JSON.parse(JSON.stringify(map.answersJSON()));
+    change(answers);
+    expect(parseMemory(map.toJSON(), answers)).toBeNull();
+  });
+
+  it('refuses more answers than the cap', () => {
+    const map = new HandleMap();
+    for (let n = 0; n < MAX_ANSWERS; n++) map.remember({ question: 'q', text: 'a', rows: [], texts: [] });
+    const answers = map.answersJSON();
+    expect(parseMemory(map.toJSON(), answers)).not.toBeNull();
+    expect(parseMemory(map.toJSON(), [...answers, answers[0]])).toBeNull();
+  });
+});
+
+describe('the swaps of answers and row texts', () => {
+  const map = () => {
+    const { map: handles } = (() => {
+      const m = new HandleMap();
+      const item = m.handle('item', id(1), 'mlko');
+      m.remember({ question: 'q', text: 'Yes, ⟦I1⟧ is milk.', rows: [item], texts: [{ row: item, text: 'Milk' }] });
+      return { map: m };
+    })();
+    return handles;
+  };
+
+  it('swaps an answer for its text and a row text for its text, in one pass, and says they were marked', () => {
+    expect(swapText('Rename to ⟦T1⟧', map())).toEqual({ text: 'Rename to Milk', marked: true });
+    expect(swapText('⟦A1⟧', map())).toEqual({ text: 'Yes, ⟦I1⟧ is milk.', marked: true });
+    expect(swapText('⟦I1⟧', map())).toEqual({ text: 'mlko', marked: false });
+  });
+
+  it('refuses an answer or a row text the map no longer holds as look_up_first', () => {
+    expect(swapText('⟦T7⟧', map())).toEqual({ code: 'look_up_first', handle: '⟦T7⟧', letter: 'T' });
+    expect(swapText('⟦A7⟧', map())).toEqual({ code: 'look_up_first', handle: '⟦A7⟧', letter: 'A' });
+  });
+
+  it('swaps them in a reply, held across pieces like any handle', () => {
+    const swap = new ReplySwap(map());
+    const out = [swap.push('It says: ⟦A'), swap.push('1⟧ New: ⟦T'), swap.push('1⟧.'), swap.flush()];
+    expect(out.join('')).toBe('It says: Yes, ⟦I1⟧ is milk. New: Milk.');
+    expect(out[0]).toBe('It says: ');
+    expect(swap.kept).toBe(0);
   });
 });

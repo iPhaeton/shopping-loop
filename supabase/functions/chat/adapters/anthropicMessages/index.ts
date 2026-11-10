@@ -1,6 +1,7 @@
 import type { Usage } from '../../usage/types.ts';
+import type { JsonSchema } from '../../tools/schema/types.ts';
 import type { Add, Stop, ToolCall, ToolSpec } from '../types.ts';
-import { MAX_TOKENS } from './constants.ts';
+import { ASK_MAX_TOKENS, MAX_TOKENS } from './constants.ts';
 import type { Block } from './types.ts';
 
 /**
@@ -48,6 +49,31 @@ export function buildParams(args: {
     })),
     messages: args.messages,
   };
+}
+
+/**
+ * One request to the quarantined model (task 36 step 7b, design point 3): its own system prompt, one
+ * user message, **no tools**, and structured output — `output_config.format`, a JSON schema, beside
+ * the effort — so the answer is JSON in that shape. No cache point: the prompt is short, and each
+ * question is new. Checked against `@anthropic-ai/sdk` 0.133.0's `OutputConfig` (`format`:
+ * `{ type: 'json_schema', schema }`); Haiku 5.5 takes structured output with adaptive thinking.
+ */
+export function buildAskParams(args: { model: string; effort: string; system: string; text: string; schema: JsonSchema }) {
+  return {
+    model: args.model,
+    max_tokens: ASK_MAX_TOKENS,
+    system: args.system,
+    output_config: { effort: args.effort, format: { type: 'json_schema', schema: args.schema } },
+    messages: [{ role: 'user', content: args.text }],
+  };
+}
+
+/** The answer's text: its text blocks joined, thinking left out. */
+export function answerText(content: Block[]): string {
+  return content
+    .filter((block) => block.type === 'text' && typeof block.text === 'string')
+    .map((block) => block.text as string)
+    .join('');
 }
 
 /**

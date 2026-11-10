@@ -1,5 +1,5 @@
 import type { Card } from '../tools/cards/types.ts';
-import type { Handles } from '../tools/handles/types.ts';
+import type { Answer, Handles } from '../tools/handles/types.ts';
 import type { FAILURES } from './constants.ts';
 
 export type Role = 'reader' | 'writer' | 'owner';
@@ -42,6 +42,11 @@ export type Conversation = {
    * `checkConversation` refuses as outdated.
    */
   handles: Handles | null;
+  /**
+   * Step 7b: the quarantined model's answers, oldest first, at most 10. Each has its `A` handle in the
+   * map, and its row texts their `T` handles. Empty in a conversation from before step 7b.
+   */
+  answers: Answer[];
   /**
    * Step 6: a turn paused for the user's decisions. `ready` holds every result of the message that
    * paused, in call order; a waiting call's slot has `content: null` until it is decided. The
@@ -104,6 +109,11 @@ export type Effort = 'low' | 'medium' | 'high' | 'xhigh' | 'max';
 export type Settings = {
   provider: string;
   model: string;
+  /**
+   * Step 7b: `CHAT_QUARANTINED_MODEL`, the quarantined model on the same provider, or `null` for the
+   * turn's own main model (`quarantinedSettings` in `adapters/index.ts`).
+   */
+  quarantinedModel: string | null;
   effort: Effort;
   anthropicKey: string | null;
   /** The open-weight hosts (task 36 step 4), for the comparison only: see `adapters/openaiMessages/index.ts`. */

@@ -1,3 +1,4 @@
+import { waitFor } from '../cards/index.ts';
 import { insertList, likePattern, listCounts, listPage, renameList, setListDeleted } from '../db/index.ts';
 import type { MembershipRow } from '../db/types.ts';
 import type { Page } from '../handles/types.ts';
@@ -10,6 +11,10 @@ import { AFTER, LIST_ID } from './constants.ts';
 /**
  * The list tools, in the order the registry declares them. Each returns handles where it returned
  * ids and names (task 36 step 7a): the names go into the map.
+ *
+ * **Marks** (step 7b, design points 4 and 8): a name holding a marked handle makes `create_list` and
+ * `rename_list` wait for a card showing the name as it will be written, and binning a marked list
+ * waits for a card naming it. Restoring never waits.
  */
 
 export const listLists: Tool<{ bin: boolean; query: string | null; after: Page | null }> = {
@@ -87,6 +92,7 @@ export const createList: Tool<{ name: string }> = {
     },
   },
   check: ({ name }) => nameProblem('name', name),
+  card: ({ name }, _, marks) => (marks.text ? waitFor('create_list', { texts: [trimmed(name) as string] }) : null),
   async run({ name }, { db, newId, handles }) {
     const listId = newId();
     const text = trimmed(name) as string;
@@ -113,6 +119,11 @@ export const renameListTool: Tool<{ listId: string; name: string }> = {
     },
   },
   check: ({ name }) => nameProblem('name', name),
+  card: ({ listId, name }, handles, marks) => {
+    if (!marks.text) return null;
+    const list = handles.named('list', listId);
+    return list ? waitFor('rename_list', { list, texts: [trimmed(name) as string] }) : { lookUp: 'list_lists' };
+  },
   async run({ listId, name }, { db, handles }) {
     const text = trimmed(name) as string;
     const outcome = writeStatus(await renameList(db, listId, text));
@@ -138,6 +149,11 @@ export const setListDeletedTool: Tool<{ listId: string; deleted: boolean }> = {
       required: ['listId', 'deleted'],
       additionalProperties: false,
     },
+  },
+  card: ({ listId, deleted }, handles) => {
+    if (!deleted || !handles.marked('list', listId)) return null;
+    const list = handles.named('list', listId);
+    return list ? waitFor('delete_list', { list }) : { lookUp: 'list_lists' };
   },
   async run({ listId, deleted }, { db }) {
     const outcome = writeStatus(await setListDeleted(db, listId, deleted));

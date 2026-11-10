@@ -51,6 +51,18 @@ export interface ModelAdapter {
     signal: AbortSignal;
   }): Promise<{ transcript: unknown[]; calls: ToolCall[]; stop: Stop; usage: CallUsage }>;
   /**
+   * One call to the quarantined model (task 36 step 7b, design point 3): its own system prompt and one
+   * user message, **no tools**, and the answer held to `schema` where the provider can. Its transcript
+   * is its own and is thrown away. Nothing streams: the main model never reads the text, and the user
+   * sees it only through an answer handle.
+   */
+  ask(args: {
+    system: string;
+    text: string;
+    schema: JsonSchema;
+    signal: AbortSignal;
+  }): Promise<{ text: string; stop: Stop; usage: CallUsage }>;
+  /**
    * Appends `add` without calling the model: the results of a turn cut short by the quota or the
    * call cap, which must still answer the calls they belong to.
    */

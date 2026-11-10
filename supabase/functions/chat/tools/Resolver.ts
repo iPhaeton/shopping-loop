@@ -10,10 +10,13 @@ import type { Refusal } from './types.ts';
 /**
  * Walks a schema-valid input beside its schema, turning each handle into what it stands for, and
  * keeps the first id problem and the first text problem: an id's comes first (`resolve`, step 2).
+ * `markedText` (step 7b, design point 8) records whether any handle swapped into a text argument was
+ * marked: the four calls that write text into a list then wait for a card.
  */
 export class Resolver {
   idProblem: Refusal | null = null;
   textProblem: Refusal | null = null;
+  markedText = false;
 
   // deno-lint-ignore no-explicit-any
   constructor(private readonly tool: Tool<any>, private readonly handles: HandleStore) {}
@@ -46,7 +49,10 @@ export class Resolver {
     if ('enum' in schema && schema.enum) return value;
 
     const swapped = swapText(value, this.handles);
-    if ('text' in swapped) return swapped.text;
+    if ('text' in swapped) {
+      this.markedText ||= swapped.marked;
+      return swapped.text;
+    }
     this.textProblem ??=
       swapped.code === 'invalid_input'
         ? {
@@ -67,7 +73,9 @@ export class Resolver {
       this.idProblem ??= this.lookUp(letter);
       return handle;
     }
-    return entry.kind === 'page' ? { stream: entry.stream, at: entry.at, id: entry.id } : entry.id;
+    if (entry.kind === 'page') return { stream: entry.stream, at: entry.at, id: entry.id };
+    // An id schema's pattern names a row's letter, so an answer or a row text never gets here.
+    return 'id' in entry ? entry.id : handle;
   }
 
   /** A handle the chat no longer knows: read it again, with this tool's read for its kind. */

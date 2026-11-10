@@ -41,7 +41,7 @@ async function call(name: string, input: unknown) {
   if (!resolution.ok) {
     return { result: { callId: 'call_1', content: resolution.content, isError: resolution.isError }, wrote: false };
   }
-  return runTool(resolution, { db: DB, newId: () => 'unused', userId: 'u1', email: null, turn: { searches: 0 }, handles });
+  return runTool(resolution, { db: DB, newId: () => 'unused', userId: 'u1', email: null, turn: { searches: 0 }, handles, quarantinedModel: jest.fn() });
 }
 
 /** The model's part carries no id and none of these names (design point 1). */
@@ -253,7 +253,7 @@ describe("answer_invitation's card", () => {
   };
 
   it('a block waits, naming the person who sent the invitation', () => {
-    expect(at('block')).toEqual({ card: { kind: 'block', list: null, person: { id: ACTOR, name: 'Bob' }, role: null } });
+    expect(at('block')).toEqual({ card: { kind: 'block', list: null, person: { id: ACTOR, name: 'Bob' }, role: null, items: null, texts: null } });
   });
 
   it('an accept or a decline runs at once', () => {

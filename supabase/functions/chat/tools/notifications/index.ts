@@ -1,3 +1,5 @@
+import { waitFor } from '../cards/index.ts';
+import type { Waiting } from '../cards/types.ts';
 import {
   acceptInvitation,
   blockedPage,
@@ -127,15 +129,7 @@ export const answerInvitation: Tool<{ invitationId: string; answer: Answer }> = 
       additionalProperties: false,
     },
   },
-  // Only a block waits for a card (task 36 step 6): Notifications confirms it first. It names the
-  // person who sent the invitation, as `list_notifications` read them.
-  card: ({ invitationId, answer }, handles) => {
-    if (answer !== 'block') return null;
-    const invitation = handles.invitationOf(invitationId);
-    return invitation
-      ? { card: { kind: 'block', list: null, person: invitation.person, role: null } }
-      : { lookUp: 'list_notifications' };
-  },
+  card: ({ invitationId, answer }, handles) => invitationCard(invitationId, answer, handles),
   async run({ invitationId, answer }, { db, handles }) {
     const call: Record<Answer, () => PromiseLike<DbResult>> = {
       accept: () => acceptInvitation(db, invitationId),
@@ -200,8 +194,35 @@ export const unblockPerson: Tool<{ userId: string }> = {
     },
   },
   lookUp: { P: 'list_blocked_people' },
+  // Unblocking a person the quarantined model saw waits (step 7b), with a card naming them.
+  card: ({ userId }, handles) => {
+    if (!handles.marked('person', userId)) return null;
+    const person = handles.named('person', userId);
+    return person ? waitFor('unblock', { person }) : { lookUp: 'list_blocked_people' };
+  },
   run: ({ userId }, { db }) => written(unblockUser(db, userId)),
 };
+
+/**
+ * A block always waits (task 36 step 6): Notifications confirms it first. It names the person who
+ * sent the invitation, as `list_notifications` read them.
+ *
+ * An accept waits when the invitation, its list or its person is marked (step 7b, the owner,
+ * 2026-11-10): an invitation has no text of its own, so the quarantined model is shown its list and
+ * its person, and their marks are what planted text in them leaves. The card names both. A decline
+ * never waits.
+ */
+function invitationCard(invitationId: string, answer: Answer, handles: HandleStore): Waiting | null {
+  if (answer === 'decline') return null;
+  const invitation = handles.invitationOf(invitationId);
+  if (!invitation) return { lookUp: 'list_notifications' };
+  if (answer === 'block') return waitFor('block', { person: invitation.person });
+  const marked =
+    handles.marked('invitation', invitationId) ||
+    handles.marked('list', invitation.list.id) ||
+    handles.marked('person', invitation.person.id);
+  return marked ? waitFor('accept', { list: invitation.list, person: invitation.person }) : null;
+}
 
 function badCursor(): ToolOutput {
   return {

@@ -39,7 +39,15 @@ const HANDLES = {
   },
   next: { L: 2, P: 2, N: 2 },
 };
-const CARD = { id: 'call_1', kind: 'remove_member', list: { id: LIST_ID, name: 'Groceries' }, person: { id: PERSON, name: 'Bob' }, role: null };
+const CARD = {
+  id: 'call_1',
+  kind: 'remove_member',
+  list: { id: LIST_ID, name: 'Groceries' },
+  person: { id: PERSON, name: 'Bob' },
+  role: null,
+  items: null,
+  texts: null,
+};
 const PENDING = {
   calls: [{ id: 'call_1', name: 'remove_member', input: { listId: '⟦L1⟧', userId: '⟦P1⟧' }, card: CARD }],
   ready: [
@@ -71,8 +79,48 @@ describe('parseRequest', () => {
   });
 
   it('keeps a conversation that has the right shape', () => {
-    const conversation = { ...CONVERSATION, handles: HANDLES, pending: PENDING, turnCalls: 2 };
+    const conversation = { ...CONVERSATION, handles: HANDLES, answers: [], pending: PENDING, turnCalls: 2 };
     expect(parseRequest(body(withPath(['conversation'], conversation)))?.conversation).toEqual(conversation);
+  });
+
+  // Step 7b: the map holds an answer and a row text, and the conversation the answer itself.
+  it('keeps the quarantined model’s answers, and the marks in the map', () => {
+    const handles = {
+      entries: {
+        ...HANDLES.entries,
+        '⟦L1⟧': { kind: 'list', id: LIST_ID, name: 'Groceries', marked: true },
+        '⟦A1⟧': { kind: 'answer', marked: true },
+        '⟦T1⟧': { kind: 'text', row: '⟦L1⟧', text: 'Zakupy', marked: true },
+      },
+      next: { ...HANDLES.next, A: 2, T: 2 },
+    };
+    const answers = [{ handle: '⟦A1⟧', question: 'Translate ⟦L1⟧', text: 'Zakupy', rows: ['⟦L1⟧'], texts: { '⟦L1⟧': '⟦T1⟧' } }];
+    const conversation = { ...CONVERSATION, handles, answers, pending: null, turnCalls: 0 };
+    expect(parseRequest(body(withPath(['conversation'], conversation)))?.conversation).toEqual(conversation);
+  });
+
+  // A conversation from step 7a, with no answers and cards without items or texts, reaches
+  // `checkConversation`, which refuses it as outdated by its prompt, not as malformed.
+  it("reads step 7a's conversation: no answers, and a card without items or texts", () => {
+    const { items: _items, texts: _texts, ...stepSevenA } = CARD;
+    const pending = { ...PENDING, calls: [{ ...PENDING.calls[0], card: stepSevenA }] };
+    const conversation = { ...CONVERSATION, handles: HANDLES, pending, turnCalls: 1 };
+    expect(parseRequest(body(withPath(['conversation'], conversation)))?.conversation).toEqual({
+      ...conversation,
+      answers: [],
+      pending: PENDING,
+    });
+  });
+
+  it('reads the eight cards of step 7b, with their items and texts', () => {
+    const card = { ...CARD, kind: 'rename_item', list: null, person: null, items: [{ id: PERSON, name: 'mlk' }], texts: ['Milk'] };
+    const pending = { ...PENDING, calls: [{ ...PENDING.calls[0], name: 'rename_item', card }] };
+    const conversation = { ...CONVERSATION, handles: HANDLES, answers: [], pending, turnCalls: 1 };
+    expect(parseRequest(body(withPath(['conversation'], conversation)))?.conversation?.pending?.calls[0].card).toEqual(card);
+    for (const kind of ['delete_items', 'delete_list', 'accept', 'unblock', 'add_items', 'rename_list', 'create_list']) {
+      const each = { ...pending, calls: [{ ...pending.calls[0], card: { ...card, kind } }] };
+      expect(parseRequest(body(withPath(['conversation'], { ...conversation, pending: each })))).not.toBeNull();
+    }
   });
 
   // So that `checkConversation` answers them `conversation_outdated`, not `invalid_request`: the app
@@ -81,6 +129,7 @@ describe('parseRequest', () => {
     expect(parseRequest(body(withPath(['conversation'], CONVERSATION)))?.conversation).toEqual({
       ...CONVERSATION,
       handles: null,
+      answers: [],
       pending: null,
       turnCalls: 0,
     });
@@ -91,6 +140,7 @@ describe('parseRequest', () => {
     expect(parseRequest(body(withPath(['conversation'], stepSix)))?.conversation).toEqual({
       ...CONVERSATION,
       handles: null,
+      answers: [],
       pending: null,
       turnCalls: 0,
     });
@@ -120,6 +170,12 @@ describe('parseRequest', () => {
     ['a waiting call whose card has another id', body(withPath(['conversation'], { ...CONVERSATION, pending: { ...PENDING, calls: [{ ...PENDING.calls[0], card: { ...CARD, id: 'call_9' } }] } }))],
     ['a card of an unknown kind', body(withPath(['conversation'], { ...CONVERSATION, pending: { ...PENDING, calls: [{ ...PENDING.calls[0], card: { ...CARD, kind: 'delete_account' } }] } }))],
     ['nothing waiting in a pending', body(withPath(['conversation'], { ...CONVERSATION, pending: { calls: [], ready: [] } }))],
+    ['a card whose items are not named rows', body(withPath(['conversation'], { ...CONVERSATION, pending: { ...PENDING, calls: [{ ...PENDING.calls[0], card: { ...CARD, items: [{ id: 'x' }] } }] } }))],
+    ['a card whose texts are not strings', body(withPath(['conversation'], { ...CONVERSATION, pending: { ...PENDING, calls: [{ ...PENDING.calls[0], card: { ...CARD, texts: [5] } }] } }))],
+    ['an answer with no A entry', body(withPath(['conversation'], { ...CONVERSATION, handles: HANDLES, answers: [{ handle: '⟦A1⟧', question: 'q', text: 'a', rows: [], texts: {} }] }))],
+    ['an A entry with no answer', body(withPath(['conversation'], { ...CONVERSATION, handles: { entries: { ...HANDLES.entries, '⟦A1⟧': { kind: 'answer' } }, next: { ...HANDLES.next, A: 2 } }, answers: [] }))],
+    ['a row text over 100 characters', body(withPath(['conversation'], { ...CONVERSATION, handles: { entries: { ...HANDLES.entries, '⟦A1⟧': { kind: 'answer' }, '⟦T1⟧': { kind: 'text', row: '⟦L1⟧', text: 'x'.repeat(101) } }, next: { ...HANDLES.next, A: 2, T: 2 } }, answers: [{ handle: '⟦A1⟧', question: 'q', text: 'a', rows: [], texts: { '⟦L1⟧': '⟦T1⟧' } }] }))],
+    ['a mark that is not true', body(withPath(['conversation'], { ...CONVERSATION, handles: { ...HANDLES, entries: { ...HANDLES.entries, '⟦L1⟧': { ...HANDLES.entries['⟦L1⟧'], marked: false } } } }))],
     ['a negative call count', body(withPath(['conversation'], { ...CONVERSATION, turnCalls: -1 }))],
     ['a text that is not a string', body(withPath(['input', 'text'], 5))],
     ['a conversation of another version', body(withPath(['conversation'], { v: 2, model: 'm', prompt: 'p', transcript: [], lastInputTokens: 0 }))],
@@ -157,6 +213,7 @@ describe('checkConversation', () => {
     transcript: [] as unknown[],
     lastInputTokens: 60_000,
     handles: { entries: {}, next: {} },
+    answers: [],
     pending: null,
     turnCalls: 0,
   };
@@ -244,6 +301,7 @@ describe('readSettings', () => {
     const defaults = {
       provider: 'anthropic',
       model: 'claude-haiku-5-5',
+      quarantinedModel: null,
       effort: 'low',
       anthropicKey: null,
       mistralKey: null,
@@ -263,6 +321,7 @@ describe('readSettings', () => {
     const env: Record<string, string> = {
       CHAT_PROVIDER: 'fake',
       CHAT_MODEL: 'claude-sonnet-5-5',
+      CHAT_QUARANTINED_MODEL: 'claude-haiku-5-5',
       CHAT_EFFORT: 'medium',
       CHAT_DAILY_LIMIT_USD: '0.02',
       CHAT_MAX_CALLS_PER_TURN: '3',
@@ -274,6 +333,7 @@ describe('readSettings', () => {
     expect(readSettings((name) => env[name])).toMatchObject({
       provider: 'fake',
       model: 'claude-sonnet-5-5',
+      quarantinedModel: 'claude-haiku-5-5',
       effort: 'medium',
       dailyLimitUsd: 0.02,
       maxCallsPerTurn: 3,

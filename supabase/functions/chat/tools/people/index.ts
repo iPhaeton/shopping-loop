@@ -1,3 +1,4 @@
+import { waitFor } from '../cards/index.ts';
 import type { Named, Waiting } from '../cards/types.ts';
 import {
   invitationsOf,
@@ -199,9 +200,9 @@ export const invite: Tool<{ listId: string; userId: string; role: string }> = {
   },
   lookUp: { P: 'find_people' },
   card: ({ listId, userId, role }, handles) =>
-    listAndPerson(handles, listId, userId, 'find_people', (list, person) => ({
-      card: { kind: 'invite', list, person, role: roleOf(role) },
-    })),
+    listAndPerson(handles, listId, userId, 'find_people', (list, person) =>
+      waitFor('invite', { list, person, role: roleOf(role) })
+    ),
   run: ({ listId, userId, role }, { db }) => written(inviteToList(db, listId, userId, role)),
 };
 
@@ -220,9 +221,9 @@ export const setMemberRoleTool: Tool<{ listId: string; userId: string; role: str
     },
   },
   card: ({ listId, userId, role }, handles) =>
-    listAndPerson(handles, listId, userId, 'list_members', (list, person) => ({
-      card: { kind: 'set_role', list, person, role: roleOf(role) },
-    })),
+    listAndPerson(handles, listId, userId, 'list_members', (list, person) =>
+      waitFor('set_role', { list, person, role: roleOf(role) })
+    ),
   run: ({ listId, userId, role }, { db }) => written(setMemberRole(db, listId, userId, role)),
 };
 
@@ -241,9 +242,7 @@ export const removeMemberTool: Tool<{ listId: string; userId: string }> = {
     },
   },
   card: ({ listId, userId }, handles) =>
-    listAndPerson(handles, listId, userId, 'list_members', (list, person) => ({
-      card: { kind: 'remove_member', list, person, role: null },
-    })),
+    listAndPerson(handles, listId, userId, 'list_members', (list, person) => waitFor('remove_member', { list, person })),
   run: ({ listId, userId }, { db }) => written(removeMember(db, listId, userId)),
 };
 
@@ -263,7 +262,7 @@ export const leaveListTool: Tool<{ listId: string }> = {
   },
   card: ({ listId }, handles) => {
     const list = handles.named('list', listId);
-    return list ? { card: { kind: 'leave_list', list, person: null, role: null } } : { lookUp: 'list_lists' };
+    return list ? waitFor('leave_list', { list }) : { lookUp: 'list_lists' };
   },
   run: ({ listId }, { db }) => written(leaveList(db, listId)),
 };
@@ -291,7 +290,7 @@ export const withdrawInvitationTool: Tool<{ listId: string; invitationId: string
   card: ({ invitationId }, handles) => {
     const invitation = handles.invitationOf(invitationId);
     return invitation
-      ? { card: { kind: 'withdraw_invitation', list: invitation.list, person: invitation.person, role: null } }
+      ? waitFor('withdraw_invitation', { list: invitation.list, person: invitation.person })
       : { lookUp: 'list_members' };
   },
   run: ({ invitationId }, { db }) => written(withdrawInvitation(db, invitationId)),

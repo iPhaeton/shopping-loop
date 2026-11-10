@@ -4,8 +4,10 @@ import { costMicros, priceOf } from '../../usage/index.ts';
 import { FORMS, MAX_TOKENS } from './constants.ts';
 import {
   afterAnswer,
+  answerText,
   appendAdd,
   assembler,
+  buildAskParams,
   buildParams,
   formOf,
   inputOf,
@@ -70,6 +72,23 @@ describe('buildParams', () => {
 
   it('produces the same bytes on every call', () => {
     expect(JSON.stringify(params())).toBe(JSON.stringify(params()));
+  });
+});
+
+// Task 36 step 7b: the quarantined model on these put-aside hosts, unverified against any of them.
+describe('buildAskParams', () => {
+  it('sends its own prompt and one message, with no tools', () => {
+    const ask = buildAskParams({ model: 'qwen3.5-397b-a17b', form: PART, effort: 'low', system: 'You answer…', text: 'rows' });
+    expect(ask.messages).toEqual([
+      { role: 'system', content: 'You answer…' },
+      { role: 'user', content: 'rows' },
+    ]);
+    expect(ask).not.toHaveProperty('tools');
+    expect(ask).not.toHaveProperty('tool_choice');
+  });
+
+  it('reads the answer’s text, whole or in parts', () => {
+    expect(answerText(assemble([{ choices: [{ delta: { content: '{"a":' } }] }, { choices: [{ delta: { content: '1}' } }] }]))).toBe('{"a":1}');
   });
 });
 

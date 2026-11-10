@@ -2,11 +2,14 @@ import type { Named } from '../cards/types.ts';
 import type { CursorStream, Keyset } from '../db/types.ts';
 
 /** What a handle names. Each kind has its own letter (`LETTER`). */
-export type Kind = 'list' | 'item' | 'person' | 'invitation' | 'email' | 'page';
-export type Letter = 'L' | 'I' | 'P' | 'V' | 'E' | 'N';
+export type Kind = 'list' | 'item' | 'person' | 'invitation' | 'email' | 'page' | 'answer' | 'text';
+export type Letter = 'L' | 'I' | 'P' | 'V' | 'E' | 'N' | 'A' | 'T';
 
 /** The kinds whose entry carries a name: the ones a reply or a text argument swaps for that name. */
 export type NamedKind = 'list' | 'item' | 'person' | 'email';
+
+/** The kinds a database row has: everything but a page and the quarantined model's own output. */
+export type RowKind = Exclude<Kind, 'page' | 'answer' | 'text'>;
 
 /**
  * One handle's entry in the map, the other half of what a tool read (task 36 step 7a, design point 6).
@@ -17,12 +20,20 @@ export type NamedKind = 'list' | 'item' | 'person' | 'email';
  * - An invitation holds the handles of its list and its person, never their ids or names.
  * - A page is a tool's `next`: the stream and the keyset stay here, and the model gets only the
  *   handle, so no real id reaches it and `next` names no row.
+ * - An answer (step 7b) is the quarantined model's answer: its text lives in the conversation's
+ *   `answers`. A row text is a short text the quarantined model gave for one row, with that row's
+ *   handle. Both have no id: they are no database row.
+ * - `marked` (step 7b, design point 4): the quarantined model was shown the row, or the entry came
+ *   out of a call whose input held a marked handle. Some calls on a marked row wait for a card.
  */
-export type Entry =
+export type Entry = (
   | { kind: 'list' | 'item' | 'person'; id: string; name: string }
   | { kind: 'email'; id: string; name: string }
   | { kind: 'invitation'; id: string; list: string; person: string }
-  | { kind: 'page'; stream: CursorStream; at: string; id: string };
+  | { kind: 'page'; stream: CursorStream; at: string; id: string }
+  | { kind: 'answer' }
+  | { kind: 'text'; row: string; text: string }
+) & { marked?: true };
 
 /**
  * The map as it travels in the conversation. `entries` keeps its keys in age order, oldest first:
@@ -31,17 +42,34 @@ export type Entry =
  */
 export type Handles = { entries: Record<string, Entry>; next: Partial<Record<Letter, number>> };
 
+/**
+ * One answer of the quarantined model as the conversation keeps it (task 36 step 7b, design point 6):
+ * its `A` handle, the question as the main model wrote it (handles and all), the answer's text, the
+ * handles of the rows it gave, and its row texts, from each row's handle to its `T` handle. The `T`
+ * entries hold the texts.
+ */
+export type Answer = {
+  handle: string;
+  question: string;
+  text: string;
+  rows: string[];
+  texts: Record<string, string>;
+};
+
+/** An answer to keep: what `remember` takes, before any handle of its own. */
+export type NewAnswer = { question: string; text: string; rows: string[]; texts: { row: string; text: string }[] };
+
 /** A page entry's keyset, as a paging tool takes its `after`. */
 export type Page = { stream: CursorStream; at: string; id: string };
 
-/** What a text argument became, or why it cannot be used. */
+/** What a text argument became, or why it cannot be used. `marked` when a handle swapped in it was. */
 export type Swapped =
-  | { text: string }
+  | { text: string; marked: boolean }
   | { code: 'invalid_input' | 'look_up_first'; handle: string; letter: Letter };
 
 /**
- * What a tool and a card may do with the turn's map: `HandleMap` (`index.ts`), described here so the
- * tool types need not import a module's index.
+ * What a tool and a card may do with the turn's map: `HandleMap`, described here so the tool types
+ * need not import a module's index.
  */
 export interface HandleStore {
   /** The handle of a row with a name: its own when the map has the row, else a new one. */
@@ -49,7 +77,23 @@ export interface HandleStore {
   invitation(id: string, list: string, person: string): string;
   page(stream: CursorStream, keyset: Keyset): string;
   entry(handle: string): Entry | undefined;
-  handleOf(kind: Exclude<Kind, 'page'>, id: string): string | null;
+  handleOf(kind: RowKind, id: string): string | null;
   named(kind: NamedKind, id: string): Named | null;
   invitationOf(id: string): { list: Named; person: Named } | null;
+  /**
+   * What a handle stands for in a reply or a text argument: a name, an answer's text or a row text;
+   * `null` for an invitation, a page, or a handle the map doesn't hold.
+   */
+  textOf(handle: string): string | null;
+  /** Whether the map holds this row, by its kind and id, with a mark. */
+  marked(kind: RowKind, id: string): boolean;
+  /** Marks the entry a handle names; nothing for a handle the map doesn't hold. */
+  mark(handle: string): void;
+  /** A kept answer by its `A` handle, or `null`. */
+  answerOf(handle: string): Answer | null;
+  /**
+   * Keeps a new answer: mints its `A` and a `T` per row text, all marked, and drops the oldest answer
+   * past the cap with its handles.
+   */
+  remember(answer: NewAnswer): { answer: string; texts: { row: string; text: string }[] };
 }

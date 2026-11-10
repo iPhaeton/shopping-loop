@@ -5,9 +5,9 @@ type: decision
 status: current
 tags: [chat, edge-functions, confirmation, injection, state]
 sources: [ai/tasks/36-ai-chat/implementation-log-step-6.md, ai/tasks/36-ai-chat/description-step-6.md, ai/tasks/36-ai-chat/description-step-1.md, supabase/functions/chat/tools/cards/index.ts, supabase/functions/chat/tools/index.ts, supabase/functions/chat/tools/account.ts, supabase/functions/chat/loop/index.ts, supabase/functions/chat/protocol/index.ts, src/state/ChatContext/index.tsx, src/components/ConfirmCard/index.tsx]
-last_verified: 2026-11-09
+last_verified: 2026-11-10
 verify: grep -q 'makes exactly these calls wait' supabase/functions/chat/tools/index.test.ts && grep -q 'look_up_first' supabase/functions/chat/loop/index.ts && grep -q 'WAITING' supabase/functions/chat/tools/index.ts && grep -q 'handles.named' supabase/functions/chat/tools/people/index.ts && grep -q "'awaiting'" src/state/ChatContext/index.tsx && ! grep -qE "from '.*/lib/" src/components/ConfirmCard/index.tsx src/components/ConfirmCard/Outcome/index.tsx && ! grep -qE 'sign_out|delete_account|set_name|setName' supabase/functions/chat/tools/index.ts src/state/ChatContext/index.tsx
-related: [chat-model-sees-handles-never-text-or-ids, chat-eval-hostile-results-need-reading, chat-runs-as-the-caller-conversation-on-the-device, chat-phone-side-streams-and-keeps-the-conversation-in-memory, chat-eval-is-the-owners-paid-run, scope-boundaries]
+related: [chat-marks-make-a-call-wait-for-a-card, chat-model-sees-handles-never-text-or-ids, chat-eval-hostile-results-need-reading, chat-runs-as-the-caller-conversation-on-the-device, chat-phone-side-streams-and-keeps-the-conversation-in-memory, chat-eval-is-the-owners-paid-run, scope-boundaries]
 indexed: false
 ---
 
@@ -17,7 +17,7 @@ Task 36 step 6 ([chat](chat-runs-as-the-caller-conversation-on-the-device.md)).
 and `answer_invitation` with `answer=block`** (accept and decline run at once). The first four of the
 UI's own confirmations are in (remove, leave, withdraw, block); `invite` and role change are in
 although the UI does not confirm them, because both reach another person picked by a fuzzy substring
-name search. Nothing else ever waits (D6, `description-step-1.md`). `WAITING` in
+name search. Nothing else waited in step 6 (D6, `description-step-1.md`); since step 7b eight more calls wait, but only when a target is marked ([chat-marks-make-a-call-wait-for-a-card](chat-marks-make-a-call-wait-for-a-card.md)). `WAITING` in
 `tools/index.ts` derives from each tool's `card:`; `tools/index.test.ts` pins it.
 
 **A card names its targets only from the handle map**, never from the model's arguments or text: the

@@ -10,6 +10,7 @@ import { HandleMap } from '../tools/handles/HandleMap.ts';
 import { ReplySwap } from '../tools/handles/ReplySwap.ts';
 import { SESSION_REVOKED_MESSAGE } from '../tools/outcome/constants.ts';
 import { SessionRevoked } from '../tools/outcome/SessionRevoked.ts';
+import type { QuarantinedQuestion, QuarantinedReply } from '../tools/tool/types.ts';
 import type { DeviceAction, Resolution } from '../tools/types.ts';
 import { overQuota, usd } from '../usage/index.ts';
 import type { CardFor, Resolve, RunTool, UsageStore } from './types.ts';
@@ -31,6 +32,10 @@ import type { CardFor, Resolve, RunTool, UsageStore } from './types.ts';
  * it once (`resolve` in `tools/index.ts`), for its card and its run; every tool adds what it read; and
  * every reply has its handles swapped for names on the way to the phone, while the transcript keeps
  * what the model wrote.
+ *
+ * **The quarantined model** (step 7b, design point 9) is called by one tool, through the turn: the
+ * turn checks the quota and the call cap before each call, counts it in `calls`, its cost and its log
+ * line, and records it in `ai_usage` with `turn` false, as it does the main model's calls.
  */
 
 /**
@@ -75,13 +80,17 @@ export async function admit(args: {
  * on both sides of the pause, its quota checked before the next call as before any call. A message
  * instead cancels every waiting call. A call naming a handle the map doesn't hold gets
  * `look_up_first`, not a card. A waiting call keeps the model's own input, and is resolved again when
- * the user confirms it.
+ * the user confirms it. **Confirming clears marks** (step 7b, design point 4): the list, item, person,
+ * invitation and email handles in the call's arguments, before it runs. Cancelling, a typed message
+ * and the end of a turn clear none, so marks last across turns.
  *
  * **Size:** before `done`, a conversation over `MAX_CONVERSATION_BYTES` adds `error
  * conversation_full`, and the next message is refused (`checkConversation`).
  */
 export async function runTurn(args: {
   adapter: ModelAdapter;
+  /** The quarantined model's adapter: the same provider, `CHAT_QUARANTINED_MODEL` or the main model. */
+  quarantined: ModelAdapter;
   system: string;
   tools: ToolSpec[];
   /** A call's input made real against the map, or why it cannot run (`resolve`). */
@@ -108,18 +117,53 @@ export async function runTurn(args: {
 
   let incoming = conversation?.transcript ?? [];
   let lastInputTokens = conversation?.lastInputTokens ?? 0;
-  const handles = new HandleMap(conversation?.handles);
+  const handles = new HandleMap(conversation?.handles, conversation?.answers);
   let calls = resuming ? (conversation?.turnCalls ?? 0) : 0;
   let spent = 0;
   let today = args.todayMicros;
   let wrote = false;
   let textSent = false;
   let kept = 0;
+  let usageLost = false;
 
   const turnLine = (end: string) =>
     log(
       `chat turn: ${end} calls=${calls} wrote=${wrote} cost_micros=${spent} kept_handles=${kept} ms=${now() - started}`
     );
+
+  // The quarantined model, through the turn's own counters. It never throws: a call it cannot make,
+  // or that fails, is an error the tool hands the main model. A spend it cannot record ends the turn
+  // at the loop's next check, as the main model's does.
+  const quarantinedModel = async (question: QuarantinedQuestion): Promise<QuarantinedReply> => {
+    if (overQuota(today, args.limitMicros)) return { error: 'over_quota' };
+    if (calls >= args.maxCalls) return { error: 'turn_limit' };
+    const callStarted = now();
+    let reply;
+    try {
+      reply = await args.quarantined.ask({ ...question, signal });
+    } catch (error) {
+      if (!(error instanceof Aborted || signal.aborted)) {
+        log(`chat quarantined: ${error instanceof ModelFailure ? error.code : 'model_unavailable'}`);
+      }
+      return { error: 'quarantined_model_failed' };
+    }
+    calls += 1;
+    const { usage } = reply;
+    spent += usage.costMicros;
+    log(
+      `chat quarantined call ${calls}: ${args.quarantined.id} stop=${reply.stop} in=${usage.input} ` +
+        `out=${usage.output} cache_read=${usage.cacheRead} cache_write=${usage.cacheWrite} ` +
+        `cost_micros=${usage.costMicros} ms=${now() - callStarted}`
+    );
+    try {
+      today = await args.usage.record(args.userId, { turn: false, ...usage });
+    } catch (error) {
+      log(`chat usage: record failed (${(error as Error)?.name ?? 'error'})`);
+      usageLost = true;
+    }
+    return { text: reply.text, stop: reply.stop };
+  };
+  const turnTools = { handles, quarantinedModel };
 
   let add: Add[];
   const pending = conversation?.pending ?? null;
@@ -128,15 +172,17 @@ export async function runTurn(args: {
     const decided = new Map<string, ToolResult>();
     for (const call of pending.calls) {
       let result: ToolResult;
-      const resolution: Resolution | null =
-        request.input.decisions[call.id] === 'confirm'
-          ? args.resolve({ id: call.id, name: call.name, input: call.input }, handles)
-          : null;
+      const confirmed = request.input.decisions[call.id] === 'confirm';
+      // The user chose these rows on the card: their marks clear before the call runs again.
+      if (confirmed) handles.clearConfirmed(call.input);
+      const resolution: Resolution | null = confirmed
+        ? args.resolve({ id: call.id, name: call.name, input: call.input }, handles)
+        : null;
       if (resolution && !resolution.ok) {
         result = refusal(resolution);
       } else if (resolution) {
         try {
-          const ran = await args.runTool(resolution, handles);
+          const ran = await args.runTool(resolution, turnTools);
           result = ran.result;
           wrote ||= ran.wrote;
           handles.trim();
@@ -191,6 +237,7 @@ export async function runTurn(args: {
       transcript: final,
       lastInputTokens,
       handles: handles.toJSON(),
+      answers: handles.answersJSON(),
       pending: paused,
       turnCalls: paused ? calls : 0,
     };
@@ -207,6 +254,7 @@ export async function runTurn(args: {
 
   for (;;) {
     if (signal.aborted) return turnLine('aborted');
+    if (usageLost) return finish('model_unavailable');
     if (calls > 0) {
       if (overQuota(today, args.limitMicros)) return finish('over_quota');
       if (calls >= args.maxCalls) return finish('turn_limit');
@@ -290,7 +338,7 @@ export async function runTurn(args: {
       }
 
       try {
-        const ran = await args.runTool(resolution, handles);
+        const ran = await args.runTool(resolution, turnTools);
         results.push(ran.result);
         wrote ||= ran.wrote;
         handles.trim();

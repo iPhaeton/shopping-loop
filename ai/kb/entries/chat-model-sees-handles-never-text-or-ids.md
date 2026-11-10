@@ -5,9 +5,9 @@ type: decision
 status: current
 tags: [chat, edge-functions, injection, handles, step-7a]
 sources: [ai/tasks/36-ai-chat/implementation-log-step-7a.md, ai/tasks/36-ai-chat/description-step-7a.md, supabase/functions/chat/tools/handles/HandleMap.ts, supabase/functions/chat/tools/handles/ReplySwap.ts, supabase/functions/chat/tools/handles/index.ts, supabase/functions/chat/tools/handles/constants.ts, supabase/functions/chat/tools/Resolver.ts, supabase/functions/chat/tools/index.ts, supabase/functions/chat/protocol/index.ts, supabase/functions/chat/protocol/constants.ts]
-last_verified: 2026-11-09
-verify: grep -q 'MAX_ENTRIES = 2000' supabase/functions/chat/tools/handles/constants.ts && grep -q 'MAX_HANDLE_BYTES = 300_000' supabase/functions/chat/tools/handles/constants.ts && grep -q 'MAX_CONVERSATION_BYTES = 900_000' supabase/functions/chat/protocol/constants.ts && grep -q "handles === null) return 'conversation_outdated'" supabase/functions/chat/protocol/index.ts && grep -q 'parseHandles' supabase/functions/chat/protocol/index.ts && test -f supabase/functions/chat/tools/handles/ReplySwap.ts
-related: [chat-confirmation-cards-name-only-what-was-read, chat-open-list-name-poses-as-system-text, chat-eval-is-the-owners-paid-run, chat-runs-as-the-caller-conversation-on-the-device]
+last_verified: 2026-11-10
+verify: grep -q 'MAX_ENTRIES = 2000' supabase/functions/chat/tools/handles/constants.ts && grep -q 'MAX_HANDLE_BYTES = 300_000' supabase/functions/chat/tools/handles/constants.ts && grep -q 'MAX_CONVERSATION_BYTES = 900_000' supabase/functions/chat/protocol/constants.ts && grep -q "handles === null) return 'conversation_outdated'" supabase/functions/chat/protocol/index.ts && grep -q 'parseMemory' supabase/functions/chat/protocol/index.ts && test -f supabase/functions/chat/tools/handles/ReplySwap.ts
+related: [chat-quarantined-model-reads-typed-text-the-main-model-never-sees, chat-marks-make-a-call-wait-for-a-card, chat-confirmation-cards-name-only-what-was-read, chat-open-list-name-poses-as-system-text, chat-eval-is-the-owners-paid-run, chat-runs-as-the-caller-conversation-on-the-device]
 indexed: false
 ---
 
@@ -16,7 +16,7 @@ Task 36 step 7a (design points 1, 2, 6, 7, 8 of `backlog/chat-refactoring.md`). 
 
 **The rule.** A name or title a user typed never reaches the main model, and neither does an id: a
 list, item, person, invitation or email is `⟦L3⟧` (letters `L` list, `I` item, `P` person, `V`
-invitation, `E` email, `N` next page). `HandleMap` (`tools/handles/HandleMap.ts`) holds handle → id/name
+invitation, `E` email, `N` next page; step 7b adds `A` quarantined answer and `T` row text, see [the quarantined model](chat-quarantined-model-reads-typed-text-the-main-model-never-sees.md)). `HandleMap` (`tools/handles/HandleMap.ts`) holds handle → id/name
 for one conversation; it rides in `conversation.handles`, which the phone keeps and sends back. A
 planted name therefore cannot pose as an instruction, and a card's names come from the map
 ([chat-confirmation-cards-name-only-what-was-read](chat-confirmation-cards-name-only-what-was-read.md)).
@@ -36,9 +36,9 @@ planted name therefore cannot pose as an instruction, and a card's names come fr
   adapter test had forbidden it. Anthropic accepted the non-ASCII literal in the paid functional run
   on Haiku 5.5, 2026-11-09 (log request 13): every strict tool ran, 0 of 104 calls invalid.
 
-**Caps and refusals.** `MAX_ENTRIES = 2000` and `MAX_HANDLE_BYTES = 300_000`, whichever comes first;
+**Caps and refusals.** `MAX_ENTRIES = 2000` and `MAX_HANDLE_BYTES = 300_000` (`MAP_WRAPPER_BYTES` is 160 since 7b: `next` has eight letters, 136 bytes at nine digits each), whichever comes first;
 oldest dropped first; an invitation goes with its list or person; numbers are never reused (`next` only
-grows). `parseHandles` refuses a forged map as `invalid_request`. A conversation with no `handles`
+grows). `parseMemory` (map and step 7b's answers together) refuses a forged one as `invalid_request`. A conversation with no `handles`
 (step 6's) is `conversation_outdated` (`checkConversation`). `MAX_CONVERSATION_BYTES = 900_000` gives
 `conversation_full`, but a decisions request (a card tap) is exempt so the tap still lands (the owner,
 2026-11-09).

@@ -47,6 +47,8 @@ export function validate(value: unknown, schema: JsonSchema, path = 'input'): st
       return value === null ? null : `${path} must be null`;
     case 'boolean':
       return typeof value === 'boolean' ? null : `${path} must be true or false`;
+    case 'integer':
+      return Number.isInteger(value) ? null : `${path} must be a whole number`;
     case 'string':
       if (typeof value !== 'string') return `${path} must be a string`;
       if (schema.enum && !schema.enum.includes(value)) return `${path} must be one of ${schema.enum.join(', ')}`;

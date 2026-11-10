@@ -3,7 +3,7 @@ import { corsHeaders } from 'npm:@supabase/supabase-js@2.112.4/cors';
 import { callerOf, serviceClient } from '../_shared/supabase.ts';
 import { anthropicAdapter } from './adapters/anthropic.ts';
 import { fakeAdapter } from './adapters/fake/index.ts';
-import { adapterFor, overrideFor } from './adapters/index.ts';
+import { adapterFor, overrideFor, quarantinedSettings } from './adapters/index.ts';
 import { openaiCompatibleAdapter } from './adapters/openai-compatible.ts';
 import { admit, runTurn } from './loop/index.ts';
 import type { UsageStore } from './loop/types.ts';
@@ -14,6 +14,7 @@ import { checkConversation, checkInput, fail, parseRequest, readSettings } from 
 import { eventStream } from './sse/index.ts';
 import type { Db } from './tools/db/types.ts';
 import { cardFor, resolve, runTool, toolSpecs, WAITING } from './tools/index.ts';
+import { QUARANTINED_PROMPT } from './tools/quarantined/constants.ts';
 import type { ToolContext } from './tools/tool/types.ts';
 import { limitMicros } from './usage/index.ts';
 
@@ -34,7 +35,7 @@ import { limitMicros } from './usage/index.ts';
  * project both headers are ignored.
  */
 const TOOLS = toolSpecs();
-const PROMPT = promptVersion(SYSTEM_PROMPT, TOOLS);
+const PROMPT = promptVersion(SYSTEM_PROMPT, TOOLS, QUARANTINED_PROMPT);
 const ADAPTERS = {
   anthropic: anthropicAdapter,
   fake: fakeAdapter,
@@ -62,8 +63,16 @@ async function chat(request: Request): Promise<Response> {
     configured &&
     overrideFor(configured, { model: header(request, 'x-chat-model'), effort: header(request, 'x-chat-effort') });
   const adapter = settings && adapterFor(settings, ADAPTERS);
-  if (!settings || !adapter) {
-    const why = settings ? `provider ${settings.provider}` : configured ? 'override refused' : 'unreadable settings';
+  // The quarantined model (step 7b): the same provider and effort, and a price, or no chat at all.
+  const quarantined = settings && adapterFor(quarantinedSettings(settings), ADAPTERS);
+  if (!settings || !adapter || !quarantined) {
+    const why = !settings
+      ? configured
+        ? 'override refused'
+        : 'unreadable settings'
+      : adapter
+        ? 'quarantined model'
+        : `provider ${settings.provider}`;
     console.error(`chat: not configured (${why})`);
     return fail('chat_not_configured');
   }
@@ -96,8 +105,9 @@ async function chat(request: Request): Promise<Response> {
   if ('code' in admitted) return fail(admitted.code);
 
   // One per request, so the turn's counters (`find_people`'s searches) last exactly one turn. The
-  // loop owns the conversation's handles map and hands it to each call.
-  const context: Omit<ToolContext, 'handles'> = {
+  // loop owns the conversation's handles map and the quarantined model's accounting, and hands both
+  // to each call.
+  const context: Omit<ToolContext, 'handles' | 'quarantinedModel'> = {
     db: supabase as unknown as Db,
     newId: () => crypto.randomUUID(),
     userId: user.id,
@@ -107,11 +117,12 @@ async function chat(request: Request): Promise<Response> {
   const body = eventStream((emit, signal) =>
     runTurn({
       adapter,
+      quarantined,
       system: SYSTEM_PROMPT,
       tools: TOOLS,
       resolve,
       cardFor,
-      runTool: (resolved, handles) => runTool(resolved, { ...context, handles }),
+      runTool: (resolved, turn) => runTool(resolved, { ...context, ...turn }),
       usage,
       userId: user.id,
       prompt,

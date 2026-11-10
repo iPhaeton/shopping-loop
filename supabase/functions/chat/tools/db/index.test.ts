@@ -52,7 +52,7 @@ function recorder() {
   const builder: Record<string, unknown> = {
     then: (resolve: (value: unknown) => unknown) => Promise.resolve(result).then(resolve),
   };
-  for (const method of ['select', 'eq', 'is', 'not', 'or', 'gte', 'lte', 'ilike', 'order', 'limit', 'maybeSingle', 'insert']) {
+  for (const method of ['select', 'eq', 'in', 'is', 'not', 'or', 'gte', 'lte', 'ilike', 'order', 'limit', 'maybeSingle', 'insert']) {
     builder[method] = (...args: unknown[]) => {
       calls.push([method, args]);
       return builder;
@@ -189,6 +189,26 @@ describe('the people, notification and account calls make the calls of their twi
     const expected = await appCalls(app);
     expect(expected.length).toBeGreaterThan(0);
     expect(await chatCalls(chat)).toEqual(expected);
+  });
+});
+
+// Task 36 step 7b: the quarantined model's re-reads, by real id, as the caller. No app call reads rows
+// by id, so there is no twin: the rooting itself is what is checked.
+describe('the quarantined model’s re-reads have no twin, and keep the rooting', () => {
+  it('reads lists by id rooted at list_members, with the columns every list read takes', async () => {
+    expect(await chatCalls((d) => db.listsByIds(d, [LIST]))).toEqual([
+      ['from', ['list_members']],
+      ['select', ['role, created_at, lists!inner ( id, name, deleted_at )']],
+      ['in', ['list_id', [LIST]]],
+    ]);
+  });
+
+  it('reads items by id rooted at items', async () => {
+    expect(await chatCalls((d) => db.itemsByIds(d, [ITEM]))).toEqual([
+      ['from', ['items']],
+      ['select', ['id, title, done_at, deleted_at, created_at']],
+      ['in', ['id', [ITEM]]],
+    ]);
   });
 });
 

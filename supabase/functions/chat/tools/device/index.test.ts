@@ -8,7 +8,7 @@ const handles = new HandleMap();
 handles.handle('list', LIST, 'Groceries');
 
 /** Device tools run nothing here: no database at all, so a context with none proves it. */
-const context = { db: {} as never, newId: () => 'unused', userId: 'u1', email: null, turn: { searches: 0 }, handles };
+const context = { db: {} as never, newId: () => 'unused', userId: 'u1', email: null, turn: { searches: 0 }, handles, quarantinedModel: jest.fn() };
 
 async function call(name: string, input: unknown) {
   const resolution = resolve({ id: 'call_9', name, input }, handles);

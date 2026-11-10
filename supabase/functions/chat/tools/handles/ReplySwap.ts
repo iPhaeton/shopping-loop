@@ -3,8 +3,8 @@ import type { HandleStore } from './types.ts';
 
 /**
  * The swap in a reply (design point 7), one piece of streamed text at a time. `L`, `I`, `P` and `E`
- * become their names, in one pass; `V`, `N` and handles the map doesn't hold stay as written, and are
- * counted (`kept`), never logged.
+ * become their names, an `A` its answer's text and a `T` its row text (step 7b), in one pass; `V`,
+ * `N` and handles the map doesn't hold stay as written, and are counted (`kept`), never logged.
  *
  * A handle can be split across pieces, so a possible partial handle at a piece's end (`⟦`, `⟦L`,
  * `⟦L1`) waits for the next piece, and `flush` gives it up at the end of each model call. Only the
@@ -33,8 +33,8 @@ export class ReplySwap {
 
   private swap(text: string): string {
     return text.replace(HANDLE, (handle: string) => {
-      const entry = this.handles.entry(handle);
-      if (entry && 'name' in entry) return entry.name;
+      const said = this.handles.textOf(handle);
+      if (said !== null) return said;
       this.kept += 1;
       return handle;
     });

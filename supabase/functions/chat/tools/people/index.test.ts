@@ -44,7 +44,7 @@ beforeEach(() => {
   handles.handle('person', BOB, 'Bob');
   handles.handle('person', CAROL, 'Carol');
   handles.invitation(INVITATION, '⟦L1⟧', '⟦P2⟧');
-  context = { db: DB, newId: () => 'unused', userId: ME, email: 'me@example.com', turn: { searches: 0 }, handles };
+  context = { db: DB, newId: () => 'unused', userId: ME, email: 'me@example.com', turn: { searches: 0 }, handles, quarantinedModel: jest.fn() };
 });
 
 const ok = (data: unknown) => Promise.resolve({ data, error: null, status: 200 });
@@ -270,10 +270,10 @@ describe('the cards', () => {
   const GROCERIES = { id: LIST, name: 'Groceries' };
 
   it.each([
-    ['invite', { listId: '⟦L1⟧', userId: '⟦P1⟧', role: 'reader' }, { kind: 'invite', list: GROCERIES, person: { id: BOB, name: 'Bob' }, role: 'reader' }],
-    ['set_member_role', { listId: '⟦L1⟧', userId: '⟦P1⟧', role: 'owner' }, { kind: 'set_role', list: GROCERIES, person: { id: BOB, name: 'Bob' }, role: 'owner' }],
-    ['remove_member', { listId: '⟦L1⟧', userId: '⟦P1⟧' }, { kind: 'remove_member', list: GROCERIES, person: { id: BOB, name: 'Bob' }, role: null }],
-    ['leave_list', { listId: '⟦L1⟧' }, { kind: 'leave_list', list: GROCERIES, person: null, role: null }],
+    ['invite', { listId: '⟦L1⟧', userId: '⟦P1⟧', role: 'reader' }, { kind: 'invite', list: GROCERIES, person: { id: BOB, name: 'Bob' }, role: 'reader', items: null, texts: null }],
+    ['set_member_role', { listId: '⟦L1⟧', userId: '⟦P1⟧', role: 'owner' }, { kind: 'set_role', list: GROCERIES, person: { id: BOB, name: 'Bob' }, role: 'owner', items: null, texts: null }],
+    ['remove_member', { listId: '⟦L1⟧', userId: '⟦P1⟧' }, { kind: 'remove_member', list: GROCERIES, person: { id: BOB, name: 'Bob' }, role: null, items: null, texts: null }],
+    ['leave_list', { listId: '⟦L1⟧' }, { kind: 'leave_list', list: GROCERIES, person: null, role: null, items: null, texts: null }],
   ])('%s waits, its card named from the map', (name, input, card) => {
     expect(at(name, input)).toEqual({ card });
   });
@@ -281,7 +281,7 @@ describe('the cards', () => {
   it("names a withdrawn invitation's own list and person, never the list the model gave", () => {
     handles.handle('list', '0b6f6d3e-6a43-4a8c-9a59-1f1f6f1f6f20', 'Other');
     expect(at('withdraw_invitation', { listId: '⟦L2⟧', invitationId: '⟦V1⟧' })).toEqual({
-      card: { kind: 'withdraw_invitation', list: GROCERIES, person: { id: CAROL, name: 'Carol' }, role: null },
+      card: { kind: 'withdraw_invitation', list: GROCERIES, person: { id: CAROL, name: 'Carol' }, role: null, items: null, texts: null },
     });
   });
 

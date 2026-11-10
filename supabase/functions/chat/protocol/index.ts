@@ -1,5 +1,5 @@
 import type { Card, CardKind, Named } from '../tools/cards/types.ts';
-import { parseHandles } from '../tools/handles/index.ts';
+import { parseMemory } from '../tools/handles/index.ts';
 import { isUuid } from '../tools/schema/index.ts';
 import {
   CARD_KINDS,
@@ -55,6 +55,7 @@ export function readSettings(env: (name: string) => string | undefined): Setting
   const settings: Settings = {
     provider: read(env, 'CHAT_PROVIDER') ?? 'anthropic',
     model: read(env, 'CHAT_MODEL') ?? 'claude-haiku-5-5',
+    quarantinedModel: read(env, 'CHAT_QUARANTINED_MODEL'),
     effort: effort as Effort,
     anthropicKey: read(env, 'CHAT_ANTHROPIC_API_KEY'),
     mistralKey: read(env, 'CHAT_MISTRAL_API_KEY'),
@@ -172,7 +173,8 @@ export function checkInput(request: ChatRequest, waiting: readonly string[]): 'i
  * read as empty when absent, and a missing handles map as `null`, so a conversation from before them
  * reaches `checkConversation` and is refused as `conversation_outdated`, which the app answers with a
  * new chat, rather than as `invalid_request`, which it answers with "update the app". Step 6's `seen`
- * is ignored. A handles map that is there must pass `parseHandles`.
+ * is ignored. A handles map that is there must pass `parseMemory`, with step 7b's answers, which read
+ * as none when absent.
  */
 function conversationOf(value: unknown): Conversation | undefined {
   if (!isRecord(value) || value.v !== 1) return undefined;
@@ -180,10 +182,10 @@ function conversationOf(value: unknown): Conversation | undefined {
   if (!isText(model, 200) || !isText(prompt, 64) || !Array.isArray(transcript)) return undefined;
   if (!Number.isSafeInteger(lastInputTokens) || (lastInputTokens as number) < 0) return undefined;
 
-  const handles = value.handles === undefined ? null : parseHandles(value.handles);
+  const memory = value.handles === undefined ? null : parseMemory(value.handles, value.answers);
   const pending = value.pending === undefined || value.pending === null ? null : pendingOf(value.pending);
   const turnCalls = value.turnCalls ?? 0;
-  if ((value.handles !== undefined && !handles) || pending === undefined) return undefined;
+  if ((value.handles !== undefined && !memory) || pending === undefined) return undefined;
   if (!Number.isSafeInteger(turnCalls) || (turnCalls as number) < 0) return undefined;
   return {
     v: 1,
@@ -191,7 +193,8 @@ function conversationOf(value: unknown): Conversation | undefined {
     prompt,
     transcript,
     lastInputTokens: lastInputTokens as number,
-    handles,
+    handles: memory?.handles ?? null,
+    answers: memory?.answers ?? [],
     pending,
     turnCalls: turnCalls as number,
   };
@@ -216,15 +219,25 @@ function pendingOf(value: unknown): Pending | undefined {
   return calls.length > 0 ? { calls, ready } : undefined;
 }
 
+/**
+ * A waiting call's card as the conversation keeps it. Step 7b's `items` and `texts` read as `null` when
+ * absent, so a paused conversation from before them is still refused as outdated, not as malformed.
+ */
 function cardOf(value: unknown): Card | null {
   if (!isRecord(value) || !isText(value.id, 200) || !CARD_KINDS.includes(value.kind)) return null;
   if (!named(value.list) || !named(value.person) || !orNull(value.role, ROLES)) return null;
+  const items = value.items ?? null;
+  const texts = value.texts ?? null;
+  if (items !== null && !(Array.isArray(items) && items.every((item) => item !== null && named(item)))) return null;
+  if (texts !== null && !(Array.isArray(texts) && texts.every((text) => typeof text === 'string'))) return null;
   return {
     id: value.id,
     kind: value.kind as CardKind,
     list: pick(value.list),
     person: pick(value.person),
     role: value.role as Card['role'],
+    items: items && (items as Named[]).map((item) => ({ id: item.id, name: item.name })),
+    texts: texts && [...(texts as string[])],
   };
 }
 

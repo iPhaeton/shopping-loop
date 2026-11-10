@@ -1,16 +1,16 @@
 import { fakeAdapter } from '../adapters/fake/index.ts';
+import { ANSWER_SCHEMA } from '../tools/quarantined/constants.ts';
 import { ModelFailure } from '../adapters/ModelFailure.ts';
 import type { Add, ModelAdapter, Stop, ToolCall } from '../adapters/types.ts';
 import { MAX_CONVERSATION_BYTES } from '../protocol/constants.ts';
 import { conversationBytes, readSettings } from '../protocol/index.ts';
 import type { ChatEvent, ChatRequest, Conversation } from '../protocol/types.ts';
 import { HandleMap } from '../tools/handles/HandleMap.ts';
-import type { HandleStore } from '../tools/handles/types.ts';
 import { cardFor, resolve as registryResolve, runTool as registryTool } from '../tools/index.ts';
 import { SessionRevoked } from '../tools/outcome/SessionRevoked.ts';
 import type { Resolved } from '../tools/types.ts';
 import { admit, runTurn } from './index.ts';
-import type { CardFor, Resolve, RunTool, UsageStore } from './types.ts';
+import type { CardFor, Resolve, RunTool, TurnTools, UsageStore } from './types.ts';
 
 const SETTINGS = readSettings((name) => ({ CHAT_PROVIDER: 'fake', SUPABASE_URL: 'http://kong:8000' })[name])!;
 
@@ -64,7 +64,7 @@ function tools(writes = false) {
 }
 
 /** Every call through as the model wrote it: the loop's own tests need no handles. */
-const passThrough: Resolve = (call) => ({ ok: true, call, input: call.input });
+const passThrough: Resolve = (call) => ({ ok: true, call, input: call.input, markedText: false });
 
 /** A conversation as the server hands it back, from the fields a test cares about. */
 function conversationOf(fields: Partial<Conversation> & { transcript: unknown[] }): Conversation {
@@ -74,6 +74,7 @@ function conversationOf(fields: Partial<Conversation> & { transcript: unknown[] 
     prompt: 'p1',
     lastInputTokens: 0,
     handles: { entries: {}, next: {} },
+    answers: [],
     pending: null,
     turnCalls: 0,
     ...fields,
@@ -85,12 +86,13 @@ function registryOver(db: unknown, userId = 'u1') {
   const context = { db: db as never, newId: () => '11111111-2222-4333-8444-555555555555', userId, email: null, turn: { searches: 0 } };
   return {
     resolve: registryResolve,
-    runTool: (resolved: Resolved, handles: HandleStore) => registryTool(resolved, { ...context, handles }),
+    runTool: (resolved: Resolved, turn: TurnTools) => registryTool(resolved, { ...context, ...turn }),
   };
 }
 
 async function turn(options: {
   adapter?: ModelAdapter;
+  quarantined?: ModelAdapter;
   text?: string;
   decisions?: Record<string, 'confirm' | 'cancel'>;
   openList?: ChatRequest['context']['openList'];
@@ -108,6 +110,7 @@ async function turn(options: {
   const logs: string[] = [];
   await runTurn({
     adapter: options.adapter ?? fakeAdapter(SETTINGS, async () => {}),
+    quarantined: options.quarantined ?? fakeAdapter(SETTINGS, async () => {}),
     system: 'system',
     tools: [],
     resolve: options.resolve ?? passThrough,
@@ -142,6 +145,7 @@ function scripted(script: Answer[]) {
     id: 'scripted:test',
     append: (transcript, add) => [...transcript, ...add],
     validateTranscript: () => true,
+    ask: () => Promise.reject(new Error('the main model is never asked as the quarantined one')),
     async call({ transcript, add, onText }) {
       seen.push(add);
       const answer = script[seen.length - 1];
@@ -180,6 +184,7 @@ describe('runTurn', () => {
         ],
         lastInputTokens: 0,
         handles: { entries: {}, next: {} },
+        answers: [],
         pending: null,
         turnCalls: 0,
       },
@@ -468,8 +473,18 @@ describe('confirmation cards', () => {
     list: { id: LIST, name: 'Groceries' },
     person: { id: BOB, name: 'Bob' },
     role: 'reader',
+    items: null,
+    texts: null,
   };
-  const REMOVE_CARD = { id: 'c4', kind: 'remove_member', list: { id: LIST, name: 'Groceries' }, person: { id: BOB, name: 'Bob' }, role: null };
+  const REMOVE_CARD = {
+    id: 'c4',
+    kind: 'remove_member',
+    list: { id: LIST, name: 'Groceries' },
+    person: { id: BOB, name: 'Bob' },
+    role: null,
+    items: null,
+    texts: null,
+  };
   const APPLIED = { status: 'applied', code: null, message: null };
 
   /** Every write applied, unless `answers` names the function; `list_members_of` answers a roster. */
@@ -735,6 +750,7 @@ describe('handles', () => {
       id: 'scripted:test',
       append: (transcript, add) => [...transcript, ...add],
       validateTranscript: () => true,
+      ask: () => Promise.reject(new Error('the main model is never asked as the quarantined one')),
       async call({ transcript, add, onText }) {
         for (const piece of pieces) onText(piece);
         return {
@@ -844,5 +860,225 @@ describe('admit, resuming', () => {
     const { usage } = memoryUsage(20_000);
     const user = { id: 'u1', user_metadata: { ai_chat_consent: { version: 1 } } };
     expect(await admit({ user, usage, limitMicros: 20_000, resuming: true })).toEqual({ todayMicros: 20_000 });
+  });
+});
+
+// Task 36 step 7b: the quarantined model through the turn's accounting (design point 9), and marks
+// across turns, cleared only by a confirmed card (design point 4).
+describe('the quarantined model', () => {
+  /** A tool that asks the quarantined model once, as `ask_quarantined_model` does, and hands back its reply. */
+  const asking: RunTool = async ({ call }, { quarantinedModel }) => {
+    const reply = await quarantinedModel({ system: 'You answer…', text: 'secret rows and question', schema: ANSWER_SCHEMA });
+    return { result: { callId: call.id, content: reply, isError: false }, wrote: false };
+  };
+  const ASK = fakeCalls('ask_quarantined_model');
+  const quarantined = () => {
+    const adapter = fakeAdapter(SETTINGS, async () => {});
+    return { adapter, ask: jest.spyOn(adapter, 'ask') };
+  };
+  const errorCodes = (events: ChatEvent[]) => events.flatMap((event) => (event.type === 'error' ? [event.data.code] : []));
+
+  it('counts its call in the turn and records it in ai_usage as no new turn, logging no text', async () => {
+    const { usage, recorded } = memoryUsage();
+    const { adapter, ask } = quarantined();
+    const { logs, done } = await turn({ text: ASK, runTool: asking, quarantined: adapter, usage });
+
+    expect(ask).toHaveBeenCalledWith(expect.objectContaining({ system: 'You answer…', text: 'secret rows and question', schema: ANSWER_SCHEMA }));
+    expect(recorded.map(({ turn, costMicros }) => [turn, costMicros])).toEqual([
+      [true, 10_000],
+      [false, 10_000],
+      [false, 10_000],
+    ]);
+    expect(logs).toContain('chat quarantined call 2: fake:scripted stop=done in=0 out=0 cache_read=0 cache_write=0 cost_micros=10000 ms=0');
+    expect(logs[logs.length - 1]).toMatch(/^chat turn: done calls=3 wrote=false cost_micros=30000 /);
+    for (const line of logs) expect(line).not.toMatch(/secret|You answer/);
+    expect(done?.usage.todayUsd).toBe(0.03);
+  });
+
+  it('checks the quota before the call, and the turn ends at its next check', async () => {
+    const { usage, recorded } = memoryUsage();
+    const { adapter, ask } = quarantined();
+    const tool = jest.fn(asking);
+    const { events } = await turn({ text: ASK, runTool: tool, quarantined: adapter, usage, limitMicros: 10_000 });
+
+    expect(ask).not.toHaveBeenCalled();
+    expect((await tool.mock.results[0].value).result.content).toEqual({ error: 'over_quota' });
+    expect(recorded).toHaveLength(1);
+    expect(errorCodes(events)).toEqual(['over_quota']);
+  });
+
+  it('counts against the call cap, and is refused once the cap is reached', async () => {
+    const reached = quarantined();
+    const tool = jest.fn(asking);
+    const capped = await turn({ text: ASK, runTool: tool, quarantined: reached.adapter, maxCalls: 1 });
+    expect(reached.ask).not.toHaveBeenCalled();
+    expect((await tool.mock.results[0].value).result.content).toEqual({ error: 'turn_limit' });
+    expect(errorCodes(capped.events)).toEqual(['turn_limit']);
+
+    // With room for it, it takes the second call, and no main call follows.
+    const room = quarantined();
+    const { usage, recorded } = memoryUsage();
+    const counted = await turn({ text: ASK, runTool: asking, quarantined: room.adapter, maxCalls: 2, usage });
+    expect(room.ask).toHaveBeenCalledTimes(1);
+    expect(recorded).toHaveLength(2);
+    expect(errorCodes(counted.events)).toEqual(['turn_limit']);
+  });
+
+  it('ends the turn when its cost cannot be recorded', async () => {
+    const { adapter } = quarantined();
+    let records = 0;
+    const usage: UsageStore = {
+      today: async () => 0,
+      record: async () => {
+        records += 1;
+        if (records === 2) throw new Error('down');
+        return records * 10_000;
+      },
+    };
+    const { events, logs, done } = await turn({ text: ASK, runTool: asking, quarantined: adapter, usage });
+    expect(errorCodes(events)).toEqual(['model_unavailable']);
+    expect(logs).toContain('chat usage: record failed (Error)');
+    expect(done).toBeDefined();
+    expect(records).toBe(2);
+  });
+
+  it('answers a failed call with an error the main model reads, and the turn goes on', async () => {
+    const { adapter, ask } = quarantined();
+    ask.mockRejectedValue(new ModelFailure('model_unavailable'));
+    const tool = jest.fn(asking);
+    const { usage, recorded } = memoryUsage();
+    const { logs, events } = await turn({ text: ASK, runTool: tool, quarantined: adapter, usage });
+    expect((await tool.mock.results[0].value).result.content).toEqual({ error: 'quarantined_model_failed' });
+    expect(logs).toContain('chat quarantined: model_unavailable');
+    expect(recorded.map(({ turn }) => turn)).toEqual([true, false]);
+    expect(errorCodes(events)).toEqual([]);
+  });
+});
+
+describe('marks', () => {
+  const LIST = '0b6f6d3e-6a43-4a8c-9a59-1f1f6f1f6f1f';
+  const item = (n: number) => `7c1d2e3f-4a5b-4c6d-8e7f-${String(n).padStart(12, '0')}`;
+  /** ⟦L1⟧ Groceries; ⟦I1⟧ and ⟦I2⟧, which the quarantined model was shown; ⟦I3⟧, which it was not; ⟦A1⟧ and ⟦T1⟧. */
+  const HANDLES = () => {
+    const map = new HandleMap();
+    map.handle('list', LIST, 'Groceries');
+    map.handle('item', item(1), 'mąka');
+    map.handle('item', item(2), 'mleko');
+    map.handle('item', item(3), 'chleb');
+    map.mark('⟦I1⟧');
+    map.mark('⟦I2⟧');
+    map.remember({ question: 'q', text: 'a', rows: ['⟦I1⟧'], texts: [{ row: '⟦I2⟧', text: 'Mleko' }] });
+    return { handles: map.toJSON(), answers: map.answersJSON() };
+  };
+  const at = (id: string, name: string, input: unknown): ToolCall => ({ id, name, input });
+  const BIN = at('c1', 'set_items_deleted', { itemIds: ['⟦I1⟧', '⟦I3⟧'], deleted: true });
+  const FIX = at('c1', 'rename_item', { itemId: '⟦I3⟧', title: '⟦T1⟧' });
+  const markOf = (conversation: Conversation | undefined, handle: string) => conversation?.handles?.entries[handle]?.marked === true;
+
+  function database() {
+    const rpc = jest.fn(async (_fn: string, _args?: object) => ({ data: null, error: null, status: 204 }));
+    return { ...registryOver({ rpc, from: jest.fn() }), rpc };
+  }
+
+  /** A turn that pauses on `call`, over a conversation holding the marks above. */
+  async function paused(call: ToolCall) {
+    const { adapter } = scripted([{ stop: 'tools', calls: [call] }, { stop: 'done', text: 'Done.' }, { stop: 'done' }, { stop: 'done' }]);
+    const db = database();
+    const first = await turn({
+      adapter,
+      resolve: db.resolve,
+      runTool: db.runTool,
+      cardFor,
+      conversation: conversationOf({ transcript: [], ...HANDLES() }),
+    });
+    return { adapter, db, first };
+  }
+
+  it('make binning a marked item wait for a card, and last across turns', async () => {
+    const { first, db } = await paused(BIN);
+    const confirm = first.events.find((event) => event.type === 'confirm');
+    expect(confirm).toEqual({
+      type: 'confirm',
+      data: {
+        calls: [
+          {
+            id: 'c1',
+            kind: 'delete_items',
+            list: null,
+            person: null,
+            role: null,
+            items: [
+              { id: item(1), name: 'mąka' },
+              { id: item(3), name: 'chleb' },
+            ],
+            texts: null,
+          },
+        ],
+      },
+    });
+    expect(db.rpc).not.toHaveBeenCalled();
+    expect(markOf(first.done?.conversation, '⟦I1⟧')).toBe(true);
+    expect(first.done?.conversation.answers).toHaveLength(1);
+  });
+
+  it('stay when the card is cancelled, or a message is typed instead, and the call still waits next turn', async () => {
+    const cancelled = await paused(BIN);
+    const second = await turn({
+      adapter: cancelled.adapter,
+      resolve: cancelled.db.resolve,
+      runTool: cancelled.db.runTool,
+      cardFor,
+      conversation: cancelled.first.done!.conversation,
+      decisions: { c1: 'cancel' },
+    });
+    expect(cancelled.db.rpc).not.toHaveBeenCalled();
+    expect(markOf(second.done?.conversation, '⟦I1⟧')).toBe(true);
+
+    const typed = await paused(BIN);
+    const third = await turn({
+      adapter: typed.adapter,
+      resolve: typed.db.resolve,
+      runTool: typed.db.runTool,
+      cardFor,
+      conversation: typed.first.done!.conversation,
+      text: 'never mind',
+    });
+    expect(markOf(third.done?.conversation, '⟦I1⟧')).toBe(true);
+
+    // The next turn's delete still waits.
+    const { adapter } = scripted([{ stop: 'tools', calls: [BIN] }]);
+    const db = database();
+    const again = await turn({ adapter, resolve: db.resolve, runTool: db.runTool, cardFor, conversation: third.done!.conversation, text: 'bin them' });
+    expect(again.events.some((event) => event.type === 'confirm')).toBe(true);
+    expect(db.rpc).not.toHaveBeenCalled();
+  });
+
+  it('clear on a confirmed card for exactly the rows its arguments name, before the call runs', async () => {
+    const { adapter, db, first } = await paused(BIN);
+    const second = await turn({ adapter, resolve: db.resolve, runTool: db.runTool, cardFor, conversation: first.done!.conversation, decisions: { c1: 'confirm' } });
+    expect(db.rpc.mock.calls.map(([fn]) => fn)).toEqual(['set_item_deleted', 'set_item_deleted']);
+    const conversation = second.done?.conversation;
+    expect(markOf(conversation, '⟦I1⟧')).toBe(false);
+    // Not named by the card's call: ⟦I2⟧. An answer and a row text keep theirs.
+    expect(['⟦I2⟧', '⟦A1⟧', '⟦T1⟧'].map((handle) => markOf(conversation, handle))).toEqual([true, true, true]);
+  });
+
+  it('make writing a row text wait; confirmed, the text lands and the item now holds a marked text', async () => {
+    const { adapter, db, first } = await paused(FIX);
+    expect(first.events.find((event) => event.type === 'confirm')).toEqual({
+      type: 'confirm',
+      data: { calls: [expect.objectContaining({ kind: 'rename_item', items: [{ id: item(3), name: 'chleb' }], texts: ['Mleko'] })] },
+    });
+    const second = await turn({ adapter, resolve: db.resolve, runTool: db.runTool, cardFor, conversation: first.done!.conversation, decisions: { c1: 'confirm' } });
+    expect(db.rpc).toHaveBeenCalledWith('rename_item', { p_item_id: item(3), p_title: 'Mleko' });
+    // The row text keeps its mark, so the call spread it to the item it wrote.
+    expect(markOf(second.done?.conversation, '⟦T1⟧')).toBe(true);
+    expect(markOf(second.done?.conversation, '⟦I3⟧')).toBe(true);
+  });
+
+  it('leave a write of plain text to run at once', async () => {
+    const { first, db } = await paused(at('c1', 'rename_item', { itemId: '⟦I1⟧', title: 'Flour' }));
+    expect(first.events.some((event) => event.type === 'confirm')).toBe(false);
+    expect(db.rpc).toHaveBeenCalledWith('rename_item', { p_item_id: item(1), p_title: 'Flour' });
   });
 });

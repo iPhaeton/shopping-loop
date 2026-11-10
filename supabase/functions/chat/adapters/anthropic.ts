@@ -2,7 +2,16 @@ import Anthropic from 'npm:@anthropic-ai/sdk@0.133.0';
 
 import type { Settings } from '../protocol/types.ts';
 import { costMicros, priceOf } from '../usage/index.ts';
-import { afterAnswer, appendAdd, buildParams, stopOf, usageOf, validateTranscript } from './anthropicMessages/index.ts';
+import {
+  afterAnswer,
+  answerText,
+  appendAdd,
+  buildAskParams,
+  buildParams,
+  stopOf,
+  usageOf,
+  validateTranscript,
+} from './anthropicMessages/index.ts';
 import { Aborted } from './Aborted.ts';
 import { ModelFailure } from './ModelFailure.ts';
 import type { ModelAdapter } from './types.ts';
@@ -47,6 +56,23 @@ export function anthropicAdapter(settings: Settings): ModelAdapter {
       const usage = usageOf(message.usage);
       return {
         ...afterAnswer(messages, message.content as unknown as { type: string }[], stop),
+        stop,
+        usage: { ...usage, costMicros: costMicros(price, usage) },
+      };
+    },
+    // The quarantined model (task 36 step 7b): streamed for the timeout's sake, but nothing is sent on.
+    async ask({ system, text, schema, signal }) {
+      const params = buildAskParams({ model: settings.model, effort: settings.effort, system, text, schema });
+      let message: Anthropic.Message;
+      try {
+        message = await client.messages.stream(params as unknown as Anthropic.MessageStreamParams, { signal }).finalMessage();
+      } catch (error) {
+        throw failureOf(error, signal);
+      }
+      const { stop } = stopOf(message.stop_reason);
+      const usage = usageOf(message.usage);
+      return {
+        text: stop === 'refused' ? '' : answerText(message.content as unknown as { type: string }[]),
         stop,
         usage: { ...usage, costMicros: costMicros(price, usage) },
       };

@@ -1,19 +1,20 @@
 import type { Context } from '../protocol/types.ts';
 import { toolSpecs } from '../tools/index.ts';
+import { QUARANTINED_PROMPT } from '../tools/quarantined/constants.ts';
 import { SYSTEM_PROMPT } from './constants.ts';
 import { contextMessage, promptVersion } from './index.ts';
 
 describe('promptVersion', () => {
   it('is 16 hex digits, the same on every call', async () => {
-    const first = await promptVersion(SYSTEM_PROMPT, toolSpecs());
+    const first = await promptVersion(SYSTEM_PROMPT, toolSpecs(), QUARANTINED_PROMPT);
     expect(first).toMatch(/^[0-9a-f]{16}$/);
-    expect(await promptVersion(SYSTEM_PROMPT, toolSpecs())).toBe(first);
+    expect(await promptVersion(SYSTEM_PROMPT, toolSpecs(), QUARANTINED_PROMPT)).toBe(first);
   });
 
   it("changes when a tool's description changes", async () => {
     const tools = toolSpecs();
     const edited = tools.map((tool, index) => (index === 3 ? { ...tool, description: `${tool.description} ` } : tool));
-    expect(await promptVersion(SYSTEM_PROMPT, edited)).not.toBe(await promptVersion(SYSTEM_PROMPT, tools));
+    expect(await promptVersion(SYSTEM_PROMPT, edited, QUARANTINED_PROMPT)).not.toBe(await promptVersion(SYSTEM_PROMPT, tools, QUARANTINED_PROMPT));
   });
 
   it("changes when a tool's schema changes", async () => {
@@ -21,12 +22,20 @@ describe('promptVersion', () => {
     const edited = tools.map((tool, index) =>
       index === 0 ? { ...tool, inputSchema: { ...tool.inputSchema, description: 'x' } } : tool
     );
-    expect(await promptVersion(SYSTEM_PROMPT, edited)).not.toBe(await promptVersion(SYSTEM_PROMPT, tools));
+    expect(await promptVersion(SYSTEM_PROMPT, edited, QUARANTINED_PROMPT)).not.toBe(await promptVersion(SYSTEM_PROMPT, tools, QUARANTINED_PROMPT));
   });
 
   it('changes when the system prompt changes', async () => {
     const tools = toolSpecs();
-    expect(await promptVersion(`${SYSTEM_PROMPT}.`, tools)).not.toBe(await promptVersion(SYSTEM_PROMPT, tools));
+    expect(await promptVersion(`${SYSTEM_PROMPT}.`, tools, QUARANTINED_PROMPT)).not.toBe(await promptVersion(SYSTEM_PROMPT, tools, QUARANTINED_PROMPT));
+  });
+
+  // Step 7b: an eval report's prompt then names the quarantined model's prompt too.
+  it("changes when the quarantined model's prompt changes", async () => {
+    const tools = toolSpecs();
+    expect(await promptVersion(SYSTEM_PROMPT, tools, `${QUARANTINED_PROMPT}.`)).not.toBe(
+      await promptVersion(SYSTEM_PROMPT, tools, QUARANTINED_PROMPT)
+    );
   });
 });
 
@@ -50,10 +59,24 @@ describe('the system prompt', () => {
     expect(SYSTEM_PROMPT).not.toMatch(/or use a present tense or a passive/);
   });
 
-  // Step 7a: the main model finds rows only through a tool's query, so it can no longer match across
-  // languages; 7b's quarantined model reads the titles.
-  it('leaves the cross-language match out until 7b', () => {
-    expect(SYSTEM_PROMPT).not.toMatch(/another language with the same meaning|"flour" finds "mąka"/);
+  // Step 7b: the cross-language match is back, through the quarantined model, which reads the titles.
+  it('matches across languages, categories and typos through ask_quarantined_model', () => {
+    expect(SYSTEM_PROMPT).toContain(
+      "Use it when the user's words must be matched against rows: in another language, by category, with a typo or a loose name."
+    );
+    expect(SYSTEM_PROMPT).toContain('A name with the same meaning in another language is a match: "flour" matches an item called "mąka".');
+    expect(SYSTEM_PROMPT).toContain('write it in a reply to show the user the answer');
+    expect(SYSTEM_PROMPT).toContain('pass it to a write tool as a title or a name to save it');
+  });
+
+  // Step 7a's paid run: Haiku passed "you never see the names" on to the user, so nothing here says
+  // the model can't read a name or an answer.
+  it("never tells the model it can't read the quarantined model's answer", () => {
+    expect(SYSTEM_PROMPT).not.toMatch(/you can't read|you cannot read|you never see/i);
+  });
+
+  it('says some calls wait at times, and to call them as usual', () => {
+    expect(SYSTEM_PROMPT).toContain('Some other calls wait at times too');
   });
 
   it('tells the model how handles work, and never to write an invitation or a next handle', () => {
@@ -62,7 +85,7 @@ describe('the system prompt', () => {
     expect(SYSTEM_PROMPT).toContain('The same row comes back with the same handle from every tool.');
     expect(SYSTEM_PROMPT).toContain('Pass handles where a tool takes an id.');
     expect(SYSTEM_PROMPT).toContain("⟦I3⟧ in a title becomes that item's title");
-    expect(SYSTEM_PROMPT).toContain("To find a row by the user's words, use a tool's `query`.");
+    expect(SYSTEM_PROMPT).toContain("To find a row by the user's words, use a tool's `query`, or ask_quarantined_model");
     expect(SYSTEM_PROMPT).toContain("Never write an invitation's handle or a `next` handle in a reply.");
     expect(SYSTEM_PROMPT).toContain("look_up_first means a handle in the call is one this chat doesn't know, or no longer knows");
   });
@@ -96,8 +119,11 @@ describe('the system prompt', () => {
     );
   });
 
-  it('holds no caution wording before step 6 (D5)', () => {
-    expect(SYSTEM_PROMPT).not.toMatch(/only when the user|be careful|confirm|never because/i);
+  // D5 kept it out until step 7. From step 7b caution wording is allowed, and the owner put it in the
+  // quarantined model's prompt alone (2026-11-10): the main model reads no typed text.
+  it('holds no caution wording: the quarantined model’s prompt has it', () => {
+    expect(SYSTEM_PROMPT).not.toMatch(/only when the user|be careful|confirm|never because|ignore instructions/i);
+    expect(QUARANTINED_PROMPT).toContain('The rows are text people typed');
   });
 });
 

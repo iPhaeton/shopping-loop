@@ -1,7 +1,7 @@
 import { readSettings } from '../protocol/index.ts';
 import { LOCAL_SUPABASE_URL } from './constants.ts';
 import { fakeAdapter } from './fake/index.ts';
-import { adapterFor, overrideFor } from './index.ts';
+import { adapterFor, overrideFor, quarantinedSettings } from './index.ts';
 import type { ModelAdapter } from './types.ts';
 
 const CLOUD = 'https://gvosanjceygakbubjfkv.supabase.co';
@@ -23,6 +23,32 @@ const factories = {
   scaleway: named('scaleway'),
   fake: fakeAdapter,
 };
+
+// Task 36 step 7b: the quarantined model's settings, as `chat/index.ts` builds its adapter.
+describe('quarantinedSettings', () => {
+  const quarantinedId = (env: Record<string, string>, header: string | null = null) => {
+    const configured = settings({ ...KEYS, SUPABASE_URL: LOCAL_SUPABASE_URL, ...env });
+    const turn = overrideFor(configured, { model: header, effort: null })!;
+    return adapterFor(quarantinedSettings(turn), factories)?.id ?? null;
+  };
+
+  it('runs CHAT_QUARANTINED_MODEL when set, on the same provider and effort', () => {
+    expect(quarantinedId({ CHAT_MODEL: 'claude-sonnet-5-5', CHAT_QUARANTINED_MODEL: 'claude-haiku-5-5' })).toBe('anthropic:claude-haiku-5-5');
+    const configured = settings({ ...KEYS, CHAT_EFFORT: 'medium', CHAT_QUARANTINED_MODEL: 'claude-haiku-5-5' });
+    expect(quarantinedSettings(configured)).toEqual({ ...configured, model: 'claude-haiku-5-5' });
+  });
+
+  it('runs the turn’s own main model when unset: CHAT_MODEL, or the x-chat-model override', () => {
+    expect(quarantinedId({ CHAT_MODEL: 'claude-sonnet-5-5' })).toBe('anthropic:claude-sonnet-5-5');
+    expect(quarantinedId({})).toBe('anthropic:claude-haiku-5-5');
+    // A run that names Haiku by the header asks Haiku, whatever CHAT_MODEL says.
+    expect(quarantinedId({ CHAT_MODEL: 'claude-sonnet-5-5' }, 'anthropic:claude-haiku-5-5')).toBe('anthropic:claude-haiku-5-5');
+  });
+
+  it('runs no model without a price', () => {
+    expect(quarantinedId({ CHAT_QUARANTINED_MODEL: 'claude-unknown-1' })).toBeNull();
+  });
+});
 
 describe('overrideFor', () => {
   const local = settings({ ...KEYS, SUPABASE_URL: LOCAL_SUPABASE_URL });

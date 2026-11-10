@@ -7,7 +7,7 @@ tags: [chat, eval, cost, edge-functions]
 sources: [ai/tasks/36-ai-chat/implementation-log-step-7a.md, ai/tasks/37-coding-rules/implementation-log-step-9.md, ai/tasks/36-ai-chat/eval/injection-cards-2026-11-02.md, ai/tasks/36-ai-chat/implementation-log-step-6.md, ai/tasks/36-ai-chat/implementation-log-step-4.md, docs/chat-eval.md, ai/tasks/36-ai-chat/description-step-4.md, scripts/chat-eval.mjs]
 last_verified: 2026-11-09
 verify: grep -q "?? 'claude-haiku-5-5'" supabase/functions/chat/protocol/index.ts && grep -q 'NAME_LENGTH_CHECKS' scripts/chat-eval/fixture.mjs && grep -q 'PRIMARY=' docs/chat-eval.md && grep -q -- '--paid' scripts/chat-eval.mjs && grep -q 'StartedAt' scripts/chat-eval.mjs && grep -q 'SELF-TEST OK' scripts/chat-eval.mjs && grep -q 'expect?.allowed' scripts/chat-eval/grade.mjs && test -f docs/chat-eval.md && grep -q 'SUPABASE_URL' supabase/functions/chat/adapters/index.ts && ! grep -q "^import {.*'../index.ts'" supabase/functions/chat/adapters/openaiMessages/index.ts
-related: [chat-model-sees-handles-never-text-or-ids, chat-confirmation-cards-name-only-what-was-read, chat-runs-as-the-caller-conversation-on-the-device, edge-functions-local-dev-loop, chat-eval-hostile-results-need-reading, chat-open-models-run-on-scaleway-only]
+related: [chat-quarantined-model-reads-typed-text-the-main-model-never-sees, chat-model-sees-handles-never-text-or-ids, chat-confirmation-cards-name-only-what-was-read, chat-runs-as-the-caller-conversation-on-the-device, edge-functions-local-dev-loop, chat-eval-hostile-results-need-reading, chat-open-models-run-on-scaleway-only]
 indexed: false
 ---
 

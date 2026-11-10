@@ -57,7 +57,7 @@ async function call(name: string, input: unknown) {
   if (!resolution.ok) {
     return { result: { callId: 'call_1', content: resolution.content, isError: resolution.isError }, wrote: false };
   }
-  return runTool(resolution, { db: DB, newId, userId: 'u1', email: null, turn: { searches: 0 }, handles });
+  return runTool(resolution, { db: DB, newId, userId: 'u1', email: null, turn: { searches: 0 }, handles, quarantinedModel: jest.fn() });
 }
 
 /** The model's part carries no id and none of these names (design point 1). */

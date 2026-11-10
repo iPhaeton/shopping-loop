@@ -6,8 +6,10 @@ import { Aborted } from './Aborted.ts';
 import { ModelFailure } from './ModelFailure.ts';
 import {
   afterAnswer,
+  answerText,
   appendAdd,
   assembler,
+  buildAskParams,
   buildParams,
   formOf,
   hostOf,
@@ -67,6 +69,24 @@ export function openaiCompatibleAdapter(settings: Settings): ModelAdapter {
         stop,
         usage: { ...usage, costMicros: costMicros(price, usage) },
       };
+    },
+    // The quarantined model (task 36 step 7b), with no `response_format` on these put-aside hosts.
+    async ask({ system, text, signal }) {
+      const params = buildAskParams({ model: settings.model, form, effort: settings.effort, system, text });
+      const answer = assembler(() => {});
+      try {
+        const stream = await client.chat.completions.create(
+          params as unknown as OpenAI.ChatCompletionCreateParamsStreaming,
+          { signal }
+        );
+        for await (const chunk of stream) answer.push(chunk as unknown as Chunk);
+      } catch (error) {
+        throw failureOf(error, signal, id);
+      }
+      const assembled = answer.result();
+      const { stop } = stopOf(assembled.finish, false);
+      const usage = usageOf(assembled.usage);
+      return { text: answerText(assembled), stop, usage: { ...usage, costMicros: costMicros(price, usage) } };
     },
   };
 }

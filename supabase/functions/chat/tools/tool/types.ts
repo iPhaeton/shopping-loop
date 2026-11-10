@@ -1,7 +1,8 @@
 import type { ToolSpec } from '../../adapters/types.ts';
-import type { Waiting } from '../cards/types.ts';
+import type { Marks, Waiting } from '../cards/types.ts';
 import type { Db } from '../db/types.ts';
 import type { HandleStore, Letter } from '../handles/types.ts';
+import type { JsonSchema } from '../schema/types.ts';
 
 /**
  * One tool: what the model is told about it, a check of what `strict` cannot express, the card it
@@ -15,6 +16,12 @@ import type { HandleStore, Letter } from '../handles/types.ts';
 export type Tool<Input = never> = {
   spec: ToolSpec;
   /**
+   * Set on `ask_quarantined_model` alone (step 7b): `resolve` checks the input against the schema and
+   * `check`, but swaps no handle, since the tool turns its handles into the quarantined model's row
+   * numbers itself, never into names the main model's call could carry.
+   */
+  keepsHandles?: true;
+  /**
    * A limit the schema cannot carry, on the input after the swap: a sentence for the model, or `null`
    * when the input is fine.
    */
@@ -25,18 +32,35 @@ export type Tool<Input = never> = {
    */
   lookUp?: Partial<Record<Letter, string>>;
   /**
-   * Set on the six calls that wait for the user's tap (`cards/index.ts`): the card for this input,
-   * named from the map; `null` when this input runs at once.
+   * Set on the calls that can wait for the user's tap (`cards/index.ts`): the card for this input,
+   * named from the map; `null` when this input runs at once. `marks.text` says whether a text argument
+   * held a marked handle (step 7b, design point 8).
    */
-  card?: (input: Input, handles: HandleStore) => Waiting | null;
+  card?: (input: Input, handles: HandleStore, marks: Marks) => Waiting | null;
   /** `raw` is the model's own input, handles and all: `add_items` echoes its titles. */
   run: (input: Input, context: ToolContext, raw: unknown) => Promise<ToolOutput>;
 };
 
 /**
+ * One call to the quarantined model, as `ask_quarantined_model` makes it through the turn (step 7b,
+ * design point 9): its own system prompt, the rendered rows and question, and the answer's JSON
+ * schema. No tools, and no transcript beyond this one message.
+ */
+export type QuarantinedQuestion = { system: string; text: string; schema: JsonSchema };
+
+/**
+ * What the turn answers: the model's text, or why no call was made or none could be used. The turn
+ * checks the quota and the call cap before the call, and records its cost after it.
+ */
+export type QuarantinedReply =
+  | { text: string; stop: 'done' | 'tools' | 'refused' | 'max_tokens' }
+  | { error: 'over_quota' | 'turn_limit' | 'quarantined_model_failed' };
+
+/**
  * What every call of one turn shares: the caller's client and who they are, the turn's own counters,
- * and the conversation's handles map. `index.ts` makes one per request, so a counter lasts exactly
- * one turn; the loop hands in the map it owns.
+ * the conversation's handles map, and the quarantined model behind the turn's accounting. `index.ts`
+ * makes one per request, so a counter lasts exactly one turn; the loop hands in the map it owns and
+ * the quarantined model it counts.
  */
 export type ToolContext = {
   db: Db;
@@ -47,6 +71,8 @@ export type ToolContext = {
   turn: { searches: number };
   /** Mints or reuses a handle for every row a tool returns (design point 2). */
   handles: HandleStore;
+  /** The quarantined model (step 7b): only `ask_quarantined_model` calls it. */
+  quarantinedModel: (question: QuarantinedQuestion) => Promise<QuarantinedReply>;
 };
 
 /** `device` marks a device action: nothing ran here, and the loop sends the call to the app to apply. */

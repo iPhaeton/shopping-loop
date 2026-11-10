@@ -28,12 +28,13 @@ export function contextMessage(context: Context, openListHandle: string | null):
 }
 
 /**
- * The first 16 hex digits of SHA-256 over the system prompt and the tool list. A conversation made
- * under another version is refused, so a deploy that changes the prompt or any tool ends every open
- * conversation rather than editing its history.
+ * The first 16 hex digits of SHA-256 over the system prompt, the tool list and, since step 7b, the
+ * quarantined model's prompt. A conversation made under another version is refused, so a deploy that
+ * changes the prompt or any tool ends every open conversation rather than editing its history; the
+ * quarantined prompt is in it so that an eval report's prompt names the quarantined model's too.
  */
-export async function promptVersion(system: string, tools: ToolSpec[]): Promise<string> {
-  const bytes = new TextEncoder().encode(JSON.stringify({ system, tools }));
+export async function promptVersion(system: string, tools: ToolSpec[], quarantined: string): Promise<string> {
+  const bytes = new TextEncoder().encode(JSON.stringify({ system, tools, quarantined }));
   const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
   return Array.from(digest.slice(0, 8), (byte) => byte.toString(16).padStart(2, '0')).join('');
 }

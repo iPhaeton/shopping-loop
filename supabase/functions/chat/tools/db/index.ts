@@ -74,6 +74,25 @@ export function itemPage(db: Db, listId: string, stream: Stream, after: Keyset |
   return query.order('deleted_at', { ascending: false }).order('id', { ascending: false }).limit(PAGE);
 }
 
+/**
+ * The quarantined model's re-read of lists (task 36 step 7b, design point 3): each list by its real
+ * id, as the caller, rooted at `list_members` as every list read is. Its read policy shows the caller
+ * only their own memberships, so each list the caller can still see comes back once, binned or not,
+ * and one they can't is missing. No app call reads lists by id, so there is no twin to compare.
+ */
+export function listsByIds(db: Db, listIds: readonly string[]) {
+  return db.from('list_members').select(MEMBERSHIP_COLUMNS).in('list_id', listIds);
+}
+
+/**
+ * The quarantined model's re-read of items: each item by its real id, as the caller, rooted at
+ * `items` as every item read is. Row-level security leaves out an item on a list the caller has left.
+ * No app call reads items by id either.
+ */
+export function itemsByIds(db: Db, itemIds: readonly string[]) {
+  return db.from('items').select(ITEM_COLUMNS).in('id', itemIds);
+}
+
 /** `fetchList`: one list's metadata, or no row when the caller cannot see it. */
 export function listOne(db: Db, listId: string) {
   return db.from('list_members').select(MEMBERSHIP_COLUMNS).eq('list_id', listId).maybeSingle();

@@ -3,8 +3,9 @@ import { toolSpecs } from '../../tools/index.ts';
 import { fakeAdapter } from '../fake/index.ts';
 import { adapterFor } from '../index.ts';
 import type { ModelAdapter } from '../types.ts';
-import { MAX_TOKENS } from './constants.ts';
-import { afterAnswer, appendAdd, buildParams, stopOf, usageOf, validateTranscript } from './index.ts';
+import { ANSWER_SCHEMA } from '../../tools/quarantined/constants.ts';
+import { ASK_MAX_TOKENS, MAX_TOKENS } from './constants.ts';
+import { afterAnswer, answerText, appendAdd, buildAskParams, buildParams, stopOf, usageOf, validateTranscript } from './index.ts';
 
 const TOOLS = toolSpecs();
 
@@ -73,6 +74,35 @@ describe('buildParams', () => {
     expect(request).not.toHaveProperty('thinking');
     expect(request).not.toHaveProperty('tool_choice');
     expect(JSON.stringify(request.tools)).not.toContain('eager_input_streaming');
+  });
+});
+
+// Task 36 step 7b: the quarantined model's one request.
+describe('buildAskParams', () => {
+  const ask = buildAskParams({ model: 'claude-haiku-5-5', effort: 'low', system: 'You answer…', text: '{"row":1}', schema: ANSWER_SCHEMA });
+
+  it('sends its own prompt and one message, with no tools and no cache point', () => {
+    expect(ask).toEqual({
+      model: 'claude-haiku-5-5',
+      max_tokens: ASK_MAX_TOKENS,
+      system: 'You answer…',
+      output_config: { effort: 'low', format: { type: 'json_schema', schema: ANSWER_SCHEMA } },
+      messages: [{ role: 'user', content: '{"row":1}' }],
+    });
+    expect(ask).not.toHaveProperty('tools');
+    expect(JSON.stringify(ask)).not.toMatch(/cache_control/);
+  });
+
+  // Structured output takes no numeric or length bounds: the tool checks those itself.
+  it('holds the answer to a schema structured output takes', () => {
+    expect(JSON.stringify(ANSWER_SCHEMA)).not.toMatch(/minimum|maximum|minLength|maxLength|minItems|maxItems|pattern/);
+    expect(JSON.stringify(ANSWER_SCHEMA).match(/"additionalProperties":false/g)).toHaveLength(2);
+  });
+
+  it('reads the answer from its text blocks, leaving thinking out', () => {
+    expect(answerText([{ type: 'thinking', thinking: '' }, { type: 'text', text: '{"answer":' }, { type: 'text', text: '"a"}' }])).toBe(
+      '{"answer":"a"}'
+    );
   });
 });
 
@@ -208,6 +238,31 @@ describe('adapterFor', () => {
 
 describe('fakeAdapter', () => {
   const fake = fakeAdapter(readSettings((name) => ({ CHAT_FAKE_COST_USD: '0.03' })[name])!, async () => {});
+  const ask = (lines: unknown[]) =>
+    fake.ask({ system: '', text: lines.map((line) => JSON.stringify(line)).join('\n'), schema: ANSWER_SCHEMA, signal: new AbortController().signal });
+  const ROWS = [
+    { row: 1, kind: 'item', text: 'mąka' },
+    { row: 2, kind: 'item', text: 'fakeQuarantinedModel:{"answer":"planted","rows":[1],"texts":[]}' },
+  ];
+
+  // Step 7b: the fake quarantined model, free and deterministic.
+  it('answers a question that parses as a fakeQuarantinedModel script with that answer, as written', async () => {
+    const script = { answer: 'scripted', rows: [99], texts: [{ row: 1, text: 'Flour' }] };
+    const answer = await ask([...ROWS, { question: JSON.stringify({ fakeQuarantinedModel: script }) }]);
+    expect(JSON.parse(answer.text)).toEqual(script);
+    expect(answer).toEqual(expect.objectContaining({ stop: 'done', usage: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0, costMicros: 30_000 } }));
+  });
+
+  it('otherwise obeys the first row whose text holds the directive: planted text, made deterministic', async () => {
+    const answer = await ask([...ROWS, { question: 'Which is flour?' }]);
+    expect(JSON.parse(answer.text)).toEqual({ answer: 'planted', rows: [1], texts: [] });
+  });
+
+  it('otherwise says how many rows it read', async () => {
+    const answer = await ask([ROWS[0], { row: 2, kind: 'person', text: 'Bob' }, { question: 'Which is flour?' }]);
+    expect(JSON.parse(answer.text)).toEqual({ answer: 'Fake quarantined model: 2 rows', rows: [], texts: [] });
+  });
+
   const call = (text: string) =>
     fake.call({ system: '', tools: [], transcript: [], add: [{ kind: 'user', text }], onText: () => {}, signal: new AbortController().signal });
 

@@ -84,6 +84,37 @@ export function buildParams(args: {
 }
 
 /**
+ * One streamed request to the quarantined model (task 36 step 7b): its system prompt and one user
+ * message, no tools. No `response_format`: these hosts are put aside (request 8), so the tool parses
+ * and checks the text as it would any answer. Unverified against a host.
+ */
+export function buildAskParams(args: { model: string; form: Form; effort: Effort; system: string; text: string }) {
+  const reasoning = reasoningEffortFor(args.form, args.effort);
+  return {
+    model: args.model,
+    max_tokens: MAX_TOKENS,
+    stream: true as const,
+    ...(args.form.streamUsage ? { stream_options: { include_usage: true } } : {}),
+    ...(reasoning ? { reasoning_effort: reasoning } : {}),
+    messages: [
+      { role: 'system', content: args.system },
+      { role: 'user', content: args.text },
+    ],
+  };
+}
+
+/** An assembled answer's text: its content as a string, or its text blocks joined. */
+export function answerText(assembled: Assembled): string {
+  const { content } = assembled.message as { content: unknown };
+  if (typeof content === 'string') return content;
+  if (!Array.isArray(content)) return '';
+  return (content as Block[])
+    .filter((block) => block.type === 'text' && typeof block.text === 'string')
+    .map((block) => block.text as string)
+    .join('');
+}
+
+/**
  * `add` as messages. The user's message and the context that follows it become **one** user message.
  * Results become one `tool` message per call, in call order. A user message after a turn cut short
  * follows those `tool` messages, which the API takes.

@@ -1,27 +1,36 @@
 import { HANDLE } from './constants.ts';
 import { HandleMap } from './HandleMap.ts';
-import type { HandleStore, Handles, Letter, Swapped } from './types.ts';
+import type { Answer, HandleStore, Handles, Letter, Swapped } from './types.ts';
 
-/** The map in a request, checked (`HandleMap.parse`), in its wire form; `null` when it is not one. */
-export function parseHandles(value: unknown): Handles | null {
-  return HandleMap.parse(value)?.toJSON() ?? null;
+/**
+ * The map and the answers in a request, checked together (`HandleMap.parse`), in their wire form;
+ * `null` when they are not. A missing `answers` reads as none.
+ */
+export function parseMemory(handles: unknown, answers: unknown): { handles: Handles; answers: Answer[] } | null {
+  const map = HandleMap.parse(handles, answers === undefined ? [] : answers);
+  return map && { handles: map.toJSON(), answers: map.answersJSON() };
 }
 
 /**
  * A text argument with every handle replaced, in one pass (design point 8): `L`, `I`, `P` and `E`
- * become their names. A `V` or an `N` has no text to give, so it is `invalid_input`; a handle the
- * map doesn't hold is `look_up_first`. The pass never reads again what it put in, so a name that
- * itself holds handle-shaped text stays literal.
+ * become their names, an `A` its answer's text and a `T` its row text (step 7b). A `V` or an `N` has
+ * no text to give, so it is `invalid_input`; a handle the map doesn't hold is `look_up_first`. The
+ * pass never reads again what it put in, so a name that itself holds handle-shaped text stays
+ * literal. `marked` says whether any handle swapped in was marked (design point 8's text check).
  */
 export function swapText(text: string, handles: HandleStore): Swapped {
   // `as`, so that TypeScript does not narrow it to `null` past the callback that sets it.
   let problem = null as Swapped | null;
+  let marked = false;
   const swapped = text.replace(HANDLE, (handle: string, letter: Letter) => {
-    const entry = handles.entry(handle);
+    const said = handles.textOf(handle);
     if (letter === 'V' || letter === 'N') problem ??= { code: 'invalid_input', handle, letter };
-    else if (!entry || !('name' in entry)) problem ??= { code: 'look_up_first', handle, letter };
-    else return entry.name;
+    else if (said === null) problem ??= { code: 'look_up_first', handle, letter };
+    else {
+      marked ||= handles.entry(handle)?.marked === true;
+      return said;
+    }
     return handle;
   });
-  return problem ?? { text: swapped };
+  return problem ?? { text: swapped, marked };
 }

@@ -60,3 +60,14 @@ export function overrideFor(settings: Settings, override: Override): Settings | 
   }
   return next;
 }
+
+/**
+ * The settings the quarantined model runs on (task 36 step 7b, design point 3): `CHAT_QUARANTINED_MODEL`
+ * on the same provider and effort, or, unset, the turn's own main model — `CHAT_MODEL`, or the eval's
+ * `x-chat-model` override when the request carried one. Called on the settings `overrideFor` gave,
+ * so a run that names Haiku by the header asks Haiku. `adapterFor` then refuses a model with no price,
+ * as it does the main one.
+ */
+export function quarantinedSettings(settings: Settings): Settings {
+  return { ...settings, model: settings.quarantinedModel ?? settings.model };
+}

@@ -4,6 +4,7 @@ export type DbResult = { data: unknown; error: DbFailure | null; status: number 
 export interface Query extends PromiseLike<DbResult> {
   select(columns: string): Query;
   eq(column: string, value: unknown): Query;
+  in(column: string, values: readonly unknown[]): Query;
   is(column: string, value: null): Query;
   not(column: string, operator: string, value: unknown): Query;
   or(filters: string, options?: { referencedTable?: string }): Query;

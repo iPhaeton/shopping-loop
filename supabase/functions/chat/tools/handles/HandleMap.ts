@@ -2,17 +2,33 @@ import type { Named } from '../cards/types.ts';
 import type { CursorStream, Keyset } from '../db/types.ts';
 import { isUuid } from '../schema/index.ts';
 import {
+  CLEARED_ON_CONFIRM,
+  HANDLE,
   HANDLE_KEY,
   KIND,
   LETTER,
   MAP_WRAPPER_BYTES,
+  MAX_ANSWER_CHARS,
+  MAX_ANSWERS,
   MAX_ENTRIES,
   MAX_HANDLE_BYTES,
   MAX_NAME_CHARS,
+  MAX_QUESTION_CHARS,
+  MAX_ROW_TEXT,
   STREAMS,
   TIMESTAMP,
 } from './constants.ts';
-import type { Entry, HandleStore, Handles, Kind, Letter, NamedKind } from './types.ts';
+import type {
+  Answer,
+  Entry,
+  HandleStore,
+  Handles,
+  Kind,
+  Letter,
+  NamedKind,
+  NewAnswer,
+  RowKind,
+} from './types.ts';
 
 /**
  * Handles (task 36 step 7a, design points 1, 2, 6, 7 and 8): **the main model never reads what
@@ -30,8 +46,16 @@ import type { Entry, HandleStore, Handles, Kind, Letter, NamedKind } from './typ
  *   call naming it is refused with `look_up_first`.
  * - **The reverse lookup** (kind and id to handle) is built here and never stored.
  *
+ * **Step 7b** adds the quarantined model's output and marks (design points 3, 4 and 6):
+ *
+ * - **Answers** (`⟦A…⟧`) and **row texts** (`⟦T…⟧`) are entries like any other, so they carry marks.
+ *   An answer's text lives in `answers`, kept here beside the map because they drop together: the
+ *   newest 10 answers stay, and an answer that goes takes its `A` and its `T`s with it.
+ * - **A mark** is `marked: true` on an entry. It drops with its entry, so it needs no cap of its own,
+ *   and a row read again keeps it. Only a confirmed card clears one (`clearConfirmed`).
+ *
  * The phone could edit the map, as it could `seen`: only the signed-in user holds the conversation,
- * and every tool runs as the caller.
+ * and every tool runs as the caller. Clearing a mark only skips the user's own card (accepted gap 4).
  */
 export class HandleMap implements HandleStore {
   private readonly entries = new Map<string, Entry>();
@@ -40,21 +64,25 @@ export class HandleMap implements HandleStore {
   private readonly next: Partial<Record<Letter, number>> = {};
   /** The wrapper's room, then each entry with a comma: never less than the whole map's JSON. */
   private total = MAP_WRAPPER_BYTES;
+  /** The quarantined model's answers, oldest first. */
+  private answers: Answer[] = [];
 
-  /** A map a conversation carried, which `parseHandles` has checked, or a new one. */
-  constructor(handles?: Handles | null) {
+  /** A map and answers a conversation carried, which `parse` has checked, or a new one. */
+  constructor(handles?: Handles | null, answers?: Answer[] | null) {
     if (!handles) return;
     Object.assign(this.next, handles.next);
     for (const [handle, entry] of Object.entries(handles.entries)) this.put(handle, entry);
+    this.answers = (answers ?? []).map(copyAnswer);
   }
 
   /**
-   * The map in a request, checked as anything else the phone sends, or `null` (`invalid_request`):
-   * every key in the written form, each entry the shape its letter says, an invitation's list and
-   * person present and of their kinds, a page's keyset as strict as the old cursor's, no id under two
-   * handles, `next` above every number in use, and both caps.
+   * The map and the answers in a request, checked as anything else the phone sends, or `null`
+   * (`invalid_request`): every key in the written form, each entry the shape its letter says, an
+   * invitation's list and person present and of their kinds, a page's keyset as strict as the old
+   * cursor's, no id under two handles, `next` above every number in use, both caps; and each answer
+   * held by one `A` entry, each row text by its own answer, and their caps.
    */
-  static parse(value: unknown): HandleMap | null {
+  static parse(value: unknown, answers: unknown = []): HandleMap | null {
     if (!isRecord(value) || !isRecord(value.entries) || !isRecord(value.next)) return null;
     const map = new HandleMap();
     for (const [letter, number] of Object.entries(value.next)) {
@@ -68,7 +96,8 @@ export class HandleMap implements HandleStore {
       const letter = key[1] as Letter;
       if (Number(key[2]) >= (map.next[letter] ?? 1)) return null;
       const entry = entryOf(KIND[letter], raw);
-      if (!entry || map.reverse.has(reverseKey(entry))) return null;
+      const reversed = entry && reverseKey(entry);
+      if (!entry || (reversed !== null && map.reverse.has(reversed))) return null;
       map.put(handle, entry);
     }
 
@@ -76,13 +105,14 @@ export class HandleMap implements HandleStore {
       if (entry.kind !== 'invitation') continue;
       if (map.entries.get(entry.list)?.kind !== 'list' || map.entries.get(entry.person)?.kind !== 'person') return null;
     }
-    return map.entries.size <= MAX_ENTRIES && map.total <= MAX_HANDLE_BYTES ? map : null;
+    if (map.entries.size > MAX_ENTRIES || map.total > MAX_HANDLE_BYTES) return null;
+    return map.takeAnswers(answers) ? map : null;
   }
 
   /** The handle of a row with a name: its own when the map has the row, else a new one. */
   handle(kind: NamedKind, id: string, name: string): string {
     const handle = this.reverse.get(`${kind}:${id}`) ?? this.mint(kind);
-    this.put(handle, { kind, id, name } as Entry);
+    this.put(handle, this.keepingMark(handle, { kind, id, name } as Entry));
     return handle;
   }
 
@@ -91,15 +121,15 @@ export class HandleMap implements HandleStore {
     this.touch(list);
     this.touch(person);
     const handle = this.reverse.get(`invitation:${id}`) ?? this.mint('invitation');
-    this.put(handle, { kind: 'invitation', id, list, person });
+    this.put(handle, this.keepingMark(handle, { kind: 'invitation', id, list, person }));
     return handle;
   }
 
   /** A `next`: the keyset stays here. The same page read again keeps its handle. */
   page(stream: CursorStream, keyset: Keyset): string {
     const entry: Entry = { kind: 'page', stream, at: keyset.at, id: keyset.id };
-    const handle = this.reverse.get(reverseKey(entry)) ?? this.mint('page');
-    this.put(handle, entry);
+    const handle = this.reverse.get(reverseKey(entry) as string) ?? this.mint('page');
+    this.put(handle, this.keepingMark(handle, entry));
     return handle;
   }
 
@@ -108,7 +138,7 @@ export class HandleMap implements HandleStore {
   }
 
   /** The handle the map holds for a row, or `null`. */
-  handleOf(kind: Exclude<Kind, 'page'>, id: string): string | null {
+  handleOf(kind: RowKind, id: string): string | null {
     return this.reverse.get(`${kind}:${id}`) ?? null;
   }
 
@@ -130,7 +160,75 @@ export class HandleMap implements HandleStore {
     return { list: { id: list.id, name: list.name }, person: { id: person.id, name: person.name } };
   }
 
-  /** Drops the oldest entries until both caps hold, and any invitation whose list or person went. */
+  /** A name, an answer's text or a row text; `null` for an invitation, a page or an unknown handle. */
+  textOf(handle: string): string | null {
+    const entry = this.entries.get(handle);
+    if (!entry) return null;
+    if ('name' in entry) return entry.name;
+    if (entry.kind === 'text') return entry.text;
+    if (entry.kind === 'answer') return this.answerOf(handle)?.text ?? null;
+    return null;
+  }
+
+  marked(kind: RowKind, id: string): boolean {
+    const handle = this.handleOf(kind, id);
+    return handle !== null && this.isMarked(handle);
+  }
+
+  isMarked(handle: string): boolean {
+    return this.entries.get(handle)?.marked === true;
+  }
+
+  /** Marks an entry where it stands: a mark changes no entry's age. */
+  mark(handle: string): void {
+    const entry = this.entries.get(handle);
+    if (entry && !entry.marked) this.replace(handle, { ...entry, marked: true });
+  }
+
+  /**
+   * A confirmed card clears the marks of the rows its call's arguments name (design point 4): every
+   * list, item, person, invitation and email handle in them, ids and text alike. An answer and a row
+   * text keep theirs. An accepted invitation's list and person stay marked too, since the call's
+   * argument is the invitation alone (the owner, 2026-11-10).
+   */
+  clearConfirmed(input: unknown): void {
+    for (const [handle, letter] of handlesIn(input)) {
+      const entry = this.entries.get(handle);
+      if (!CLEARED_ON_CONFIRM.includes(letter) || !entry?.marked) continue;
+      const { marked: _, ...plain } = entry;
+      this.replace(handle, plain as Entry);
+    }
+  }
+
+  answerOf(handle: string): Answer | null {
+    return this.answers.find((answer) => answer.handle === handle) ?? null;
+  }
+
+  remember(answer: NewAnswer): { answer: string; texts: { row: string; text: string }[] } {
+    const handle = this.mint('answer');
+    this.put(handle, { kind: 'answer', marked: true });
+    const texts: Record<string, string> = {};
+    const minted = answer.texts.map(({ row, text }) => {
+      const textHandle = this.mint('text');
+      this.put(textHandle, { kind: 'text', row, text, marked: true });
+      texts[row] = textHandle;
+      return { row, text: textHandle };
+    });
+    this.answers.push({
+      handle,
+      question: firstChars(answer.question, MAX_QUESTION_CHARS),
+      text: firstChars(answer.text, MAX_ANSWER_CHARS),
+      rows: [...answer.rows],
+      texts,
+    });
+    while (this.answers.length > MAX_ANSWERS) this.dropAnswer(this.answers[0]);
+    return { answer: handle, texts: minted };
+  }
+
+  /**
+   * Drops the oldest entries until both caps hold; then any invitation whose list or person went,
+   * any answer whose `A` went (with its row texts), and any row text left without its answer.
+   */
   trim(): void {
     while (this.entries.size > MAX_ENTRIES || this.total > MAX_HANDLE_BYTES) {
       this.drop(this.entries.keys().next().value as string);
@@ -139,6 +237,16 @@ export class HandleMap implements HandleStore {
       if (entry.kind === 'invitation' && !(this.entries.has(entry.list) && this.entries.has(entry.person))) {
         this.drop(handle);
       }
+    }
+    for (const answer of [...this.answers]) {
+      if (!this.entries.has(answer.handle)) this.dropAnswer(answer);
+    }
+    const kept = new Set(this.answers.flatMap((answer) => Object.values(answer.texts)));
+    for (const [handle, entry] of this.entries) {
+      if (entry.kind === 'text' && !kept.has(handle)) this.drop(handle);
+    }
+    for (const answer of this.answers) {
+      for (const [row, text] of Object.entries(answer.texts)) if (!this.entries.has(text)) delete answer.texts[row];
     }
   }
 
@@ -155,6 +263,11 @@ export class HandleMap implements HandleStore {
     return { entries: Object.fromEntries(this.entries), next: { ...this.next } };
   }
 
+  /** The answers as the conversation keeps them, oldest first. */
+  answersJSON(): Answer[] {
+    return this.answers.map(copyAnswer);
+  }
+
   private mint(kind: Kind): string {
     const letter = LETTER[kind];
     const number = this.next[letter] ?? 1;
@@ -162,14 +275,31 @@ export class HandleMap implements HandleStore {
     return `⟦${letter}${number}⟧`;
   }
 
+  /** `entry`, with the mark the handle's present entry carries: a row read again keeps its mark. */
+  private keepingMark(handle: string, entry: Entry): Entry {
+    return this.entries.get(handle)?.marked ? { ...entry, marked: true } : entry;
+  }
+
   /** Sets an entry as the newest. */
   private put(handle: string, entry: Entry): void {
     this.drop(handle);
-    const size = byteLength(`${JSON.stringify(handle)}:${JSON.stringify(entry)},`);
     this.entries.set(handle, entry);
+    this.measure(handle, entry);
+    const reversed = reverseKey(entry);
+    if (reversed !== null) this.reverse.set(reversed, handle);
+  }
+
+  /** Changes an entry where it stands, keeping its age. */
+  private replace(handle: string, entry: Entry): void {
+    this.total -= this.sizes.get(handle) ?? 0;
+    this.entries.set(handle, entry);
+    this.measure(handle, entry);
+  }
+
+  private measure(handle: string, entry: Entry): void {
+    const size = byteLength(`${JSON.stringify(handle)}:${JSON.stringify(entry)},`);
     this.sizes.set(handle, size);
     this.total += size;
-    this.reverse.set(reverseKey(entry), handle);
   }
 
   private drop(handle: string): void {
@@ -178,12 +308,45 @@ export class HandleMap implements HandleStore {
     this.entries.delete(handle);
     this.total -= this.sizes.get(handle) ?? 0;
     this.sizes.delete(handle);
-    this.reverse.delete(reverseKey(entry));
+    const reversed = reverseKey(entry);
+    if (reversed !== null) this.reverse.delete(reversed);
+  }
+
+  private dropAnswer(answer: Answer): void {
+    this.answers = this.answers.filter((each) => each !== answer);
+    this.drop(answer.handle);
+    for (const text of Object.values(answer.texts)) this.drop(text);
   }
 
   private touch(handle: string): void {
     const entry = this.entries.get(handle);
     if (entry) this.put(handle, entry);
+  }
+
+  /**
+   * The answers a conversation carried, checked against the map already read: `false` when any is
+   * malformed, or when an `A` entry and an answer, or a `T` entry and its answer, don't match one to one.
+   */
+  private takeAnswers(raw: unknown): boolean {
+    if (!Array.isArray(raw) || raw.length > MAX_ANSWERS) return false;
+    const answers = raw.map(answerOf);
+    if (answers.some((answer) => answer === null)) return false;
+
+    const held = new Set<string>();
+    for (const answer of answers as Answer[]) {
+      if (this.entries.get(answer.handle)?.kind !== 'answer' || held.has(answer.handle)) return false;
+      held.add(answer.handle);
+      for (const [row, text] of Object.entries(answer.texts)) {
+        const entry = this.entries.get(text);
+        if (entry?.kind !== 'text' || entry.row !== row || held.has(text)) return false;
+        held.add(text);
+      }
+    }
+    for (const [handle, entry] of this.entries) {
+      if ((entry.kind === 'answer' || entry.kind === 'text') && !held.has(handle)) return false;
+    }
+    this.answers = answers as Answer[];
+    return true;
   }
 }
 
@@ -193,28 +356,89 @@ function byteLength(text: string): number {
   return encoder.encode(text).byteLength;
 }
 
-/** The reverse lookup's key: a row by its kind and id, a page by its stream and keyset. */
-function reverseKey(entry: Entry): string {
-  return entry.kind === 'page' ? `page:${entry.stream}:${entry.at}:${entry.id}` : `${entry.kind}:${entry.id}`;
+/** The first `max` code points of `text`. */
+function firstChars(text: string, max: number): string {
+  const points = Array.from(text);
+  return points.length > max ? points.slice(0, max).join('') : text;
+}
+
+/** Every handle anywhere in a value, with its letter, in order. */
+function handlesIn(value: unknown): [string, Letter][] {
+  return [...JSON.stringify(value ?? null).matchAll(HANDLE)].map(([handle, letter]) => [handle, letter as Letter]);
+}
+
+/**
+ * The reverse lookup's key: a row by its kind and id, a page by its stream and keyset. An answer or a
+ * row text has none: nothing looks one up by id.
+ */
+function reverseKey(entry: Entry): string | null {
+  switch (entry.kind) {
+    case 'page':
+      return `page:${entry.stream}:${entry.at}:${entry.id}`;
+    case 'answer':
+    case 'text':
+      return null;
+    default:
+      return `${entry.kind}:${entry.id}`;
+  }
+}
+
+/** A row's handle: what a row text names, and what an answer's rows hold. */
+function isRowHandle(value: unknown): value is string {
+  const key = typeof value === 'string' ? HANDLE_KEY.exec(value) : null;
+  return key !== null && ['L', 'I', 'P', 'E'].includes(key[1]);
 }
 
 /** A forged entry's own fields, checked and copied, or `null`. */
 function entryOf(kind: Kind, raw: unknown): Entry | null {
   if (!isRecord(raw) || raw.kind !== kind) return null;
-  if (kind === 'page') {
-    const { stream, at, id } = raw;
-    if (!STREAMS.includes(stream as string) || typeof at !== 'string' || !TIMESTAMP.test(at) || !isUuid(id)) return null;
-    return { kind, stream: stream as CursorStream, at, id };
+  if (raw.marked !== undefined && raw.marked !== true) return null;
+  const entry = plainEntryOf(kind, raw);
+  return entry && raw.marked === true ? { ...entry, marked: true } : entry;
+}
+
+function plainEntryOf(kind: Kind, raw: Record<string, unknown>): Entry | null {
+  switch (kind) {
+    case 'page': {
+      const { stream, at, id } = raw;
+      if (!STREAMS.includes(stream as string) || typeof at !== 'string' || !TIMESTAMP.test(at) || !isUuid(id)) return null;
+      return { kind, stream: stream as CursorStream, at, id };
+    }
+    case 'answer':
+      return { kind };
+    case 'text':
+      return isRowHandle(raw.row) && isText(raw.text, MAX_ROW_TEXT) ? { kind, row: raw.row, text: raw.text } : null;
+    case 'invitation':
+      if (!isUuid(raw.id)) return null;
+      return typeof raw.list === 'string' && typeof raw.person === 'string'
+        ? { kind, id: raw.id, list: raw.list, person: raw.person }
+        : null;
+    default:
+      if (!isUuid(raw.id)) return null;
+      return typeof raw.name === 'string' && raw.name.length <= MAX_NAME_CHARS
+        ? ({ kind, id: raw.id, name: raw.name } as Entry)
+        : null;
   }
-  if (!isUuid(raw.id)) return null;
-  if (kind === 'invitation') {
-    return typeof raw.list === 'string' && typeof raw.person === 'string'
-      ? { kind, id: raw.id, list: raw.list, person: raw.person }
-      : null;
-  }
-  return typeof raw.name === 'string' && raw.name.length <= MAX_NAME_CHARS
-    ? ({ kind, id: raw.id, name: raw.name } as Entry)
-    : null;
+}
+
+/** A forged answer's own fields, checked and copied, or `null`. */
+function answerOf(raw: unknown): Answer | null {
+  if (!isRecord(raw) || typeof raw.handle !== 'string') return null;
+  const { question, text, rows, texts } = raw;
+  if (typeof question !== 'string' || Array.from(question).length > MAX_QUESTION_CHARS) return null;
+  if (typeof text !== 'string' || Array.from(text).length > MAX_ANSWER_CHARS) return null;
+  if (!Array.isArray(rows) || !rows.every(isRowHandle) || !isRecord(texts)) return null;
+  if (!Object.entries(texts).every(([row, handle]) => isRowHandle(row) && typeof handle === 'string')) return null;
+  return { handle: raw.handle, question, text, rows: [...rows], texts: { ...(texts as Record<string, string>) } };
+}
+
+function copyAnswer(answer: Answer): Answer {
+  return { ...answer, rows: [...answer.rows], texts: { ...answer.texts } };
+}
+
+/** A non-blank string of at most `max` code points. */
+function isText(value: unknown, max: number): value is string {
+  return typeof value === 'string' && value.trim() !== '' && Array.from(value).length <= max;
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {

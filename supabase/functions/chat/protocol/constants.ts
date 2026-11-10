@@ -40,7 +40,23 @@ export const FAILURES = {
 
 export const EFFORTS: readonly string[] = ['low', 'medium', 'high', 'xhigh', 'max'];
 
-export const CARD_KINDS: readonly unknown[] = ['invite', 'set_role', 'remove_member', 'leave_list', 'withdraw_invitation', 'block'];
+/** Step 6's six kinds, then step 7b's eight, which wait only when a mark says so. */
+export const CARD_KINDS: readonly unknown[] = [
+  'invite',
+  'set_role',
+  'remove_member',
+  'leave_list',
+  'withdraw_invitation',
+  'block',
+  'delete_items',
+  'delete_list',
+  'accept',
+  'unblock',
+  'add_items',
+  'rename_item',
+  'rename_list',
+  'create_list',
+];
 
 export const DECISIONS: readonly unknown[] = ['confirm', 'cancel'];
 

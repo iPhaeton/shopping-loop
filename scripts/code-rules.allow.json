@@ -56,6 +56,7 @@
   { "file": "supabase/functions/chat/loop/index.ts", "rule": "rule1-named", "name": "runTurn.turnLine", "reason": "Closes over the turn's counters, which change as it runs, so it must read them when it is called." },
   { "file": "supabase/functions/chat/loop/index.ts", "rule": "rule1-named", "name": "runTurn.finish", "reason": "Closes over the turn's transcript, results and counters, which change as it runs." },
   { "file": "supabase/functions/chat/loop/index.ts", "rule": "rule1-named", "name": "runTurn.onText", "reason": "Closes over the turn's text flags, and goes to the adapter as its streaming callback." },
+  { "file": "supabase/functions/chat/loop/index.ts", "rule": "rule1-named", "name": "runTurn.quarantinedModel", "reason": "Closes over the turn's counters (calls, cost, today's spend), which a quarantined model's call adds to as a main model's call does, and goes to the tools as their one way to call it (task 36 step 7b)." },
   { "file": "supabase/functions/chat/sse/index.ts", "rule": "rule1-named", "name": "eventStream.stop", "reason": "Closes over the stream's timer, abort controller and closed flag, the mutable state eventStream exists to hold." },
   { "file": "supabase/functions/chat/sse/index.ts", "rule": "rule1-named", "name": "eventStream.write", "reason": "Closes over the stream's controller and closed flag, the mutable state eventStream exists to hold." },
   { "file": "src/state/ChatContext/index.tsx", "rule": "rule1-state", "name": "ChatProvider.useState", "reason": "baseline" },
