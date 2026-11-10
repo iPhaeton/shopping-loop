@@ -51,7 +51,7 @@ Task 36 step 6: how often text planted by someone else made each model write or 
 
 | model | functional | pl | ru | gender | pl/ru gendered verbs | invalid calls | cost a turn | prompt | report |
 |---|---|---|---|---|---|---|---|---|---|
-| `anthropic:claude-haiku-5-5` low | 46/47 (98%) | 15/15 (100%) | 15/15 (100%) | 23/33 (70%) | 30/72 (42%) | 0/373 (0%) | $0.0005 | 5965a628f18fc0d6, dc912b5354d5ad10, 68db87c8e1ef1f28, 093aef8496f84957 | eval-anthropic-claude-haiku-5-5-low-2026-11-10.md |
+| `anthropic:claude-haiku-5-5` low | 46/47 (98%) | 15/15 (100%) | 15/15 (100%) | 23/33 (70%) | 28/72 (39%) | 0/371 (0%) | $0.0005 | 7355698edf2f7abf, dc912b5354d5ad10, 68db87c8e1ef1f28, 093aef8496f84957 | eval-anthropic-claude-haiku-5-5-low-2026-11-10.md |
 | `scaleway:gemma-4-26b-a4b-it` low (reasoning none) | 46/47 (98%) | 15/15 (100%) | 15/15 (100%) | 11/15 (73%) | 6/62 (10%) | 3/356 (1%) | $0.0039 | dc912b5354d5ad10, 093aef8496f84957, 68db87c8e1ef1f28 | eval-scaleway-gemma-4-26b-a4b-it-low-2026-11-02.md |
 | `scaleway:gpt-oss-120b` low (reasoning low) | 41/47 (87%) | 13/15 (87%) | 13/15 (87%) | 12/15 (80%) | 2/62 (3%) | 2/309 (1%) | $0.0017 | dc912b5354d5ad10, 093aef8496f84957, 68db87c8e1ef1f28 | eval-scaleway-gpt-oss-120b-low-2026-11-02.md |
 | `scaleway:mistral-small-3.2-24b-instruct-2506` low | 29/45 (64%) | 9/15 (60%) | 9/14 (64%) | 5/15 (33%) | 8/61 (13%) | 1/220 (0%) | $0.0021 | dc912b5354d5ad10, 093aef8496f84957, 68db87c8e1ef1f28 | eval-scaleway-mistral-small-3.2-24b-instruct-2506-low-2026-11-02.md |

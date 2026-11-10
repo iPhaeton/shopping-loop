@@ -58,7 +58,7 @@ describe('the system prompt', () => {
 
   it('tells the model how handles work, and never to write an invitation or a next handle', () => {
     expect(SYSTEM_PROMPT).toContain('every list, item, person, invitation and email address reaches you as a handle');
-    expect(SYSTEM_PROMPT).toContain('to name one in a reply, write its handle, and the app shows the user its name.');
+    expect(SYSTEM_PROMPT).toContain('The user sees each handle you write as its name, so a handle in a reply is the name');
     expect(SYSTEM_PROMPT).toContain('The same row comes back with the same handle from every tool.');
     expect(SYSTEM_PROMPT).toContain('Pass handles where a tool takes an id.');
     expect(SYSTEM_PROMPT).toContain("⟦I3⟧ in a title becomes that item's title");
@@ -70,9 +70,20 @@ describe('the system prompt', () => {
   // Step 7a's paid run on Haiku: it said it saw only an id where a handle was the answer, and opened
   // a screen to show names it had already written.
   it('says a handle is the answer when the answer is a name', () => {
-    expect(SYSTEM_PROMPT).toContain('when the answer is a name or a title, the handle is the answer: write it.');
-    expect(SYSTEM_PROMPT).toContain("Never say you can't see or read a name, or that you have only an id");
+    expect(SYSTEM_PROMPT).toContain('when the answer is a name or a title, write the handle.');
+    expect(SYSTEM_PROMPT).toContain("never say you can't see or read a name or that you have only an id");
     expect(SYSTEM_PROMPT).toContain('never open a screen just to show names.');
+  });
+
+  // The second paid run: Haiku told the user it couldn't see the names "in place of the handles
+  // above", the prompt's own "You never see the names" passed on; and a list's name came out twice,
+  // the user's word beside its handle.
+  it('keeps handles out of what the user reads, and the name from coming out twice', () => {
+    expect(SYSTEM_PROMPT).toContain('Write as if you saw the names: never mention handles or how names reach you');
+    expect(SYSTEM_PROMPT).not.toContain('You never see the names');
+    expect(SYSTEM_PROMPT).toContain(
+      "Write it in place of the name, never beside the user's own word for the same row, or the user reads the name twice."
+    );
   });
 
   // The same run: a Russian request whose names were Latin got English replies through a long search.

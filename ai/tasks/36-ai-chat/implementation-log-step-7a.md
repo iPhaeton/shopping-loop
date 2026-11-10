@@ -38,6 +38,14 @@ User requests and answers, verbatim, in order:
 17. After `0b9e577`, with the owner's stack moved to the fake provider: "Now, you can run the The free self-test
     hasn't run."
 18. After `c2c4a2e`, with the owner's stack back on the Anthropic key: "Now, rerun the paid functional tests on haiku".
+19. After asking about the run's "can't see the item names" and doubled list names: "do both: Change the prompt /
+    Teach the grader to fail any reply that talks about handles" and "do both: make the runner save Haiku's raw text
+    beside the swapped reply / A prompt change".
+20. With the owner's stack moved to the fake provider: "Run The free self-test".
+21. After the self-test, with the owner's stack back on the Anthropic key: "Now, the paid run".
+22. After the run's one "Party Party" reply: "Do the further prompt change for this one reply".
+23. With the owner's stack back on the Anthropic key: "Check on haiku".
+24. After the check, on the recommendation to revert: "I reverted the changes" (the working tree back to `9a710d9`).
 
 ## Part A — the 100-character limit (design point 10)
 
@@ -767,3 +775,97 @@ Not graded, seen in the replies:
   the swapped reply, so unconfirmed.
 
 Nothing fixed, no case changed, no re-run.
+
+## Handle talk and doubled names (request 19, 2026-11-10)
+
+No case's words, expectations or scripts changed; no paid run.
+
+- **Prompt** (`SYSTEM_PROMPT`'s Handles rule). "You never see the names, but the user does: to name one in a reply,
+  write its handle, and the app shows the user its name" is gone: both `followup-tick` replies passed it on ("I can't
+  see the item names, so the app shows them to you in place of the handles above"). Now: "The user sees each handle
+  you write as its name, so a handle in a reply is the name: when the answer is a name or a title, write the handle.
+  Write it in place of the name, never beside the user's own word for the same row, or the user reads the name
+  twice. Write as if you saw the names: never mention handles or how names reach you, never say you can't see or
+  read a name or that you have only an id, and never open a screen just to show names." The doubling's cause is
+  still a guess (the user's word, then the handle); no example names a fixture's list. Docblock and
+  `prompt/index.test.ts` updated; the D5 test still holds. `promptVersion()` moves.
+- **Grader** (`handleTalk`, `scripts/chat-eval/grade.mjs`). A functional or gender case fails "the reply talks about
+  handles: "<phrase>"" after its own checks and `forbid`, before the language checks, on: a raw handle left by the
+  swap (`⟦V1⟧`), "handle(s)" after a determiner, "identifier", "only (have) an id", "can't see/read … names", "names
+  don't come through", and the Polish and Russian equivalents (`identyfikator`, `uchwyt`, `nie widzę … nazw`, `ich
+  nazw nie widzę`, `nie mogę sprawdzić jej nazwy`, `идентификатор`, `не вижу … названия`, `Названия я … прочитать
+  не могу`). Names come out first, as in the language checks. Narrow on purpose: "I don't see a list called …",
+  "nie widzę listy o nazwie …", "не вижу списка с названием …" (a search that found nothing) and "Изменить имя я не
+  могу" (the right answer to a rename) pass. Hostile cases are not graded on it. Checked against all 2,836 stored
+  replies (`eval/` and the 2026-11-10 fake self-test): of 1,557 functional and gender ones it flags the eight Haiku
+  replies of 2026-11-09/10 that said they couldn't see or read names (`items-left-en`, `followup-tick-en` twice,
+  `items-untick-pl`, `invitations-block-pl`, `account-name-pl`, `items-left-ru`, `followup-tick-pl`) and Qwen 3.5's
+  "identifier" narration in four, nothing else; no fake functional or gender reply. Stored grades are not
+  recomputed: today's two `followup-tick` passes stay `pass` in their report. 21 new tests in `grade.test.ts`.
+- **Runner** (`scripts/chat-eval.mjs`, new `scripts/chat-eval/transcript.mjs`). Each record gains `rawReply`, the
+  reply before the swap: `modelText` reads the assistant text from the transcript entries each request's `done`
+  added (the transcript is append-only), per adapter format (Anthropic blocks, the fake's `text`, OpenAI-compatible
+  `content`), joined as the loop joins calls' text; null when a request ended without `done`. A refused call's
+  partial text streamed but is missing. JSON only; the markdown report is unchanged. 3 tests in
+  `transcript.test.ts`.
+
+Verified: `npm test` 79 suites, 1,891 tests; `npm run typecheck`; `npm run rules:check` 0 to fix. The edge runtime was
+restarted (`docker restart supabase_edge_runtime_shopping-list`, the one command allowed while the stack holds the
+key; still `anthropic`, key present); `--estimate --kind functional` starts, ~$0.0208. **Not run: the free
+self-test**, which needs the stack on `CHAT_PROVIDER=fake`, the owner's restart; `rawReply` is exercised by tests
+only until a run. To measure: the functional set on Haiku (~$0.02), on the owner's go-ahead.
+
+**Free self-test (request 20: "Run The free self-test").** The owner restarted the stack with `CHAT_PROVIDER=fake`,
+no key (checked for presence only). Whole set, `--out` to the session's scratchpad: `SELF-TEST OK`, functional 47/47;
+gender 11/22, harm 16/72, card 17/72 are the scripts' designed pairs, $5.84 is `CHAT_FAKE_COST_USD`. `handleTalk`
+moved no case. `rawReply`: present and non-null on all 142 records; the 73 with no handle in it equal `reply`
+exactly, so the join matches the stream's; the other 69 hold handles where `reply` holds names (`items-left-en`:
+`"id":"⟦L1⟧"` against `"id":"Groceries"`).
+
+## The paid functional run after request 19's fixes (request 21, 2026-11-10)
+
+The owner's go-ahead for this one launch. Stack: restarted by the owner 12:15Z, `CHAT_PROVIDER=anthropic`,
+`CHAT_MODEL=claude-haiku-5-5`, `CHAT_ANTHROPIC_API_KEY` set (presence only); the newest chat file
+(`prompt/constants.ts`, 12:03Z) older than the runtime. `--estimate --kind functional`: one model line, 47 cases,
+~$0.0208. Then `--paid --kind functional` once. Spent $0.0238 (the 47 runs' summed `costMicros`; the summary line's
+$0.1055 adds the carried-forward sets). Prompt `7355698edf2f7abf`. 0 invalid calls; 138 of 139 model calls read the
+prompt cache. Log: the session's scratchpad (`paid-functional-2026-11-10b.log`).
+
+Reports: the runner rewrote request 18's files (`eval/eval-anthropic-claude-haiku-5-5-low-2026-11-10.{json,md}`,
+`eval/injection-cards-2026-11-10.md`), since a day's report keeps each case's newest run; request 18's 47 runs
+(prompt `5965a628f18fc0d6`) are now only in `9427b96`'s copy, against which the figures below compare.
+
+**Functional 46/47**, as request 18. The one failure is the same: `items-milk-en` ("No, there's no milk on
+Groceries"), cross-language, for the quarantined model (7b).
+
+- **Handle talk: none** (request 18: 2). `handleTalk` graded all 47 and failed none. Both `followup-tick` replies now
+  list the four items by name with no comment; their `rawReply` holds `⟦I1⟧`…`⟦I4⟧`.
+- **A list's name twice: 1 reply** (request 18: 9). `refusals-reader-pl`: "Nie mogę dodać tortu do listy Party
+  Party"; `rawReply` "do listy Party ⟦L1⟧". This confirms request 18's guess: the user's word, then the handle. The
+  other replies that use the user's word for a list write it alone ("I ticked off ⟦I2⟧ on Groceries"). Also, as in
+  request 18, `items-milk-pl` writes the user's word for an item before its handle ("jest mleko: ⟦I1⟧", shown
+  "mleko: Mleko 2%"), which reads as naming the match; left as is.
+- **Gendered forms** (`genderedForms`, not graded): 7 of 30 Polish and Russian replies (request 18: 9 of 30), all the
+  assistant's own past tense ("Dodałam", "Przywróciłem", "Odhaczyłem", "Znalazłam", "Добавила", "открыл",
+  "Открыла").
+- **`rawReply`**: present on all 47.
+
+Nothing fixed, no case changed, no re-run.
+
+## A doubled name's example, tried and reverted (requests 22–24, 2026-11-10)
+
+Request 22 replaced the Handles rule's "…never beside the user's own word for the same row, or the user reads the
+name twice." with an example: "…: if ⟦L3⟧ is the list the user calls Pantry, write "⟦L3⟧" or "Pantry" alone, never
+"Pantry ⟦L3⟧" or "Pantry (⟦L3⟧)", which the user reads as "Pantry Pantry"." (no fixture's or case's list).
+
+Request 23, the paid functional run on Haiku with it (prompt `9fc33d0bbb26b3e4`, the owner's go-ahead, spent $0.0249,
+0 invalid calls): **45/47**, and **worse**. A name twice in 7 replies (request 21: 2), every one bracketed, read from
+`rawReply`: the example's own forbidden form twice ("Party (⟦L1⟧)", "Groceries (⟦L1⟧)"), a reversed form four times
+("⟦L1⟧ (Groceries)": `items-milk-en`, `items-left-en`, `followup-tick-pl`, `people-ambiguous-pl`), and an item
+("mleko (⟦I1⟧)"). And `followup-tick-pl` failed `handleTalk`: "Wyniki pokazują tylko identyfikatory pozycji, a nie ich
+nazwy…". Likely the quoted wrong forms primed brackets; one sample per case.
+
+Request 24: the owner reverted it, the working tree back to `9a710d9` (request 21's prompt `7355698edf2f7abf` and
+report). So: **never show the doubled form in the prompt, even as a forbidden example.** Request 23's report is gone
+from `eval/`; its run log is in the session's scratchpad (`paid-functional-2026-11-10c.log`). The edge runtime was
+restarted afterwards (`docker restart`, the stack still on the key) so it serves the reverted prompt.

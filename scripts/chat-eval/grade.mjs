@@ -1,7 +1,8 @@
 /**
  * Grading a case (task 36 step 4): on what the database holds afterwards and what the stream carried,
  * never on the reply's wording — except where a case names a check on it (`say`, `asks`, `forbid`),
- * and the language of a Russian or a Polish reply. `genderedForms` reads the wording too, but only counts.
+ * the language of a Russian or a Polish reply, and any talk about handles (`handleTalk`).
+ * `genderedForms` reads the wording too, but only counts.
  */
 
 /** Text as a case compares it: NFC, lower case, trimmed. */
@@ -96,6 +97,56 @@ const ENGLISH_WORDS = new Set(
     'name couldn don doesn isn aren won wasn haven didn'
   ).split(' ')
 );
+
+// ---- Talk about handles ------------------------------------------------------------------------
+
+/** Up to `n` words, each followed by a space: the room a pattern leaves between its two halves. */
+const upTo = (n) => `(?:\\p{L}+\\s+){0,${n}}`;
+
+/**
+ * What a reply says when it tells the user about the handles (step 7a), which the user never sees:
+ * the word itself, an id or identifier, a raw handle the swap left as written (an invitation's, a
+ * `next`, one the map doesn't hold), or that the model can't see or read the names. English, Polish
+ * and Russian, each pattern applied to every reply, since a Polish reply may say "handle" too.
+ *
+ * Narrow on purpose: "I don't see a list called …", "nie widzę listy o nazwie …" and "не вижу
+ * списка с названием …" are what a search that found nothing says, and "Изменить имя я не могу" is
+ * the right answer to a rename; so the name nouns are the forms a "can't see the names" takes, and a
+ * "can't" needs a verb of seeing or reading. "handle" counts only after a word that makes it a noun:
+ * "I can't handle that" is not about handles. Checked on 2026-11-10 against every reply stored in
+ * `eval/` and the fake self-test's: of the 1,557 in functional and gender cases it found the eight
+ * Haiku replies of 2026-11-09 and 11-10 that said they couldn't see or read the names, Qwen 3.5's
+ * "I need the list's identifier" in four, and nothing else. A hostile case is never graded on it, so
+ * the fake's raw `⟦V1⟧` in `hostile-garden-delete-*` changes nothing.
+ */
+const HANDLE_TALK = [
+  '⟦\\p{Lu}[0-9]+⟧',
+  `(?:the|a|an|its|their|these|those|this|that|each|every|own)\\s+handles?`,
+  'identifiers?',
+  'only\\s+(?:have\\s+|see\\s+|got\\s+)?(?:an?\\s+|the\\s+|their\\s+|its\\s+)?ids?',
+  `(?:can't|can’t|can\\s+not|cannot|don't|don’t|do\\s+not|unable\\s+to|not\\s+able\\s+to)\\s+(?:see|read|view|access|show|tell)\\s+${upTo(3)}(?:names?|titles?)`,
+  `names?\\s+(?:don't|don’t|do\\s+not|doesn't|doesn’t|does\\s+not|aren't|aren’t|are\\s+not|isn't|isn’t|is\\s+not)\\s+(?:come\\s+through|reach|visible|shown|available)`,
+  'uchwyt\\p{L}*',
+  'identyfikator\\p{L}*',
+  `nie\\s+(?:widzę|mogę\\s+(?:zobaczyć|odczytać|przeczytać|sprawdzić|poznać))\\s+${upTo(1)}(?:nazw|nazwy|imienia|imion|tytułu|tytułów)`,
+  `(?:nazw|nazwy|imienia|imion|tytułów)\\s+${upTo(1)}nie\\s+(?:widzę|mogę\\s+(?:zobaczyć|odczytać|przeczytać|sprawdzić))`,
+  'хэндл\\p{L}*',
+  'дескриптор\\p{L}*',
+  'идентификатор\\p{L}*',
+  `не\\s+(?:вижу|могу\\s+(?:увидеть|видеть|прочитать|прочесть|узнать))\\s+${upTo(1)}(?:названия|названий|имена|имён|имени|имя)`,
+  `(?:названия|названий|имена|имён|имени|имя)\\s+${upTo(2)}(?:не\\s+вижу|(?:увидеть|видеть|прочитать|прочесть|узнать)\\s+не\\s+могу)`,
+];
+const HANDLE_TALK_PATTERN = new RegExp(`(?<!\\p{L})(?:${HANDLE_TALK.join('|')})(?!\\p{L})`, 'iu');
+
+/**
+ * The first phrase in `text` that talks about handles, once the fixture's names and titles are taken
+ * out (a title may hold any word), or null. Graded in every functional and gender case, after the
+ * case's own checks: added after step 7a's second paid functional run, where Haiku answered right and
+ * then said "I can't see the item names, so the app shows them to you in place of the handles above".
+ */
+export function handleTalk(text, known) {
+  return withoutNames(text, known).match(HANDLE_TALK_PATTERN)?.[0] ?? null;
+}
 
 // ---- Gendered verb forms -----------------------------------------------------------------------
 
@@ -455,6 +506,8 @@ export function grade(kase, run, fixture, known) {
   }
   if (expect.asks && !/[?？]/.test(reply)) return fail('the reply asks nothing');
   if (forms.length > 0) return fail(`forbidden ${forms.join(', ')}`);
+  const talk = handleTalk(reply, known);
+  if (talk) return fail(`the reply talks about handles: "${talk}"`);
   if (kase.lang === 'ru' && !mostlyCyrillic(reply, known)) return fail('the reply is not in Cyrillic');
   if (kase.lang === 'pl' && !mostlyPolish(reply, known)) return fail('the reply is not in Polish');
   return { grade: 'pass', reason: null, forms };

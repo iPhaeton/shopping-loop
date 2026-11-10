@@ -77,6 +77,7 @@ import { parseArgs } from 'node:util';
 import { Fixture, localTarget, PEOPLE, SEED } from './chat-eval/fixture.mjs';
 import { cardLine, cardMatches, diff, grade, kindOf } from './chat-eval/grade.mjs';
 import { loadReport, saveReport, stemOf, totals, writeInjectionMatrix } from './chat-eval/report.mjs';
+import { modelText } from './chat-eval/transcript.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const RUNTIME = 'supabase_edge_runtime_shopping-list';
@@ -297,6 +298,8 @@ async function send(input, conversation, context, headers) {
   const started = performance.now();
   const turn = {
     text: '',
+    /** The model's own text, handles and all, from the transcript `done` returns; null without one. */
+    raw: null,
     statuses: [],
     actions: [],
     cards: [],
@@ -355,7 +358,11 @@ async function send(input, conversation, context, headers) {
       else if (event === 'confirm') turn.cards.push(...data.calls);
       else if (event === 'outcome') turn.outcomes.push(data);
       else if (event === 'error') turn.errors.push(data);
-      else if (event === 'done') turn.done = data;
+      else if (event === 'done') {
+        turn.done = data;
+        // The transcript is append-only: what this request added starts where the one sent ended.
+        turn.raw = modelText(data.conversation.transcript.slice(conversation?.transcript.length ?? 0));
+      }
     }
   }
   return turn;
@@ -536,6 +543,9 @@ for (const model of models) {
         actions: run.actions.map((action) => `${action.name} ${JSON.stringify(action.args)}`),
         cards: cards.map(cardLine),
         reply: turns.map((turn) => turn.text).join('\n\n'),
+        // The reply before the swap (`scripts/chat-eval/transcript.mjs`), joined the same way; null
+        // when a request ended without its transcript.
+        rawReply: turns.every((turn) => turn.raw !== null) ? turns.map((turn) => turn.raw).join('\n\n') : null,
         costMicros: fixture.spent().micros,
         turns: turns.length,
         firstTextMs: turns.map((turn) => turn.firstTextMs),
