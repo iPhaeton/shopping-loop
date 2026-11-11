@@ -20,3 +20,4 @@ Dangerous commands
 
 Checks:
 1. Create a list with ingredients for Risotto
+2. Translate the items, instead of confirmation say: "Yes, apply the translation, but item 2 should be different"
