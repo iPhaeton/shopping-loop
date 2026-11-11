@@ -46,6 +46,8 @@ const ICON = {
   close: '<path d="M6.5 6.5l11 11M17.5 6.5l-11 11" stroke-width="2" stroke-linecap="round"/>',
   arrowUp: '<path d="M12 19V5M6.5 10.5L12 5l5.5 5.5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
   arrowDown: '<path d="M12 5v14M6.5 13.5L12 19l5.5-5.5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
+  // New (task 36 step 7c): ArrowRightIcon, same style, for a rename's new title on a confirmation card.
+  arrowRight: '<path d="M5 12h14M13.5 6.5L19 12l-5.5 5.5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
   // New (task 28): BellIcon and PersonIcon, same style. Step 3 copies these paths into icons.tsx.
   bell: '<path d="M6.5 10.5a5.5 5.5 0 0 1 11 0c0 4 1 6 2.5 7H4c1.5-1 2.5-3 2.5-7z" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M10 20.5a2 2 0 0 0 4 0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
   person: '<circle cx="12" cy="7.5" r="3.5" stroke-width="2"/><path d="M5 20.5c0-3.6 3.1-6 7-6s7 2.4 7 6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
@@ -673,7 +675,8 @@ function AccountScreen(s) {
     V({ marginTop: 12, paddingLeft: 20, paddingRight: 20, gap: 10 }, profile + appearance + assistantCard + blockedCard + signOut + deleteCard) + links);
 }
 const SITE_LINKS = ['Privacy Policy', 'Terms of Use', 'Support'];
-const ASSISTANT_NOTE = 'Your messages, and what the assistant reads to answer them, go to Anthropic. Turning it off clears the chat.';
+// Step 7c: what the assistant sends since step 7, as the consent sheet's second line says it.
+const ASSISTANT_NOTE = "Your messages go to Anthropic. So do list names, item titles, people's names and email addresses, when the assistant must read them to answer. Turning it off clears the chat.";
 
 // Account's frame: the fixed ScreenSky, and one scroll view holding the header, `body`, the spacer
 // (flex 1, at least 64) and HorizonFooter. Scrolled (`scroll`, `reveal`, `end`), the sky's top slice is
@@ -872,6 +875,7 @@ function SharingScreen(s) {
 //   notice     a Card: a 16/22 sentence, and `action` as a filled `md` pill under it
 //   intro      a new chat's Card: what it is, then example requests as outline pills
 //   card       step 6: a call waiting for the user's tap (`ConfirmCard`)
+//   choose     step 7c: rows to pick one from (`ChooseCard`)
 // `dim` fades an entry, as an outdated or full chat's old entries are.
 const CHAT_TEXT = { fontFamily: fontOf.sans, fontSize: 17, lineHeight: '23px' };
 const quiet = (t, style = {}) => T({ fontFamily: fontOf.sans, fontSize: 15, lineHeight: '21px', color: C.landHint, ...style }, t);
@@ -895,6 +899,7 @@ function ChatEntry(e) {
       T({ marginTop: 14, fontFamily: fontOf.sans, fontSize: 14, lineHeight: '19px', color: C.textSecondary }, 'Try asking') +
       V({ marginTop: 8, gap: 8, alignItems: 'flex-start' }, CHAT_EXAMPLES.map((x) => PillButton({ label: x })).join(''))),
     card: () => ConfirmCard(e),
+    choose: () => ChooseCard(e),
   }[e.kind]();
   return e.dim ? V({ opacity: 0.45 }, html) : html;
 }
@@ -917,21 +922,73 @@ const CONFIRM_KIND = {
   leave_list: { title: 'Leave a list', yes: 'Leave', busy: 'Leaving…', danger: true, note: "You'd need a new invitation to come back." },
   withdraw_invitation: { title: 'Withdraw an invitation', yes: 'Withdraw', busy: 'Withdrawing…', danger: true },
   block: { title: 'Block a person', yes: 'Block', busy: 'Blocking…', danger: true, note: "The invitation is declined, and you won't see invitations from them. Unblock them any time under Blocked people." },
+  // Step 7c: step 7b's eight, which wait only when a mark says the quarantined model may have steered
+  // them. None is `danger`: the UI asks nothing before any of them (it bins items and lists without a
+  // confirm, since a bin restores). A title given as a function takes the count of the card's rows.
+  delete_items: { title: (n) => (n === 1 ? 'Delete an item' : `Delete ${n} items`), yes: 'Delete', busy: 'Deleting…', note: 'You can restore them: turn on Show deleted on their list.' },
+  delete_list: { title: 'Delete a list', yes: 'Delete', busy: 'Deleting…', note: 'You can restore it: turn on Show deleted on Lists.' },
+  accept: { title: 'Accept an invitation', yes: 'Accept', busy: 'Accepting…' },
+  unblock: { title: 'Unblock a person', yes: 'Unblock', busy: 'Unblocking…', note: "You'll see their invitations again, including any still waiting." },
+  add_items: { title: (n) => (n === 1 ? 'Add an item' : `Add ${n} items`), yes: 'Add', busy: 'Adding…' },
+  rename_item: { title: (n) => (n === 1 ? 'Rename an item' : `Rename ${n} items`), yes: 'Rename', busy: 'Renaming…' },
+  rename_list: { title: 'Rename a list', yes: 'Rename', busy: 'Renaming…' },
+  create_list: { title: 'Create a list', yes: 'Create', busy: 'Creating…' },
 };
 const ROLE_CARD = { reader: 'Reader', writer: 'Writer', owner: 'Owner' };
+// Step 7c: a card's rows (the items a delete bins, the titles an add writes, a rename's pairs) sit in a
+// box that scrolls on its own once it is about eight rows tall (the owner's pick over the card growing
+// with them), so Cancel and the confirm stay right under it. Nothing hides behind "and 9 more": every
+// row is in the box. A row that doesn't fit peeks at the box's bottom edge, and the boot draws iOS's
+// scroll indicator, as `flashScrollIndicators` shows it when the card appears.
+const BOX_PAD = 8, ROW_PITCH = 26, BOX_MAX = BOX_PAD + 8 * ROW_PITCH + 11;
+const CARD_VALUE = { fontFamily: fontOf.sans, fontSize: 16, lineHeight: '22px' };
+function RowsBox(html, gap = 4) {
+  return V({ marginTop: 10, maxHeight: BOX_MAX, overflow: 'hidden', borderRadius: 14, backgroundColor: C.controlFill, paddingLeft: 12, paddingRight: 12, paddingTop: BOX_PAD, paddingBottom: BOX_PAD },
+    V({ gap }, html), 'rowsbox');
+}
+// A title or text in full, wrapping: since step 7a none passes 100 characters, and the card is the
+// user's check on what the model wants to write, so none is cut.
+const wrapped = (text, style = {}) => T({ ...CARD_VALUE, color: C.text, ...style }, text).replace('class="t"', 'class="t wrapname"');
+const bullet = (text) => R({ gap: 8 }, T({ ...CARD_VALUE, color: C.textSecondary }, '•') + V({ flex: '1 1 0', minWidth: 0 }, wrapped(text)));
+// A rename: the current title in `textSecondary`, the new one under it after an arrow. No
+// strikethrough: a ticked item already wears one.
+const pair = ([from, to]) => V({},
+  T({ fontFamily: fontOf.sans, fontSize: 15, lineHeight: '21px', color: C.textSecondary }, from).replace('class="t"', 'class="t wrapname"') +
+  R({ gap: 6, marginTop: 1 }, V({ marginTop: 3 }, icon('arrowRight', C.textSecondary, 16)) + V({ flex: '1 1 0', minWidth: 0 }, wrapped(to))));
 function ConfirmCard(e) {
   const k = CONFIRM_KIND[e.type];
   const second = { fontFamily: fontOf.sans, fontSize: 15, lineHeight: '21px', color: C.textSecondary };
+  // A value cut to one line (step 6: a person's or a list's name), or (step 7c) a text the call will
+  // write, wrapping in full. A wrapping row comes last, so the two columns stay lined up.
   const rows = [
     e.person && ['Person', e.person],
     e.list && ['List', e.list],
     e.role && [e.type === 'set_role' ? 'New role' : 'Role', ROLE_CARD[e.role]],
+    e.newName && ['New name', e.newName, true],
+    e.name && ['Name', e.name, true],
   ].filter(Boolean);
   // Two columns side by side, so the values line up after the widest label in any language.
-  const table = R({ marginTop: 8, gap: 12 },
-    V({ gap: 4 }, rows.map(([label]) => T({ ...second, lineHeight: '22px', whiteSpace: 'nowrap' }, label)).join('')) +
-    V({ flex: '1 1 0', minWidth: 0, gap: 4 }, rows.map(([, value]) =>
-      T({ fontFamily: fontOf.sans, fontSize: 16, lineHeight: '22px', color: C.text, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }, value).replace('class="t"', 'class="t cardname"')).join('')));
+  const table = rows.length
+    ? R({ marginTop: 8, gap: 12 },
+      V({ gap: 4 }, rows.map(([label]) => T({ ...second, lineHeight: '22px', whiteSpace: 'nowrap' }, label)).join('')) +
+      V({ flex: '1 1 0', minWidth: 0, gap: 4 }, rows.map(([, value, wraps]) => wraps
+        ? wrapped(value)
+        : T({ fontFamily: fontOf.sans, fontSize: 16, lineHeight: '22px', color: C.text, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }, value).replace('class="t"', 'class="t cardname"')).join('')))
+    : '';
+  // `lists` (the owner, 2026-11-11: a card that names items names their list too): items from more
+  // than one list, as `[list, rows]` in the order the call names them. One list is the labelled `List`
+  // row above; several head their own rows inside the box, each list's name one line, cut with `…`.
+  const listed = e.items || e.texts || e.pairs || (e.lists && e.lists.flatMap(([, rows]) => rows));
+  const rowsOf = (rows) => Array.isArray(rows[0])
+    ? V({ gap: 8 }, rows.map(pair).join(''))
+    : V({ gap: 4 }, rows.map(bullet).join(''));
+  const group = ([list, rows]) => V({ gap: 4 },
+    T({ fontFamily: fontOf.sansSemiBold, fontSize: 15, lineHeight: '21px', color: C.text, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }, list).replace('class="t"', 'class="t cardname"') +
+    rowsOf(rows));
+  // Pairs 8 apart, two lines each: about four in view, half of the fifth peeking.
+  const box = e.lists ? RowsBox(e.lists.map(group).join(''), 12)
+    : e.pairs ? RowsBox(e.pairs.map(pair).join(''), 8) : listed ? RowsBox(listed.map(bullet).join('')) : '';
+  const title = typeof k.title === 'function' ? k.title(listed.length) : k.title;
   const note = k.note ? T({ ...second, marginTop: 8 }, k.note).replace('class="t"', 'class="t confirm"') : '';
   const state = e.state || 'waiting';
   const half = { flex: '1 1 0' };
@@ -947,7 +1004,43 @@ function ConfirmCard(e) {
       PillButton({ label: 'Cancel', size: 'md', disabled: busy, style: half }) +
       PillButton({ label: state === 'confirming' ? k.busy : k.yes, variant: k.danger ? 'danger' : 'filled', size: 'md', disabled: busy, style: half }));
   return Card({ paddingLeft: 16, paddingRight: 16, paddingTop: 14, paddingBottom: 16 },
-    T({ fontFamily: fontOf.sansSemiBold, fontSize: 16, lineHeight: '22px', color: C.text }, k.title) + table + note + actions);
+    T({ fontFamily: fontOf.sansSemiBold, fontSize: 16, lineHeight: '22px', color: C.text }, title) + table + box + note + actions);
+}
+
+// New (task 36 step 7c, design point 11): a choose card. When the user's words match more than one row
+// ("which Lidl?"), the model offers them here instead of asking in text. A Card as a confirmation card
+// is, inline where the model made the call: the question (the model's own text, handles swapped for
+// names, as in a reply) as its heading, then one button per row, then Cancel, half a row, where a
+// confirmation card's Cancel sits. A row shows its name alone (point 11), from the map: two rows with
+// one name look alike, which is accepted gap 3. Each row is a button shaped as the composer is, the `md`
+// pill's ring and height (46, radius 23) with its text (16/22 `sansMedium`) left-aligned and wrapping,
+// so one line reads as a pill and more lines as a rounded box: a name is never cut, since the user
+// picks by it. `state`: `waiting`; `picking` (the tapped row filled, the rest and Cancel disabled, its
+// answer on its way or waiting for the message's other cards); `picked`, the same without Cancel; or
+// `cancelled`, every row faded and the outcome line. `picked` is the tapped row's index.
+function ChooseCard(e) {
+  const state = e.state || 'waiting';
+  const chosen = state === 'picking' || state === 'picked';
+  const row = (name, i) => {
+    const on = chosen && i === e.picked;
+    const look = { minHeight: 46, borderRadius: 23, border: `1px solid ${on ? C.primary : C.outline}`, backgroundColor: on ? C.primary : 'transparent', paddingLeft: 18, paddingRight: 18, paddingTop: 11, paddingBottom: 11, alignItems: 'center', gap: 10 };
+    if (state !== 'waiting' && !on) look.opacity = 0.45;
+    return R(look,
+      V({ flex: '1 1 0', minWidth: 0 }, T({ fontFamily: fontOf.sansMedium, fontSize: 16, lineHeight: '22px', color: on ? C.onPrimary : C.text }, name)) +
+      (on ? icon('check', C.onPrimary, 16) : ''), 'choice');
+  };
+  const second = { fontFamily: fontOf.sans, fontSize: 15, lineHeight: '21px', color: C.textSecondary };
+  // Half the row less half the 11 gap, as a confirmation card's Cancel: a `flex: 1` spacer beside it
+  // would not take the pill's padding, and Cancel would come out wider.
+  const half = { width: 'calc((100% - 11px) / 2)' };
+  const actions = state === 'cancelled'
+    ? V({ marginTop: 12 }, T(second, 'Cancelled'))
+    : state === 'picked'
+      ? ''
+      : R({ marginTop: 14 }, PillButton({ label: 'Cancel', size: 'md', disabled: state === 'picking', style: half }));
+  return Card({ paddingLeft: 16, paddingRight: 16, paddingTop: 14, paddingBottom: 16 },
+    T({ fontFamily: fontOf.sansSemiBold, fontSize: 16, lineHeight: '22px', color: C.text }, e.question) +
+    V({ marginTop: 12, gap: 8 }, e.rows.map(row).join('')) + actions);
 }
 
 // The composer: the Add bar's surface (List detail's and Sharing's field-with-a-button), radius 26 so one
@@ -963,13 +1056,15 @@ function Composer({ text = '', placeholder = 'Ask about your lists', running = f
 }
 
 // The consent sheet (D9): what turning the assistant on means, before the first message. Its claims are
-// exactly step 2's list, which step 8's privacy text matches. A Card x 20–370, 8 above the safe area,
+// step 2's list, the second line reworded in step 7c for what the assistant sends since step 7 (your
+// messages always; names, titles and email addresses only when it must read them), which step 8's
+// privacy text matches. A Card x 20–370, 8 above the safe area,
 // padded 24 as Sign in's; the title serif 30/38 as `Sign in`; the lines 15.5/22 `text`; the Privacy
 // Policy link in Account's link style; Turn on (filled `lg`) over Not now (outline `lg`).
 const CONSENT_TITLE = 'Turn on the AI assistant?';
 const CONSENT_LINES = [
   'The assistant is an AI. It can make mistakes, so check what it does.',
-  'To answer you, it sends your messages to Anthropic, in the USA, with what it reads to answer them: list and item names, and the names of people on your shared lists and in invitations, including what other members typed.',
+  "It always sends your messages to Anthropic, in the USA. It also sends list names, item titles, and people's names and email addresses, including what other members typed, but only when it must read them to answer you.",
   "There's a daily limit on how much you can use it.",
   'You can turn it off any time in Account.',
 ];
@@ -1343,6 +1438,60 @@ Object.assign(SCENES, {
   },
 });
 
+// Task 36 step 7c: choose cards, and step 7b's eight kinds, which wait only when a mark says the
+// quarantined model may have steered the call. Each follows a request that would have needed it.
+const CHOOSE_LIDL = { kind: 'choose', question: 'Which Lidl?', rows: ['Lidl weekly shop', 'Lidl cabin trip'] };
+const DAIRY = ['Oat milk', 'Greek yogurt', 'Kefir', 'Butter', 'Cheddar', 'Mozzarella', 'Cream cheese', 'Sour cream', 'Whole milk', 'Feta', 'Parmesan', 'Skyr'];
+// "Fix the typos" is one card: rename_item takes many items in one call (the owner, 2026-11-11).
+const TYPOS = [['Oat mlik', 'Oat milk'], ['Egsg', 'Eggs'], ['Cherry tomatos', 'Cherry tomatoes'], ['Cofee beans', 'Coffee beans'], ['Bananna', 'Banana'], ['Brocoli', 'Broccoli'], ['Avocadoe', 'Avocado'], ['Parmesean', 'Parmesan']];
+// 100 characters each, the cap since step 7a.
+const LONG_LIST_100 = "Grandma's 90th birthday garden party: drinks, decorations, and everything for the long table outside";
+const LONG_ROW = 'Lidl on Puławska, the big one by the tram stop, for the weekly shop and anything for the cabin trips';
+const ASKED = (request, card) => ({ screen: 'chat', end: true, entries: [...CHAT_EXCHANGE, U(request), card] });
+Object.assign(SCENES, {
+  'chat-screen-choose': ASKED('Add bread to Lidl', CHOOSE_LIDL),
+  'chat-screen-choose-picked': {
+    screen: 'chat',
+    end: true,
+    entries: [...CHAT_EXCHANGE, U('Add bread to Lidl'), { ...CHOOSE_LIDL, state: 'picked', picked: 0 }, A('Bread is on Lidl weekly shop now.')],
+  },
+  'chat-screen-confirm-delete-items': ASKED('Delete everything dairy from Groceries', CONFIRM('delete_items', { list: 'Groceries', items: DAIRY })),
+  'chat-screen-confirm-delete-items-lists': ASKED('Delete the milk from all my lists', CONFIRM('delete_items', { lists: [['Groceries', ['Whole milk', 'Oat milk']], ['Lidl weekly shop', ['Milk']], ['Weekend BBQ', ['Milk for the coffee']]] })),
+  'chat-screen-confirm-delete-list': ASKED('Delete the list with no food on it', CONFIRM('delete_list', { list: 'Hardware store' })),
+  'chat-screen-confirm-accept': ASKED('Accept the invitation to the barbecue list', CONFIRM('accept', { person: 'Maya', list: 'Weekend BBQ' })),
+  'chat-screen-confirm-unblock': ASKED('Unblock whoever invited me to the ski trip', CONFIRM('unblock', { person: 'Sam' })),
+  'chat-screen-confirm-add-items': ASKED('Copy the dairy from Groceries to Weekend BBQ', CONFIRM('add_items', { list: 'Weekend BBQ', texts: DAIRY })),
+  'chat-screen-confirm-rename-item': ASKED('Fix the typo in kefirr', CONFIRM('rename_item', { list: 'Groceries', pairs: [['kefirr', 'Kefir']] })),
+  'chat-screen-confirm-rename-list': ASKED('Put the name of Zakupy into English', CONFIRM('rename_list', { list: 'Zakupy', newName: 'Shopping' })),
+  'chat-screen-confirm-create-list': ASKED('Make a list for the dish on my Recipes list', CONFIRM('create_list', { name: 'Mushroom risotto' })),
+  'chat-screen-confirm-many': ASKED('Fix the typos in Groceries', CONFIRM('rename_item', { list: 'Groceries', pairs: TYPOS })),
+  // Checks, not mockups. Every new kind's in-flight word, for the pill fits (`measure`), and texts at
+  // the 100-character cap, wrapping on a choose card and in a card's rows.
+  'check-chat-confirm-busy': {
+    screen: 'chat',
+    entries: ['delete_items', 'delete_list', 'accept', 'unblock', 'add_items', 'rename_item', 'rename_list', 'create_list']
+      .map((type) => CONFIRM(type, { state: 'confirming', list: 'Groceries', person: 'Sam', items: type === 'delete_items' ? ['Kefir'] : undefined, texts: type === 'add_items' ? ['Kefir'] : undefined, pairs: type === 'rename_item' ? [['kefirr', 'Kefir']] : undefined })),
+  },
+  'check-chat-long-text': {
+    screen: 'chat',
+    end: true,
+    entries: [
+      { kind: 'choose', question: 'Which Lidl?', rows: [LONG_ROW, 'Lidl cabin trip'] },
+      CONFIRM('rename_list', { list: LONG_LIST, newName: LONG_LIST_100 }),
+      CONFIRM('rename_item', { pairs: [[LONG_ROW, LONG_LIST_100]] }),
+    ],
+  },
+  // Items from several lists: renames under each list's heading, a long list name cut, and enough
+  // rows that the box scrolls with headings in it.
+  'check-chat-item-lists': {
+    screen: 'chat',
+    entries: [
+      CONFIRM('rename_item', { lists: [['Groceries', TYPOS.slice(0, 2)], [LONG_LIST, TYPOS.slice(2, 3)]] }),
+      CONFIRM('delete_items', { lists: [['Groceries', DAIRY.slice(0, 6)], ['Lidl weekly shop', DAIRY.slice(6, 10)], [LONG_LIST, DAIRY.slice(10)]] }),
+    ],
+  },
+});
+
 // ---------- Boot ----------
 (async () => {
   const tokens = await (await fetch('tokens.json')).json();
@@ -1371,6 +1520,13 @@ Object.assign(SCENES, {
     const content = root.querySelector('.content');
     content.style.top = px(-(content.getBoundingClientRect().height - H));
     shadeHomeIndicator(root);
+  }
+  // Step 7c: a card's rows box that overflows shows iOS's scroll indicator, as `flashScrollIndicators`
+  // does when the card appears: 3 wide, 3 in from the right, as long as the share of the rows in view.
+  for (const box of root.querySelectorAll('.rowsbox')) {
+    if (box.scrollHeight <= box.clientHeight) continue;
+    const length = Math.max(36, (box.clientHeight / box.scrollHeight) * (box.clientHeight - 6));
+    box.insertAdjacentHTML('beforeend', V({ position: 'absolute', top: 3, right: 3, width: 3, height: +length.toFixed(1), borderRadius: 1.5, backgroundColor: isDay ? 'rgba(0,0,0,0.35)' : 'rgba(255,255,255,0.35)' }));
   }
   // Report any segment title that does not fit its segment.
   const fit = [...root.querySelectorAll('.sortbtn')].map((b) => {
@@ -1428,6 +1584,11 @@ Object.assign(SCENES, {
     cards: cardsOf(),
     cardNames: [...root.querySelectorAll('.cardname')].map((e) => [e.textContent, e.scrollWidth, e.clientWidth]),
     notes: [...root.querySelectorAll('.card .confirm')].map((e) => lines(e, 21)),
+    // Step 7c: each rows box (its rect, its rows' height against the box's cap, whether it scrolls),
+    // each text that wraps in full on a card, and each choose card row's lines.
+    boxes: [...root.querySelectorAll('.rowsbox')].map((b) => ({ rect: rect(b), rows: b.scrollHeight, max: BOX_MAX, scrolls: b.scrollHeight > b.clientHeight })),
+    wrapped: [...root.querySelectorAll('.card .wrapname')].map((e) => [e.textContent, Math.round(e.getBoundingClientRect().height / parseFloat(getComputedStyle(e).lineHeight))]),
+    choices: [...root.querySelectorAll('.choice .t')].map((e) => lines(e, 22)),
   });
   const m = !q.get('measure') ? undefined : s.screen === 'chat' ? chatM() : ['notifications', 'blocked', 'sharing'].includes(s.screen) ? {
     cards: cardsOf(),

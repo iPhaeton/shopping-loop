@@ -16,3 +16,7 @@ Dangerous commands
 - Adding users to lists
 - Removing users from lists
 - Moving items to other lists, making them available to new users
+
+
+Checks:
+1. Create a list with ingredients for Risotto

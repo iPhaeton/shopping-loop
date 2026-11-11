@@ -31,7 +31,7 @@ ai/ux/source/render.sh <out-dir> <scene>...     # e.g. render.sh /tmp/m lists-sc
 | file | what |
 |---|---|
 | `mock.html` | `@font-face` for Nunito Sans 400/500/600 and Source Serif 4 400; `.v` = React Native's View defaults (flex column, `border-box`, no shrink) |
-| `mock.js` | the components (`Sky`, `ScreenSky`, `Horizon`, `Hillside`, `HorizonFooter`, `Landscape`, `SkyFill`, `Band`, `ListRow`, `ItemRow`, `AddBar`, `PillButton` (sm/md/lg; outline, filled, danger; tone danger; `ellipsis`), `IconButton` (`dot`, `disabled`), `SegmentedPicker` (regular/compact/small; card/surface track), `Card`, `TextField`, `ScreenHeader` (an optional element opposite Back), `ErrorBanner`, toggle, `EmptyState`, search field, sort buttons, coverage line, the Google G, `AppleButton`, `Avatar` (with the unread dot), `Spinner` (iOS's medium `ActivityIndicator`), Sharing's role `Badge` and half-width confirm, `NotificationCard`, `BlockedCard`, status bar, home indicator; task 36: `ChatButton` (the floating chat button), `Keyboard` (iOS's letter keyboard), `Switch` (Toggle's switch alone), `HillEdge`, `ChatEntry`, `Composer`, `ConsentSheet`), eight screens, `Framed` (Account's frame, shared by Notifications and Blocked people), and `SCENES`. Glyphs in `ICON`, `bell`, `person`, `chat`, `sparkle` (the chat's unpicked alternative) and `stop` among them; a glyph may fill with its own colour through `CURRENT` |
+| `mock.js` | the components (`Sky`, `ScreenSky`, `Horizon`, `Hillside`, `HorizonFooter`, `Landscape`, `SkyFill`, `Band`, `ListRow`, `ItemRow`, `AddBar`, `PillButton` (sm/md/lg; outline, filled, danger; tone danger; `ellipsis`), `IconButton` (`dot`, `disabled`), `SegmentedPicker` (regular/compact/small; card/surface track), `Card`, `TextField`, `ScreenHeader` (an optional element opposite Back), `ErrorBanner`, toggle, `EmptyState`, search field, sort buttons, coverage line, the Google G, `AppleButton`, `Avatar` (with the unread dot), `Spinner` (iOS's medium `ActivityIndicator`), Sharing's role `Badge` and half-width confirm, `NotificationCard`, `BlockedCard`, status bar, home indicator; task 36: `ChatButton` (the floating chat button), `Keyboard` (iOS's letter keyboard), `Switch` (Toggle's switch alone), `HillEdge`, `ChatEntry`, `Composer`, `ConsentSheet`; step 7c: `ChooseCard`, `RowsBox`), eight screens, `Framed` (Account's frame, shared by Notifications and Blocked people), and `SCENES`. Glyphs in `ICON`, `bell`, `person`, `chat`, `sparkle` (the chat's unpicked alternative), `stop` and `arrowRight` (a rename on a card) among them; a glyph may fill with its own colour through `CURRENT` |
 | `tokens.mjs` | writes `tokens.json`: both palettes plus `bandList` = `bandAt(palette, 0..63)` and `landHint` (SharingScreen's hint colour on band 0, by the app's `contrastRatio`) |
 | `render.sh` | the export above |
 | `offsets.py` | calibration: best (dx, dy) per region between a render and a simulator shot |
@@ -44,8 +44,10 @@ hidden-email sentence (each with its line count and widest line against its room
 left–right) and HorizonFooter's rect, the content height, the scroll, and the safe area's bottom. Notifications,
 Blocked people and Sharing report each card, each notification sentence and blocked name with its line count, the confirm, the section headings, every pill's label against its room, the spinner and
 the content height. Chat reports the title's glyph extent, `New chat`, the conversation's region and height, the
-composer and its line count, the user bubbles, the keyboard, the consent sheet and its lines, every pill, and (step 6)
-each card, its names against their room and its note's lines. Any scene
+composer and its line count, the user bubbles, the keyboard, the consent sheet and its lines, every pill, (step 6)
+each card, its names against their room and its note's lines, and (step 7c) each rows box (`boxes`: its rect, its
+rows' height against `BOX_MAX`, whether it scrolls), each text that wraps in full on a card (`wrapped`: text and
+lines), and each choose card row's lines (`choices`). Any scene
 with `chat` adds `fab`: the chat button's rect (left, top, right, bottom) and what it covers (pills, round buttons,
 text); Account's adds the assistant sentence's lines. Read the title with `chrome-headless-shell --dump-dom`.
 
@@ -75,16 +77,28 @@ A scene is a plain object, keyed by `screen`:
   `true` with the bubble, `'alt'` with the sparkle (`check-chat-glyph-alt`). Off by default, so every older scene
   renders as before. Account's `assistant` (`'on'`/`'off'`) adds the assistant's card after Appearance.
 - `chat` (the screen): `entries`, each `{ kind, text, action, dim }` — `user`, `assistant`, `working`, `note`,
-  `error`, `notice` (`action` puts a filled `md` pill under it), `intro`, and `card` (task 36 step 6: a confirmation
-  card, `{ type, person, list, role, state, reason }` — `type` one of `CONFIRM_KIND`'s six; `state` `waiting`,
+  `error`, `notice` (`action` puts a filled `md` pill under it), `intro`, `card` (task 36 step 6: a confirmation
+  card, `{ type, person, list, role, state, reason }` — `type` one of `CONFIRM_KIND`'s; `state` `waiting`,
   `confirming`, `cancelling`, `done`, `cancelled` or `failed` with `reason`; names cut to one line with `…`, reported
-  under `measure`'s `cardNames` as `[text, need, room]`); `dim` fades one. `composer`: `{ text,
+  under `measure`'s `cardNames` as `[text, need, room]`), and `choose` (step 7c: `{ question, rows, state, picked }` —
+  `rows` are names, each a button that wraps; `state` `waiting`, `picking`, `picked` or `cancelled`; `picked` the
+  tapped row's index); `dim` fades one. Step 7c's eight `card` types add `items` (titles a delete bins), `texts`
+  (titles an add writes), `pairs` (`[current, new]` per rename), `newName` (rename_list) and `name` (create_list).
+  A card that names items names their list too: one list is the labelled `list` row; items from several lists come
+  as `lists` (`[[list, rows], …]`, rows titles or pairs) and each list's name, one line cut with `…`, heads its rows
+  inside the box. Items, texts and pairs sit in a box that scrolls once it passes `BOX_MAX` (about eight rows), with iOS's scroll
+  indicator drawn as `flashScrollIndicators` shows it. `newName` and `name` wrap in full as the last labelled row, so
+  the two columns stay lined up. A title in `CONFIRM_KIND` may be a function of the count of the card's rows.
+  `composer`: `{ text,
   running }` (`running` turns send into Stop). `end` scrolls the conversation alone to its last entry, under the
   pinned header. `keyboard` draws `Keyboard` and collapses the header to its row. `consent` veils the screen in
   `skyTop` and lays the consent sheet over it.
 - An avatar's colour is its id's hash over the first three bands, as in the app; the harness has no ids, so the name
   stands in, and `PEOPLE_BAND` pins Maya, Sam and Priya to the colours the Sharing shots give them. `check-*` scenes are
-  measurements, not mockups: never copy them into `ai/ux/primary/`.
+  measurements, not mockups: never copy them into `ai/ux/primary/`. Step 7c's are `check-chat-confirm-busy` (every new
+  kind's in-flight word, for the pill fits) and `check-chat-long-text` (texts at the 100-character cap, on a choose
+  card and on two confirmation cards) and `check-chat-item-lists` (renames and deletes from several lists, a long list
+  name cut, a box scrolling with headings in it).
 
 Phone sizes, for `measure` (`w h inset insetBottom`): 17e 390 844 47 34 (the canvas); 18 Pro 402 874 62 34 (inset
 measured off task 24 step 3's shots, and again off task 20 step 6's: Back's top at 75 pt); 13 mini 375 812 50 34; SE 375

@@ -67,7 +67,12 @@ nothing.
   - "Fits about N characters" for each button.
 - **The owner's sign-off.**
 
-## Part B — `chat`: the choose tool (point 11)
+## Part B — `chat`: the choose tool (point 11), the batch rename, items' lists, a batch's outcome
+
+The last three came out of Part A ([implementation-log-step-7c.md](implementation-log-step-7c.md), "Raised for Parts
+B and C").
+
+### The choose tool
 
 - **The tool:** `offer_choice`, with `{ question: string, rows: string[] }`.
   - `question`: 1–200 characters. Its handles are swapped as in a reply (7a).
@@ -98,12 +103,53 @@ nothing.
   - beside a confirmation card in one message;
   - every `invalid_request` above.
 
+### The batch rename (the owner, Part A)
+
+Many renames from one message are one card listing every rename, so `rename_item` renames many items in one call.
+Renames only: every other kind keeps one card per call.
+
+- **The tool:** `rename_item` takes 1–50 `{ itemId, title }` pairs in one call, as `add_items` takes titles. It
+  returns per-item results, as `add_items` does.
+- **The card** stays kind `rename_item`, `items[i]` paired with `texts[i]`. It waits when any title holds a marked
+  handle, and shows every pair. Confirm clears every item handle in the call.
+- **The tool list changes, so `promptVersion` moves.** The prompt's typo guidance says to rename several items in one
+  call.
+- **7d's eval cases and fake scripts** that call `rename_item` change shape.
+
+### A card that names items names their list (the owner, Part A)
+
+- **Why it needs the server:** since step 7a a card names its targets from the handle map alone, and an item's entry
+  holds only its id and title.
+- **The entry keeps its list.** Every item handle is made by `list_items` (one list) or `add_items` (into one list), so
+  the item's entry keeps its list's id when it is made.
+- **The card names the list from the map's list entry.** A list missing from the map gives `lookUp: 'list_lists'`.
+- **`Card`'s `items` entries carry their list** (`Named & { list: Named }`), for `delete_items` and the batch
+  `rename_item`. The app groups them by list id.
+- **An item entry stored before the change**, with no list, gives `lookUp: 'list_items'`, so the model reads the list
+  again.
+
+### A batch's outcome (a step 7b bug)
+
+- **The bug:** `outcome()` (`loop/index.ts`) reads `content.status`, but `add_items` and `set_items_deleted` return an
+  array (`batch()`, `tools/items/index.ts`). A confirmed add or delete card gets `failed` with no code, and the app
+  would show "Not done" over rows that landed. The batch rename has the same shape.
+- **The fix:** a batch outcome. Every row applied gives `applied`; some applied gives the counts. Part A's strings
+  propose `Done for {done} of #` for a batch partly done.
+
+### Tests for the last three
+
+- a batch rename: its card pairs every title with its new one; per-item results; Confirm clears every item handle;
+- a `delete_items` or `rename_item` card carries each item's list, across two lists;
+- a missing list entry gives `lookUp: 'list_lists'`; an item entry with no list gives `lookUp: 'list_items'`;
+- a batch's outcome: all applied, some applied, none applied.
+
 ## Part C — The app
 
 Build to part A's images and strings.
 
-- **`src/lib/chatApi/types.ts`:** `ChatCard` gains the nine kinds, with `items`, `texts`, and a
-  choose card's question and rows. A decision can be a picked row's id.
+- **`src/lib/chatApi/types.ts`:** `ChatCard` gains the nine kinds, with `items` (each with its list),
+  `texts`, and a choose card's question and rows. A decision can be a picked row's id. An outcome can
+  be a batch's counts.
 - **`ChatProvider` (`src/state/ChatContext/`):**
   - `decide` takes a pick;
   - a choose card's Cancel;
@@ -111,7 +157,15 @@ Build to part A's images and strings.
 - **`ChatScreen`:**
   - every kind from part A;
   - a choose card's rows as buttons, disabled while its answer is in flight, with the picked row shown
-    after.
+    after;
+  - **a card's rows box** is a `ScrollView` with `maxHeight` 227, nested in the conversation's, calling
+    `flashScrollIndicators()` on mount;
+  - **a card's items grouped by their list's id**, in call order: one group is the `List` row, several
+    are headings in the box;
+  - **the choose card's Cancel is half a row by width**, not by a `flex: 1` spacer: the spacer would
+    not take the pill's padding, and Cancel came out 176 pt wide in Part A's first render.
+- **`ArrowRightIcon`** (a rename's arrow) in `src/components/icons/`, exported from its `index.ts`, as
+  `ArrowDownIcon` is.
 - **`conversation_full` inside the stream** (an `error` event, then `done`): dim the chat and offer
   New chat, as the 413 refusal does today.
 - **The consent sheet and the Account card:** part A's wording.
@@ -122,6 +176,8 @@ Build to part A's images and strings.
   - a pick sends the row's id;
   - Cancel on a choose card;
   - a choose card and a confirmation card from one message, both answered before the request goes;
+  - items from one list under a `List` row, and from two lists under their headings;
+  - a batch's outcome partly done;
   - `conversation_full` mid-stream;
   - the new wording.
 
