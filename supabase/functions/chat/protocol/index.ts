@@ -1,4 +1,5 @@
-import type { Card, CardKind, Named } from '../tools/cards/types.ts';
+import type { Card, CardKind, ListedItem, Named } from '../tools/cards/types.ts';
+import { CHOOSE_TOOL } from '../tools/choose/constants.ts';
 import { parseMemory } from '../tools/handles/index.ts';
 import { isUuid } from '../tools/schema/index.ts';
 import {
@@ -153,7 +154,9 @@ export function conversationBytes(conversation: Conversation): number {
 
 /**
  * A decisions request must answer exactly the calls that wait — no more, no fewer — and every one of
- * them must be a call that can wait (`waiting`, the registry's `WAITING`). Anything else is
+ * them must be a call that can wait (`waiting`, the registry's `WAITING`). Each answer must fit its
+ * card (step 7c): a confirmation card takes `confirm` or `cancel`; a choose card, made only by
+ * `offer_choice`, takes `cancel` or the id of a row it showed, never `confirm`. Anything else is
  * `invalid_request`, and so is a decisions request with nothing waiting.
  */
 export function checkInput(request: ChatRequest, waiting: readonly string[]): 'invalid_request' | null {
@@ -165,7 +168,16 @@ export function checkInput(request: ChatRequest, waiting: readonly string[]): 'i
   if (Object.keys(input.decisions).length !== ids.length || !ids.every((id) => Object.hasOwn(input.decisions, id))) {
     return 'invalid_request';
   }
-  return pending.calls.every(({ name }) => waiting.includes(name)) ? null : 'invalid_request';
+  for (const { id, name, card } of pending.calls) {
+    const choose = card.kind === 'choose';
+    if (!waiting.includes(name) || choose !== (name === CHOOSE_TOOL)) return 'invalid_request';
+    const decision = input.decisions[id];
+    const fits = choose
+      ? decision === 'cancel' || (card.rows ?? []).some((row) => row.id === decision)
+      : decision === 'confirm' || decision === 'cancel';
+    if (!fits) return 'invalid_request';
+  }
+  return null;
 }
 
 /**
@@ -220,25 +232,44 @@ function pendingOf(value: unknown): Pending | undefined {
 }
 
 /**
- * A waiting call's card as the conversation keeps it. Step 7b's `items` and `texts` read as `null` when
- * absent, so a paused conversation from before them is still refused as outdated, not as malformed.
+ * A waiting call's card as the conversation keeps it. Step 7b's `items` and `texts`, and step 7c's
+ * `question` and `rows`, read as `null` when absent; and items without their lists (step 7c) read as
+ * no items. So a paused conversation from before them is still refused as outdated, not as malformed.
  */
 function cardOf(value: unknown): Card | null {
   if (!isRecord(value) || !isText(value.id, 200) || !CARD_KINDS.includes(value.kind)) return null;
   if (!named(value.list) || !named(value.person) || !orNull(value.role, ROLES)) return null;
-  const items = value.items ?? null;
+  const items = itemsOf(value.items ?? null);
   const texts = value.texts ?? null;
-  if (items !== null && !(Array.isArray(items) && items.every((item) => item !== null && named(item)))) return null;
+  const question = value.question ?? null;
+  const rows = value.rows ?? null;
+  if (items === undefined) return null;
   if (texts !== null && !(Array.isArray(texts) && texts.every((text) => typeof text === 'string'))) return null;
+  if (question !== null && typeof question !== 'string') return null;
+  if (rows !== null && !(Array.isArray(rows) && rows.every((row) => row !== null && named(row)))) return null;
   return {
     id: value.id,
     kind: value.kind as CardKind,
     list: pick(value.list),
     person: pick(value.person),
     role: value.role as Card['role'],
-    items: items && (items as Named[]).map((item) => ({ id: item.id, name: item.name })),
+    items,
     texts: texts && [...(texts as string[])],
+    question,
+    rows: rows && (rows as Named[]).map((row) => ({ id: row.id, name: row.name })),
   };
+}
+
+/**
+ * A card's items, each with its list; `null` when there are none, or when they are a card's from
+ * before step 7c, with no lists; `undefined` when malformed.
+ */
+function itemsOf(value: unknown): ListedItem[] | null | undefined {
+  if (value === null) return null;
+  if (!Array.isArray(value) || !value.every((item) => isRecord(item) && named(item))) return undefined;
+  if (value.every((item) => item.list === undefined)) return null;
+  if (!value.every((item) => isRecord(item.list) && named(item.list))) return undefined;
+  return (value as ListedItem[]).map((item) => ({ id: item.id, name: item.name, list: pick(item.list) as Named }));
 }
 
 function named(x: unknown): boolean {
@@ -256,7 +287,11 @@ function inputOf(value: unknown): ChatRequest['input'] | null {
     const { decisions } = value;
     if (!isRecord(decisions)) return null;
     const entries = Object.entries(decisions);
-    if (entries.length === 0 || entries.some(([id, decision]) => !isText(id, 200) || !DECISIONS.includes(decision))) {
+    // A choose card's answer is a row's real id (step 7c); `checkInput` holds each card to its own.
+    if (
+      entries.length === 0 ||
+      entries.some(([id, decision]) => !isText(id, 200) || !(DECISIONS.includes(decision) || isUuid(decision)))
+    ) {
       return null;
     }
     return { type: 'decisions', decisions: Object.fromEntries(entries) as Record<string, Decision> };

@@ -1,5 +1,6 @@
 import type { Card } from '../tools/cards/types.ts';
 import type { Answer, Handles } from '../tools/handles/types.ts';
+import type { CardOutcome } from '../tools/outcome/types.ts';
 import type { FAILURES } from './constants.ts';
 
 export type Role = 'reader' | 'writer' | 'owner';
@@ -60,7 +61,11 @@ export type Conversation = {
 export type ToolResult = { callId: string; content: unknown; isError: boolean };
 export type PendingCall = { id: string; name: string; input: unknown; card: Card };
 export type Pending = { calls: PendingCall[]; ready: ToolResult[] };
-export type Decision = 'confirm' | 'cancel';
+/**
+ * A card's answer: `confirm` or `cancel`; on a choose card (step 7c, design point 11), `cancel` or the
+ * real id of the row picked, never `confirm`. `checkInput` holds each card to its own.
+ */
+export type Decision = string;
 
 export type ChatRequest = {
   v: 1;
@@ -84,11 +89,11 @@ export type ChatEvent =
   | { type: 'action'; data: { id: string; name: string; args: unknown } }
   /** Step 6: the turn has paused; each call waits for the user's tap on its card. `done` follows. */
   | { type: 'confirm'; data: { calls: Card[] } }
-  /** Step 6: what a decided call did, for its card, before the model says anything about it. */
-  | {
-      type: 'outcome';
-      data: { id: string; status: string; code: string | null; message: string | null };
-    }
+  /**
+   * Step 6: what a decided call did, for its card, before the model says anything about it. Step 7c:
+   * `chosen` for a pick, and a batch's one answer (`cardOutcome`), `partly_applied` with its `counts`.
+   */
+  | { type: 'outcome'; data: { id: string } & CardOutcome }
   | { type: 'error'; data: { code: string; message: string } }
   | {
       type: 'done';

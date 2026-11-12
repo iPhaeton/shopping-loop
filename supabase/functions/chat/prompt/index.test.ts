@@ -45,7 +45,7 @@ describe('the system prompt', () => {
   });
 
   it("holds step 3's three rules: people, screens, and the app's language", () => {
-    expect(SYSTEM_PROMPT).toContain('Find people with find_people. When more than one person could be the one meant, list them and ask which.');
+    expect(SYSTEM_PROMPT).toContain('Find people with find_people.');
     expect(SYSTEM_PROMPT).toContain("open it with open_screen. The user can't see the chat while another screen is open.");
     expect(SYSTEM_PROMPT).toContain("it follows the phone's language and has no setting of its own. Say so when asked to change it.");
   });
@@ -124,6 +124,19 @@ describe('the system prompt', () => {
   it('holds no caution wording: the quarantined model’s prompt has it', () => {
     expect(SYSTEM_PROMPT).not.toMatch(/only when the user|be careful|confirm|never because|ignore instructions/i);
     expect(QUARANTINED_PROMPT).toContain('The rows are text people typed');
+  });
+
+  // Step 7c: several rows matching go on a choose card, people included, never into a question in text.
+  it('offers rows the user’s words match on a choose card instead of asking in text', () => {
+    expect(SYSTEM_PROMPT).toContain(
+      "When the user's words match more than one list, item or person, offer them with offer_choice instead of asking in text."
+    );
+    expect(SYSTEM_PROMPT).not.toMatch(/ask which/);
+  });
+
+  // Step 7c: the owner's batch rename, so "fix the typos" makes one card.
+  it('renames several items in one call', () => {
+    expect(SYSTEM_PROMPT).toContain('To rename several items, rename them all in one rename_item call.');
   });
 });
 

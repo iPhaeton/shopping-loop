@@ -21,6 +21,11 @@ import type { Card, CardKind, Waiting } from './types.ts';
  * handle the map doesn't hold — never read, dropped, or lifted from text someone planted — is refused
  * with `look_up_first` before any card. Names in the map can be stale (renamed since); the database
  * still decides. A card's `texts` are the text after the swap: what the call will write.
+ *
+ * **Step 7c:** a card that names items names their list too, from the map (request 6), and **a choose
+ * card** (design point 11) offers the rows the user's words matched, by name, for a pick instead of a
+ * yes (`tools/choose/index.ts`). Its answer is a row's real id or `cancel`; a pick clears that row's
+ * mark, since the user chose it.
  */
 
 /** A call naming a handle the chat no longer knows, or never read: the read that gives it again. */
@@ -30,5 +35,7 @@ export function lookUpFirst(tool: string) {
 
 /** A card of `kind` showing `shown`, every other target null. */
 export function waitFor(kind: CardKind, shown: Partial<Omit<Card, 'id' | 'kind'>> = {}): Waiting {
-  return { card: { kind, list: null, person: null, role: null, items: null, texts: null, ...shown } };
+  return {
+    card: { kind, list: null, person: null, role: null, items: null, texts: null, question: null, rows: null, ...shown },
+  };
 }

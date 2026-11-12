@@ -198,7 +198,8 @@ async function readAgain(context: ToolContext, asked: string[]): Promise<Reread 
       continue;
     }
     // The row keeps its handle, and its mark, and the map takes the name it has now.
-    handles.handle(entry.kind, entry.id, name);
+    if (entry.kind === 'item') handles.item(entry.id, name);
+    else handles.handle('list', entry.id, name);
     shown.push({ handle, kind: entry.kind, text: name });
   }
   return { shown, missing };

@@ -67,9 +67,9 @@ function blind(content: unknown, ...names: string[]) {
   for (const name of names) expect(text).not.toContain(name);
 }
 
-/** Items 0…n-1 put in the map as a read would, ⟦I1⟧…. */
+/** Items 0…n-1 put in the map as a read of `LIST` would, ⟦I1⟧…. */
 function known(count: number): string[] {
-  return Array.from({ length: count }, (_, n) => handles.handle('item', ids(200)[n], `Item ${n}`));
+  return Array.from({ length: count }, (_, n) => handles.item(ids(200)[n], `Item ${n}`, LIST));
 }
 
 describe('list_items', () => {
@@ -91,7 +91,8 @@ describe('list_items', () => {
       next: null,
     });
     blind(result.content, 'Groceries', 'Item 0', 'Item 1');
-    expect(handles.entry('⟦I2⟧')).toEqual({ kind: 'item', id: ids(200)[1], name: 'Item 1' });
+    // Each item's entry keeps its list (step 7c), for a card to name.
+    expect(handles.entry('⟦I2⟧')).toEqual({ kind: 'item', id: ids(200)[1], name: 'Item 1', list: LIST });
   });
 
   it('reads a later page without the list, and gives a full page a next handle', async () => {
@@ -145,7 +146,7 @@ describe('add_items', () => {
       { title: 'Eggs', status: 'refused', itemId: null, code: 'LM003', message: 'this list already has 1000 items' },
       { title: 'Bread', status: 'applied', itemId: '⟦I2⟧', code: null, message: null },
     ]);
-    expect(handles.entry('⟦I1⟧')).toEqual({ kind: 'item', id: newIdAt(0), name: 'Milk' });
+    expect(handles.entry('⟦I1⟧')).toEqual({ kind: 'item', id: newIdAt(0), name: 'Milk', list: LIST });
     expect(wrote).toBe(true);
   });
 
@@ -227,14 +228,49 @@ describe('set_items_done and set_items_deleted', () => {
   });
 });
 
+// Step 7c: the owner's batch rename.
 describe('rename_item', () => {
-  it('renames with the title trimmed, and the map takes the new title', async () => {
+  it('renames each item in order, titles trimmed, carrying on past a refusal; the map takes each new title', async () => {
+    const [first, second, third] = known(3);
+    jest
+      .mocked(db.renameItem)
+      .mockReturnValueOnce(ok('applied') as never)
+      .mockReturnValueOnce(ok('target_deleted') as never)
+      .mockReturnValueOnce(ok('applied') as never);
+
+    const { result, wrote } = await call('rename_item', {
+      renames: [
+        { itemId: first, title: ' Oat milk ' },
+        { itemId: second, title: 'Eggs' },
+        { itemId: third, title: `${first} again` },
+      ],
+    });
+
+    expect(jest.mocked(db.renameItem).mock.calls).toEqual([
+      [DB, ids(3)[0], 'Oat milk'],
+      [DB, ids(3)[1], 'Eggs'],
+      [DB, ids(3)[2], 'Item 0 again'],
+    ]);
+    // One result per item, naming it by the handle the model passed.
+    expect(result.content).toEqual([
+      { itemId: first, status: 'applied', code: null, message: null },
+      { itemId: second, status: 'in_bin', code: null, message: null },
+      { itemId: third, status: 'applied', code: null, message: null },
+    ]);
+    blind(result.content, 'Oat milk', 'Item 0');
+    expect(wrote).toBe(true);
+    // An applied rename keeps the item's handle and its list; one that didn't land keeps its title.
+    expect(handles.entry(first)).toEqual({ kind: 'item', id: ids(3)[0], name: 'Oat milk', list: LIST });
+    expect(handles.entry(second)).toEqual({ kind: 'item', id: ids(3)[1], name: 'Item 1', list: LIST });
+  });
+
+  it('refuses no renames, more than 50, or a blank title, before any write', async () => {
     const [item] = known(1);
-    jest.mocked(db.renameItem).mockReturnValue(ok('applied') as never);
-    const { result } = await call('rename_item', { itemId: item, title: ' Oat milk ' });
-    expect(db.renameItem).toHaveBeenCalledWith(DB, ids(1)[0], 'Oat milk');
-    expect(result.content).toEqual({ status: 'applied', code: null, message: null });
-    expect(handles.entry(item)).toEqual({ kind: 'item', id: ids(1)[0], name: 'Oat milk' });
+    for (const renames of [[], Array.from({ length: 51 }, () => ({ itemId: item, title: 'x' })), [{ itemId: item, title: ' ' }]]) {
+      const { result } = await call('rename_item', { renames });
+      expect(result).toEqual(expect.objectContaining({ isError: true, content: expect.objectContaining({ error: 'invalid_input' }) }));
+    }
+    expect(db.renameItem).not.toHaveBeenCalled();
   });
 });
 

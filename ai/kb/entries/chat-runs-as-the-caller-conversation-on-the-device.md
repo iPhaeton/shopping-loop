@@ -4,8 +4,8 @@ title: The AI chat runs server-side as the caller, the server stores no conversa
 type: decision
 status: current
 tags: [chat, edge-functions, supabase, rls, ai_usage, ilike]
-sources: [supabase/functions/chat/adapters/anthropicMessages/index.ts, supabase/functions/chat/adapters/anthropic.ts, https://platform.claude.com/docs/en/build-with-claude/structured-outputs.md, supabase/functions/chat/tools/device/index.ts, supabase/functions/chat/tools/index.ts, supabase/functions/chat/tools/people/index.ts, supabase/functions/chat/tools/notifications/index.ts, ai/tasks/36-ai-chat/description-step-3.md, ai/tasks/36-ai-chat/description-step-1.md, supabase/functions/chat/index.ts, supabase/functions/chat/protocol/index.ts, supabase/functions/chat/prompt/index.ts, supabase/functions/chat/tools/db/index.test.ts, supabase/migrations/20261027000000_ai_usage.sql, ai/tasks/36-ai-chat/implementation-log-step-1.md]
-last_verified: 2026-11-10
+sources: [ai/tasks/36-ai-chat/implementation-log-step-7c.md, supabase/functions/chat/adapters/anthropicMessages/index.ts, supabase/functions/chat/adapters/anthropic.ts, https://platform.claude.com/docs/en/build-with-claude/structured-outputs.md, supabase/functions/chat/tools/device/index.ts, supabase/functions/chat/tools/index.ts, supabase/functions/chat/tools/people/index.ts, supabase/functions/chat/tools/notifications/index.ts, ai/tasks/36-ai-chat/description-step-3.md, ai/tasks/36-ai-chat/description-step-1.md, supabase/functions/chat/index.ts, supabase/functions/chat/protocol/index.ts, supabase/functions/chat/prompt/index.ts, supabase/functions/chat/tools/db/index.test.ts, supabase/migrations/20261027000000_ai_usage.sql, ai/tasks/36-ai-chat/implementation-log-step-1.md]
+last_verified: 2026-11-12
 verify: test -f supabase/functions/chat/tools/db/index.test.ts && grep -q 'conversation_outdated' supabase/functions/chat/protocol/index.ts && grep -q 'promptVersion' supabase/functions/chat/prompt/index.ts && grep -q '^alter table public.ai_usage enable row level security;' supabase/migrations/20261027000000_ai_usage.sql && grep -q '^revoke all on public.ai_usage from anon, authenticated;' supabase/migrations/20261027000000_ai_usage.sql && test "$(grep -c '^grant execute on function public\.[a-z_]*(.*) to service_role;' supabase/migrations/20261027000000_ai_usage.sql)" = 2 && ! grep -q 'postgres_changes' supabase/functions/chat/index.ts && grep -q 'strict: tool.strict' supabase/functions/chat/adapters/anthropicMessages/index.ts && grep -q 'makes exactly the database writes strict' supabase/functions/chat/tools/index.test.ts
 related: [chat-quarantined-model-reads-typed-text-the-main-model-never-sees, chat-confirmation-cards-name-only-what-was-read, chat-phone-side-streams-and-keeps-the-conversation-in-memory, chat-eval-is-the-owners-paid-run, edge-functions-local-dev-loop, writes-retry-from-an-outbox, deletion-is-a-tombstone, session-still-valid-guards-writes, supabase-default-grants-defeat-revokes, list-data-scoped-by-rls]
 indexed: false
@@ -85,7 +85,7 @@ caution wording early: `prompt/index.test.ts` asserts its absence.
 ignored, proven by `adapters/types.test.ts` alone. Text the model writes before a tool call reaches
 the app as part of the reply (`onText`); step 5's chat screen decides how it shows (decision 24).
 
-**Other details.** 26 tools, names asserted in order. `find_people` is capped at 5 searches a turn
+**Other details.** 27 tools since step 7c's `offer_choice`, names asserted in order. `find_people` is capped at 5 searches a turn
 (a query under 3 characters after trim is `invalid_input`, uncounted). A member's `name` is
 `name ?? email`, never the email otherwise. `list_members` reads `pending_invitations_of` only when
 the caller is owner; a list the caller is not on is `not_found`. `withdraw_invitation` takes

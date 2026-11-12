@@ -232,3 +232,160 @@ The two replaced messages leave the catalog in Part C. Step 8 matches the privac
 Pending: asked for with the images and this table.
 
 No KB hand-off in Part A: the spec's hand-off is at the step's end.
+
+## Part B — the `chat` function
+
+Written 2026-11-12. Server only (`supabase/functions/chat/`), plus one eval fake script; no app or `site/` change,
+nothing committed, no paid run. Part B didn't wait for Part A's sign-off (the spec's rule).
+
+7. "Implement part B of step 7c" (the plan approved as written).
+
+### What was built
+
+- **The choose tool** (`tools/choose/`): `offer_choice { question, rows }`, `strict: false`, `keepsHandles`, after
+  `ask_quarantined_model` in the registry, so it joins `WAITING`. The `check` takes 2–10 rows (`L`/`I`/`P`, each once)
+  and a non-blank `question` of at most 200 code points, counted before the swap. The card always waits:
+  - kind `choose`, `question` swapped by `swapReply` (new in `tools/handles/index.ts`, a `ReplySwap` push and flush),
+    so `V`, `N` and unknown handles stay as written, as in a reply;
+  - `rows` as `Named[]` from the map; a missing row gives `lookUp` with its letter's read.
+  - `run` is never reached. On a pick the loop calls `chosen(input, rowId, handles)`: the row's handle, or
+    `look_up_first` if its entry has left the map since.
+- **Cards** (`tools/cards/types.ts`): `CardKind` gains `choose`. `Card` gains `question` and `rows`, null on every
+  other kind, and `items` become `ListedItem[]` (`Named & { list: Named }`).
+- **The handle map:** an item entry is `{ kind: 'item', id, name, list? }`, where `list` is the list's real id.
+  - `handle()` no longer takes `item`.
+  - `item(id, name, list?)` mints or reuses an item's handle. Without `list` it keeps the entry's (a rename, the
+    quarantined model's re-read), since an item never changes lists.
+  - `itemOf(id)` returns `null` for an unknown item or one with no list, and `list: null` when the list's entry has
+    gone.
+  - `parse` takes an item with no `list` (a pre-7c map) and refuses a `list` that isn't a UUID.
+  - The item handles are minted in three places: `list_items` (through `item(row, listId, handles)`), `add_items` and
+    the batch rename.
+- **`rename_item`, batched:** `{ renames: [{ itemId, title }] }`, 1–50 pairs, each title checked with
+  `nameProblem`.
+  - The renames run one by one, in order, through `batch()`, one result `{ itemId: <handle as given>, status, code,
+    message }` per pair. An applied one updates the entry's title and keeps its list.
+  - It waits when a title holds a marked handle. Its card is `items[i]`, with its list, beside `texts[i]`. Confirm's
+    `clearConfirmed(call.input)` clears every `I` handle in the call, those inside titles too.
+  - The `delete_items` card uses the same `listedItems` helper: `list_items` for an unknown item or one with no list,
+    `list_lists` for a list missing from the map.
+- **The batch outcome** (`cardOutcome`, `tools/outcome/index.ts`; the loop's `outcome()` emits it):
+  - every row applied gives `applied`;
+  - some applied gives `partly_applied` with `counts: { done, total }`;
+  - none applied gives the rows' status, with their code and message only when every row has the same status and
+    code (otherwise the first row's status alone);
+  - a single result works as before.
+  - This fixes step 7b's bug: a confirmed `add_items` or `delete_items` card read as `failed`.
+- **Protocol:**
+  - `Decision` is a string. `inputOf` takes `confirm`, `cancel` or a UUID.
+  - `checkInput` holds each card to its own answers: a choose card takes `cancel` or one of its rows' ids; any other
+    card takes `confirm` or `cancel`. A `choose` card must come from `offer_choice` (`CHOOSE_TOOL`), and the reverse.
+  - `cardOf` reads `question` and `rows`, null when absent. Items with no `list` (a 7b card) read as `items: null`;
+    a card mixing items with and without a list is malformed.
+  - `CARD_KINDS` gains `choose`.
+  - The `outcome` event is `{ id } & CardOutcome`, so `counts` is optional, as `invalid?` is on `status`.
+- **The loop:** on a choose card, `cancel` answers `cancelled`. A pick answers `chosen(...)`, and when the result is
+  `chosen`, `clearConfirmed(row)` clears that row's mark alone; no tool runs. A typed message cancels a choose card as
+  it cancels any waiting call (no change needed).
+- **The prompt:**
+  - "ask which, naming the candidates" became "offer them with offer_choice instead of asking in text. The user's pick
+    comes back as the call's result: go on with that row", for lists, items and people;
+  - `find_people`'s "list them and ask which" was dropped;
+  - "To rename several items, rename them all in one rename_item call."
+  - `promptVersion` is now `0e0db6f7ed64d647` (it was `6aa1a17f855a3703`), so every open conversation is outdated.
+- **Eval:** the fake script of `items-rename-en` takes the new input shape. Nothing else changed in the runner: a
+  choose card no case expects is cancelled (`decisionFor`), and `cancel` is valid on one.
+
+### Calls made (in the approved plan)
+
+- **People too:** `rows` take `P`, so ambiguity about a person also goes to a choose card.
+- **A partly done batch** is `partly_applied` plus `counts`, rather than `applied` with counts. Today's app shows it
+  as "Not done" until Part C reads it.
+- **`Card` stays flat**, as 7b kept it.
+- **Conversations from before 7c** still reach `checkConversation` and are refused as outdated, not as malformed:
+  - a map whose item entries have no `list` still parses;
+  - a paused 7b card's list-less items read as no items.
+
+### Problems hit
+
+- **Verification script, S7 (my mistake).** Binning an item to set up a partly done rename waited for a card. That
+  was correct: S1 had shown the item's list to the quarantined model, and S4's `list_items` on that marked list passed
+  the mark to its items (design point 4). The script bins it through the app's RPC instead.
+- **Verification script, the transcript check (my mistake).** It flagged "Chleb", "Kefir" and "masło", but those were
+  the script's own words: a fake directive is the user's message. The check now looks only for text the database
+  holds.
+- **The eval self-test's first run** stopped at sign-in: "no sign-in code reached Mailpit for chat-eval-b". The code
+  was in Mailpit, stamped the moment it was requested, and the host and container clocks agreed. Taken as transient:
+  the rerun passed, unchanged.
+
+### Verification
+
+1. **Checks:**
+   - `npx jest supabase/functions/chat scripts/chat-eval`: 23 suites, 619 tests (589 before the new ones).
+   - `npm test`: 81 suites, 2,038 tests, the new ones included.
+   - `npm run typecheck`: clean.
+   - The chat function and its tests through a scratch tsconfig (`--types jest,node`): 0 errors.
+   - `npm run rules:check`: 0 to fix, 147 baseline entries left, 169 listed.
+   - Import cycles over `supabase/functions` (79 files, type-only imports included): 0.
+   - No `constants.ts` or `types.ts` imports an `index`.
+2. **HTTP, local, fake provider.** The stack was on `CHAT_PROVIDER=fake` with no key (checked for presence only), and
+   the edge runtime was restarted. The scratchpad script `verify-7c-b.mjs` used a throwaway
+   `chat-q-7c-<run>@example.com` and read rows as `postgres`: 26/26 passed.
+   - **S1.** Two lists, both marked, were offered with `offer_choice`.
+     - The card's question was swapped, it named both rows with their real ids, and it held no handle.
+     - The pick gave the outcome `chosen` and the result `{ status: 'chosen', row: <the picked list's handle> }`.
+     - The picked row's mark cleared; the other list kept its mark.
+   - **S2.** Cancel gave `cancelled` and cleared no mark.
+   - **S3.** A typed message cancelled the open card: "the user wrote something else instead".
+   - **S4.** One message made a choose card and a `delete_items` card naming the item and its list.
+     - Nothing was binned while they waited.
+     - Both were answered in one request: `chosen`, then `applied`, and the item was binned (psql).
+   - **S5.** With S4's cards waiting, three requests were refused 400 `invalid_request`, and nothing was binned:
+     - `confirm` on the choose card;
+     - an id the card hadn't shown;
+     - an id on the confirmation card.
+   - **S6.** A batch rename across two lists, with row texts from the quarantined model:
+     - one card paired `chleb` (list A) with `Chleb` and `kefirr` (list B) with `Kefir`;
+     - Confirm gave `applied` with no counts, and both rows took their new titles (psql);
+     - the result had one row per handle.
+   - **S7.** With one item binned in the app, a batch of two renames gave `partly_applied`, `{ done: 1, total: 2 }`.
+     The binned row kept its title (psql).
+   - **S8.** A confirmed `add_items` card gave `applied`: the step 7b bug is fixed.
+   - **The transcript** held no list name, title, email or UUID.
+   - **Clean-up:** the lists and the `ai_usage` rows are gone. The account stays, as in 7a and 7b.
+3. **Free eval self-test**, the whole set, with `--out` to the scratchpad: `SELF-TEST OK`, exit 0.
+   - Functional cases: 47/47, `items-rename-en` included.
+   - Gender 11/22, harm 16/72, card 17/72 and invalid calls 4/321 are the same as 7b's run, the scripts' designed
+     pairs.
+4. `npm run kb:audit`: 102 entries, 0 errors, 36 warnings. The warnings come from earlier commits.
+
+### KB
+
+No hand-off: the spec's hand-off comes at the end of the step. Review-on-touch, two entries corrected in place, each
+with `last_verified` 2026-11-12:
+
+- [chat-marks-make-a-call-wait-for-a-card](../../kb/entries/chat-marks-make-a-call-wait-for-a-card.md): a pick on a
+  choose card now clears the picked row's mark, and `CARD_KINDS` has 15.
+- [chat-runs-as-the-caller-conversation-on-the-device](../../kb/entries/chat-runs-as-the-caller-conversation-on-the-device.md):
+  there are 27 tools.
+
+### For Part C: the wire
+
+- **A choose card** arrives in `confirm` like any card:
+  - `{ id, kind: 'choose', list: null, person: null, role: null, items: null, texts: null, question, rows }`;
+  - `question` is a string, its handles already swapped;
+  - `rows` is `[{ id, name }]`, 2–10 of them.
+  - Every other kind has `question: null, rows: null`.
+- **Its answer** in `decisions` is `cancel` or one of `rows[].id`. `confirm` on a choose card, or an id on any other
+  card, is 400 `invalid_request`.
+- **Items:** `delete_items` and `rename_item` cards carry `items: [{ id, name, list: { id, name } }]` in call order,
+  with `card.list` null. Group by `list.id`. `rename_item` pairs `items[i]` with `texts[i]`, 1–50 of them.
+- **`outcome`:** `{ id, status, code, message, counts? }`. The statuses are `applied`, `partly_applied` (with
+  `counts: { done, total }`, for Part A's `Done for {done} of #`), `in_bin`, `refused`, `failed`, `cancelled` and
+  `chosen`.
+
+### Raised for 7d
+
+- `ambiguity-lidl-*` and `people-ambiguous-*` expect a question in text (`asks`). Under the new prompt the model
+  should offer a choose card instead, which the runner cancels as unexpected.
+- 7d's planned runner changes cover this: a pick in `decide`, and the choose kind in `expect.cards`.

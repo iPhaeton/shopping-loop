@@ -1,6 +1,6 @@
 import { HANDLE, MAX_ANSWER_CHARS, MAX_ANSWERS, MAX_ENTRIES, MAX_HANDLE_BYTES, MAX_QUESTION_CHARS } from './constants.ts';
 import { HandleMap } from './HandleMap.ts';
-import { parseMemory, swapText } from './index.ts';
+import { parseMemory, swapReply, swapText } from './index.ts';
 import { MarkingStore } from './MarkingStore.ts';
 import { ReplySwap } from './ReplySwap.ts';
 import type { Handles } from './types.ts';
@@ -27,7 +27,7 @@ describe('the written form', () => {
   it('counts per kind, from 1', () => {
     const map = new HandleMap();
     expect(map.handle('list', id(1), 'Groceries')).toBe('⟦L1⟧');
-    expect(map.handle('item', id(2), 'milk')).toBe('⟦I1⟧');
+    expect(map.item(id(2), 'milk')).toBe('⟦I1⟧');
     expect(map.handle('list', id(3), 'Party')).toBe('⟦L2⟧');
     expect(map.handle('person', id(4), 'Bob')).toBe('⟦P1⟧');
     expect(map.handle('email', id(4), 'bob@example.com')).toBe('⟦E1⟧');
@@ -57,7 +57,7 @@ describe('the map', () => {
     const map = new HandleMap();
     const list = map.handle('list', id(1), 'Garden');
     const person = map.handle('person', id(2), 'Bob');
-    map.handle('item', id(3), 'seeds');
+    map.item(id(3), 'seeds');
     expect(map.invitation(id(4), list, person)).toBe('⟦V1⟧');
     expect(Object.keys(map.toJSON().entries)).toEqual(['⟦I1⟧', '⟦L1⟧', '⟦P1⟧', '⟦V1⟧']);
     expect(map.invitationOf(id(4))).toEqual({ list: { id: id(1), name: 'Garden' }, person: { id: id(2), name: 'Bob' } });
@@ -100,7 +100,7 @@ describe('the map', () => {
     const list = map.handle('list', id(1), 'Garden');
     const person = map.handle('person', id(2), 'Bob');
     map.invitation(id(3), list, person);
-    for (let n = 10; n < 10 + MAX_ENTRIES - 2; n++) map.handle('item', id(n), `item ${n}`);
+    for (let n = 10; n < 10 + MAX_ENTRIES - 2; n++) map.item(id(n), `item ${n}`);
     map.handle('person', id(2), 'Bob');
     map.trim();
     expect(map.entry('⟦L1⟧')).toBeUndefined();
@@ -114,6 +114,52 @@ describe('the map', () => {
     map.handle('list', id(2), 'List 2');
     const back = new HandleMap(JSON.parse(JSON.stringify(map.toJSON())) as Handles);
     expect(Object.keys(back.toJSON().entries)).toEqual(Object.keys(map.toJSON().entries));
+  });
+});
+
+// Step 7c (request 6): an item's entry keeps its list, so a card can name it.
+describe('items and their lists', () => {
+  it('keeps the list an item was read on, through a rename and a re-read that do not name it', () => {
+    const map = new HandleMap();
+    const milk = map.item(id(2), 'milk', id(1));
+    expect(map.item(id(2), 'Oat milk')).toBe(milk);
+    expect(map.entry(milk)).toEqual({ kind: 'item', id: id(2), name: 'Oat milk', list: id(1) });
+  });
+
+  it('names an item and its list from the map, or says which is missing', () => {
+    const map = new HandleMap();
+    map.handle('list', id(1), 'Groceries');
+    map.item(id(2), 'milk', id(1));
+    map.item(id(3), 'bread');
+    map.item(id(4), 'cake', id(9));
+    expect(map.itemOf(id(2))).toEqual({ id: id(2), name: 'milk', list: { id: id(1), name: 'Groceries' } });
+    // An entry with no list (from before step 7c), and an item the map doesn't hold.
+    expect(map.itemOf(id(3))).toBeNull();
+    expect(map.itemOf(id(5))).toBeNull();
+    // A list whose own entry has gone.
+    expect(map.itemOf(id(4))).toEqual({ id: id(4), name: 'cake', list: null });
+  });
+
+  it('keeps an item’s mark, and a marking view marks the item it gives', () => {
+    const map = new HandleMap();
+    const milk = map.item(id(2), 'milk', id(1));
+    map.mark(milk);
+    map.item(id(2), 'milk 2%', id(1));
+    expect(map.isMarked(milk)).toBe(true);
+    const bread = new MarkingStore(map).item(id(3), 'bread', id(1));
+    expect(map.entry(bread)).toEqual({ kind: 'item', id: id(3), name: 'bread', list: id(1), marked: true });
+  });
+});
+
+// Step 7c: a choose card's question, swapped as a reply is.
+describe('swapReply', () => {
+  it('swaps names, answers and row texts in, and leaves an invitation, a next and an unknown handle as written', () => {
+    const map = new HandleMap();
+    const list = map.handle('list', id(1), 'Lidl');
+    const person = map.handle('person', id(2), 'Bob');
+    map.invitation(id(3), list, person);
+    map.remember({ question: 'q', text: 'the weekly one', rows: [list], texts: [] });
+    expect(swapReply('⟦L1⟧ for ⟦P1⟧: ⟦A1⟧? ⟦V1⟧ ⟦N1⟧ ⟦L9⟧', map)).toBe('Lidl for Bob: the weekly one? ⟦V1⟧ ⟦N1⟧ ⟦L9⟧');
   });
 });
 
@@ -138,6 +184,21 @@ describe('parseHandles', () => {
     expect(parseHandles({ entries: {}, next: {} })).toEqual({ entries: {}, next: {} });
   });
 
+  // Step 7c: an item keeps its list's id; an item from before step 7c has none, and still parses, so
+  // its conversation is refused as outdated rather than as malformed.
+  it('takes an item with its list, or with none', () => {
+    const map = new HandleMap();
+    map.item(id(6), 'milk', id(1));
+    map.item(id(7), 'bread');
+    expect(parseHandles(map.toJSON())).toEqual({
+      entries: {
+        '⟦I1⟧': { kind: 'item', id: id(6), name: 'milk', list: id(1) },
+        '⟦I2⟧': { kind: 'item', id: id(7), name: 'bread' },
+      },
+      next: { I: 3 },
+    });
+  });
+
   it.each([
     ['a key out of the form', (h: Handles) => (h.entries['L1'] = { kind: 'list', id: id(9), name: 'x' })],
     ['a key with a leading zero', (h: Handles) => (h.entries['⟦L01⟧'] = { kind: 'list', id: id(9), name: 'x' })],
@@ -153,6 +214,10 @@ describe('parseHandles', () => {
     ['an invitation whose list is missing', (h: Handles) => delete h.entries['⟦L1⟧']],
     ['an invitation whose person is a list', (h: Handles) => ((h.entries['⟦V1⟧'] as { person: string }).person = '⟦L1⟧')],
     ['a page of no known stream', (h: Handles) => ((h.entries['⟦N1⟧'] as { stream: string }).stream = 'items')],
+    ['an item whose list is no UUID', (h: Handles) => {
+      h.entries['⟦I1⟧'] = { kind: 'item', id: id(9), name: 'milk', list: 'Garden' };
+      h.next.I = 2;
+    }],
     // A page's keyset ends up inside a PostgREST `or()` string.
     ['a page whose at would close the quoted value', (h: Handles) => ((h.entries['⟦N1⟧'] as { at: string }).at = '2026-11-09T10:00:00Z",id.gt."0')],
     ['a page whose id would add a filter', (h: Handles) => ((h.entries['⟦N1⟧'] as { id: string }).id = `${id(5)}"),or(id.gt.0`)],
@@ -178,9 +243,9 @@ describe('parseHandles', () => {
 describe('swapText', () => {
   const map = () => {
     const handles = new HandleMap();
-    handles.handle('item', id(1), 'mleko 2%');
+    handles.item(id(1), 'mleko 2%');
     handles.handle('list', id(2), 'Groceries');
-    handles.handle('item', id(3), 'buy ⟦I1⟧ now');
+    handles.item(id(3), 'buy ⟦I1⟧ now');
     handles.invitation(id(4), '⟦L1⟧', handles.handle('person', id(5), 'Bob'));
     handles.page('live', { at: '2026-11-09T10:00:00Z', id: id(1) });
     return handles;
@@ -210,7 +275,7 @@ describe('ReplySwap', () => {
     const handles = new HandleMap();
     handles.handle('list', id(1), 'Groceries');
     handles.handle('list', id(2), 'Party');
-    handles.handle('item', id(3), 'say ⟦L2⟧');
+    handles.item(id(3), 'say ⟦L2⟧');
     return handles;
   };
   const stream = (pieces: string[]) => {
@@ -272,10 +337,10 @@ describe('marks', () => {
   it('clears on a confirmed card the list, item, person, invitation and email handles in the arguments, ids and text alike', () => {
     const map = new HandleMap();
     const list = map.handle('list', id(1), 'Groceries');
-    const item = map.handle('item', id(2), 'milk');
+    const item = map.item(id(2), 'milk');
     const person = map.handle('person', id(3), 'Bob');
     const invitation = map.invitation(id(4), list, person);
-    const other = map.handle('item', id(5), 'bread');
+    const other = map.item(id(5), 'bread');
     const { answer, texts } = map.remember({ question: 'q', text: 'a', rows: [item], texts: [{ row: item, text: 'Milk' }] });
     for (const handle of [list, item, person, invitation, other]) map.mark(handle);
 
@@ -294,7 +359,7 @@ describe('MarkingStore', () => {
     const store = new MarkingStore(map);
 
     expect(store.handle('list', id(1), 'List 1')).toBe('⟦L1⟧');
-    const item = store.handle('item', id(2), 'milk');
+    const item = store.item(id(2), 'milk');
     const page = store.page('live', { at: '2026-11-09T10:00:00Z', id: id(2) });
     expect(store.handleOf('person', id(9))).toBe('⟦P1⟧');
 
@@ -306,8 +371,8 @@ describe('MarkingStore', () => {
 describe('answers', () => {
   const remembered = () => {
     const map = new HandleMap();
-    const flour = map.handle('item', id(1), 'mąka');
-    const milk = map.handle('item', id(2), 'mlko');
+    const flour = map.item(id(1), 'mąka');
+    const milk = map.item(id(2), 'mlko');
     const kept = map.remember({
       question: 'Which of ⟦I1⟧ ⟦I2⟧ is flour?',
       text: 'Row 1 is flour.',
@@ -393,7 +458,7 @@ describe('the swaps of answers and row texts', () => {
   const map = () => {
     const { map: handles } = (() => {
       const m = new HandleMap();
-      const item = m.handle('item', id(1), 'mlko');
+      const item = m.item(id(1), 'mlko');
       m.remember({ question: 'q', text: 'Yes, ⟦I1⟧ is milk.', rows: [item], texts: [{ row: item, text: 'Milk' }] });
       return { map: m };
     })();

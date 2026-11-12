@@ -1,5 +1,6 @@
 import { HANDLE } from './constants.ts';
 import { HandleMap } from './HandleMap.ts';
+import { ReplySwap } from './ReplySwap.ts';
 import type { Answer, HandleStore, Handles, Letter, Swapped } from './types.ts';
 
 /**
@@ -33,4 +34,14 @@ export function swapText(text: string, handles: HandleStore): Swapped {
     return handle;
   });
   return problem ?? { text: swapped, marked };
+}
+
+/**
+ * A whole text with its handles swapped as in a reply (design point 7): names, answers and row texts
+ * in; `V`, `N` and handles the map doesn't hold left as written. For text the model writes for the
+ * user that isn't streamed: a choose card's question (step 7c).
+ */
+export function swapReply(text: string, handles: HandleStore): string {
+  const swap = new ReplySwap(handles);
+  return swap.push(text) + swap.flush();
 }

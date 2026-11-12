@@ -6,9 +6,11 @@ import { FAILURES, MAX_CONVERSATION_BYTES } from '../protocol/constants.ts';
 import { conversationBytes } from '../protocol/index.ts';
 import type { ChatRequest, Conversation, Emit, FailureCode, Pending, PendingCall, ToolResult } from '../protocol/types.ts';
 import { lookUpFirst } from '../tools/cards/index.ts';
+import { chosen } from '../tools/choose/index.ts';
 import { HandleMap } from '../tools/handles/HandleMap.ts';
 import { ReplySwap } from '../tools/handles/ReplySwap.ts';
 import { SESSION_REVOKED_MESSAGE } from '../tools/outcome/constants.ts';
+import { cardOutcome } from '../tools/outcome/index.ts';
 import { SessionRevoked } from '../tools/outcome/SessionRevoked.ts';
 import type { QuarantinedQuestion, QuarantinedReply } from '../tools/tool/types.ts';
 import type { DeviceAction, Resolution } from '../tools/types.ts';
@@ -83,6 +85,11 @@ export async function admit(args: {
  * the user confirms it. **Confirming clears marks** (step 7b, design point 4): the list, item, person,
  * invitation and email handles in the call's arguments, before it runs. Cancelling, a typed message
  * and the end of a turn clear none, so marks last across turns.
+ *
+ * **A choose card** (step 7c, design point 11) waits the same way, beside any confirmation cards of
+ * the same message. Its answer is a row's real id or `cancel`: a pick answers the call with that
+ * row's handle (`chosen`) and clears that row's mark alone; no tool runs. **A card's outcome** is
+ * `cardOutcome`'s: a batch's rows give one answer, `partly_applied` with counts when only some landed.
  *
  * **Size:** before `done`, a conversation over `MAX_CONVERSATION_BYTES` adds `error
  * conversation_full`, and the next message is refused (`checkConversation`).
@@ -172,13 +179,19 @@ export async function runTurn(args: {
     const decided = new Map<string, ToolResult>();
     for (const call of pending.calls) {
       let result: ToolResult;
-      const confirmed = request.input.decisions[call.id] === 'confirm';
+      const decision = request.input.decisions[call.id];
+      const confirmed = decision === 'confirm';
       // The user chose these rows on the card: their marks clear before the call runs again.
       if (confirmed) handles.clearConfirmed(call.input);
       const resolution: Resolution | null = confirmed
         ? args.resolve({ id: call.id, name: call.name, input: call.input }, handles)
         : null;
-      if (resolution && !resolution.ok) {
+      if (call.card.kind === 'choose' && decision !== 'cancel') {
+        // The user picked this row: its handle answers the call, and its mark alone clears.
+        const content = chosen(call.input, decision, handles);
+        if (content.status === 'chosen') handles.clearConfirmed(content.row);
+        result = { callId: call.id, content, isError: false };
+      } else if (resolution && !resolution.ok) {
         result = refusal(resolution);
       } else if (resolution) {
         try {
@@ -367,13 +380,7 @@ function refusal({ call, content, isError }: Extract<Resolution, { ok: false }>)
 }
 
 function outcome(emit: Emit, { callId, content, isError }: ToolResult) {
-  const said = (content ?? {}) as { status?: unknown; code?: unknown; message?: unknown };
-  const status = !isError && typeof said.status === 'string' ? said.status : 'failed';
-  emit({ type: 'outcome', data: { id: callId, status, code: text(said.code), message: text(said.message) } });
-}
-
-function text(value: unknown): string | null {
-  return typeof value === 'string' ? value : null;
+  emit({ type: 'outcome', data: { id: callId, ...cardOutcome(content, isError) } });
 }
 
 function sendAction(emit: Emit, { id, name, args: input }: DeviceAction) {

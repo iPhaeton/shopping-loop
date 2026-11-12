@@ -1,6 +1,7 @@
 import type { ToolCall, ToolSpec } from '../adapters/types.ts';
 import { getAccount } from './account.ts';
 import type { Waiting } from './cards/types.ts';
+import { offerChoice } from './choose/index.ts';
 import { openScreen, openSitePage, setSort, setTheme } from './device/index.ts';
 import { HANDLE } from './handles/constants.ts';
 import { MarkingStore } from './handles/MarkingStore.ts';
@@ -38,7 +39,8 @@ import type { Ran, Resolution, Resolved } from './types.ts';
  * into a list. Everything else runs at once.
  *
  * `ask_quarantined_model` (step 7b) is the one tool that calls the quarantined model. It sits before
- * the device tools.
+ * the device tools, and so does `offer_choice` (step 7c, design point 11), whose call always waits on
+ * a choose card: the user picks one of the rows the model offers, or none.
  */
 // deno-lint-ignore no-explicit-any
 const TOOLS: Tool<any>[] = [
@@ -64,6 +66,7 @@ const TOOLS: Tool<any>[] = [
   unblockPerson,
   getAccount,
   askQuarantinedModel,
+  offerChoice,
   setTheme,
   setSort,
   openScreen,
@@ -74,7 +77,7 @@ export function toolSpecs(): ToolSpec[] {
   return TOOLS.map(({ spec }) => spec);
 }
 
-/** The tools whose calls can wait for the user's tap: every one with a `card`. */
+/** The tools whose calls can wait for the user's tap: every one with a `card`, `offer_choice` included. */
 export const WAITING: readonly string[] = TOOLS.filter(({ card }) => card).map(({ spec }) => spec.name);
 
 /**

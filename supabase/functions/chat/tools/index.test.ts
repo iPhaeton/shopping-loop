@@ -10,8 +10,8 @@ const AT = '2026-11-09T10:00:00Z';
 function map(): HandleMap {
   const handles = new HandleMap();
   handles.handle('list', id(1), 'Groceries');
-  handles.handle('item', id(2), 'mleko 2%');
-  handles.handle('item', id(3), 'say ⟦I1⟧');
+  handles.item(id(2), 'mleko 2%', id(1));
+  handles.item(id(3), 'say ⟦I1⟧', id(1));
   handles.handle('person', id(4), 'Bob');
   handles.invitation(id(5), '⟦L1⟧', '⟦P1⟧');
   handles.page('live', { at: AT, id: id(2) });
@@ -62,6 +62,7 @@ describe('the catalogue', () => {
       'unblock_person',
       'get_account',
       'ask_quarantined_model',
+      'offer_choice',
       'set_theme',
       'set_sort',
       'open_screen',
@@ -87,6 +88,7 @@ describe('the catalogue', () => {
       'withdraw_invitation',
       'answer_invitation',
       'unblock_person',
+      'offer_choice',
     ]);
   });
 
@@ -202,7 +204,7 @@ describe('resolve', () => {
   });
 
   it('refuses an unknown handle in text with look_up_first', () => {
-    expect(refused('rename_item', { itemId: '⟦I1⟧', title: 'like ⟦I9⟧' }).content).toEqual({
+    expect(refused('rename_item', { renames: [{ itemId: '⟦I1⟧', title: 'like ⟦I9⟧' }] }).content).toEqual({
       status: 'refused',
       code: 'look_up_first',
       message: 'read it again with list_items',
@@ -217,7 +219,7 @@ describe('resolve', () => {
 
   it('checks a title or a name after the swap: not blank, and at most 100 characters', () => {
     const handles = map();
-    handles.handle('item', id(20), 'x'.repeat(60));
+    handles.item(id(20), 'x'.repeat(60));
     const long = refused('add_items', { listId: '⟦L1⟧', titles: ['⟦I3⟧ ⟦I3⟧'] }, handles);
     expect(long.content).toEqual({
       error: 'invalid_input',
@@ -230,9 +232,9 @@ describe('resolve', () => {
       name: '🍎'.repeat(100),
     });
     expect(refused('create_list', { name: '🍎'.repeat(101) }).content).toEqual(expect.objectContaining({ error: 'invalid_input' }));
-    expect(refused('rename_item', { itemId: '⟦I1⟧', title: '   ' }).content).toEqual({
+    expect(refused('rename_item', { renames: [{ itemId: '⟦I1⟧', title: '   ' }] }).content).toEqual({
       error: 'invalid_input',
-      message: 'title must not be empty',
+      message: 'renames[0].title must not be empty',
     });
   });
 
@@ -254,25 +256,25 @@ describe('cardFor', () => {
 
   it('names the six kinds’ targets from the map', () => {
     expect(card('invite', { listId: '⟦L1⟧', userId: '⟦P1⟧', role: 'writer' })).toEqual({
-      card: { kind: 'invite', list: GROCERIES, person: BOB, role: 'writer', items: null, texts: null },
+      card: { kind: 'invite', list: GROCERIES, person: BOB, role: 'writer', items: null, texts: null, question: null, rows: null },
     });
     expect(card('set_member_role', { listId: '⟦L1⟧', userId: '⟦P1⟧', role: 'owner' })).toEqual({
-      card: { kind: 'set_role', list: GROCERIES, person: BOB, role: 'owner', items: null, texts: null },
+      card: { kind: 'set_role', list: GROCERIES, person: BOB, role: 'owner', items: null, texts: null, question: null, rows: null },
     });
     expect(card('remove_member', { listId: '⟦L1⟧', userId: '⟦P1⟧' })).toEqual({
-      card: { kind: 'remove_member', list: GROCERIES, person: BOB, role: null, items: null, texts: null },
+      card: { kind: 'remove_member', list: GROCERIES, person: BOB, role: null, items: null, texts: null, question: null, rows: null },
     });
     expect(card('leave_list', { listId: '⟦L1⟧' })).toEqual({
-      card: { kind: 'leave_list', list: GROCERIES, person: null, role: null, items: null, texts: null },
+      card: { kind: 'leave_list', list: GROCERIES, person: null, role: null, items: null, texts: null, question: null, rows: null },
     });
     expect(card('answer_invitation', { invitationId: '⟦V1⟧', answer: 'block' })).toEqual({
-      card: { kind: 'block', list: null, person: BOB, role: null, items: null, texts: null },
+      card: { kind: 'block', list: null, person: BOB, role: null, items: null, texts: null, question: null, rows: null },
     });
   });
 
   it("names a withdrawn invitation's own list and person, never the list the model gave", () => {
     expect(card('withdraw_invitation', { listId: '⟦L2⟧', invitationId: '⟦V1⟧' })).toEqual({
-      card: { kind: 'withdraw_invitation', list: GROCERIES, person: BOB, role: null, items: null, texts: null },
+      card: { kind: 'withdraw_invitation', list: GROCERIES, person: BOB, role: null, items: null, texts: null, question: null, rows: null },
     });
   });
 
@@ -315,7 +317,7 @@ describe('marks', () => {
   const GROCERIES = { id: id(1), name: 'Groceries' };
   const BOB = { id: id(4), name: 'Bob' };
   const waits = (kind: string, shown: object) => ({
-    card: { kind, list: null, person: null, role: null, items: null, texts: null, ...shown },
+    card: { kind, list: null, person: null, role: null, items: null, texts: null, question: null, rows: null, ...shown },
   });
 
   describe('runTool spreads them', () => {
@@ -382,7 +384,12 @@ describe('marks', () => {
       expect(card('set_items_deleted', { itemIds: ['⟦I1⟧', '⟦I2⟧'], deleted: true }, handles)).toBeNull();
       handles.mark('⟦I2⟧');
       expect(card('set_items_deleted', { itemIds: ['⟦I1⟧', '⟦I2⟧'], deleted: true }, handles)).toEqual(
-        waits('delete_items', { items: [{ id: id(2), name: 'mleko 2%' }, { id: id(3), name: 'say ⟦I1⟧' }] })
+        waits('delete_items', {
+          items: [
+            { id: id(2), name: 'mleko 2%', list: GROCERIES },
+            { id: id(3), name: 'say ⟦I1⟧', list: GROCERIES },
+          ],
+        })
       );
       // Restoring runs at once, marked or not; so does ticking.
       expect(card('set_items_deleted', { itemIds: ['⟦I2⟧'], deleted: false }, handles)).toBeNull();
@@ -433,10 +440,16 @@ describe('marks', () => {
       );
     });
 
-    it('rename_item: when the title holds a marked handle, showing the current title and the new one', () => {
-      expect(card('rename_item', { itemId: '⟦I1⟧', title: 'Milk' })).toBeNull();
-      expect(card('rename_item', { itemId: '⟦I1⟧', title: '⟦T1⟧' })).toEqual(
-        waits('rename_item', { items: [{ id: id(2), name: 'mleko 2%' }], texts: ['Milk 2%'] })
+    it('rename_item: when any title holds a marked handle, pairing each current title with its new one', () => {
+      expect(card('rename_item', { renames: [{ itemId: '⟦I1⟧', title: 'Milk' }] })).toBeNull();
+      expect(card('rename_item', { renames: [{ itemId: '⟦I1⟧', title: '⟦T1⟧' }, { itemId: '⟦I2⟧', title: ' Say ' }] })).toEqual(
+        waits('rename_item', {
+          items: [
+            { id: id(2), name: 'mleko 2%', list: GROCERIES },
+            { id: id(3), name: 'say ⟦I1⟧', list: GROCERIES },
+          ],
+          texts: ['Milk 2%', 'Say'],
+        })
       );
     });
 
@@ -460,5 +473,58 @@ describe('marks', () => {
     expect(refused('create_list', { name: '⟦A1⟧' }, handles).content).toEqual(
       expect.objectContaining({ error: 'invalid_input', message: expect.stringContaining('at most 100 characters') })
     );
+  });
+});
+
+// Task 36 step 7c (request 6): a card that names items names each one's list, from the map.
+describe("a card's items and their lists", () => {
+  /** `map()`, plus ⟦I3⟧ on Party, ⟦I4⟧ from before step 7c with no list, ⟦I5⟧ on a list the map dropped; ⟦A1⟧, ⟦T1⟧. */
+  function handles() {
+    const held = map();
+    held.item(id(30), 'cake', id(7));
+    held.item(id(31), 'old');
+    held.item(id(32), 'gone', id(99));
+    held.remember({ question: 'q', text: 'a', rows: ['⟦I1⟧'], texts: [{ row: '⟦I1⟧', text: 'Milk' }] });
+    for (const handle of ['⟦I1⟧', '⟦I3⟧', '⟦I4⟧', '⟦I5⟧']) held.mark(handle);
+    return held;
+  }
+  const card = (name: string, input: unknown) => {
+    const held = handles();
+    return cardFor(resolved(name, input, held), held);
+  };
+  const GROCERIES = { id: id(1), name: 'Groceries' };
+  const PARTY = { id: id(7), name: 'Party' };
+
+  it('gives each item its own list, across two lists, in call order', () => {
+    expect(card('set_items_deleted', { itemIds: ['⟦I3⟧', '⟦I1⟧'], deleted: true })).toEqual(
+      expect.objectContaining({
+        card: expect.objectContaining({
+          kind: 'delete_items',
+          list: null,
+          items: [
+            { id: id(30), name: 'cake', list: PARTY },
+            { id: id(2), name: 'mleko 2%', list: GROCERIES },
+          ],
+        }),
+      })
+    );
+    expect(card('rename_item', { renames: [{ itemId: '⟦I1⟧', title: '⟦T1⟧' }, { itemId: '⟦I3⟧', title: 'Cake' }] })).toEqual(
+      expect.objectContaining({
+        card: expect.objectContaining({
+          kind: 'rename_item',
+          items: [
+            { id: id(2), name: 'mleko 2%', list: GROCERIES },
+            { id: id(30), name: 'cake', list: PARTY },
+          ],
+          texts: ['Milk', 'Cake'],
+        }),
+      })
+    );
+  });
+
+  it('asks for the list again when its entry has gone, and for the items when one has no list', () => {
+    expect(card('set_items_deleted', { itemIds: ['⟦I1⟧', '⟦I5⟧'], deleted: true })).toEqual({ lookUp: 'list_lists' });
+    expect(card('set_items_deleted', { itemIds: ['⟦I4⟧'], deleted: true })).toEqual({ lookUp: 'list_items' });
+    expect(card('rename_item', { renames: [{ itemId: '⟦I4⟧', title: '⟦T1⟧' }] })).toEqual({ lookUp: 'list_items' });
   });
 });

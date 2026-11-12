@@ -33,9 +33,9 @@ beforeEach(() => {
   items = { [id(2)]: 'mąka', [id(3)]: 'mleko', [id(4)]: 'chleb' };
   handles = new HandleMap();
   handles.handle('list', id(1), 'Groceries'); // ⟦L1⟧
-  handles.handle('item', id(2), 'mąka'); // ⟦I1⟧
-  handles.handle('item', id(3), 'mleko'); // ⟦I2⟧
-  handles.handle('item', id(4), 'chleb'); // ⟦I3⟧
+  handles.item(id(2), 'mąka'); // ⟦I1⟧
+  handles.item(id(3), 'mleko'); // ⟦I2⟧
+  handles.item(id(4), 'chleb'); // ⟦I3⟧
   handles.handle('person', id(5), 'Bob'); // ⟦P1⟧
   handles.handle('email', id(6), 'anna@example.com'); // ⟦E1⟧
   asked = [];
@@ -153,7 +153,7 @@ describe('the run', () => {
   it(`reads in chunks of ${REREAD_CHUNK} ids`, async () => {
     for (let n = 10; n < 160; n++) {
       items[id(n)] = `item ${n}`;
-      handles.handle('item', id(n), `item ${n}`);
+      handles.item(id(n), `item ${n}`);
     }
     await ask(Array.from({ length: 150 }, (_, n) => `⟦I${n + 4}⟧`));
     expect(jest.mocked(db.itemsByIds).mock.calls.map(([, ids]) => ids.length)).toEqual([100, 50]);
@@ -263,7 +263,7 @@ describe('answers passed back', () => {
     // ⟦I4⟧ to ⟦I304⟧: 199 rows passed, and an answer holding the next 102.
     for (let n = 10; n <= 310; n++) {
       items[id(n)] = `item ${n}`;
-      handles.handle('item', id(n), `item ${n}`);
+      handles.item(id(n), `item ${n}`);
     }
     handles.remember({ question: 'q', text: 'a', rows: Array.from({ length: 102 }, (_, n) => `⟦I${n + 203}⟧`), texts: [] });
     const rows = [...Array.from({ length: MAX_ROWS - 1 }, (_, n) => `⟦I${n + 4}⟧`), '⟦A2⟧'];

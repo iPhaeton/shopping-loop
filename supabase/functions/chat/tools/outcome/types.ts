@@ -15,3 +15,15 @@ export type WriteStatus = {
   code: string | null;
   message: string | null;
 };
+
+/**
+ * What a decided card's call did, as its `outcome` event tells the app (task 36 step 6; step 7c for a
+ * batch): a single write's `status`, `code` and `message`, or `cancelled`, `chosen` or `failed`. A
+ * batch partly done is `partly_applied`, with `counts`: how many of its rows were applied, of how many.
+ */
+export type CardOutcome = {
+  status: string;
+  code: string | null;
+  message: string | null;
+  counts?: { done: number; total: number };
+};

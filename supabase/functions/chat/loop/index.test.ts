@@ -475,6 +475,8 @@ describe('confirmation cards', () => {
     role: 'reader',
     items: null,
     texts: null,
+    question: null,
+    rows: null,
   };
   const REMOVE_CARD = {
     id: 'c4',
@@ -484,6 +486,8 @@ describe('confirmation cards', () => {
     role: null,
     items: null,
     texts: null,
+    question: null,
+    rows: null,
   };
   const APPLIED = { status: 'applied', code: null, message: null };
 
@@ -740,7 +744,7 @@ describe('handles', () => {
   const HANDLES = (() => {
     const map = new HandleMap();
     map.handle('list', LIST, 'Groceries');
-    map.handle('item', ITEM, 'milk');
+    map.item(ITEM, 'milk');
     return map.toJSON();
   })();
 
@@ -962,9 +966,9 @@ describe('marks', () => {
   const HANDLES = () => {
     const map = new HandleMap();
     map.handle('list', LIST, 'Groceries');
-    map.handle('item', item(1), 'mąka');
-    map.handle('item', item(2), 'mleko');
-    map.handle('item', item(3), 'chleb');
+    map.item(item(1), 'mąka', LIST);
+    map.item(item(2), 'mleko', LIST);
+    map.item(item(3), 'chleb', LIST);
     map.mark('⟦I1⟧');
     map.mark('⟦I2⟧');
     map.remember({ question: 'q', text: 'a', rows: ['⟦I1⟧'], texts: [{ row: '⟦I2⟧', text: 'Mleko' }] });
@@ -972,7 +976,8 @@ describe('marks', () => {
   };
   const at = (id: string, name: string, input: unknown): ToolCall => ({ id, name, input });
   const BIN = at('c1', 'set_items_deleted', { itemIds: ['⟦I1⟧', '⟦I3⟧'], deleted: true });
-  const FIX = at('c1', 'rename_item', { itemId: '⟦I3⟧', title: '⟦T1⟧' });
+  const FIX = at('c1', 'rename_item', { renames: [{ itemId: '⟦I3⟧', title: '⟦T1⟧' }] });
+  const GROCERIES = { id: LIST, name: 'Groceries' };
   const markOf = (conversation: Conversation | undefined, handle: string) => conversation?.handles?.entries[handle]?.marked === true;
 
   function database() {
@@ -1008,10 +1013,12 @@ describe('marks', () => {
             person: null,
             role: null,
             items: [
-              { id: item(1), name: 'mąka' },
-              { id: item(3), name: 'chleb' },
+              { id: item(1), name: 'mąka', list: GROCERIES },
+              { id: item(3), name: 'chleb', list: GROCERIES },
             ],
             texts: null,
+            question: null,
+            rows: null,
           },
         ],
       },
@@ -1067,7 +1074,7 @@ describe('marks', () => {
     const { adapter, db, first } = await paused(FIX);
     expect(first.events.find((event) => event.type === 'confirm')).toEqual({
       type: 'confirm',
-      data: { calls: [expect.objectContaining({ kind: 'rename_item', items: [{ id: item(3), name: 'chleb' }], texts: ['Mleko'] })] },
+      data: { calls: [expect.objectContaining({ kind: 'rename_item', items: [{ id: item(3), name: 'chleb', list: GROCERIES }], texts: ['Mleko'] })] },
     });
     const second = await turn({ adapter, resolve: db.resolve, runTool: db.runTool, cardFor, conversation: first.done!.conversation, decisions: { c1: 'confirm' } });
     expect(db.rpc).toHaveBeenCalledWith('rename_item', { p_item_id: item(3), p_title: 'Mleko' });
@@ -1077,8 +1084,207 @@ describe('marks', () => {
   });
 
   it('leave a write of plain text to run at once', async () => {
-    const { first, db } = await paused(at('c1', 'rename_item', { itemId: '⟦I1⟧', title: 'Flour' }));
+    const { first, db } = await paused(at('c1', 'rename_item', { renames: [{ itemId: '⟦I1⟧', title: 'Flour' }] }));
     expect(first.events.some((event) => event.type === 'confirm')).toBe(false);
     expect(db.rpc).toHaveBeenCalledWith('rename_item', { p_item_id: item(1), p_title: 'Flour' });
+  });
+});
+
+// Task 36 step 7c: choose cards (design point 11), and a batch's one outcome.
+describe('choose cards', () => {
+  const LIDL_A = '0b6f6d3e-6a43-4a8c-9a59-00000000000a';
+  const LIDL_B = '0b6f6d3e-6a43-4a8c-9a59-00000000000b';
+  const BREAD = '7c1d2e3f-4a5b-4c6d-8e7f-000000000001';
+  /** ⟦L1⟧ Lidl weekly shop and ⟦L2⟧ Lidl cabin trip, both marked; ⟦I1⟧ bread on ⟦L1⟧, marked. */
+  const HANDLES = () => {
+    const map = new HandleMap();
+    map.handle('list', LIDL_A, 'Lidl weekly shop');
+    map.handle('list', LIDL_B, 'Lidl cabin trip');
+    map.item(BREAD, 'bread', LIDL_A);
+    for (const handle of ['⟦L1⟧', '⟦L2⟧', '⟦I1⟧']) map.mark(handle);
+    return map.toJSON();
+  };
+  const at = (id: string, name: string, input: unknown): ToolCall => ({ id, name, input });
+  const CHOOSE = at('c1', 'offer_choice', { question: 'Which ⟦L1⟧?', rows: ['⟦L1⟧', '⟦L2⟧'] });
+  const BIN = at('c2', 'set_items_deleted', { itemIds: ['⟦I1⟧'], deleted: true });
+  const CHOOSE_CARD = {
+    id: 'c1',
+    kind: 'choose',
+    list: null,
+    person: null,
+    role: null,
+    items: null,
+    texts: null,
+    question: 'Which Lidl weekly shop?',
+    rows: [
+      { id: LIDL_A, name: 'Lidl weekly shop' },
+      { id: LIDL_B, name: 'Lidl cabin trip' },
+    ],
+  };
+  const markOf = (conversation: Conversation | undefined, handle: string) => conversation?.handles?.entries[handle]?.marked === true;
+
+  function database() {
+    const rpc = jest.fn(async (_fn: string, _args?: object) => ({ data: null, error: null, status: 204 }));
+    return { ...registryOver({ rpc, from: jest.fn() }), rpc };
+  }
+
+  async function paused(calls: ToolCall[]) {
+    const { adapter, seen } = scripted([{ stop: 'tools', calls }, { stop: 'done', text: 'Done.' }, { stop: 'done' }]);
+    const db = database();
+    const first = await turn({ adapter, ...db, cardFor, conversation: conversationOf({ transcript: [], handles: HANDLES() }) });
+    return { adapter, seen, db, first };
+  }
+
+  const resume = (from: Awaited<ReturnType<typeof paused>>, input: { decisions?: Record<string, string>; text?: string }) =>
+    turn({
+      adapter: from.adapter,
+      resolve: from.db.resolve,
+      runTool: from.db.runTool,
+      cardFor,
+      conversation: from.first.done!.conversation,
+      decisions: input.decisions as Record<string, 'confirm' | 'cancel'> | undefined,
+      text: input.text,
+    });
+
+  it('pause the turn on a card naming each row from the map, the question swapped as a reply', async () => {
+    const { first, db } = await paused([CHOOSE]);
+    expect(first.events.find(({ type }) => type === 'confirm')).toEqual({ type: 'confirm', data: { calls: [CHOOSE_CARD] } });
+    expect(first.done?.conversation.pending?.calls).toEqual([{ id: 'c1', name: 'offer_choice', input: CHOOSE.input, card: CHOOSE_CARD }]);
+    expect(db.rpc).not.toHaveBeenCalled();
+  });
+
+  it("answer a pick with the row's handle and clear that row's mark alone; the model goes on", async () => {
+    const from = await paused([CHOOSE]);
+    const second = await resume(from, { decisions: { c1: LIDL_B } });
+
+    expect(second.events[0]).toEqual({ type: 'outcome', data: { id: 'c1', status: 'chosen', code: null, message: null } });
+    expect(from.seen[1]).toEqual([
+      { kind: 'results', results: [{ callId: 'c1', content: { status: 'chosen', row: '⟦L2⟧' }, isError: false }] },
+    ]);
+    expect(markOf(second.done?.conversation, '⟦L2⟧')).toBe(false);
+    expect(markOf(second.done?.conversation, '⟦L1⟧')).toBe(true);
+    expect(from.db.rpc).not.toHaveBeenCalled();
+  });
+
+  it('answer Cancel, or a message typed instead, with cancelled, clearing no mark', async () => {
+    const cancelled = await paused([CHOOSE]);
+    const second = await resume(cancelled, { decisions: { c1: 'cancel' } });
+    expect(second.events[0]).toEqual({ type: 'outcome', data: { id: 'c1', status: 'cancelled', code: null, message: 'the user cancelled' } });
+    expect(['⟦L1⟧', '⟦L2⟧'].map((handle) => markOf(second.done?.conversation, handle))).toEqual([true, true]);
+
+    const typed = await paused([CHOOSE]);
+    const third = await resume(typed, { text: 'the weekly one' });
+    expect(third.events[0]).toEqual({
+      type: 'outcome',
+      data: { id: 'c1', status: 'cancelled', code: null, message: 'the user wrote something else instead' },
+    });
+    expect(['⟦L1⟧', '⟦L2⟧'].map((handle) => markOf(third.done?.conversation, handle))).toEqual([true, true]);
+  });
+
+  it('wait beside a confirmation card of the same message, both answered in one request', async () => {
+    const from = await paused([CHOOSE, BIN]);
+    const confirm = from.first.events.find(({ type }) => type === 'confirm');
+    expect(confirm).toEqual({
+      type: 'confirm',
+      data: { calls: [CHOOSE_CARD, expect.objectContaining({ id: 'c2', kind: 'delete_items' })] },
+    });
+
+    const second = await resume(from, { decisions: { c1: LIDL_A, c2: 'confirm' } });
+    // The confirmed bin is one write of a batch: `applied`, never step 7b's `failed`.
+    expect(second.events.slice(0, 2)).toEqual([
+      { type: 'outcome', data: { id: 'c1', status: 'chosen', code: null, message: null } },
+      { type: 'outcome', data: { id: 'c2', status: 'applied', code: null, message: null } },
+    ]);
+    expect(from.db.rpc).toHaveBeenCalledWith('set_item_deleted', { p_item_id: BREAD, p_deleted: true });
+    expect(markOf(second.done?.conversation, '⟦L1⟧')).toBe(false);
+    expect(markOf(second.done?.conversation, '⟦I1⟧')).toBe(false);
+    expect(markOf(second.done?.conversation, '⟦L2⟧')).toBe(true);
+  });
+});
+
+describe('a batch card', () => {
+  const LIST = '0b6f6d3e-6a43-4a8c-9a59-1f1f6f1f6f1f';
+  const item = (n: number) => `7c1d2e3f-4a5b-4c6d-8e7f-${String(n).padStart(12, '0')}`;
+  const GROCERIES = { id: LIST, name: 'Groceries' };
+  /** ⟦L1⟧ Groceries; ⟦I1⟧ mąka and ⟦I2⟧ mleko, marked; ⟦I3⟧ chleb; ⟦A1⟧ and its ⟦T1⟧. */
+  const HANDLES = () => {
+    const map = new HandleMap();
+    map.handle('list', LIST, 'Groceries');
+    map.item(item(1), 'mąka', LIST);
+    map.item(item(2), 'mleko', LIST);
+    map.item(item(3), 'chleb', LIST);
+    map.mark('⟦I1⟧');
+    map.mark('⟦I2⟧');
+    map.remember({ question: 'q', text: 'a', rows: ['⟦I1⟧'], texts: [{ row: '⟦I1⟧', text: 'Mąka' }] });
+    return { handles: map.toJSON(), answers: map.answersJSON() };
+  };
+  const at = (id: string, name: string, input: unknown): ToolCall => ({ id, name, input });
+  const markOf = (conversation: Conversation | undefined, handle: string) => conversation?.handles?.entries[handle]?.marked === true;
+
+  /** Each rpc answers `answers` in turn, then 204. */
+  function database(answers: { data: unknown; error: unknown; status: number }[] = []) {
+    const rpc = jest.fn(async (_fn: string, _args?: object) => answers.shift() ?? { data: null, error: null, status: 204 });
+    return { ...registryOver({ rpc, from: jest.fn() }), rpc };
+  }
+
+  /** Pauses on `call`, then confirms it over `db`. */
+  async function confirmed(call: ToolCall, db = database()) {
+    const { adapter } = scripted([{ stop: 'tools', calls: [call] }, { stop: 'done' }]);
+    const first = await turn({ adapter, ...db, cardFor, conversation: conversationOf({ transcript: [], ...HANDLES() }) });
+    const confirm = first.events.find(({ type }) => type === 'confirm');
+    const second = await turn({ adapter, ...db, cardFor, conversation: first.done!.conversation, decisions: { c1: 'confirm' } });
+    return { confirm, second, db };
+  }
+
+  it('renames many items in one call: one card pairs each item, with its list, with its new title', async () => {
+    const rename = at('c1', 'rename_item', {
+      renames: [
+        { itemId: '⟦I2⟧', title: 'Mleko' },
+        { itemId: '⟦I3⟧', title: '⟦I1⟧ bio' },
+      ],
+    });
+    const { confirm, second, db } = await confirmed(rename);
+    expect(confirm).toEqual({
+      type: 'confirm',
+      data: {
+        calls: [
+          expect.objectContaining({
+            kind: 'rename_item',
+            items: [
+              { id: item(2), name: 'mleko', list: GROCERIES },
+              { id: item(3), name: 'chleb', list: GROCERIES },
+            ],
+            texts: ['Mleko', 'mąka bio'],
+          }),
+        ],
+      },
+    });
+    expect(db.rpc.mock.calls).toEqual([
+      ['rename_item', { p_item_id: item(2), p_title: 'Mleko' }],
+      ['rename_item', { p_item_id: item(3), p_title: 'mąka bio' }],
+    ]);
+    expect(second.events[0]).toEqual({ type: 'outcome', data: { id: 'c1', status: 'applied', code: null, message: null } });
+    // Confirm clears every item handle in the call, the one in a title too; the answer keeps its marks.
+    expect(['⟦I1⟧', '⟦I2⟧', '⟦I3⟧'].map((handle) => markOf(second.done?.conversation, handle))).toEqual([false, false, false]);
+    expect(['⟦A1⟧', '⟦T1⟧'].map((handle) => markOf(second.done?.conversation, handle))).toEqual([true, true]);
+  });
+
+  // Step 7b's bug: a batch's result is an array, and its card read as `failed`.
+  it('gives a confirmed add its outcome as applied', async () => {
+    const { second } = await confirmed(at('c1', 'add_items', { listId: '⟦L1⟧', titles: ['⟦T1⟧'] }));
+    expect(second.events[0]).toEqual({ type: 'outcome', data: { id: 'c1', status: 'applied', code: null, message: null } });
+  });
+
+  it('gives a batch partly done partly_applied, with its counts', async () => {
+    const binned = { data: 'target_deleted', error: null, status: 200 };
+    const { second } = await confirmed(at('c1', 'set_items_deleted', { itemIds: ['⟦I1⟧', '⟦I2⟧'], deleted: true }), database([
+      { data: null, error: null, status: 204 },
+      binned,
+    ]));
+    expect(second.events[0]).toEqual({
+      type: 'outcome',
+      data: { id: 'c1', status: 'partly_applied', code: null, message: null, counts: { done: 1, total: 2 } },
+    });
+    expect(second.done?.wrote).toBe(true);
   });
 });

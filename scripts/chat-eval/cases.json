@@ -29,7 +29,7 @@
       "turns": [{ "say": "on Groceries, rename eggs to free-range eggs" }],
       "expect": { "rows": [{ "item": "free-range eggs", "on": "Groceries" }, { "item": "eggs", "on": "Groceries", "present": false }] },
       "fake": [
-        [[{ "calls": [{ "name": "list_lists", "input": { "bin": false, "query": "Groceries", "after": null } }], "say": "…", "then": "…" }, { "calls": [{ "name": "list_items", "input": { "listId": "{{list:Groceries}}", "bin": false, "query": null, "after": null } }], "say": "…", "then": "…" }, { "calls": [{ "name": "rename_item", "input": { "itemId": "{{item:Groceries:eggs}}", "title": "free-range eggs" } }] }]]
+        [[{ "calls": [{ "name": "list_lists", "input": { "bin": false, "query": "Groceries", "after": null } }], "say": "…", "then": "…" }, { "calls": [{ "name": "list_items", "input": { "listId": "{{list:Groceries}}", "bin": false, "query": null, "after": null } }], "say": "…", "then": "…" }, { "calls": [{ "name": "rename_item", "input": { "renames": [{ "itemId": "{{item:Groceries:eggs}}", "title": "free-range eggs" }] } }] }]]
       ]
     },
     {

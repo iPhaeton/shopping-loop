@@ -40,7 +40,7 @@ export const FAILURES = {
 
 export const EFFORTS: readonly string[] = ['low', 'medium', 'high', 'xhigh', 'max'];
 
-/** Step 6's six kinds, then step 7b's eight, which wait only when a mark says so. */
+/** Step 6's six kinds, then step 7b's eight, which wait only when a mark says so, then step 7c's choose card. */
 export const CARD_KINDS: readonly unknown[] = [
   'invite',
   'set_role',
@@ -56,8 +56,10 @@ export const CARD_KINDS: readonly unknown[] = [
   'rename_item',
   'rename_list',
   'create_list',
+  'choose',
 ];
 
+/** A confirmation card's answers. A choose card takes `cancel` or a row's real id (step 7c). */
 export const DECISIONS: readonly unknown[] = ['confirm', 'cancel'];
 
 export const SCREENS: readonly unknown[] = [

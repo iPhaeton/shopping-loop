@@ -14,8 +14,12 @@ import type { Answer, Entry, HandleStore, NamedKind, NewAnswer, RowKind } from '
 export class MarkingStore implements HandleStore {
   constructor(private readonly map: HandleStore) {}
 
-  handle(kind: NamedKind, id: string, name: string): string {
+  handle(kind: Exclude<NamedKind, 'item'>, id: string, name: string): string {
     return this.marking(this.map.handle(kind, id, name));
+  }
+
+  item(id: string, name: string, list?: string): string {
+    return this.marking(this.map.item(id, name, list));
   }
 
   invitation(id: string, list: string, person: string): string {
@@ -37,6 +41,10 @@ export class MarkingStore implements HandleStore {
 
   named(kind: NamedKind, id: string): Named | null {
     return this.map.named(kind, id);
+  }
+
+  itemOf(id: string): (Named & { list: Named | null }) | null {
+    return this.map.itemOf(id);
   }
 
   invitationOf(id: string): { list: Named; person: Named } | null {

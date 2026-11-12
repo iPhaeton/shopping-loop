@@ -1,5 +1,5 @@
 import { waitFor } from '../cards/index.ts';
-import type { Named } from '../cards/types.ts';
+import type { ListedItem } from '../cards/types.ts';
 import { addItem, itemPage, likePattern, listOne, renameItem, setItemDeleted, setItemDone } from '../db/index.ts';
 import type { DbResult, ItemRow, MembershipRow } from '../db/types.ts';
 import type { HandleStore, Page } from '../handles/types.ts';
@@ -26,6 +26,10 @@ import { ITEM_ID, LIST_ID, MAX_IDS, MAX_TITLES } from './constants.ts';
  * **Marks** (step 7b, design points 4 and 8): a title holding a marked handle makes `add_items` and
  * `rename_item` wait for a card showing the text as it will be written, and binning a marked item
  * waits for a card showing every item. Ticking and restoring never wait.
+ *
+ * **Step 7c:** `rename_item` renames many items in one call (the owner's batch), so "fix the typos"
+ * waits on one card listing every rename. An item's handle keeps its list's id, and a card that names
+ * items names each one's list from the map (request 6).
  */
 
 export const listItems: Tool<{ listId: string; bin: boolean; query: string | null; after: Page | null }> = {
@@ -78,7 +82,7 @@ export const listItems: Tool<{ listId: string; bin: boolean; query: string | nul
     if (page.error) return readFailed(page);
 
     const rows = page.data as ItemRow[];
-    content.items = rows.map((row) => item(row, handles));
+    content.items = rows.map((row) => item(row, listId, handles));
     content.next = nextOf(
       rows,
       stream,
@@ -136,40 +140,67 @@ export const addItems: Tool<{ listId: string; titles: string[] }> = {
       const itemId = newId();
       const text = trimmed(title) as string;
       const outcome = writeStatus(await addItem(db, itemId, listId, text));
-      const handle = outcome.status === 'applied' ? handles.handle('item', itemId, text) : null;
+      const handle = outcome.status === 'applied' ? handles.item(itemId, text, listId) : null;
       results.push({ title: said[index], status: outcome.status, itemId: handle, code: outcome.code, message: outcome.message });
     }
     return batch(results);
   },
 };
 
-export const renameItemTool: Tool<{ itemId: string; title: string }> = {
+export const renameItemTool: Tool<{ renames: { itemId: string; title: string }[] }> = {
   spec: {
     name: 'rename_item',
     strict: true,
-    description: 'Renames an item. Returns { status, code, message }.',
+    description:
+      `Renames 1 to ${MAX_TITLES} items, in the order given: rename several items in one call. Returns ` +
+      'one result per item: [{ itemId, status, code, message }].',
     inputSchema: {
       type: 'object',
       properties: {
-        itemId: { ...ITEM_ID, description: 'An item handle from a tool result.' },
-        title: { type: 'string', description: 'The new title, as the user gave it. Not empty; at most 100 characters.' },
+        renames: {
+          type: 'array',
+          items: {
+            type: 'object',
+            properties: {
+              itemId: { ...ITEM_ID, description: 'An item handle from a tool result.' },
+              title: { type: 'string', description: 'The new title, as the user gave it. Not empty; at most 100 characters.' },
+            },
+            required: ['itemId', 'title'],
+            additionalProperties: false,
+          },
+          description: `1 to ${MAX_TITLES} renames: each item's handle and its new title.`,
+        },
       },
-      required: ['itemId', 'title'],
+      required: ['renames'],
       additionalProperties: false,
     },
   },
-  check: ({ title }) => nameProblem('title', title),
-  card: ({ itemId, title }, handles, marks) => {
-    if (!marks.text) return null;
-    const item = handles.named('item', itemId);
-    return item ? waitFor('rename_item', { items: [item], texts: [trimmed(title) as string] }) : { lookUp: 'list_items' };
+  check: ({ renames }) => {
+    if (renames.length < 1 || renames.length > MAX_TITLES) return `renames must hold 1 to ${MAX_TITLES} renames`;
+    for (const [index, { title }] of renames.entries()) {
+      const problem = nameProblem(`renames[${index}].title`, title);
+      if (problem) return problem;
+    }
+    return null;
   },
-  async run({ itemId, title }, { db, handles }) {
-    const text = trimmed(title) as string;
-    const outcome = writeStatus(await renameItem(db, itemId, text));
-    // The item keeps its handle and takes the title it now has, for the next reply.
-    if (outcome.status === 'applied') handles.handle('item', itemId, text);
-    return { content: outcome, wrote: outcome.status === 'applied' };
+  // A title holding a marked handle waits: one card pairs each item, with its list, with its new title.
+  card: ({ renames }, handles, marks) => {
+    if (!marks.text) return null;
+    const listed = listedItems(renames.map(({ itemId }) => itemId), handles);
+    if ('lookUp' in listed) return listed;
+    return waitFor('rename_item', { items: listed.items, texts: renames.map(({ title }) => trimmed(title) as string) });
+  },
+  async run({ renames }, { db, handles }, raw) {
+    const said = (raw as { renames: { itemId: string }[] }).renames;
+    const results = [];
+    for (const [index, { itemId, title }] of renames.entries()) {
+      const text = trimmed(title) as string;
+      const outcome = writeStatus(await renameItem(db, itemId, text));
+      // The item keeps its handle and its list, and takes the title it now has, for the next reply.
+      if (outcome.status === 'applied') handles.item(itemId, text);
+      results.push({ itemId: said[index].itemId, ...outcome });
+    }
+    return batch(results);
   },
 };
 
@@ -216,16 +247,26 @@ export const setItemsDeleted: Tool<{ itemIds: string[]; deleted: boolean }> = {
   // Binning waits when any item is marked, and the card shows them all; restoring never waits.
   card: ({ itemIds, deleted }, handles) => {
     if (!deleted || !itemIds.some((itemId) => handles.marked('item', itemId))) return null;
-    const items = namedItems(itemIds, handles);
-    return items ? waitFor('delete_items', { items }) : { lookUp: 'list_items' };
+    const listed = listedItems(itemIds, handles);
+    return 'lookUp' in listed ? listed : waitFor('delete_items', { items: listed.items });
   },
   run: ({ itemIds, deleted }, { db }, raw) => eachItem(itemIds, raw, (itemId) => setItemDeleted(db, itemId, deleted)),
 };
 
-/** Each item by its title in the map, or `null` when one is missing. */
-function namedItems(itemIds: string[], handles: HandleStore): Named[] | null {
-  const items = itemIds.map((itemId) => handles.named('item', itemId));
-  return items.every((item) => item !== null) ? (items as Named[]) : null;
+/**
+ * Each item by its title in the map, with its list by its name (step 7c), or the read that gives a
+ * missing one again: `list_items` for an item the map doesn't hold, or whose entry is from before its
+ * list was kept; `list_lists` for a list whose entry has gone.
+ */
+function listedItems(itemIds: string[], handles: HandleStore): { items: ListedItem[] } | { lookUp: string } {
+  const items: ListedItem[] = [];
+  for (const itemId of itemIds) {
+    const item = handles.itemOf(itemId);
+    if (!item) return { lookUp: 'list_items' };
+    if (!item.list) return { lookUp: 'list_lists' };
+    items.push({ id: item.id, name: item.name, list: item.list });
+  }
+  return { items };
 }
 
 function idCount(itemIds: string[]): string | null {

@@ -47,6 +47,8 @@ const CARD = {
   role: null,
   items: null,
   texts: null,
+  question: null,
+  rows: null,
 };
 const PENDING = {
   calls: [{ id: 'call_1', name: 'remove_member', input: { listId: '⟦L1⟧', userId: '⟦P1⟧' }, card: CARD }],
@@ -102,7 +104,7 @@ describe('parseRequest', () => {
   // A conversation from step 7a, with no answers and cards without items or texts, reaches
   // `checkConversation`, which refuses it as outdated by its prompt, not as malformed.
   it("reads step 7a's conversation: no answers, and a card without items or texts", () => {
-    const { items: _items, texts: _texts, ...stepSevenA } = CARD;
+    const { items: _items, texts: _texts, question: _question, rows: _rows, ...stepSevenA } = CARD;
     const pending = { ...PENDING, calls: [{ ...PENDING.calls[0], card: stepSevenA }] };
     const conversation = { ...CONVERSATION, handles: HANDLES, pending, turnCalls: 1 };
     expect(parseRequest(body(withPath(['conversation'], conversation)))?.conversation).toEqual({
@@ -112,8 +114,9 @@ describe('parseRequest', () => {
     });
   });
 
-  it('reads the eight cards of step 7b, with their items and texts', () => {
-    const card = { ...CARD, kind: 'rename_item', list: null, person: null, items: [{ id: PERSON, name: 'mlk' }], texts: ['Milk'] };
+  it('reads the eight cards of step 7b, with their items, each with its list (step 7c), and texts', () => {
+    const items = [{ id: PERSON, name: 'mlk', list: { id: LIST_ID, name: 'Groceries' } }];
+    const card = { ...CARD, kind: 'rename_item', list: null, person: null, items, texts: ['Milk'] };
     const pending = { ...PENDING, calls: [{ ...PENDING.calls[0], name: 'rename_item', card }] };
     const conversation = { ...CONVERSATION, handles: HANDLES, answers: [], pending, turnCalls: 1 };
     expect(parseRequest(body(withPath(['conversation'], conversation)))?.conversation?.pending?.calls[0].card).toEqual(card);
@@ -121,6 +124,26 @@ describe('parseRequest', () => {
       const each = { ...pending, calls: [{ ...pending.calls[0], card: { ...card, kind } }] };
       expect(parseRequest(body(withPath(['conversation'], { ...conversation, pending: each })))).not.toBeNull();
     }
+  });
+
+  // Step 7b's cards named items without their lists: such a paused conversation still reaches
+  // `checkConversation`, which refuses it as outdated by its prompt.
+  it("reads a step 7b card's items, which have no lists, as none", () => {
+    const card = { ...CARD, kind: 'delete_items', list: null, person: null, items: [{ id: PERSON, name: 'mlk' }] };
+    const pending = { ...PENDING, calls: [{ ...PENDING.calls[0], name: 'set_items_deleted', card }] };
+    const conversation = { ...CONVERSATION, handles: HANDLES, answers: [], pending, turnCalls: 1 };
+    expect(parseRequest(body(withPath(['conversation'], conversation)))?.conversation?.pending?.calls[0].card).toEqual({
+      ...card,
+      items: null,
+    });
+  });
+
+  // Step 7c: a choose card, its question and its rows.
+  it('reads a choose card', () => {
+    const card = { ...CARD, kind: 'choose', list: null, person: null, question: 'Which Lidl?', rows: [{ id: LIST_ID, name: 'Lidl' }, { id: PERSON, name: 'Lidl' }] };
+    const pending = { ...PENDING, calls: [{ id: 'call_1', name: 'offer_choice', input: { question: 'Which Lidl?', rows: ['⟦L1⟧', '⟦L2⟧'] }, card }] };
+    const conversation = { ...CONVERSATION, handles: HANDLES, answers: [], pending, turnCalls: 1 };
+    expect(parseRequest(body(withPath(['conversation'], conversation)))?.conversation?.pending?.calls[0].card).toEqual(card);
   });
 
   // So that `checkConversation` answers them `conversation_outdated`, not `invalid_request`: the app
@@ -146,9 +169,10 @@ describe('parseRequest', () => {
     });
   });
 
-  it('reads decisions', () => {
-    const request = parseRequest(body(withPath(['input'], { type: 'decisions', decisions: { call_1: 'confirm', call_2: 'cancel' } })));
-    expect(request?.input).toEqual({ type: 'decisions', decisions: { call_1: 'confirm', call_2: 'cancel' } });
+  it('reads decisions: confirm, cancel, and a picked row’s real id (step 7c)', () => {
+    const decisions = { call_1: 'confirm', call_2: 'cancel', call_3: LIST_ID };
+    const request = parseRequest(body(withPath(['input'], { type: 'decisions', decisions })));
+    expect(request?.input).toEqual({ type: 'decisions', decisions });
   });
 
   it.each([
@@ -160,7 +184,8 @@ describe('parseRequest', () => {
     ['an empty message', body(withPath(['input', 'text'], '   '))],
     ['a message over 4,000 characters', body(withPath(['input', 'text'], 'x'.repeat(4001)))],
     ['decisions with none in them', body(withPath(['input'], { type: 'decisions', decisions: {} }))],
-    ['a decision other than confirm or cancel', body(withPath(['input'], { type: 'decisions', decisions: { call_1: 'yes' } }))],
+    ['a decision other than confirm, cancel or a row id', body(withPath(['input'], { type: 'decisions', decisions: { call_1: 'yes' } }))],
+    ['a decision that is a handle, not a row id', body(withPath(['input'], { type: 'decisions', decisions: { call_1: '⟦L1⟧' } }))],
     ['decisions that are not a map', body(withPath(['input'], { type: 'decisions', decisions: ['confirm'] }))],
     ['a handle out of the form', body(withPath(['conversation'], { ...CONVERSATION, handles: { ...HANDLES, entries: { L1: HANDLES.entries['⟦L1⟧'] } } }))],
     ['a forged page entry', body(withPath(['conversation'], { ...CONVERSATION, handles: { ...HANDLES, entries: { ...HANDLES.entries, '⟦N1⟧': { kind: 'page', stream: 'live', at: '0",id.gt."0', id: LIST_ID } } } }))],
@@ -172,6 +197,11 @@ describe('parseRequest', () => {
     ['nothing waiting in a pending', body(withPath(['conversation'], { ...CONVERSATION, pending: { calls: [], ready: [] } }))],
     ['a card whose items are not named rows', body(withPath(['conversation'], { ...CONVERSATION, pending: { ...PENDING, calls: [{ ...PENDING.calls[0], card: { ...CARD, items: [{ id: 'x' }] } }] } }))],
     ['a card whose texts are not strings', body(withPath(['conversation'], { ...CONVERSATION, pending: { ...PENDING, calls: [{ ...PENDING.calls[0], card: { ...CARD, texts: [5] } }] } }))],
+    ['a card with some items listed and some not', body(withPath(['conversation'], { ...CONVERSATION, pending: { ...PENDING, calls: [{ ...PENDING.calls[0], card: { ...CARD, items: [{ id: PERSON, name: 'a', list: { id: LIST_ID, name: 'L' } }, { id: PERSON, name: 'b' }] } }] } }))],
+    ['a card whose item has a list that is no named row', body(withPath(['conversation'], { ...CONVERSATION, pending: { ...PENDING, calls: [{ ...PENDING.calls[0], card: { ...CARD, items: [{ id: PERSON, name: 'a', list: null }] } }] } }))],
+    ['a card whose question is not a string', body(withPath(['conversation'], { ...CONVERSATION, pending: { ...PENDING, calls: [{ ...PENDING.calls[0], card: { ...CARD, question: 5 } }] } }))],
+    ['a card whose rows are not named rows', body(withPath(['conversation'], { ...CONVERSATION, pending: { ...PENDING, calls: [{ ...PENDING.calls[0], card: { ...CARD, rows: [{ id: 'x', name: 'L' }] } }] } }))],
+    ['an item entry whose list is no UUID', body(withPath(['conversation'], { ...CONVERSATION, handles: { entries: { '⟦I1⟧': { kind: 'item', id: PERSON, name: 'milk', list: 'Groceries' } }, next: { I: 2 } } }))],
     ['an answer with no A entry', body(withPath(['conversation'], { ...CONVERSATION, handles: HANDLES, answers: [{ handle: '⟦A1⟧', question: 'q', text: 'a', rows: [], texts: {} }] }))],
     ['an A entry with no answer', body(withPath(['conversation'], { ...CONVERSATION, handles: { entries: { ...HANDLES.entries, '⟦A1⟧': { kind: 'answer' } }, next: { ...HANDLES.next, A: 2 } }, answers: [] }))],
     ['a row text over 100 characters', body(withPath(['conversation'], { ...CONVERSATION, handles: { entries: { ...HANDLES.entries, '⟦A1⟧': { kind: 'answer' }, '⟦T1⟧': { kind: 'text', row: '⟦L1⟧', text: 'x'.repeat(101) } }, next: { ...HANDLES.next, A: 2, T: 2 } }, answers: [{ handle: '⟦A1⟧', question: 'q', text: 'a', rows: [], texts: { '⟦L1⟧': '⟦T1⟧' } }] }))],
@@ -293,6 +323,33 @@ describe('checkInput', () => {
 
   it('refuses a waiting call that no tool would make wait', () => {
     expect(checkInput(request({ call_1: 'confirm' }), ['invite'])).toBe('invalid_request');
+  });
+
+  // Step 7c: a choose card takes cancel or one of its own rows' ids, never confirm; a confirmation
+  // card takes no row id.
+  describe('with a choose card', () => {
+    const OTHER = 'aaaaaaaa-0000-4000-8000-000000000009';
+    const CHOOSE = { ...CARD, id: 'call_2', kind: 'choose', list: null, person: null, question: 'Which?', rows: [{ id: LIST_ID, name: 'Lidl' }, { id: PERSON, name: 'Lidl' }] };
+    const choose = (name = 'offer_choice', card: object = CHOOSE) => ({
+      calls: [PENDING.calls[0], { id: 'call_2', name, input: { question: 'Which?', rows: ['⟦L1⟧', '⟦L2⟧'] }, card }],
+      ready: [...PENDING.ready, { callId: 'call_2', content: null, isError: false }],
+    });
+    const waiting = [...WAITING, 'offer_choice'];
+
+    it('lets through a pick of one of its rows, or cancel, beside a confirmation card', () => {
+      expect(checkInput(request({ call_1: 'confirm', call_2: PERSON }, choose()), waiting)).toBeNull();
+      expect(checkInput(request({ call_1: 'cancel', call_2: 'cancel' }, choose()), waiting)).toBeNull();
+    });
+
+    it.each([
+      ['confirm on a choose card', { call_1: 'confirm', call_2: 'confirm' }, choose()],
+      ['an id the choose card did not show', { call_1: 'confirm', call_2: OTHER }, choose()],
+      ['an id on a confirmation card', { call_1: LIST_ID, call_2: 'cancel' }, choose()],
+      ['a choose card another tool made', { call_1: 'confirm', call_2: 'cancel' }, choose('invite')],
+      ['offer_choice waiting on another kind of card', { call_1: 'confirm', call_2: 'confirm' }, choose('offer_choice', { ...CARD, id: 'call_2' })],
+    ])('refuses %s', (_, decisions, pending) => {
+      expect(checkInput(request(decisions, pending), waiting)).toBe('invalid_request');
+    });
   });
 });
 

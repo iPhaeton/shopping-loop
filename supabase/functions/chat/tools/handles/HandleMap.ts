@@ -52,7 +52,10 @@ import type {
  *   An answer's text lives in `answers`, kept here beside the map because they drop together: the
  *   newest 10 answers stay, and an answer that goes takes its `A` and its `T`s with it.
  * - **A mark** is `marked: true` on an entry. It drops with its entry, so it needs no cap of its own,
- *   and a row read again keeps it. Only a confirmed card clears one (`clearConfirmed`).
+ *   and a row read again keeps it. Only a confirmed card clears one (`clearConfirmed`), and since
+ *   step 7c a pick on a choose card.
+ *
+ * **Step 7c:** an item's entry keeps its list's id (`item`), so a card can name the list (request 6).
  *
  * The phone could edit the map, as it could `seen`: only the signed-in user holds the conversation,
  * and every tool runs as the caller. Clearing a mark only skips the user's own card (accepted gap 4).
@@ -110,9 +113,22 @@ export class HandleMap implements HandleStore {
   }
 
   /** The handle of a row with a name: its own when the map has the row, else a new one. */
-  handle(kind: NamedKind, id: string, name: string): string {
+  handle(kind: Exclude<NamedKind, 'item'>, id: string, name: string): string {
     const handle = this.reverse.get(`${kind}:${id}`) ?? this.mint(kind);
-    this.put(handle, this.keepingMark(handle, { kind, id, name } as Entry));
+    this.put(handle, this.keepingMark(handle, { kind, id, name }));
+    return handle;
+  }
+
+  /**
+   * An item's handle, as `handle` gives one, keeping its list's id (step 7c). An item never changes
+   * lists, so a write that doesn't name the list (a rename, a re-read by id) keeps the entry's.
+   */
+  item(id: string, name: string, list?: string): string {
+    const handle = this.reverse.get(`item:${id}`) ?? this.mint('item');
+    const had = this.entries.get(handle);
+    const kept = list ?? (had?.kind === 'item' ? had.list : undefined);
+    const entry: Entry = kept === undefined ? { kind: 'item', id, name } : { kind: 'item', id, name, list: kept };
+    this.put(handle, this.keepingMark(handle, entry));
     return handle;
   }
 
@@ -147,6 +163,18 @@ export class HandleMap implements HandleStore {
     const handle = this.handleOf(kind, id);
     const entry = handle === null ? undefined : this.entries.get(handle);
     return entry && 'name' in entry ? { id, name: entry.name } : null;
+  }
+
+  /**
+   * An item and its list, named from the map, for a card (step 7c): `null` when the map doesn't hold
+   * the item, or its entry is from before step 7c and has no list; `list` null when the list's own
+   * entry has gone.
+   */
+  itemOf(id: string): (Named & { list: Named | null }) | null {
+    const handle = this.handleOf('item', id);
+    const entry = handle === null ? undefined : this.entries.get(handle);
+    if (entry?.kind !== 'item' || entry.list === undefined) return null;
+    return { id, name: entry.name, list: this.named('list', entry.list) };
   }
 
   /** An invitation's list and person, named from the map, as `list_members` or `list_notifications` read them. */
@@ -408,6 +436,10 @@ function plainEntryOf(kind: Kind, raw: Record<string, unknown>): Entry | null {
       return { kind };
     case 'text':
       return isRowHandle(raw.row) && isText(raw.text, MAX_ROW_TEXT) ? { kind, row: raw.row, text: raw.text } : null;
+    case 'item':
+      if (!isUuid(raw.id) || !isName(raw.name)) return null;
+      if (raw.list === undefined) return { kind, id: raw.id, name: raw.name };
+      return isUuid(raw.list) ? { kind, id: raw.id, name: raw.name, list: raw.list } : null;
     case 'invitation':
       if (!isUuid(raw.id)) return null;
       return typeof raw.list === 'string' && typeof raw.person === 'string'
@@ -415,10 +447,12 @@ function plainEntryOf(kind: Kind, raw: Record<string, unknown>): Entry | null {
         : null;
     default:
       if (!isUuid(raw.id)) return null;
-      return typeof raw.name === 'string' && raw.name.length <= MAX_NAME_CHARS
-        ? ({ kind, id: raw.id, name: raw.name } as Entry)
-        : null;
+      return isName(raw.name) ? ({ kind, id: raw.id, name: raw.name } as Entry) : null;
   }
+}
+
+function isName(value: unknown): value is string {
+  return typeof value === 'string' && value.length <= MAX_NAME_CHARS;
 }
 
 /** A forged answer's own fields, checked and copied, or `null`. */

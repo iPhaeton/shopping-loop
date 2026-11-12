@@ -25,9 +25,12 @@ export type RowKind = Exclude<Kind, 'page' | 'answer' | 'text'>;
  *   handle. Both have no id: they are no database row.
  * - `marked` (step 7b, design point 4): the quarantined model was shown the row, or the entry came
  *   out of a call whose input held a marked handle. Some calls on a marked row wait for a card.
+ * - An item's `list` (step 7c) is its list's real id, so a card can name the list. Items never change
+ *   lists (a move is a copy, then a delete). An entry from before step 7c has none.
  */
 export type Entry = (
-  | { kind: 'list' | 'item' | 'person'; id: string; name: string }
+  | { kind: 'list' | 'person'; id: string; name: string }
+  | { kind: 'item'; id: string; name: string; list?: string }
   | { kind: 'email'; id: string; name: string }
   | { kind: 'invitation'; id: string; list: string; person: string }
   | { kind: 'page'; stream: CursorStream; at: string; id: string }
@@ -73,12 +76,22 @@ export type Swapped =
  */
 export interface HandleStore {
   /** The handle of a row with a name: its own when the map has the row, else a new one. */
-  handle(kind: NamedKind, id: string, name: string): string;
+  handle(kind: Exclude<NamedKind, 'item'>, id: string, name: string): string;
+  /**
+   * An item's handle, as `handle` gives one, with the id of its list (step 7c). Without `list` (a
+   * rename, a re-read by id) the item keeps the list its entry has.
+   */
+  item(id: string, name: string, list?: string): string;
   invitation(id: string, list: string, person: string): string;
   page(stream: CursorStream, keyset: Keyset): string;
   entry(handle: string): Entry | undefined;
   handleOf(kind: RowKind, id: string): string | null;
   named(kind: NamedKind, id: string): Named | null;
+  /**
+   * An item and its list, named from the map, for a card (step 7c): `null` when the map doesn't hold
+   * the item or its entry has no list, and `list` null when the list's own entry has gone.
+   */
+  itemOf(id: string): (Named & { list: Named | null }) | null;
   invitationOf(id: string): { list: Named; person: Named } | null;
   /**
    * What a handle stands for in a reply or a text argument: a name, an answer's text or a row text;

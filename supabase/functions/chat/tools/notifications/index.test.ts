@@ -253,7 +253,7 @@ describe("answer_invitation's card", () => {
   };
 
   it('a block waits, naming the person who sent the invitation', () => {
-    expect(at('block')).toEqual({ card: { kind: 'block', list: null, person: { id: ACTOR, name: 'Bob' }, role: null, items: null, texts: null } });
+    expect(at('block')).toEqual({ card: { kind: 'block', list: null, person: { id: ACTOR, name: 'Bob' }, role: null, items: null, texts: null, question: null, rows: null } });
   });
 
   it('an accept or a decline runs at once', () => {
