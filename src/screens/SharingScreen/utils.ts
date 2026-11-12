@@ -13,3 +13,15 @@ export function roleBadge(role: Role): string {
       return t({ context: 'badge', comment: "A member's role, on a badge: can also share, rename and delete the list. Lowercase; the badge capitalizes the first letter.", message: 'owner' });
   }
 }
+
+/** The invite role picker's options, as VoiceOver names them. */
+export function inviteAs(role: Role): string {
+  switch (role) {
+    case 'reader':
+      return t({ comment: 'VoiceOver only: the Reader option of the role a new person is invited with.', message: 'Invite as reader' });
+    case 'writer':
+      return t({ comment: 'VoiceOver only: the Writer option of the role a new person is invited with.', message: 'Invite as writer' });
+    case 'owner':
+      return t({ comment: 'VoiceOver only: the Owner option of the role a new person is invited with.', message: 'Invite as owner' });
+  }
+}

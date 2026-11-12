@@ -3,7 +3,6 @@ import { Circle, Defs, G, Path, RadialGradient, Stop, Svg } from 'react-native-s
 
 import { useTheme } from '../../state/ThemeContext/useTheme';
 import { SUN_FROM_RIGHT } from '../Horizon/constants';
-import { smooth } from '../Landscape';
 import {
   BIRDS,
   CEL_Y,
@@ -17,10 +16,7 @@ import {
 } from './constants';
 import { RimGradient } from './RimGradient';
 import { useStyles } from './styles';
-
-function land(edge: readonly (readonly [number, number])[], sx: number, dy: number, width: number) {
-  return `${smooth(edge, sx, dy)} L${width},${FOOTER_H} L0,${FOOTER_H} Z`;
-}
+import { land } from './utils';
 
 /**
  * The foot of Account: a small sun (with its birds) or moon sinking behind a hill at the

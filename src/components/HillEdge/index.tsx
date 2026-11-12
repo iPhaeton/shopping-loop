@@ -2,7 +2,7 @@ import { useWindowDimensions, View } from 'react-native';
 import { Defs, LinearGradient, Path, Rect, Stop, Svg } from 'react-native-svg';
 
 import { useTheme } from '../../state/ThemeContext/useTheme';
-import { hillEdge } from '../Horizon';
+import { hillEdge } from '../Horizon/utils';
 import { HILL_H } from '../Horizon/constants';
 import type { Props } from './types';
 

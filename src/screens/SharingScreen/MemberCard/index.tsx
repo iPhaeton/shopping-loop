@@ -1,4 +1,3 @@
-import { t } from '@lingui/core/macro';
 import { useLingui } from '@lingui/react/macro';
 import { Text, View } from 'react-native';
 
@@ -10,31 +9,12 @@ import { IconButton } from '../../../components/IconButton';
 import { PillButton } from '../../../components/PillButton';
 import { RolePicker } from '../../../components/RolePicker';
 import { leaveList, removeMember, setMemberRole } from '../../../lib/membersApi';
-import type { Member } from '../../../lib/membersApi/types';
 import { useTheme } from '../../../state/ThemeContext/useTheme';
-import type { Role } from '../../../state/types';
-import { roleBadge } from '../helpers';
+import { roleBadge } from '../utils';
 import { useStyles as useParentStyles } from '../styles';
 import { useStyles } from './styles';
 import type { Props } from './types';
-
-/** A member's name, falling back to their email for an account that hasn't cleared the name gate
- * yet (pre-migration rows) — never the reverse. */
-function displayNameFor(member: Member): string {
-  return member.name ?? member.email;
-}
-
-/** A member row's role picker options, as VoiceOver names them. */
-function setRoleOf(name: string, role: Role): string {
-  switch (role) {
-    case 'reader':
-      return t({ comment: "VoiceOver only: the Reader option on a member's row. {name} is a person's name as they typed it: never inflect it. Their gender is unknown, so avoid a gendered past tense.", message: `Set ${name} to reader` });
-    case 'writer':
-      return t({ comment: "VoiceOver only: the Writer option on a member's row. {name} is a person's name as they typed it: never inflect it. Their gender is unknown, so avoid a gendered past tense.", message: `Set ${name} to writer` });
-    case 'owner':
-      return t({ comment: "VoiceOver only: the Owner option on a member's row. {name} is a person's name as they typed it: never inflect it. Their gender is unknown, so avoid a gendered past tense.", message: `Set ${name} to owner` });
-  }
-}
+import { displayNameFor, setRoleOf } from './utils';
 
 export function MemberCard({
   member,

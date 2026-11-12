@@ -1,11 +1,11 @@
 ---
 id: coding-rules
-title: Six coding rules say where code lives — no embedded functions, and types, hooks, components, constants and the chat function's classes each in their own files — and `npm run rules:check` enforces them
+title: Seven coding rules say where code lives — no embedded functions, and types, hooks, components, constants, a component's functions and the chat function's classes each in their own files — and `npm run rules:check` enforces them
 type: convention
 status: current
 tags: [conventions, layout, refactoring, hooks, types, constants, components, styles]
-sources: [ai/tasks/36-ai-chat/implementation-log-step-7a.md, ai/tasks/37-coding-rules/description-step-1.md, ai/tasks/37-coding-rules/implementation-log-step-1.md, ai/tasks/37-coding-rules/implementation-log-step-3.md, ai/tasks/37-coding-rules/implementation-log-step-4.md, ai/tasks/37-coding-rules/implementation-log-step-5.md, ai/tasks/37-coding-rules/implementation-log-step-6.md, ai/tasks/37-coding-rules/implementation-log-step-7.md, ai/tasks/37-coding-rules/implementation-log-step-9.md]
-last_verified: 2026-11-09
+sources: [ai/tasks/36-ai-chat/implementation-log-step-7a.md, ai/tasks/37-coding-rules/description-step-1.md, ai/tasks/37-coding-rules/implementation-log-step-1.md, ai/tasks/37-coding-rules/implementation-log-step-3.md, ai/tasks/37-coding-rules/implementation-log-step-4.md, ai/tasks/37-coding-rules/implementation-log-step-5.md, ai/tasks/37-coding-rules/implementation-log-step-6.md, ai/tasks/37-coding-rules/implementation-log-step-7.md, ai/tasks/37-coding-rules/implementation-log-step-9.md, scripts/code-rules.mjs, scripts/code-rules.test.ts, scripts/code-rules.allow.json]
+last_verified: 2026-11-12
 verify: npm run rules:check
 related: [screens-take-navigation-props, theme-tokens-only, lingui-message-conventions, queries-go-through-a11y-labels]
 indexed: false
@@ -14,10 +14,10 @@ indexed: false
 > **Not in `INDEX.md`, still true.** The `verify:` runs the checker, so a breach fails `kb:audit`. Reached
 > from [screens-take-navigation-props](screens-take-navigation-props.md).
 
-The owner set Rules 1–5 in task 37 and Rule 6 in task 36. [scripts/code-rules.mjs](../../../scripts/code-rules.mjs) parses
+The owner set Rules 1–5 in task 37, Rule 6 in task 36 and Rule 7 on 2026-11-12 (no task step). [scripts/code-rules.mjs](../../../scripts/code-rules.mjs) parses
 the code and prints `<file>:<line> <rule> <name>` for each breach; `--report` adds counts per rule.
 
-**Scope.** Rules 1, 2 and 5 read `src/`, `App.tsx` and `supabase/functions/`. Rules 3 and 4 read
+**Scope.** Rules 1, 2 and 5 read `src/`, `App.tsx` and `supabase/functions/`. Rules 3, 4 and 7 read
 `src/` and `App.tsx`, because only they say "in the UI". Rule 6 reads `supabase/functions/chat/` alone, where the
 owner set it. `*.test.*`, `*.d.ts`, `src/locales/**` and
 everything outside those roots (`scripts/`, `.maestro/`, `ai/`, root config) are exempt.
@@ -80,8 +80,8 @@ and `SUPABASE_ANON_KEY` stay in `src/lib/supabase` on the allow-list.
 ([lingui-message-conventions](lingui-message-conventions.md)). A table of such functions moves like
 any other `UPPER_SNAKE` value, which is why a `constants.ts` may import Lingui's `t`. Neither it nor a
 `types.ts` imports an `index` or a hook, `import type` included: the owner allows no import cycle, and
-a constant could read as `undefined` through one. So what is derived from something staying in `index`
-stays too, on the allow-list: the type `TargetName`, and `HILL`, built by `hillEdge`. The checker does
+a constant could read as `undefined` through one. A `utils` file never imports its `index` either. So what is derived from something staying in `index`
+stays too, on the allow-list: the type `TargetName`, and `HILL` in `Horizon/index.tsx`, built by `hillEdge`. `hillEdge` lives in `Horizon/utils.ts`, which imports `HILL_EDGE` from `constants.ts`; `HILL` in `constants.ts` would import `utils.ts` and close a cycle. The checker does
 not test this: `git grep -nE "from '(\./(index|use)|.*/index\.ts')" -- 'src/*/constants.ts' 'src/*/types.ts'
 'supabase/functions/*/constants.ts' 'supabase/functions/*/types.ts'` does.
 
@@ -93,11 +93,30 @@ is declared at module level in `<Class>.ts` beside the module using it (`tools/h
 file exports nothing else but types, which Rule 2 moves anyway. Helpers the class keeps to itself stay with it, and
 importers point at the file. `AppleFailure`, in `supabase/functions/_shared/apple/`, is outside the rule.
 
+## Rule 7 — a component's functions in `utils.ts`
+
+The owner, 2026-11-12: "All the functions defined in index.ts should be moved out to a separate file called
+utils.ts." Asked for a scope, he chose **component folders only**. `rule7-utils`: a component's `index.tsx` keeps
+its components, and every other module-level function in it lives in `utils.ts` beside it, `utils.tsx` when one
+returns JSX. `checkUi` applies it to any `index.tsx` under the UI roots; `App.tsx` and the icons are not `index.tsx`.
+A hook there is `rule3-hook`'s breach, not reported twice. He rejected every `index` file (the functions of a
+`src/lib` or `src/state` module *are* the module, and `supabase/functions` is another world) and component-plus-hook
+folders, so `withinLoadedRange` in `useHydration` and `single` in `usePaging` stay.
+
+**Why `utils.tsx` exists.** `RootNavigator`'s `screensFor` returns `Stack.Screen` elements, and React Navigation
+accepts only `Screen`, `Group` or a fragment as a navigator's direct child, so it cannot become a component. The
+`Stack` object moved into `src/navigation/RootNavigator/utils.tsx` with it, because a `utils` file never imports
+its `index`.
+
+Helpers using Lingui import `t` from `@lingui/core/macro` (the global `i18n`), not `useLingui()`'s; the component
+calling them still calls `useLingui()`, which re-renders it on a language switch.
+
 ## Layout
 
 ```
 src/components/AddBar/
   index.tsx         the component, and the only one in the file
+  utils.ts          every other function of index.tsx (`utils.tsx` if one returns JSX)
   types.ts          Props and any other type
   constants.ts
   styles.ts         const useStyles = themedStyles(…)
@@ -111,7 +130,7 @@ registers, and the icons, each `src/components/icons/<Name>.tsx` behind a barrel
 
 - A sub-component with one parent lives in that parent's folder; one with two or more lives in
   `src/components/<Name>/`. Its own styles and constants go with it; shared ones stay with the parent.
-- A hoisted helper stays in the file using it, or in the folder's `helpers.ts` when two files need it.
+- In a component folder a hoisted helper goes to `utils.ts`, shared by the folder's files; there is no `helpers.ts`. One hoisted out of a non-index file (a hook's `use<X>.ts`, a `src/lib` module) stays in that file.
 - `index` re-exports nothing but that icon barrel. Consumers import `…/types` and `…/constants`
   directly, or constants land back on a module tests `jest.mock`.
 - A module with no component gets a folder only when it has something to split. Same-named constants

@@ -10,7 +10,6 @@ import {
 } from 'react';
 import { Appearance, AppState, Platform } from 'react-native';
 
-import { deviceTimeZone } from '../../lib/deviceTimeZone';
 import { readThemePreference, writeThemePreference } from '../../lib/themePreference';
 import type { ThemePreference } from '../../lib/themePreference/types';
 import { palettes } from '../../theme';
@@ -18,6 +17,7 @@ import { describeNextChange, resolveTheme } from '../resolveTheme';
 import { FONT_FILES, RECHECK_MS } from './constants';
 import { ThemeContext } from './context';
 import type { Props, ThemeContextValue } from './types';
+import { readClock } from './utils';
 
 /**
  * **Nothing paints until the preference and the fonts are read.** A night user must never see a day
@@ -106,6 +106,3 @@ export function ThemeProvider({ children }: Props) {
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
 }
 
-function readClock() {
-  return { now: new Date(), zone: deviceTimeZone() };
-}

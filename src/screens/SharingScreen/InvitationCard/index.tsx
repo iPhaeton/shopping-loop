@@ -9,7 +9,7 @@ import { IconButton } from '../../../components/IconButton';
 import { ago } from '../../../lib/ago';
 import { withdrawInvitation } from '../../../lib/membersApi';
 import { useTheme } from '../../../state/ThemeContext/useTheme';
-import { roleBadge } from '../helpers';
+import { roleBadge } from '../utils';
 import { useStyles as useParentStyles } from '../styles';
 import { useStyles } from './styles';
 import type { Props } from './types';

@@ -1,4 +1,3 @@
-import { t } from '@lingui/core/macro';
 import { Trans, useLingui } from '@lingui/react/macro';
 import {
   ActivityIndicator,
@@ -25,24 +24,12 @@ import { chatAvailable } from '../../lib/supabaseTarget';
 import type { SharingScreenProps } from '../../navigation/types';
 import { bandAt, contrastRatio } from '../../state/bands';
 import { useTheme } from '../../state/ThemeContext/useTheme';
-import type { Role } from '../../state/types';
 import { spacing } from '../../theme';
 import { InvitationCard } from './InvitationCard';
 import { MemberCard } from './MemberCard';
 import { useStyles } from './styles';
 import { useSharingScreen } from './useSharingScreen';
-
-/** The invite role picker's options, as VoiceOver names them. */
-function inviteAs(role: Role): string {
-  switch (role) {
-    case 'reader':
-      return t({ comment: 'VoiceOver only: the Reader option of the role a new person is invited with.', message: 'Invite as reader' });
-    case 'writer':
-      return t({ comment: 'VoiceOver only: the Writer option of the role a new person is invited with.', message: 'Invite as writer' });
-    case 'owner':
-      return t({ comment: 'VoiceOver only: the Owner option of the role a new person is invited with.', message: 'Invite as owner' });
-  }
-}
+import { inviteAs } from './utils';
 
 /**
  * Who else has access, and — for an owner — how to change it: invite somebody, withdraw an

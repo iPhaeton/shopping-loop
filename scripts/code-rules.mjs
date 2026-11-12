@@ -22,7 +22,8 @@ const ALLOW_LIST = 'scripts/code-rules.allow.json';
 
 /**
  * Rules 1, 2 and 5 read all of these. Rules 3 and 4 say "in the UI", so they stop at `isUi`. Rule 6
- * reads `CLASS_ROOT` alone, the folder the owner set it for.
+ * reads `CLASS_ROOT` alone, the folder the owner set it for. Rule 7 reads a component's `index.tsx`
+ * alone, the scope the owner chose for it.
  */
 const ROOTS = ['App.tsx', 'src', 'supabase/functions'];
 const LOCALES = 'src/locales/';
@@ -339,9 +340,19 @@ function checkTypes(source, file, report, components) {
   }
 }
 
+/**
+ * Rules 3, 4 and 7, and the layout. Rule 7: a component's `index.tsx` keeps its components, and every
+ * other function in it lives in `utils.ts` beside it (`utils.tsx` when one returns JSX). A hook there
+ * is Rule 3's breach, so it is not reported twice.
+ */
 function checkUi(file, report, functions, components) {
   if (file.endsWith('.tsx')) {
     for (const { name, fn } of functions) if (HOOK.test(name)) report(fn, 'rule3-hook', name);
+  }
+  if (path.posix.basename(file) === 'index.tsx') {
+    for (const { name, fn } of functions) {
+      if (!isComponentName(name) && !HOOK.test(name)) report(fn, 'rule7-utils', name);
+    }
   }
   const main = components.find(({ name }) => name === moduleName(file)) ?? components[0];
   for (const component of components) {

@@ -5,7 +5,7 @@ type: convention
 status: current
 tags: [i18n, lingui, translation, tooling, cost]
 sources: [ai/tasks/29-languages/implementation-log-step-1.md, ai/tasks/29-languages/implementation-log-step-4.md, ai/tasks/29-languages/implementation-log-step-5.md, ai/tasks/29-languages/implementation-log-step-6.md, 3a8145b, 1564530, 14bb94b, 7a05a9d, 42ed80b, d151e7f, 1b1ded3, ai/tasks/29-languages/implementation-log-step-7.md, 43e5195, ai/tasks/32-in-app-links/implementation-log-step-1.md]
-last_verified: 2026-10-19
+last_verified: 2026-11-12
 indexed: false
 verify: grep -q '"i18n:check": "node scripts/i18n-check.mjs && node scripts/build-email.mjs --check"' package.json && grep -q "fail('sr-Latn is generated from sr-Cyrl" scripts/translate.mjs && grep -q "'dry-run': { type: 'boolean'" scripts/translate.mjs && grep -q "phase('review: back-translation')" scripts/translate.mjs && grep -q 'with --review: review only these messages' scripts/translate.mjs && awk '/^if \(args\[.dry-run.\]\)/{d=NR} /^} else if \(args.review\)/{r=NR} END{exit !(d && r==d+2)}' scripts/translate.mjs && grep -q 'EMAIL_TRANSLATION_RULES' scripts/translate/prompts.mjs && grep -q 'supabase/templates/locales/\*/messages.ts' .gitignore && node -e "const g=require('./src/locales/glossary.json'); process.exit(g.cs.address.startsWith('formal') && g.hu.address.startsWith('informal') && g.ru.address.includes('Вы') && g.de.terms.writer==='Autor' && Object.keys(g.de.terms).length===14 ? 0 : 1)" && grep -q 'NMVMEI\\":\[\\"Активные\\"\]' src/locales/ru/messages.ts && grep -q 'LtI9AS\\":\[\\"Уладальнік\\"\]' src/locales/be/messages.ts && grep -q '6YtxFj\\":\[\\"Imię\\"\]' src/locales/pl/messages.ts && grep -q 'm1pcIJ\\":\[\\"To imię jest już zajęte.\\"\]' src/locales/pl/messages.ts && grep -q 'PSGjEt\\":\[\\"Regulamin\\"\]' src/locales/pl/messages.ts && grep -q 'XYLcNv\\":\[\\"Pomoc\\"\]' src/locales/pl/messages.ts
 related: [lingui-message-conventions]
@@ -18,7 +18,9 @@ translates well: [lingui-message-conventions](lingui-message-conventions.md).
 
 1. `npm run i18n:extract`. An edited English sentence is a **new** message, because the English
    is the id, so its `msgstr` is empty in every catalog. A comment-only edit keeps the id and
-   keeps the translations.
+   keeps the translations. The `#:` lines in each `.po` name a message's source file (no line numbers), so
+   moving messages between files fails `i18n:check` until `i18n:extract` (free) rewrites them; msgids and
+   the compiled `messages.ts` stay identical.
 2. `node scripts/translate.mjs` sends only entries whose `msgstr` is empty, plus any
    `--force <id>`. `--catalog app|email` picks a catalog (the default is both).
 3. `npm run i18n:compile` (`--typescript`), then **commit the compiled catalogs**. `npm run i18n:check`

@@ -5,8 +5,8 @@ type: gotcha
 status: current
 tags: [navigation, react-navigation, chat]
 sources: [ai/tasks/36-ai-chat/implementation-log-step-5.md, node_modules/@react-navigation/routers/src/StackRouter.tsx, src/navigation/RootNavigator/index.tsx, src/state/ChatContext/index.tsx]
-last_verified: 2026-11-06
-verify: test "$(grep -c 'getId={({ params }) => params.listId}' src/navigation/RootNavigator/index.tsx)" = 2 && grep -q "{ pop: true }" src/state/ChatContext/index.tsx
+last_verified: 2026-11-12
+verify: test "$(grep -c 'getId={({ params }) => params.listId}' src/navigation/RootNavigator/utils.tsx)" = 2 && grep -q "{ pop: true }" src/state/ChatContext/index.tsx
 related: [screens-take-navigation-props]
 indexed: false
 ---
@@ -18,7 +18,7 @@ of that name and pushes if there is none. The assistant's `open_screen` in `Chat
 exactly this through `navigationRef.navigate(screen, params, { pop: true })`.
 
 **Same-named screens need an id.** `ListDetail` and `Sharing` carry
-`getId={({ params }) => params.listId}` in `RootNavigator`, so neither `pop` nor a plain navigate
+`getId={({ params }) => params.listId}` in `RootNavigator`'s `screensFor` (`utils.tsx`), so neither `pop` nor a plain navigate
 reuses another list's screen with a new `listId`.
 
 **A reused screen sees only new params.** `Lists` and `ListDetail` start their local `showDeleted`

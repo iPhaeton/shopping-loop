@@ -5,13 +5,7 @@ import { useTheme } from '../../state/ThemeContext/useTheme';
 import { AVATAR_BANDS } from './constants';
 import { useStyles } from './styles';
 import type { Props } from './types';
-
-/** A small stable hash, so a person keeps their color wherever they appear and across renders. */
-function hash(id: string): number {
-  let h = 0;
-  for (let i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) | 0;
-  return Math.abs(h);
-}
+import { hash } from './utils';
 
 /**
  * A person's initial on a disc in one of the first three horizon bands — picked by their account id,

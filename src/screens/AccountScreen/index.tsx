@@ -20,17 +20,10 @@ import type { AccountScreenProps } from '../../navigation/types';
 import { useTheme } from '../../state/ThemeContext/useTheme';
 import { AssistantCard } from './AssistantCard';
 import { AssistantConsent } from './AssistantConsent';
-import { RELAY_DOMAIN } from './constants';
 import { SiteLink } from './SiteLink';
 import { useStyles } from './styles';
 import { useAccountScreen } from './useAccountScreen';
-
-const isRelayAddress = (email: string | undefined): email is string =>
-  !!email && email.toLowerCase().endsWith(RELAY_DOMAIN);
-
-function appearanceLabel(appearances: SegmentedOption<ThemePreference>[], choice: ThemePreference) {
-  return appearances.find((option) => option.value === choice)?.title ?? choice;
-}
+import { appearanceLabel, isRelayAddress } from './utils';
 
 /**
  * `navigation` goes back, and on to Blocked people (task 28). Like `SignInScreen`, a successful

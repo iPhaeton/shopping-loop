@@ -160,7 +160,7 @@
   { "file": "src/state/ThemeContext/index.tsx", "rule": "rule1-state", "name": "ThemeProvider.useCallback#2", "reason": "baseline" },
   { "file": "src/state/ThemeContext/index.tsx", "rule": "rule1-state", "name": "ThemeProvider.useMemo#2", "reason": "baseline" },
   { "file": "src/lib/supabaseTarget/index.ts", "rule": "rule2-type", "name": "TargetName", "reason": "Derived from targets, which reads the environment and so stays here. In types.ts it would import this file: an import cycle." },
-  { "file": "src/components/Horizon/index.tsx", "rule": "rule5", "name": "HILL", "reason": "Built by calling hillEdge, a function, which stays here and reads HILL_EDGE from constants.ts. In constants.ts it would import this file: an import cycle." },
+  { "file": "src/components/Horizon/index.tsx", "rule": "rule5", "name": "HILL", "reason": "Built by calling hillEdge, a function in utils.ts, which reads HILL_EDGE from constants.ts. In constants.ts it would import utils.ts, which imports constants.ts: an import cycle." },
   { "file": "src/lib/supabase.ts", "rule": "rule5", "name": "SUPABASE_URL", "reason": "Computed from pickTarget() at import, so it is not a constant (Rule 5)." },
   { "file": "src/lib/supabase.ts", "rule": "rule5", "name": "SUPABASE_ANON_KEY", "reason": "Computed from pickTarget() at import, so it is not a constant (Rule 5)." },
   { "file": "supabase/functions/chat/index.ts", "rule": "rule5", "name": "TOOLS", "reason": "Computed at import by toolSpecs(), a function, so it is not a constant (Rule 5). In constants.ts it would import an index." },

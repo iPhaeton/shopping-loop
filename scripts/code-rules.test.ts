@@ -351,8 +351,8 @@ describe('Rule 4: components', () => {
 
   it('passes one component and functions that are not components', () => {
     const text = `const label = () => 'row';
-      export function Row() { return <Text>{label()}</Text>; }`;
-    expect(found(COMPONENT, text)).toEqual([]);
+      export function App() { return <Text>{label()}</Text>; }`;
+    expect(found('App.tsx', text)).toEqual([]);
   });
 
   it('stays out of supabase/functions', () => {
@@ -444,6 +444,32 @@ describe('Rule 6: classes in the chat function', () => {
     const text = 'export class Failure extends Error {}\nexport function fail() {}';
     expect(found('supabase/functions/_shared/apple/index.ts', text)).toEqual([]);
     expect(found(MODULE, text)).toEqual([]);
+  });
+});
+
+describe("Rule 7: a component's helpers in utils.ts", () => {
+  it("fails every function in a component's index.tsx but its components, either way it is written", () => {
+    const text = `function label() { return 'row'; }
+      const pad = (n: number) => n + 1;
+      export function Row() { return <Text>{label()}</Text>; }
+      const Gap = memo(() => <View />);`;
+    expect(found(COMPONENT, text)).toEqual(['rule7-utils label', 'rule7-utils pad', 'rule4 Gap']);
+    expect(found(SCREEN, `function noticeFor() {}\nexport function ListsScreen() { return <View />; }`)).toEqual([
+      'rule7-utils noticeFor',
+    ]);
+  });
+
+  it('leaves a hook in one to Rule 3', () => {
+    expect(found(COMPONENT, 'export const useRow = () => 1;')).toEqual(['rule3-hook useRow']);
+  });
+
+  it('passes the same functions in a utils.ts, a utils.tsx, App.tsx and any module', () => {
+    const helpers = "export function label() { return 'row'; }\nexport const rows = () => <View />;";
+    expect(found('src/components/Row/utils.ts', helpers)).toEqual([]);
+    expect(found('src/components/Row/utils.tsx', helpers)).toEqual([]);
+    expect(found('App.tsx', `function label() {}\nexport default function App() { return <View />; }`)).toEqual([]);
+    expect(found(MODULE, helpers)).toEqual([]);
+    expect(found('supabase/functions/chat/index.ts', helpers)).toEqual([]);
   });
 });
 

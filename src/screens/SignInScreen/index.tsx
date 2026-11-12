@@ -1,4 +1,4 @@
-import { plural, t } from '@lingui/core/macro';
+import { plural } from '@lingui/core/macro';
 import { Trans, useLingui } from '@lingui/react/macro';
 import { Platform, Pressable, Text, View } from 'react-native';
 
@@ -13,27 +13,11 @@ import {
   AppleAuthenticationButtonType,
 } from '../../lib/appleSignIn';
 import type { SignInScreenProps } from '../../navigation/types';
-import type { SignOutReason } from '../../state/SessionContext/types';
 import { useTheme } from '../../state/ThemeContext/useTheme';
 import { CODE_LENGTH } from './constants';
 import { useStyles } from './styles';
 import { useSignInScreen } from './useSignInScreen';
-
-/** Why this device is here, when it did not choose to be. One line, never two. */
-function noticeFor(reason: SignOutReason): string {
-  switch (reason) {
-    case 'revoked':
-      return t({
-        comment: 'Above the sign-in form after this device was signed out from another one. Keep it to one line.',
-        message: 'You were signed out on another device.',
-      });
-    case 'deleted':
-      return t({
-        comment: 'Above the sign-in form after the account was deleted. Keep it to one line.',
-        message: 'Your account was deleted.',
-      });
-  }
-}
+import { noticeFor } from './utils';
 
 /**
  * Two phases in one screen: email, then the code that lands in the inbox. There is no separate

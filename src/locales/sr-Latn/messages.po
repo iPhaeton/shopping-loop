@@ -23,47 +23,47 @@ msgid "{cooldown, plural, other {Resend code in #s}}"
 msgstr "{cooldown, plural, one {Ponovo pošalji kod za # s} few {Ponovo pošalji kod za # s} other {Ponovo pošalji kod za # s}}"
 
 #. VoiceOver only: the button that confirms adding # items on an AI assistant card. {list} is a list's name as typed: never inflect it.
-#: src/components/ConfirmCard/index.tsx
+#: src/components/ConfirmCard/utils.ts
 msgid "{count, plural, one {Add an item to {list}} other {Add # items to {list}}}"
 msgstr ""
 
 #. Heading of an AI assistant confirmation card: the assistant asks to add # items to a list. Nothing happens until the user taps.
-#: src/components/ConfirmCard/index.tsx
+#: src/components/ConfirmCard/utils.ts
 msgid "{count, plural, one {Add an item} other {Add # items}}"
 msgstr ""
 
 #. Heading of an AI assistant confirmation card: the assistant asks to delete # items. Deleted items go to their list's deleted items and can be restored, as the app's own Delete does. Nothing happens until the user taps.
-#: src/components/ConfirmCard/index.tsx
+#: src/components/ConfirmCard/utils.ts
 msgid "{count, plural, one {Delete an item} other {Delete # items}}"
 msgstr ""
 
 #. VoiceOver only: the button that confirms deleting # items on an AI assistant card.
-#: src/components/ConfirmCard/index.tsx
+#: src/components/ConfirmCard/utils.ts
 msgid "{count, plural, one {Delete the item} other {Delete the # items}}"
 msgstr ""
 
 #. VoiceOver only: the Cancel button of an AI assistant card that would add # items.
-#: src/components/ConfirmCard/index.tsx
+#: src/components/ConfirmCard/utils.ts
 msgid "{count, plural, one {Don't add the item} other {Don't add the items}}"
 msgstr ""
 
 #. VoiceOver only: the Cancel button of an AI assistant card that would rename # items: they keep the names they have.
-#: src/components/ConfirmCard/index.tsx
+#: src/components/ConfirmCard/utils.ts
 msgid "{count, plural, one {Keep the current name} other {Keep the current names}}"
 msgstr ""
 
 #. VoiceOver only: the Cancel button of an AI assistant card that would delete # items.
-#: src/components/ConfirmCard/index.tsx
+#: src/components/ConfirmCard/utils.ts
 msgid "{count, plural, one {Keep the item} other {Keep the # items}}"
 msgstr ""
 
 #. Heading of an AI assistant confirmation card: the assistant asks to rename # items. Nothing happens until the user taps.
-#: src/components/ConfirmCard/index.tsx
+#: src/components/ConfirmCard/utils.ts
 msgid "{count, plural, one {Rename an item} other {Rename # items}}"
 msgstr ""
 
 #. VoiceOver only: the button that confirms renaming # items on an AI assistant card.
-#: src/components/ConfirmCard/index.tsx
+#: src/components/ConfirmCard/utils.ts
 msgid "{count, plural, one {Rename the item} other {Rename the # items}}"
 msgstr ""
 
@@ -218,17 +218,17 @@ msgid "{name} (you)"
 msgstr "{name} (vi)"
 
 #. A notification: someone accepted this person's invitation to a list. {name} is a person's name as they typed it: never inflect it. Their gender is unknown, so avoid a gendered past tense; use a present tense, a passive or a label form. {listName} is the list's name as typed: never inflect it.
-#: src/screens/NotificationsScreen/NotificationCard/index.tsx
+#: src/screens/NotificationsScreen/NotificationCard/utils.ts
 msgid "{name} accepted your invitation to {listName}"
 msgstr "{name} prihvata vašu pozivnicu za listu {listName}"
 
 #. A notification: someone declined this person's invitation to a list. {name} is a person's name as they typed it: never inflect it. Their gender is unknown, so avoid a gendered past tense; use a present tense, a passive or a label form. {listName} is the list's name as typed: never inflect it.
-#: src/screens/NotificationsScreen/NotificationCard/index.tsx
+#: src/screens/NotificationsScreen/NotificationCard/utils.ts
 msgid "{name} declined your invitation to {listName}"
 msgstr "{name} odbija vašu pozivnicu za listu {listName}"
 
 #. A notification: someone invited this person to a list. {name} is a person's name as they typed it: never inflect it. Their gender is unknown, so avoid a gendered past tense; use a present tense, a passive or a label form. {listName} is the list's name as typed: never inflect it.
-#: src/screens/NotificationsScreen/NotificationCard/index.tsx
+#: src/screens/NotificationsScreen/NotificationCard/utils.ts
 msgid "{name} invited you to {listName}"
 msgstr "{name} vas poziva na listu {listName}"
 
@@ -304,27 +304,27 @@ msgstr "Lista mora da ima bar jednog vlasnika."
 
 #. VoiceOver only: a sort order, alphabetical.
 #. VoiceOver only: a sort order, alphabetical.
-#: src/components/SortButtons/SortButton/index.tsx
+#: src/components/SortButtons/SortButton/utils.ts
 #: src/lib/searchCopy/index.ts
 msgid "A to Z"
 msgstr "Od A do Š"
 
 #. Sort button, alphabetical: the first and last letters of the alphabet. Fits about 10 characters.
 #. Sort button, alphabetical: the first and last letters of the alphabet. Fits about 10 characters.
-#: src/components/SortButtons/SortButton/index.tsx
+#: src/components/SortButtons/SortButton/utils.ts
 #: src/state/chatNotes.ts
 msgid "A–Z"
 msgstr "A–Š"
 
 #. Button (verb) on an AI assistant confirmation card: accepts the invitation. Fits about 12 characters (11 in Cyrillic), half of a row.
 #. Button (verb) on an invitation: joins the list. Fits about 12 characters, half of a row.
-#: src/components/ConfirmCard/index.tsx
+#: src/components/ConfirmCard/utils.ts
 #: src/screens/NotificationsScreen/NotificationCard/index.tsx
 msgid "Accept"
 msgstr "Prihvati"
 
 #. Heading of an AI assistant confirmation card: the assistant asks to accept an invitation to a list. Nothing happens until the user taps.
-#: src/components/ConfirmCard/index.tsx
+#: src/components/ConfirmCard/utils.ts
 msgid "Accept an invitation"
 msgstr ""
 
@@ -334,13 +334,13 @@ msgid "Accept invitation to {listName}"
 msgstr "Prihvati pozivnicu za listu {listName}"
 
 #. VoiceOver only: the button that confirms accepting an invitation on an AI assistant card. {list} is a list's name and {person} the name of the person who sent the invitation, as typed: never inflect either. The person's gender is unknown.
-#: src/components/ConfirmCard/index.tsx
+#: src/components/ConfirmCard/utils.ts
 msgid "Accept the invitation to {list} from {person}"
 msgstr ""
 
 #. The Accept button of an AI assistant confirmation card once tapped, while accepting is on its way. Fits about 12 characters (11 in Cyrillic).
 #. The Accept button while the answer is being sent. Fits about 12 characters.
-#: src/components/ConfirmCard/index.tsx
+#: src/components/ConfirmCard/utils.ts
 #: src/screens/NotificationsScreen/NotificationCard/index.tsx
 msgid "Accepting…"
 msgstr "Prihvatanje…"
@@ -349,7 +349,7 @@ msgstr "Prihvatanje…"
 #. The Account screen's title, and the label of the button that opens it.
 #. The Account screen's title, and the label of the button that opens it.
 #. The Account screen's title, and the label of the button that opens it.
-#: src/navigation/RootNavigator/index.tsx
+#: src/navigation/RootNavigator/utils.tsx
 #: src/screens/AccountScreen/index.tsx
 #: src/screens/ListsScreen/index.tsx
 #: src/state/chatNotes.ts
@@ -358,7 +358,7 @@ msgstr "Nalog"
 
 #. Button (verb) beside the field: adds the item typed to the list. Fits about 10 characters.
 #. Button (verb) on an AI assistant confirmation card: adds the items to the list. Fits about 12 characters (11 in Cyrillic), half of a row.
-#: src/components/ConfirmCard/index.tsx
+#: src/components/ConfirmCard/utils.ts
 #: src/screens/ListDetailScreen/index.tsx
 msgid "Add"
 msgstr "Dodaj"
@@ -379,7 +379,7 @@ msgid "Add your first item above."
 msgstr "Dodajte prvu stavku iznad."
 
 #. The Add button of an AI assistant confirmation card once tapped, while the items are on their way. Fits about 12 characters (11 in Cyrillic).
-#: src/components/ConfirmCard/index.tsx
+#: src/components/ConfirmCard/utils.ts
 msgid "Adding…"
 msgstr ""
 
@@ -419,17 +419,17 @@ msgid "Apple's sign-in code is missing. Try again."
 msgstr "Nedostaje Apple-ov kod za prijavu. Pokušajte ponovo."
 
 #. Under a pending invitation: the role it offers, can only see the list. Short, small print.
-#: src/screens/NotificationsScreen/NotificationCard/index.tsx
+#: src/screens/NotificationsScreen/NotificationCard/utils.ts
 msgid "as a reader"
 msgstr "kao čitalac"
 
 #. Under a pending invitation: the role it offers, can add and change items. Short, small print.
-#: src/screens/NotificationsScreen/NotificationCard/index.tsx
+#: src/screens/NotificationsScreen/NotificationCard/utils.ts
 msgid "as a writer"
 msgstr "kao urednik"
 
 #. Under a pending invitation: the role it offers, can also share, rename and delete the list. Short, small print.
-#: src/screens/NotificationsScreen/NotificationCard/index.tsx
+#: src/screens/NotificationsScreen/NotificationCard/utils.ts
 msgid "as an owner"
 msgstr "kao vlasnik"
 
@@ -458,7 +458,7 @@ msgstr "Nazad"
 
 #. Button (verb) in a confirm: blocks the person who sent the invitation. Fits about 12 characters (11 in Cyrillic), half of a row.
 #. Button (verb) on an AI assistant confirmation card: declines the invitation and blocks its sender. Fits about 12 characters (11 in Cyrillic), half of a row.
-#: src/components/ConfirmCard/index.tsx
+#: src/components/ConfirmCard/utils.ts
 #: src/screens/NotificationsScreen/NotificationCard/index.tsx
 msgid "Block"
 msgstr "Blokiraj"
@@ -469,12 +469,12 @@ msgid "Block {name}"
 msgstr "Blokiraj osobu {name}"
 
 #. VoiceOver only: the button that confirms a block on an AI assistant card. {person} is a person's name as they typed it: never inflect it. Their gender is unknown.
-#: src/components/ConfirmCard/index.tsx
+#: src/components/ConfirmCard/utils.ts
 msgid "Block {person}"
 msgstr ""
 
 #. Heading of an AI assistant confirmation card: the assistant asks to decline an invitation and block the person who sent it. Nothing happens until the user taps.
-#: src/components/ConfirmCard/index.tsx
+#: src/components/ConfirmCard/utils.ts
 msgid "Block a person"
 msgstr ""
 
@@ -483,7 +483,7 @@ msgstr ""
 #. The Blocked people screen: its title, and the buttons that open it from Account and Notifications. Fits about 15 characters (13 in Cyrillic): the screen's title is set large.
 #. The Blocked people screen: its title, and the buttons that open it from Account and Notifications. Fits about 15 characters (13 in Cyrillic): the screen's title is set large.
 #. The Blocked people screen: its title, and the buttons that open it from Account and Notifications. Fits about 15 characters (13 in Cyrillic): the screen's title is set large.
-#: src/navigation/RootNavigator/index.tsx
+#: src/navigation/RootNavigator/utils.tsx
 #: src/screens/AccountScreen/index.tsx
 #: src/screens/BlockedPeopleScreen/index.tsx
 #: src/screens/NotificationsScreen/index.tsx
@@ -493,7 +493,7 @@ msgstr "Blokirani"
 
 #. The Block button of an AI assistant confirmation card once tapped, while the block is on its way. Fits about 12 characters (11 in Cyrillic).
 #. The Block button while the block is being sent. Fits about 12 characters.
-#: src/components/ConfirmCard/index.tsx
+#: src/components/ConfirmCard/utils.ts
 #: src/screens/NotificationsScreen/NotificationCard/index.tsx
 msgid "Blocking…"
 msgstr "Blokiranje…"
@@ -537,22 +537,22 @@ msgid "Cancelled"
 msgstr ""
 
 #. Heading of an AI assistant confirmation card: the assistant asks to change a member's role on a list. Nothing happens until the user taps.
-#: src/components/ConfirmCard/index.tsx
+#: src/components/ConfirmCard/utils.ts
 msgid "Change a role"
 msgstr ""
 
 #. Button (verb) on an AI assistant confirmation card: changes the role. Fits about 12 characters (11 in Cyrillic), half of a row.
-#: src/components/ConfirmCard/index.tsx
+#: src/components/ConfirmCard/utils.ts
 msgid "Change role"
 msgstr ""
 
 #. VoiceOver only: the button that confirms a role change on an AI assistant card. {person} is a person's name and {list} a list's name, as typed: never inflect either. The person's gender is unknown.
-#: src/components/ConfirmCard/index.tsx
+#: src/components/ConfirmCard/utils.ts
 msgid "Change the role of {person} on {list}"
 msgstr ""
 
 #. The Change role button of an AI assistant confirmation card once tapped, while the change is on its way. Fits about 12 characters (11 in Cyrillic).
-#: src/components/ConfirmCard/index.tsx
+#: src/components/ConfirmCard/utils.ts
 msgid "Changing…"
 msgstr ""
 
@@ -567,7 +567,7 @@ msgid "Check your email"
 msgstr "Proverite e-poštu"
 
 #. The browser tab's title on web while a new account picks the name other people see.
-#: src/navigation/RootNavigator/index.tsx
+#: src/navigation/RootNavigator/utils.tsx
 msgid "Choose a name"
 msgstr "Izaberite ime"
 
@@ -633,28 +633,28 @@ msgstr "Izmene nije moguće sačuvati na ovom uređaju — izgubiće se ako se a
 
 #. Button (verb) beside the field: creates a list with the name typed. Fits about 10 characters.
 #. Button (verb) on an AI assistant confirmation card: creates the list. Fits about 12 characters (11 in Cyrillic), half of a row.
-#: src/components/ConfirmCard/index.tsx
+#: src/components/ConfirmCard/utils.ts
 #: src/screens/ListsScreen/index.tsx
 msgid "Create"
 msgstr "Napravi"
 
 #. Heading of an AI assistant confirmation card: the assistant asks to create a new list. Nothing happens until the user taps.
-#: src/components/ConfirmCard/index.tsx
+#: src/components/ConfirmCard/utils.ts
 msgid "Create a list"
 msgstr ""
 
 #. VoiceOver only: the button that confirms creating a list on an AI assistant card. {name} is the new list's name as the assistant wrote it: never inflect it.
-#: src/components/ConfirmCard/index.tsx
+#: src/components/ConfirmCard/utils.ts
 msgid "Create the list {name}"
 msgstr ""
 
 #. The Create button of an AI assistant confirmation card once tapped, while the new list is on its way. Fits about 12 characters (11 in Cyrillic).
-#: src/components/ConfirmCard/index.tsx
+#: src/components/ConfirmCard/utils.ts
 msgid "Creating…"
 msgstr ""
 
 #. Sort button (noun): sorts by the date each list or item was added, its arrow showing the direction. Fits about 8 characters beside the arrow.
-#: src/components/SortButtons/SortButton/index.tsx
+#: src/components/SortButtons/SortButton/utils.ts
 msgid "Date"
 msgstr "Datum"
 
@@ -696,7 +696,7 @@ msgid "Declining…"
 msgstr "Odbijanje…"
 
 #. Button (verb) on an AI assistant confirmation card: deletes the items or the list, which can be restored from the deleted ones. Fits about 12 characters (11 in Cyrillic), half of a row.
-#: src/components/ConfirmCard/index.tsx
+#: src/components/ConfirmCard/utils.ts
 msgid "Delete"
 msgstr ""
 
@@ -706,7 +706,7 @@ msgid "Delete {itemName}"
 msgstr "Obriši stavku {itemName}"
 
 #. VoiceOver only: the button that confirms deleting a list on an AI assistant card. {list} is a list's name as typed: never inflect it.
-#: src/components/ConfirmCard/index.tsx
+#: src/components/ConfirmCard/utils.ts
 msgid "Delete {list}"
 msgstr ""
 
@@ -716,7 +716,7 @@ msgid "Delete {listName}"
 msgstr "Obriši listu {listName}"
 
 #. Heading of an AI assistant confirmation card: the assistant asks to delete a list. A deleted list goes to the deleted lists and can be restored, as the app's own Delete does. Nothing happens until the user taps.
-#: src/components/ConfirmCard/index.tsx
+#: src/components/ConfirmCard/utils.ts
 msgid "Delete a list"
 msgstr ""
 
@@ -742,7 +742,7 @@ msgstr "Brisanje naloga ne može da se opozove. Liste čiji ste jedini vlasnik b
 
 #. The Delete button of an AI assistant confirmation card once tapped, while the deletion is on its way. Fits about 12 characters (11 in Cyrillic).
 #. The confirm button while the account is being deleted.
-#: src/components/ConfirmCard/index.tsx
+#: src/components/ConfirmCard/utils.ts
 #: src/screens/AccountScreen/index.tsx
 msgid "Deleting…"
 msgstr "Brisanje…"
@@ -758,22 +758,22 @@ msgid "Discard my change"
 msgstr "Odbaci moju izmenu"
 
 #. VoiceOver only: the Cancel button of an AI assistant card that would accept an invitation. {list} is a list's name as typed: never inflect it.
-#: src/components/ConfirmCard/index.tsx
+#: src/components/ConfirmCard/utils.ts
 msgid "Don't accept the invitation to {list}"
 msgstr ""
 
 #. VoiceOver only: the Cancel button of a block's AI assistant card. {person} is a person's name as they typed it: never inflect it. Their gender is unknown.
-#: src/components/ConfirmCard/index.tsx
+#: src/components/ConfirmCard/utils.ts
 msgid "Don't block {person}"
 msgstr ""
 
 #. VoiceOver only: the Cancel button of an AI assistant card that would create a list.
-#: src/components/ConfirmCard/index.tsx
+#: src/components/ConfirmCard/utils.ts
 msgid "Don't create the list"
 msgstr ""
 
 #. VoiceOver only: the Cancel button of an invitation's AI assistant card. {person} is a person's name as they typed it: never inflect it. Their gender is unknown.
-#: src/components/ConfirmCard/index.tsx
+#: src/components/ConfirmCard/utils.ts
 msgid "Don't invite {person}"
 msgstr ""
 
@@ -783,7 +783,7 @@ msgid "Don't pick any"
 msgstr ""
 
 #. VoiceOver only: the Cancel button of an unblock's AI assistant card. {person} is a person's name as they typed it: never inflect it. Their gender is unknown; avoid an adjective such as 'blocked', which shows it in some languages.
-#: src/components/ConfirmCard/index.tsx
+#: src/components/ConfirmCard/utils.ts
 msgid "Don't unblock {person}"
 msgstr ""
 
@@ -832,7 +832,7 @@ msgstr "Ovde se prikazuju pozivnice za deljene liste."
 
 #. Button (verb) beside the field: invites the person picked to the list. Fits about 10 characters.
 #. Button (verb) on an AI assistant confirmation card: sends the invitation. Fits about 12 characters (11 in Cyrillic), half of a row.
-#: src/components/ConfirmCard/index.tsx
+#: src/components/ConfirmCard/utils.ts
 #: src/components/UserAutocomplete/index.tsx
 msgid "Invite"
 msgstr "Pozovi"
@@ -843,27 +843,27 @@ msgid "Invite {name}"
 msgstr "Pozovi osobu {name}"
 
 #. VoiceOver only: the button that confirms an invitation on an AI assistant card. {person} is a person's name and {list} a list's name, as typed: never inflect either. The person's gender is unknown.
-#: src/components/ConfirmCard/index.tsx
+#: src/components/ConfirmCard/utils.ts
 msgid "Invite {person} to {list}"
 msgstr ""
 
 #. VoiceOver only: the Owner option of the role a new person is invited with.
-#: src/screens/SharingScreen/index.tsx
+#: src/screens/SharingScreen/utils.ts
 msgid "Invite as owner"
 msgstr "Pozovi kao vlasnika"
 
 #. VoiceOver only: the Reader option of the role a new person is invited with.
-#: src/screens/SharingScreen/index.tsx
+#: src/screens/SharingScreen/utils.ts
 msgid "Invite as reader"
 msgstr "Pozovi kao čitaoca"
 
 #. VoiceOver only: the Writer option of the role a new person is invited with.
-#: src/screens/SharingScreen/index.tsx
+#: src/screens/SharingScreen/utils.ts
 msgid "Invite as writer"
 msgstr "Pozovi kao urednika"
 
 #. Heading of an AI assistant confirmation card: the assistant asks to invite a person to a list. Nothing happens until the user taps.
-#: src/components/ConfirmCard/index.tsx
+#: src/components/ConfirmCard/utils.ts
 msgid "Invite to a list"
 msgstr ""
 
@@ -878,7 +878,7 @@ msgid "Invited {age}"
 msgstr "Poziv poslat {age}"
 
 #. The Invite button of an AI assistant confirmation card once tapped, while the invitation is on its way. Fits about 12 characters (11 in Cyrillic).
-#: src/components/ConfirmCard/index.tsx
+#: src/components/ConfirmCard/utils.ts
 msgid "Inviting…"
 msgstr ""
 
@@ -898,42 +898,42 @@ msgid "just now"
 msgstr "upravo sada"
 
 #. VoiceOver only: the Cancel button of an AI assistant card that would delete a list. {list} is a list's name as typed: never inflect it.
-#: src/components/ConfirmCard/index.tsx
+#: src/components/ConfirmCard/utils.ts
 msgid "Keep {list}"
 msgstr ""
 
 #. VoiceOver only: the Cancel button of a removal's AI assistant card. {person} is a person's name and {list} a list's name, as typed: never inflect either. The person's gender is unknown.
-#: src/components/ConfirmCard/index.tsx
+#: src/components/ConfirmCard/utils.ts
 msgid "Keep {person} on {list}"
 msgstr ""
 
 #. VoiceOver only: the Cancel button of a withdrawal's AI assistant card. {person} is the invited person's name as they typed it: never inflect it; phrase it so the name needs no ending. Their gender is unknown.
-#: src/components/ConfirmCard/index.tsx
+#: src/components/ConfirmCard/utils.ts
 msgid "Keep the invitation for {person}"
 msgstr ""
 
 #. VoiceOver only: the Cancel button of an AI assistant card that would rename a list. {list} is the list's name now, as typed: never inflect it.
-#: src/components/ConfirmCard/index.tsx
+#: src/components/ConfirmCard/utils.ts
 msgid "Keep the name {list}"
 msgstr ""
 
 #. VoiceOver only: the Cancel button of a role change's AI assistant card. {person} is a person's name as they typed it: never inflect it. Their gender is unknown.
-#: src/components/ConfirmCard/index.tsx
+#: src/components/ConfirmCard/utils.ts
 msgid "Keep the role of {person}"
 msgstr ""
 
 #. Button (verb) on an AI assistant confirmation card: the user leaves the list. Fits about 12 characters (11 in Cyrillic), half of a row.
-#: src/components/ConfirmCard/index.tsx
+#: src/components/ConfirmCard/utils.ts
 msgid "Leave"
 msgstr ""
 
 #. VoiceOver only: the button that confirms leaving a list on an AI assistant card. {list} is a list's name as typed: never inflect it.
-#: src/components/ConfirmCard/index.tsx
+#: src/components/ConfirmCard/utils.ts
 msgid "Leave {list}"
 msgstr ""
 
 #. Heading of an AI assistant confirmation card: the assistant asks to take the user off a list. Nothing happens until the user taps.
-#: src/components/ConfirmCard/index.tsx
+#: src/components/ConfirmCard/utils.ts
 msgid "Leave a list"
 msgstr ""
 
@@ -944,7 +944,7 @@ msgstr "Napusti listu"
 
 #. The Leave button of an AI assistant confirmation card once tapped, while leaving is on its way. Fits about 12 characters (11 in Cyrillic).
 #. The Leave list button while leaving is being sent. Fits about 12 characters.
-#: src/components/ConfirmCard/index.tsx
+#: src/components/ConfirmCard/utils.ts
 #: src/screens/SharingScreen/MemberCard/index.tsx
 msgid "Leaving…"
 msgstr "Napuštanje…"
@@ -1056,7 +1056,7 @@ msgstr ""
 #. Title (heading) of the app's main screen, which shows every list of the person's. Set large beside three round buttons: fits about 10 characters (9 in Cyrillic), so a plain 'Lists' is fine where 'My Lists' runs longer.
 #. Title (heading) of the app's main screen, which shows every list of the person's. Set large beside three round buttons: fits about 10 characters (9 in Cyrillic), so a plain 'Lists' is fine where 'My Lists' runs longer.
 #. Title (heading) of the app's main screen, which shows every list of the person's. Set large beside three round buttons: fits about 10 characters (9 in Cyrillic), so a plain 'Lists' is fine where 'My Lists' runs longer.
-#: src/navigation/RootNavigator/index.tsx
+#: src/navigation/RootNavigator/utils.tsx
 #: src/screens/ListsScreen/index.tsx
 #: src/state/chatNotes.ts
 msgid "My Lists"
@@ -1117,7 +1117,7 @@ msgid "newest first"
 msgstr "najnovije prvo"
 
 #. VoiceOver only: the date sort button's state, newest added first.
-#: src/components/SortButtons/SortButton/index.tsx
+#: src/components/SortButtons/SortButton/utils.ts
 msgid "Newest first"
 msgstr "Najnovije prvo"
 
@@ -1196,7 +1196,7 @@ msgstr "Nije podešeno"
 #. Shown when an action needs an account and the app is signed out.
 #. Shown when an action needs an account and the app is signed out.
 #: src/lib/serverMessages/constants.ts
-#: src/state/SessionContext/index.tsx
+#: src/state/SessionContext/utils.ts
 msgid "Not signed in."
 msgstr "Niste prijavljeni."
 
@@ -1209,7 +1209,7 @@ msgstr "Ova lista je prazna"
 #. The Notifications screen: its title, and the label of the bell button that opens it.
 #. The Notifications screen: its title, and the label of the bell button that opens it.
 #. The Notifications screen: its title, and the label of the bell button that opens it.
-#: src/navigation/RootNavigator/index.tsx
+#: src/navigation/RootNavigator/utils.tsx
 #: src/screens/ListsScreen/index.tsx
 #: src/screens/NotificationsScreen/index.tsx
 #: src/state/chatNotes.ts
@@ -1217,7 +1217,7 @@ msgid "Notifications"
 msgstr "Obaveštenja"
 
 #. VoiceOver only: a sort button is switched off.
-#: src/components/SortButtons/SortButton/index.tsx
+#: src/components/SortButtons/SortButton/utils.ts
 msgid "Off"
 msgstr "Isključeno"
 
@@ -1233,7 +1233,7 @@ msgid "oldest first"
 msgstr "najstarije prvo"
 
 #. VoiceOver only: the date sort button's state, oldest added first.
-#: src/components/SortButtons/SortButton/index.tsx
+#: src/components/SortButtons/SortButton/utils.ts
 msgid "Oldest first"
 msgstr "Najstarije prvo"
 
@@ -1324,14 +1324,14 @@ msgid "Other people in your lists will see this. It has to be unique."
 msgstr "Ovo će videti ostali članovi vaših lista. Ime mora biti jedinstveno."
 
 #. A member's role, on a badge: can also share, rename and delete the list. Lowercase; the badge capitalizes the first letter.
-#: src/screens/SharingScreen/helpers.ts
+#: src/screens/SharingScreen/utils.ts
 msgctxt "badge"
 msgid "owner"
 msgstr "vlasnik"
 
 #. A role, as a value on an AI assistant confirmation card: can also share, rename and delete the list.
 #. Role picker option (noun) on a member row: a member who can also rename, share and delete the list. Fits about 9 characters (8 in Cyrillic): one of three equal segments.
-#: src/components/ConfirmCard/index.tsx
+#: src/components/ConfirmCard/utils.ts
 #: src/components/RolePicker/index.tsx
 msgid "Owner"
 msgstr "Vlasnik"
@@ -1382,14 +1382,14 @@ msgid "Read only — you can see this list but not change it."
 msgstr "Samo za čitanje — možete da vidite ovu listu, ali ne i da je menjate."
 
 #. A member's role, on a badge: can only see the list. Lowercase; the badge capitalizes the first letter.
-#: src/screens/SharingScreen/helpers.ts
+#: src/screens/SharingScreen/utils.ts
 msgctxt "badge"
 msgid "reader"
 msgstr "čitalac"
 
 #. A role, as a value on an AI assistant confirmation card: can only see the list.
 #. Role picker option (noun) on a member row: a member who can only see the list. Fits about 9 characters (8 in Cyrillic): one of three equal segments.
-#: src/components/ConfirmCard/index.tsx
+#: src/components/ConfirmCard/utils.ts
 #: src/components/RolePicker/index.tsx
 msgid "Reader"
 msgstr "Čitalac"
@@ -1402,7 +1402,7 @@ msgstr "Čit."
 
 #. Button (verb) in a confirm: removes the member from the list. Fits about 12 characters, half of a row.
 #. Button (verb) on an AI assistant confirmation card: removes the person from the list. Fits about 12 characters (11 in Cyrillic), half of a row.
-#: src/components/ConfirmCard/index.tsx
+#: src/components/ConfirmCard/utils.ts
 #: src/screens/SharingScreen/MemberCard/index.tsx
 msgid "Remove"
 msgstr "Ukloni"
@@ -1413,25 +1413,25 @@ msgid "Remove {name}"
 msgstr "Ukloni osobu {name}"
 
 #. VoiceOver only: the button that confirms removing a person on an AI assistant card. {person} is a person's name and {list} a list's name, as typed: never inflect either. The person's gender is unknown.
-#: src/components/ConfirmCard/index.tsx
+#: src/components/ConfirmCard/utils.ts
 msgid "Remove {person} from {list}"
 msgstr ""
 
 #. Heading of an AI assistant confirmation card: the assistant asks to remove a person from a list. Nothing happens until the user taps.
-#: src/components/ConfirmCard/index.tsx
+#: src/components/ConfirmCard/utils.ts
 msgid "Remove from a list"
 msgstr ""
 
 #. The Remove button of an AI assistant confirmation card once tapped, while the removal is on its way. Fits about 12 characters (11 in Cyrillic).
 #. The Remove button while the removal is being sent. Fits about 12 characters.
-#: src/components/ConfirmCard/index.tsx
+#: src/components/ConfirmCard/utils.ts
 #: src/screens/SharingScreen/MemberCard/index.tsx
 msgid "Removing…"
 msgstr "Uklanjanje…"
 
 #. Button (verb) in a list's header: renames the list. Fits about 10 characters (9 in Cyrillic): it shares the header with Share and two round buttons, and the two words together fit about 19 characters (16 in Cyrillic).
 #. Button (verb) on an AI assistant confirmation card: renames the items or the list. Fits about 12 characters (11 in Cyrillic), half of a row.
-#: src/components/ConfirmCard/index.tsx
+#: src/components/ConfirmCard/utils.ts
 #: src/screens/ListDetailScreen/index.tsx
 msgid "Rename"
 msgstr "Preimenuj"
@@ -1442,12 +1442,12 @@ msgid "Rename {itemName}"
 msgstr "Preimenuj stavku {itemName}"
 
 #. VoiceOver only: the button that confirms renaming a list on an AI assistant card. {list} is the list's name now and {name} its new name, as typed: never inflect either.
-#: src/components/ConfirmCard/index.tsx
+#: src/components/ConfirmCard/utils.ts
 msgid "Rename {list} to {name}"
 msgstr ""
 
 #. Heading of an AI assistant confirmation card: the assistant asks to rename a list. Nothing happens until the user taps.
-#: src/components/ConfirmCard/index.tsx
+#: src/components/ConfirmCard/utils.ts
 msgid "Rename a list"
 msgstr ""
 
@@ -1457,7 +1457,7 @@ msgid "Rename list"
 msgstr "Preimenuj listu"
 
 #. The Rename button of an AI assistant confirmation card once tapped, while the new names are on their way. Fits about 12 characters (11 in Cyrillic).
-#: src/components/ConfirmCard/index.tsx
+#: src/components/ConfirmCard/utils.ts
 msgid "Renaming…"
 msgstr ""
 
@@ -1536,17 +1536,17 @@ msgid "Send code"
 msgstr "Pošalji kod"
 
 #. VoiceOver only: the Owner option on a member's row. {name} is a person's name as they typed it: never inflect it. Their gender is unknown, so avoid a gendered past tense.
-#: src/screens/SharingScreen/MemberCard/index.tsx
+#: src/screens/SharingScreen/MemberCard/utils.ts
 msgid "Set {name} to owner"
 msgstr "Postavi osobu {name} za vlasnika"
 
 #. VoiceOver only: the Reader option on a member's row. {name} is a person's name as they typed it: never inflect it. Their gender is unknown, so avoid a gendered past tense.
-#: src/screens/SharingScreen/MemberCard/index.tsx
+#: src/screens/SharingScreen/MemberCard/utils.ts
 msgid "Set {name} to reader"
 msgstr "Postavi osobu {name} za čitaoca"
 
 #. VoiceOver only: the Writer option on a member's row. {name} is a person's name as they typed it: never inflect it. Their gender is unknown, so avoid a gendered past tense.
-#: src/screens/SharingScreen/MemberCard/index.tsx
+#: src/screens/SharingScreen/MemberCard/utils.ts
 msgid "Set {name} to writer"
 msgstr "Postavi osobu {name} za urednika"
 
@@ -1584,7 +1584,7 @@ msgstr "Podeljeno sa vama · samo pregled"
 
 #. Title (heading) of the screen that shows who has access to a list, and lets an owner invite people.
 #. Title (heading) of the screen that shows who has access to a list, and lets an owner invite people.
-#: src/navigation/RootNavigator/index.tsx
+#: src/navigation/RootNavigator/utils.tsx
 #: src/screens/SharingScreen/index.tsx
 msgid "Sharing"
 msgstr "Deljenje"
@@ -1645,17 +1645,17 @@ msgid "Some changes on this phone aren't saved yet. The assistant can't see them
 msgstr ""
 
 #. VoiceOver only: the sort button that sorts by when each was added.
-#: src/components/SortButtons/SortButton/index.tsx
+#: src/components/SortButtons/SortButton/utils.ts
 msgid "Sort by date added"
 msgstr "Sortiraj po datumu dodavanja"
 
 #. VoiceOver only: the sort button that sorts alphabetically.
-#: src/components/SortButtons/SortButton/index.tsx
+#: src/components/SortButtons/SortButton/utils.ts
 msgid "Sort by name"
 msgstr "Sortiraj po nazivu"
 
 #. VoiceOver only: the sort button that puts items still to do first or last.
-#: src/components/SortButtons/SortButton/index.tsx
+#: src/components/SortButtons/SortButton/utils.ts
 msgid "Sort by to do"
 msgstr "Sortiraj po obavljenosti"
 
@@ -1665,7 +1665,7 @@ msgid "Start typing a name"
 msgstr "Počnite da kucate ime"
 
 #. VoiceOver only: the Cancel button of an AI assistant card that would take the user off a list. {list} is a list's name as typed: never inflect it.
-#: src/components/ConfirmCard/index.tsx
+#: src/components/ConfirmCard/utils.ts
 msgid "Stay on {list}"
 msgstr ""
 
@@ -1781,7 +1781,7 @@ msgid "The connection dropped. Changes made so far are kept."
 msgstr ""
 
 #. On an AI assistant card that blocks a person: what it does. "them" is that one person, whose gender is unknown: avoid gendered forms; use a present tense, a passive or a label form. 'Blocked people' is the name of that screen: use its translation.
-#: src/components/ConfirmCard/index.tsx
+#: src/components/ConfirmCard/utils.ts
 msgid "The invitation is declined, and you won't see invitations from them. Unblock them any time under Blocked people."
 msgstr ""
 
@@ -1816,7 +1816,7 @@ msgid "This address hides your real email. On another iPhone, use Sign in with A
 msgstr "Ova adresa skriva vašu pravu e-poštu. Na drugom iPhone uređaju koristite Prijavu pomoću Apple-a. Na Android uređaju ili na vebu prijavite se ovom adresom, a Apple će kod proslediti u vaše prijemno sanduče."
 
 #. On an AI assistant card that removes a person from a list: what it costs. "they" is that one person, whose gender is unknown: avoid gendered forms.
-#: src/components/ConfirmCard/index.tsx
+#: src/components/ConfirmCard/utils.ts
 msgid "This can't be undone: they'd need a new invitation to come back."
 msgstr ""
 
@@ -1861,13 +1861,13 @@ msgid "to do first"
 msgstr "prvo neobavljeno"
 
 #. VoiceOver only: the to-do sort button is on, items still to do first.
-#: src/components/SortButtons/SortButton/index.tsx
+#: src/components/SortButtons/SortButton/utils.ts
 msgid "To do first"
 msgstr "Prvo neobavljeno"
 
 #. Sort button: items still to do go first. Fits about 11 characters (10 in Cyrillic), one of three equal buttons: anything longer is cut off.
 #. Sort button: items still to do go first. Fits about 11 characters (10 in Cyrillic), one of three equal buttons: anything longer is cut off.
-#: src/components/SortButtons/SortButton/index.tsx
+#: src/components/SortButtons/SortButton/utils.ts
 #: src/state/chatNotes.ts
 msgid "To Do First"
 msgstr "Negotovo"
@@ -1878,13 +1878,13 @@ msgid "to do last"
 msgstr "neobavljeno na kraju"
 
 #. VoiceOver only: the to-do sort button is on, done items first.
-#: src/components/SortButtons/SortButton/index.tsx
+#: src/components/SortButtons/SortButton/utils.ts
 msgid "To do last"
 msgstr "Neobavljeno na kraju"
 
 #. Sort button (lit): items still to do go last, so done items come first. Fits about 11 characters (10 in Cyrillic), one of three equal buttons: anything longer is cut off.
 #. Sort button (lit): items still to do go last, so done items come first. Fits about 11 characters (10 in Cyrillic), one of three equal buttons: anything longer is cut off.
-#: src/components/SortButtons/SortButton/index.tsx
+#: src/components/SortButtons/SortButton/utils.ts
 #: src/state/chatNotes.ts
 msgid "To Do Last"
 msgstr "Gotovo"
@@ -1926,7 +1926,7 @@ msgstr "Adresa e-pošte nije u ispravnom formatu."
 
 #. Button (verb) beside a blocked person: lets their invitations through again. Fits about 12 characters.
 #. Button (verb) on an AI assistant confirmation card: unblocks the person. Fits about 12 characters (11 in Cyrillic), half of a row.
-#: src/components/ConfirmCard/index.tsx
+#: src/components/ConfirmCard/utils.ts
 #: src/screens/BlockedPeopleScreen/BlockedPersonCard/index.tsx
 msgid "Unblock"
 msgstr "Deblokiraj"
@@ -1937,18 +1937,18 @@ msgid "Unblock {name}"
 msgstr "Deblokiraj osobu {name}"
 
 #. VoiceOver only: the button that confirms an unblock on an AI assistant card. {person} is a person's name as they typed it: never inflect it. Their gender is unknown.
-#: src/components/ConfirmCard/index.tsx
+#: src/components/ConfirmCard/utils.ts
 msgid "Unblock {person}"
 msgstr ""
 
 #. Heading of an AI assistant confirmation card: the assistant asks to unblock a person the user blocked. Nothing happens until the user taps.
-#: src/components/ConfirmCard/index.tsx
+#: src/components/ConfirmCard/utils.ts
 msgid "Unblock a person"
 msgstr ""
 
 #. The Unblock button of an AI assistant confirmation card once tapped, while the unblock is on its way. Fits about 12 characters (11 in Cyrillic).
 #. The Unblock button while the unblock is being sent. Fits about 12 characters.
-#: src/components/ConfirmCard/index.tsx
+#: src/components/ConfirmCard/utils.ts
 #: src/screens/BlockedPeopleScreen/BlockedPersonCard/index.tsx
 msgid "Unblocking…"
 msgstr "Deblokiranje…"
@@ -1980,7 +1980,7 @@ msgstr ""
 
 #. Button (verb) in a confirm: withdraws the invitation. Fits about 12 characters, half of a row.
 #. Button (verb) on an AI assistant confirmation card: withdraws the invitation. Fits about 12 characters (11 in Cyrillic), half of a row.
-#: src/components/ConfirmCard/index.tsx
+#: src/components/ConfirmCard/utils.ts
 #: src/screens/SharingScreen/InvitationCard/index.tsx
 msgid "Withdraw"
 msgstr "Povuci"
@@ -1991,31 +1991,31 @@ msgid "Withdraw {name}'s invitation"
 msgstr "Povuci pozivnicu upućenu osobi {name}"
 
 #. Heading of an AI assistant confirmation card: the assistant asks to withdraw an invitation to a list that has not been answered. Nothing happens until the user taps.
-#: src/components/ConfirmCard/index.tsx
+#: src/components/ConfirmCard/utils.ts
 msgid "Withdraw an invitation"
 msgstr ""
 
 #. VoiceOver only: the button that confirms withdrawing an invitation on an AI assistant card. {person} is the invited person's name as they typed it: never inflect it; phrase it so the name needs no ending. Their gender is unknown.
-#: src/components/ConfirmCard/index.tsx
+#: src/components/ConfirmCard/utils.ts
 msgid "Withdraw the invitation for {person}"
 msgstr ""
 
 #. The Withdraw button of an AI assistant confirmation card once tapped, while the withdrawal is on its way. Fits about 12 characters (11 in Cyrillic).
 #. The Withdraw button while the withdrawal is being sent. Fits about 12 characters.
-#: src/components/ConfirmCard/index.tsx
+#: src/components/ConfirmCard/utils.ts
 #: src/screens/SharingScreen/InvitationCard/index.tsx
 msgid "Withdrawing…"
 msgstr "Povlačenje…"
 
 #. A member's role, on a badge: can add and change items. Lowercase; the badge capitalizes the first letter.
-#: src/screens/SharingScreen/helpers.ts
+#: src/screens/SharingScreen/utils.ts
 msgctxt "badge"
 msgid "writer"
 msgstr "urednik"
 
 #. A role, as a value on an AI assistant confirmation card: can add and change items.
 #. Role picker option (noun) on a member row: a member who can add, tick off and rename items. Fits about 9 characters (8 in Cyrillic): one of three equal segments.
-#: src/components/ConfirmCard/index.tsx
+#: src/components/ConfirmCard/utils.ts
 #: src/components/RolePicker/index.tsx
 msgid "Writer"
 msgstr "Urednik"
@@ -2047,12 +2047,12 @@ msgid "you are not a member of this list"
 msgstr "Niste član ove liste."
 
 #. On an AI assistant card that deletes a list: how to get it back. 'Show deleted' is the switch, and 'Lists' the name of the screen: use their translations.
-#: src/components/ConfirmCard/index.tsx
+#: src/components/ConfirmCard/utils.ts
 msgid "You can restore it: turn on Show deleted on Lists."
 msgstr ""
 
 #. On an AI assistant card that deletes items: how to get them back. 'Show deleted' is the switch on a list: use its translation.
-#: src/components/ConfirmCard/index.tsx
+#: src/components/ConfirmCard/utils.ts
 msgid "You can restore them: turn on Show deleted on their list."
 msgstr ""
 
@@ -2085,7 +2085,7 @@ msgid "You need a connection to answer an invitation."
 msgstr "Potrebna vam je internet veza da biste odgovorili na pozivnicu."
 
 #. Shown when turning the AI assistant on or off failed for lack of a connection.
-#: src/state/ChatContext/index.tsx
+#: src/state/ChatContext/utils.ts
 msgid "You need a connection to change this setting."
 msgstr ""
 
@@ -2130,12 +2130,12 @@ msgid "You no longer have permission to make that change."
 msgstr "Više nemate dozvolu za tu izmenu."
 
 #. Above the sign-in form after this device was signed out from another one. Keep it to one line.
-#: src/screens/SignInScreen/index.tsx
+#: src/screens/SignInScreen/utils.ts
 msgid "You were signed out on another device."
 msgstr "Odjavljeni ste na drugom uređaju."
 
 #. On an AI assistant card that takes the user off a list: what it costs. Address the user; their gender is unknown.
-#: src/components/ConfirmCard/index.tsx
+#: src/components/ConfirmCard/utils.ts
 msgid "You'd need a new invitation to come back."
 msgstr ""
 
@@ -2145,7 +2145,7 @@ msgid "You'll lose access to this list until someone invites you again."
 msgstr "Izgubićete pristup ovoj listi dok vas neko ponovo ne pozove."
 
 #. On an AI assistant card that unblocks a person: what changes. 'their' is that one person, whose gender is unknown: avoid gendered forms.
-#: src/components/ConfirmCard/index.tsx
+#: src/components/ConfirmCard/utils.ts
 msgid "You'll see their invitations again, including any still waiting."
 msgstr ""
 
@@ -2165,7 +2165,7 @@ msgid "you@example.com"
 msgstr "vi@primer.rs"
 
 #. Above the sign-in form after the account was deleted. Keep it to one line.
-#: src/screens/SignInScreen/index.tsx
+#: src/screens/SignInScreen/utils.ts
 msgid "Your account was deleted."
 msgstr "Vaš nalog je obrisan."
 
@@ -2185,14 +2185,14 @@ msgstr "Vaše ime"
 
 #. VoiceOver only: a sort order, reverse alphabetical.
 #. VoiceOver only: a sort order, reverse alphabetical.
-#: src/components/SortButtons/SortButton/index.tsx
+#: src/components/SortButtons/SortButton/utils.ts
 #: src/lib/searchCopy/index.ts
 msgid "Z to A"
 msgstr "Od Š do A"
 
 #. Sort button (lit), reverse alphabetical: the last and first letters of the alphabet. Fits about 10 characters.
 #. Sort button (lit), reverse alphabetical: the last and first letters of the alphabet. Fits about 10 characters.
-#: src/components/SortButtons/SortButton/index.tsx
+#: src/components/SortButtons/SortButton/utils.ts
 #: src/state/chatNotes.ts
 msgid "Z–A"
 msgstr "Š–A"
