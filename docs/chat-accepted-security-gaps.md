@@ -2,7 +2,8 @@
 
 The chat redesign in [backlog/chat-refactoring.md](../backlog/chat-refactoring.md) protects the AI
 chat against planted text: a list name, an item title or a person's name that someone else typed in
-order to make the chat do something the user didn't ask for. The design isn't built yet.
+order to make the chat do something the user didn't ask for. It was built in task 36's steps 7a–7c,
+between 2026-11-09 and 2026-11-12.
 
 This file lists the ways planted text could still get an action through without the user's
 confirmation, which the owner accepted on 2026-11-08, and why. Point numbers refer to the design.
@@ -52,9 +53,13 @@ oldest drop, and their marks drop with them (point 6). A dropped row that is rea
 handle with no mark. The main model can't see the item's title, but it can tell it is the same item
 from the fields it does see, such as the exact time the item was added.
 
-**Why it is accepted.** It needs 2,000 newer handles first. A chat that long is near its 900 KB size
-limit, after which the app offers a new chat. Closing it would need a separate list of the real ids
-of dropped marked rows, with a cap of its own.
+**Why it is accepted.** It needs many newer handles first. With short names that is 2,000. With long
+names the 300 KB cap drops the oldest sooner: after about 1,640 handles of 100-character names, or
+about 1,080 in Cyrillic (measured on 2026-11-09). A chat that has read that many rows is likely near
+its other limit, 60,000 tokens of input to the model, after which the app offers a new chat. That is
+an estimate from 2026-11-12, not yet measured on a real chat. The 900 KB size limit isn't near: a
+chat with a full map measured about 400–520 KB. Closing the gap would need a separate list of the
+real ids of dropped marked rows, with a cap of its own.
 
 ## 3. Two rows with the same name on a choose card
 

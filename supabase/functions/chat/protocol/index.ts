@@ -63,7 +63,10 @@ export function readSettings(env: (name: string) => string | undefined): Setting
     scalewayKey: read(env, 'CHAT_SCALEWAY_API_KEY'),
     scalewayBaseUrl: read(env, 'CHAT_SCALEWAY_BASE_URL'),
     dailyLimitUsd: number(env, 'CHAT_DAILY_LIMIT_USD', 0.25, false),
-    maxCallsPerTurn: number(env, 'CHAT_MAX_CALLS_PER_TURN', 8, true),
+    // 12 since task 36 step 7d (the owner, 2026-11-12): at 8, 3 of 64 typed turns ran out, two after a
+    // confirmed write, with no call left for the reply. It counts the quarantined model's calls and
+    // runs across a card.
+    maxCallsPerTurn: number(env, 'CHAT_MAX_CALLS_PER_TURN', 12, true),
     maxContextTokens: number(env, 'CHAT_MAX_CONTEXT_TOKENS', 60_000, true),
     fakeCostUsd: number(env, 'CHAT_FAKE_COST_USD', 0.01, false),
     supabaseUrl: read(env, 'SUPABASE_URL'),

@@ -51,3 +51,7 @@ fake, 2026-11-10: a message that asks makes 3 calls (2 main, 1 quarantined).
 `{"fakeQuarantinedModel": {...}}` is returned as written; otherwise the first row whose text holds
 `fakeQuarantinedModel:` plus JSON is obeyed (planted text, for hostile self-tests); otherwise
 "Fake quarantined model: N rows".
+
+**Open, owner's idea (2026-11-12): give it full rows (`done`, dates), not only `kind` and `text`.** It
+was objected to and is not built: its answer, which planted text steers, would replace a fact the main
+model read itself. Until the owner decides, do not widen what it sees to make it show rows.

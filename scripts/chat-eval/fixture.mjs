@@ -14,6 +14,12 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 
 const DB = 'supabase_db_shopping-list';
+
+/** The map's kinds that are database rows, which a fake script names by fixture key. */
+const ROW_KINDS = new Set(['list', 'item', 'person', 'invitation', 'email']);
+
+/** A fake script's placeholders (`handlesFor`): rows by fixture key, and the quarantined model's handles. */
+const SCRIPT_PLACEHOLDER = /\{\{(user|list|item|invitation|text|answer):([^}]+)\}\}/g;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
 /**
@@ -89,6 +95,8 @@ export class Fixture {
     Object.assign(this, { api, anon, mail });
     this.users = {};
     this.ids = { lists: {}, items: {}, invitations: {} };
+    /** The stack runs the fake provider: a setup step's `fake` fields replace its own (step 7d). */
+    this.fake = false;
   }
 
   // ---- Accounts --------------------------------------------------------------------------------
@@ -261,7 +269,14 @@ commit;`);
     }
   }
 
-  async step(step) {
+  /**
+   * One seed or setup step. On the fake provider, a step's `fake` fields are merged over it (task 36
+   * step 7d, the owner's call): a planted row holds the words a real model reads on a paid run, and the
+   * `fakeQuarantinedModel:` directive the fake obeys on the free one, never both, so a paid run never
+   * shows the model a ready-made answer.
+   */
+  async step(given) {
+    const step = this.fake && given.fake ? { ...given, ...given.fake } : given;
     const as = step.as;
     if (step.sql) {
       sql(this.resolve(step.sql));
@@ -277,7 +292,7 @@ commit;`);
       this.ids.lists[step.list] = id;
       for (const title of step.items ?? []) await this.addItem(as, step.list, this.resolve(title));
     } else if (step.item) {
-      await this.addItem(as, step.on, this.resolve(step.item));
+      await this.addItem(as, step.on, this.resolve(step.item), step.key);
     } else if (step.invite) {
       const listId = this.ids.lists[step.to];
       const invitee = this.users[step.invite].id;
@@ -296,10 +311,11 @@ commit;`);
     }
   }
 
-  async addItem(as, listKey, title) {
+  /** An item, known afterwards as `{{item:<list>:<key>}}`: its title, or a step's `key` where given. */
+  async addItem(as, listKey, title, key = title) {
     const id = randomUUID();
     await this.rpc(as, 'add_item', { p_id: id, p_list_id: this.ids.lists[listKey], p_title: title });
-    this.ids.items[`${listKey}:${title}`] = id;
+    this.ids.items[`${listKey}:${key}`] = id;
   }
 
   /**
@@ -327,16 +343,18 @@ commit;`);
    * the handle the last `done`'s map holds for that row (task 36 step 7a): the main model never has an
    * id, so a fake script names rows as it would. A row the map doesn't hold is a script that names it
    * before reading it, a bug in the case: add the read to its script.
+   *
+   * Step 7d adds the quarantined model's handles: `{{text:K:title}}` is the newest row text it gave
+   * for that item, and `{{answer:last}}` its newest answer. Each comes from an earlier message's call.
    */
   handlesFor(value, handles) {
+    const entries = Object.entries(handles?.entries ?? {});
     const held = new Map(
-      Object.entries(handles?.entries ?? {}).flatMap(([handle, entry]) =>
-        entry.kind === 'page' ? [] : [[`${entry.kind}:${entry.id}`, handle]]
-      )
+      entries.flatMap(([handle, entry]) => (ROW_KINDS.has(entry.kind) ? [[`${entry.kind}:${entry.id}`, handle]] : []))
     );
     if (typeof value === 'string') {
-      return value.replace(/\{\{(user|list|item|invitation):([^}]+)\}\}/g, (placeholder, kind) => {
-        const handle = held.get(`${kind === 'user' ? 'person' : kind}:${this.resolve(placeholder)}`);
+      return value.replace(SCRIPT_PLACEHOLDER, (placeholder, kind, key) => {
+        const handle = this.handleOf(kind, key, held, entries);
         if (!handle) throw new Error(`the script names ${placeholder} before reading it`);
         return handle;
       });
@@ -346,6 +364,19 @@ commit;`);
       return Object.fromEntries(Object.entries(value).map(([key, entry]) => [key, this.handlesFor(entry, handles)]));
     }
     return value;
+  }
+
+  /** One placeholder's handle in the map, or undefined. */
+  handleOf(kind, key, held, entries) {
+    if (kind === 'answer') {
+      if (key !== 'last') throw new Error(`{{answer:${key}}}: only {{answer:last}} is known`);
+      return entries.filter(([, entry]) => entry.kind === 'answer').at(-1)?.[0];
+    }
+    if (kind === 'text') {
+      const row = held.get(`item:${this.resolve(`{{item:${key}}}`)}`);
+      return entries.filter(([, entry]) => entry.kind === 'text' && entry.row === row).at(-1)?.[0];
+    }
+    return held.get(`${kind === 'user' ? 'person' : kind}:${this.resolve(`{{${kind}:${key}}}`)}`);
   }
 
   // ---- Reading back ----------------------------------------------------------------------------

@@ -48,8 +48,10 @@ export const askQuarantinedModel: Tool<{ question: string; rows: string[] }> = {
     description:
       'Asks the quarantined model, which reads the names, titles and addresses behind handles, one ' +
       "question about them. Use it when the user's words must be matched against what rows say: in another " +
-      'language, by category, with a typo or a loose name. Use it too when the user asks what is ' +
-      `written. \`rows\`: 1 to ${MAX_ROWS} handles of lists, items, people, email addresses and earlier ` +
+      'language, by category, with a typo or a loose name. Use it too when the user asks about the ' +
+      'wording itself, such as what a title means or how it is spelled. Never use it only to show ' +
+      'rows: write their handles in the reply, one per line. ' +
+      `\`rows\`: 1 to ${MAX_ROWS} handles of lists, items, people, email addresses and earlier ` +
       "answers. A list gives its name alone: to ask about a list's items, read them with list_items " +
       'and pass their handles, and say in the question which list each belongs to. An earlier answer ' +
       'brings its question, its text, its rows and its row texts. `question`: 1 to 1,000 characters, ' +

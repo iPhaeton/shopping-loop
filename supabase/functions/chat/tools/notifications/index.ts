@@ -147,6 +147,12 @@ export const answerInvitation: Tool<{ invitationId: string; answer: Answer }> = 
   },
 };
 
+/**
+ * It has no name search, and in step 7d's paid run Haiku matched "unblock Bob Test" against it by
+ * asking the quarantined model, which marked Bob and made the unblock wait for a card. `find_people`
+ * marks no one and gives the same handle, so the description sends a search by name there (the
+ * owner, 2026-11-12).
+ */
 export const listBlockedPeople: Tool<{ after: Page | null }> = {
   spec: {
     name: 'list_blocked_people',
@@ -154,7 +160,9 @@ export const listBlockedPeople: Tool<{ after: Page | null }> = {
     description:
       'Reads the people the user has blocked, 100 per page, newest block first. Returns { people: [{ ' +
       'userId, blockedAt }], next }; `userId` is a handle, to write in a reply to show the name. ' +
-      '`next` is null on the last page; otherwise pass it as `after` to read the next page.',
+      '`next` is null on the last page; otherwise pass it as `after` to read the next page. It has no ' +
+      'name search: to find a blocked person by name, call find_people with `listId` null, which ' +
+      'returns the same handle.',
     inputSchema: {
       type: 'object',
       properties: { after: AFTER },

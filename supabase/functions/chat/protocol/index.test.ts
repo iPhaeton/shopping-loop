@@ -365,7 +365,7 @@ describe('readSettings', () => {
       scalewayKey: null,
       scalewayBaseUrl: null,
       dailyLimitUsd: 0.25,
-      maxCallsPerTurn: 8,
+      maxCallsPerTurn: 12,
       maxContextTokens: 60_000,
       fakeCostUsd: 0.01,
       supabaseUrl: null,

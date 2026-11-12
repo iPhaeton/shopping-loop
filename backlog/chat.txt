@@ -22,3 +22,4 @@ Checks:
 1. Create a list with ingredients for Risotto
 2. Translate the items, instead of confirmation say: "Yes, apply the translation, but item 2 should be different"
 3. Rewrite all my list names in Belarusian
+4. исключи Bob Test из списка Groceries
