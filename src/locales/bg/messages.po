@@ -22,6 +22,51 @@ msgstr "{characters, plural, one {Въведете поне # знак.} other {
 msgid "{cooldown, plural, other {Resend code in #s}}"
 msgstr "{cooldown, plural, one {Нов код след # с} other {Нов код след # с}}"
 
+#. VoiceOver only: the button that confirms adding # items on an AI assistant card. {list} is a list's name as typed: never inflect it.
+#: src/components/ConfirmCard/index.tsx
+msgid "{count, plural, one {Add an item to {list}} other {Add # items to {list}}}"
+msgstr ""
+
+#. Heading of an AI assistant confirmation card: the assistant asks to add # items to a list. Nothing happens until the user taps.
+#: src/components/ConfirmCard/index.tsx
+msgid "{count, plural, one {Add an item} other {Add # items}}"
+msgstr ""
+
+#. Heading of an AI assistant confirmation card: the assistant asks to delete # items. Deleted items go to their list's deleted items and can be restored, as the app's own Delete does. Nothing happens until the user taps.
+#: src/components/ConfirmCard/index.tsx
+msgid "{count, plural, one {Delete an item} other {Delete # items}}"
+msgstr ""
+
+#. VoiceOver only: the button that confirms deleting # items on an AI assistant card.
+#: src/components/ConfirmCard/index.tsx
+msgid "{count, plural, one {Delete the item} other {Delete the # items}}"
+msgstr ""
+
+#. VoiceOver only: the Cancel button of an AI assistant card that would add # items.
+#: src/components/ConfirmCard/index.tsx
+msgid "{count, plural, one {Don't add the item} other {Don't add the items}}"
+msgstr ""
+
+#. VoiceOver only: the Cancel button of an AI assistant card that would rename # items: they keep the names they have.
+#: src/components/ConfirmCard/index.tsx
+msgid "{count, plural, one {Keep the current name} other {Keep the current names}}"
+msgstr ""
+
+#. VoiceOver only: the Cancel button of an AI assistant card that would delete # items.
+#: src/components/ConfirmCard/index.tsx
+msgid "{count, plural, one {Keep the item} other {Keep the # items}}"
+msgstr ""
+
+#. Heading of an AI assistant confirmation card: the assistant asks to rename # items. Nothing happens until the user taps.
+#: src/components/ConfirmCard/index.tsx
+msgid "{count, plural, one {Rename an item} other {Rename # items}}"
+msgstr ""
+
+#. VoiceOver only: the button that confirms renaming # items on an AI assistant card.
+#: src/components/ConfirmCard/index.tsx
+msgid "{count, plural, one {Rename the item} other {Rename the # items}}"
+msgstr ""
+
 #. Title when a search of a list's items loaded so far finds nothing; the rest are still to load. # is how many were searched.
 #: src/lib/searchCopy/index.ts
 msgid "{count, plural, other {No matches in the # loaded items}}"
@@ -217,6 +262,11 @@ msgstr "{pending, plural, one {# промяна ще се синхронизир
 msgid "{seconds, plural, other {For security purposes, you can only request this after # seconds.}}"
 msgstr "{seconds, plural, one {От съображения за сигурност можете да поискате това след # секунда.} other {От съображения за сигурност можете да поискате това след # секунди.}}"
 
+#. On an AI assistant confirmation card once confirmed: the action happened for only some of its items, {done} of # (the card listed # items). Say it without a subject.
+#: src/components/CardOutcome/index.tsx
+msgid "{total, plural, other {Done for {done} of #}}"
+msgstr ""
+
 #. Under the search field when the rest of the lists could not load (offline). {loaded} is how many were searched; # is the approximate total.
 #: src/lib/searchCopy/index.ts
 msgid "{total, plural, other {Searched {loaded} of # lists. The rest need a connection.}}"
@@ -266,17 +316,31 @@ msgstr "От А до Я"
 msgid "A–Z"
 msgstr "А–Я"
 
+#. Button (verb) on an AI assistant confirmation card: accepts the invitation. Fits about 12 characters (11 in Cyrillic), half of a row.
 #. Button (verb) on an invitation: joins the list. Fits about 12 characters, half of a row.
+#: src/components/ConfirmCard/index.tsx
 #: src/screens/NotificationsScreen/NotificationCard/index.tsx
 msgid "Accept"
 msgstr "Приемане"
+
+#. Heading of an AI assistant confirmation card: the assistant asks to accept an invitation to a list. Nothing happens until the user taps.
+#: src/components/ConfirmCard/index.tsx
+msgid "Accept an invitation"
+msgstr ""
 
 #. VoiceOver only: the Accept button on an invitation. {listName} is the list's name as typed: never inflect it.
 #: src/screens/NotificationsScreen/NotificationCard/index.tsx
 msgid "Accept invitation to {listName}"
 msgstr "Приемане на поканата за {listName}"
 
+#. VoiceOver only: the button that confirms accepting an invitation on an AI assistant card. {list} is a list's name and {person} the name of the person who sent the invitation, as typed: never inflect either. The person's gender is unknown.
+#: src/components/ConfirmCard/index.tsx
+msgid "Accept the invitation to {list} from {person}"
+msgstr ""
+
+#. The Accept button of an AI assistant confirmation card once tapped, while accepting is on its way. Fits about 12 characters (11 in Cyrillic).
 #. The Accept button while the answer is being sent. Fits about 12 characters.
+#: src/components/ConfirmCard/index.tsx
 #: src/screens/NotificationsScreen/NotificationCard/index.tsx
 msgid "Accepting…"
 msgstr "Приема се…"
@@ -293,6 +357,8 @@ msgid "Account"
 msgstr "Акаунт"
 
 #. Button (verb) beside the field: adds the item typed to the list. Fits about 10 characters.
+#. Button (verb) on an AI assistant confirmation card: adds the items to the list. Fits about 12 characters (11 in Cyrillic), half of a row.
+#: src/components/ConfirmCard/index.tsx
 #: src/screens/ListDetailScreen/index.tsx
 msgid "Add"
 msgstr "Добавяне"
@@ -312,9 +378,19 @@ msgstr ""
 msgid "Add your first item above."
 msgstr "Добавете първия си артикул отгоре."
 
+#. The Add button of an AI assistant confirmation card once tapped, while the items are on their way. Fits about 12 characters (11 in Cyrillic).
+#: src/components/ConfirmCard/index.tsx
+msgid "Adding…"
+msgstr ""
+
 #. The AI assistant's name: the Chat screen's title, the label of the round button that opens it, and the label of its switch on Account. Fits about 16 characters (14 in Cyrillic): set large as the title, and small between Back and New chat while typing. It must say plainly this is an AI, never a person's name.
 #: src/components/assistantName.ts
 msgid "AI assistant"
+msgstr ""
+
+#. VoiceOver only: the hint on a row of an AI assistant choose card, saying what a tap does.
+#: src/components/ChooseCard/index.tsx
+msgid "Answers the assistant with this one"
 msgstr ""
 
 #. Label (noun) of the picker that chooses the light theme, the dark theme, or Auto.
@@ -423,6 +499,7 @@ msgid "Blocking…"
 msgstr "Блокира се…"
 
 #. Button (verb) on an AI assistant confirmation card: the action does not happen. Fits about 12 characters (11 in Cyrillic), half of a row.
+#. Button (verb) on an AI assistant confirmation card: the action does not happen. Fits about 12 characters (11 in Cyrillic), half of a row.
 #. Button (verb): closes the confirm or editor without doing anything. Fits about 12 characters, half of a row of two buttons.
 #. Button (verb): closes the confirm or editor without doing anything. Fits about 12 characters, half of a row of two buttons.
 #. Button (verb): closes the confirm or editor without doing anything. Fits about 12 characters, half of a row of two buttons.
@@ -431,6 +508,7 @@ msgstr "Блокира се…"
 #. Button beside a text field being edited: closes the editor without saving.
 #. Button beside a text field being edited: closes the editor without saving.
 #: src/components/AddBar/index.tsx
+#: src/components/ChooseCard/index.tsx
 #: src/components/ConfirmCard/index.tsx
 #: src/components/DangerConfirm/index.tsx
 #: src/screens/AccountScreen/index.tsx
@@ -454,7 +532,7 @@ msgid "Cancel editing name"
 msgstr "Отказ от редактирането на името"
 
 #. On an AI assistant confirmation card: the user said no, or wrote something else instead, so nothing happened. Say it without a subject.
-#: src/components/ConfirmCard/Outcome/index.tsx
+#: src/components/CardOutcome/index.tsx
 msgid "Cancelled"
 msgstr ""
 
@@ -554,9 +632,26 @@ msgid "Could not save your changes on this device — they will be lost if the a
 msgstr "Промените ви не можаха да се запазят на това устройство – ще бъдат загубени, ако приложението се затвори."
 
 #. Button (verb) beside the field: creates a list with the name typed. Fits about 10 characters.
+#. Button (verb) on an AI assistant confirmation card: creates the list. Fits about 12 characters (11 in Cyrillic), half of a row.
+#: src/components/ConfirmCard/index.tsx
 #: src/screens/ListsScreen/index.tsx
 msgid "Create"
 msgstr "Създаване"
+
+#. Heading of an AI assistant confirmation card: the assistant asks to create a new list. Nothing happens until the user taps.
+#: src/components/ConfirmCard/index.tsx
+msgid "Create a list"
+msgstr ""
+
+#. VoiceOver only: the button that confirms creating a list on an AI assistant card. {name} is the new list's name as the assistant wrote it: never inflect it.
+#: src/components/ConfirmCard/index.tsx
+msgid "Create the list {name}"
+msgstr ""
+
+#. The Create button of an AI assistant confirmation card once tapped, while the new list is on its way. Fits about 12 characters (11 in Cyrillic).
+#: src/components/ConfirmCard/index.tsx
+msgid "Creating…"
+msgstr ""
 
 #. Sort button (noun): sorts by the date each list or item was added, its arrow showing the direction. Fits about 8 characters beside the arrow.
 #: src/components/SortButtons/SortButton/index.tsx
@@ -600,15 +695,30 @@ msgstr "Отклонена"
 msgid "Declining…"
 msgstr "Отклонява се…"
 
+#. Button (verb) on an AI assistant confirmation card: deletes the items or the list, which can be restored from the deleted ones. Fits about 12 characters (11 in Cyrillic), half of a row.
+#: src/components/ConfirmCard/index.tsx
+msgid "Delete"
+msgstr ""
+
 #. VoiceOver only: the bin button on an item, which deletes it. {itemName} is an item's name as the person typed it: never inflect it.
 #: src/components/ItemRow/index.tsx
 msgid "Delete {itemName}"
 msgstr "Изтриване на {itemName}"
 
+#. VoiceOver only: the button that confirms deleting a list on an AI assistant card. {list} is a list's name as typed: never inflect it.
+#: src/components/ConfirmCard/index.tsx
+msgid "Delete {list}"
+msgstr ""
+
 #. VoiceOver only: the bin button on a list, which deletes it. {listName} is the list's name as typed: never inflect it.
 #: src/components/ListRow/index.tsx
 msgid "Delete {listName}"
 msgstr "Изтриване на {listName}"
+
+#. Heading of an AI assistant confirmation card: the assistant asks to delete a list. A deleted list goes to the deleted lists and can be restored, as the app's own Delete does. Nothing happens until the user taps.
+#: src/components/ConfirmCard/index.tsx
+msgid "Delete a list"
+msgstr ""
 
 #. Button: starts deleting the account (a confirm follows). A full-width button.
 #: src/screens/AccountScreen/index.tsx
@@ -630,7 +740,9 @@ msgstr "Изтрити списъци, първо най-новите."
 msgid "Deleting your account can't be undone. Lists you're the only owner of will be deleted, including for anyone you shared them with. Lists that have another owner will stay with their members."
 msgstr "Изтриването на акаунта е необратимо. Списъците, чийто единствен собственик сте вие, ще бъдат изтрити, включително за всички, с които сте ги споделили. Списъците, които имат и друг собственик, ще останат при участниците си."
 
+#. The Delete button of an AI assistant confirmation card once tapped, while the deletion is on its way. Fits about 12 characters (11 in Cyrillic).
 #. The confirm button while the account is being deleted.
+#: src/components/ConfirmCard/index.tsx
 #: src/screens/AccountScreen/index.tsx
 msgid "Deleting…"
 msgstr "Изтрива се…"
@@ -645,9 +757,19 @@ msgstr "Отхвърляне"
 msgid "Discard my change"
 msgstr "Отхвърляне на промяната ми"
 
+#. VoiceOver only: the Cancel button of an AI assistant card that would accept an invitation. {list} is a list's name as typed: never inflect it.
+#: src/components/ConfirmCard/index.tsx
+msgid "Don't accept the invitation to {list}"
+msgstr ""
+
 #. VoiceOver only: the Cancel button of a block's AI assistant card. {person} is a person's name as they typed it: never inflect it. Their gender is unknown.
 #: src/components/ConfirmCard/index.tsx
 msgid "Don't block {person}"
+msgstr ""
+
+#. VoiceOver only: the Cancel button of an AI assistant card that would create a list.
+#: src/components/ConfirmCard/index.tsx
+msgid "Don't create the list"
 msgstr ""
 
 #. VoiceOver only: the Cancel button of an invitation's AI assistant card. {person} is a person's name as they typed it: never inflect it. Their gender is unknown.
@@ -655,8 +777,18 @@ msgstr ""
 msgid "Don't invite {person}"
 msgstr ""
 
+#. VoiceOver only: the Cancel button of an AI assistant choose card: none of the rows is picked.
+#: src/components/ChooseCard/index.tsx
+msgid "Don't pick any"
+msgstr ""
+
+#. VoiceOver only: the Cancel button of an unblock's AI assistant card. {person} is a person's name as they typed it: never inflect it. Their gender is unknown; avoid an adjective such as 'blocked', which shows it in some languages.
+#: src/components/ConfirmCard/index.tsx
+msgid "Don't unblock {person}"
+msgstr ""
+
 #. On an AI assistant confirmation card once confirmed: the action happened. Say it without a subject.
-#: src/components/ConfirmCard/Outcome/index.tsx
+#: src/components/CardOutcome/index.tsx
 msgid "Done"
 msgstr ""
 
@@ -750,6 +882,11 @@ msgstr "Покана {age}"
 msgid "Inviting…"
 msgstr ""
 
+#. The AI assistant consent sheet: what leaves the phone and where it goes. Anthropic is a company name: never translate it. Keep every item the sentence lists; the privacy policy says the same.
+#: src/components/ConsentSheet/index.tsx
+msgid "It always sends your messages to Anthropic, in the USA. It also sends list names, item titles, and people's names and email addresses, including what other members typed, but only when it must read them to answer you."
+msgstr ""
+
 #. Placeholder of the field that renames an item on a shopping list.
 #: src/components/ItemRow/index.tsx
 msgid "Item name"
@@ -760,6 +897,11 @@ msgstr "Име на артикула"
 msgid "just now"
 msgstr "току-що"
 
+#. VoiceOver only: the Cancel button of an AI assistant card that would delete a list. {list} is a list's name as typed: never inflect it.
+#: src/components/ConfirmCard/index.tsx
+msgid "Keep {list}"
+msgstr ""
+
 #. VoiceOver only: the Cancel button of a removal's AI assistant card. {person} is a person's name and {list} a list's name, as typed: never inflect either. The person's gender is unknown.
 #: src/components/ConfirmCard/index.tsx
 msgid "Keep {person} on {list}"
@@ -768,6 +910,11 @@ msgstr ""
 #. VoiceOver only: the Cancel button of a withdrawal's AI assistant card. {person} is the invited person's name as they typed it: never inflect it; phrase it so the name needs no ending. Their gender is unknown.
 #: src/components/ConfirmCard/index.tsx
 msgid "Keep the invitation for {person}"
+msgstr ""
+
+#. VoiceOver only: the Cancel button of an AI assistant card that would rename a list. {list} is the list's name now, as typed: never inflect it.
+#: src/components/ConfirmCard/index.tsx
+msgid "Keep the name {list}"
 msgstr ""
 
 #. VoiceOver only: the Cancel button of a role change's AI assistant card. {person} is a person's name as they typed it: never inflect it. Their gender is unknown.
@@ -923,6 +1070,12 @@ msgstr "Списъци"
 msgid "Name"
 msgstr "Име"
 
+#. A row label on an AI assistant confirmation card, before the name of the list it would create: a list's name, not a person's.
+#: src/components/ConfirmCard/index.tsx
+msgctxt "list"
+msgid "Name"
+msgstr ""
+
 #. Under the title before the person has any list. "Groceries" is an example name for a shopping list.
 #: src/screens/ListsScreen/index.tsx
 msgid "Name your first list above — for example, Groceries."
@@ -947,6 +1100,11 @@ msgstr "Нов списък"
 #: src/screens/ListsScreen/index.tsx
 msgid "New list name"
 msgstr "Име на новия списък"
+
+#. A row label on an AI assistant confirmation card, before the new name a list would take.
+#: src/components/ConfirmCard/index.tsx
+msgid "New name"
+msgstr ""
 
 #. A row label on an AI assistant confirmation card, before the role a member's role changes to.
 #: src/components/ConfirmCard/index.tsx
@@ -1016,12 +1174,12 @@ msgid "not allowed to change this item"
 msgstr "Нямате право да променяте този артикул."
 
 #. On an AI assistant confirmation card once confirmed: the action didn't happen. Say it without a subject.
-#: src/components/ConfirmCard/Outcome/index.tsx
+#: src/components/CardOutcome/index.tsx
 msgid "Not done"
 msgstr ""
 
 #. On an AI assistant confirmation card once confirmed: the action didn't happen, and why. {reason} is the server's explanation, already in the user's language.
-#: src/components/ConfirmCard/Outcome/index.tsx
+#: src/components/CardOutcome/index.tsx
 msgid "Not done: {reason}"
 msgstr ""
 
@@ -1272,6 +1430,8 @@ msgid "Removing…"
 msgstr "Премахва се…"
 
 #. Button (verb) in a list's header: renames the list. Fits about 10 characters (9 in Cyrillic): it shares the header with Share and two round buttons, and the two words together fit about 19 characters (16 in Cyrillic).
+#. Button (verb) on an AI assistant confirmation card: renames the items or the list. Fits about 12 characters (11 in Cyrillic), half of a row.
+#: src/components/ConfirmCard/index.tsx
 #: src/screens/ListDetailScreen/index.tsx
 msgid "Rename"
 msgstr "Ново име"
@@ -1281,10 +1441,25 @@ msgstr "Ново име"
 msgid "Rename {itemName}"
 msgstr "Преименуване на {itemName}"
 
+#. VoiceOver only: the button that confirms renaming a list on an AI assistant card. {list} is the list's name now and {name} its new name, as typed: never inflect either.
+#: src/components/ConfirmCard/index.tsx
+msgid "Rename {list} to {name}"
+msgstr ""
+
+#. Heading of an AI assistant confirmation card: the assistant asks to rename a list. Nothing happens until the user taps.
+#: src/components/ConfirmCard/index.tsx
+msgid "Rename a list"
+msgstr ""
+
 #. VoiceOver only: the Rename button in a list's header.
 #: src/screens/ListDetailScreen/index.tsx
 msgid "Rename list"
 msgstr "Преименуване на списъка"
+
+#. The Rename button of an AI assistant confirmation card once tapped, while the new names are on their way. Fits about 12 characters (11 in Cyrillic).
+#: src/components/ConfirmCard/index.tsx
+msgid "Renaming…"
+msgstr ""
 
 #. A link under the code field: emails a new code.
 #: src/screens/SignInScreen/index.tsx
@@ -1680,11 +1855,6 @@ msgstr "Този списък е в кошчето. Възстановяване
 msgid "This signs every device out, not just this one."
 msgstr "Така ще излезете от всички устройства, не само от това."
 
-#. The AI assistant consent sheet: what leaves the phone and where it goes. Anthropic is a company name: never translate it. Keep every item the sentence lists; the privacy policy says the same.
-#: src/components/ConsentSheet/index.tsx
-msgid "To answer you, it sends your messages to Anthropic, in the USA, with what it reads to answer them: list and item names, and the names of people on your shared lists and in invitations, including what other members typed."
-msgstr ""
-
 #. VoiceOver only: a sort order in force, items still to do before done ones.
 #: src/lib/searchCopy/index.ts
 msgid "to do first"
@@ -1755,6 +1925,8 @@ msgid "Unable to validate email address: invalid format"
 msgstr "Невалиден формат на имейл адреса."
 
 #. Button (verb) beside a blocked person: lets their invitations through again. Fits about 12 characters.
+#. Button (verb) on an AI assistant confirmation card: unblocks the person. Fits about 12 characters (11 in Cyrillic), half of a row.
+#: src/components/ConfirmCard/index.tsx
 #: src/screens/BlockedPeopleScreen/BlockedPersonCard/index.tsx
 msgid "Unblock"
 msgstr "Отблокиране"
@@ -1764,7 +1936,19 @@ msgstr "Отблокиране"
 msgid "Unblock {name}"
 msgstr "Отблокиране на {name}"
 
+#. VoiceOver only: the button that confirms an unblock on an AI assistant card. {person} is a person's name as they typed it: never inflect it. Their gender is unknown.
+#: src/components/ConfirmCard/index.tsx
+msgid "Unblock {person}"
+msgstr ""
+
+#. Heading of an AI assistant confirmation card: the assistant asks to unblock a person the user blocked. Nothing happens until the user taps.
+#: src/components/ConfirmCard/index.tsx
+msgid "Unblock a person"
+msgstr ""
+
+#. The Unblock button of an AI assistant confirmation card once tapped, while the unblock is on its way. Fits about 12 characters (11 in Cyrillic).
 #. The Unblock button while the unblock is being sent. Fits about 12 characters.
+#: src/components/ConfirmCard/index.tsx
 #: src/screens/BlockedPeopleScreen/BlockedPersonCard/index.tsx
 msgid "Unblocking…"
 msgstr "Отблокира се…"
@@ -1862,6 +2046,16 @@ msgstr "Вече имате този списък."
 msgid "you are not a member of this list"
 msgstr "Не сте участник в този списък."
 
+#. On an AI assistant card that deletes a list: how to get it back. 'Show deleted' is the switch, and 'Lists' the name of the screen: use their translations.
+#: src/components/ConfirmCard/index.tsx
+msgid "You can restore it: turn on Show deleted on Lists."
+msgstr ""
+
+#. On an AI assistant card that deletes items: how to get them back. 'Show deleted' is the switch on a list: use its translation.
+#: src/components/ConfirmCard/index.tsx
+msgid "You can restore them: turn on Show deleted on their list."
+msgstr ""
+
 #. The AI assistant consent sheet, last line. "Account" is the name of the Account screen.
 #: src/components/ConsentSheet/index.tsx
 msgid "You can turn it off any time in Account."
@@ -1950,6 +2144,11 @@ msgstr ""
 msgid "You'll lose access to this list until someone invites you again."
 msgstr "Ще загубите достъп до този списък, докато някой не ви покани отново."
 
+#. On an AI assistant card that unblocks a person: what changes. 'their' is that one person, whose gender is unknown: avoid gendered forms.
+#: src/components/ConfirmCard/index.tsx
+msgid "You'll see their invitations again, including any still waiting."
+msgstr ""
+
 #. An error in the AI assistant chat: the phone couldn't reach the server, so the message, which is back in the box to type in, wasn't sent.
 #: src/state/chatNotes.ts
 msgid "You're offline. Your message wasn't sent."
@@ -1972,7 +2171,7 @@ msgstr "Акаунтът ви беше изтрит."
 
 #. Under the AI assistant switch on Account: where messages go, and what turning it off does. Anthropic is a company name: never translate it.
 #: src/screens/AccountScreen/AssistantCard/index.tsx
-msgid "Your messages, and what the assistant reads to answer them, go to Anthropic. Turning it off clears the chat."
+msgid "Your messages go to Anthropic. So do list names, item titles, people's names and email addresses, when the assistant must read them to answer. Turning it off clears the chat."
 msgstr ""
 
 #. Placeholder and label of the field holding the name other people see for this account.

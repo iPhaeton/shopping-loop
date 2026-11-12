@@ -69,6 +69,12 @@ import type { ChatContextValue, ChatEntry, ChatPhase, Props } from './types';
  * card per call; once each has Confirm or Cancel, the answers go back together (`decide`), and each
  * card shows what its call did from the `outcome` event, whatever the model says next. A message sent
  * instead cancels them. A request that fails before any outcome leaves the cards to be answered again.
+ * Step 7c: eight more kinds, and a choose card, whose answer is the picked row's id or Cancel; a
+ * batch's outcome may be partly done, with its counts.
+ *
+ * **A full chat** (step 7a's size check) is either refused before the turn, or reported at the end of
+ * the turn that filled it (`conversation_full` before `done`, step 7c). Both dim the chat and offer New
+ * chat; at the end of a turn, cards still waiting stay answerable.
  *
  * **Text the model writes before it calls a tool** streams like any reply, and becomes an `aside`
  * when the `status` event shows a tool followed it. Not hidden, because it may be the turn's only
@@ -407,7 +413,21 @@ export function ChatProvider({ children }: Props) {
         case 'done': {
           conversation.current = outcome.conversation;
           setUsage(outcome.usage);
-          if (outcome.error) add(streamErrorEntry(outcome.error, app.locale));
+          if (outcome.error?.code === 'conversation_full') {
+            // The turn that filled the chat (step 7c): it can't go on, as when the server refuses a
+            // message for it, but a card still waiting can be answered, since a tap still lands.
+            staleRef.current = true;
+            const notice: ChatEntry = {
+              id: nextId.current++,
+              kind: 'notice',
+              text: chatMessage('conversation_full', { resetsAt: '' })!,
+              newChat: true,
+            };
+            const waiting = new Set(cards.current?.keys() ?? []);
+            setEntries((all) => fullChat(all, waiting, notice));
+          } else if (outcome.error) {
+            add(streamErrorEntry(outcome.error, app.locale));
+          }
           if (outcome.wrote) {
             void app.refresh();
             void app.refreshUnread();
@@ -545,6 +565,15 @@ export function ChatProvider({ children }: Props) {
   );
 
   return <ChatContext.Provider value={value}>{children}</ChatContext.Provider>;
+}
+
+/**
+ * A chat the last turn filled (step 7c): every entry dimmed but the cards still waiting, which can be
+ * answered, and one notice with New chat at the end, any earlier one dropped.
+ */
+function fullChat(entries: ChatEntry[], waiting: ReadonlySet<string>, notice: ChatEntry): ChatEntry[] {
+  const kept = entries.filter((entry) => !entry.newChat);
+  return [...kept.map((entry) => (entry.card && waiting.has(entry.card.id) ? entry : { ...entry, dim: true })), notice];
 }
 
 /** What the phone knows as the message goes: read after any wait for the outbox. */

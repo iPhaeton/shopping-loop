@@ -1,10 +1,13 @@
 import { Text, View } from 'react-native';
 
 import { Card } from '../../../../components/Card';
+import type { CardOutcomeData } from '../../../../components/CardOutcome/types';
+import { ChooseCard } from '../../../../components/ChooseCard';
 import { ConfirmCard } from '../../../../components/ConfirmCard';
 import { ErrorBanner } from '../../../../components/ErrorBanner';
 import { PillButton } from '../../../../components/PillButton';
 import { serverMessage } from '../../../../lib/serverMessages';
+import type { ChatCardOutcome } from '../../../../lib/chatApi/types';
 import { useStyles as useParentStyles } from '../../styles';
 import type { Props } from '../types';
 import { useStyles } from './styles';
@@ -51,23 +54,43 @@ export function EntryBody({ entry, hint, busy, newChatLabel, onNewChat, onDecide
         </Card>
       );
     case 'card': {
-      const { card, outcome } = entry;
+      const { card, decision } = entry;
       if (!card) return null;
+      const outcome = entry.outcome && outcomeOf(entry.outcome);
+      if (card.kind === 'choose') {
+        return (
+          <ChooseCard
+            question={card.question ?? ''}
+            rows={card.rows ?? []}
+            answer={decision}
+            outcome={outcome}
+            busy={busy}
+            onPick={(rowId) => onDecide(card.id, rowId)}
+            onCancel={() => onDecide(card.id, 'cancel')}
+          />
+        );
+      }
       return (
         <ConfirmCard
-          card={card}
-          decision={entry.decision}
-          // The database's own words where they came, translated where this app knows them.
-          outcome={
-            outcome && {
-              status: outcome.status,
-              reason: outcome.message ? serverMessage({ code: outcome.code, message: outcome.message }) : null,
-            }
-          }
+          card={{ ...card, kind: card.kind }}
+          decision={decision === 'confirm' || decision === 'cancel' ? decision : undefined}
+          outcome={outcome}
           busy={busy}
-          onDecide={(decision) => onDecide(card.id, decision)}
+          onDecide={(answer) => onDecide(card.id, answer)}
         />
       );
     }
   }
+}
+
+/**
+ * A card's outcome as the card shows it: the database's own words where they came, translated where
+ * this app knows them, and a batch's counts (step 7c).
+ */
+function outcomeOf({ status, code, message, counts }: ChatCardOutcome): CardOutcomeData {
+  return {
+    status,
+    reason: message ? serverMessage({ code, message }) : null,
+    ...(counts ? { counts } : {}),
+  };
 }

@@ -14,7 +14,8 @@ import type { ChatCard, ChatCardOutcome, ChatDecision, ChatUsage } from '../../l
  * - `error`: something failed.
  * - `notice`: the assistant can't go on as asked; `newChat` puts a New chat button under it.
  * - `card` (step 6): a call waiting for the user's tap, with the `decision` tapped and, once the
- *   server has run or cancelled it, its `outcome`. `text` is empty.
+ *   server has run or cancelled it, its `outcome`. `text` is empty. Step 7c: a choose card's
+ *   `decision` is the picked row's id or `cancel`.
  *
  * `dim` fades an entry of a chat that can't go on (outdated, full) until New chat.
  */

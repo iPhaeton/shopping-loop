@@ -639,7 +639,7 @@ describe('the AI assistant', () => {
     expect(screen.getByText('On')).toBeOnTheScreen();
     expect(
       screen.getByText(
-        'Your messages, and what the assistant reads to answer them, go to Anthropic. Turning it off clears the chat.'
+        "Your messages go to Anthropic. So do list names, item titles, people's names and email addresses, when the assistant must read them to answer. Turning it off clears the chat."
       )
     ).toBeOnTheScreen();
   });

@@ -229,7 +229,8 @@ The two replaced messages leave the catalog in Part C. Step 8 matches the privac
 
 ## Sign-off
 
-Pending: asked for with the images and this table.
+2026-11-12, asked before Part C ("Do you sign off on Part A as it stands … including the proposed 'Done for {done} of
+#' for a partly done batch?"): "Yes, sign off (Recommended)". The 13 stems and this table as they stand.
 
 No KB hand-off in Part A: the spec's hand-off is at the step's end.
 
@@ -389,3 +390,183 @@ with `last_verified` 2026-11-12:
 - `ambiguity-lidl-*` and `people-ambiguous-*` expect a question in text (`asks`). Under the new prompt the model
   should offer a choose card instead, which the runner cancels as unexpected.
 - 7d's planned runner changes cover this: a pick in `decide`, and the choose kind in `expect.cards`.
+
+## Part C — the app
+
+Written 2026-11-12. App only, plus the catalogs; no server change, nothing committed, no paid run, the simulator not
+booted.
+
+8. "Implement Part C of step 7c".
+   - Asked whether asking for Part C meant signing off on Part A: "Yes, sign off (Recommended)" (recorded under
+     Sign-off above).
+   - Plan approved as written.
+9. Asked during the build. The consent sheet's new line names email addresses, which the old one didn't, and
+   `CONSENT_VERSION`'s comment says "A new wording would be a new version, asked again". Asked whether accounts that
+   agreed already should be asked again: "Ask again (version 2) (Recommended)".
+
+### What was built
+
+- **`src/lib/chatApi/`:**
+  - `ChatCardKind` holds the 15 kinds. `ChatCard` gains `items` (each with `list`), `texts`, `question` and `rows`.
+  - `ChatDecision` is a string, so it can carry a picked row's id. `ChatCardOutcome` gains `counts?`.
+  - `cardOf` reads the new fields, null when absent (step 6's server). `drawable` refuses a kind without what it
+    shows, which surfaces as the generic error:
+    - `choose`: a question and rows;
+    - `delete_items`: items;
+    - `rename_item`: items and texts of the same length;
+    - `add_items`: a list and texts;
+    - `rename_list`: a list and one text;
+    - `create_list`: one text;
+    - `accept`: a list and a person;
+    - `unblock`: a person;
+    - `delete_list`: a list.
+  - The `outcome` parse reads `counts`.
+- **`ChatProvider`:**
+  - `decide` passes any answer through: a choose card's row id, or `cancel`.
+  - `conversation_full` before `done` goes to a module-level helper, `fullChat`, as the coding rules require
+    (`ChatProvider` takes no new named inner function). `fullChat`:
+    - sets `staleRef`;
+    - dims every entry except cards still waiting;
+    - drops any earlier New chat notice;
+    - appends one notice.
+  - `READS` gains `ask_quarantined_model` and `offer_choice`: "Looking things up…", not "Making changes…".
+  - `CONSENT_VERSION` is 2 (request 9). The server takes any version from 1, so only the app asks again.
+- **`ConfirmCard`** (`src/components/`):
+  - `ConfirmCardData` takes the 14 kinds, `items` and `texts`.
+  - The eight kinds' copy is the strings table's, word for word, including:
+    - the plurals `t({ comment, message: plural(count, …) })`, with `count`, `list`, `person` and `name` as plain
+      identifiers;
+    - the shared `Delete`/`Deleting…` and `Rename`/`Renaming…`;
+    - the `DANGER` kinds in `constants.ts`, step 6's four.
+  - **Rows:**
+    - `New name` (rename_list) and `Name` with `context: 'list'` (create_list) wrap and come last.
+    - The `List` row of `delete_items` and `rename_item` comes from the items when they all share one list
+      (`onlyList`).
+  - **`boxOf`** groups rows by `list.id` in the order the call first names each list, one group with no heading.
+  - **New sub-components:**
+    - `RowsBox`: a `ScrollView` with `maxHeight` 227 (`BOX_MAX`), `nestedScrollEnabled`, and
+      `flashScrollIndicators()` on mount;
+    - `RowsGroup`: a heading with role `header`, cut to one line, then bullets 4 apart or pairs 8 apart;
+    - `BoxRow`: a bullet, or the current title above `ArrowRightIcon` and the new one.
+- **`CardOutcome`** (moved from `ConfirmCard/Outcome`, since two cards use it) gains
+  `plural(total, { other: 'Done for {done} of #' })`, drawn as `Done`, check icon included.
+- **`ChooseCard`** (new):
+  - the question as the heading;
+  - `ChooseRow` buttons with role `button`, the name as the label, the table's hint, and
+    `accessibilityState.selected`;
+  - Cancel, labelled `Don't pick any` and showing the shared `Cancel`. It is half a row by width: a 50% wrapper
+    with `paddingRight` 5.5.
+  - **States:**
+    - picking: the picked row filled, the rest faded, all disabled, Cancel shown;
+    - picked (`chosen`): Cancel gone;
+    - cancelled, or not done: rows faded, plus the `CardOutcome` line.
+- **`EntryBody`** draws `choose` with `ChooseCard` and every other kind with `ConfirmCard`. Its new `outcomeOf`
+  carries `counts`.
+- **`ArrowRightIcon`**, in `src/components/icons/`, uses the harness's path.
+- **The wording:** consent line 2 and the Account note, Part A's own, with their comments unchanged.
+- **Lingui:**
+  - `i18n:extract` gave 38 new messages; the 2 replaced ones left every catalog.
+  - `Accept`, `Accepting…`, `Unblock`, `Unblocking…`, `Add`, `Adding…`, `Create`, `Creating…`, `Rename` and
+    `Deleting…` merged with the app's existing messages.
+  - `i18n:compile` ran; English and pseudo only.
+  - `scripts/translate/po.test.ts` counts 11 messages with a context, for the new `Name`.
+
+### Calls made (in the approved plan)
+
+- **A partly done batch** is drawn like `Done`, check included: something happened, and the count says how much.
+- **`conversation_full` in the stream:**
+  - it dims the chat and offers New chat, as the 413 refusal does;
+  - cards still waiting stay answerable and undimmed, since the server lets a card tap through on a full chat (the
+    owner, 2026-11-09);
+  - a second full turn moves the notice to the end.
+- **The working line:** the quarantined model's question and the choose card's offer change nothing.
+
+### Problems hit
+
+- **`rules:check`, twice.** The render lambdas for a box's groups and for the choose card's rows each held more than
+  10 lines of JSX, which breaks Rule 1. They became `RowsGroup` and `ChooseRow` (Rule 4), and `ChooseRow` takes the
+  row whole so the map stays one line.
+- **The browser tool (Playwright's MCP server) failed to connect this session.** The web check used the Playwright
+  library 1.60.0 already in the npx cache, whose Chromium build 1223 is cached too.
+- **Web-check script, the accept card (my mistake).** Marking the invitation's list didn't make the accept wait. The
+  quarantined model re-reads a list as the user, and a list the user hasn't joined comes back `missing`, unshown and
+  unmarked: step 7b's rule, working as designed. The script marks the sender instead, a person, whose text comes from
+  the map.
+- **Web-check script, the rename count (my mistake).** It counted rows by their corrected titles, but `Oat milk` and
+  `Parmesan` are also dairy items. It now reads each item by id.
+
+### Verification
+
+1. **Checks:**
+   - `npm test`: 81 suites, 2,077 tests;
+   - `npm run typecheck`: clean;
+   - `npm run rules:check`: 0 to fix, 147 baseline entries, 169 listed;
+   - `npm run i18n:check`: PASS;
+   - no `constants.ts` or `types.ts` imports an `index`;
+   - `npm run kb:audit`: 102 entries, 0 errors, 37 warnings. The two new warnings are ground moved under uncommitted
+     files (`chatApi`, `ChatContext`): both entries were read and still hold, and go to the hand-off below.
+   - **New tests:**
+     - `chatApi`: each kind parses; kinds missing their data, and texts that aren't text, are unexpected; `counts`.
+     - `ChatContext`:
+       - a pick beside a confirmation card in one request;
+       - a choose card's Cancel;
+       - a full chat dims, a message sent next starts a new chat, a waiting card stays answerable, and one notice
+         ends the list;
+       - the two read-only tools;
+       - version 1 consent is asked again.
+     - `ChatScreen`:
+       - the eight kinds, each with its labels, rows and note, and its confirm `filled`;
+       - one list's `List` row against two lists' headings, in call order;
+       - rename pairs;
+       - `Done for 1 of 2`;
+       - the choose card: a tap sends the row's id, Cancel sends `cancel`, then the picking, picked, cancelled and
+         busy states;
+       - the new consent line.
+     - The Account note's expectation.
+2. **Web, 390×844, fake provider, day.**
+   - **Setup:** `npm run web` on 8081, started for this and stopped after, with `.env` targeting local. The fixture
+     was signed in and seeded, plus Part A's rows: the 12 dairy items, the 8 typos, `kefirr`, `Lidl weekly shop`,
+     `Lidl cabin trip`, `Weekend BBQ`, `Hardware store`, `Zakupy`, and A blocking C.
+   - **The run:** A signed in through the app (Mailpit code). The scratchpad script `web-7c.mjs` drove each state with
+     fake directives, its handles read from each response's `done`. 26/26 checks passed:
+     - A's version 1 consent made the app ask again with the new line, and Turn on saved version 2 (psql);
+     - every card kind appeared with its data;
+     - the pick gave `chosen`;
+     - with one of eight typo items binned in the app, the rename gave `partly_applied` 7 of 8, and seven rows took
+       their new titles while the binned one kept its own (psql).
+   - **Shots** in [screenshots/step-7c/](screenshots/step-7c/):
+     - `chat-screen-choose`, `-choose-picked`;
+     - `-confirm-delete-items`, `-delete-items-lists`, `-delete-list`, `-accept`, `-unblock`, `-add-items`,
+       `-rename-item`, `-rename-list`, `-create-list`, `-many`;
+     - `chat-consent`, `account-screen-assistant`;
+     - `check-partly-done`.
+   - **Compared with `ai/ux/primary/`:** each matches its image, except web's taller header and the fake's raw JSON
+     in the user bubble (as in step 6), and the fixture's names where Part A had its own: Bob Test and Garden on the
+     accept card, Celina Test on the unblock card.
+   - **Not shot:** the night theme, and a full chat; reaching 900 KB isn't practical through the app, so the unit tests
+     cover it.
+3. **The server:** Part B's HTTP run, 26/26, covers a pick, Cancel, a typed message, a choose card beside a delete
+   card, and the rows written.
+4. **The simulator** wasn't booted: the owner checks the phone in step 10.
+
+### KB
+
+The spec's hand-off went to `kb-writer` in one batch, the facts and their evidence as above:
+
+- **new** [chat-choose-card-offers-matching-rows](../../kb/entries/chat-choose-card-offers-matching-rows.md) (decision,
+  unindexed, like the other chat entries), linked from the confirmation-cards entry;
+- **updated** [chat-confirmation-cards-name-only-what-was-read](../../kb/entries/chat-confirmation-cards-name-only-what-was-read.md):
+  - the eight kinds drawn, every row and text shown, items naming their list, the batch rename, the batch outcome;
+  - its `verify:` path follows `Outcome`'s move to `src/components/CardOutcome/`;
+- **updated** [scope-boundaries](../../kb/entries/scope-boundaries.md): six cards always, eight on a mark, and the
+  choose card;
+- **updated** [phone-is-the-product](../../kb/entries/phone-is-the-product.md): 7c's states were checked on web only;
+- **updated** [chat-phone-side-streams-and-keeps-the-conversation-in-memory](../../kb/entries/chat-phone-side-streams-and-keeps-the-conversation-in-memory.md):
+  - consent version 2 (request 9), which the app alone asks for, with the writer's rule that a reworded sheet bumps the
+    version (the constant's own comment, which the owner applied here);
+  - a full chat reported in the stream leaves waiting cards answerable;
+- **confirmed** [session-revoked-write-redirects](../../kb/entries/session-revoked-write-redirects.md) (`last_verified`
+  only).
+
+`npm run kb:audit` afterwards: 103 entries, 0 errors, 36 warnings, all from earlier commits. The new entry's
+`verify:` exits 0.

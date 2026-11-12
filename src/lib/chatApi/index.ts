@@ -8,6 +8,7 @@ import type {
   ChatCard,
   ChatCardKind,
   ChatEvent,
+  ChatNamed,
   ChatFailure,
   ChatOutcome,
   ChatRequest,
@@ -121,10 +122,16 @@ async function readStream(
       }
       case 'outcome':
         if (typeof payload.id === 'string' && typeof payload.status === 'string') {
+          const counts = countsOf(payload.counts);
           onEvent({
             type: 'outcome',
             id: payload.id,
-            outcome: { status: payload.status, code: text(payload.code), message: text(payload.message) },
+            outcome: {
+              status: payload.status,
+              code: text(payload.code),
+              message: text(payload.message),
+              ...(counts ? { counts } : {}),
+            },
           });
         }
         return;
@@ -188,15 +195,83 @@ function named(target: unknown) {
   return typeof targetId === 'string' && typeof name === 'string' ? { id: targetId, name } : undefined;
 }
 
-/** A card as `confirm` carries it, or `null` for one this app can't draw. */
+/**
+ * A card as `confirm` carries it, or `null` for one this app can't draw: an unknown kind, a malformed
+ * field, or a kind without what it shows (step 7c's `drawable`). Fields a server before step 7c never
+ * sent read as `null`.
+ */
 function cardOf(value: unknown): ChatCard | null {
   if (typeof value !== 'object' || value === null) return null;
-  const { id, kind, list, person, role } = value as Record<string, unknown>;
+  const { id, kind, list, person, role, items, texts, question, rows } = value as Record<string, unknown>;
   const shownList = named(list);
   const shownPerson = named(person);
   if (typeof id !== 'string' || !CARD_KINDS.includes(kind) || shownList === undefined || shownPerson === undefined) return null;
   if (role !== null && !ROLES.includes(role)) return null;
-  return { id, kind: kind as ChatCardKind, list: shownList, person: shownPerson, role: role as ChatCard['role'] };
+  const shownItems = listOf(items, itemOf);
+  const shownTexts = listOf(texts, (each) => (typeof each === 'string' ? each : undefined));
+  const shownRows = listOf(rows, (each) => named(each) ?? undefined);
+  const shownQuestion = question === undefined || question === null ? null : typeof question === 'string' ? question : undefined;
+  if (shownItems === undefined || shownTexts === undefined || shownRows === undefined || shownQuestion === undefined) return null;
+  const card: ChatCard = {
+    id,
+    kind: kind as ChatCardKind,
+    list: shownList,
+    person: shownPerson,
+    role: role as ChatCard['role'],
+    items: shownItems,
+    texts: shownTexts,
+    question: shownQuestion,
+    rows: shownRows,
+  };
+  return drawable(card) ? card : null;
+}
+
+/** An array of what `each` reads, `null` when absent, or `undefined` when anything in it is malformed. */
+function listOf<T>(value: unknown, each: (entry: unknown) => T | undefined): T[] | null | undefined {
+  if (value === undefined || value === null) return null;
+  if (!Array.isArray(value)) return undefined;
+  const read = value.map(each);
+  return read.every((entry) => entry !== undefined) ? (read as T[]) : undefined;
+}
+
+/** An item on a card, with its list (step 7c). */
+function itemOf(value: unknown): (ChatNamed & { list: ChatNamed }) | undefined {
+  const item = named(value);
+  const list = item ? named((value as Record<string, unknown>).list) : undefined;
+  return item && list ? { ...item, list } : undefined;
+}
+
+/** Whether a card holds what its kind shows: step 6's kinds hold it in `list`, `person` and `role`. */
+function drawable({ kind, list, person, items, texts, question, rows }: ChatCard): boolean {
+  switch (kind) {
+    case 'choose':
+      return question !== null && rows !== null && rows.length > 0;
+    case 'delete_items':
+      return items !== null && items.length > 0;
+    case 'rename_item':
+      return items !== null && texts !== null && items.length > 0 && items.length === texts.length;
+    case 'add_items':
+      return list !== null && texts !== null && texts.length > 0;
+    case 'rename_list':
+      return list !== null && texts !== null && texts.length === 1;
+    case 'create_list':
+      return texts !== null && texts.length === 1;
+    case 'accept':
+      return list !== null && person !== null;
+    case 'unblock':
+      return person !== null;
+    case 'delete_list':
+      return list !== null;
+    default:
+      return true;
+  }
+}
+
+/** A batch's counts on an outcome (step 7c), when they are there. */
+function countsOf(value: unknown): { done: number; total: number } | null {
+  if (typeof value !== 'object' || value === null) return null;
+  const { done, total } = value as Record<string, unknown>;
+  return typeof done === 'number' && typeof total === 'number' ? { done, total } : null;
 }
 
 function usageOf(value: unknown): ChatUsage | null {

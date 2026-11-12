@@ -1,4 +1,5 @@
 export { ArrowDownIcon } from './ArrowDownIcon';
+export { ArrowRightIcon } from './ArrowRightIcon';
 export { ArrowUpIcon } from './ArrowUpIcon';
 export { BellIcon } from './BellIcon';
 export { ChatIcon } from './ChatIcon';

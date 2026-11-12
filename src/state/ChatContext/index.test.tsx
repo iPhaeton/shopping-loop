@@ -46,7 +46,7 @@ const deleteAccount = jest.fn();
 const navigate = jest.mocked(navigationRef.navigate);
 
 let pending = 0;
-let consent: unknown = { version: 1, at: '2026-10-30T10:00:00Z' };
+let consent: unknown = { version: 2, at: '2026-10-30T10:00:00Z' };
 
 function stubContexts() {
   jest.mocked(useLists).mockImplementation(() => ({ lists: [LIST], pending, refresh }) as never);
@@ -137,7 +137,7 @@ const requestOf = (call: number): ChatRequest => jest.mocked(streamChat).mock.ca
 beforeEach(() => {
   jest.clearAllMocks();
   pending = 0;
-  consent = { version: 1, at: '2026-10-30T10:00:00Z' };
+  consent = { version: 2, at: '2026-10-30T10:00:00Z' };
   stubContexts();
   jest.mocked(deviceTimeZone).mockReturnValue('Europe/Warsaw');
   jest.mocked(navigationRef.isReady).mockReturnValue(true);
@@ -242,6 +242,22 @@ describe('a turn', () => {
 
     expect(lines()).toEqual(['user: add milk', 'aside: Exact match is Groceries; adding.', 'assistant: Added milk.']);
     expect(AccessibilityInfo.announceForAccessibility).toHaveBeenLastCalledWith('Added milk.');
+  });
+
+  // Step 7c: asking the quarantined model and offering a choice change nothing.
+  it.each(['ask_quarantined_model', 'offer_choice'])('says it is looking things up while %s runs', async (tool) => {
+    let emit!: (event: ChatEvent) => void;
+    jest.mocked(streamChat).mockImplementationOnce(
+      (_request, { onEvent }) =>
+        new Promise(() => {
+          emit = onEvent;
+        })
+    );
+    await renderProvider();
+    await start('which Lidl?');
+
+    await act(async () => emit({ type: 'status', tool }));
+    expect(chat.working).toBe('read');
   });
 
   it('refuses a second send while one is in flight, and a blank one', async () => {
@@ -401,6 +417,10 @@ describe('confirmation cards', () => {
     list: { id: 'l1', name: 'Groceries' },
     person: { id: 'p1', name: 'Bob' },
     role: kind === 'set_role' ? ('reader' as const) : null,
+    items: null,
+    texts: null,
+    question: null,
+    rows: null,
   });
   const cardsOf = () => chat.entries.filter((entry) => entry.kind === 'card');
   const decide = async (id: string, decision: 'confirm' | 'cancel') => {
@@ -535,6 +555,57 @@ describe('confirmation cards', () => {
     expect(chat.phase).toBe('idle');
     await decide('c1', 'confirm');
     expect(streamChat).toHaveBeenCalledTimes(1);
+  });
+
+  // Step 7c: a choose card's answer is the picked row's id, or Cancel; it goes with the message's
+  // other answers, once every card has one.
+  describe('a choose card', () => {
+    const CHOOSE = {
+      ...card('c3'),
+      kind: 'choose' as const,
+      list: null,
+      person: null,
+      question: 'Which Lidl?',
+      rows: [
+        { id: 'l7', name: 'Lidl' },
+        { id: 'l8', name: 'Lidl' },
+      ],
+    };
+
+    async function pausedOnChoice() {
+      answer([{ type: 'confirm', cards: [CHOOSE, card('c2')] }], done({ conversation: PAUSED }));
+      await send('add bread to Lidl and remove Bob', 'l1');
+    }
+
+    it("sends the picked row's id beside the other card's answer", async () => {
+      await pausedOnChoice();
+      await act(async () => {
+        chat.decide('c3', 'l8');
+      });
+      expect(cardsOf()[0].decision).toBe('l8');
+      expect(streamChat).toHaveBeenCalledTimes(1);
+
+      answer(
+        [
+          { type: 'outcome', id: 'c3', outcome: { status: 'chosen', code: null, message: null } },
+          { type: 'outcome', id: 'c2', outcome: { status: 'applied', code: null, message: null } },
+        ],
+        done()
+      );
+      await decide('c2', 'confirm');
+
+      expect(requestOf(1).input).toEqual({ type: 'decisions', decisions: { c3: 'l8', c2: 'confirm' } });
+      expect(cardsOf().map((entry) => entry.outcome?.status)).toEqual(['chosen', 'applied']);
+    });
+
+    it('sends Cancel for it', async () => {
+      await pausedOnChoice();
+      answer([], done());
+      await decide('c3', 'cancel');
+      await decide('c2', 'cancel');
+
+      expect(requestOf(1).input).toEqual({ type: 'decisions', decisions: { c3: 'cancel', c2: 'cancel' } });
+    });
   });
 });
 
@@ -693,6 +764,64 @@ describe('ending inside the turn', () => {
   });
 });
 
+
+// Step 7c: the turn that fills the chat says so before `done` (`conversation_full`): the chat can't go
+// on, as when the server refuses a message for it, but a card still waiting can be answered.
+describe('a chat the turn filled', () => {
+  const FULL = { code: 'conversation_full', message: 'This chat is long. Start a new one.', sessionRevoked: false };
+  const WAITING = {
+    id: 'c1',
+    kind: 'remove_member' as const,
+    list: { id: 'l1', name: 'Groceries' },
+    person: { id: 'p1', name: 'Bob' },
+    role: null,
+    items: null,
+    texts: null,
+    question: null,
+    rows: null,
+  };
+
+  beforeEach(async () => {
+    await renderProvider();
+  });
+
+  it('dims the chat and offers New chat; a message sent next starts a new chat', async () => {
+    answer([{ type: 'text', delta: 'Done.' }], done({ error: FULL }));
+    await send('first');
+
+    expect(lines()).toEqual(['user (dim): first', 'assistant (dim): Done.', 'notice: This chat is long. Start a new one.']);
+    expect(chat.entries[2].newChat).toBe(true);
+
+    answer([{ type: 'text', delta: 'Fresh.' }], done());
+    await send('second');
+    expect(requestOf(1).conversation).toBeNull();
+    expect(lines()).toEqual(['user: second', 'assistant: Fresh.']);
+  });
+
+  it('leaves a waiting card answerable, and keeps one notice, at the end', async () => {
+    answer([{ type: 'confirm', cards: [WAITING] }], done({ conversation: { paused: true }, error: FULL }));
+    await send('remove Bob');
+
+    expect(lines()).toEqual(['user (dim): remove Bob', 'card: ', 'notice: This chat is long. Start a new one.']);
+    expect(chat.phase).toBe('awaiting');
+
+    answer(
+      [{ type: 'outcome', id: 'c1', outcome: { status: 'applied', code: null, message: null } }, { type: 'text', delta: 'Bob is off.' }],
+      done({ error: FULL })
+    );
+    await act(async () => {
+      chat.decide('c1', 'confirm');
+    });
+
+    expect(requestOf(1).input).toEqual({ type: 'decisions', decisions: { c1: 'confirm' } });
+    expect(lines()).toEqual([
+      'user (dim): remove Bob',
+      'card (dim): ',
+      'assistant (dim): Bob is off.',
+      'notice: This chat is long. Start a new one.',
+    ]);
+  });
+});
 describe('consent', () => {
   it('reads it from the account', async () => {
     await renderProvider();
@@ -701,6 +830,13 @@ describe('consent', () => {
 
   it('is off without it, or with another version', async () => {
     consent = undefined;
+    await renderProvider();
+    expect(chat.consented).toBe(false);
+  });
+
+  // Step 7c's wording is version 2 (the owner, 2026-11-12): an account that agreed to step 5's is asked again.
+  it('asks again an account that agreed to the wording before step 7c', async () => {
+    consent = { version: 1, at: '2026-10-30T10:00:00Z' };
     await renderProvider();
     expect(chat.consented).toBe(false);
   });
@@ -714,7 +850,7 @@ describe('consent', () => {
       result = await chat.turnOn();
     });
 
-    expect(saveUserMetadata).toHaveBeenCalledWith({ ai_chat_consent: { version: 1, at: '2026-10-30T12:00:00.000Z' } });
+    expect(saveUserMetadata).toHaveBeenCalledWith({ ai_chat_consent: { version: 2, at: '2026-10-30T12:00:00.000Z' } });
     expect(result).toEqual({ error: null });
   });
 

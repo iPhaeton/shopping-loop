@@ -1,23 +1,49 @@
+import type { CardOutcomeData } from '../CardOutcome/types';
+
 export type Named = { id: string; name: string };
+
+/** An item on a card, with the list it is on (task 36 step 7c). */
+export type ListedItem = Named & { list: Named };
 
 /** The call a card stands for: `chatApi`'s `ChatCard`, which this presentational component takes as props. */
 export type ConfirmCardData = {
-  kind: 'invite' | 'set_role' | 'remove_member' | 'leave_list' | 'withdraw_invitation' | 'block';
+  kind:
+    | 'invite'
+    | 'set_role'
+    | 'remove_member'
+    | 'leave_list'
+    | 'withdraw_invitation'
+    | 'block'
+    | 'delete_items'
+    | 'delete_list'
+    | 'accept'
+    | 'unblock'
+    | 'add_items'
+    | 'rename_item'
+    | 'rename_list'
+    | 'create_list';
   list: Named | null;
   person: Named | null;
   role: 'reader' | 'writer' | 'owner' | null;
+  /** Step 7c: the items a call touches, each with its list. */
+  items: ListedItem[] | null;
+  /** Step 7c: what the call will write; a rename pairs `items[i]` with `texts[i]`. */
+  texts: string[] | null;
 };
 
 /**
- * What the call did: `applied`, `cancelled`, or anything else as not done, with `reason` already in
- * the user's language where the screen knows the database's words (`serverMessage`).
+ * One row of a card's box: a title or a text as a bullet, or (`from` set) a rename, its current title
+ * then the new one.
  */
-export type ConfirmCardOutcome = { status: string; reason: string | null };
+export type BoxRowData = { key: string; text: string; from: string | null };
+
+/** A card's box: one group with no heading, or (items from several lists) one per list, headed by its name. */
+export type BoxGroup = { key: string; heading: string | null; rows: BoxRowData[] };
 
 export type Props = {
   card: ConfirmCardData;
   decision: 'confirm' | 'cancel' | undefined;
-  outcome: ConfirmCardOutcome | undefined;
+  outcome: CardOutcomeData | undefined;
   /** A turn runs: no card can be answered until it ends. */
   busy: boolean;
   onDecide: (decision: 'confirm' | 'cancel') => void;

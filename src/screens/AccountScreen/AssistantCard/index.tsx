@@ -46,7 +46,8 @@ export function AssistantCard({ onTurnOn }: Props) {
         {t({
           comment:
             'Under the AI assistant switch on Account: where messages go, and what turning it off does. Anthropic is a company name: never translate it.',
-          message: 'Your messages, and what the assistant reads to answer them, go to Anthropic. Turning it off clears the chat.',
+          message:
+            "Your messages go to Anthropic. So do list names, item titles, people's names and email addresses, when the assistant must read them to answer. Turning it off clears the chat.",
         })}
       </Text>
     </Card>

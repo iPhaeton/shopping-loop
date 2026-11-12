@@ -137,6 +137,10 @@ const CARD = {
   list: { id: 'l1', name: 'Groceries' },
   person: { id: 'p1', name: 'Bob' },
   role: null,
+  items: null,
+  texts: null,
+  question: null,
+  rows: null,
 };
 
 it('hands over the cards of a confirm, and each outcome (step 6)', async () => {
@@ -154,6 +158,84 @@ it('hands over the cards of a confirm, and each outcome (step 6)', async () => {
     { type: 'outcome', id: 'c0', outcome: { status: 'refused', code: '22023', message: 'they already have this list' } },
     { type: 'confirm', cards: [CARD, { ...CARD, id: 'c2', kind: 'leave_list', person: null }] },
   ]);
+});
+
+// Step 6's server sent no `items`, `texts`, `question` or `rows`: they read as null.
+it("reads a card without step 7c's fields", async () => {
+  const { items: _items, texts: _texts, question: _question, rows: _rows, ...stepSix } = CARD;
+  mockFetch.mockResolvedValue(streamed([frame('confirm', { calls: [stepSix] }), frame('done', DONE)]) as never);
+
+  const { events } = await run();
+
+  expect(events).toEqual([{ type: 'confirm', cards: [CARD] }]);
+});
+
+// Step 7c: step 7b's eight kinds and the choose card, each with what it shows.
+describe('the cards of step 7c', () => {
+  const GROCERIES = { id: 'l1', name: 'Groceries' };
+  const BBQ = { id: 'l2', name: 'Weekend BBQ' };
+  const blank = { ...CARD, list: null, person: null };
+  const ITEMS = [
+    { id: 'i1', name: 'kefirr', list: GROCERIES },
+    { id: 'i2', name: 'mlko', list: BBQ },
+  ];
+  const DRAWN = [
+    { ...blank, id: 'c1', kind: 'delete_items', items: ITEMS },
+    { ...blank, id: 'c2', kind: 'rename_item', items: ITEMS, texts: ['Kefir', 'Mleko'] },
+    { ...blank, id: 'c3', kind: 'add_items', list: GROCERIES, texts: ['Milk', 'Eggs'] },
+    { ...blank, id: 'c4', kind: 'rename_list', list: GROCERIES, texts: ['Shopping'] },
+    { ...blank, id: 'c5', kind: 'create_list', texts: ['Mushroom risotto'] },
+    { ...blank, id: 'c6', kind: 'accept', list: BBQ, person: { id: 'p2', name: 'Maya' } },
+    { ...blank, id: 'c7', kind: 'unblock', person: { id: 'p3', name: 'Sam' } },
+    { ...blank, id: 'c8', kind: 'delete_list', list: BBQ },
+    { ...blank, id: 'c9', kind: 'choose', question: 'Which Lidl?', rows: [{ id: 'l3', name: 'Lidl' }, { id: 'l4', name: 'Lidl' }] },
+  ];
+
+  it('reads each kind with its items, each with its list, its texts, and a choose card’s question and rows', async () => {
+    mockFetch.mockResolvedValue(streamed([frame('confirm', { calls: DRAWN }), frame('done', DONE)]) as never);
+
+    const { events } = await run();
+
+    expect(events).toEqual([{ type: 'confirm', cards: DRAWN }]);
+  });
+
+  it.each([
+    ['delete_items without items', { ...blank, kind: 'delete_items' }],
+    ['an item without its list', { ...blank, kind: 'delete_items', items: [{ id: 'i1', name: 'kefirr' }] }],
+    ['a rename whose items and texts differ in number', { ...blank, kind: 'rename_item', items: ITEMS, texts: ['Kefir'] }],
+    ['add_items without a list', { ...blank, kind: 'add_items', texts: ['Milk'] }],
+    ['rename_list without its new name', { ...blank, kind: 'rename_list', list: GROCERIES }],
+    ['create_list without its name', { ...blank, kind: 'create_list' }],
+    ['accept without its person', { ...blank, kind: 'accept', list: BBQ }],
+    ['unblock without its person', { ...blank, kind: 'unblock' }],
+    ['delete_list without its list', { ...blank, kind: 'delete_list' }],
+    ['a choose card without rows', { ...blank, kind: 'choose', question: 'Which?' }],
+    ['a choose card without its question', { ...blank, kind: 'choose', rows: [{ id: 'l3', name: 'Lidl' }] }],
+    ['texts that are not text', { ...blank, kind: 'create_list', texts: [5] }],
+  ])('passes on %s as unexpected', async (_, card) => {
+    mockFetch.mockResolvedValue(streamed([frame('confirm', { calls: [card] }), frame('done', DONE)]) as never);
+
+    const { events } = await run();
+
+    expect(events).toEqual([{ type: 'unexpected', event: 'confirm' }]);
+  });
+
+  it("hands over a batch's counts with its outcome", async () => {
+    mockFetch.mockResolvedValue(
+      streamed([
+        frame('outcome', { id: 'c1', status: 'partly_applied', code: null, message: null, counts: { done: 1, total: 2 } }),
+        frame('outcome', { id: 'c2', status: 'chosen', code: null, message: null }),
+        frame('done', DONE),
+      ]) as never
+    );
+
+    const { events } = await run();
+
+    expect(events).toEqual([
+      { type: 'outcome', id: 'c1', outcome: { status: 'partly_applied', code: null, message: null, counts: { done: 1, total: 2 } } },
+      { type: 'outcome', id: 'c2', outcome: { status: 'chosen', code: null, message: null } },
+    ]);
+  });
 });
 
 it.each([

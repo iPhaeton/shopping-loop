@@ -218,7 +218,12 @@ describe('consent', () => {
     await renderScreen();
 
     expect(screen.getByRole('header', { name: 'Turn on the AI assistant?' })).toBeOnTheScreen();
-    expect(screen.getByText(/sends your messages to Anthropic, in the USA/)).toBeOnTheScreen();
+    // Step 7c's wording: messages always, names and addresses only when the assistant must read them.
+    expect(
+      screen.getByText(
+        "It always sends your messages to Anthropic, in the USA. It also sends list names, item titles, and people's names and email addresses, including what other members typed, but only when it must read them to answer you."
+      )
+    ).toBeOnTheScreen();
     expect(screen.getByRole('link', { name: 'Privacy Policy' })).toBeOnTheScreen();
 
     await fireEvent.press(screen.getByRole('button', { name: 'Turn on' }));
@@ -264,7 +269,9 @@ describe('confirmation cards', () => {
   const GROCERIES = { id: 'l1', name: 'Groceries' };
   const BOB = { id: 'p1', name: 'Bob Test' };
   const card = (kind: NonNullable<ChatEntry['card']>['kind'], more: Partial<NonNullable<ChatEntry['card']>> = {}) =>
-    entry('card', '', { card: { id: `c-${kind}`, kind, list: GROCERIES, person: BOB, role: null, ...more } });
+    entry('card', '', {
+      card: { id: `c-${kind}`, kind, list: GROCERIES, person: BOB, role: null, items: null, texts: null, question: null, rows: null, ...more },
+    });
 
   it.each([
     ['invite', { role: 'reader' as const }, 'Invite to a list', ['Bob Test', 'Groceries', 'Reader'], 'Invite Bob Test to Groceries', "Don't invite Bob Test", 'Invite'],
@@ -336,5 +343,159 @@ describe('confirmation cards', () => {
     expect(screen.getByRole('button', { name: 'New chat' })).toBeEnabled();
     await fireEvent.press(screen.getByRole('button', { name: 'Send' }));
     expect(send).toHaveBeenCalledWith('no, leave Bob alone', 'l1');
+  });
+
+  // Step 7c: step 7b's eight kinds, drawn to step 7c's images, from the card's data.
+  describe('of step 7c', () => {
+    const BBQ = { id: 'l2', name: 'Weekend BBQ' };
+    const MAYA = { id: 'p2', name: 'Maya' };
+    const onGroceries = (name: string, n: number) => ({ id: `i${n}`, name, list: GROCERIES });
+
+    it.each([
+      ['delete_items', { list: null, person: null, items: [onGroceries('Whole milk', 1), onGroceries('Oat milk', 2)] }, 'Delete 2 items', ['Groceries', 'Whole milk', 'Oat milk', 'You can restore them: turn on Show deleted on their list.'], 'Delete the 2 items', 'Keep the 2 items', 'Delete'],
+      ['delete_items', { list: null, person: null, items: [onGroceries('Whole milk', 1)] }, 'Delete an item', ['Groceries', 'Whole milk'], 'Delete the item', 'Keep the item', 'Delete'],
+      ['delete_list', { list: BBQ, person: null }, 'Delete a list', ['Weekend BBQ', 'You can restore it: turn on Show deleted on Lists.'], 'Delete Weekend BBQ', 'Keep Weekend BBQ', 'Delete'],
+      ['accept', { list: BBQ, person: MAYA }, 'Accept an invitation', ['Maya', 'Weekend BBQ'], 'Accept the invitation to Weekend BBQ from Maya', "Don't accept the invitation to Weekend BBQ", 'Accept'],
+      ['unblock', { list: null, person: { id: 'p3', name: 'Sam' } }, 'Unblock a person', ['Sam', "You'll see their invitations again, including any still waiting."], 'Unblock Sam', "Don't unblock Sam", 'Unblock'],
+      ['add_items', { list: BBQ, person: null, texts: ['Charcoal', 'Corn'] }, 'Add 2 items', ['Weekend BBQ', 'Charcoal', 'Corn'], 'Add 2 items to Weekend BBQ', "Don't add the items", 'Add'],
+      ['rename_item', { list: null, person: null, items: [onGroceries('kefirr', 1)], texts: ['Kefir'] }, 'Rename an item', ['Groceries', 'kefirr', 'Kefir'], 'Rename the item', 'Keep the current name', 'Rename'],
+      ['rename_list', { list: { id: 'l3', name: 'Zakupy' }, person: null, texts: ['Shopping'] }, 'Rename a list', ['Zakupy', 'New name', 'Shopping'], 'Rename Zakupy to Shopping', 'Keep the name Zakupy', 'Rename'],
+      ['create_list', { list: null, person: null, texts: ['Mushroom risotto'] }, 'Create a list', ['Name', 'Mushroom risotto'], 'Create the list Mushroom risotto', "Don't create the list", 'Create'],
+    ] as const)('draws a %s card from its data, and answers it', async (kind, more, title, shown, yes, no, visible) => {
+      chatIs({ phase: 'awaiting', entries: [card(kind, more as Partial<NonNullable<ChatEntry['card']>>)] });
+      await renderScreen();
+
+      expect(screen.getByText(title)).toBeOnTheScreen();
+      for (const text of shown) expect(screen.getByText(text)).toBeOnTheScreen();
+      // None of the eight is the danger button: the UI asks nothing before any of them.
+      expect(screen.getByRole('button', { name: yes })).toHaveTextContent(visible);
+
+      await fireEvent.press(screen.getByRole('button', { name: yes }));
+      await fireEvent.press(screen.getByRole('button', { name: no }));
+      expect(decide.mock.calls).toEqual([
+        [`c-${kind}`, 'confirm'],
+        [`c-${kind}`, 'cancel'],
+      ]);
+    });
+
+    it('puts items from one list under its List row, and items from several under their headings', async () => {
+      const one = card('delete_items', { list: null, person: null, items: [onGroceries('Whole milk', 1), onGroceries('Oat milk', 2)] });
+      chatIs({ phase: 'awaiting', entries: [one] });
+      await renderScreen();
+      expect(screen.getByText('List')).toBeOnTheScreen();
+      expect(screen.queryByRole('header', { name: 'Groceries' })).toBeNull();
+
+      const several = card('delete_items', {
+        id: 'c-2',
+        list: null,
+        person: null,
+        items: [onGroceries('Whole milk', 1), { id: 'i3', name: 'Milk', list: BBQ }, onGroceries('Oat milk', 2)],
+      });
+      chatIs({ phase: 'awaiting', entries: [several] });
+      await renderScreen();
+      expect(screen.queryByText('List')).toBeNull();
+      expect(screen.getByRole('header', { name: 'Groceries' })).toBeOnTheScreen();
+      expect(screen.getByRole('header', { name: 'Weekend BBQ' })).toBeOnTheScreen();
+      expect(screen.getByText('Delete 3 items')).toBeOnTheScreen();
+      // Grouped by list, in the order the call first names each: Groceries' two, then Weekend BBQ's.
+      const texts = screen.getAllByText(/milk|Milk|Groceries|Weekend BBQ/).map((node) => node.props.children);
+      expect(texts).toEqual(['Groceries', 'Whole milk', 'Oat milk', 'Weekend BBQ', 'Milk']);
+    });
+
+    it('pairs each current title with its new one on a rename', async () => {
+      const rename = card('rename_item', {
+        list: null,
+        person: null,
+        items: [onGroceries('kefirr', 1), onGroceries('jogurrt', 2)],
+        texts: ['Kefir', 'Jogurt'],
+      });
+      chatIs({ phase: 'awaiting', entries: [rename] });
+      await renderScreen();
+
+      expect(screen.getByText('Rename 2 items')).toBeOnTheScreen();
+      for (const text of ['kefirr', 'Kefir', 'jogurrt', 'Jogurt']) expect(screen.getByText(text)).toBeOnTheScreen();
+      expect(screen.getByRole('button', { name: 'Rename the 2 items' })).toBeEnabled();
+    });
+
+    it('says how many a batch partly done did', async () => {
+      const partly = { status: 'partly_applied', code: null, message: null, counts: { done: 1, total: 2 } };
+      chatIs({ entries: [{ ...card('delete_items', { list: null, person: null, items: [onGroceries('a', 1), onGroceries('b', 2)] }), decision: 'confirm', outcome: partly }] });
+      await renderScreen();
+
+      expect(screen.getByText('Done for 1 of 2')).toBeOnTheScreen();
+    });
+  });
+});
+
+// Step 7c (design point 11): the assistant offers the rows the user's words matched.
+describe('choose cards', () => {
+  const choose = (more: Partial<ChatEntry> = {}) =>
+    entry('card', '', {
+      card: {
+        id: 'c-choose',
+        kind: 'choose',
+        list: null,
+        person: null,
+        role: null,
+        items: null,
+        texts: null,
+        question: 'Which Lidl?',
+        rows: [
+          { id: 'l7', name: 'Lidl weekly shop' },
+          { id: 'l8', name: 'Lidl cabin trip' },
+        ],
+      },
+      ...more,
+    });
+
+  it('offers each row by its name, answers with its id, and Cancel picks none', async () => {
+    chatIs({ phase: 'awaiting', entries: [choose()] });
+    await renderScreen();
+
+    expect(screen.getByText('Which Lidl?')).toBeOnTheScreen();
+    const row = screen.getByRole('button', { name: 'Lidl cabin trip' });
+    expect(row.props.accessibilityHint).toBe('Answers the assistant with this one');
+    await fireEvent.press(row);
+    await fireEvent.press(screen.getByRole('button', { name: "Don't pick any" }));
+    expect(decide.mock.calls).toEqual([
+      ['c-choose', 'l8'],
+      ['c-choose', 'cancel'],
+    ]);
+    expect(screen.getByRole('button', { name: "Don't pick any" })).toHaveTextContent('Cancel');
+  });
+
+  it('shows the pick, every row disabled, while its answer is on its way', async () => {
+    chatIs({ phase: 'awaiting', entries: [choose({ decision: 'l7' })] });
+    await renderScreen();
+
+    expect(screen.getByRole('button', { name: 'Lidl weekly shop' })).toBeSelected();
+    expect(screen.getByRole('button', { name: 'Lidl weekly shop' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Lidl cabin trip' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: "Don't pick any" })).toBeDisabled();
+  });
+
+  it('keeps the pick once answered, without Cancel', async () => {
+    chatIs({ entries: [choose({ decision: 'l7', outcome: { status: 'chosen', code: null, message: null } })] });
+    await renderScreen();
+
+    expect(screen.getByRole('button', { name: 'Lidl weekly shop' })).toBeSelected();
+    expect(screen.queryByRole('button', { name: "Don't pick any" })).toBeNull();
+  });
+
+  it('says Cancelled once cancelled, a typed message included', async () => {
+    chatIs({ entries: [choose({ outcome: { status: 'cancelled', code: null, message: 'the user wrote something else instead' } })] });
+    await renderScreen();
+
+    expect(screen.getByText('Cancelled')).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Lidl weekly shop' })).not.toBeSelected();
+    expect(screen.getByRole('button', { name: 'Lidl weekly shop' })).toBeDisabled();
+  });
+
+  it('takes no pick while a turn runs', async () => {
+    chatIs({ phase: 'streaming', entries: [choose()] });
+    await renderScreen();
+
+    expect(screen.getByRole('button', { name: 'Lidl weekly shop' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: "Don't pick any" })).toBeDisabled();
   });
 });

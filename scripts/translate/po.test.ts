@@ -24,7 +24,8 @@ describe('readCatalog', () => {
   });
 
   it('reads contexts, translator comments and references', () => {
-    expect(english.filter(({ context }) => context !== null)).toHaveLength(10);
+    // 11 since task 36 step 7c's `Name` of a list (`context: 'list'`), apart from a person's `Name`.
+    expect(english.filter(({ context }) => context !== null)).toHaveLength(11);
     const separator = english.find(({ source }) => source === ', ');
     expect(separator?.comments[0]).toMatch(/^VoiceOver only/);
     expect(separator?.references).toEqual(['src/i18n/spokenList.ts']);

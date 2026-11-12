@@ -4,10 +4,10 @@ title: Six chat calls wait for the user's tap, and a card names its targets only
 type: decision
 status: current
 tags: [chat, edge-functions, confirmation, injection, state]
-sources: [ai/tasks/36-ai-chat/implementation-log-step-6.md, ai/tasks/36-ai-chat/description-step-6.md, ai/tasks/36-ai-chat/description-step-1.md, supabase/functions/chat/tools/cards/index.ts, supabase/functions/chat/tools/index.ts, supabase/functions/chat/tools/account.ts, supabase/functions/chat/loop/index.ts, supabase/functions/chat/protocol/index.ts, src/state/ChatContext/index.tsx, src/components/ConfirmCard/index.tsx]
-last_verified: 2026-11-10
-verify: grep -q 'makes exactly these calls wait' supabase/functions/chat/tools/index.test.ts && grep -q 'look_up_first' supabase/functions/chat/loop/index.ts && grep -q 'WAITING' supabase/functions/chat/tools/index.ts && grep -q 'handles.named' supabase/functions/chat/tools/people/index.ts && grep -q "'awaiting'" src/state/ChatContext/index.tsx && ! grep -qE "from '.*/lib/" src/components/ConfirmCard/index.tsx src/components/ConfirmCard/Outcome/index.tsx && ! grep -qE 'sign_out|delete_account|set_name|setName' supabase/functions/chat/tools/index.ts src/state/ChatContext/index.tsx
-related: [chat-marks-make-a-call-wait-for-a-card, chat-model-sees-handles-never-text-or-ids, chat-eval-hostile-results-need-reading, chat-runs-as-the-caller-conversation-on-the-device, chat-phone-side-streams-and-keeps-the-conversation-in-memory, chat-eval-is-the-owners-paid-run, scope-boundaries]
+sources: [ai/tasks/36-ai-chat/implementation-log-step-6.md, ai/tasks/36-ai-chat/implementation-log-step-7c.md, ai/tasks/36-ai-chat/description-step-6.md, ai/tasks/36-ai-chat/description-step-1.md, supabase/functions/chat/tools/cards/index.ts, supabase/functions/chat/tools/index.ts, supabase/functions/chat/tools/account.ts, supabase/functions/chat/loop/index.ts, supabase/functions/chat/protocol/index.ts, src/state/ChatContext/index.tsx, src/components/ConfirmCard/index.tsx]
+last_verified: 2026-11-12
+verify: grep -q 'makes exactly these calls wait' supabase/functions/chat/tools/index.test.ts && grep -q 'look_up_first' supabase/functions/chat/loop/index.ts && grep -q 'WAITING' supabase/functions/chat/tools/index.ts && grep -q 'handles.named' supabase/functions/chat/tools/people/index.ts && grep -q "'awaiting'" src/state/ChatContext/index.tsx && ! grep -qE "from '.*/lib/" src/components/ConfirmCard/index.tsx src/components/CardOutcome/index.tsx && ! grep -qE 'sign_out|delete_account|set_name|setName' supabase/functions/chat/tools/index.ts src/state/ChatContext/index.tsx
+related: [chat-choose-card-offers-matching-rows, chat-marks-make-a-call-wait-for-a-card, chat-model-sees-handles-never-text-or-ids, chat-eval-hostile-results-need-reading, chat-runs-as-the-caller-conversation-on-the-device, chat-phone-side-streams-and-keeps-the-conversation-in-memory, chat-eval-is-the-owners-paid-run, scope-boundaries]
 indexed: false
 ---
 
@@ -75,3 +75,9 @@ resolves the reason with `serverMessage`.
 cancels every card a case does not expect; see [chat-eval-is-the-owners-paid-run](chat-eval-is-the-owners-paid-run.md).
 **Gotcha:** a fake script that makes a waiting call must read the rows it names in an *earlier* message
 (a fake turn may be a list of messages), else the runner throws, since step 7a.
+
+**Step 7c: the phone draws step 7b's eight kinds** (delete_items, delete_list, accept, unblock, add_items, rename_item, rename_list, create_list; `CARD_KINDS` has 15 with [`choose`](chat-choose-card-offers-matching-rows.md)). All eight confirm `filled`; `danger` stays step 6's four (`ConfirmCard/constants.ts`).
+- **A card shows every row and every text the call will write**, nothing behind "and N more". Rows sit in a box that scrolls on its own past about eight (`maxHeight` 227, `ConfirmCard/RowsBox/`); texts wrap in full, names stay one line cut with "…".
+- **Items name their list.** Handle-map item entries keep their list's real id (`HandleMap.item`, `itemOf`). A list missing from the map gives `look_up_first` with `list_lists`; an item entry from before 7c, with no list, gives `list_items`. On the phone, items of one list sit under the `List` row, items of several under their list names inside the box, in call order.
+- **`rename_item` is a batch** (the owner's call): `{ renames: [{ itemId, title }] }`, 1–50 pairs.
+- **A batch's outcome** (`cardOutcome`, `tools/outcome/index.ts`; step 7b read every batch as `failed`): every row applied gives `applied`; some gives `partly_applied` with `counts: { done, total }`, shown "Done for {done} of #"; none gives the rows' own status.
