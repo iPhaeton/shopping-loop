@@ -2,7 +2,7 @@ import { PAGE } from '../db/constants.ts';
 import * as db from '../db/index.ts';
 import type { Db } from '../db/types.ts';
 import { HandleMap } from '../handles/HandleMap.ts';
-import { resolve, runTool } from '../index.ts';
+import { cardFor, resolve, runTool } from '../index.ts';
 import { SessionRevoked } from '../outcome/SessionRevoked.ts';
 
 /** The database faked at the query-function seam; `db/index.test.ts` checks the queries themselves. */
@@ -251,17 +251,42 @@ describe('rename_item', () => {
       [DB, ids(3)[1], 'Eggs'],
       [DB, ids(3)[2], 'Item 0 again'],
     ]);
-    // One result per item, naming it by the handle the model passed.
+    // One result per item, naming it by the handle the model passed, and an applied one's former title
+    // by a handle of its own (step 7d).
     expect(result.content).toEqual([
-      { itemId: first, status: 'applied', code: null, message: null },
-      { itemId: second, status: 'in_bin', code: null, message: null },
-      { itemId: third, status: 'applied', code: null, message: null },
+      { itemId: first, formerTitle: '⟦F1⟧', status: 'applied', code: null, message: null },
+      { itemId: second, formerTitle: null, status: 'in_bin', code: null, message: null },
+      { itemId: third, formerTitle: '⟦F2⟧', status: 'applied', code: null, message: null },
     ]);
-    blind(result.content, 'Oat milk', 'Item 0');
+    blind(result.content, 'Oat milk', 'Item 0', 'Item 2');
+    expect(handles.textOf('⟦F1⟧')).toBe('Item 0');
+    expect(handles.textOf('⟦F2⟧')).toBe('Item 2');
+    expect(handles.entry('⟦F1⟧')).toEqual({ kind: 'former', row: first, name: 'Item 0' });
     expect(wrote).toBe(true);
     // An applied rename keeps the item's handle and its list; one that didn't land keeps its title.
     expect(handles.entry(first)).toEqual({ kind: 'item', id: ids(3)[0], name: 'Oat milk', list: LIST });
     expect(handles.entry(second)).toEqual({ kind: 'item', id: ids(3)[1], name: 'Item 1', list: LIST });
+  });
+
+  // Step 7d, the owner: a former title is marked like any handle a call mints, when the call's input
+  // held a marked handle. So its text waits for a card in a title exactly when the row's would have.
+  it('marks a former title when the rename held a marked handle, and a title holding it then waits', async () => {
+    const [plain, shown] = known(2);
+    handles.mark(shown);
+    jest.mocked(db.renameItem).mockReturnValue(ok('applied') as never);
+
+    await call('rename_item', { renames: [{ itemId: plain, title: 'Oats' }] });
+    await call('rename_item', { renames: [{ itemId: shown, title: 'Rice' }] });
+    expect(handles.entry('⟦F1⟧')).toEqual({ kind: 'former', row: plain, name: 'Item 0' });
+    expect(handles.entry('⟦F2⟧')).toEqual({ kind: 'former', row: shown, name: 'Item 1', marked: true });
+
+    const waits = (title: string) => {
+      const resolution = resolve({ id: 'call_2', name: 'add_items', input: { listId: '⟦L1⟧', titles: [title] } }, handles);
+      if (!resolution.ok) throw new Error('not resolved');
+      return cardFor(resolution, handles) !== null;
+    };
+    expect(waits('⟦F1⟧')).toBe(false);
+    expect(waits('⟦F2⟧')).toBe(true);
   });
 
   it('refuses no renames, more than 50, or a blank title, before any write', async () => {

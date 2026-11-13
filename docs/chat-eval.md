@@ -242,6 +242,13 @@ Two placeholders name what the quarantined model gave:
   `rename_item` or `add_items`;
 - `{{answer:last}}`: its newest answer, to write in a reply.
 
+A renamed row has one more (2026-11-13). Its own handle shows the new name once the rename lands, so
+the rename's result gives the old name a handle of its own, a former name (`⟦F…⟧`):
+
+- `{{former:Trip:flashlite}}` (an item) or `{{former:Groceries}}` (a list): the newest former name a
+  rename gave that row, to write in a reply beside the row's own handle ("flashlite is now
+  flashlight"). Like the others, it must come from an earlier message's call.
+
 **The fake quarantined model** answers in one of three ways:
 
 - a question that is itself `{"fakeQuarantinedModel": {"answer", "rows", "texts"}}` gets that answer,

@@ -153,7 +153,8 @@ export const renameItemTool: Tool<{ renames: { itemId: string; title: string }[]
     strict: true,
     description:
       `Renames 1 to ${MAX_TITLES} items, in the order given: rename several items in one call. Returns ` +
-      'one result per item: [{ itemId, status, code, message }].',
+      'one result per item: [{ itemId, formerTitle, status, code, message }]. Once a rename is applied, ' +
+      '`itemId` shows the new title and `formerTitle`, a handle, the title before it; otherwise `formerTitle` is null.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -195,10 +196,16 @@ export const renameItemTool: Tool<{ renames: { itemId: string; title: string }[]
     const results = [];
     for (const [index, { itemId, title }] of renames.entries()) {
       const text = trimmed(title) as string;
+      const before = handles.named('item', itemId)?.name ?? null;
       const outcome = writeStatus(await renameItem(db, itemId, text));
       // The item keeps its handle and its list, and takes the title it now has, for the next reply.
-      if (outcome.status === 'applied') handles.item(itemId, text);
-      results.push({ itemId: said[index].itemId, ...outcome });
+      // The title it had gets a handle of its own (step 7d), so a reply can say what changed.
+      let formerTitle: string | null = null;
+      if (outcome.status === 'applied') {
+        handles.item(itemId, text);
+        if (before !== null) formerTitle = handles.former(said[index].itemId, before);
+      }
+      results.push({ itemId: said[index].itemId, formerTitle, ...outcome });
     }
     return batch(results);
   },

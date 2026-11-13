@@ -45,6 +45,23 @@ describe('handlesFor', () => {
     );
   });
 
+  // Step 7d: a renamed row's former name, an item's by `K:title`, a list's by `K`.
+  it('takes the newest former name a rename gave an item or a list, and refuses one before any rename', () => {
+    const renamed = {
+      entries: {
+        ...handles.entries,
+        '⟦F1⟧': { kind: 'former', row: '⟦I1⟧', name: 'bannanas' },
+        '⟦F2⟧': { kind: 'former', row: '⟦L1⟧', name: 'Weekend' },
+        '⟦F3⟧': { kind: 'former', row: '⟦I1⟧', name: 'banans' },
+      },
+      next: { ...handles.next, F: 4 },
+    };
+    expect(fixtureWith().handlesFor('{{former:Weekend:bannanas}} {{former:Weekend}}', renamed)).toBe('⟦F3⟧ ⟦F2⟧');
+    expect(() => fixtureWith().handlesFor('{{former:Weekend:brocoli}}', renamed)).toThrow(
+      'the script names {{former:Weekend:brocoli}} before reading it'
+    );
+  });
+
   it('refuses an answer before any, and any answer but the last', () => {
     expect(() => fixtureWith().handlesFor('{{answer:last}}', { entries: {}, next: {} })).toThrow('before reading it');
     expect(() => fixtureWith().handlesFor('{{answer:1}}', handles)).toThrow('only {{answer:last}} is known');

@@ -167,7 +167,7 @@ describe('rename_list and set_list_deleted', () => {
     jest.mocked(db.renameList).mockReturnValue(ok('target_deleted') as never);
     const { result, wrote } = await call('rename_list', { listId: '⟦L1⟧', name: 'Food' });
     expect(db.renameList).toHaveBeenCalledWith(DB, LIST, 'Food');
-    expect(result.content).toEqual({ status: 'in_bin', code: null, message: null });
+    expect(result.content).toEqual({ status: 'in_bin', code: null, message: null, formerName: null });
     expect(handles.named('list', LIST)).toEqual({ id: LIST, name: 'Groceries' });
     expect(wrote).toBe(false);
   });
@@ -177,6 +177,16 @@ describe('rename_list and set_list_deleted', () => {
     await call('rename_list', { listId: '⟦L1⟧', name: ' Food ' });
     expect(handles.handleOf('list', LIST)).toBe('⟦L1⟧');
     expect(handles.named('list', LIST)).toEqual({ id: LIST, name: 'Food' });
+  });
+
+  // Step 7d: the list's handle now shows "Food", so the name it had gets a handle of its own.
+  it('returns the former name as a handle that shows it', async () => {
+    jest.mocked(db.renameList).mockReturnValue(ok(null) as never);
+    const { result } = await call('rename_list', { listId: '⟦L1⟧', name: 'Food' });
+    expect(result.content).toEqual({ status: 'applied', code: null, message: null, formerName: '⟦F1⟧' });
+    blind(result.content, 'Groceries', 'Food');
+    expect(handles.textOf('⟦F1⟧')).toBe('Groceries');
+    expect(handles.textOf('⟦L1⟧')).toBe('Food');
   });
 
   it('reads a writer’s refusal as refused, and a network failure as failed', async () => {

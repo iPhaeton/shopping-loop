@@ -107,7 +107,9 @@ export const renameListTool: Tool<{ listId: string; name: string }> = {
   spec: {
     name: 'rename_list',
     strict: true,
-    description: 'Renames a list. Only its owner may. Returns { status, code, message }.',
+    description:
+      'Renames a list. Only its owner may. Returns { status, code, message, formerName }. Once applied, ' +
+      'the list\'s handle shows the new name and `formerName`, a handle, the name before it; otherwise `formerName` is null.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -124,12 +126,18 @@ export const renameListTool: Tool<{ listId: string; name: string }> = {
     const list = handles.named('list', listId);
     return list ? waitFor('rename_list', { list, texts: [trimmed(name) as string] }) : { lookUp: 'list_lists' };
   },
-  async run({ listId, name }, { db, handles }) {
+  async run({ listId, name }, { db, handles }, raw) {
     const text = trimmed(name) as string;
+    const before = handles.named('list', listId)?.name ?? null;
     const outcome = writeStatus(await renameList(db, listId, text));
-    // The list keeps its handle and takes the name it now has, for the next card or reply.
-    if (outcome.status === 'applied') handles.handle('list', listId, text);
-    return { content: outcome, wrote: outcome.status === 'applied' };
+    // The list keeps its handle and takes the name it now has, for the next card or reply. The name it
+    // had gets a handle of its own (step 7d), so a reply can say what changed.
+    let formerName: string | null = null;
+    if (outcome.status === 'applied') {
+      handles.handle('list', listId, text);
+      if (before !== null) formerName = handles.former((raw as { listId: string }).listId, before);
+    }
+    return { content: { ...outcome, formerName }, wrote: outcome.status === 'applied' };
   },
 };
 

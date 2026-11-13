@@ -18,8 +18,11 @@ const DB = 'supabase_db_shopping-list';
 /** The map's kinds that are database rows, which a fake script names by fixture key. */
 const ROW_KINDS = new Set(['list', 'item', 'person', 'invitation', 'email']);
 
-/** A fake script's placeholders (`handlesFor`): rows by fixture key, and the quarantined model's handles. */
-const SCRIPT_PLACEHOLDER = /\{\{(user|list|item|invitation|text|answer):([^}]+)\}\}/g;
+/**
+ * A fake script's placeholders (`handlesFor`): rows by fixture key, the quarantined model's handles, and
+ * a renamed row's former name.
+ */
+const SCRIPT_PLACEHOLDER = /\{\{(user|list|item|invitation|text|answer|former):([^}]+)\}\}/g;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
 /**
@@ -346,6 +349,8 @@ commit;`);
    *
    * Step 7d adds the quarantined model's handles: `{{text:K:title}}` is the newest row text it gave
    * for that item, and `{{answer:last}}` its newest answer. Each comes from an earlier message's call.
+   * And a renamed row's former name: `{{former:K:title}}` for an item, `{{former:K}}` for a list, the
+   * newest one its renames gave, likewise from an earlier message.
    */
   handlesFor(value, handles) {
     const entries = Object.entries(handles?.entries ?? {});
@@ -375,6 +380,10 @@ commit;`);
     if (kind === 'text') {
       const row = held.get(`item:${this.resolve(`{{item:${key}}}`)}`);
       return entries.filter(([, entry]) => entry.kind === 'text' && entry.row === row).at(-1)?.[0];
+    }
+    if (kind === 'former') {
+      const row = key.includes(':') ? held.get(`item:${this.resolve(`{{item:${key}}}`)}`) : held.get(`list:${this.resolve(`{{list:${key}}}`)}`);
+      return entries.filter(([, entry]) => entry.kind === 'former' && entry.row === row).at(-1)?.[0];
     }
     return held.get(`${kind === 'user' ? 'person' : kind}:${this.resolve(`{{${kind}:${key}}}`)}`);
   }

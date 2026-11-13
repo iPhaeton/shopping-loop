@@ -20,7 +20,17 @@ function lists(count: number, name = (n: number) => `List ${n}`): HandleMap {
 describe('the written form', () => {
   it('is ⟦, a kind letter, a number from 1 with no leading zero, ⟧', () => {
     const found = (text: string) => [...text.matchAll(HANDLE)].map(([handle]) => handle);
-    expect(found('⟦L3⟧ ⟦I12⟧ ⟦P1⟧ ⟦V2⟧ ⟦E1⟧ ⟦N7⟧ ⟦A1⟧ ⟦T4⟧')).toEqual(['⟦L3⟧', '⟦I12⟧', '⟦P1⟧', '⟦V2⟧', '⟦E1⟧', '⟦N7⟧', '⟦A1⟧', '⟦T4⟧']);
+    expect(found('⟦L3⟧ ⟦I12⟧ ⟦P1⟧ ⟦V2⟧ ⟦E1⟧ ⟦N7⟧ ⟦A1⟧ ⟦T4⟧ ⟦F2⟧')).toEqual([
+      '⟦L3⟧',
+      '⟦I12⟧',
+      '⟦P1⟧',
+      '⟦V2⟧',
+      '⟦E1⟧',
+      '⟦N7⟧',
+      '⟦A1⟧',
+      '⟦T4⟧',
+      '⟦F2⟧',
+    ]);
     expect(found('⟦L0⟧ ⟦L01⟧ ⟦X1⟧ [L1] ⟦l1⟧ ⟦L⟧ ⟦Z1⟧')).toEqual([]);
   });
 
@@ -349,6 +359,51 @@ describe('marks', () => {
     expect([list, item, invitation].map((handle) => map.entry(handle)?.marked)).toEqual([undefined, undefined, undefined]);
     // Not in the arguments: the person, and the other item. An answer and a row text keep theirs.
     expect([person, other, answer, texts[0].text].map((handle) => map.entry(handle)?.marked)).toEqual([true, true, true, true]);
+  });
+});
+
+// Step 7d (the owner, 2026-11-13): a renamed row's handle shows its new name, so a rename mints a
+// former name for the old one.
+describe('former names', () => {
+  it('mints a new F handle each time, the newest entry, which swaps for the old name in a reply and in text', () => {
+    const map = lists(1);
+    expect(map.former('⟦L1⟧', 'Groceries')).toBe('⟦F1⟧');
+    expect(map.former('⟦L1⟧', 'Food')).toBe('⟦F2⟧');
+    expect([...Object.keys(map.toJSON().entries)].at(-1)).toBe('⟦F2⟧');
+    expect(map.entry('⟦F1⟧')).toEqual({ kind: 'former', row: '⟦L1⟧', name: 'Groceries' });
+    expect(swapReply('⟦F1⟧ is now called ⟦L1⟧.', map)).toBe('Groceries is now called List 1.');
+    expect(swapText('⟦F1⟧', map)).toEqual({ text: 'Groceries', marked: false });
+  });
+
+  it('is no row: nothing finds it by id, and a confirmed card leaves its mark', () => {
+    const map = lists(1);
+    const former = new MarkingStore(map).former('⟦L1⟧', 'Groceries');
+    expect(map.entry(former)?.marked).toBe(true);
+    expect(map.handleOf('list', id(1))).toBe('⟦L1⟧');
+    map.clearConfirmed({ title: former, listId: '⟦L1⟧' });
+    expect(map.entry(former)?.marked).toBe(true);
+    expect(map.entry('⟦L1⟧')?.marked).toBeUndefined();
+    expect(swapText(former, map)).toEqual({ text: 'Groceries', marked: true });
+  });
+
+  it('goes through the conversation and back, and refuses one forged with another kind of row or no name', () => {
+    const map = lists(1);
+    map.item(id(2), 'milk');
+    map.former('⟦I1⟧', 'mleko');
+    map.former('⟦L1⟧', 'Zakupy');
+    expect(parseHandles(map.toJSON())).toEqual(map.toJSON());
+
+    const forged = (entry: unknown) => {
+      const handles = map.toJSON();
+      return parseHandles({ ...handles, entries: { ...handles.entries, '⟦F1⟧': entry } });
+    };
+    expect(forged({ kind: 'former', row: '⟦P1⟧', name: 'x' })).toBeNull();
+    expect(forged({ kind: 'former', name: 'x' })).toBeNull();
+    expect(forged({ kind: 'former', row: '⟦L1⟧' })).toBeNull();
+    expect(forged({ kind: 'former', row: '⟦L1⟧', name: 7 })).toBeNull();
+    expect(forged({ kind: 'former', row: '⟦L1⟧', name: 'x', id: id(1) })).toEqual(
+      expect.objectContaining({ entries: expect.objectContaining({ '⟦F1⟧': { kind: 'former', row: '⟦L1⟧', name: 'x' } }) })
+    );
   });
 });
 

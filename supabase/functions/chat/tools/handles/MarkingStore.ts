@@ -30,6 +30,10 @@ export class MarkingStore implements HandleStore {
     return this.marking(this.map.page(stream, keyset));
   }
 
+  former(row: string, name: string): string {
+    return this.marking(this.map.former(row, name));
+  }
+
   entry(handle: string): Entry | undefined {
     return this.map.entry(handle);
   }

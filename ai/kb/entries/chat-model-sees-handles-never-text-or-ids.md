@@ -4,9 +4,9 @@ title: The chat's main model sees every list, item, person, invitation and email
 type: decision
 status: current
 tags: [chat, edge-functions, injection, handles, step-7a]
-sources: [ai/tasks/36-ai-chat/implementation-log-step-7a.md, ai/tasks/36-ai-chat/description-step-7a.md, supabase/functions/chat/tools/handles/HandleMap.ts, supabase/functions/chat/tools/handles/ReplySwap.ts, supabase/functions/chat/tools/handles/index.ts, supabase/functions/chat/tools/handles/constants.ts, supabase/functions/chat/tools/Resolver.ts, supabase/functions/chat/tools/index.ts, supabase/functions/chat/protocol/index.ts, supabase/functions/chat/protocol/constants.ts]
-last_verified: 2026-11-10
-verify: grep -q 'MAX_ENTRIES = 2000' supabase/functions/chat/tools/handles/constants.ts && grep -q 'MAX_HANDLE_BYTES = 300_000' supabase/functions/chat/tools/handles/constants.ts && grep -q 'MAX_CONVERSATION_BYTES = 900_000' supabase/functions/chat/protocol/constants.ts && grep -q "handles === null) return 'conversation_outdated'" supabase/functions/chat/protocol/index.ts && grep -q 'parseMemory' supabase/functions/chat/protocol/index.ts && test -f supabase/functions/chat/tools/handles/ReplySwap.ts
+sources: [ai/tasks/36-ai-chat/implementation-log-step-7a.md, ai/tasks/36-ai-chat/implementation-log-step-7d.md, supabase/functions/chat/tools/items/index.ts, supabase/functions/chat/tools/lists/index.ts, ai/tasks/36-ai-chat/description-step-7a.md, supabase/functions/chat/tools/handles/HandleMap.ts, supabase/functions/chat/tools/handles/ReplySwap.ts, supabase/functions/chat/tools/handles/index.ts, supabase/functions/chat/tools/handles/constants.ts, supabase/functions/chat/tools/Resolver.ts, supabase/functions/chat/tools/index.ts, supabase/functions/chat/protocol/index.ts, supabase/functions/chat/protocol/constants.ts]
+last_verified: 2026-11-13
+verify: grep -q "former: 'F'" supabase/functions/chat/tools/handles/constants.ts && grep -q 'MAX_ENTRIES = 2000' supabase/functions/chat/tools/handles/constants.ts && grep -q 'MAX_HANDLE_BYTES = 300_000' supabase/functions/chat/tools/handles/constants.ts && grep -q 'MAX_CONVERSATION_BYTES = 900_000' supabase/functions/chat/protocol/constants.ts && grep -q "handles === null) return 'conversation_outdated'" supabase/functions/chat/protocol/index.ts && grep -q 'parseMemory' supabase/functions/chat/protocol/index.ts && test -f supabase/functions/chat/tools/handles/ReplySwap.ts
 related: [chat-quarantined-model-reads-typed-text-the-main-model-never-sees, chat-marks-make-a-call-wait-for-a-card, chat-confirmation-cards-name-only-what-was-read, chat-open-list-name-poses-as-system-text, chat-eval-is-the-owners-paid-run, chat-runs-as-the-caller-conversation-on-the-device]
 indexed: false
 ---
@@ -16,7 +16,7 @@ Task 36 step 7a (design points 1, 2, 6, 7, 8 of `backlog/chat-refactoring.md`). 
 
 **The rule.** A name or title a user typed never reaches the main model, and neither does an id: a
 list, item, person, invitation or email is `⟦L3⟧` (letters `L` list, `I` item, `P` person, `V`
-invitation, `E` email, `N` next page; step 7b adds `A` quarantined answer and `T` row text, see [the quarantined model](chat-quarantined-model-reads-typed-text-the-main-model-never-sees.md)). `HandleMap` (`tools/handles/HandleMap.ts`) holds handle → id/name
+invitation, `E` email, `N` next page; step 7b adds `A` quarantined answer and `T` row text, see [the quarantined model](chat-quarantined-model-reads-typed-text-the-main-model-never-sees.md); step 7d adds `F` former name, below). `HandleMap` (`tools/handles/HandleMap.ts`) holds handle → id/name
 for one conversation; it rides in `conversation.handles`, which the phone keeps and sends back. A
 planted name therefore cannot pose as an instruction, and a card's names come from the map
 ([chat-confirmation-cards-name-only-what-was-read](chat-confirmation-cards-name-only-what-was-read.md)).
@@ -36,12 +36,24 @@ planted name therefore cannot pose as an instruction, and a card's names come fr
   adapter test had forbidden it. Anthropic accepted the non-ASCII literal in the paid functional run
   on Haiku 5.5, 2026-11-09 (log request 13): every strict tool ran, 0 of 104 calls invalid.
 
-**Caps and refusals.** `MAX_ENTRIES = 2000` and `MAX_HANDLE_BYTES = 300_000` (`MAP_WRAPPER_BYTES` is 160 since 7b: `next` has eight letters, 136 bytes at nine digits each), whichever comes first;
+**Caps and refusals.** `MAX_ENTRIES = 2000` and `MAX_HANDLE_BYTES = 300_000` (`MAP_WRAPPER_BYTES` is 160 since 7b: `next` has nine letters since 7d, ~150 bytes at nine digits each), whichever comes first;
 oldest dropped first; an invitation goes with its list or person; numbers are never reused (`next` only
 grows). `parseMemory` (map and step 7b's answers together) refuses a forged one as `invalid_request`. A conversation with no `handles`
 (step 6's) is `conversation_outdated` (`checkConversation`). `MAX_CONVERSATION_BYTES = 900_000` gives
 `conversation_full`, but a decisions request (a card tap) is exempt so the tap still lands (the owner,
 2026-11-09).
+
+**A renamed row's handle shows its new name** (`rename_item` and `rename_list` update the map), so no
+handle names the old one, and Haiku wrote the row's handle for it: "flashlight was renamed to
+flashlight", "Lista Zakupy ma teraz nazwę Zakupy" (2 of 3 single-row renames, under two prompt wordings
+that forbade it, step 7d log Part B 3b–3d). Since 2026-11-13 (the owner, "Fix the code") an applied
+rename returns the old name as a **former name**, `⟦F…⟧` (`formerTitle`, `formerName`; entry `{ kind:
+'former', row, name }`, `HandleMap.former`): no id, swapped like a name in replies and text, not
+cleared by a card, marked like any minted handle (`MarkingStore`, when the rename's input held a mark:
+the owner chose "like any handle" over never marking, which would let a marked row's text reach another
+list with no card by renaming it and then writing its `F`). A prompt sentence alone did not hold the
+model back; the handle did: 12 of 12 rename replies wrote "⟦F1⟧ is now called ⟦I1⟧" (four cases ×3,
+Haiku 5.5, prompt `39d4b659`, 2026-11-13).
 
 **Gotcha.** A list's handle moves to the end of the map only when the list itself is read again. Paging
 its items past page 1 does not, so about 1,600 newer rows drop it.

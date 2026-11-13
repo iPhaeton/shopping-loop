@@ -6,13 +6,13 @@ import type { Kind, Letter } from './types.ts';
  * handle. This is the one pattern that finds them, in replies and in text arguments alike. Global:
  * use it with `replace` or `matchAll`, never `test`.
  */
-export const HANDLE = /⟦([LIPVENAT])([1-9][0-9]{0,8})⟧/gu;
+export const HANDLE = /⟦([LIPVENATF])([1-9][0-9]{0,8})⟧/gu;
 
 /** A whole string that is one handle: a key of the map. */
-export const HANDLE_KEY = /^⟦([LIPVENAT])([1-9][0-9]{0,8})⟧$/u;
+export const HANDLE_KEY = /^⟦([LIPVENATF])([1-9][0-9]{0,8})⟧$/u;
 
 /** What may still become a handle at the end of a streamed piece of text: `⟦`, `⟦L`, `⟦L1`. */
-export const PARTIAL_HANDLE = /⟦(?:[LIPVENAT][0-9]{0,9})?$/u;
+export const PARTIAL_HANDLE = /⟦(?:[LIPVENATF][0-9]{0,9})?$/u;
 
 /** The id schema of each letter: what a tool's id property takes in place of `format: uuid`. */
 export const HANDLE_PATTERN: Record<Letter, string> = {
@@ -24,10 +24,11 @@ export const HANDLE_PATTERN: Record<Letter, string> = {
   N: '^⟦N[1-9][0-9]*⟧$',
   A: '^⟦A[1-9][0-9]*⟧$',
   T: '^⟦T[1-9][0-9]*⟧$',
+  F: '^⟦F[1-9][0-9]*⟧$',
 };
 
 /** The letter a `HANDLE_PATTERN` is for. */
-export const PATTERN_LETTER = /^\^⟦([LIPVENAT])/u;
+export const PATTERN_LETTER = /^\^⟦([LIPVENATF])/u;
 
 export const LETTER: Record<Kind, Letter> = {
   list: 'L',
@@ -38,6 +39,7 @@ export const LETTER: Record<Kind, Letter> = {
   page: 'N',
   answer: 'A',
   text: 'T',
+  former: 'F',
 };
 
 export const KIND: Record<Letter, Kind> = {
@@ -49,6 +51,7 @@ export const KIND: Record<Letter, Kind> = {
   N: 'page',
   A: 'answer',
   T: 'text',
+  F: 'former',
 };
 
 /** How a message names each kind. */
@@ -61,12 +64,14 @@ export const KIND_WORD: Record<Letter, string> = {
   N: 'next',
   A: 'answer',
   T: 'row text',
+  F: 'former name',
 };
 
 /**
  * The read that gives a handle of each letter again, for `look_up_first`. A tool whose own read is
  * another names it (`Tool.lookUp`); a page's is the tool being called, from its first page. An answer
- * or a row text that dropped is gone: only asking the quarantined model again gives a new one.
+ * or a row text that dropped is gone: only asking the quarantined model again gives a new one. So is a
+ * former name: only its rename gave it.
  */
 export const READ_WITH: Record<Letter, string | null> = {
   L: 'list_lists',
@@ -77,11 +82,13 @@ export const READ_WITH: Record<Letter, string | null> = {
   N: null,
   A: 'ask_quarantined_model',
   T: 'ask_quarantined_model',
+  F: null,
 };
 
 /**
  * The letters a confirmed card clears (task 36 step 7b, design point 4): the rows a call's arguments
- * name. An answer and a row text keep their marks, since the text is still the quarantined model's.
+ * name. An answer and a row text keep their marks, since the text is still the quarantined model's;
+ * a former name keeps its own, since it is text, not a row the call names.
  */
 export const CLEARED_ON_CONFIRM: readonly string[] = ['L', 'I', 'P', 'V', 'E'];
 
@@ -93,8 +100,8 @@ export const MAX_ENTRIES = 2000;
 export const MAX_HANDLE_BYTES = 300_000;
 
 /**
- * What the map's JSON holds besides its entries — `{"entries":{},"next":{…}}`, `next` with eight
- * letters' numbers at most nine digits each (136 bytes) — rounded up, so the whole map stays under
+ * What the map's JSON holds besides its entries — `{"entries":{},"next":{…}}`, `next` with nine
+ * letters' numbers at most nine digits each (150 bytes) — rounded up, so the whole map stays under
  * the cap.
  */
 export const MAP_WRAPPER_BYTES = 160;

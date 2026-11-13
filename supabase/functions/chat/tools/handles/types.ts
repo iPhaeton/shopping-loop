@@ -2,14 +2,14 @@ import type { Named } from '../cards/types.ts';
 import type { CursorStream, Keyset } from '../db/types.ts';
 
 /** What a handle names. Each kind has its own letter (`LETTER`). */
-export type Kind = 'list' | 'item' | 'person' | 'invitation' | 'email' | 'page' | 'answer' | 'text';
-export type Letter = 'L' | 'I' | 'P' | 'V' | 'E' | 'N' | 'A' | 'T';
+export type Kind = 'list' | 'item' | 'person' | 'invitation' | 'email' | 'page' | 'answer' | 'text' | 'former';
+export type Letter = 'L' | 'I' | 'P' | 'V' | 'E' | 'N' | 'A' | 'T' | 'F';
 
 /** The kinds whose entry carries a name: the ones a reply or a text argument swaps for that name. */
 export type NamedKind = 'list' | 'item' | 'person' | 'email';
 
-/** The kinds a database row has: everything but a page and the quarantined model's own output. */
-export type RowKind = Exclude<Kind, 'page' | 'answer' | 'text'>;
+/** The kinds a database row has: everything but a page, the quarantined model's own output and a former name. */
+export type RowKind = Exclude<Kind, 'page' | 'answer' | 'text' | 'former'>;
 
 /**
  * One handle's entry in the map, the other half of what a tool read (task 36 step 7a, design point 6).
@@ -27,6 +27,10 @@ export type RowKind = Exclude<Kind, 'page' | 'answer' | 'text'>;
  *   out of a call whose input held a marked handle. Some calls on a marked row wait for a card.
  * - An item's `list` (step 7c) is its list's real id, so a card can name the list. Items never change
  *   lists (a move is a copy, then a delete). An entry from before step 7c has none.
+ * - A former name (step 7d, the owner, 2026-11-13) is the name a list or an item had before a rename,
+ *   with that row's handle. A renamed row's handle shows its new name, so without one the model had
+ *   nothing to write for the old name and wrote the row's handle ("flashlight was renamed to
+ *   flashlight"). It has no id: it is no database row.
  */
 export type Entry = (
   | { kind: 'list' | 'person'; id: string; name: string }
@@ -36,6 +40,7 @@ export type Entry = (
   | { kind: 'page'; stream: CursorStream; at: string; id: string }
   | { kind: 'answer' }
   | { kind: 'text'; row: string; text: string }
+  | { kind: 'former'; row: string; name: string }
 ) & { marked?: true };
 
 /**
@@ -84,6 +89,11 @@ export interface HandleStore {
   item(id: string, name: string, list?: string): string;
   invitation(id: string, list: string, person: string): string;
   page(stream: CursorStream, keyset: Keyset): string;
+  /**
+   * A new handle for the name a list or an item had before a rename (step 7d): `row` is the renamed
+   * row's handle. One per rename; it carries a mark as any minted handle does.
+   */
+  former(row: string, name: string): string;
   entry(handle: string): Entry | undefined;
   handleOf(kind: RowKind, id: string): string | null;
   named(kind: NamedKind, id: string): Named | null;

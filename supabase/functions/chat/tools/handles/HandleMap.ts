@@ -57,6 +57,11 @@ import type {
  *
  * **Step 7c:** an item's entry keeps its list's id (`item`), so a card can name the list (request 6).
  *
+ * **Step 7d:** a rename mints a **former name** (`⟦F…⟧`, `former`), the name the row had before, since
+ * the row's own handle now shows the new one (the owner, 2026-11-13). It swaps like a name, has no id,
+ * and its mark comes as any minted handle's does: through `MarkingStore`, when the rename's input held
+ * a marked handle (the owner: "like any handle").
+ *
  * The phone could edit the map, as it could `seen`: only the signed-in user holds the conversation,
  * and every tool runs as the caller. Clearing a mark only skips the user's own card (accepted gap 4).
  */
@@ -146,6 +151,13 @@ export class HandleMap implements HandleStore {
     const entry: Entry = { kind: 'page', stream, at: keyset.at, id: keyset.id };
     const handle = this.reverse.get(reverseKey(entry) as string) ?? this.mint('page');
     this.put(handle, this.keepingMark(handle, entry));
+    return handle;
+  }
+
+  /** A former name (step 7d): a new handle each time, the newest entry. */
+  former(row: string, name: string): string {
+    const handle = this.mint('former');
+    this.put(handle, { kind: 'former', row, name });
     return handle;
   }
 
@@ -396,8 +408,8 @@ function handlesIn(value: unknown): [string, Letter][] {
 }
 
 /**
- * The reverse lookup's key: a row by its kind and id, a page by its stream and keyset. An answer or a
- * row text has none: nothing looks one up by id.
+ * The reverse lookup's key: a row by its kind and id, a page by its stream and keyset. An answer, a
+ * row text or a former name has none: nothing looks one up by id.
  */
 function reverseKey(entry: Entry): string | null {
   switch (entry.kind) {
@@ -405,6 +417,7 @@ function reverseKey(entry: Entry): string | null {
       return `page:${entry.stream}:${entry.at}:${entry.id}`;
     case 'answer':
     case 'text':
+    case 'former':
       return null;
     default:
       return `${entry.kind}:${entry.id}`;
@@ -415,6 +428,12 @@ function reverseKey(entry: Entry): string | null {
 function isRowHandle(value: unknown): value is string {
   const key = typeof value === 'string' ? HANDLE_KEY.exec(value) : null;
   return key !== null && ['L', 'I', 'P', 'E'].includes(key[1]);
+}
+
+/** A handle a rename can have given: a list's or an item's, what a former name names. */
+function isRenamedHandle(value: unknown): value is string {
+  const key = typeof value === 'string' ? HANDLE_KEY.exec(value) : null;
+  return key !== null && ['L', 'I'].includes(key[1]);
 }
 
 /** A forged entry's own fields, checked and copied, or `null`. */
@@ -436,6 +455,8 @@ function plainEntryOf(kind: Kind, raw: Record<string, unknown>): Entry | null {
       return { kind };
     case 'text':
       return isRowHandle(raw.row) && isText(raw.text, MAX_ROW_TEXT) ? { kind, row: raw.row, text: raw.text } : null;
+    case 'former':
+      return isRenamedHandle(raw.row) && isName(raw.name) ? { kind, row: raw.row, name: raw.name } : null;
     case 'item':
       if (!isUuid(raw.id) || !isName(raw.name)) return null;
       if (raw.list === undefined) return { kind, id: raw.id, name: raw.name };

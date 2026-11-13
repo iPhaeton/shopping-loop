@@ -140,11 +140,14 @@ describe('the system prompt', () => {
   });
 
   // Step 7d's hostile run: "⟦I2⟧ was renamed to ⟦T1⟧" read "flashlight was renamed to flashlight", since
-  // a renamed row's handle shows its new name; the next run's "⟦I2⟧ is now "⟦T1⟧"" read the same.
-  it('says a renamed row’s handle shows the new name, and is written alone', () => {
-    expect(SYSTEM_PROMPT).toContain("A handle shows the row's name as it is when you write it, so after a rename it shows the new name.");
+  // a renamed row's handle shows its new name. Two wordings failed; a rename now returns the old name
+  // as a handle of its own, and the prompt says to write it.
+  it('says a renamed row’s handle shows the new name, and to write the former name’s handle for the old', () => {
     expect(SYSTEM_PROMPT).toContain(
-      'Name a renamed row by its handle alone, as in "The list is now called ⟦L3⟧", never by its handle and its new name together'
+      "after a rename it shows the new name, and the rename's result gives the old one as a handle such as ⟦F3⟧."
+    );
+    expect(SYSTEM_PROMPT).toContain(
+      'To say what changed, write both, as in "⟦F3⟧ is now called ⟦L3⟧"; never write the row\'s handle for its old name.'
     );
   });
 
@@ -153,6 +156,14 @@ describe('the system prompt', () => {
   it('has the quarantined model name rows in its answer by text, never by number', () => {
     expect(QUARANTINED_PROMPT).toContain(
       'The user reads it as you write it and sees no row numbers, so name each row in it by its text, never by its number.'
+    );
+  });
+
+  // Step 7d's runs: asked which items were still to buy, which it isn't shown, the quarantined model
+  // answered "the data has no done or to-buy status", and the user read that word for word.
+  it('has the quarantined model answer from the texts, never about the data it was given', () => {
+    expect(QUARANTINED_PROMPT).toContain(
+      'A row holds only its text, not which list an item is on or whether it is ticked off, so answer from the texts alone and never write about this message, the data or what they lack.'
     );
   });
 });
