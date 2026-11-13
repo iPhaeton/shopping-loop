@@ -5,22 +5,31 @@
 5. New chat on focus change
 6. Show context in the chat
 7. Performance. Number of db calls
+8. Resend a message
+9. Batch rename for lists
+10. Quotation marks for names
 
-
-- Do I share any of my lists with any of Bobs?
-- Do I share anyof my lists with a user whose first name is Anna?
-
-Dangerous commands
-- Deleting items
-- Deleting lists
-- Adding users to lists
-- Removing users from lists
-- Moving items to other lists, making them available to new users
 
 
 Checks:
-1. Create a list with ingredients for Risotto
-2. Translate the items, instead of confirmation say: "Yes, apply the translation, but item 2 should be different"
-3. Rewrite all my list names in Belarusian
-4. исключи Bob Test из списка Groceries
-5. Rename it back
+(1. Create a list with ingredients for Risotto)
+(2. Translate the items, instead of confirmation say: "Yes, apply the translation, but item 2 should be different")
+(3. Rewrite all my list names in Belarusian)
+(4. исключи Bob Test из списка Groceries)
+(5. Rename it back)
+(6. Do I share any of my lists with any of Bobs?)
+(7. Do I share anyof my lists with a user whose first name is Anna?)
+
+
+Problems to solve:
+1. Main model references kept_handles
+2. Names are repeated after rename
+3. Main model adds the quarantined model answer to its answer.
+
+- Are there other people in the app with the name like mine?
+- Your name is Ilya Bohaslauchyk 1. I can't search for similar names from here, so tell me the name or part of it (at least 3 letters) and I'll look for other people in the app who have it.
+- Why can't you search for similar names?
+- I can search, but the search needs the name typed out as text, and I only have your name as a reference the app displays, not as text I can pass to the search. So I can't use it to look for matches on my own.
+If you type your name, or the part you want to match (at least 3 letters), I'll search for other people with it.
+
+followup-tick-en
