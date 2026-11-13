@@ -3,6 +3,8 @@
 #   sh scripts/run-db/run_db.sh fake                 # the scripted fake, no keys
 #   sh scripts/run-db/run_db.sh claude-haiku-5-5     # a claude-* model goes to Anthropic
 #   sh scripts/run-db/run_db.sh gpt-oss-120b         # anything else goes to Scaleway
+# CHAT_VERBOSE=1 in front of any of these prints both models' text and tool calls to the function's
+# log (task 39), read with `docker logs -f supabase_edge_runtime_shopping-list`.
 # The keys come from chat-keys.env beside this script, which is gitignored and easignored. Only the
 # chosen provider's key reaches the stack: every other one is unset first, and the file's are never
 # exported wholesale. The stop is what makes a new model take effect; it keeps the data.
@@ -38,6 +40,6 @@ case "$CHAT_MODEL" in
     ;;
 esac
 
-echo "chat: provider=$CHAT_PROVIDER model=${CHAT_MODEL:-(fake ignores it)}"
+echo "chat: provider=$CHAT_PROVIDER model=${CHAT_MODEL:-(fake ignores it)} verbose=${CHAT_VERBOSE:-0}"
 npx supabase stop
 npx supabase start

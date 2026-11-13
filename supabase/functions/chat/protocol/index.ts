@@ -53,6 +53,7 @@ export function fail(code: Exclude<FailureCode, 'refused' | 'turn_limit'>): Resp
  */
 export function readSettings(env: (name: string) => string | undefined): Settings | null {
   const effort = read(env, 'CHAT_EFFORT') ?? 'low';
+  const verbose = flag(env, 'CHAT_VERBOSE');
   const settings: Settings = {
     provider: read(env, 'CHAT_PROVIDER') ?? 'anthropic',
     model: read(env, 'CHAT_MODEL') ?? 'claude-haiku-5-5',
@@ -69,6 +70,7 @@ export function readSettings(env: (name: string) => string | undefined): Setting
     maxCallsPerTurn: number(env, 'CHAT_MAX_CALLS_PER_TURN', 12, true),
     maxContextTokens: number(env, 'CHAT_MAX_CONTEXT_TOKENS', 60_000, true),
     fakeCostUsd: number(env, 'CHAT_FAKE_COST_USD', 0.01, false),
+    verbose: verbose === true,
     supabaseUrl: read(env, 'SUPABASE_URL'),
   };
 
@@ -78,7 +80,7 @@ export function readSettings(env: (name: string) => string | undefined): Setting
     settings.maxContextTokens,
     settings.fakeCostUsd,
   ];
-  if (!EFFORTS.includes(effort) || numbers.some(Number.isNaN)) return null;
+  if (!EFFORTS.includes(effort) || numbers.some(Number.isNaN) || verbose === null) return null;
   if (settings.maxCallsPerTurn < 1 || settings.maxContextTokens < 1) return null;
   return settings;
 }
@@ -99,6 +101,14 @@ function number(
   const value = Number(raw);
   if (!Number.isFinite(value) || value < 0 || (integer && !Number.isInteger(value))) return NaN;
   return value;
+}
+
+/** A switch: unset, `0` or `false` is off, `1` or `true` on, and anything else `null`, unusable. */
+function flag(env: (name: string) => string | undefined, name: string): boolean | null {
+  const raw = read(env, name)?.toLowerCase() ?? null;
+  if (raw === null || raw === '0' || raw === 'false') return false;
+  if (raw === '1' || raw === 'true') return true;
+  return null;
 }
 
 /** The body as a request, or `null` for anything malformed or oversized. */

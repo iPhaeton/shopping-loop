@@ -436,6 +436,10 @@ CHAT_FAKE_COST_USD = "env(CHAT_FAKE_COST_USD)"
 CHAT_MISTRAL_API_KEY = "env(CHAT_MISTRAL_API_KEY)"
 CHAT_SCALEWAY_API_KEY = "env(CHAT_SCALEWAY_API_KEY)"
 CHAT_SCALEWAY_BASE_URL = "env(CHAT_SCALEWAY_BASE_URL)"
+# Task 39: `1` prints both models' text and tool calls to the function's log, on the local stack only:
+# `CHAT_VERBOSE=1 sh scripts/run-db/run_db.sh fake`, then `docker logs -f supabase_edge_runtime_shopping-list`.
+# Never set on a cloud project, where the function ignores it anyway.
+CHAT_VERBOSE = "env(CHAT_VERBOSE)"
 
 # The caller has no session: the Apple sign-in it recovers from just failed. Why that is safe is in
 # the function's own comment. `delete-account` and `store-apple-token` keep the default,

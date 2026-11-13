@@ -368,6 +368,7 @@ describe('readSettings', () => {
       maxCallsPerTurn: 12,
       maxContextTokens: 60_000,
       fakeCostUsd: 0.01,
+      verbose: false,
       supabaseUrl: null,
     };
     expect(readSettings(() => undefined)).toEqual(defaults);
@@ -408,8 +409,21 @@ describe('readSettings', () => {
     ['CHAT_MAX_CALLS_PER_TURN', '2.5'],
     ['CHAT_MAX_CALLS_PER_TURN', '0'],
     ['CHAT_MAX_CONTEXT_TOKENS', '0'],
+    ['CHAT_VERBOSE', 'yes'],
   ])('refuses %s=%s', (name, value) => {
     expect(readSettings((key) => (key === name ? value : undefined))).toBeNull();
+  });
+
+  // Task 39: the verbose log's switch. `verboseOn` (adapters/verbose) keeps it to the local stack.
+  it.each([
+    ['1', true],
+    ['true', true],
+    [' TRUE ', true],
+    ['0', false],
+    ['false', false],
+    ['', false],
+  ])('reads CHAT_VERBOSE=%j as %s', (value, on) => {
+    expect(readSettings((key) => (key === 'CHAT_VERBOSE' ? value : undefined))?.verbose).toBe(on);
   });
 });
 

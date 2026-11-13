@@ -130,6 +130,11 @@ export type Settings = {
   maxCallsPerTurn: number;
   maxContextTokens: number;
   fakeCostUsd: number;
+  /**
+   * Task 39: `CHAT_VERBOSE`, a block per model call in the function's log, both models' text and tool
+   * calls. It takes effect on the local stack only (`verboseOn` in `adapters/verbose/index.ts`).
+   */
+  verbose: boolean;
   /** The fake adapter's guard: it runs only against the local stack. */
   supabaseUrl: string | null;
 };

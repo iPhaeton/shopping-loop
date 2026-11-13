@@ -28,7 +28,8 @@ import type { CardFor, Resolve, RunTool, UsageStore } from './types.ts';
  * and the app's own re-read bring them to the screen.
  *
  * **Never log** message text, tool inputs or results, names, ids, handles or the conversation. One
- * line per model call and one per turn: codes, token counts, cost and durations.
+ * line per model call and one per turn: codes, token counts, cost and durations. The one exception is
+ * `CHAT_VERBOSE` on the local stack (task 39, `adapters/verbose/index.ts`), which wraps the adapters.
  *
  * **Handles** (step 7a): the turn owns the conversation's handles map. Every call is resolved against
  * it once (`resolve` in `tools/index.ts`), for its card and its run; every tool adds what it read; and

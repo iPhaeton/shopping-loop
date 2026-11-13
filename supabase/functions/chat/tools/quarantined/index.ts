@@ -39,7 +39,8 @@ import type { CheckedAnswer, RefusedAnswer, Reread, ShownRow } from './types.ts'
  *   out was decided by the same text as what it gave.
  *
  * The call goes through the turn's own accounting (`ToolContext.quarantinedModel`, design point 9).
- * **Never log** the rows, the question, the answer or the row texts.
+ * **Never log** the rows, the question, the answer or the row texts, except through `CHAT_VERBOSE` on
+ * the local stack (task 39, `adapters/verbose/index.ts`).
  */
 export const askQuarantinedModel: Tool<{ question: string; rows: string[] }> = {
   spec: {

@@ -5,6 +5,7 @@ import { anthropicAdapter } from './adapters/anthropic.ts';
 import { fakeAdapter } from './adapters/fake/index.ts';
 import { adapterFor, overrideFor, quarantinedSettings } from './adapters/index.ts';
 import { openaiCompatibleAdapter } from './adapters/openai-compatible.ts';
+import { verboseAdapter, verboseOn } from './adapters/verbose/index.ts';
 import { admit, runTurn } from './loop/index.ts';
 import type { UsageStore } from './loop/types.ts';
 import { SYSTEM_PROMPT } from './prompt/constants.ts';
@@ -114,10 +115,12 @@ async function chat(request: Request): Promise<Response> {
     email: user.email ?? null,
     turn: { searches: 0 },
   };
+  // Task 39: on the local stack, `CHAT_VERBOSE` prints both models' exchanges to this log.
+  const verbose = verboseOn(settings);
   const body = eventStream((emit, signal) =>
     runTurn({
-      adapter,
-      quarantined,
+      adapter: verbose ? verboseAdapter(adapter, 'main', (block) => console.log(block)) : adapter,
+      quarantined: verbose ? verboseAdapter(quarantined, 'quarantined', (block) => console.log(block)) : quarantined,
       system: SYSTEM_PROMPT,
       tools: TOOLS,
       resolve,

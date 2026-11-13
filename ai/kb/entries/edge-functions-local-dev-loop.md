@@ -5,9 +5,9 @@ type: environment
 status: current
 tags: [supabase, edge-functions, deno, local, cloud, cors, secrets, deploy]
 sources: [ai/tasks/26-apple-sign-in/implementation-log-step-3.md, ai/tasks/26-apple-sign-in/implementation-log-step-4.md, 9421c3c, 42cd547, ops-2026-10-20, ai/tasks/35-testflight-staging/implementation-log-step-1.md, ai/tasks/36-ai-chat/description-step-1.md, supabase/functions/chat/adapters/types.ts, ai/tasks/36-ai-chat/implementation-log-step-1.md, ai/tasks/36-ai-chat/implementation-log-step-4.md, ai/tasks/37-coding-rules/implementation-log-step-9.md]
-last_verified: 2026-11-06
+last_verified: 2026-11-13
 verify: grep -q '^\[edge_runtime.secrets\]' supabase/config.toml && grep -q '^APPLE_SIGN_IN_KEY_ID = "env(APPLE_SIGN_IN_KEY_ID)"' supabase/config.toml && grep -q '^APPLE_SIGN_IN_PRIVATE_KEY = "env(APPLE_SIGN_IN_PRIVATE_KEY)"' supabase/config.toml && ! grep -qE '^APPLE_SIGN_IN_[A-Z_]*=' .env.example && grep -q corsHeaders supabase/functions/delete-account/index.ts && grep -q corsHeaders supabase/functions/chat/index.ts && grep -q '^CHAT_PROVIDER = "env(CHAT_PROVIDER)"' supabase/config.toml && grep -q "LOCAL_SUPABASE_URL = 'http://kong:8000'" supabase/functions/chat/adapters/constants.ts && ! grep -q corsHeaders supabase/functions/store-apple-token/index.ts supabase/functions/reset-apple-sign-in/index.ts && test -z "$(find supabase/functions -name 'deno.json*' -o -name package.json)" && grep -A1 '^\[functions.reset-apple-sign-in\]' supabase/config.toml | grep -q '^verify_jwt = false' && test "$(grep -c '^\[functions\.' supabase/config.toml)" = 1 && grep -q 'auth.getUser(' supabase/functions/_shared/supabase.ts && grep -q 'await callerOf(request)' supabase/functions/delete-account/index.ts && grep -q 'await callerOf(request)' supabase/functions/store-apple-token/index.ts && grep -q '^npx supabase functions deploy --project-ref squnmieznquwjqchhxrc$' README.md
-related: [chat-eval-is-the-owners-paid-run, chat-open-models-run-on-scaleway-only, chat-runs-as-the-caller-conversation-on-the-device, apple-refresh-token-revoked-before-account-deletion, supabase-local-stack, supabase-target-picked-at-runtime, supabase-config-push-sends-the-whole-root]
+related: [chat-verbose-log-is-local-only, chat-eval-is-the-owners-paid-run, chat-open-models-run-on-scaleway-only, chat-runs-as-the-caller-conversation-on-the-device, apple-refresh-token-revoked-before-account-deletion, supabase-local-stack, supabase-target-picked-at-runtime, supabase-config-push-sends-the-whole-root]
 indexed: false
 ---
 
@@ -26,8 +26,8 @@ and `chat` (the AI assistant, [the decision](chat-runs-as-the-caller-conversatio
   base64 on one line); [.env.example](../../../.env.example) says where each comes from and has no
   `KEY=` line for them on purpose. Unset, the functions answer `apple_not_configured` once they
   reach Apple.
-- **`chat` has eleven more, all `CHAT_*`** (listed in `config.toml` and `.env.example`), none in `.env`,
-  the key in no repo file. They come from the shell at start: `CHAT_PROVIDER=fake
+- **`chat` has more, all `CHAT_*`** (the list is `config.toml`'s, with `.env.example`; one is
+  [`CHAT_VERBOSE`](chat-verbose-log-is-local-only.md)), none in `.env`, the key in no repo file. They come from the shell at start: `CHAT_PROVIDER=fake
   CHAT_DAILY_LIMIT_USD=0.02 npx supabase start`; a change needs `stop && start`. **An `env()` secret
   whose variable is unset is absent from the container** (`docker exec
   supabase_edge_runtime_shopping-list printenv CHAT_MODEL` exits non-zero), so the function's
