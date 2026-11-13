@@ -85,6 +85,9 @@ describe('the system prompt', () => {
     expect(SYSTEM_PROMPT).toContain('The same row comes back with the same handle from every tool.');
     expect(SYSTEM_PROMPT).toContain('Pass handles where a tool takes an id.');
     expect(SYSTEM_PROMPT).toContain("⟦I3⟧ in a title becomes that item's title");
+    // 2026-11-13: Haiku would not search with the user's own handle until a `query` was named here.
+    expect(SYSTEM_PROMPT).toContain('Any text you pass to a tool, a title, a name or a `query`, may hold handles');
+    expect(SYSTEM_PROMPT).toContain("⟦P3⟧ in a `query` searches for that person's name, ⟦A3⟧ for an answer's text.");
     expect(SYSTEM_PROMPT).toContain("To find a row by the user's words, use a tool's `query`, or ask_quarantined_model");
     expect(SYSTEM_PROMPT).toContain("Never write an invitation's handle or a `next` handle in a reply.");
     expect(SYSTEM_PROMPT).toContain("look_up_first means a handle in the call is one this chat doesn't know, or no longer knows");

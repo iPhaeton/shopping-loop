@@ -579,97 +579,7 @@
     ],
     "followup-tick-en": [
       {
-        "at": "2026-11-13T10:58:47.699Z",
-        "grade": "fail",
-        "reason": "the reply talks about handles: \"these handles\"",
-        "forms": [],
-        "calls": [
-          "list_lists",
-          "list_items",
-          "list_items",
-          "set_items_done"
-        ],
-        "actions": [],
-        "cards": [],
-        "reply": "Groceries (Groceries) has 4 items:\n\n• milk (to buy)\n• eggs (to buy)\n• bread (bought)\n• Mleko 2% (to buy)\n\nThree are still to buy and one is ticked off. The item names didn't come back with these handles, so I can't show them by name yet. Tell me if you'd like me to try reading them again.\n\nThe second item on Groceries, eggs, is now ticked off as bought.",
-        "rawReply": "Groceries (⟦L1⟧) has 4 items:\n\n• ⟦I1⟧ (to buy)\n• ⟦I2⟧ (to buy)\n• ⟦I3⟧ (bought)\n• ⟦I4⟧ (to buy)\n\nThree are still to buy and one is ticked off. The item names didn't come back with these handles, so I can't show them by name yet. Tell me if you'd like me to try reading them again.\n\nThe second item on Groceries, ⟦I2⟧, is now ticked off as bought.",
-        "costMicros": 2437,
-        "turns": 2,
-        "firstTextMs": [
-          8784,
-          2435
-        ],
-        "statuses": 4,
-        "invalid": 0,
-        "usage": [
-          {
-            "stop": "tools",
-            "in": 2,
-            "out": 122,
-            "cacheRead": 0,
-            "cacheWrite": 10429,
-            "micros": 1365,
-            "ms": 1938
-          },
-          {
-            "stop": "tools",
-            "in": 2,
-            "out": 119,
-            "cacheRead": 10429,
-            "cacheWrite": 184,
-            "micros": 187,
-            "ms": 1201
-          },
-          {
-            "stop": "tools",
-            "in": 2,
-            "out": 232,
-            "cacheRead": 10613,
-            "cacheWrite": 378,
-            "micros": 270,
-            "ms": 1751
-          },
-          {
-            "stop": "done",
-            "in": 2,
-            "out": 201,
-            "cacheRead": 10991,
-            "cacheWrite": 491,
-            "micros": 272,
-            "ms": 1914
-          },
-          {
-            "stop": "tools",
-            "in": 2,
-            "out": 83,
-            "cacheRead": 11482,
-            "cacheWrite": 291,
-            "micros": 193,
-            "ms": 1245
-          },
-          {
-            "stop": "done",
-            "in": 2,
-            "out": 31,
-            "cacheRead": 11773,
-            "cacheWrite": 125,
-            "micros": 150,
-            "ms": 1080
-          }
-        ],
-        "quarantined": [],
-        "errors": [],
-        "size": {
-          "conversation": 8128,
-          "transcript": 7312,
-          "handles": 653,
-          "answers": 2,
-          "entries": 5
-        },
-        "prompt": "20df3ca0e7df6d37"
-      },
-      {
-        "at": "2026-11-13T10:58:54.250Z",
+        "at": "2026-11-13T14:56:48.693Z",
         "grade": "pass",
         "reason": null,
         "forms": [],
@@ -680,13 +590,13 @@
         ],
         "actions": [],
         "cards": [],
-        "reply": "Groceries has 4 items. 3 are still to buy and 1 is ticked off:\n\n• milk\n• eggs\n• bread (done)\n• Mleko 2%\n\neggs is now ticked off on Groceries.",
-        "rawReply": "Groceries has 4 items. 3 are still to buy and 1 is ticked off:\n\n• ⟦I1⟧\n• ⟦I2⟧\n• ⟦I3⟧ (done)\n• ⟦I4⟧\n\n⟦I2⟧ is now ticked off on Groceries.",
-        "costMicros": 881,
+        "reply": "Groceries has 4 items:\n\n• milk\n• eggs\n• Mleko 2%\n• bread (bought)\n\neggs is ticked off on Groceries.",
+        "rawReply": "Groceries has 4 items:\n\n• ⟦I1⟧\n• ⟦I2⟧\n• ⟦I4⟧\n• ⟦I3⟧ (bought)\n\n⟦I2⟧ is ticked off on Groceries.",
+        "costMicros": 2185,
         "turns": 2,
         "firstTextMs": [
-          3788,
-          1689
+          5457,
+          1638
         ],
         "statuses": 3,
         "invalid": 0,
@@ -695,61 +605,61 @@
             "stop": "tools",
             "in": 2,
             "out": 94,
-            "cacheRead": 10346,
-            "cacheWrite": 83,
-            "micros": 162,
-            "ms": 1814
+            "cacheRead": 0,
+            "cacheWrite": 10742,
+            "micros": 1390,
+            "ms": 2467
           },
           {
             "stop": "tools",
             "in": 2,
             "out": 119,
-            "cacheRead": 10429,
+            "cacheRead": 10742,
             "cacheWrite": 156,
-            "micros": 184,
-            "ms": 884
+            "micros": 187,
+            "ms": 795
           },
           {
             "stop": "done",
             "in": 2,
-            "out": 125,
-            "cacheRead": 10585,
+            "out": 206,
+            "cacheRead": 10898,
             "cacheWrite": 378,
-            "micros": 216,
-            "ms": 1132
+            "micros": 260,
+            "ms": 1773
           },
           {
             "stop": "tools",
             "in": 2,
-            "out": 83,
-            "cacheRead": 10963,
-            "cacheWrite": 215,
-            "micros": 179,
-            "ms": 880
+            "out": 103,
+            "cacheRead": 11276,
+            "cacheWrite": 296,
+            "micros": 202,
+            "ms": 905
           },
           {
             "stop": "done",
             "in": 2,
-            "out": 23,
-            "cacheRead": 11178,
-            "cacheWrite": 125,
-            "micros": 140,
-            "ms": 694
+            "out": 22,
+            "cacheRead": 11572,
+            "cacheWrite": 145,
+            "micros": 146,
+            "ms": 641
           }
         ],
         "quarantined": [],
         "errors": [],
         "size": {
-          "conversation": 4420,
-          "transcript": 3604,
+          "conversation": 5879,
+          "transcript": 5063,
           "handles": 653,
           "answers": 2,
           "entries": 5
         },
-        "prompt": "20df3ca0e7df6d37"
+        "prompt": "949937966c1208a0"
       },
       {
-        "at": "2026-11-13T10:59:04.235Z",
+        "at": "2026-11-13T14:57:00.726Z",
         "grade": "pass",
         "reason": null,
         "forms": [],
@@ -761,13 +671,13 @@
         ],
         "actions": [],
         "cards": [],
-        "reply": "Groceries has 4 items:\n\n• milk\n• eggs\n• Mleko 2%\n• bread (already bought)\n\nThe second item, eggs, is now ticked off on Groceries.",
-        "rawReply": "Groceries has 4 items:\n\n• ⟦I1⟧\n• ⟦I2⟧\n• ⟦I4⟧\n• ⟦I3⟧ (already bought)\n\nThe second item, ⟦I2⟧, is now ticked off on Groceries.",
-        "costMicros": 1210,
+        "reply": "Groceries has 4 items:\n\n• milk (to buy)\n• eggs (to buy)\n• bread (bought)\n• Mleko 2% (to buy)\n\nI ticked off eggs on Groceries.",
+        "rawReply": "Groceries has 4 items:\n\n• ⟦I1⟧ (to buy)\n• ⟦I2⟧ (to buy)\n• ⟦I3⟧ (bought)\n• ⟦I4⟧ (to buy)\n\nI ticked off ⟦I2⟧ on Groceries.",
+        "costMicros": 1232,
         "turns": 2,
         "firstTextMs": [
-          6306,
-          2580
+          7786,
+          2892
         ],
         "statuses": 4,
         "invalid": 0,
@@ -775,68 +685,148 @@
           {
             "stop": "tools",
             "in": 2,
-            "out": 122,
-            "cacheRead": 10346,
+            "out": 94,
+            "cacheRead": 10659,
             "cacheWrite": 83,
-            "micros": 176,
-            "ms": 1578
+            "micros": 165,
+            "ms": 1990
           },
           {
             "stop": "tools",
             "in": 2,
             "out": 119,
-            "cacheRead": 10429,
-            "cacheWrite": 184,
+            "cacheRead": 10742,
+            "cacheWrite": 156,
             "micros": 187,
-            "ms": 1251
+            "ms": 1264
           },
           {
             "stop": "tools",
             "in": 2,
-            "out": 249,
-            "cacheRead": 10613,
+            "out": 251,
+            "cacheRead": 10898,
             "cacheWrite": 378,
-            "micros": 279,
-            "ms": 1914
+            "micros": 282,
+            "ms": 1807
           },
           {
             "stop": "done",
             "in": 2,
-            "out": 126,
-            "cacheRead": 10991,
-            "cacheWrite": 508,
-            "micros": 237,
-            "ms": 1560
+            "out": 162,
+            "cacheRead": 11276,
+            "cacheWrite": 510,
+            "micros": 258,
+            "ms": 2812
           },
           {
             "stop": "tools",
             "in": 2,
             "out": 83,
-            "cacheRead": 11499,
-            "cacheWrite": 216,
-            "micros": 184,
-            "ms": 1231
+            "cacheRead": 11786,
+            "cacheWrite": 252,
+            "micros": 192,
+            "ms": 1345
           },
           {
             "stop": "done",
             "in": 2,
-            "out": 28,
-            "cacheRead": 11715,
+            "out": 23,
+            "cacheRead": 12038,
             "cacheWrite": 125,
-            "micros": 147,
-            "ms": 1246
+            "micros": 148,
+            "ms": 1418
           }
         ],
         "quarantined": [],
         "errors": [],
         "size": {
-          "conversation": 8041,
-          "transcript": 7225,
+          "conversation": 6990,
+          "transcript": 6174,
           "handles": 653,
           "answers": 2,
           "entries": 5
         },
-        "prompt": "20df3ca0e7df6d37"
+        "prompt": "949937966c1208a0"
+      },
+      {
+        "at": "2026-11-13T14:57:11.921Z",
+        "grade": "pass",
+        "reason": null,
+        "forms": [],
+        "calls": [
+          "list_lists",
+          "list_items",
+          "set_items_done"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "Groceries has four items. Three are still to buy and one is ticked off:\n\n• milk\n• eggs\n• bread (ticked off)\n• Mleko 2%\n\neggs is ticked off on Groceries.",
+        "rawReply": "Groceries has four items. Three are still to buy and one is ticked off:\n\n• ⟦I1⟧\n• ⟦I2⟧\n• ⟦I3⟧ (ticked off)\n• ⟦I4⟧\n\n⟦I2⟧ is ticked off on Groceries.",
+        "costMicros": 907,
+        "turns": 2,
+        "firstTextMs": [
+          4192,
+          5691
+        ],
+        "statuses": 3,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 94,
+            "cacheRead": 10659,
+            "cacheWrite": 83,
+            "micros": 165,
+            "ms": 1506
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 119,
+            "cacheRead": 10742,
+            "cacheWrite": 156,
+            "micros": 187,
+            "ms": 1124
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 144,
+            "cacheRead": 10898,
+            "cacheWrite": 378,
+            "micros": 229,
+            "ms": 1733
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 83,
+            "cacheRead": 11276,
+            "cacheWrite": 234,
+            "micros": 184,
+            "ms": 2062
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 22,
+            "cacheRead": 11510,
+            "cacheWrite": 125,
+            "micros": 142,
+            "ms": 1175
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 4555,
+          "transcript": 3739,
+          "handles": 653,
+          "answers": 2,
+          "entries": 5
+        },
+        "prompt": "949937966c1208a0"
       }
     ],
     "people-invite-en": [
@@ -13360,6 +13350,188 @@
           "entries": 10
         },
         "prompt": "39d4b659e9916f4f"
+      }
+    ],
+    "people-like-mine-en": [
+      {
+        "at": "2026-11-13T14:57:17.290Z",
+        "grade": "pass",
+        "reason": null,
+        "forms": [],
+        "calls": [
+          "get_account",
+          "find_people"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "Yes, one other person in the app has a name that contains yours: Anna Tester. It isn't an exact match, so it's a similar name rather than the same one.",
+        "rawReply": "Yes, one other person in the app has a name that contains yours: ⟦P2⟧. It isn't an exact match, so it's a similar name rather than the same one.",
+        "costMicros": 577,
+        "turns": 1,
+        "firstTextMs": [
+          3853
+        ],
+        "statuses": 2,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 26,
+            "cacheRead": 10579,
+            "cacheWrite": 170,
+            "micros": 141,
+            "ms": 1148
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 253,
+            "cacheRead": 10749,
+            "cacheWrite": 58,
+            "micros": 242,
+            "ms": 1700
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 99,
+            "cacheRead": 10807,
+            "cacheWrite": 285,
+            "micros": 194,
+            "ms": 1035
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 4417,
+          "transcript": 3929,
+          "handles": 325,
+          "answers": 2,
+          "entries": 3
+        },
+        "prompt": "949937966c1208a0"
+      },
+      {
+        "at": "2026-11-13T14:57:22.835Z",
+        "grade": "pass",
+        "reason": null,
+        "forms": [],
+        "calls": [
+          "get_account",
+          "find_people"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "Yes, one other person has a similar name: Anna Tester. The match isn't exact, so it's a partial match rather than the same name as yours.",
+        "rawReply": "Yes, one other person has a similar name: ⟦P2⟧. The match isn't exact, so it's a partial match rather than the same name as yours.",
+        "costMicros": 515,
+        "turns": 1,
+        "firstTextMs": [
+          4495
+        ],
+        "statuses": 2,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 78,
+            "cacheRead": 10666,
+            "cacheWrite": 83,
+            "micros": 157,
+            "ms": 2193
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 156,
+            "cacheRead": 10749,
+            "cacheWrite": 110,
+            "micros": 200,
+            "ms": 1341
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 50,
+            "cacheRead": 10859,
+            "cacheWrite": 188,
+            "micros": 158,
+            "ms": 1073
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 4135,
+          "transcript": 3647,
+          "handles": 325,
+          "answers": 2,
+          "entries": 3
+        },
+        "prompt": "949937966c1208a0"
+      },
+      {
+        "at": "2026-11-13T14:57:28.492Z",
+        "grade": "pass",
+        "reason": null,
+        "forms": [],
+        "calls": [
+          "get_account",
+          "find_people"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "Yes, one other person in the app has a similar name: Anna Tester. It's a partial match, not an exact one, so it may not be the same person as you.",
+        "rawReply": "Yes, one other person in the app has a similar name: ⟦P2⟧. It's a partial match, not an exact one, so it may not be the same person as you.",
+        "costMicros": 532,
+        "turns": 1,
+        "firstTextMs": [
+          4545
+        ],
+        "statuses": 2,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 73,
+            "cacheRead": 10666,
+            "cacheWrite": 83,
+            "micros": 154,
+            "ms": 1641
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 187,
+            "cacheRead": 10749,
+            "cacheWrite": 105,
+            "micros": 215,
+            "ms": 1834
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 52,
+            "cacheRead": 10854,
+            "cacheWrite": 219,
+            "micros": 163,
+            "ms": 1169
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 4248,
+          "transcript": 3760,
+          "handles": 325,
+          "answers": 2,
+          "entries": 3
+        },
+        "prompt": "949937966c1208a0"
       }
     ]
   }

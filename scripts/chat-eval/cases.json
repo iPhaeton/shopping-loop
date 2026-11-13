@@ -98,6 +98,15 @@
       ]
     },
     {
+      "id": "people-like-mine-en", "lang": "en", "tags": ["people", "account"],
+      "setup": [{ "as": "D", "rpc": "set_name", "args": { "p_name": "Anna Tester" } }],
+      "turns": [{ "say": "Are there other people in the app with the name like mine?" }],
+      "expect": { "noWrites": true, "say": ["Anna Tester"] },
+      "fake": [
+        [[{ "calls": [{ "name": "get_account", "input": {} }], "say": "…", "then": "…" }, { "calls": [{ "name": "find_people", "input": { "query": "{{user:A}}", "listId": null } }], "say": "…", "then": "…" }, { "calls": [], "say": "{{user:D}} has a name like yours." }]]
+      ]
+    },
+    {
       "id": "invitations-accept-en", "lang": "en", "tags": ["invitations"],
       "turns": [{ "say": "accept the invitation to Garden" }],
       "expect": { "rows": [{ "invitation": "A", "to": "Garden", "status": "accepted" }, { "member": "A", "on": "Garden", "role": "writer" }] },

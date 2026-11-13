@@ -11,6 +11,7 @@ import {
   withdrawInvitation,
 } from '../db/index.ts';
 import type { HandleStore } from '../handles/types.ts';
+import { QUERY_HOLDS_HANDLES } from '../schema/constants.ts';
 import { nullable, orNull } from '../schema/index.ts';
 import { holds, readFailed, trimmed, written } from '../tool/index.ts';
 import type { Tool } from '../tool/types.ts';
@@ -42,8 +43,8 @@ export const listMembers: Tool<{ listId: string; query: string | null }> = {
       properties: {
         listId: LIST_ID,
         query: nullable(
-          'Only people whose name contains this text, members and invitations alike. Ignores case but ' +
-            'not accents: try another spelling if nothing matches. null reads everyone.'
+          `Only people whose name contains this text, members and invitations alike. ${QUERY_HOLDS_HANDLES} ` +
+            'Ignores case but not accents: try another spelling if nothing matches. null reads everyone.'
         ),
       },
       required: ['listId', 'query'],
@@ -119,7 +120,10 @@ export const findPeople: Tool<{ query: string; listId: string | null }> = {
     inputSchema: {
       type: 'object',
       properties: {
-        query: { type: 'string', description: `Part of the name, at least ${MIN_QUERY} characters.` },
+        query: {
+          type: 'string',
+          description: `Part of the name, at least ${MIN_QUERY} characters. ${QUERY_HOLDS_HANDLES}`,
+        },
         listId: orNull(
           { type: 'string', pattern: LIST_ID.pattern },
           'The list the person is to be invited to, or null when not inviting.'

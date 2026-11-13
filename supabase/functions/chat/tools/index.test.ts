@@ -1,6 +1,7 @@
 import type { ToolCall } from '../adapters/types.ts';
 import { HandleMap } from './handles/HandleMap.ts';
 import { cardFor, resolve, runTool, toolSpecs, WAITING } from './index.ts';
+import { QUERY_HOLDS_HANDLES } from './schema/constants.ts';
 import type { Resolution, Resolved } from './types.ts';
 
 const id = (n: number) => `aaaaaaaa-0000-4000-8000-${String(n).padStart(12, '0')}`;
@@ -133,9 +134,37 @@ describe('the catalogue', () => {
       .join('\n');
     expect(text).not.toMatch(/only when|be careful|confirm|make sure|never because/i);
   });
+
+  // 2026-11-13: told nowhere that a `query` takes handles, Haiku would not search with the user's own.
+  it('says in every search query that it may hold handles', () => {
+    const queries = toolSpecs().flatMap(({ name, inputSchema }) => {
+      const query = (inputSchema as { properties: Record<string, { description?: string }> }).properties.query;
+      return query ? [[name, query.description]] : [];
+    });
+    expect(queries.map(([name]) => name)).toEqual([
+      'list_lists',
+      'list_items',
+      'list_members',
+      'find_people',
+      'list_notifications',
+    ]);
+    for (const [, description] of queries) expect(description).toContain(QUERY_HOLDS_HANDLES);
+  });
 });
 
 describe('resolve', () => {
+  it("searches for the text a person's or an answer's handle in a query stands for, with no card", () => {
+    const handles = map();
+    handles.remember({ question: 'q', text: 'Bob Test', rows: [], texts: [] });
+    expect(resolved('find_people', { query: '⟦P1⟧', listId: null }, handles).input).toEqual({ query: 'Bob', listId: null });
+    const answer = resolved('find_people', { query: '⟦A1⟧', listId: null }, handles);
+    expect(answer.input).toEqual({ query: 'Bob Test', listId: null });
+    expect(cardFor(answer, handles)).toBeNull();
+    expect(resolved('list_items', { listId: '⟦L1⟧', bin: false, query: '⟦I1⟧', after: null }, handles).input).toMatchObject({
+      query: 'mleko 2%',
+    });
+  });
+
   it('turns each id argument into its real id, and after into its keyset', () => {
     expect(resolved('set_items_done', { itemIds: ['⟦I1⟧', '⟦I2⟧'], done: true }).input).toEqual({
       itemIds: [id(2), id(3)],

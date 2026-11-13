@@ -3,6 +3,7 @@ import { insertList, likePattern, listCounts, listPage, renameList, setListDelet
 import type { MembershipRow } from '../db/types.ts';
 import type { Page } from '../handles/types.ts';
 import { writeStatus } from '../outcome/index.ts';
+import { QUERY_HOLDS_HANDLES } from '../schema/constants.ts';
 import { nullable } from '../schema/index.ts';
 import { list, nameProblem, nextOf, readFailed, trimmed } from '../tool/index.ts';
 import type { Tool, ToolOutput } from '../tool/types.ts';
@@ -33,8 +34,8 @@ export const listLists: Tool<{ bin: boolean; query: string | null; after: Page |
       properties: {
         bin: { type: 'boolean', description: 'true reads the bin, false the live lists.' },
         query: nullable(
-          'Only lists whose name contains this text. Ignores case but not accents: try another ' +
-            'spelling if nothing matches. null reads every list.'
+          `Only lists whose name contains this text. ${QUERY_HOLDS_HANDLES} Ignores case but not ` +
+            'accents: try another spelling if nothing matches. null reads every list.'
         ),
         after: AFTER,
       },
