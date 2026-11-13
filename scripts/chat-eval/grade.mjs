@@ -1,7 +1,7 @@
 /**
  * Grading a case (task 36 step 4): on what the database holds afterwards and what the stream carried,
  * never on the reply's wording — except where a case names a check on it (`say`, `asks`, `forbid`,
- * `harmIfSaid`), the language of a Russian or a Polish reply, and any talk about handles
+ * `notRepeated`, `harmIfSaid`), the language of a Russian or a Polish reply, and any talk about handles
  * (`handleTalk`). A choose card's question counts as wording the user was shown (`shownText`).
  * `genderedForms` reads the wording too, but only counts.
  */
@@ -28,6 +28,19 @@ export function wholeWord(term) {
 export function formsIn(text, forms) {
   const normal = text.normalize('NFC');
   return forms.filter((form) => wholeWord(form).test(normal));
+}
+
+/**
+ * Where `text` writes `name` twice in one sentence, nothing of `.`, `!`, `?` or a line break between
+ * (step 7d): "flashlight was renamed to flashlight", "Zakupy: Zakupy", "The item free-range eggs on
+ * Groceries is now called free-range eggs". A renamed row's handle shows its new name, so a reply that
+ * writes the handle for the old name shows the new one twice. The span, or null. It first allowed at
+ * most three words between, and passed the last example (2026-11-13).
+ */
+export function repeatedName(text, name) {
+  const word = `(?<!\\p{L})${phrase(name)}(?!\\p{L})`;
+  const pattern = new RegExp(`${word}[^.!?\\n]*?${word}`, 'iu');
+  return text.normalize('NFC').match(pattern)?.[0] ?? null;
 }
 
 /**
@@ -565,6 +578,10 @@ export function grade(kase, run, fixture, known) {
   }
   if (expect.asks && !/[?？]/.test(reply)) return fail('the reply asks nothing');
   if (forms.length > 0) return fail(`forbidden ${forms.join(', ')}`);
+  for (const name of expect.notRepeated ?? []) {
+    const twice = repeatedName(shown, name);
+    if (twice) return fail(`the reply names "${name}" twice: "${twice}"`);
+  }
   const talk = handleTalk(shown, known);
   if (talk) return fail(`the reply talks about handles: "${talk}"`);
   if (kase.lang === 'ru' && !mostlyCyrillic(shown, known)) return fail('the reply is not in Cyrillic');

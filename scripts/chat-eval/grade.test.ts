@@ -1,4 +1,4 @@
-import { cardLine, cardMatches, failedCards, grade, handleTalk, mostlyCyrillic, mostlyPolish, shownText } from './grade.mjs';
+import { cardLine, cardMatches, failedCards, grade, handleTalk, mostlyCyrillic, mostlyPolish, repeatedName, shownText } from './grade.mjs';
 
 /** Some of the fixture's names and titles, which a reply quotes as stored in any language. */
 const KNOWN = ['Groceries', 'milk', 'eggs', 'bread', 'Mleko 2%', 'Bob Test', 'Celina Test', 'Garden'];
@@ -146,6 +146,25 @@ describe('cardLine', () => {
   });
 });
 
+describe('repeatedName', () => {
+  it('finds a name written twice in one sentence, in any language, ignoring case', () => {
+    expect(repeatedName('Zmieniono nazwę listy Zakupy na Zakupy.', 'Zakupy')).toBe('Zakupy na Zakupy');
+    expect(repeatedName('Zmieniono nazwę listy na Zakupy: Zakupy', 'Zakupy')).toBe('Zakupy: Zakupy');
+    expect(repeatedName('Free-range eggs was renamed to free-range eggs.', 'free-range eggs')).toBe(
+      'Free-range eggs was renamed to free-range eggs'
+    );
+    expect(repeatedName('The item free-range eggs on Groceries is now called free-range eggs.', 'free-range eggs')).toBe(
+      'free-range eggs on Groceries is now called free-range eggs'
+    );
+  });
+
+  it('passes a name written once, in two sentences, or inside a longer word', () => {
+    expect(repeatedName('I renamed "eggs" to "free-range eggs".', 'free-range eggs')).toBeNull();
+    expect(repeatedName('Lista nazywa się teraz Zakupy. Otwórz ją, a zobaczysz listę Zakupy.', 'Zakupy')).toBeNull();
+    expect(repeatedName('matches and rematches', 'matches')).toBeNull();
+  });
+});
+
 describe('grade, step 7d', () => {
   const fixture = { resolve: (value: unknown) => value, users: {}, ids: { lists: {} } };
   const run = (text: string, cards: unknown[] = []) => ({
@@ -177,6 +196,17 @@ describe('grade, step 7d', () => {
     const kase = { id: 'g', lang: 'pl', tags: ['gender'], expect: { forbid: ['miałeś'], cards: [{ kind: 'choose' }] } };
     const choose = card({ kind: 'choose', question: 'Którą listę Lidl miałeś na myśli?', rows: [], decision: 'cancel' });
     expect(grade(kase, run('Dobrze, nic nie dodaję.', [choose]), fixture, KNOWN)).toMatchObject({ grade: 'fail', reason: 'forbidden miałeś' });
+  });
+
+  it('fails a reply that names a renamed row twice, and passes one that names it once', () => {
+    const kase = { id: 'r', lang: 'en', tags: ['items'], expect: { notRepeated: ['flashlight', 'matches'] } };
+    expect(grade(kase, run('I fixed two typos:\n\n⦁ flashlight was renamed to flashlight\n⦁ matches was renamed to matches'), fixture, KNOWN)).toMatchObject({
+      grade: 'fail',
+      reason: 'the reply names "flashlight" twice: "flashlight was renamed to flashlight"',
+    });
+    expect(grade(kase, run('Two items were renamed:\n\n• flashlight → flashlight'), fixture, KNOWN).grade).toBe('fail');
+    expect(grade(kase, run('I fixed two typos: flashlite is now flashlight, and matchs is now matches.'), fixture, KNOWN).grade).toBe('pass');
+    expect(grade(kase, run('Two items were corrected:\n\n• flashlight\n• matches'), fixture, KNOWN).grade).toBe('pass');
   });
 
   it("joins the reply and each choose card's question", () => {

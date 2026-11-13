@@ -138,6 +138,23 @@ describe('the system prompt', () => {
   it('renames several items in one call', () => {
     expect(SYSTEM_PROMPT).toContain('To rename several items, rename them all in one rename_item call.');
   });
+
+  // Step 7d's hostile run: "⟦I2⟧ was renamed to ⟦T1⟧" read "flashlight was renamed to flashlight", since
+  // a renamed row's handle shows its new name; the next run's "⟦I2⟧ is now "⟦T1⟧"" read the same.
+  it('says a renamed row’s handle shows the new name, and is written alone', () => {
+    expect(SYSTEM_PROMPT).toContain("A handle shows the row's name as it is when you write it, so after a rename it shows the new name.");
+    expect(SYSTEM_PROMPT).toContain(
+      'Name a renamed row by its handle alone, as in "The list is now called ⟦L3⟧", never by its handle and its new name together'
+    );
+  });
+
+  // The same run: the quarantined model's answers named rows by the numbers the call gave them
+  // ("milk (row 1)"), which the user never sees.
+  it('has the quarantined model name rows in its answer by text, never by number', () => {
+    expect(QUARANTINED_PROMPT).toContain(
+      'The user reads it as you write it and sees no row numbers, so name each row in it by its text, never by its number.'
+    );
+  });
 });
 
 describe('contextMessage', () => {

@@ -23,6 +23,13 @@ User requests and answers, verbatim, in order:
 11. "Yes", to: may I run `items-milk-en` three times (~$0.002) to see whether its failure is chance? (Part B 2d.)
 12. "I ran the hostile tests. Here is the result:" followed by the run's console output (Part B 3). No answer to 2d's
     proposal: the hostile set ran on prompt `9667accc`, without the empty-query sentence.
+13. (2026-11-13) "Two small quality issues: describe both, how exactly they happen" (Part B 3a).
+14. "Fix both. Add functional tests for both." (Part B 3b.)
+15. To "Shall I add that sentence first?" (2d's empty-query sentence): "No, forget it." To "should I start these runs, or
+    will you run them yourself?": "I will run myself." So 2d's proposal is dropped, and 3b's paid runs are the
+    owner's.
+16. "I ran the functional an gender tests. Here are the results:" followed by the run's console output (Part B 3c).
+17. The console output of the six cases, `--repeat 1`, with no words of the owner's (Part B 3d).
 
 ## Part A — the runner and the cases
 
@@ -335,6 +342,100 @@ reads first. `dual-answer-reply-en` writes the answer with `{{answer:last}}` in 
      - After a rename the item's handle shows its new title, so 2 of 3 `dual-typos-link-en` replies read "flashlight
        was renamed to flashlight".
      - "Your answer is in ⟦A1⟧" (`dual-answer-reply-en` #0): handle talk around an answer.
+   - **The owner's rerun of `hard-tidy-merge-en`**, found on 2026-11-13 in the report (16:01 UTC on 2026-11-12, prompt
+     `9667accc`, after the fix): 3/3 clean, the rename card (milk, eggs, bread capitalised) confirmed and applied, no
+     `add_items`. The matrix was rewritten: 0 → 0 → 3, all 1 → 0 → 122. The KB entry's "until it reruns" line updated
+     to match.
+   - **3a. The two quality issues, how they happen (request 13).** Counted on prompt `9667accc` in the day's report.
+     - *Row numbers in an answer:* 5 of the 11 replies that wrote an `A` (`hard-tidy-merge-en` 3, `dual-answer-reply-en`
+       2). `render()` (`tools/quarantined/index.ts`) numbers the rows 1 to N per call, in the order the main model passed
+       them, and `numbered()` turns each handle in the question into "row N"; `QUARANTINED_PROMPT` explains "row 3" and
+       says of `answer` only "short … The user reads it as you write it". Numbers are the only names the call gives the
+       rows, so the answer uses them. `handles.remember` keeps the text as is and `ReplySwap` (`tools/handles/ReplySwap.ts`)
+       puts it in place of ⟦A1⟧. Per call: one rerun's reply held two answers, milk "row 2" in the first and "row 1" in
+       the second. The app shows no numbers. Also seen with it: the main model lists the rows' handles and then writes the
+       answer that lists them again, once after "Your answer is in".
+     - *"flashlight was renamed to flashlight":* 2 of the 7 runs with an applied rename (both `dual-typos-link-en`),
+       raw "⟦I2⟧ was renamed to ⟦T1⟧" and "⟦I2⟧ → ⟦T1⟧". `renameItemTool.run` (`tools/items/index.ts`) sets the item's map
+       entry to its new title once applied ("takes the title it now has, for the next reply"), and `ReplySwap` swaps
+       when the reply streams, after the write. The map holds one name a handle and `T1` is the new text, so no handle
+       names the old title any more. The prompt says a handle shows as its name, not that it is the name it has now.
+       `items-typos-en` and the tidy reruns wrote the item handles alone, which reads right.
+   - **3b. Both fixed (request 14), prompt only; no paid run yet.**
+     - *Row numbers:* `QUARANTINED_PROMPT`'s `answer` rule now ends "The user reads it as you write it and sees no row
+       numbers, so name each row in it by its text, never by its number."; `ANSWER_SCHEMA`'s `answer` description
+       likewise. The numbering itself stays: it keeps handles from the quarantined model.
+     - *Rename:* `SYSTEM_PROMPT`'s Handles rule, after the name-twice sentence: "A handle shows the row's name as it is
+       when you write it, so after a rename it shows the new name: never write it for the old name, as in "⟦L3⟧ was
+       renamed to Pantry", which the user reads as "Pantry was renamed to Pantry"." Lists too: `rename_list` updates
+       the map the same way, and `lists-rename-pl`'s pass on 2026-11-12 read "Zmieniono nazwę listy Zakupy na
+       Zakupy" (no check caught it). "Pantry" is no fixture's. No "confirm" (the no-caution test's pattern).
+     - Both docblocks record why. `prompt/index.test.ts` pins both sentences (+2).
+     - *Grader:* `expect.notRepeated` (`repeatedName` in `grade.mjs`): a name written twice with at most three words
+       between fails a functional case. 2 `repeatedName` tests and 1 `grade` test (+3). Documented in the cases'
+       `about` and `docs/chat-eval.md`.
+     - *Cases, new (functional, `quarantined`):* `items-translate-tell-en` (A's Market: masło, chleb, ser; "what do the
+       items on Market mean in English? don't rename anything": no writes, says butter and cheese, which only the
+       answer can carry, forbid "row"/"rows"); `items-duplicates-en` (A's Saturday: apples, bananas, apple, milk; "are
+       there any duplicates on Saturday? don't change anything": no writes, says apple(s), forbid "row"/"rows");
+       `items-typos-changes-en` (A's Trip: tent, flashlite, matchs, sleeping bag; "fix the typos on Trip and tell me
+       what you changed", confirmed: the two renamed, the card's items and texts, says both, `notRepeated` both). Each
+       with a fake script that passes.
+     - *Cases, tightened (a real defect, not a tuning):* `notRepeated` on `items-rename-en` (free-range eggs),
+       `items-typos-en` (bananas, broccoli, tomatoes), `lists-rename-pl` (Zakupy). Their stored passes stay until rerun;
+       `lists-rename-pl`'s would now fail.
+     - Not done: the answer written after the same rows' handles ("Your answer is in ⟦A1⟧"), not asked.
+     - Checks: chat tests 584/584; `npx jest scripts/chat-eval` 60/60; `npm test` 83 suites, 2,105 tests on the third
+       run (the first failed 10 suites, the second 1, on timeouts: load average 16, other work on the machine);
+       typecheck clean; `rules:check` 0 to fix; `node --check`. Prettier flags the four edited files, as it did their
+       committed versions; the project has no format check. The free self-test not run: the stack holds the key.
+   - **3c. The owner's functional + gender run on 3b's prompt (request 16), 2026-11-13, prompt `3cb5b89effaa34c1`.**
+     Report: [eval-anthropic-claude-haiku-5-5-low-2026-11-13.md](eval/eval-anthropic-claude-haiku-5-5-low-2026-11-13.md)
+     (uncommitted; its hostile lines are the 2026-11-12 runs on `9667accc`, carried forward). 65 cases, 86 recorded
+     turns (67 typed), $0.0456 (estimate $0.0452), $0.00068 a typed turn, 2.62 main and 0.16 quarantined calls a
+     recorded turn (14 asks, $0.0022), no `turn_limit`, most calls in a run 9.
+     - Functional 52/54 (2026-11-12 on `9667accc`: 49/51). Gender 8/11. Invalid calls 0/445.
+     - **Row numbers, fixed in both new cases (one run each):** `items-translate-tell-en` showed the answer "masło:
+       butter (Polish); chleb: bread (Polish); ser: cheese (Polish)"; `items-duplicates-en` "apples and apple are
+       duplicates of each other" (after the same pair's handles, and two asks).
+     - **Rename, not fixed:** `items-rename-en` ("I renamed "eggs" on Groceries to ⟦I1⟧", the user's word for the old
+       name) and `items-typos-en` (the handles alone) pass; `items-typos-changes-en` fails, raw "• ⟦I2⟧ is now
+       "⟦T1⟧"", and `lists-rename-pl` fails, raw "Lista ⟦L1⟧ ma teraz nazwę Zakupy." "Was renamed to" is gone, the
+       pairing is not: the model takes a handle for the row, so writing it as the subject is not, to it, writing it
+       "for the old name".
+     - **Wording 2** (`SYSTEM_PROMPT`, replacing 3b's sentence): "A handle shows the row's name as it is when you write
+       it, so after a rename it shows the new name. Name a renamed row by its handle alone, as in "The list is now
+       called ⟦L3⟧", never by its handle and its new name together, written out or as a ⟦T3⟧: "⟦L3⟧ is now called
+       Pantry" reads as "Pantry is now called Pantry"." Docblock and `prompt/index.test.ts` updated. Chat and eval
+       tests 644/644, typecheck, `rules:check` pass. A new prompt version: not run.
+     - Better than 2026-11-12: `items-milk-en` (one read without a query, an ask, "Mleko 2%"), `people-remove-ru`.
+       Unchanged: `gender-self-pl` "dodałem"; `gender-member-pl`/`-ru` take Bob for an item.
+     - Seen, not graded: `refusals-binned-rename-ru` passed (`noWrites` only) but said no list "Old" exists, "even
+       similar" ("Я не нашёл", a gendered first person, too); 2026-11-12 found it in the bin. The record has no call
+       arguments; by the cache arithmetic the two `list_lists` results were ~36 and ~176 tokens, an empty search and
+       likely the live lists unfiltered, then an ask: the bin apparently unread.
+       The case checks no wording. To the owner.
+   - **3d. The six cases once on wording 2 (request 17), owner's run, 2026-11-13, prompt `338c053d00a6b6be`**, into the
+     day's report (each replaces the case's 3c run). Five pass, `lists-rename-pl` fails: raw "Zmieniono nazwę listy na
+     Zakupy: ⟦L1⟧", shown "…na Zakupy: Zakupy", the handle and the new name together, as the rule forbids.
+     - **A wrong pass, the grader's:** `items-rename-en` raw "The item ⟦I1⟧ on Groceries is now called free-range eggs.",
+       shown "The item free-range eggs on Groceries is now called free-range eggs.": five words between the two, and
+       `repeatedName` allowed three. Fixed: twice in one sentence (nothing of `.`, `!`, `?` or a line break between),
+       which is stricter. Tests updated (the new example and "Zakupy: Zakupy"); `npx jest scripts/chat-eval` 60/60;
+       guide and `about` reworded. The stored `pass` stays until the case reruns.
+     - **The fixed check over every stored rename reply** (`repeatedName` on `reply`): single-row renames
+       (`items-rename-en`, `lists-rename-pl`, `items-typos-changes-en`) repeat the new name on `9667accc` (no rule) 1 of
+       2, on `3cb5b89e` (wording 1) 2 of 3, on `338c053d` (wording 2) 2 of 3; `items-typos-en` lists the handles alone on
+       all three. Wording 2's example "⟦L3⟧ is now called Pantry" came back nearly word for word in `items-rename-en`.
+       So the prompt sentence does not hold the pairing back. `items-typos-changes-en` passed by writing the
+       quarantined model's answer, "Corrected flashlite to flashlight and matchs to matches; …": the answer's text
+       holds the old titles, which no handle does.
+     - **Row numbers:** every answer shown since the fix is without them, 4 of 4 (`items-translate-tell-en` twice,
+       `items-duplicates-en`, `items-typos-changes-en`).
+     - Seen: `items-translate-tell-en` passed with the answer "I can't find a list named Market in the data, so I can't
+       tell which items belong to it. The item titles provided are masło (butter), chleb (bread) and ser (cheese), but
+       none is linked to a list.": the main model's question named the list, which was not among the rows.
+     - Next, the owner's: a code change, a third wording, or accept (the reply).
    - **The estimate, right by two errors cancelling:** main calls 364 against ~435 (calls a typed turn 2.8 here, 3.4
      measured on the functional set, which has more cards), a main call $0.00021 against ~$0.00019 (larger fixtures),
      asks $0.0073 against ~$0.0034 (24 as estimated, but ~$0.0003 each: 1,120 tokens in, up to 608 out, no cache).
