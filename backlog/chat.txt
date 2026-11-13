@@ -8,6 +8,7 @@
 8. Resend a message
 9. Batch rename for lists
 10. Quotation marks for names
+11. Chat should answer in the app language
 
 
 
@@ -22,10 +23,11 @@ Checks:
 
 
 Problems to solve:
-1. Main model references kept_handles
+(1. Main model references handles)
 2. Names are repeated after rename
 3. Main model adds the quarantined model answer to its answer.
 
+(
 - Are there other people in the app with the name like mine?
 - Your name is Ilya Bohaslauchyk 1. I can't search for similar names from here, so tell me the name or part of it (at least 3 letters) and I'll look for other people in the app who have it.
 - Why can't you search for similar names?
@@ -33,3 +35,4 @@ Problems to solve:
 If you type your name, or the part you want to match (at least 3 letters), I'll search for other people with it.
 
 followup-tick-en
+)
