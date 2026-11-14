@@ -21,6 +21,10 @@ A few terms used below:
 Each issue lists what the user sees, how often it happened, why it happens as far as is known, and a
 possible fix. No fix below has been agreed.
 
+Issue 2 was removed on 2026-11-14. It said a search for names like the user's misses a shorter
+one, such as "Anna Test" for "Anna Test 1", and the owner doesn't count that as an issue. The
+other issues keep their numbers, because the eval's code and the proposals refer to them by number.
+
 On 2026-11-14 (task 40) the eval changed: its main set is in English alone, and the gender cases and
 the Polish and Russian cases moved to archived sets that run only on their own. Each issue below says
 where it is measured now. Every figure below was measured before the change.
@@ -51,25 +55,6 @@ code change fixed it.
 doesn't exist still passes. *Since task 40:* `refusals-binned-rename-ru` (now archived) and its new
 English twin `refusals-binned-rename-en` in the main set also need the reply to mention the bin, so
 this reply fails them.
-
-## 2. A name like the user's is missed when the other name is shorter
-
-**What the user sees.** A user named "Anna Test 1" asks whether anyone else in the app has a name
-like theirs. Another account is named "Anna Test". The chat would most likely answer that nobody
-matches.
-
-**How often.** Not measured. This follows from how the search works, and the eval has no case for it.
-The case `people-like-mine-en` passes because its other person, "Anna Tester", contains the user's
-whole name.
-
-**Why.** `find_people` ([tools/people/index.ts](../supabase/functions/chat/tools/people/index.ts))
-finds names that contain the search text. The model searches with the user's whole name, which the
-shorter name doesn't contain. Finding it needs a search for part of the name, such as the surname.
-
-**Background.** Before 2026-11-13 the chat refused to search with the user's own name at all ("I
-only have your name as a reference the app displays, not as text I can pass to the search"). The
-system prompt and every search's `query` description now say that a search text may hold handles.
-`people-like-mine-en` passed 4 of 4 runs after that change.
 
 ## 3. Polish and Russian replies use gendered forms
 
