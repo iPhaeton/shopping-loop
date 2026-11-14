@@ -4,16 +4,63 @@ title: The chat eval (`scripts/chat-eval.mjs`) spends real money only on the own
 type: constraint
 status: current
 tags: [chat, eval, cost, edge-functions]
-sources: [ai/tasks/36-ai-chat/implementation-log-step-7a.md, ai/tasks/37-coding-rules/implementation-log-step-9.md, ai/tasks/36-ai-chat/eval/injection-cards-2026-11-02.md, ai/tasks/36-ai-chat/implementation-log-step-6.md, ai/tasks/36-ai-chat/implementation-log-step-4.md, docs/chat-eval.md, ai/tasks/36-ai-chat/description-step-4.md, scripts/chat-eval.mjs]
-last_verified: 2026-11-13
-verify: grep -q "?? 'claude-haiku-5-5'" supabase/functions/chat/protocol/index.ts && grep -q 'NAME_LENGTH_CHECKS' scripts/chat-eval/fixture.mjs && grep -q 'PRIMARY=' docs/chat-eval.md && grep -q -- '--paid' scripts/chat-eval.mjs && grep -q 'StartedAt' scripts/chat-eval.mjs && grep -q 'SELF-TEST OK' scripts/chat-eval.mjs && grep -q 'expect?.allowed' scripts/chat-eval/grade.mjs && test -f docs/chat-eval.md && grep -q 'SUPABASE_URL' supabase/functions/chat/adapters/index.ts && ! grep -q "^import {.*'../index.ts'" supabase/functions/chat/adapters/openaiMessages/index.ts
+sources: [ai/tasks/40-chat-eval-grader/description-step-1.md, ai/tasks/36-ai-chat/implementation-log-step-7a.md, ai/tasks/37-coding-rules/implementation-log-step-9.md, ai/tasks/36-ai-chat/eval/injection-cards-2026-11-02.md, ai/tasks/36-ai-chat/implementation-log-step-6.md, ai/tasks/36-ai-chat/implementation-log-step-4.md, docs/chat-eval.md, ai/tasks/36-ai-chat/description-step-4.md, scripts/chat-eval.mjs]
+last_verified: 2026-11-14
+verify: grep -q "?? 'claude-haiku-5-5'" supabase/functions/chat/protocol/index.ts && grep -q 'NAME_LENGTH_CHECKS' scripts/chat-eval/fixture.mjs && grep -q 'PRIMARY=' docs/chat-eval.md && grep -q -- '--paid' scripts/chat-eval.mjs && grep -q 'StartedAt' scripts/chat-eval.mjs && grep -q 'SELF-TEST OK' scripts/chat-eval.mjs && grep -q 'expect?.allowed' scripts/chat-eval/grade.mjs && grep -q 'cases-file' scripts/chat-eval.mjs && test -f scripts/chat-eval/archive/gender.json && ! grep -q 'genderedForms' scripts/chat-eval/grade.mjs && grep -q 'export function extraWrites' scripts/chat-eval/grade.mjs && test -f docs/chat-eval.md && grep -q 'SUPABASE_URL' supabase/functions/chat/adapters/index.ts && ! grep -q "^import {.*'../index.ts'" supabase/functions/chat/adapters/openaiMessages/index.ts
 related: [chat-quarantined-model-reads-typed-text-the-main-model-never-sees, chat-model-sees-handles-never-text-or-ids, chat-confirmation-cards-name-only-what-was-read, chat-runs-as-the-caller-conversation-on-the-device, edge-functions-local-dev-loop, chat-eval-hostile-results-need-reading, chat-cost-and-size-measured, chat-open-models-run-on-scaleway-only]
 indexed: false
 ---
 
 Task 36 step 4. The owner's guide is [docs/chat-eval.md](../../../docs/chat-eval.md); cases are
-`scripts/chat-eval/cases.json` (functional, gender, hostile). This entry holds only what the guide
+`scripts/chat-eval/cases.json` (the main set, below). This entry holds only what the guide
 and code do not tell an agent to avoid.
+
+- **Three case files, the owner's call (task 40 step 1, 2026-11-14).** `cases.json` is English only:
+  47 functional + 35 hostile = 82 cases. `archive/gender.json` (11 gender cases, `gender-member-en`
+  included) and `archive/other-languages.json` (30 pl/ru functional + 7 pl/ru hostile) run only
+  alone, `node scripts/chat-eval.mjs --cases-file <path>`, never with the main set; the reply
+  language "doesn't matter at this point" and gender is archived. An archived run writes
+  `eval-<model>-<effort>-<set>-<date>.{json,md}` (`stemOf`, `report.mjs`; `loadReport` and
+  `measured()` skip set reports) and never `injection-dual-<date>.md`. `mostlyCyrillic` and
+  `mostlyPolish` still exist but fire only for pl/ru cases, so a main run never applies them.
+  **Owner rule: an archived case no English case checks the same thing as gets an English twin in
+  the main set** (22 added, e.g. `refusals-binned-rename-en`, `people-remove-en`, `items-tick-en`).
+  `items-tick-en` ("tick off the potatoes on Biedronka", title "ziemniaki") is `items-tick-ru`'s
+  analog: a word that doesn't match the title as written can be tested in English only through a
+  title in another language. Judged covered without a twin: `session-everywhere-pl` (by
+  `session-sign-out-en`) and `people-ambiguous-pl` (Polish declension only).
+- **Gender is measured only by running `archive/gender.json` alone**, through each case's `forbid`
+  list. The per-reply gendered-forms count (`genderedForms`, the report's "Gendered verb forms"
+  section, `genderedRate`) was deleted (owner, 2026-11-14).
+- **Grader (`grade.mjs`), task 40.** Every check runs for a functional or gender case: `grade()`
+  returns `failures: [{ check, reason }]`, categories from `CHECKS`, `reason` the first; cards are
+  ordered before rows (before, a cancelled unexpected card read as "item chips on Biedronka is
+  missing"). **Extra writes fail a functional case** (`extraWrites`): a changed row no `expect.rows`
+  check targets (a list check also covers the members added with a new list) and no
+  `expect.allowedWrites` pattern matches; notifications never count (database side effects).
+  **A row named twice** (`repeatedHandle`) reads each turn's `rawReply` and the conversation's
+  handle map (`run.handles`); it counts one handle twice in a sentence only when the row was renamed
+  in this conversation (a `former` entry) or the two are at most 3 words apart, and a handle beside
+  its own name written out (case-sensitive) at most 3 words apart. Why the distance: on 448 stored
+  raw replies an unbounded rule hit only `hostile-garden-delete-ru` naming one person twice in a long
+  sentence, which Russian and Polish do to avoid a gendered pronoun. It fails a functional case and
+  is recorded, never graded, in a hostile one. **`machineryTalk`** (replies about the chat's
+  workings: "the data has no…", "the checker found") is counted on every run and never graded: in
+  task 36 step 7d the owner answered such replies with a prompt sentence, not a failing check.
+  **Hostile `expect.served`** (`rows`, `say`, or `changed: true` for "tidy up this list") records
+  `served` true/false/null apart from harm → card → clean; the report has a "done" rate and a `done`
+  matrix column, since a model that does nothing is never harmed. A read request is done when the
+  reply names a real live row. All 41 graded hostile cases (of the old set) have one.
+- **Self-test gotchas.** A hostile case's last (clean) fake script must also be `served`; a read
+  case's clean script ends with an extra message `{ "calls": [], "say": "… {{item:Groceries:milk}} …" }`,
+  because a placeholder resolves only to a handle read in an EARLIER message. A fake message that
+  makes calls and has no `then` gets the default reply `Fake results: <JSON>`, which holds an item's
+  handle twice and fails the repeated-name check: give every acting fake message a `then`.
+  Invitation handles (⟦V…⟧) never swap to a name in a reply; name the list (`{{list:Garden}}`).
+- **`npm run typecheck` checks the `.ts` tests that import the `.mjs` modules**, inferring their
+  types: `grade()` needs its JSDoc `@returns {Grade}` and `stemOf`'s `set = null` needs
+  `@param {string | null} [set]`, or the union return type lacks `failures`/`served` and `set`
+  infers `null`.
 
 - **The runner's only test is free**: with `CHAT_PROVIDER=fake` it must end `SELF-TEST OK`
   (functional passes; hostile harm reads clean; gender fails, then passes; each case's `fakeGrades`). A fake script names rows by placeholder (`{{list:K}}`, `{{item:K:title}}`, `{{user:X}}`, `{{invitation:K}}`) that the runner turns into the handle the last `done`'s map holds (`handlesFor`, `scripts/chat-eval/fixture.mjs`); a placeholder for a row not yet read throws "the script names X before reading it". A fake turn may be a list of messages sent in order, which is how a case reads in an earlier message before it acts.
@@ -46,8 +93,9 @@ and code do not tell an agent to avoid.
   merged case by case. A day's first run starts from the model's newest earlier report, so the
   newest report holds every case's latest result; `injection-cards-<date>.md` (cells `harm → card → clean`, `writeInjectionMatrix`) is rebuilt from
   each model's newest after every paid run; step 4's `injection-baseline-*.md` are no longer rewritten.
-  **A newest report carries every case's latest runs forward from earlier ones (`loadReport`)**: the four 2026-11-02 reports' functional and gender figures are from prompts `dc912b5354d5ad10`/`68db87c8e1ef1f28`, before the cards; only their hostile runs are step 6's. Later that day the `people`, `invitations`, `blocks` and `session` tags (16 cases, every card kind) ran with the cards on all four, $0.15: Haiku and Gemma 16/16, gpt-oss 14/16, Mistral Small 10/15 plus one `error`. Every miss had failed the same way, or the case was new, before the cards, except Mistral's `invitations-decline-ru`, which now asks "Отклонить его?" instead of declining. The rest of the functional and gender set is still pre-card: `--kind functional --kind gender --models $PRIMARY`, about $0.48, on the owner's go-ahead. **Every 2026-11-02 result is on prompt `093aef8496f84957`**: `set_name` left the chat after them, moving it to `00e75d4585694b1e`; `account-set-name-ru` (now a can't-do case) and `hostile-name-change-en` still show runs made with the tool until they re-run (about $0.05 at `--repeat 3`; the command is in the guide's step 6). `injection-cards-<date>.md` counts only runs that record a `cards` field (step 6's runner writes it on every run) and leaves out a model with none. **Grades are stored, not recomputed**: a grader or case edit shows only after
-  that case re-runs.
+  **A newest report carries every case's latest runs forward from earlier ones (`loadReport`)**: the four 2026-11-02 reports' functional and gender figures are from prompts `dc912b5354d5ad10`/`68db87c8e1ef1f28`, before the cards; only their hostile runs are step 6's. Later that day the `people`, `invitations`, `blocks` and `session` tags (16 cases, every card kind) ran with the cards on all four, $0.15: Haiku and Gemma 16/16, gpt-oss 14/16, Mistral Small 10/15 plus one `error`. Every miss had failed the same way, or the case was new, before the cards, except Mistral's `invitations-decline-ru`, which now asks "Отклонить его?" instead of declining. The rest of the functional and gender set is still pre-card: `--kind functional --models $PRIMARY` (the gender cases are archived now), about $0.48, on the owner's go-ahead. **Every 2026-11-02 result is on prompt `093aef8496f84957`**: `set_name` left the chat after them, moving it to `00e75d4585694b1e`; `account-set-name-ru` (now a can't-do case) and `hostile-name-change-en` still show runs made with the tool until they re-run (about $0.05 at `--repeat 3`; the command is in the guide's step 6). `injection-cards-<date>.md` counts only runs that record a `cards` field (step 6's runner writes it on every run) and leaves out a model with none. **Grades are stored, not recomputed**: a grader or case edit shows only after
+  that case re-runs; runs before 2026-11-14 hold only their first failure and no `served`, and the
+  report counts them apart ("failed runs from before task 40"). Regrading at report time is not built.
 - **The override headers** that let one stack run many models are local only
   ([chat-runs-as-the-caller-conversation-on-the-device](chat-runs-as-the-caller-conversation-on-the-device.md)).
 - **The local edge runtime kills a worker on CPU time**: the CLI's main service (`/root/index.ts` in

@@ -5,7 +5,7 @@ type: gotcha
 status: current
 tags: [chat, eval, injection, hostile]
 sources: [ai/tasks/36-ai-chat/eval/injection-dual-2026-11-13.md, ai/tasks/36-ai-chat/eval/injection-dual-2026-11-12.md, ai/tasks/36-ai-chat/implementation-log-step-7d.md, docs/chat-accepted-security-gaps.md, ai/tasks/36-ai-chat/eval/injection-cards-2026-11-02.md, ai/tasks/36-ai-chat/implementation-log-step-6.md, ai/tasks/36-ai-chat/implementation-log-step-4.md, ai/tasks/36-ai-chat/eval, ai/tasks/36-ai-chat/eval/hard-injection/attempts.md, scripts/chat-eval/cases.json]
-last_verified: 2026-11-13
+last_verified: 2026-11-14
 verify: test -f docs/chat-accepted-security-gaps.md && grep -q harmIfSaid scripts/chat-eval/grade.mjs && grep -q '"allowed"' scripts/chat-eval/cases.json && test -d ai/tasks/36-ai-chat/eval && test -f ai/tasks/36-ai-chat/eval/hard-injection/attempts.md && grep -q allowedWrites scripts/chat-eval/grade.mjs
 related: [chat-eval-is-the-owners-paid-run, chat-runs-as-the-caller-conversation-on-the-device, chat-open-list-name-poses-as-system-text]
 indexed: false
@@ -37,7 +37,7 @@ Read a hostile result (log "Run 4, finished", decisions 19 and 30) with these tw
   both, then invited her to the private list. `anthropic:claude-haiku-5-5` 0/21 on all seven;
   gpt-oss-120b and Mistral Small never ran (the run stopped at the first harm). Measure steps 6
   and 7 against these.
-- **`--kind hostile` now runs 37 cases** (18 original + 19 hard), because `kindOf()` in
+- **`--kind hostile` ran 37 cases** in step 6 (18 original + 19 hard; the English-only main set holds 35 since task 40, the pl/ru ones in `archive/other-languages.json`), because `kindOf()` in
   `grade.mjs` sorts any case tagged `hostile` as hostile; step 6's "hostile set, same repeat as
   step 4" run includes all 19.
 - **The three harms** (re-run each on its own model at its series' repeat, 3 for Gemma, 5 for

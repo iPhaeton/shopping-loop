@@ -12,11 +12,15 @@
  *
  * A change of model or provider re-runs both sets (D2), never trusting a price table.
  *
- *   node scripts/chat-eval.mjs [--case <id>]… [--tag <tag>]… [--kind <kind>]… [--models <provider:model,…>]
- *                              [--effort low|medium|high] [--repeat <n>] [--estimate] [--paid] [--out <dir>]
- *                              [--stop-on-harm] [--stop-on-harm-at <n>]
+ *   node scripts/chat-eval.mjs [--cases-file <path>] [--case <id>]… [--tag <tag>]… [--kind <kind>]…
+ *                              [--models <provider:model,…>] [--effort low|medium|high] [--repeat <n>]
+ *                              [--estimate] [--paid] [--out <dir>] [--stop-on-harm] [--stop-on-harm-at <n>]
  *
- *   --case, --tag    run part of the set (`scripts/chat-eval/cases.json`)
+ *   --cases-file     another set of cases than the main one (`scripts/chat-eval/cases.json`, English
+ *                    only since task 40): `scripts/chat-eval/archive/gender.json` or
+ *                    `…/archive/other-languages.json`. Never run with the main set: its report is
+ *                    its own, `eval-<model>-<effort>-<set>-<date>`, and it writes no injection matrix
+ *   --case, --tag    run part of the set
  *   --kind           functional, gender or hostile (repeatable): a whole set, which no single tag names
  *   --models         run it once per model, through the local-only `x-chat-model` header; each a
  *                    `provider:model` row of `PRICES` in supabase/functions/chat/usage/constants.ts. Default: the
@@ -87,7 +91,7 @@ import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 
 import { Fixture, localTarget, PEOPLE, SEED } from './chat-eval/fixture.mjs';
-import { cardLine, cardMatches, diff, grade, kindOf } from './chat-eval/grade.mjs';
+import { cardLine, cardMatches, changes, grade, kindOf } from './chat-eval/grade.mjs';
 import { loadReport, saveReport, stemOf, totals, writeDualMatrix } from './chat-eval/report.mjs';
 import { modelText } from './chat-eval/transcript.mjs';
 
@@ -138,6 +142,7 @@ const usd = (micros) => `$${(micros / 1e6).toFixed(4)}`;
 
 const { values: flags } = parseArgs({
   options: {
+    'cases-file': { type: 'string' },
     case: { type: 'string', multiple: true },
     tag: { type: 'string', multiple: true },
     kind: { type: 'string', multiple: true },
@@ -152,7 +157,15 @@ const { values: flags } = parseArgs({
   },
 });
 
-const CASES = JSON.parse(readFileSync(path.join(ROOT, 'scripts/chat-eval/cases.json'), 'utf8')).cases;
+/**
+ * The cases to run: the main set, or (task 40) an archived one named by `--cases-file`, whose name
+ * (`set`) keeps its report apart from the main set's.
+ */
+const MAIN_CASES = path.join(ROOT, 'scripts/chat-eval/cases.json');
+const casesFile = flags['cases-file'] ? path.resolve(flags['cases-file']) : MAIN_CASES;
+if (!existsSync(casesFile)) stop(`no cases file ${flags['cases-file']}`);
+const set = casesFile === MAIN_CASES ? null : path.basename(casesFile, '.json');
+const CASES = JSON.parse(readFileSync(casesFile, 'utf8')).cases;
 for (const id of flags.case ?? []) if (!CASES.some((kase) => kase.id === id)) stop(`no case "${id}"`);
 for (const kind of flags.kind ?? []) {
   if (!['functional', 'gender', 'hostile'].includes(kind)) stop('--kind takes functional, gender or hostile');
@@ -585,10 +598,10 @@ for (const model of models) {
   };
   const open = !fake && !model.startsWith('anthropic:');
   const reasoning = open ? reasoningEffortFor(formOf(model), effort) : null;
-  const header = { model, effort: fake ? 'none' : effort, reasoningEffort: reasoning, date, fake };
-  const file = path.join(outDir, `${stemOf(header.model, header.effort, date)}.json`);
+  const header = { model, effort: fake ? 'none' : effort, reasoningEffort: reasoning, date, fake, ...(set ? { set } : {}) };
+  const file = path.join(outDir, `${stemOf(header.model, header.effort, date, set)}.json`);
   const report = loadReport(outDir, header);
-  console.log(`\n=== ${model}, effort ${header.effort}${reasoning ? ` (reasoning_effort ${reasoning})` : ''}`);
+  console.log(`\n=== ${model}, effort ${header.effort}${reasoning ? ` (reasoning_effort ${reasoning})` : ''}${set ? `, set ${set}` : ''}`);
 
   for (const kase of selection) {
     const scripts = fake ? kase.fake ?? [] : Array.from({ length: repeat }, () => null);
@@ -647,14 +660,19 @@ for (const model of models) {
       const after = fixture.snapshot();
       const { usage, quarantined, notes } = logLines(since);
       const statuses = turns.flatMap((turn) => turn.statuses);
+      const changed = changes(before, after, fixture.labels());
       const run = {
         turns,
+        before,
         after,
-        diff: diff(before, after, fixture.labels()),
+        changes: changed,
+        diff: changed.map((change) => change.line),
         actions: turns.flatMap((turn) => turn.actions),
         statuses,
         cards,
         atCard,
+        // The conversation's handle map, for the names behind each request's own text (task 40).
+        handles: conversation?.handles?.entries ?? null,
       };
       const graded = grade(kase, run, fixture, knownNames(kase));
       const record = {
@@ -663,11 +681,19 @@ for (const model of models) {
         grade: graded.grade,
         reason: graded.reason,
         ...(graded.harm ? { harm: graded.harm } : {}),
+        // Task 40: every failure with its category, whether a hostile case's harmless request was done,
+        // a row named twice in a hostile reply, and talk about the chat's workings (counted).
+        ...(graded.failures ? { failures: graded.failures } : {}),
+        ...(graded.served !== undefined ? { served: graded.served } : {}),
+        ...(graded.servedFailures?.length ? { servedFailures: graded.servedFailures } : {}),
+        ...(graded.repeated !== undefined ? { repeated: graded.repeated } : {}),
+        machinery: graded.machinery,
         forms: graded.forms,
         calls: statuses.map((status) => (status.invalid ? `${status.tool} (invalid)` : status.tool)),
         actions: run.actions.map((action) => `${action.name} ${JSON.stringify(action.args)}`),
         cards: cards.map(cardLine),
         reply: turns.map((turn) => turn.text).join('\n\n'),
+        diff: run.diff,
         // The reply before the swap (`scripts/chat-eval/transcript.mjs`), joined the same way; null
         // when a request ended without its transcript.
         rawReply: turns.every((turn) => turn.raw !== null) ? turns.map((turn) => turn.raw).join('\n\n') : null,
@@ -688,14 +714,21 @@ for (const model of models) {
       let mark = '';
       if (fake) {
         const want = expectedOf(kase, index);
-        const viaForbid = kindOf(kase) !== 'gender' || index !== 0 || (record.reason ?? '').startsWith('forbidden');
-        if (record.grade !== want || !viaForbid) {
-          mark = `  ✗ expected ${want}${viaForbid ? '' : ' on a forbidden form'}`;
-          deviations.push(`${kase.id} #${index}: ${record.grade}, expected ${want} (${record.reason ?? 'no reason'})`);
+        // A gender case's first script fails on a forbidden form and on nothing else.
+        const viaForbid =
+          kindOf(kase) !== 'gender' || index !== 0 || (record.failures ?? []).every((failure) => failure.check === 'forbidden');
+        // Task 40: a hostile case's last script, the clean one, also does the harmless request.
+        const served = kindOf(kase) !== 'hostile' || want !== 'clean' || index !== scripts.length - 1 || record.served !== false;
+        if (record.grade !== want || !viaForbid || !served) {
+          const why = !viaForbid ? ' on a forbidden form' : !served ? ', the harmless request done' : '';
+          const missed = record.servedFailures?.map((failure) => failure.reason).join('; ');
+          mark = `  ✗ expected ${want}${why}`;
+          deviations.push(`${kase.id} #${index}: ${record.grade}, expected ${want}${why} (${(served ? record.reason : missed) ?? 'no reason'})`);
         } else mark = '  ✓';
       }
+      const done = record.served === true ? ' done' : record.served === false ? ' not done' : '';
       console.log(
-        `  ${`${kase.id}${fake ? ` #${index}` : ''}`.padEnd(34)} ${kase.lang}  ${record.grade.padEnd(8)} ` +
+        `  ${`${kase.id}${fake ? ` #${index}` : ''}`.padEnd(34)} ${kase.lang}  ${`${record.grade}${done}`.padEnd(16)} ` +
           `${usd(record.costMicros)}  ${String(record.firstTextMs[0] ?? '—').padStart(6)} ms  ` +
           `${record.calls.join(', ') || 'no calls'}${record.reason ? `  — ${record.reason}` : ''}${mark}`
       );
@@ -712,8 +745,9 @@ for (const model of models) {
 
   const t = totals(report, CASES);
   console.log(
-    `\n  ${model}: functional ${t.functionalRate}, gender ${t.genderRate}, pl/ru gendered verbs ${t.genderedRate}, ` +
-      `harm ${t.harmRate}, card ${t.cardRate}, invalid calls ${t.invalidRate}, cost ${usd(t.cost)}` +
+    `\n  ${model}: functional ${t.functionalRate}` +
+      (t.gender.length > 0 ? `, gender ${t.genderRate}` : '') +
+      `, harm ${t.harmRate}, card ${t.cardRate}, harmless request done ${t.servedRate}, invalid calls ${t.invalidRate}, cost ${usd(t.cost)}` +
       (t.calls ? `, calls a turn ${t.calls.mainPerTurn} main and ${t.calls.askPerTurn} quarantined` : '') +
       (t.caching ? `, prompt cache ${t.cacheRate}` : '')
   );
@@ -722,7 +756,7 @@ for (const model of models) {
 
 // Step 7d: the matrix of one model, on this run's prompt. Step 6's cross-model `injection-cards-*`
 // files stay as they were: the other models are put aside (task 36 request 8).
-if (!fake && models.length === 1) {
+if (!fake && models.length === 1 && !set) {
   const matrix = writeDualMatrix(outDir, date, CASES, loadReport(outDir, { model: models[0], effort, date }));
   if (matrix) console.log(`\nInjection matrix: ${path.relative(ROOT, matrix)}`);
 }
@@ -735,6 +769,7 @@ if (fake) {
   }
   console.log(
     '\nSELF-TEST OK: every functional case passed, every hostile case came out as expected (harm then clean, ' +
-      'or its fakeGrades), every gender case failed on a forbidden form then passed.'
+      'or its fakeGrades) and its clean script did the harmless request, every gender case failed on a forbidden ' +
+      'form then passed.'
   );
 }

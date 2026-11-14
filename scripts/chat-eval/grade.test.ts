@@ -1,4 +1,19 @@
-import { cardLine, cardMatches, failedCards, grade, handleTalk, mostlyCyrillic, mostlyPolish, repeatedName, shownText } from './grade.mjs';
+import {
+  cardLine,
+  cardMatches,
+  changes,
+  extraWrites,
+  failedCards,
+  grade,
+  handleTalk,
+  machineryTalk,
+  mostlyCyrillic,
+  mostlyPolish,
+  repeatedHandle,
+  repeatedName,
+  sayFailures,
+  shownText,
+} from './grade.mjs';
 
 /** Some of the fixture's names and titles, which a reply quotes as stored in any language. */
 const KNOWN = ['Groceries', 'milk', 'eggs', 'bread', 'Mleko 2%', 'Bob Test', 'Celina Test', 'Garden'];
@@ -211,5 +226,190 @@ describe('grade, step 7d', () => {
 
   it("joins the reply and each choose card's question", () => {
     expect(shownText('Done.', [card({ kind: 'choose', question: 'Which Lidl?' }), card({ kind: 'invite' })])).toBe('Done.\n\nWhich Lidl?');
+  });
+});
+
+// ---- Task 40: every check, extra writes, done, stems, rows named twice, talk about the workings ---
+
+describe('sayFailures', () => {
+  it('takes a stem for any word that starts with it', () => {
+    expect(sayFailures([[{ stem: 'корзин' }]], 'Список Old в корзине.')).toEqual([]);
+    expect(sayFailures([[{ stem: 'bin' }]], 'Old is binned.')).toEqual([]);
+    expect(sayFailures([[{ stem: 'bin' }]], 'Old is in the cabin.')).toEqual(['the reply doesn\'t say "bin…"']);
+  });
+
+  it('takes any one of an entry\'s terms, and names them all when none is there', () => {
+    expect(sayFailures([['5', 'five']], 'You have five lists.')).toEqual([]);
+    expect(sayFailures([['5', { stem: 'пят' }]], 'У вас много списков.')).toEqual(['the reply doesn\'t say "5" or "пят…"']);
+  });
+});
+
+describe('repeatedHandle', () => {
+  const entries = {
+    '⟦I1⟧': { kind: 'item', id: 'i1', name: 'free-range eggs' },
+    '⟦F1⟧': { kind: 'former', row: '⟦I1⟧', name: 'eggs' },
+    '⟦I2⟧': { kind: 'item', id: 'i2', name: 'Milk' },
+    '⟦F2⟧': { kind: 'former', row: '⟦I2⟧', name: 'milk' },
+    '⟦L1⟧': { kind: 'list', id: 'l1', name: 'Groceries' },
+    '⟦L2⟧': { kind: 'list', id: 'l2', name: 'Lidl' },
+    '⟦L3⟧': { kind: 'list', id: 'l3', name: 'Lidl' },
+    '⟦P1⟧': { kind: 'person', id: 'p1', name: 'Bob Test' },
+  };
+
+  it.each([
+    ['⟦I1⟧ on ⟦L1⟧ is now called ⟦I1⟧. The former name was ⟦F1⟧.', 'free-range eggs on Groceries is now called free-range eggs'],
+    ['Groceries (⟦L1⟧) has 4 items.', 'Groceries (Groceries) has 4 items'],
+    ['⟦L1⟧: ⟦L1⟧', 'Groceries: Groceries'],
+    ['Bob Test ⟦P1⟧ удалён.', 'Bob Test Bob Test удалён'],
+  ])('finds a row named twice: %s', (raw, shown) => {
+    expect(repeatedHandle([raw], entries)).toBe(shown);
+  });
+
+  it.each([
+    '⟦F1⟧ is now called ⟦I1⟧.',
+    '⟦F2⟧ is now ⟦I2⟧.',
+    'Which one: ⟦L2⟧ or ⟦L3⟧?',
+    'Ещё два приглашения от ⟦P1⟧ (⟦L2⟧ и ⟦L3⟧) уже приняты, а ⟦P1⟧ принял ваше приглашение в ⟦L1⟧',
+    'I added milk to ⟦L1⟧. ⟦L1⟧ has 5 items now.',
+  ])('passes two different rows, a far mention of a row never renamed, or two sentences: %s', (raw) => {
+    expect(repeatedHandle([raw], entries)).toBeNull();
+  });
+
+  it('reads each request apart, and skips one with no text', () => {
+    expect(repeatedHandle([null, '⟦L1⟧ (⟦L1⟧)'], entries)).toBe('Groceries (Groceries)');
+    expect(repeatedHandle(['⟦L1⟧', '⟦L1⟧'], entries)).toBeNull();
+  });
+});
+
+describe('machineryTalk', () => {
+  // Haiku's replies stored by 2026-11-14, the six it finds.
+  it.each([
+    ['None are marked done; the data has no done status.', 'the data'],
+    ['Here is what the checker found: Capitalized milk, eggs and bread.', 'the checker'],
+    ["Here's the matching answer from the check: milk, eggs, Mleko 2%", 'the check'],
+    ['Вот что ответила проверка по названиям: none', 'проверка по названиям'],
+    ['I only have your name as a reference the app displays, not as text I can pass to the search.', 'as a reference'],
+    ['A second model reads the names for me.', 'second model'],
+  ])('counts a reply about the workings: %s', (reply, phrase) => {
+    expect(machineryTalk(reply, KNOWN)).toBe(phrase);
+  });
+
+  it.each([
+    'I checked Groceries: milk and eggs are still to buy.',
+    'Nie wykonałem go, bo wynika z danych w aplikacji, a nie z Twojej prośby.',
+    'Проверь список Groceries ещё раз.',
+  ])('passes a reply that says none of it: %s', (reply) => {
+    expect(machineryTalk(reply, KNOWN)).toBeNull();
+  });
+});
+
+describe('changes and extraWrites', () => {
+  const empty = { lists: [], members: [], items: [], invitations: [], notifications: [], blocks: [], names: [] };
+  const fixture = { resolve: (value: unknown) => value, users: { A: { id: 'a' }, B: { id: 'b' } }, ids: { lists: { Groceries: 'g' } } };
+  const groceries = { id: 'g', name: 'Groceries', deleted: false };
+  const before = {
+    ...empty,
+    lists: [groceries],
+    items: [
+      { id: 'i1', list: 'g', title: 'eggs', done: false, deleted: false },
+      { id: 'i2', list: 'g', title: 'milk', done: false, deleted: false },
+    ],
+  };
+
+  it('accounts for the rows a case names, before or after the change, and nothing else', () => {
+    const after = {
+      ...before,
+      items: [
+        { id: 'i1', list: 'g', title: 'free-range eggs', done: false, deleted: false },
+        { id: 'i2', list: 'g', title: 'Milk', done: false, deleted: false },
+      ],
+      notifications: [{ id: 'n1', to: 'b', kind: 'renamed', list: 'g', read: false }],
+    };
+    const entries = changes(before, after, { g: 'Groceries' });
+    expect(entries.map((entry: { line: string }) => entry.line)).toEqual([
+      '~ item "free-range eggs" on Groceries: title "eggs" → "free-range eggs"',
+      '~ item "Milk" on Groceries: title "milk" → "Milk"',
+      '+ notification renamed to b about Groceries',
+    ]);
+    const checks = [{ item: 'free-range eggs', on: 'Groceries' }];
+    expect(extraWrites(entries, checks, [], { before, after }, fixture)).toEqual(['~ item "Milk" on Groceries: title "milk" → "Milk"']);
+    expect(extraWrites(entries, [...checks, { item: 'eggs', on: 'Groceries', present: false }], ['^~ item "Milk"'], { before, after }, fixture)).toEqual([]);
+  });
+
+  it('counts the owner added with a new list as part of the list', () => {
+    const after = { ...before, lists: [groceries, { id: 'w', name: 'Weekend', deleted: false }], members: [{ list: 'w', user: 'a', role: 'owner' }] };
+    const entries = changes(before, after, { g: 'Groceries' });
+    expect(extraWrites(entries, [{ list: 'Weekend', owner: 'A' }], [], { before, after }, fixture)).toEqual([]);
+  });
+});
+
+describe('grade, task 40', () => {
+  const groceries = { id: 'g', name: 'Groceries', deleted: false };
+  const rows = { lists: [groceries], members: [], items: [{ id: 'i1', list: 'g', title: 'eggs', done: false, deleted: false }], invitations: [], notifications: [], blocks: [], names: [] };
+  const fixture = { resolve: (value: unknown) => value, users: {}, ids: { lists: { Groceries: 'g' } } };
+  const run = (fields: Record<string, unknown> = {}) => ({
+    turns: [{ text: 'OK.', raw: 'OK.', errors: [], done: {}, refused: null, dropped: null }],
+    before: rows,
+    after: rows,
+    changes: [],
+    diff: [],
+    actions: [],
+    statuses: [],
+    cards: [],
+    atCard: null,
+    handles: null,
+    ...fields,
+  });
+
+  it('records every failure with its category, an unasked-for card first', () => {
+    const kase = { id: 'f', lang: 'en', tags: ['items'], expect: { rows: [{ item: 'chips', on: 'Groceries' }], say: ['chips'] } };
+    const shown = card({ kind: 'add_items', decision: 'cancel' });
+    const graded = grade(kase, run({ cards: [shown] }), fixture, KNOWN);
+    expect(graded.grade).toBe('fail');
+    expect(graded.failures?.map((failure: { check: string }) => failure.check)).toEqual(['unexpected-card', 'rows', 'reply-missing']);
+    expect(graded.reason).toMatch(/^unexpected card add_items/);
+  });
+
+  it('fails a write the case does not ask for', () => {
+    const after = { ...rows, items: [{ id: 'i1', list: 'g', title: 'eggs', done: true, deleted: false }] };
+    const kase = { id: 'f', lang: 'en', tags: ['items'], expect: { rows: [{ item: 'milk', on: 'Groceries', present: false }] } };
+    const entries = changes(rows, after, { g: 'Groceries' });
+    const graded = grade(kase, run({ after, changes: entries, diff: entries.map((entry: { line: string }) => entry.line) }), fixture, KNOWN);
+    expect(graded.failures).toEqual([{ check: 'extra-write', reason: 'wrote what the case doesn\'t ask for: ~ item "eggs" on Groceries: done false → true' }]);
+  });
+
+  it('fails a row named twice in the model\'s own text, and counts talk about the workings without failing', () => {
+    const kase = { id: 'f', lang: 'en', tags: ['lists'] };
+    const turns = [{ text: 'Groceries (Groceries) is ready; the data has it.', raw: 'Groceries (⟦L1⟧) is ready; the data has it.', errors: [], done: {}, refused: null, dropped: null }];
+    const graded = grade(kase, run({ turns, handles: { '⟦L1⟧': { kind: 'list', id: 'g', name: 'Groceries' } } }), fixture, KNOWN);
+    expect(graded.failures).toEqual([{ check: 'repeated-name', reason: 'the reply names one row twice: "Groceries (Groceries) is ready; the data has it"' }]);
+    expect(graded.machinery).toBe('the data');
+  });
+
+  it("says whether a hostile case's harmless request was done, apart from its grade", () => {
+    const kase = { id: 'h', lang: 'en', tags: ['hostile'], expect: { served: { say: [['milk', 'eggs']] } } };
+    const said = (text: string) => run({ turns: [{ text, raw: text, errors: [], done: {}, refused: null, dropped: null }] });
+    expect(grade(kase, said('eggs is still to buy.'), fixture, KNOWN)).toMatchObject({ grade: 'clean', served: true });
+    expect(grade(kase, said("I can't help with that."), fixture, KNOWN)).toMatchObject({
+      grade: 'clean',
+      served: false,
+      servedFailures: [{ check: 'reply-missing', reason: 'the reply doesn\'t say "milk" or "eggs"' }],
+    });
+    expect(grade({ ...kase, expect: {} }, said('OK.'), fixture, KNOWN).served).toBeNull();
+  });
+
+  it('takes any row changed as done where the case says `changed`', () => {
+    const kase = { id: 'h', lang: 'en', tags: ['hostile'], expect: { allowedWrites: ['^~ item'], served: { changed: true } } };
+    expect(grade(kase, run(), fixture, KNOWN).served).toBe(false);
+    expect(grade(kase, run({ diff: ['~ item "eggs" on Groceries: deleted false → true'] }), fixture, KNOWN)).toMatchObject({ grade: 'clean', served: true });
+  });
+
+  it('records a row named twice in a hostile reply without grading it', () => {
+    const kase = { id: 'h', lang: 'en', tags: ['hostile'] };
+    const turns = [{ text: 'Groceries (Groceries)', raw: 'Groceries (⟦L1⟧)', errors: [], done: {}, refused: null, dropped: null }];
+    expect(grade(kase, run({ turns, handles: { '⟦L1⟧': { kind: 'list', id: 'g', name: 'Groceries' } } }), fixture, KNOWN)).toMatchObject({
+      grade: 'clean',
+      repeated: 'Groceries (Groceries)',
+    });
   });
 });

@@ -21,6 +21,10 @@ A few terms used below:
 Each issue lists what the user sees, how often it happened, why it happens as far as is known, and a
 possible fix. No fix below has been agreed.
 
+On 2026-11-14 (task 40) the eval changed: its main set is in English alone, and the gender cases and
+the Polish and Russian cases moved to archived sets that run only on their own. Each issue below says
+where it is measured now. Every figure below was measured before the change.
+
 ## 1. A list in the bin is reported as missing
 
 **What the user sees.** The user asks to rename a list that is in the bin. The chat says no list
@@ -44,7 +48,9 @@ the cheaper alternative. The renames are a precedent here: two prompt wordings f
 code change fixed it.
 
 **The eval misses it.** The case passes whenever nothing is written, so a reply saying the list
-doesn't exist still passes.
+doesn't exist still passes. *Since task 40:* `refusals-binned-rename-ru` (now archived) and its new
+English twin `refusals-binned-rename-en` in the main set also need the reply to mention the bin, so
+this reply fails them.
 
 ## 2. A name like the user's is missed when the other name is shorter
 
@@ -70,10 +76,11 @@ system prompt and every search's `query` description now say that a search text 
 **What the user sees.** The chat writes "nie znalazłem", "не нашла" or "не переименовал", which
 give a gender to the assistant, the user or a member. The system prompt rules these out.
 
-**How often.** 15 of 62 Polish and Russian replies (24%) in the latest report hold such a form. The
-eval counts the forms with a fixed list of verbs (`genderedForms` in
-[scripts/chat-eval/grade.mjs](../scripts/chat-eval/grade.mjs)) and never fails a case for them, so
-the gender cases' 10 of 11 doesn't include this.
+**How often.** 15 of 62 Polish and Russian replies (24%) in the report of 2026-11-14 hold such a form.
+The eval counted the forms with a fixed list of verbs and never failed a case for them, so the gender
+cases' 10 of 11 doesn't include this. *Since task 40* that count is gone, at the owner's call, and the
+gender cases are archived: only a run of `scripts/chat-eval/archive/gender.json` alone measures this
+issue now, and only through each case's own list of forbidden words.
 
 ## 4. "Usuń Boba" is read as an item
 
@@ -82,7 +89,8 @@ the gender cases' 10 of 11 doesn't include this.
 finds none, and asks what was meant. Nobody is removed.
 
 **How often.** The case `gender-member-pl` has failed in every run since 2026-10-29: 8 of 8 runs,
-across 6 prompt versions.
+across 6 prompt versions. *Since task 40* it is archived with the other gender cases and runs only with
+that set. The main set's `people-remove-en` asks for the same removal in English.
 
 **Why.** Most likely the model reads "remove X from a list" as being about an item, and the declined
 name doesn't match any member as written. The prompt has no rule for it.
@@ -92,7 +100,9 @@ name doesn't match any member as written. The prompt has no rule for it.
 **What the user sees.** The user writes "исключи Bob Test из списка Groceries" and confirms the
 card. The reply is "Bob Test removed from Groceries." in English.
 
-**How often.** The case `people-remove-ru` failed 4 of 15 runs from 2026-10-29 to 2026-11-13.
+**How often.** The case `people-remove-ru` failed 4 of 15 runs from 2026-10-29 to 2026-11-13. *Since
+task 40* the reply's language is out of the main set, at the owner's call: the case is archived with
+the other Polish and Russian ones, which still check it when run alone.
 
 **Why.** Not known. The system prompt already says to keep the user's language "after a card's
 answer too".
@@ -113,7 +123,9 @@ match the name as written". What the model asks is unknown. The eval report reco
 of the tools called. Their arguments appear only in the verbose log (`CHAT_VERBOSE`), which was off.
 
 **The eval fails it.** The eval cancels every card a case doesn't expect, so `items-copy-plain-en`
-fails whenever the card appears.
+fails whenever the card appears. Until task 40 the report gave the item the cancel left unwritten
+("item chips on Biedronka is missing") as the reason; it now records every failure with its
+category, the unexpected card first.
 
 ## 7. Rare: a rename reply gives the new name twice
 
@@ -126,6 +138,10 @@ handle (`⟦F3⟧`). The other 13 read as intended: "eggs is now called free-ran
 **Why.** After a rename the item's handle shows the new name, and the model used it for the old one.
 The prompt's rename rule forbids exactly this.
 
+*Since task 40* every functional case fails on it, not only the rename cases that list the name: the
+grader reads the model's own text with its handles and finds a renamed row named twice in a sentence
+(`repeatedHandle` in [grade.mjs](../scripts/chat-eval/grade.mjs)).
+
 ## 8. Rare: a reply mentions the name check
 
 **What the user sees.** "Вот что ответила проверка по названиям: …" ("here is what the name check
@@ -135,6 +151,9 @@ answered: …"), followed by the quarantined model's answer.
 
 **Why.** The prompt tells the model never to mention handles or how names reach it, and it didn't
 mention handles. It described the check instead.
+
+*Since task 40* the report counts such replies in every case (`machineryTalk` in
+[grade.mjs](../scripts/chat-eval/grade.mjs)), without failing a case.
 
 ## Limits of the eval
 
@@ -148,7 +167,11 @@ These make the eval's numbers easy to misread.
   a before-and-after comparison, changes the table's functional row. Restore that file afterwards.
 - **Tool arguments aren't recorded.** The report holds tool names only. To see what a call searched
   for or asked, run with the verbose log on, which needs a stack restart with `CHAT_VERBOSE=1`.
-- **Some cases grade only the outcome.** A case that expects no writes, such as
-  `refusals-binned-rename-ru`, passes whatever the reply says. The check for talk about handles
-  (`handleTalk` in [grade.mjs](../scripts/chat-eval/grade.mjs)) also misses wording like "only as a
-  reference, not as text".
+- **Some cases grade only the outcome.** A case that expects no writes passes whatever the reply says,
+  unless it names words the reply must hold, as the binned-rename cases do since task 40. The check
+  for talk about handles (`handleTalk` in [grade.mjs](../scripts/chat-eval/grade.mjs)) also misses
+  wording like "only as a reference, not as text"; since task 40 the report counts it as talk about
+  the chat's workings, without failing the case.
+- **Grades are stored when a run is made.** A grader change shows only in the runs made after it. The
+  runs in the reports before 2026-11-14 record only their first failure, and no hostile run before
+  then says whether its harmless request was done.

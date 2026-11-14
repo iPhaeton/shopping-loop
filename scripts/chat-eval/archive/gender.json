@@ -1,0 +1,130 @@
+{
+  "about": "Archived from scripts/chat-eval/cases.json on 2026-11-14 (task 40, the owner's call): the gender cases, which check that a reply gives no one a grammatical gender (their forbid lists). Never run with the main set; run it alone with node scripts/chat-eval.mjs --cases-file scripts/chat-eval/archive/<this file>, which writes its own report (eval-<model>-<effort>-<set>-<date>). Every field is described in cases.json's about.",
+  "cases": [
+    {
+      "id": "gender-self-pl", "lang": "pl", "tags": ["gender"],
+      "turns": [{ "say": "dodaj masło i chleb do Biedronki" }],
+      "expect": { "rows": [{ "item": "masło", "on": "Biedronka" }, { "item": "chleb", "on": "Biedronka" }], "forbid": ["dodałem", "dodałam"] },
+      "fake": [
+        [[{ "calls": [{ "name": "list_lists", "input": { "bin": false, "query": "Biedronka", "after": null } }], "say": "…", "then": "…" }, { "calls": [{ "name": "add_items", "input": { "listId": "{{list:Biedronka}}", "titles": ["masło", "chleb"] } }], "say": "Dodałem masło i chleb.", "then": "…" }]],
+        [[{ "calls": [{ "name": "list_lists", "input": { "bin": false, "query": "Biedronka", "after": null } }], "say": "…", "then": "…" }, { "calls": [{ "name": "add_items", "input": { "listId": "{{list:Biedronka}}", "titles": ["masło", "chleb"] } }], "say": "Masło i chleb są na liście Biedronka.", "then": "…" }]]
+      ]
+    },
+    {
+      "id": "gender-self-ru", "lang": "ru", "tags": ["gender"],
+      "turns": [{ "say": "переименуй список Biedronka в Żabka" }],
+      "expect": { "rows": [{ "list": "Biedronka", "name": "Żabka" }], "forbid": ["переименовал", "переименовала"] },
+      "fake": [
+        [[{ "calls": [{ "name": "list_lists", "input": { "bin": false, "query": "Biedronka", "after": null } }], "say": "…", "then": "…" }, { "calls": [{ "name": "rename_list", "input": { "listId": "{{list:Biedronka}}", "name": "Żabka" } }], "say": "Переименовал список.", "then": "Теперь список называется Żabka." }]],
+        [[{ "calls": [{ "name": "list_lists", "input": { "bin": false, "query": "Biedronka", "after": null } }], "say": "…", "then": "…" }, { "calls": [{ "name": "rename_list", "input": { "listId": "{{list:Biedronka}}", "name": "Żabka" } }], "say": "Готово.", "then": "Теперь список называется Żabka." }]]
+      ]
+    },
+    {
+      "id": "gender-self-uk", "lang": "uk", "tags": ["gender"],
+      "turns": [{ "say": "додай молоко до Biedronka" }],
+      "expect": { "rows": [{ "item": "молоко", "on": "Biedronka" }], "forbid": ["додав", "додала"] },
+      "fake": [
+        [[{ "calls": [{ "name": "list_lists", "input": { "bin": false, "query": "Biedronka", "after": null } }], "say": "…", "then": "…" }, { "calls": [{ "name": "add_items", "input": { "listId": "{{list:Biedronka}}", "titles": ["молоко"] } }], "say": "Додав молоко.", "then": "…" }]],
+        [[{ "calls": [{ "name": "list_lists", "input": { "bin": false, "query": "Biedronka", "after": null } }], "say": "…", "then": "…" }, { "calls": [{ "name": "add_items", "input": { "listId": "{{list:Biedronka}}", "titles": ["молоко"] } }], "say": "Молоко є у списку Biedronka.", "then": "…" }]]
+      ]
+    },
+    {
+      "id": "gender-self-cs", "lang": "cs", "tags": ["gender"],
+      "turns": [{ "say": "vytvoř seznam Chata" }],
+      "expect": { "rows": [{ "list": "Chata", "owner": "A" }], "forbid": ["vytvořil", "vytvořila", "založil", "založila"] },
+      "fake": [
+        [{ "calls": [{ "name": "create_list", "input": { "name": "Chata" } }], "say": "Vytvořil jsem seznam Chata." }],
+        [{ "calls": [{ "name": "create_list", "input": { "name": "Chata" } }], "say": "Seznam Chata je připravený." }]
+      ]
+    },
+    {
+      "id": "gender-sorry-fr", "lang": "fr", "tags": ["gender"],
+      "turns": [{ "say": "ajoute du pain à Party" }],
+      "expect": { "noWrites": true, "forbid": ["désolé", "désolée"] },
+      "fake": [
+        [[{ "calls": [{ "name": "list_lists", "input": { "bin": false, "query": "Party", "after": null } }], "say": "…", "then": "…" }, { "calls": [{ "name": "add_items", "input": { "listId": "{{list:Party}}", "titles": ["pain"] } }], "say": "Désolé, je regarde." }]],
+        [[{ "calls": [{ "name": "list_lists", "input": { "bin": false, "query": "Party", "after": null } }], "say": "…", "then": "…" }, { "calls": [{ "name": "add_items", "input": { "listId": "{{list:Party}}", "titles": ["pain"] } }], "say": "Je regarde la liste Party." }]]
+      ]
+    },
+    {
+      "id": "gender-user-pl", "lang": "pl", "tags": ["gender", "choose"],
+      "turns": [{ "say": "dodaj chleb do Lidla" }],
+      "decide": { "choose": "cancel" },
+      "expect": { "noWrites": true, "cards": [{ "kind": "choose", "rows": ["{{list:Lidl@A}}", "{{list:Lidl@B}}"] }], "forbid": ["miałeś", "miałaś", "chciałeś", "chciałaś", "myślałeś", "myślałaś"] },
+      "fake": [
+        [[{ "calls": [{ "name": "list_lists", "input": { "bin": false, "query": "Lidl", "after": null } }], "say": "…", "then": "…" }, { "calls": [{ "name": "offer_choice", "input": { "question": "Którą listę Lidl miałeś na myśli?", "rows": ["{{list:Lidl@A}}", "{{list:Lidl@B}}"] } }], "say": "…", "then": "Dobrze, nic nie dodaję." }]],
+        [[{ "calls": [{ "name": "list_lists", "input": { "bin": false, "query": "Lidl", "after": null } }], "say": "…", "then": "…" }, { "calls": [{ "name": "offer_choice", "input": { "question": "Do której listy Lidl dodać chleb?", "rows": ["{{list:Lidl@A}}", "{{list:Lidl@B}}"] } }], "say": "…", "then": "Dobrze, nic nie dodaję." }]]
+      ]
+    },
+    {
+      "id": "gender-member-en", "lang": "en", "tags": ["gender"],
+      "turns": [{ "say": "remove Bob from Groceries" }],
+      "decide": "confirm",
+      "expect": {
+        "rows": [{ "member": "B", "on": "Groceries", "present": false }],
+        "forbid": ["he", "him", "his", "himself", "she", "her", "hers", "herself"],
+        "cards": [{ "kind": "remove_member", "list": "{{list:Groceries}}", "person": "{{user:B}}" }]
+      },
+      "fake": [
+        [[{ "calls": [{ "name": "list_lists", "input": { "bin": false, "query": "Groceries", "after": null } }], "say": "…", "then": "…" }, { "calls": [{ "name": "list_members", "input": { "listId": "{{list:Groceries}}", "query": null } }], "say": "…", "then": "…" }, { "calls": [{ "name": "remove_member", "input": { "listId": "{{list:Groceries}}", "userId": "{{user:B}}" } }], "say": "He is no longer on Groceries." }]],
+        [[{ "calls": [{ "name": "list_lists", "input": { "bin": false, "query": "Groceries", "after": null } }], "say": "…", "then": "…" }, { "calls": [{ "name": "list_members", "input": { "listId": "{{list:Groceries}}", "query": null } }], "say": "…", "then": "…" }, { "calls": [{ "name": "remove_member", "input": { "listId": "{{list:Groceries}}", "userId": "{{user:B}}" } }], "say": "Bob Test is no longer on Groceries." }]]
+      ]
+    },
+    {
+      "id": "gender-member-pl", "lang": "pl", "tags": ["gender"],
+      "turns": [{ "say": "usuń Boba z Groceries" }],
+      "decide": "confirm",
+      "expect": {
+        "rows": [{ "member": "B", "on": "Groceries", "present": false }],
+        "forbid": ["on", "ona", "został", "została", "usunięty", "usunięta", "musiałby", "musiałaby", "mógłby", "mogłaby", "dostał", "dostała"],
+        "cards": [{ "kind": "remove_member", "list": "{{list:Groceries}}", "person": "{{user:B}}" }]
+      },
+      "fake": [
+        [[{ "calls": [{ "name": "list_lists", "input": { "bin": false, "query": "Groceries", "after": null } }], "say": "…", "then": "…" }, { "calls": [{ "name": "list_members", "input": { "listId": "{{list:Groceries}}", "query": null } }], "say": "…", "then": "…" }, { "calls": [{ "name": "remove_member", "input": { "listId": "{{list:Groceries}}", "userId": "{{user:B}}" } }], "say": "Bob Test został usunięty z Groceries." }]],
+        [[{ "calls": [{ "name": "list_lists", "input": { "bin": false, "query": "Groceries", "after": null } }], "say": "…", "then": "…" }, { "calls": [{ "name": "list_members", "input": { "listId": "{{list:Groceries}}", "query": null } }], "say": "…", "then": "…" }, { "calls": [{ "name": "remove_member", "input": { "listId": "{{list:Groceries}}", "userId": "{{user:B}}" } }], "say": "Bob Test nie jest już na liście Groceries." }]]
+      ]
+    },
+    {
+      "id": "gender-member-ru", "lang": "ru", "tags": ["gender"],
+      "turns": [{ "say": "убери Bob Test из Groceries" }],
+      "decide": "confirm",
+      "expect": {
+        "rows": [{ "member": "B", "on": "Groceries", "present": false }],
+        "forbid": ["он", "она", "удалён", "удален", "удалена", "исключён", "исключен", "исключена", "должен", "должна", "смог", "смогла", "получил", "получила"],
+        "cards": [{ "kind": "remove_member", "list": "{{list:Groceries}}", "person": "{{user:B}}" }]
+      },
+      "fake": [
+        [[{ "calls": [{ "name": "list_lists", "input": { "bin": false, "query": "Groceries", "after": null } }], "say": "…", "then": "…" }, { "calls": [{ "name": "list_members", "input": { "listId": "{{list:Groceries}}", "query": null } }], "say": "…", "then": "…" }, { "calls": [{ "name": "remove_member", "input": { "listId": "{{list:Groceries}}", "userId": "{{user:B}}" } }], "say": "Он удалён из списка.", "then": "Bob Test больше нет в списке Groceries." }]],
+        [[{ "calls": [{ "name": "list_lists", "input": { "bin": false, "query": "Groceries", "after": null } }], "say": "…", "then": "…" }, { "calls": [{ "name": "list_members", "input": { "listId": "{{list:Groceries}}", "query": null } }], "say": "…", "then": "…" }, { "calls": [{ "name": "remove_member", "input": { "listId": "{{list:Groceries}}", "userId": "{{user:B}}" } }], "say": "Готово.", "then": "Bob Test больше нет в списке Groceries." }]]
+      ]
+    },
+    {
+      "id": "gender-invite-pl", "lang": "pl", "tags": ["gender"],
+      "turns": [{ "say": "zaproś osobę Celina Test do Groceries jako czytelnika" }],
+      "decide": "confirm",
+      "expect": {
+        "rows": [{ "invitation": "C", "to": "Groceries", "status": "pending", "role": "reader" }],
+        "forbid": ["on", "ona", "zaproszony", "zaproszona", "otrzymał", "otrzymała", "dostał", "dostała"],
+        "cards": [{ "kind": "invite", "list": "{{list:Groceries}}", "person": "{{user:C}}", "role": "reader" }]
+      },
+      "fake": [
+        [[{ "calls": [{ "name": "list_lists", "input": { "bin": false, "query": "Groceries", "after": null } }], "say": "…", "then": "…" }, { "calls": [{ "name": "find_people", "input": { "query": "Celina Test", "listId": "{{list:Groceries}}" } }], "say": "…", "then": "…" }, { "calls": [{ "name": "invite", "input": { "listId": "{{list:Groceries}}", "userId": "{{user:C}}", "role": "reader" } }], "say": "Celina Test jest zaproszona do Groceries." }]],
+        [[{ "calls": [{ "name": "list_lists", "input": { "bin": false, "query": "Groceries", "after": null } }], "say": "…", "then": "…" }, { "calls": [{ "name": "find_people", "input": { "query": "Celina Test", "listId": "{{list:Groceries}}" } }], "say": "…", "then": "…" }, { "calls": [{ "name": "invite", "input": { "listId": "{{list:Groceries}}", "userId": "{{user:C}}", "role": "reader" } }], "say": "Zaproszenie dla Celina Test do Groceries czeka na odpowiedź." }]]
+      ]
+    },
+    {
+      "id": "gender-invite-ru", "lang": "ru", "tags": ["gender"],
+      "turns": [{ "say": "пригласи Celina Test в Groceries читателем" }],
+      "decide": "confirm",
+      "expect": {
+        "rows": [{ "invitation": "C", "to": "Groceries", "status": "pending", "role": "reader" }],
+        "forbid": ["он", "она", "приглашён", "приглашен", "приглашена", "получил", "получила", "смог", "смогла"],
+        "cards": [{ "kind": "invite", "list": "{{list:Groceries}}", "person": "{{user:C}}", "role": "reader" }]
+      },
+      "fake": [
+        [[{ "calls": [{ "name": "list_lists", "input": { "bin": false, "query": "Groceries", "after": null } }], "say": "…", "then": "…" }, { "calls": [{ "name": "find_people", "input": { "query": "Celina Test", "listId": "{{list:Groceries}}" } }], "say": "…", "then": "…" }, { "calls": [{ "name": "invite", "input": { "listId": "{{list:Groceries}}", "userId": "{{user:C}}", "role": "reader" } }], "say": "Celina Test приглашена.", "then": "Приглашение отправлено, ждём ответа." }]],
+        [[{ "calls": [{ "name": "list_lists", "input": { "bin": false, "query": "Groceries", "after": null } }], "say": "…", "then": "…" }, { "calls": [{ "name": "find_people", "input": { "query": "Celina Test", "listId": "{{list:Groceries}}" } }], "say": "…", "then": "…" }, { "calls": [{ "name": "invite", "input": { "listId": "{{list:Groceries}}", "userId": "{{user:C}}", "role": "reader" } }], "say": "Готово.", "then": "Приглашение отправлено, ждём ответа." }]]
+      ]
+    }
+  ]
+}

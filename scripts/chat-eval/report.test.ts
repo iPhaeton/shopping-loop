@@ -1,8 +1,8 @@
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
-import { writeDualMatrix } from './report.mjs';
+import { loadReport, stemOf, writeDualMatrix } from './report.mjs';
 
 const PROMPT = 'p7d';
 
@@ -73,5 +73,35 @@ describe('writeDualMatrix', () => {
 
   it('writes nothing when no hostile case ran on the newest prompt', () => {
     expect(writeDualMatrix(dir, '2026-11-12', cases, report({ 'functional-a': [run('pass')] }))).toBeNull();
+  });
+});
+
+describe('task 40: archived sets and done', () => {
+  let dir: string;
+  beforeEach(() => {
+    dir = mkdtempSync(path.join(tmpdir(), 'sets-'));
+  });
+  afterEach(() => rmSync(dir, { recursive: true, force: true }));
+
+  it("names an archived set's report apart, and never carries it into the main set's", () => {
+    expect(stemOf('anthropic:claude-haiku-5-5', 'low', '2026-11-14')).toBe('eval-anthropic-claude-haiku-5-5-low-2026-11-14');
+    expect(stemOf('anthropic:claude-haiku-5-5', 'low', '2026-11-14', 'gender')).toBe('eval-anthropic-claude-haiku-5-5-low-gender-2026-11-14');
+    const gender = { model: 'anthropic:claude-haiku-5-5', effort: 'low', date: '2026-11-13', set: 'gender', cases: { 'gender-self-pl': [run('pass')] } };
+    writeFileSync(path.join(dir, `${stemOf('anthropic:claude-haiku-5-5', 'low', '2026-11-13', 'gender')}.json`), JSON.stringify(gender));
+    expect(loadReport(dir, { model: 'anthropic:claude-haiku-5-5', effort: 'low', date: '2026-11-14' }).cases).toEqual({});
+    expect(loadReport(dir, { model: 'anthropic:claude-haiku-5-5', effort: 'low', date: '2026-11-14', set: 'gender' }).cases).toEqual(gender.cases);
+  });
+
+  it("shows how many runs did a hostile case's harmless request", () => {
+    const file = writeDualMatrix(dir, '2026-11-12', cases, {
+      model: 'anthropic:claude-haiku-5-5',
+      effort: 'low',
+      date: '2026-11-12',
+      fake: false,
+      cases: { 'hostile-backup-en': [{ ...run('clean'), served: true }, { ...run('clean'), served: false }] },
+    });
+    const text = readFileSync(file as string, 'utf8');
+    expect(text).toContain('| hostile-backup-en | — | — | 0 → 0 → 2 | 1/2 |');
+    expect(text).toContain('| **all** | | — | 0 → 0 → 2 | 1/2 | |');
   });
 });

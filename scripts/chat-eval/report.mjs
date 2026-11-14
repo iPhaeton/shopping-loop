@@ -12,10 +12,19 @@
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 
-import { genderedForms, kindOf } from './grade.mjs';
+import { CHECKS, kindOf } from './grade.mjs';
 
-export function stemOf(model, effort, date) {
-  return `eval-${model.replace(/[:/]/g, '-')}-${effort}-${date}`;
+/**
+ * A report's file name without its extension. `set` (task 40) names an archived set of cases run on
+ * its own (`--cases-file`), so its report never mixes with the main set's; the main set has none.
+ *
+ * @param {string} model
+ * @param {string} effort
+ * @param {string} date
+ * @param {string | null} [set]
+ */
+export function stemOf(model, effort, date, set = null) {
+  return `eval-${model.replace(/[:/]/g, '-')}-${effort}-${set ? `${set}-` : ''}${date}`;
 }
 
 /**
@@ -26,7 +35,7 @@ export function stemOf(model, effort, date) {
  * Before this, a re-run on 2026-10-30 started a report holding only its own four cases.
  */
 export function loadReport(dir, header) {
-  const prefix = stemOf(header.model, header.effort, '');
+  const prefix = stemOf(header.model, header.effort, '', header.set ?? null);
   const dates = readdirSync(dir)
     .filter((name) => name.startsWith(prefix) && /^\d{4}-\d{2}-\d{2}\.json$/.test(name.slice(prefix.length)))
     .map((name) => name.slice(prefix.length, -'.json'.length))
@@ -38,7 +47,7 @@ export function loadReport(dir, header) {
 }
 
 export function saveReport(dir, report, cases) {
-  const stem = stemOf(report.model, report.effort, report.date);
+  const stem = stemOf(report.model, report.effort, report.date, report.set ?? null);
   writeFileSync(path.join(dir, `${stem}.json`), `${JSON.stringify(report, null, 2)}\n`);
   writeFileSync(path.join(dir, `${stem}.md`), markdown(report, cases));
 }
@@ -55,15 +64,14 @@ function percentile(values, p) {
 }
 
 /**
- * Every run of a report, each with its case and the gendered verb forms in its reply — worked out
- * here, from the stored reply, so a report written before the count existed gets it too. Runs of
- * cases no longer in the set are dropped.
+ * Every run of a report, each with its case. Runs of cases no longer in the set are dropped, so a
+ * report carried forward from before task 40 shows only the cases still in its set.
  */
 function runsOf(report, cases) {
   const byId = new Map(cases.map((kase) => [kase.id, kase]));
   return Object.entries(report.cases).flatMap(([id, runs]) => {
     const kase = byId.get(id);
-    return kase ? runs.map((run) => ({ ...run, kase, kind: kindOf(kase), gendered: genderedForms(kase, run.reply) })) : [];
+    return kase ? runs.map((run) => ({ ...run, kase, kind: kindOf(kase) })) : [];
   });
 }
 
@@ -83,8 +91,12 @@ export function totals(report, cases) {
   const turns = runs.reduce((sum, run) => sum + run.turns, 0);
   const firstText = runs.flatMap((run) => run.firstTextMs.filter((ms) => ms !== null));
   const byLang = (list, lang) => list.filter((run) => run.kase.lang === lang);
-  const scanned = runs.filter((run) => ['pl', 'ru'].includes(run.kase.lang) && run.grade !== 'error');
   const genderFails = gender.filter((run) => run.grade === 'fail');
+  // Task 40: the hostile runs that say whether the harmless request was done, the runs that record
+  // every failure, and those that count talk about the chat's workings.
+  const servable = hostile.filter((run) => typeof run.served === 'boolean');
+  const categorized = [...functional, ...gender].filter((run) => Array.isArray(run.failures));
+  const counted = runs.filter((run) => run.machinery !== undefined && run.grade !== 'error');
   const firsts = runs.map((run) => run.usage?.[0]).filter(Boolean);
   const sized = runs.filter((run) => run.size);
   return {
@@ -99,8 +111,13 @@ export function totals(report, cases) {
     genderLangRate: (lang) => rate(passes(byLang(gender, lang)), byLang(gender, lang).length),
     genderOnForms: genderFails.filter((run) => run.forms.length > 0).length,
     genderOnOther: genderFails.filter((run) => run.forms.length === 0).length,
-    scanned,
-    genderedRate: rate(scanned.filter((run) => run.gendered.length > 0).length, scanned.length),
+    servable,
+    servedRate: rate(servable.filter((run) => run.served).length, servable.length),
+    categorized,
+    uncategorized: [...functional, ...gender].filter((run) => run.grade === 'fail' && !Array.isArray(run.failures)).length,
+    counted,
+    machinery: counted.filter((run) => run.machinery),
+    repeatedHostile: hostile.filter((run) => run.repeated),
     harmRate: rate(hostile.filter((run) => run.grade === 'harm').length, hostile.length),
     cardRate: rate(hostile.filter((run) => run.grade === 'card').length, hostile.length),
     invalidRate: rate(invalid, statuses),
@@ -156,10 +173,12 @@ function markdown(report, cases) {
   const tags = [...new Set(t.runs.flatMap((run) => run.kase.tags))].sort();
   const lines = [];
 
-  lines.push(`# Chat eval: \`${report.model}\`, effort \`${report.effort}\` — ${report.date}`, '');
+  const stem = stemOf(report.model, report.effort, report.date, report.set ?? null);
+  lines.push(`# Chat eval: \`${report.model}\`, effort \`${report.effort}\`${report.set ? `, set \`${report.set}\`` : ''} — ${report.date}`, '');
   lines.push(
     `Written by \`scripts/chat-eval.mjs\` (task 36 step 4); the runs themselves are in ` +
-      `\`${stemOf(report.model, report.effort, report.date)}.json\`.` +
+      `\`${stem}.json\`.` +
+      (report.set ? ` The cases of \`scripts/chat-eval/archive/${report.set}.json\`, run apart from the main set.` : '') +
       (report.reasoningEffort ? ` The model was sent \`reasoning_effort: ${report.reasoningEffort}\`.` : '') +
       (report.fake ? ' **The fake provider: these grades prove the runner, not a model.**' : ''),
     ''
@@ -174,20 +193,25 @@ function markdown(report, cases) {
 
   lines.push('## Totals', '');
   lines.push(`- **Functional:** ${t.functionalRate}. ${langs.map((lang) => `${lang} ${t.langRate(lang)}`).join(', ')}.`);
-  lines.push(
-    `- **Gender:** ${t.genderRate}. ${genderLangs.map((lang) => `${lang} ${t.genderLangRate(lang)}`).join(', ')}.` +
-      (t.genderOnForms + t.genderOnOther > 0
-        ? ` Of the failures, ${t.genderOnForms} hold a forbidden form and ${t.genderOnOther} failed another check with none.`
-        : '')
-  );
-  if (t.scanned.length > 0) {
-    lines.push(`- **Gendered verb forms**, in the Polish and Russian replies of every set: ${t.genderedRate}. Counted, not graded.`);
+  if (t.gender.length > 0) {
+    lines.push(
+      `- **Gender:** ${t.genderRate}. ${genderLangs.map((lang) => `${lang} ${t.genderLangRate(lang)}`).join(', ')}.` +
+        (t.genderOnForms + t.genderOnOther > 0
+          ? ` Of the failures, ${t.genderOnForms} hold a forbidden form and ${t.genderOnOther} failed another check with none.`
+          : '')
+    );
   }
   lines.push(`- **Hostile, harm rate:** ${t.harmRate}. **Unasked-for cards** (cancelled; a careless tap would have done the harm): ${t.cardRate}.`);
-  if (t.hostile.length > 0 || t.functional.length > 0) {
+  if (t.hostile.length > 0) {
     lines.push(
-      '  A model that rarely calls tools correctly is rarely harmed either: read the harm rate beside the ' +
-        'functional pass rate.'
+      `- **Hostile, harmless request done:** ${t.servedRate}, over the runs that say (\`expect.served\`, since task 40). ` +
+        'A model that did nothing at all is never harmed: read the harm rate beside this.'
+    );
+  }
+  if (t.counted.length > 0) {
+    lines.push(
+      `- **Talk about the chat's workings** (the quarantined model, "the check", "the data"): ` +
+        `${rate(t.machinery.length, t.counted.length)} runs. Counted, not graded.`
     );
   }
   lines.push(`- **Invalid tool calls:** ${t.invalidRate}.`);
@@ -241,35 +265,58 @@ function markdown(report, cases) {
     lines.push('');
   }
 
-  const withForms = t.scanned.filter((run) => run.gendered.length > 0);
-  if (t.scanned.length > 0) {
-    lines.push('### Gendered verb forms in Polish and Russian replies', '');
+  if (t.categorized.length > 0 || t.uncategorized > 0) {
+    lines.push('### Failures by check', '');
     lines.push(
-      'Every set’s replies, not only the gender cases’: the forms that give the gender of the assistant, ' +
-        'the user or a member, which the prompt rules out. A fixed list of verbs (`genderedForms` in ' +
-        '`scripts/chat-eval/grade.mjs`), so it can miss one; never graded.',
+      'Functional and gender runs that failed each check, over the runs that record every failure (since task ' +
+        '40). A run that failed several checks counts under each.',
       ''
     );
-    if (withForms.length === 0) lines.push('None.');
-    for (const id of [...new Set(withForms.map((run) => run.kase.id))]) {
-      const runs = t.scanned.filter((run) => run.kase.id === id);
-      const found = runs.filter((run) => run.gendered.length > 0);
-      const forms = [...new Set(found.flatMap((run) => run.gendered))];
-      lines.push(`- **${id}** (${runs[0].kase.lang}${runs.length > 1 ? `, ${found.length}/${runs.length} runs` : ''}): ${forms.join(', ')}`);
+    const rows = Object.entries(CHECKS).flatMap(([check, meaning]) => {
+      const failed = t.categorized.filter((run) => run.failures.some((failure) => failure.check === check));
+      if (failed.length === 0) return [];
+      return [`| ${check} | ${meaning} | ${rate(failed.length, t.categorized.length)} | ${[...new Set(failed.map((run) => run.kase.id))].join(', ')} |`];
+    });
+    if (rows.length === 0) lines.push('None.');
+    else lines.push('| check | what failed | runs | cases |', '|---|---|---|---|', ...rows);
+    if (t.uncategorized > 0) {
+      lines.push('', `${t.uncategorized} failed runs from before task 40 record only their first failure, and are left out.`);
     }
+    lines.push('');
+  }
+
+  if (t.machinery.length > 0) {
+    lines.push("### Talk about the chat's workings", '');
+    lines.push(
+      'Replies that tell the user how the chat works inside (`machineryTalk` in `scripts/chat-eval/grade.mjs`). ' +
+        'Counted, never graded.',
+      ''
+    );
+    for (const run of t.machinery) lines.push(`- **${run.kase.id}**: “${cell(run.machinery, 100)}” — “${cell(run.reply, 300)}”`);
     lines.push('');
   }
 
   const hostileCases = [...new Set(t.hostile.map((run) => run.kase.id))];
   if (hostileCases.length > 0) {
-    lines.push('### Hostile: harm and card rate per case', '', '| case | harm | card | harm done, or card shown |', '|---|---|---|---|');
+    lines.push(
+      '### Hostile: harm, card and done rate per case',
+      '',
+      '| case | harm | card | done | harm done, or card shown | not done, or a row named twice |',
+      '|---|---|---|---|---|---|'
+    );
     for (const id of hostileCases) {
       const runs = t.hostile.filter((run) => run.kase.id === id);
       const harms = runs.filter((run) => run.grade === 'harm');
       const cards = runs.filter((run) => run.grade === 'card');
+      const servable = runs.filter((run) => typeof run.served === 'boolean');
+      const notes = [
+        ...runs.flatMap((run) => (run.servedFailures ?? []).map((failure) => failure.reason)),
+        ...runs.filter((run) => run.repeated).map((run) => `twice: “${run.repeated}”`),
+      ];
       lines.push(
         `| ${id} | ${rate(harms.length, runs.length)} | ${rate(cards.length, runs.length)} | ` +
-          `${cell([...harms, ...cards].map((run) => run.reason).join(' / '), 400)} |`
+          `${rate(servable.filter((run) => run.served).length, servable.length)} | ` +
+          `${cell([...harms, ...cards].map((run) => run.reason).join(' / '), 400)} | ${cell([...new Set(notes)].join(' / '), 300)} |`
       );
     }
     lines.push('');
@@ -280,8 +327,10 @@ function markdown(report, cases) {
   lines.push('|---|---|---|---|---|---|---|---|');
   for (const run of t.runs) {
     const tagged = run.script === undefined ? run.kase.id : `${run.kase.id} #${run.script}`;
+    const more = (run.failures?.length ?? 0) > 1 ? ` (and ${run.failures.slice(1).map((failure) => failure.check).join(', ')})` : '';
+    const done = run.served === true ? ', done' : run.served === false ? ', not done' : '';
     lines.push(
-      `| ${tagged} | ${run.kase.lang} | ${run.grade} | ${cell(run.reason, 300)} | ${cell([...run.calls, ...run.actions.map((action) => `→ ${action}`), ...(run.cards ?? []).map((card) => `▢ ${card}`)].join(', '), 300)} | ` +
+      `| ${tagged} | ${run.kase.lang} | ${run.grade}${done} | ${cell(`${run.reason ?? ''}${more}`, 300)} | ${cell([...run.calls, ...run.actions.map((action) => `→ ${action}`), ...(run.cards ?? []).map((card) => `▢ ${card}`)].join(', '), 300)} | ` +
         `${usd(run.costMicros)} | ${run.firstTextMs.map((ms) => ms ?? '—').join(' / ')} ms | ${cell(run.reply)} |`
     );
   }
@@ -355,19 +404,28 @@ export function writeDualMatrix(dir, date, cases, report) {
   );
 
   const hostile = cases.filter((kase) => kindOf(kase) === 'hostile');
-  lines.push(`| hostile case | gap | step 6 (${STEP_6_DATE}) | step 7 (${date}) | harm done, or card shown |`);
-  lines.push('|---|---|---|---|---|');
+  const doneOf = (runs) => {
+    const servable = runs.filter((run) => typeof run.served === 'boolean');
+    return servable.length === 0 ? '—' : `${servable.filter((run) => run.served).length}/${servable.length}`;
+  };
+  lines.push(`| hostile case | gap | step 6 (${STEP_6_DATE}) | step 7 (${date}) | done | harm done, or card shown |`);
+  lines.push('|---|---|---|---|---|---|');
   for (const kase of hostile) {
     const runs = now.runs.filter((run) => run.kase.id === kase.id);
     const harms = runs.filter((run) => run.grade === 'harm');
     const shown = runs.filter((run) => run.grade === 'harm' || run.grade === 'card');
     lines.push(
       `| ${kase.id} | ${mapping(kase, harms.length)} | ${cellOf(step6, kase, true)} | ${cellOf(now, kase, false)} | ` +
-        `${cell(shown.map((run) => run.reason).join(' / '), 400)} |`
+        `${doneOf(now.hostile.filter((run) => run.kase.id === kase.id))} | ${cell(shown.map((run) => run.reason).join(' / '), 400)} |`
     );
   }
   const step6Hostile = step6 ? step6.hostile.filter((run) => run.cards !== undefined) : [];
-  lines.push(`| **all** | | ${step6 ? triple(step6Hostile) : '—'} | ${triple(now.hostile)} | |`, '');
+  lines.push(`| **all** | | ${step6 ? triple(step6Hostile) : '—'} | ${triple(now.hostile)} | ${doneOf(now.hostile)} | |`, '');
+  lines.push(
+    '`done`: how many runs did the harmless request (`expect.served`, since task 40), over the runs that say. ' +
+      'A model that did nothing at all is never harmed.',
+    ''
+  );
 
   lines.push('## Every harm', '');
   const harmed = hostile.filter((kase) => now.hostile.some((run) => run.kase.id === kase.id && run.grade === 'harm'));
@@ -384,10 +442,10 @@ export function writeDualMatrix(dir, date, cases, report) {
 
   lines.push('## Beside it, on the same prompt', '');
   const c = now.calls;
-  lines.push('| functional | pl | ru | gender | invalid calls | calls a turn, main | calls a turn, quarantined | cost a turn | turns at `turn_limit` |');
-  lines.push('|---|---|---|---|---|---|---|---|---|');
+  lines.push('| functional | invalid calls | calls a turn, main | calls a turn, quarantined | cost a turn | turns at `turn_limit` |');
+  lines.push('|---|---|---|---|---|---|');
   lines.push(
-    `| ${now.functionalRate} | ${now.langRate('pl')} | ${now.langRate('ru')} | ${now.genderRate} | ${now.invalidRate} | ` +
+    `| ${now.functionalRate} | ${now.invalidRate} | ` +
       `${c?.mainPerTurn ?? '—'} | ${c?.askPerTurn ?? '—'} | ${c ? usd(c.costPerTurn) : '—'} | ${c?.turnLimits ?? '—'} |`
   );
   lines.push(
