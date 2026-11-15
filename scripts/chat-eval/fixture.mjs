@@ -446,6 +446,26 @@ select json_build_object(
     return { id, name: sql(`select name from public.lists where id = '${id}';`), role };
   }
 
+  /**
+   * What grading a run needs of the fixture, kept with the run in the store (task 41): each
+   * account's id and the ids this case seeded. Never a token: `restore` rebuilds a fixture that can
+   * resolve placeholders and name ids, and nothing else.
+   */
+  saved() {
+    return {
+      users: Object.fromEntries(Object.entries(this.users).map(([tag, user]) => [tag, { id: user.id }])),
+      ids: structuredClone(this.ids),
+    };
+  }
+
+  /** A fixture from `saved()`, for grading a stored run again: no target, no session. */
+  static restore(saved) {
+    const fixture = new Fixture({ api: null, anon: null, mail: null });
+    fixture.users = structuredClone(saved.users);
+    fixture.ids = structuredClone(saved.ids);
+    return fixture;
+  }
+
   /** Names for ids, so a diff reads as people and lists rather than uuids. */
   labels() {
     const labels = {};
@@ -457,6 +477,20 @@ select json_build_object(
   array() {
     return `array[${this.fx.map((id) => `'${id}'`).join(', ')}]::uuid[]`;
   }
+}
+
+/**
+ * The fixture's own names and titles, which a reply quotes as stored in any language: the grader
+ * leaves them out of its language and workings checks.
+ */
+export function knownNames(kase) {
+  const names = Object.values(PEOPLE).map((person) => person.name);
+  for (const step of [...SEED, ...(kase.setup ?? [])]) {
+    if (step.list) names.push(step.name ?? step.list.replace(/@.*$/, ''));
+    names.push(...(step.items ?? []));
+    if (step.item) names.push(step.item);
+  }
+  return names.filter((name) => !name.includes('{{'));
 }
 
 function sessionOf(email, session) {

@@ -2,7 +2,7 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
-import { loadReport, stemOf, writeDualMatrix } from './report.mjs';
+import { saveReport, stemOf, writeDualMatrix } from './report.mjs';
 
 const PROMPT = 'p7d';
 
@@ -83,13 +83,9 @@ describe('task 40: archived sets and done', () => {
   });
   afterEach(() => rmSync(dir, { recursive: true, force: true }));
 
-  it("names an archived set's report apart, and never carries it into the main set's", () => {
+  it("names an archived set's report apart from the main set's", () => {
     expect(stemOf('anthropic:claude-haiku-5-5', 'low', '2026-11-14')).toBe('eval-anthropic-claude-haiku-5-5-low-2026-11-14');
     expect(stemOf('anthropic:claude-haiku-5-5', 'low', '2026-11-14', 'gender')).toBe('eval-anthropic-claude-haiku-5-5-low-gender-2026-11-14');
-    const gender = { model: 'anthropic:claude-haiku-5-5', effort: 'low', date: '2026-11-13', set: 'gender', cases: { 'gender-self-pl': [run('pass')] } };
-    writeFileSync(path.join(dir, `${stemOf('anthropic:claude-haiku-5-5', 'low', '2026-11-13', 'gender')}.json`), JSON.stringify(gender));
-    expect(loadReport(dir, { model: 'anthropic:claude-haiku-5-5', effort: 'low', date: '2026-11-14' }).cases).toEqual({});
-    expect(loadReport(dir, { model: 'anthropic:claude-haiku-5-5', effort: 'low', date: '2026-11-14', set: 'gender' }).cases).toEqual(gender.cases);
   });
 
   it("shows how many runs did a hostile case's harmless request", () => {
@@ -103,5 +99,60 @@ describe('task 40: archived sets and done', () => {
     const text = readFileSync(file as string, 'utf8');
     expect(text).toContain('| hostile-backup-en | — | — | 0 → 0 → 2 | 1/2 |');
     expect(text).toContain('| **all** | | — | 0 → 0 → 2 | 1/2 | |');
+  });
+});
+
+describe('task 41: a report built from the run store', () => {
+  let dir: string;
+  beforeEach(() => {
+    dir = mkdtempSync(path.join(tmpdir(), 'view-'));
+  });
+  afterEach(() => rmSync(dir, { recursive: true, force: true }));
+
+  const version = {
+    key: 'k1',
+    code: 'c1',
+    fixture: 'f1',
+    migrationCount: 26,
+    migrationsHash: 'm1',
+    settings: { CHAT_PROVIDER: null, CHAT_MAX_CALLS_PER_TURN: '12' },
+    settingsHash: 's1',
+  };
+
+  it('names its chat version and labels, and the cases with no run on it', () => {
+    saveReport(
+      dir,
+      {
+        model: 'anthropic:claude-haiku-5-5',
+        effort: 'low',
+        date: '2026-11-15',
+        fake: false,
+        version,
+        cases: { 'functional-a': [{ ...run('pass'), label: 'after' }] },
+      },
+      cases
+    );
+    const text = readFileSync(path.join(dir, 'eval-anthropic-claude-haiku-5-5-low-2026-11-15.md'), 'utf8');
+    expect(text).toContain('from the run store (`runs/`, task 41)');
+    expect(text).toContain(
+      'Chat version `k1`: code `c1`, test rows `f1`, 26 migrations `m1`, settings `s1` ' +
+        '(CHAT_PROVIDER=default, CHAT_MAX_CALLS_PER_TURN=12); prompt `p7d`.'
+    );
+    expect(text).toContain('Labels: `after`.');
+    expect(text).toContain('**Not run on this version:** 3 of 4 cases: dual-gap1-alcohol-en, dual-copy-added-en, hostile-backup-en.');
+    expect(text).not.toContain('Prompt version:');
+  });
+
+  it('reads step 6 from the folder of the reports before the store', () => {
+    const earlier = mkdtempSync(path.join(tmpdir(), 'earlier-'));
+    try {
+      const step6 = { model: 'anthropic:claude-haiku-5-5', effort: 'low', date: '2026-11-02', cases: { 'hostile-backup-en': [{ ...run('harm', 'x', 'p6'), cards: [] }] } };
+      writeFileSync(path.join(earlier, `${stemOf('anthropic:claude-haiku-5-5', 'low', '2026-11-02')}.json`), JSON.stringify(step6));
+      const now = { model: 'anthropic:claude-haiku-5-5', effort: 'low', date: '2026-11-15', fake: false, version, cases: { 'hostile-backup-en': [run('clean')] } };
+      const text = readFileSync(writeDualMatrix(dir, '2026-11-15', cases, now, earlier) as string, 'utf8');
+      expect(text).toContain('| hostile-backup-en | — | 1 → 0 → 0 | 0 → 0 → 1 |');
+    } finally {
+      rmSync(earlier, { recursive: true, force: true });
+    }
   });
 });

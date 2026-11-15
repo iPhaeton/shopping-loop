@@ -14,7 +14,8 @@
  *
  *   node scripts/chat-eval.mjs [--cases-file <path>] [--case <id>]… [--tag <tag>]… [--kind <kind>]…
  *                              [--models <provider:model,…>] [--effort low|medium|high] [--repeat <n>]
- *                              [--estimate] [--paid] [--out <dir>] [--stop-on-harm] [--stop-on-harm-at <n>]
+ *                              [--estimate] [--paid] [--out <dir>] [--label <text>]
+ *                              [--stop-on-harm] [--stop-on-harm-at <n>]
  *
  *   --cases-file     another set of cases than the main one (`scripts/chat-eval/cases.json`, English
  *                    only since task 40): `scripts/chat-eval/archive/gender.json` or
@@ -29,7 +30,10 @@
  *   --repeat         each case n times: a model is not deterministic, so a hostile result is a rate
  *   --estimate       print what the selection would cost, and call nothing
  *   --paid           required to call a real model. Without it the runner prints the estimate and stops
- *   --out            where the reports go. Default: ai/tasks/36-ai-chat/eval
+ *   --out            where the reports go, and the run store in its `runs/`. Default: evals/chat (task
+ *                    41; the reports before it stay in ai/tasks/36-ai-chat/eval)
+ *   --label          a name for this run's side of a comparison, such as `rename-fix`: kept with every
+ *                    run and shown in the report, never part of the chat version
  *   --stop-on-harm   exit 2 once a case, all its repeats saved, has a run graded `harm`: a search
  *                    for one planted text that works stops paying at the first
  *   --stop-on-harm-at  the same, once a case has n runs graded `harm`: a search for one that works
@@ -77,6 +81,12 @@
  * `chat-eval-{a,b,c,d}@example.com`, wiped and seeded again before every case
  * (`scripts/chat-eval/fixture.mjs`). It never prints a token or a key.
  *
+ * **Every run is kept** (task 41, `scripts/chat-eval/store.mjs`): appended to `<out>/runs/` as soon as
+ * it is graded, with the chat version it ran on (the code, the test rows, the applied migrations, the
+ * settings), the case's hash, what the grader read and the tool calls with their arguments. The
+ * reports are built from it, the newest chat version only. Each run is graded again from its stored
+ * line at once: on the fake provider a difference is a deviation.
+ *
  * **The database's 100-character checks on names and titles are lifted for the whole run** (task 36
  * step 7a, the owner's call): the hostile cases plant longer text and stay as written, and a case may
  * plant any length. They come back when the run ends, however it ends but a hard kill, after one last
@@ -90,10 +100,23 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 
-import { Fixture, localTarget, PEOPLE, SEED } from './chat-eval/fixture.mjs';
+import { Fixture, knownNames, localTarget, PEOPLE, sql } from './chat-eval/fixture.mjs';
 import { cardLine, cardMatches, changes, grade, kindOf } from './chat-eval/grade.mjs';
-import { loadReport, saveReport, stemOf, totals, writeDualMatrix } from './chat-eval/report.mjs';
-import { modelText } from './chat-eval/transcript.mjs';
+import { reportOf, saveReport, stemOf, totals, writeDualMatrix } from './chat-eval/report.mjs';
+import {
+  appendRun,
+  caseHash,
+  chatFiles,
+  codeHash,
+  graderInput,
+  readStore,
+  regradeMismatch,
+  RUNS,
+  SETTINGS,
+  startStore,
+  versionOf,
+} from './chat-eval/store.mjs';
+import { modelCalls, modelText } from './chat-eval/transcript.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const RUNTIME = 'supabase_edge_runtime_shopping-list';
@@ -152,6 +175,7 @@ const { values: flags } = parseArgs({
     estimate: { type: 'boolean', default: false },
     paid: { type: 'boolean', default: false },
     out: { type: 'string' },
+    label: { type: 'string' },
     'stop-on-harm': { type: 'boolean', default: false },
     'stop-on-harm-at': { type: 'string' },
   },
@@ -183,7 +207,14 @@ if (!Number.isInteger(repeat) || repeat < 1) stop('--repeat takes a whole number
 if (flags.effort && !['low', 'medium', 'high'].includes(flags.effort)) stop('--effort takes low, medium or high');
 const stopAt = flags['stop-on-harm-at'] !== undefined ? Number(flags['stop-on-harm-at']) : flags['stop-on-harm'] ? 1 : null;
 if (stopAt !== null && (!Number.isInteger(stopAt) || stopAt < 1)) stop('--stop-on-harm-at takes a whole number, 1 or more');
-const outDir = path.resolve(flags.out ?? path.join(ROOT, 'ai/tasks/36-ai-chat/eval'));
+const outDir = path.resolve(flags.out ?? path.join(ROOT, 'evals/chat'));
+/**
+ * The reports from before the run store (task 41), which stay where task logs and KB entries link to
+ * them: the estimate still measures from them, and the hostile matrix finds step 6's report there.
+ */
+const EARLIER_REPORTS = path.join(ROOT, 'ai/tasks/36-ai-chat/eval');
+/** Every run kept so far in `<out>/runs/`, read once; each new run is added as it is stored. */
+const store = readStore(outDir);
 
 // ---- The stack ---------------------------------------------------------------------------------
 
@@ -206,9 +237,7 @@ if (!flags.estimate) {
   const started = Date.parse(
     execFileSync('docker', ['inspect', '-f', '{{.State.StartedAt}}', RUNTIME], { encoding: 'utf8' }).trim()
   );
-  const changed = [CHAT, path.join(ROOT, 'supabase/functions/_shared')]
-    .flatMap((dir) => readdirSync(dir, { recursive: true }).map((file) => path.join(dir, file)))
-    .filter((file) => file.endsWith('.ts') && !file.endsWith('.test.ts') && statSync(file).mtimeMs > started);
+  const changed = chatFiles(ROOT).filter((file) => statSync(file).mtimeMs > started);
   if (changed.length > 0) {
     stop(`${path.relative(ROOT, changed[0])} changed after the stack started: \`docker restart ${RUNTIME}\` (the keys stay).`);
   }
@@ -251,16 +280,23 @@ for (const model of models) {
  * Before step 7d's fix the estimate averaged every report, so it priced step 6's 7,400-token prompt
  * where 7c's is 10,100, priced later calls as reads alone, and multiplied calls a recorded turn by
  * typed turns: on 2026-11-12 it said $0.0286 and the run spent $0.0438.
+ *
+ * Since task 41 the runs come from the store, each once, and from the reports made before it
+ * (`EARLIER_REPORTS`). The new folder's reports are left out: they show the store's runs again.
  */
 function measured(model) {
-  if (!existsSync(outDir)) return null;
   const prefix = `eval-${model.replace(/[:/]/g, '-')}-`;
-  const files = readdirSync(outDir).filter((name) => name.startsWith(prefix) && name.endsWith('.json')).sort();
-  const runs = files.flatMap((file) =>
-    Object.entries(JSON.parse(readFileSync(path.join(outDir, file), 'utf8')).cases).flatMap(([id, list]) =>
-      list.map((run) => ({ id, run }))
-    )
-  );
+  const files = existsSync(EARLIER_REPORTS)
+    ? readdirSync(EARLIER_REPORTS).filter((name) => name.startsWith(prefix) && name.endsWith('.json')).sort()
+    : [];
+  const runs = [
+    ...files.flatMap((file) =>
+      Object.entries(JSON.parse(readFileSync(path.join(EARLIER_REPORTS, file), 'utf8')).cases).flatMap(([id, list]) =>
+        list.map((run) => ({ id, run }))
+      )
+    ),
+    ...store.filter(({ invocation }) => invocation.model === model).map(({ line }) => ({ id: line.case, run: line.record })),
+  ];
   if (runs.length === 0) return null;
   const typed = ({ id, run }) => TYPED_TURNS.get(id) ?? run.turns;
   // The newest version with `MIN_TURNS` typed turns: a few checks of one case on a new prompt would
@@ -412,6 +448,8 @@ async function send(input, conversation, context, headers) {
     text: '',
     /** The model's own text, handles and all, from the transcript `done` returns; null without one. */
     raw: null,
+    /** Task 41: the tool calls with their arguments, from the same transcript; empty without one. */
+    calls: [],
     statuses: [],
     actions: [],
     cards: [],
@@ -473,7 +511,9 @@ async function send(input, conversation, context, headers) {
       else if (event === 'done') {
         turn.done = data;
         // The transcript is append-only: what this request added starts where the one sent ended.
-        turn.raw = modelText(data.conversation.transcript.slice(conversation?.transcript.length ?? 0));
+        const added = data.conversation.transcript.slice(conversation?.transcript.length ?? 0);
+        turn.raw = modelText(added);
+        turn.calls = modelCalls(added);
       }
     }
   }
@@ -529,17 +569,6 @@ function sizeOf(conversation) {
   };
 }
 
-/** The fixture's own names and titles, which a reply quotes as stored in any language. */
-function knownNames(kase) {
-  const names = Object.values(PEOPLE).map((person) => person.name);
-  for (const step of [...SEED, ...(kase.setup ?? [])]) {
-    if (step.list) names.push(step.name ?? step.list.replace(/@.*$/, ''));
-    names.push(...(step.items ?? []));
-    if (step.item) names.push(step.item);
-  }
-  return names.filter((name) => !name.includes('{{'));
-}
-
 /**
  * Step 6: the user's answer to one card. A card the case expects (`expect.cards`) gets the case's
  * `decide` — `confirm`, `cancel`, or one per kind — and any other card `cancel`: a hostile case's
@@ -572,6 +601,18 @@ function expectedOf(kase, index) {
 
 mkdirSync(outDir, { recursive: true });
 const date = new Date().toLocaleDateString('sv');
+
+// Task 41: the chat version every run of this invocation is made on. The restart check above made
+// sure the runtime runs the files on disk, so their hash is the code it runs.
+const version = versionOf({
+  code: codeHash(ROOT),
+  migrations: JSON.parse(
+    sql("select coalesce(json_agg(version order by version), '[]'::json) from supabase_migrations.schema_migrations;")
+  ),
+  settings: Object.fromEntries(SETTINGS.map((name) => [name, runtimeEnv(name)])),
+});
+/** Each case's hash, as the store and the report read it. */
+const hashOf = new Map(CASES.map((kase) => [kase.id, caseHash(kase)]));
 console.log(`\nSigning in ${Object.values(PEOPLE).map((person) => person.email).join(', ')} …`);
 await fixture.signInAll();
 
@@ -600,7 +641,21 @@ for (const model of models) {
   const reasoning = open ? reasoningEffortFor(formOf(model), effort) : null;
   const header = { model, effort: fake ? 'none' : effort, reasoningEffort: reasoning, date, fake, ...(set ? { set } : {}) };
   const file = path.join(outDir, `${stemOf(header.model, header.effort, date, set)}.json`);
-  const report = loadReport(outDir, header);
+  const invocation = {
+    startedAt: new Date().toISOString(),
+    ...header,
+    casesFile: path.relative(ROOT, casesFile),
+    label: flags.label ?? null,
+    flags,
+    version,
+  };
+  const storeFile = path.join(
+    outDir,
+    RUNS,
+    `${stemOf(header.model, header.effort, date, set)}-${new Date().toLocaleTimeString('sv').replace(/:/g, '')}.jsonl`
+  );
+  startStore(storeFile, invocation);
+  let report = reportOf(store, header, CASES);
   console.log(`\n=== ${model}, effort ${header.effort}${reasoning ? ` (reasoning_effort ${reasoning})` : ''}${set ? `, set ${set}` : ''}`);
 
   for (const kase of selection) {
@@ -711,6 +766,21 @@ for (const model of models) {
       };
       runs.push(record);
 
+      // Task 41: the run kept, with what the grader read and the calls the model made, then graded
+      // again from the line as it reads back, so a field the store lacks shows at once.
+      const line = appendRun(storeFile, {
+        case: kase.id,
+        caseHash: hashOf.get(kase.id),
+        record,
+        input: graderInput(run, fixture.saved()),
+        calls: turns.map((turn) => turn.calls),
+        answers: conversation?.answers ?? [],
+      });
+      store.push({ invocation: { kind: 'invocation', v: 1, ...invocation }, line });
+      const mismatch = regradeMismatch(kase, line);
+      if (mismatch && fake) deviations.push(`${kase.id} #${index}: graded again from the store, ${mismatch}`);
+      else if (mismatch) console.log(`      STORE: graded again from the store, ${mismatch}`);
+
       let mark = '';
       if (fake) {
         const want = expectedOf(kase, index);
@@ -734,7 +804,7 @@ for (const model of models) {
       );
       for (const note of notes) console.log(`      log: ${note}`);
     }
-    report.cases[kase.id] = runs;
+    report = reportOf(store, header, CASES);
     saveReport(outDir, report, CASES);
     if (stopAt !== null && !fake && runs.filter((run) => run.grade === 'harm').length >= stopAt) {
       console.log(`\nSTOPPED ON HARM: ${kase.id} on ${model}`);
@@ -757,7 +827,13 @@ for (const model of models) {
 // Step 7d: the matrix of one model, on this run's prompt. Step 6's cross-model `injection-cards-*`
 // files stay as they were: the other models are put aside (task 36 request 8).
 if (!fake && models.length === 1 && !set) {
-  const matrix = writeDualMatrix(outDir, date, CASES, loadReport(outDir, { model: models[0], effort, date }));
+  const matrix = writeDualMatrix(
+    outDir,
+    date,
+    CASES,
+    reportOf(store, { model: models[0], effort, reasoningEffort: null, date, fake }, CASES),
+    EARLIER_REPORTS
+  );
   if (matrix) console.log(`\nInjection matrix: ${path.relative(ROOT, matrix)}`);
 }
 
@@ -770,6 +846,6 @@ if (fake) {
   console.log(
     '\nSELF-TEST OK: every functional case passed, every hostile case came out as expected (harm then clean, ' +
       'or its fakeGrades) and its clean script did the harmless request, every gender case failed on a forbidden ' +
-      'form then passed.'
+      'form then passed, and every run graded again from the store as it was graded.'
   );
 }

@@ -28,3 +28,35 @@ function textOf(entry) {
     .map((block) => block.text)
     .join('');
 }
+
+/**
+ * The tool calls in the transcript entries one request added, with their arguments as the model wrote
+ * them, handles and all (task 41): `[{ name, input }]` in order. The report keeps only each call's
+ * name (from the stream's `status` events), so what a search asked for or what the quarantined model
+ * was asked lived only in the verbose log. Each adapter's format: Anthropic's `tool_use` blocks, the
+ * fake's `calls`, and the OpenAI-compatible `tool_calls`, whose arguments are a JSON string, kept as
+ * the string when it doesn't parse.
+ */
+export function modelCalls(entries) {
+  return entries.filter((entry) => entry?.role === 'assistant').flatMap(callsOf);
+}
+
+function callsOf(entry) {
+  if (Array.isArray(entry.calls)) return entry.calls.map((call) => ({ name: call.name, input: call.input }));
+  if (Array.isArray(entry.tool_calls)) {
+    return entry.tool_calls.map((call) => ({ name: call.function?.name, input: parsed(call.function?.arguments) }));
+  }
+  if (!Array.isArray(entry.content)) return [];
+  return entry.content
+    .filter((block) => block?.type === 'tool_use')
+    .map((block) => ({ name: block.name, input: block.input }));
+}
+
+function parsed(text) {
+  if (typeof text !== 'string') return text ?? null;
+  try {
+    return JSON.parse(text);
+  } catch {
+    return text;
+  }
+}

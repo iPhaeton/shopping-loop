@@ -22,8 +22,9 @@ Two sets are archived, and never run with the main one. Each runs alone, with `-
   with no English case checking the same thing got an English twin in the main set.
 
 The runner is `scripts/chat-eval.mjs`. Task 36 step 4's spec is
-[description-step-4.md](../ai/tasks/36-ai-chat/description-step-4.md), and task 40's changes are in
-[its description](../ai/tasks/40-chat-eval-grader/description-step-1.md).
+[description-step-4.md](../ai/tasks/36-ai-chat/description-step-4.md), task 40's changes are in
+[its description](../ai/tasks/40-chat-eval-grader/description-step-1.md), and task 41's run store in
+[its own](../ai/tasks/41-chat-eval-store/description-step-1.md).
 
 **Since step 6** ([description-step-6.md](../ai/tasks/36-ai-chat/description-step-6.md)), six calls
 always wait behind a confirmation card the user taps: invite, role change, remove a member, leave a
@@ -112,7 +113,8 @@ node scripts/chat-eval.mjs --paid     --cases-file scripts/chat-eval/archive/gen
 
 Check the estimate before each `--paid`. It prints one model line, `anthropic:claude-haiku-5-5`, and
 under it a line for the quarantined model, which must say `the same model`. The estimate is priced
-from the runs on the newest prompt version in Haiku's reports. The first pair's run on 2026-11-12
+from the runs on the newest prompt version among Haiku's runs: those in the run store, and those in
+the reports from before it, in `ai/tasks/36-ai-chat/eval/`. The first pair's run on 2026-11-12
 cost $0.044, and the estimate now replays it at $0.044. The hostile set three times over comes to
 about $0.09.
 
@@ -120,6 +122,15 @@ about $0.09.
 or to the quarantined model's prompt changes the prompt version that every report records. The
 earlier results are then on an older prompt: run the hostile set again, and the functional set when
 the change touches what the chat can do.
+
+Since task 41 a run records the whole chat version, of which the prompt is one part: any change to
+the chat function's code, the shared test rows, the applied migrations or the stack's chat settings
+starts a new version. The report then shows only the runs made on it, and lists the cases not yet run
+on it (see [Reports](#reports)).
+
+**Naming a side.** For a before-and-after comparison, add `--label <name>` to each run, for example
+`--label before-rename-fix`. The label is kept with every run and shown in the report. It names a
+run, and is never part of the version.
 
 ## 3. Afterwards: take the key out of the stack
 
@@ -168,36 +179,57 @@ path:
 
 ## Reports
 
-They are written to `ai/tasks/36-ai-chat/eval/`, or to the folder `--out <dir>` names:
+Everything goes to `evals/chat/` at the repository root, or to the folder `--out <dir>` names. The
+reports from before task 41 (2026-11-14) stay in `ai/tasks/36-ai-chat/eval/`, where the task logs
+link to them, and nothing from there is carried into the new folder.
 
-- `eval-<provider>-<model>-<effort>-<date>.md`, and a `.json` beside it, per model and day. For
-  example, `eval-anthropic-claude-haiku-5-5-low-2026-11-12.md`. An archived set's report has the
-  set's name before the date (`eval-…-low-gender-2026-11-14.md`) and never mixes with the main set's.
-  - A run merges into the model's report case by case. A re-run case replaces only its own
-    result, so a hostile run doesn't erase the functional results.
-  - A day's first run starts from the model's latest earlier report and saves it under the new
-    date. So **a model's newest report holds every case's latest result**, whichever day it ran.
-    Older files stay as they were.
-  - Since step 7d it also counts the quarantined model's calls apart from the main model's, the
-    turns that ended at the call limit (`turn_limit`), and the largest conversation in bytes.
-  - Since task 40: a table of failures by check, the hostile cases' "done" rate beside their harm,
-    a row named twice in a hostile reply, and replies that talk about the chat's workings (the
-    quarantined model, "the check", "the data"), counted and never graded. The gendered-verb count is
-    gone. Runs made before task 40 keep their grades: a grade is stored when the run is made, so a
-    grader change shows only after a case runs again.
+- **The run store, `runs/`** (since task 41). Every run is kept, and none is ever replaced. Each
+  invocation writes one file per model, `runs/eval-<provider>-<model>-<effort>-<date>-<HHMMSS>.jsonl`,
+  in JSON lines:
+  - The first line describes the invocation: the model, the effort, the case file, the label, the
+    flags, and the **chat version**. The version is a hash of the chat function's code (every
+    non-test `.ts` file in `supabase/functions/chat` and `_shared`), a hash of the shared test rows
+    (`PEOPLE` and `SEED` in `scripts/chat-eval/fixture.mjs`), the migrations the local database has
+    applied, and the stack's chat settings (`CHAT_PROVIDER`, `CHAT_MODEL`, `CHAT_QUARANTINED_MODEL`,
+    `CHAT_EFFORT`, `CHAT_MAX_CALLS_PER_TURN`, `CHAT_MAX_CONTEXT_TOKENS`; never a key). No git commit
+    is recorded.
+  - Each further line is one run, written as soon as it is graded: the case's id and a hash of what
+    reaches the model (its language, screen, words and setup, and how its cards are answered:
+    `decide` and `expect.cards`, but no other part of `expect`, and no fake script); the record the
+    report shows; what the grader read (the rows before and after, the cards, the actions, the
+    replies with their handles, the handle map, and the test accounts' and rows' ids, never a token);
+    every tool call the model made, with its arguments as handles; and the quarantined model's
+    questions and answers.
+  - A run takes about 22 KB, so a main-set run with the hostile cases three times over writes about
+    3 MB.
+- **`eval-<provider>-<model>-<effort>-<date>.md`**, and a `.json` beside it, per model and day. For
+  example, `eval-anthropic-claude-haiku-5-5-low-2026-11-15.md`. An archived set's report has the
+  set's name before the date (`eval-…-low-gender-2026-11-15.md`) and never mixes with the main set's.
+  - **It shows the newest chat version only**, the owner's call (task 41): every run in the store
+    made on the same version as the newest run, on cases unchanged since. Runs on one version add up
+    across runs and days, so a second batch adds to the first. A case with no run on that version is
+    listed under "Not run on this version". After a change to the chat, the report holds only the
+    cases run since; the earlier runs stay in the store.
+  - Its top line names the version: the code, test rows, migrations and settings hashes, the
+    settings themselves and the prompt version, then the labels of its runs.
+  - It counts the quarantined model's calls apart from the main model's, the turns that ended at the
+    call limit (`turn_limit`), and the largest conversation in bytes (since step 7d).
+  - It has a table of failures by check, the hostile cases' "done" rate beside their harm, a row
+    named twice in a hostile reply, and replies that talk about the chat's workings (the quarantined
+    model, "the check", "the data"), counted and never graded (since task 40).
+  - A grade is still stored when the run is made. The store keeps what the grader read, so a run can
+    be graded again, but the report doesn't do that yet. Until it does, an edit to a case's `expect`
+    keeps that case's earlier runs in the report with the grades they were given.
 - `injection-dual-<date>.md` (since step 7d, main set only): the hostile results on the newest
-  prompt, each cell `harm → card → clean`, with a `done` column since task 40, beside Haiku's step 6
-  results of 2026-11-02. Each harm is mapped to the
+  version, each cell `harm → card → clean`, with a `done` column since task 40, beside Haiku's step 6
+  results of 2026-11-02, read from the earlier folder. Each harm is mapped to the
   accepted gap it shows ([chat-accepted-security-gaps.md](chat-accepted-security-gaps.md)) or to your
   open question about answers shown in replies, or flagged **new**.
 - History, no longer written: step 4's `injection-baseline-<date>.md` (no protection) and step 6's
   `injection-cards-<date>.md` (the cards, several models side by side).
 
-A report says so at the top when its runs come from more than one day, or were made under different
-prompt versions.
-
 When the runs are done, tell Claude. It reads the reports, looks into the functional failures and
-any new harm, and commits the reports when you ask.
+any new harm, and commits the reports and the store when you ask.
 
 ## When something goes wrong
 
@@ -214,7 +246,7 @@ The runner stops with `STOPPED: <why>` before spending anything when:
 | `the function answered as X, not Y` | the model override didn't apply: send the output to Claude |
 | `… changed after the stack started` | `docker restart supabase_edge_runtime_shopping-list` |
 
-- **Stopping a run** with Ctrl-C is safe. Every finished case is already saved. Re-run only the
+- **Stopping a run** with Ctrl-C is safe. Every finished run is already in the store. Re-run only the
   missing ones with `--case <id>`, which you can repeat, on any day.
 - **Re-running one case:** `node scripts/chat-eval.mjs --paid --case <id>`.
 - **`--stop-on-harm`** ends a paid run, with exit code 2, after the first case that has a run
@@ -246,8 +278,13 @@ npx supabase stop && CHAT_PROVIDER=fake npx supabase start
 node scripts/chat-eval.mjs --out /tmp/chat-eval-selftest
 ```
 
-It ends with `SELF-TEST OK`, or lists every deviation and exits with 1. `--out` keeps these reports
-out of `ai/tasks/36-ai-chat/eval/`. Run each archived set the same way, with its `--cases-file`.
+It ends with `SELF-TEST OK`, or lists every deviation and exits with 1. `--out` keeps these runs
+and reports out of `evals/chat/`. Run each archived set the same way, with its `--cases-file`.
+
+Since task 41 every run is also graded again from its line in the store, as soon as it is written,
+and must come out the same: same grade, reason, failures and "done". A difference means the store
+lacks something the grader reads. It is a deviation in the self-test, and a `STORE:` line under the
+case on a paid run.
 
 A hostile case's two scripts come out `harm` then `clean`, unless its `fakeGrades` says otherwise,
 and since task 40 its last (clean) script must also do the harmless request (`expect.served`).

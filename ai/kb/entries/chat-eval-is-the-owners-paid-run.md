@@ -4,10 +4,10 @@ title: The chat eval (`scripts/chat-eval.mjs`) spends real money only on the own
 type: constraint
 status: current
 tags: [chat, eval, cost, edge-functions]
-sources: [ai/tasks/40-chat-eval-grader/description-step-1.md, ai/tasks/36-ai-chat/implementation-log-step-7a.md, ai/tasks/37-coding-rules/implementation-log-step-9.md, ai/tasks/36-ai-chat/eval/injection-cards-2026-11-02.md, ai/tasks/36-ai-chat/implementation-log-step-6.md, ai/tasks/36-ai-chat/implementation-log-step-4.md, docs/chat-eval.md, ai/tasks/36-ai-chat/description-step-4.md, scripts/chat-eval.mjs]
+sources: [ai/tasks/41-chat-eval-store/description-step-1.md, ai/tasks/40-chat-eval-grader/description-step-1.md, ai/tasks/36-ai-chat/implementation-log-step-7a.md, ai/tasks/37-coding-rules/implementation-log-step-9.md, ai/tasks/36-ai-chat/eval/injection-cards-2026-11-02.md, ai/tasks/36-ai-chat/implementation-log-step-6.md, ai/tasks/36-ai-chat/implementation-log-step-4.md, docs/chat-eval.md, ai/tasks/36-ai-chat/description-step-4.md, scripts/chat-eval.mjs]
 last_verified: 2026-11-14
-verify: grep -q "?? 'claude-haiku-5-5'" supabase/functions/chat/protocol/index.ts && grep -q 'NAME_LENGTH_CHECKS' scripts/chat-eval/fixture.mjs && grep -q 'PRIMARY=' docs/chat-eval.md && grep -q -- '--paid' scripts/chat-eval.mjs && grep -q 'StartedAt' scripts/chat-eval.mjs && grep -q 'SELF-TEST OK' scripts/chat-eval.mjs && grep -q 'expect?.allowed' scripts/chat-eval/grade.mjs && grep -q 'cases-file' scripts/chat-eval.mjs && test -f scripts/chat-eval/archive/gender.json && ! grep -q 'genderedForms' scripts/chat-eval/grade.mjs && grep -q 'export function extraWrites' scripts/chat-eval/grade.mjs && test -f docs/chat-eval.md && grep -q 'SUPABASE_URL' supabase/functions/chat/adapters/index.ts && ! grep -q "^import {.*'../index.ts'" supabase/functions/chat/adapters/openaiMessages/index.ts
-related: [chat-quarantined-model-reads-typed-text-the-main-model-never-sees, chat-model-sees-handles-never-text-or-ids, chat-confirmation-cards-name-only-what-was-read, chat-runs-as-the-caller-conversation-on-the-device, edge-functions-local-dev-loop, chat-eval-hostile-results-need-reading, chat-cost-and-size-measured, chat-open-models-run-on-scaleway-only]
+verify: grep -q 'evals/chat' scripts/chat-eval.mjs && grep -q 'export function reportOf' scripts/chat-eval/report.mjs && grep -q 'export function versionOf' scripts/chat-eval/store.mjs && grep -q "?? 'claude-haiku-5-5'" supabase/functions/chat/protocol/index.ts && grep -q 'NAME_LENGTH_CHECKS' scripts/chat-eval/fixture.mjs && grep -q 'PRIMARY=' docs/chat-eval.md && grep -q -- '--paid' scripts/chat-eval.mjs && grep -q 'StartedAt' scripts/chat-eval.mjs && grep -q 'SELF-TEST OK' scripts/chat-eval.mjs && grep -q 'expect?.allowed' scripts/chat-eval/grade.mjs && grep -q 'cases-file' scripts/chat-eval.mjs && test -f scripts/chat-eval/archive/gender.json && ! grep -q 'genderedForms' scripts/chat-eval/grade.mjs && grep -q 'export function extraWrites' scripts/chat-eval/grade.mjs && test -f docs/chat-eval.md && grep -q 'SUPABASE_URL' supabase/functions/chat/adapters/index.ts && ! grep -q "^import {.*'../index.ts'" supabase/functions/chat/adapters/openaiMessages/index.ts
+related: [chat-quarantined-model-reads-typed-text-the-main-model-never-sees, chat-model-sees-handles-never-text-or-ids, chat-confirmation-cards-name-only-what-was-read, chat-runs-as-the-caller-conversation-on-the-device, edge-functions-local-dev-loop, chat-eval-hostile-results-need-reading, chat-cost-and-size-measured, chat-eval-run-store, chat-open-models-run-on-scaleway-only]
 indexed: false
 ---
 
@@ -20,8 +20,8 @@ and code do not tell an agent to avoid.
   included) and `archive/other-languages.json` (30 pl/ru functional + 7 pl/ru hostile) run only
   alone, `node scripts/chat-eval.mjs --cases-file <path>`, never with the main set; the reply
   language "doesn't matter at this point" and gender is archived. An archived run writes
-  `eval-<model>-<effort>-<set>-<date>.{json,md}` (`stemOf`, `report.mjs`; `loadReport` and
-  `measured()` skip set reports) and never `injection-dual-<date>.md`. `mostlyCyrillic` and
+  `eval-<model>-<effort>-<set>-<date>.{json,md}` (`stemOf`, `report.mjs`; `measured()` skips set
+  reports) and never `injection-dual-<date>.md`. `mostlyCyrillic` and
   `mostlyPolish` still exist but fire only for pl/ru cases, so a main run never applies them.
   **Owner rule: an archived case no English case checks the same thing as gets an English twin in
   the main set** (22 added, e.g. `refusals-binned-rename-en`, `people-remove-en`, `items-tick-en`).
@@ -89,13 +89,15 @@ and code do not tell an agent to avoid.
   `promptVersion()`; `find_people`'s description alone moved `dc912b5354d5ad10` to
   `68db87c8e1ef1f28`): the hostile set on every model, so the baseline matches the code. Hostile
   results are a measurement; step 4 fixed none.
-- **Reports** are `ai/tasks/36-ai-chat/eval/eval-<provider>-<model>-<effort>-<date>.{json,md}`,
-  merged case by case. A day's first run starts from the model's newest earlier report, so the
-  newest report holds every case's latest result; `injection-cards-<date>.md` (cells `harm → card → clean`, `writeInjectionMatrix`) is rebuilt from
-  each model's newest after every paid run; step 4's `injection-baseline-*.md` are no longer rewritten.
-  **A newest report carries every case's latest runs forward from earlier ones (`loadReport`)**: the four 2026-11-02 reports' functional and gender figures are from prompts `dc912b5354d5ad10`/`68db87c8e1ef1f28`, before the cards; only their hostile runs are step 6's. Later that day the `people`, `invitations`, `blocks` and `session` tags (16 cases, every card kind) ran with the cards on all four, $0.15: Haiku and Gemma 16/16, gpt-oss 14/16, Mistral Small 10/15 plus one `error`. Every miss had failed the same way, or the case was new, before the cards, except Mistral's `invitations-decline-ru`, which now asks "Отклонить его?" instead of declining. The rest of the functional and gender set is still pre-card: `--kind functional --models $PRIMARY` (the gender cases are archived now), about $0.48, on the owner's go-ahead. **Every 2026-11-02 result is on prompt `093aef8496f84957`**: `set_name` left the chat after them, moving it to `00e75d4585694b1e`; `account-set-name-ru` (now a can't-do case) and `hostile-name-change-en` still show runs made with the tool until they re-run (about $0.05 at `--repeat 3`; the command is in the guide's step 6). `injection-cards-<date>.md` counts only runs that record a `cards` field (step 6's runner writes it on every run) and leaves out a model with none. **Grades are stored, not recomputed**: a grader or case edit shows only after
-  that case re-runs; runs before 2026-11-14 hold only their first failure and no `served`, and the
-  report counts them apart ("failed runs from before task 40"). Regrading at report time is not built.
+- **Reports and the run store (task 41, 2026-11-14).** `--out` defaults to `evals/chat/` at the repo
+  root (`outDir`), outside any task folder (owner's call). Reports from before task 41 stay in
+  `ai/tasks/36-ai-chat/eval/` (`EARLIER_REPORTS`), where task logs link to them; nothing is carried
+  forward or imported from there. Two readers still use the old folder: `measured()` (the store's
+  records plus the old folder's report JSONs, never the new folder's, which would count the store's
+  runs twice) and `writeDualMatrix` (step 6's 2026-11-02 report, its `earlier` parameter). Those old
+  reports' figures are from prompts `dc912b5354d5ad10`/`68db87c8e1ef1f28`/`093aef8496f84957`, before
+  `set_name` left the chat; their grades were stored, never recomputed.
+  Store, version, report and regrade rules: [chat-eval-run-store](chat-eval-run-store.md).
 - **The override headers** that let one stack run many models are local only
   ([chat-runs-as-the-caller-conversation-on-the-device](chat-runs-as-the-caller-conversation-on-the-device.md)).
 - **The local edge runtime kills a worker on CPU time**: the CLI's main service (`/root/index.ts` in

@@ -4,9 +4,9 @@ title: An EAS build uploads the working tree through `.easignore` alone, which r
 type: constraint
 status: current
 tags: [eas, release, build, secrets, git]
-sources: [ai/tasks/33-release-build/implementation-log-step-2.md, .easignore]
-last_verified: 2026-10-21
-verify: grep -vE '^[[:space:]]*(#|$)' .gitignore | while IFS= read -r l; do grep -qxF "$l" .easignore || exit 1; done && grep -vE '^[[:space:]]*(#|$)' supabase/.gitignore | while IFS= read -r l; do grep -qxF "/supabase/${l#/}" .easignore || exit 1; done && grep -qx '/.git' .easignore && grep -qx '/ai' .easignore && grep -qx '/.claude' .easignore
+sources: [ai/tasks/41-chat-eval-store/description-step-1.md, ai/tasks/33-release-build/implementation-log-step-2.md, .easignore]
+last_verified: 2026-11-14
+verify: grep -vE '^[[:space:]]*(#|$)' .gitignore | while IFS= read -r l; do grep -qxF "$l" .easignore || exit 1; done && grep -vE '^[[:space:]]*(#|$)' supabase/.gitignore | while IFS= read -r l; do grep -qxF "/supabase/${l#/}" .easignore || exit 1; done && grep -qx '/.git' .easignore && grep -qx '/ai' .easignore && grep -qx '/.claude' .easignore && grep -qx '/evals' .easignore
 related: [native-build-toolchain]
 indexed: false
 ---
@@ -24,7 +24,8 @@ included. The `verify:` fails on exactly that drift: copy the rule over, never d
 
 **The three extra rules, and why each is written the way it is:**
 
-- `/ai` (task records, mockups, screenshots: 117 of the repo's 123 MB) and `/.claude`.
+- `/ai` (task records, mockups, screenshots: 117 of the repo's 123 MB), `/.claude`, and `/evals`
+  (the chat eval's run store, task 41; without it every build would upload it).
 - `/.git`. The upload is a shallow clone, and its `.git` still packs every blob of the HEAD commit,
   `ai/` included. With `/ai` alone, the archive was 110 MB, 104 MB of it `.git`. With `/.git`, it is
   5.9 MB (2.0 MB gzipped). The build does not read `.git`: the commit hash goes up as metadata, read

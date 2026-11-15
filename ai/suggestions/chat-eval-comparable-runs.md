@@ -1,7 +1,9 @@
 # Suggestion — making chat eval runs comparable across chat versions
 
 **Status:** proposal, not an approved step. Adopting any part of it needs a new
-`ai/tasks/<n>/description-step-<n>.md` first.
+`ai/tasks/<n>/description-step-<n>.md` first. Items 1 to 4 were adopted and built in task 41
+([ai/tasks/41-chat-eval-store/](../tasks/41-chat-eval-store/), 2026-11-14), with the report showing the
+newest chat version only (the owner's call). Items 5 to 9 are still proposals.
 
 **Date:** 2026-11-14
 

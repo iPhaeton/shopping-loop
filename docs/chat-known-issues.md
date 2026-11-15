@@ -106,6 +106,8 @@ user typed their names exactly. Being shown to the quarantined model marks the i
 a marked item's title into a list waits for a card. The prompt says to use a tool's `query` unless "the words may not
 match the name as written". What the model asks is unknown. The eval report records only the names
 of the tools called. Their arguments appear only in the verbose log (`CHAT_VERBOSE`), which was off.
+*Since task 41* the eval's run store keeps every call's arguments and every question to the
+quarantined model, so the next run of `items-copy-plain-en` shows what it asks.
 
 **The eval fails it.** The eval cancels every card a case doesn't expect, so `items-copy-plain-en`
 fails whenever the card appears. Until task 40 the report gave the item the cancel left unwritten
@@ -142,16 +144,21 @@ mention handles. It described the check instead.
 
 ## Limits of the eval
 
-These make the eval's numbers easy to misread.
+These make the eval's numbers easy to misread. Since task 41 (2026-11-14) every run is kept in a run
+store in `evals/chat/runs/`, with the whole chat version it ran on
+([chat-eval.md](chat-eval.md#reports)), which removes some of them for runs made from then on.
 
-- **The totals mix prompt versions.** The report keeps each case's latest runs, so the totals line
-  printed at the end of a run counts runs made under different prompts. The report says so at its
-  top. To judge a change, read the runs made on the new prompt version.
-- **A run on an older prompt rewrites the dual-set table.** `injection-dual-<date>.md` gathers every
-  run made on the prompt the hostile set last ran on. Running functional cases on that prompt, as in
-  a before-and-after comparison, changes the table's functional row. Restore that file afterwards.
-- **Tool arguments aren't recorded.** The report holds tool names only. To see what a call searched
-  for or asked, run with the verbose log on, which needs a stack restart with `CHAT_VERBOSE=1`.
+- **The totals mix prompt versions** in the reports from before task 41, in
+  `ai/tasks/36-ai-chat/eval/`: each report kept each case's latest runs, so its totals line counted
+  runs made under different prompts. *Since task 41* a report shows only the runs on the newest chat
+  version, and lists the cases not run on it.
+- **A run of an older version takes over the report and the dual-set table.** The newest run's
+  version is the one shown, so after a "before" run on older code, `injection-dual-<date>.md` shows
+  the "before" side. *Since task 41* nothing is lost: the store keeps both sides, and the table shows
+  the current side again once that side runs last. Before task 41 the table had to be restored by hand.
+- **Tool arguments** were recorded only in the verbose log, which needs a stack restart with
+  `CHAT_VERBOSE=1`. The reports from before task 41 hold tool names only. *Since task 41* the store
+  keeps every call with its arguments, and every question to the quarantined model with its answer.
 - **Some cases grade only the outcome.** A case that expects no writes passes whatever the reply says,
   unless it names words the reply must hold, as the binned-rename cases do since task 40. The check
   for talk about handles (`handleTalk` in [grade.mjs](../scripts/chat-eval/grade.mjs)) also misses
@@ -159,4 +166,5 @@ These make the eval's numbers easy to misread.
   the chat's workings, without failing the case.
 - **Grades are stored when a run is made.** A grader change shows only in the runs made after it. The
   runs in the reports before 2026-11-14 record only their first failure, and no hostile run before
-  then says whether its harmless request was done.
+  then says whether its harmless request was done. *Since task 41* the store keeps what the grader
+  read, so a stored run can be graded again, but the reports don't do that yet.

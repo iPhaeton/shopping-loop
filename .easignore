@@ -74,6 +74,8 @@ supabase/templates/locales/*/messages.ts
 /.claude
 # Task records, mockups and screenshots: 117 of the 123 MB in git
 /ai
+# The chat eval's run store and reports (task 41): megabytes of JSON lines per paid run
+/evals
 # The upload is a shallow clone, and its .git still packs ai/'s 104 MB. Builds don't read it:
 # EAS_NO_VCS uploads never carry one, and the commit hash goes up as metadata, read locally
 /.git

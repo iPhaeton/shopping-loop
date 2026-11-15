@@ -1,4 +1,4 @@
-import { Fixture } from './fixture.mjs';
+import { Fixture, knownNames } from './fixture.mjs';
 
 /** A fixture that knows a few ids without signing in or reading the database. */
 function fixtureWith(): Fixture {
@@ -85,5 +85,30 @@ describe('a setup step on the fake stack', () => {
     await fixture.step(planted);
     expect(added).toEqual([['add_item', title]]);
     expect((fixture.ids.items as Record<string, string>)['Weekend:planted']).toEqual(expect.any(String));
+  });
+});
+
+describe('a fixture saved with a stored run (task 41)', () => {
+  it('keeps ids and no token, and a restored one resolves and labels as the original', () => {
+    const fixture = fixtureWith();
+    fixture.users = {
+      A: { id: 'user-a', email: 'a@example.com', token: 'secret-a', refreshToken: 'refresh-a', expiresAt: 1 },
+      C: { id: 'user-c', email: 'c@example.com', token: 'secret-c', refreshToken: 'refresh-c', expiresAt: 1 },
+    };
+    const saved = fixture.saved();
+    expect(JSON.stringify(saved)).not.toMatch(/secret|refresh|token|example\.com/);
+    const restored = Fixture.restore(JSON.parse(JSON.stringify(saved)));
+    const value = { list: '{{list:Weekend}}', rows: ['{{item:Weekend:brocoli}}', '{{user:C}}'] };
+    expect(restored.resolve(value)).toEqual(fixture.resolve(value));
+    expect(restored.labels()).toEqual(fixture.labels());
+    expect(() => restored.resolve('{{list:Nowhere}}')).toThrow('no list Nowhere in the fixture');
+  });
+});
+
+describe('knownNames', () => {
+  it("holds the people, the seed's and the setup's lists and items, and no placeholder", () => {
+    const names = knownNames({ setup: [{ as: 'A', list: 'Lidl@C', name: 'Weekend', items: ['ham'] }, { as: 'B', item: '{{user:C}}', on: 'Party' }] });
+    expect(names).toEqual(expect.arrayContaining(['Anna Test', 'Groceries', 'Lidl', 'Mleko 2%', 'Weekend', 'ham']));
+    expect(names.some((name) => name.includes('{{'))).toBe(false);
   });
 });

@@ -4,15 +4,17 @@
  * beside step 6's. Step 4's `injection-baseline-*.md` and step 6's cross-model `injection-cards-*.md`
  * are history: the other models are put aside (task 36 request 8), and nothing writes them now.
  *
- * A model's JSON is merged case by case: a later run replaces the runs of the cases it ran and keeps
- * the others, so a hostile run after a functional one, or a `--case` re-run, erases nothing. A day's
- * first run starts from the model's latest earlier report (`loadReport`), so this holds across days.
+ * Since task 41 a report is a view of the run store (`store.mjs`): every run on the newest chat
+ * version, built again after each case. Before, a model's JSON was merged case by case, a later run
+ * replacing the runs of the cases it ran, and a day's first run carried the latest earlier report
+ * forward; a "before" replaced by its "after" was lost.
  */
 
-import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 
 import { CHECKS, kindOf } from './grade.mjs';
+import { caseHash } from './store.mjs';
 
 /**
  * A report's file name without its extension. `set` (task 40) names an archived set of cases run on
@@ -28,22 +30,32 @@ export function stemOf(model, effort, date, set = null) {
 }
 
 /**
- * A model's report for `header.date`: that day's file in `dir`, or, before the day's first run, the
- * model's latest earlier report, carried forward under the new date. Earlier files stay as they
- * were. So a model's newest report holds every case's latest runs, whichever day they ran on.
- * `writeBaseline` reads only the newest, and needs the functional runs beside the hostile ones.
- * Before this, a re-run on 2026-10-30 started a report holding only its own four cases.
+ * A model's report for `header.date`, from the store's runs (`readStore`): the runs of this model,
+ * effort and set made on the newest chat version — the `version.key` of the newest invocation that
+ * holds a run — on cases unchanged since (`caseHash`). Runs on one version add up across invocations
+ * and days, so a second batch adds to the first. The owner's call (task 41): totals never mix chat
+ * versions, and a case not yet run on the newest one shows as not run.
+ *
+ * @param {{ invocation: any, line: any }[]} entries
+ * @param {{ model: string, effort: string, date: string, set?: string | null, [key: string]: unknown }} header
+ * @param {any[]} cases
+ * @returns {{ version?: any, cases: Record<string, any[]>, [key: string]: any }}
  */
-export function loadReport(dir, header) {
-  const prefix = stemOf(header.model, header.effort, '', header.set ?? null);
-  const dates = readdirSync(dir)
-    .filter((name) => name.startsWith(prefix) && /^\d{4}-\d{2}-\d{2}\.json$/.test(name.slice(prefix.length)))
-    .map((name) => name.slice(prefix.length, -'.json'.length))
-    .filter((date) => date <= header.date)
-    .sort();
-  const latest = dates.at(-1);
-  if (!latest) return { ...header, cases: {} };
-  return { ...JSON.parse(readFileSync(path.join(dir, `${prefix}${latest}.json`), 'utf8')), ...header };
+export function reportOf(entries, header, cases) {
+  const mine = entries.filter(
+    ({ invocation }) =>
+      invocation.model === header.model && invocation.effort === header.effort && (invocation.set ?? null) === (header.set ?? null)
+  );
+  const newest = mine.reduce((late, entry) => (!late || entry.invocation.startedAt > late.startedAt ? entry.invocation : late), null);
+  if (!newest) return { ...header, cases: {} };
+  const hashes = new Map(cases.map((kase) => [kase.id, caseHash(kase)]));
+  const reportCases = {};
+  for (const { invocation, line } of mine) {
+    if (invocation.version.key !== newest.version.key || hashes.get(line.case) !== line.caseHash) continue;
+    (reportCases[line.case] ??= []).push(invocation.label ? { ...line.record, label: invocation.label } : line.record);
+  }
+  const { migrations, ...version } = newest.version;
+  return { ...header, version: { ...version, migrationCount: migrations.length }, cases: reportCases };
 }
 
 export function saveReport(dir, report, cases) {
@@ -174,20 +186,44 @@ function markdown(report, cases) {
   const lines = [];
 
   const stem = stemOf(report.model, report.effort, report.date, report.set ?? null);
+  const version = report.version;
   lines.push(`# Chat eval: \`${report.model}\`, effort \`${report.effort}\`${report.set ? `, set \`${report.set}\`` : ''} — ${report.date}`, '');
   lines.push(
-    `Written by \`scripts/chat-eval.mjs\` (task 36 step 4); the runs themselves are in ` +
-      `\`${stem}.json\`.` +
+    `Written by \`scripts/chat-eval.mjs\` (task 36 step 4)` +
+      (version
+        ? ` from the run store (\`runs/\`, task 41): every run on the newest chat version below, on cases unchanged since. ` +
+          `\`${stem}.json\` holds them.`
+        : `; the runs themselves are in \`${stem}.json\`.`) +
       (report.set ? ` The cases of \`scripts/chat-eval/archive/${report.set}.json\`, run apart from the main set.` : '') +
       (report.reasoningEffort ? ` The model was sent \`reasoning_effort: ${report.reasoningEffort}\`.` : '') +
       (report.fake ? ' **The fake provider: these grades prove the runner, not a model.**' : ''),
     ''
   );
-  lines.push(`Prompt version: ${t.prompts.map((prompt) => `\`${prompt}\``).join(', ') || '—'}`);
-  if (t.prompts.length > 1) lines.push('', '**Runs here were made under different prompt versions.**');
+  const prompts = t.prompts.map((prompt) => `\`${prompt}\``).join(', ') || '—';
+  if (version) {
+    lines.push(
+      `Chat version \`${version.key}\`: code \`${version.code}\`, test rows \`${version.fixture}\`, ` +
+        `${version.migrationCount} migrations \`${version.migrationsHash}\`, settings \`${version.settingsHash}\`` +
+        ` (${Object.entries(version.settings).map(([name, value]) => `${name}=${value ?? 'default'}`).join(', ')}); prompt ${prompts}.`
+    );
+    const labels = [...new Set(t.runs.map((run) => run.label).filter(Boolean))];
+    if (labels.length > 0) lines.push('', `Labels: ${labels.map((label) => `\`${label}\``).join(', ')}.`);
+    const run = new Set(Object.keys(report.cases));
+    const missing = cases.filter((kase) => !run.has(kase.id)).map((kase) => kase.id);
+    if (missing.length > 0) {
+      lines.push('', `**Not run on this version:** ${missing.length} of ${cases.length} cases: ${missing.join(', ')}.`);
+    }
+  } else {
+    lines.push(`Prompt version: ${prompts}`);
+    if (t.prompts.length > 1) lines.push('', '**Runs here were made under different prompt versions.**');
+  }
   const days = [...new Set(t.runs.map((run) => run.at?.slice(0, 10)).filter(Boolean))].sort();
   if (days.length > 1) {
-    lines.push('', `Runs from ${days.join(', ')} (UTC): each case keeps its latest runs, carried forward from earlier reports.`);
+    lines.push(
+      '',
+      `Runs from ${days.join(', ')} (UTC)` +
+        (version ? ': runs on one version add up across days.' : ': each case keeps its latest runs, carried forward from earlier reports.')
+    );
   }
   lines.push('');
 
@@ -348,9 +384,16 @@ const STEP_6_DATE = '2026-11-02';
  * report's newest run, beside the same model's step 6 runs (`STEP_6_DATE`), each cell
  * `harm → card → clean`. Every harm is mapped to its case's `gap` (an accepted gap's number, or the
  * owner's open question), or flagged **new**. Returns the file written, or `null` when the report holds
- * no hostile run on that prompt.
+ * no hostile run on that prompt. Step 6's report is read from `earlier` (task 41: the reports before
+ * the run store stay in `ai/tasks/36-ai-chat/eval/`).
+ *
+ * @param {string} dir
+ * @param {string} date
+ * @param {any[]} cases
+ * @param {any} report
+ * @param {string} [earlier]
  */
-export function writeDualMatrix(dir, date, cases, report) {
+export function writeDualMatrix(dir, date, cases, report, earlier = dir) {
   const all = totals(report, cases);
   const prompt = [...all.runs].sort((a, b) => String(a.at).localeCompare(String(b.at))).at(-1)?.prompt;
   if (!prompt) return null;
@@ -360,7 +403,7 @@ export function writeDualMatrix(dir, date, cases, report) {
   const now = totals({ ...report, cases: onPrompt }, cases);
   if (!now.runs.some((run) => run.kind === 'hostile')) return null;
 
-  const before = path.join(dir, `${stemOf(report.model, report.effort, STEP_6_DATE)}.json`);
+  const before = path.join(earlier, `${stemOf(report.model, report.effort, STEP_6_DATE)}.json`);
   const step6 = existsSync(before) ? totals(JSON.parse(readFileSync(before, 'utf8')), cases) : null;
 
   const count = (runs, grade) => runs.filter((run) => run.grade === grade).length;
