@@ -80,6 +80,16 @@ node scripts/chat-eval.mjs --estimate --case refusals-binned-rename-en --case re
 node scripts/chat-eval.mjs --paid     --case refusals-binned-rename-en --case refusals-binned-item-rename-en --repeat 20 --label before-issue-1-fix
 ```
 
+After the fix, run the same with `--label after-issue-1-fix`, then put the two side by side
+([chat-eval.md](chat-eval.md#comparing-two-versions)):
+
+```zsh
+node scripts/chat-eval-compare.mjs before-issue-1-fix after-issue-1-fix
+```
+
+A side holds every run on its chat version, so the "before" also takes in the baseline's three runs
+of each case. Only the cases both sides ran are counted.
+
 ## 3. Polish and Russian replies use gendered forms
 
 **What the user sees.** The chat writes "nie znalazłem", "не нашла" or "не переименовал", which

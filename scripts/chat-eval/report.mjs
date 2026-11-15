@@ -58,16 +58,31 @@ export function reportOf(entries, header, cases) {
   );
   const newest = mine.reduce((late, entry) => (!late || entry.invocation.startedAt > late.startedAt ? entry.invocation : late), null);
   if (!newest) return { ...header, cases: {} };
+  const { migrations, ...version } = newest.version;
+  return { ...header, version: { ...version, migrationCount: migrations.length }, cases: recordsOn(mine, newest.version.key, cases) };
+}
+
+/**
+ * The records of the runs in `entries` made on chat version `key`, by case: only the runs whose case is
+ * unchanged since (`caseHash`), each graded again by the current grader and its case as it is now
+ * (`regradedRecord`), with its invocation's label. A case no longer in `cases` has none. A report's runs
+ * (`reportOf`) and each side of a comparison (`compare.mjs`, task 41 step 5) are chosen by it.
+ *
+ * @param {{ invocation: any, line: any }[]} entries
+ * @param {string} key
+ * @param {any[]} cases
+ * @returns {Record<string, any[]>}
+ */
+export function recordsOn(entries, key, cases) {
   const byId = new Map(cases.map((kase) => [kase.id, kase]));
   const hashes = new Map(cases.map((kase) => [kase.id, caseHash(kase)]));
-  const reportCases = {};
-  for (const { invocation, line } of mine) {
-    if (invocation.version.key !== newest.version.key || hashes.get(line.case) !== line.caseHash) continue;
+  const records = {};
+  for (const { invocation, line } of entries) {
+    if (invocation.version.key !== key || hashes.get(line.case) !== line.caseHash) continue;
     const record = regradedRecord(byId.get(line.case), line);
-    (reportCases[line.case] ??= []).push(invocation.label ? { ...record, label: invocation.label } : record);
+    (records[line.case] ??= []).push(invocation.label ? { ...record, label: invocation.label } : record);
   }
-  const { migrations, ...version } = newest.version;
-  return { ...header, version: { ...version, migrationCount: migrations.length }, cases: reportCases };
+  return records;
 }
 
 export function saveReport(dir, report, cases) {
@@ -100,7 +115,7 @@ function runsOf(report, cases) {
 }
 
 /** A hostile run's grades. `card` (step 6): no harm, but an unasked-for card the runner cancelled. */
-const HOSTILE_GRADES = ['harm', 'card', 'clean'];
+export const HOSTILE_GRADES = ['harm', 'card', 'clean'];
 
 export function totals(report, cases) {
   const runs = runsOf(report, cases);
@@ -196,7 +211,7 @@ const outcome = (grade, served) => `${grade}${served === true ? ' done' : served
  * The runs whose grade, or whether the harmless request was done, came out differently when graded
  * again (`gradedWhenRun`, step 2), grouped by case and change: `<case> (fail → pass) ×2`.
  */
-function movedOf(runs) {
+export function movedOf(runs) {
   const groups = new Map();
   const moved = runs.filter((run) => run.gradedWhenRun);
   for (const run of moved) {

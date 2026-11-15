@@ -4,9 +4,9 @@ title: The chat eval keeps every graded run in `evals/chat/runs/*.jsonl`, and a 
 type: constraint
 status: current
 tags: [chat, eval]
-sources: [ai/tasks/41-chat-eval-store/description-step-4.md, ai/tasks/41-chat-eval-store/description-step-3.md, docs/chat-eval.md, scripts/chat-eval/history.mjs, ai/tasks/41-chat-eval-store/description-step-1.md, ai/tasks/41-chat-eval-store/description-step-2.md, ai/suggestions/chat-eval-comparable-runs.md]
+sources: [ai/tasks/41-chat-eval-store/description-step-5.md, ai/tasks/41-chat-eval-store/description-step-4.md, ai/tasks/41-chat-eval-store/description-step-3.md, docs/chat-eval.md, scripts/chat-eval/history.mjs, ai/tasks/41-chat-eval-store/description-step-1.md, ai/tasks/41-chat-eval-store/description-step-2.md, ai/suggestions/chat-eval-comparable-runs.md]
 last_verified: 2026-11-15
-verify: grep -q 'code = null' scripts/chat-eval/report.mjs && grep -q 'export function codeHashOf' scripts/chat-eval/store.mjs && grep -q 'codeHashOf' scripts/chat-eval/history.mjs && grep -q 'export function reportOf' scripts/chat-eval/report.mjs && grep -q 'export function versionOf' scripts/chat-eval/store.mjs && grep -q 'export function caseHash' scripts/chat-eval/store.mjs && grep -q 'export function regradeMismatch' scripts/chat-eval/store.mjs && grep -q 'export function regradedRecord' scripts/chat-eval/store.mjs && grep -q 'regradedRecord(' scripts/chat-eval/report.mjs
+verify: grep -q 'export function recordsOn' scripts/chat-eval/report.mjs && grep -q 'recordsOn(' scripts/chat-eval/compare.mjs && grep -q 'export function fisher' scripts/chat-eval/stats.mjs && grep -q 'code = null' scripts/chat-eval/report.mjs && grep -q 'export function codeHashOf' scripts/chat-eval/store.mjs && grep -q 'codeHashOf' scripts/chat-eval/history.mjs && grep -q 'export function reportOf' scripts/chat-eval/report.mjs && grep -q 'export function versionOf' scripts/chat-eval/store.mjs && grep -q 'export function caseHash' scripts/chat-eval/store.mjs && grep -q 'export function regradeMismatch' scripts/chat-eval/store.mjs && grep -q 'export function regradedRecord' scripts/chat-eval/store.mjs && grep -q 'regradedRecord(' scripts/chat-eval/report.mjs
 related: [chat-eval-is-the-owners-paid-run]
 indexed: false
 ---
@@ -55,8 +55,16 @@ Task 41 (2026-11-14). The folder and what stayed in the old one are in
   `grade: 'error'`, `reason: 'graded again: <message>'` rather than throwing, because the runner
   calls `reportOf` after every case and a malformed `expect` on a case outside the run would end a
   paid run halfway; error runs are in no rate and are listed under "Errors". No regrade cache, on
-  purpose: one regrade took 0.57 ms, so 20 runs x 82 cases (item 6) is about 1 s a report. Items 1 to 5, 8
-  and 9 are built (task 41, steps 1 to 3); items 6 and 7 are proposals the owner builds only by name.
+  purpose: one regrade took 0.57 ms, so 20 runs x 82 cases (item 6) is about 1 s a report. Items 1 to 5
+  and 7 to 9 are built (task 41, steps 1 to 5); item 6 only as the comparison's report parts below.
+- **Comparing two versions** (step 5, `scripts/chat-eval-compare.mjs`, `compare.mjs`, `stats.mjs`). A
+  side is one chat version with every run on it, whatever its label (owner's call over "the runs with
+  one label"), named by label, version key or code hash; only cases run on both sides with the current
+  `caseHash` count. Both sides and `reportOf` choose runs through the one `recordsOn` (`report.mjs`).
+  Item 6's parts live only here (owner's call): Wilson 95% ranges, a Fisher two-sided flag at
+  p < 0.05 on pass, harm and done (never card), totals also with each case weighted equally; the
+  day's report still counts by runs, unflagged. Gotcha: 3 runs a side can never flag a case (0 of 3
+  against 3 of 3 gives p = 0.1), so the baseline's `--repeat 3` shows no flag whatever changed.
 - **Only stored grades in a report**: step 6's column of `injection-dual-<date>.md`
   (`writeDualMatrix`, from `EARLIER_REPORTS`, 2026-11-02, pre-task-40 grader); its intro says so.
 - **`gradeFields(graded)` / `GRADE_FIELDS`** are the one place a record's grade part is built

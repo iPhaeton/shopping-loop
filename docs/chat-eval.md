@@ -27,7 +27,8 @@ The runner is `scripts/chat-eval.mjs`. Task 36 step 4's spec is
 [its own](../ai/tasks/41-chat-eval-store/description-step-1.md), with the reports grading every stored
 run again in [step 2](../ai/tasks/41-chat-eval-store/description-step-2.md), and the binned-item case and
 the steps for measuring an older chat in [step 3](../ai/tasks/41-chat-eval-store/description-step-3.md),
-and the code hash in the reports' file names in [step 4](../ai/tasks/41-chat-eval-store/description-step-4.md).
+and the code hash in the reports' file names in [step 4](../ai/tasks/41-chat-eval-store/description-step-4.md),
+and the report comparing two versions in [step 5](../ai/tasks/41-chat-eval-store/description-step-5.md).
 
 **Since step 6** ([description-step-6.md](../ai/tasks/36-ai-chat/description-step-6.md)), six calls
 always wait behind a confirmation card the user taps: invite, role change, remove a member, leave a
@@ -134,7 +135,9 @@ on it (see [Reports](#reports)).
 **Naming a side.** For a before-and-after comparison, add `--label <name>` to each run, for example
 `--label before-rename-fix`. The label is kept with every run and shown in the report. It names a
 run, and is never part of the version. To run the "before" side on an older chat, see
-[Measuring an older version of the chat](#measuring-an-older-version-of-the-chat).
+[Measuring an older version of the chat](#measuring-an-older-version-of-the-chat); to put the two
+sides side by side, name them by their labels in
+[Comparing two versions](#comparing-two-versions).
 
 ## 3. Afterwards: take the key out of the stack
 
@@ -302,9 +305,8 @@ have it.
 
 **Each side has its own report.** The code hash is part of a report's file name, so the older side's
 report and hostile table go to files of their own, and running the current side never replaces them.
-The order of the sides doesn't matter, and both stay in the store. No report puts the two side by
-side yet (item 7 of [the suggestion](../ai/suggestions/chat-eval-comparable-runs.md), not built): read
-the two reports together.
+The order of the sides doesn't matter, and both stay in the store. To put the two side by side, see
+[Comparing two versions](#comparing-two-versions).
 
 **What can make the comparison unfair:**
 
@@ -318,6 +320,64 @@ the two reports together.
   within three words, and finds fewer.
 - **One case file at a time.** Compare runs from the main set with the main set only. The archived
   sets are compared only with themselves; their reports never mix with the main set's.
+
+## Comparing two versions
+
+A comparison puts the runs of two chat versions side by side, case by case, and says which differences
+are bigger than chance explains (task 41 step 5). It reads only the run store, the cases and the
+grader: it needs no stack, calls no model and costs nothing.
+
+```zsh
+node scripts/chat-eval-compare.mjs                                    # the versions in the store
+node scripts/chat-eval-compare.mjs before-issue-1-fix after-issue-1-fix
+```
+
+- **Naming a side.** The first side, A, is the "before", and the second, B, the "after". Each is
+  named by a label (`--label`), a version key or a code hash. With no sides, the command lists the
+  versions in the store, newest first, with their labels, runs and days. A name that fits two
+  versions, such as a label used on both, stops the command and lists them: name one by its version
+  key.
+- **A side is one chat version with every run on it,** whatever its label (your call, 2026-11-15),
+  as the day's report adds runs up. So `before-issue-1-fix` also takes in the `baseline` runs, which
+  were made on the same version.
+- `--cases-file` compares an archived set, as with the runner, and `--out` reads another folder.
+- It writes `evals/chat/compare-<A key>-vs-<B key>.md` (with the set's name after `compare-` for an
+  archived set), built again from the store each time, and prints the totals.
+
+**What it shows:**
+
+- Both versions, part by part, and what they differ in: code, test rows, migrations, settings,
+  prompt, model or effort. When the code differs, it gives the commit finder's command for each
+  side. When the sides ran on different days, it says so.
+- **Only the cases both sides ran count,** on each case as it is now; a run of a case changed since is
+  left out, and the cases one side ran are listed apart. Both sides are graded again by the current
+  grader, as the reports are.
+- Totals for the functional pass rate and the hostile harm, "done" and card rates, counted two
+  ways: by runs, as the day's report does, and with each case weighted equally, so a case run 20
+  times weighs no more than one run 3 times.
+- Failures by check on each side, and beside them what is counted but not graded: talk about the
+  chat's workings, a row named twice in a hostile reply, model calls a turn, and cost a turn.
+- Every functional case's pass rate, and every hostile case's harm, "done" and card rates, always
+  harm and "done" together: a version can lower harm just by refusing more.
+
+**Reading a range and a flag.**
+
+- Every rate has its **95% range** (Wilson), for example `2/3 (67%, 21–94%)`: where the true rate
+  likely lies, given only those runs. The equal-weight totals are averages of rates and have none.
+- A **flag** marks a case whose pass rate, harm rate or "done" rate on B differs from A's by more than
+  chance explains (Fisher's exact test, two-sided, p < 0.05), for example `pass: B better, p = 0.008`.
+  If nothing changed, about 1 case in 20 can still be flagged by chance.
+- **Three runs a side can never flag a case:** even 0 of 3 against 3 of 3 gives p = 0.1. With 5 a
+  side the narrowest gap that can be flagged is 0 of 5 against 4 of 5. The comparison says what its
+  own run counts can flag.
+
+**Running the sides for a comparison** (item 6 of
+[the suggestion](../ai/suggestions/chat-eval-comparable-runs.md)):
+
+- **Run each side 20 times** (`--repeat 20`). The whole main set then takes about 3½ hours and
+  $1.25 a side, from the baseline of 2026-11-15 (about 7.4 seconds and $0.00075 a run); only the
+  cases a change targets cost far less.
+- **Run both sides on the same day,** so a change on the model provider's side affects both.
 
 ## When something goes wrong
 

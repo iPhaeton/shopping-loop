@@ -6,7 +6,10 @@
 newest chat version only (the owner's call), item 5 in its step 2 (2026-11-15), and items 8 and 9 in
 its step 3 (2026-11-15): the case `refusals-binned-item-rename-en`, whose "before" waits for the
 owner's paid run, and `scripts/chat-eval-commit.mjs` with the steps in docs/chat-eval.md, which use
-`git restore --source` rather than item 9's `git checkout`. Items 6 and 7 are still proposals.
+`git restore --source` rather than item 9's `git checkout`. Item 7 was built in its step 5 (2026-11-15),
+`scripts/chat-eval-compare.mjs`, with all of item 6's report parts inside it (ranges, a flag per case, totals
+with each case weighted equally) and a side as one chat version with every run on it, both the owner's calls;
+item 6's run advice (20 runs a side, the same day) is in docs/chat-eval.md, and the day's report is unchanged.
 
 **Date:** 2026-11-14
 
