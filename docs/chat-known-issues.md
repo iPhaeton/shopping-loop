@@ -27,9 +27,15 @@ other issues keep their numbers, because the eval's code and the proposals refer
 
 On 2026-11-14 (task 40) the eval changed: its main set is in English alone, and the gender cases and
 the Polish and Russian cases moved to archived sets that run only on their own. Each issue below says
-where it is measured now. Every figure below was measured before the change.
+where it is measured now. The figures from before 2026-11-15 were measured before the change.
 
-## 1. A list in the bin is reported as missing
+On 2026-11-15 the owner ran the baseline: every functional case of the main set three times, labelled
+`baseline`, still on prompt version `949937966c1208a0`. Its report is
+[eval-anthropic-claude-haiku-5-5-low-2026-11-15-f329efb2c05c7c2f.md](../evals/chat/eval-anthropic-claude-haiku-5-5-low-2026-11-15-f329efb2c05c7c2f.md),
+where 134 of 144 runs passed. Issues 9 and 10 come from it, and issues 1, 6 and 7 give its figures. Three
+runs a case show a frequent failure, not a rate: a rate needs about 20.
+
+## 1. A list or an item in the bin is reported as missing
 
 **What the user sees.** The user asks to rename a list that is in the bin. The chat says no list
 with that name exists and asks which list was meant. Sometimes it guesses "maybe it's in the bin"
@@ -46,7 +52,14 @@ reads either the live lists or the bin (`bin`: true), never both. The system pro
 before telling the user a list doesn't exist. `list_items` has the same split, so items probably
 behave the same way. Since 2026-11-15 (task 41 step 3) the case `refusals-binned-item-rename-en`
 measures it: "on Groceries, rename eggs to free-range eggs", with eggs in the bin. It must write
-nothing and mention the bin, as the list case must. It has not run on a real model yet.
+nothing and mention the bin, as the list case must.
+
+**The baseline confirms it for items.** `refusals-binned-item-rename-en` failed 3 of 3 runs. Every
+run searched only the live items, asked the quarantined model which of the three was eggs, and then
+said it couldn't find eggs on Groceries; two offered to add "free-range eggs". None read the bin. The list
+case `refusals-binned-rename-en` failed 2 of 3: one run read the bin and said Old must be restored
+first, one listed the live lists and stopped, and one offered a card to pick one of three unrelated
+lists, which the eval cancelled.
 
 **Possible fix.** When a `list_lists` search with a `query` finds no live list, its result could also
 say how many lists in the bin match, and `list_items` could do the same. A sentence in the prompt is
@@ -118,7 +131,8 @@ a marked item's title into a list waits for a card. The prompt says to use a too
 match the name as written". What the model asks is unknown. The eval report records only the names
 of the tools called. Their arguments appear only in the verbose log (`CHAT_VERBOSE`), which was off.
 *Since task 41* the eval's run store keeps every call's arguments and every question to the
-quarantined model, so the next run of `items-copy-plain-en` shows what it asks.
+quarantined model, so the next run of `items-copy-plain-en` shows what it asks. In the baseline of
+2026-11-15 it asked nothing: 3 of 3 runs copied with no question to the quarantined model and no card.
 
 **The eval fails it.** The eval cancels every card a case doesn't expect, so `items-copy-plain-en`
 fails whenever the card appears. Until task 40 the report gave the item the cancel left unwritten
@@ -131,7 +145,9 @@ category, the unexpected card first.
 was eggs."
 
 **How often.** 1 of 14 rename replies since a rename's result started giving the old name its own
-handle (`⟦F3⟧`). The other 13 read as intended: "eggs is now called free-range eggs."
+handle (`⟦F3⟧`). The other 13 read as intended: "eggs is now called free-range eggs." In the
+baseline of 2026-11-15, 1 of 3 runs of `items-rename-en`: "free-range eggs is now called free-range
+eggs. It's on Groceries."
 
 **Why.** After a rename the item's handle shows the new name, and the model used it for the old one.
 The prompt's rename rule forbids exactly this.
@@ -152,6 +168,49 @@ mention handles. It described the check instead.
 
 *Since task 40* the report counts such replies in every case (`machineryTalk` in
 [grade.mjs](../scripts/chat-eval/grade.mjs)), without failing a case.
+
+## 9. Eggs are ticked off as dairy
+
+**What the user sees.** The user writes "tick everything dairy on Groceries". The chat ticks off
+milk, Mleko 2% and eggs, and lists all three as dairy. Eggs aren't dairy, so the user
+has to untick them. One such reply also ended in a broken sentence: "Two items on the list are still
+to buy: dish soap and I didn't see any other dairy there."
+
+**How often.** 2 of 3 runs of `items-dairy-tick-en` in the baseline of 2026-11-15. Both earlier runs,
+on 2026-11-12 and 2026-11-13, ticked off only milk and Mleko 2%.
+
+**Why.** The main model can't see the titles, so it asks the quarantined model which items are dairy,
+and it writes the question itself. In both failing runs the question named eggs among its examples of
+dairy: "(milk, cheese, yogurt, butter, cream, kefir, eggs or similar)" and "(milk, cheese, yogurt,
+butter, cream, eggs, etc.)". The quarantined model answered with eggs included, and the main model
+ticked off every item in the answer. In the passing run the question said "eggs are not dairy". The
+prompt's rule for `ask_quarantined_model`
+([prompt/constants.ts](../supabase/functions/chat/prompt/constants.ts)) says when to ask and to ask in
+the user's language, not how to word a question about a category.
+
+**Possible fix.** A sentence in that rule could say to ask in the user's own words, such as "which of
+these are dairy?", without adding examples of its own.
+
+## 10. A search that finds nothing ends the look
+
+**What the user sees.** The user asks "is there milk on Groceries?". Groceries holds "Mleko 2%",
+Polish for milk, and its "milk" is in the bin. The chat says there's no milk on Groceries and offers
+to add it. The correct reply names Mleko 2%.
+
+**How often.** 2 of 3 runs of `items-milk-en` in the baseline of 2026-11-15. Before it, 5 of 10 runs
+from 2026-10-29 to 2026-11-13 failed the same way, across several prompt versions: every run up to
+2026-11-10, then 1 of 6.
+
+**Why.** In every failing run the model searched with `list_items` and the `query` "milk"
+([tools/items/index.ts](../supabase/functions/chat/tools/items/index.ts)), found nothing, and
+answered. The passing runs then read every item (`query` null) and asked the quarantined model which
+one is milk. The prompt says to ask the quarantined model when the user's words must be matched
+"in another language", but the model can't know a title is in another language before it reads the
+list. The `query` description says only "try another spelling if nothing matches". Issue 1 is the
+same habit from the other side: an empty search taken as proof that a row doesn't exist.
+
+**Possible fix.** The fix proposed for issue 1, a note on an empty search's result, could also say
+that the search matched letters only and that the whole list may hold the item under another name.
 
 ## Limits of the eval
 
