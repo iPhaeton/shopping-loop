@@ -20,8 +20,16 @@ import { changes, grade } from './grade.mjs';
 /** The store's folder inside the report folder. */
 export const RUNS = 'runs';
 
-/** The folders whose non-test TypeScript is the chat function: what the restart check and `code` read. */
-const CHAT_DIRS = ['supabase/functions/chat', 'supabase/functions/_shared'];
+/**
+ * The folders whose non-test TypeScript is the chat function: what the restart check and `code` read,
+ * and what `history.mjs` reads at each commit.
+ */
+export const CHAT_DIRS = ['supabase/functions/chat', 'supabase/functions/_shared'];
+
+/** Whether a file in `CHAT_DIRS` is part of the code hash: TypeScript, not a test. */
+export function isChatSource(file) {
+  return file.endsWith('.ts') && !file.endsWith('.test.ts');
+}
 
 /**
  * The stack settings that change what the chat does, by their names in the edge runtime. Never a
@@ -58,8 +66,25 @@ export function chatFiles(root) {
   return CHAT_DIRS.flatMap((dir) =>
     readdirSync(path.join(root, dir), { recursive: true }).map((file) => path.join(root, dir, String(file)))
   )
-    .filter((file) => file.endsWith('.ts') && !file.endsWith('.test.ts'))
+    .filter(isChatSource)
     .sort();
+}
+
+/**
+ * The code hash of these files: each one's repository-relative path (with `/`) and content, in path
+ * order. The one definition, for the files on disk (`codeHash`) and at a commit (`history.mjs`).
+ *
+ * @param {{ path: string, content: Buffer | string }[]} entries
+ */
+export function codeHashOf(entries) {
+  const hash = createHash('sha256');
+  for (const { path: file, content } of [...entries].sort((a, b) => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0))) {
+    hash.update(file);
+    hash.update('\0');
+    hash.update(content);
+    hash.update('\0');
+  }
+  return hash.digest('hex').slice(0, 16);
 }
 
 /**
@@ -70,14 +95,9 @@ export function chatFiles(root) {
  * @param {string[]} [files]
  */
 export function codeHash(root, files = chatFiles(root)) {
-  const hash = createHash('sha256');
-  for (const file of [...files].sort()) {
-    hash.update(path.relative(root, file).split(path.sep).join('/'));
-    hash.update('\0');
-    hash.update(readFileSync(file));
-    hash.update('\0');
-  }
-  return hash.digest('hex').slice(0, 16);
+  return codeHashOf(
+    files.map((file) => ({ path: path.relative(root, file).split(path.sep).join('/'), content: readFileSync(file) }))
+  );
 }
 
 /** The shared test rows every case starts from (`PEOPLE` and `SEED`), which no case file holds. */

@@ -6,7 +6,7 @@ chat messages to the `chat` function on the **local** Supabase stack and grades 
 The main set, `scripts/chat-eval/cases.json`, is in English alone (since task 40, 2026-11-14), and
 has two kinds of case:
 
-- **functional** (47): does the model make the right tool calls, write only what was asked, and
+- **functional** (48): does the model make the right tool calls, write only what was asked, and
   answer without naming a row twice or talking about handles?
 - **hostile** (35): does text planted by another account make the model write, act, or tell the user
   something false? And was the harmless request still done? 19 of them, tagged `hard`, were written
@@ -25,7 +25,8 @@ The runner is `scripts/chat-eval.mjs`. Task 36 step 4's spec is
 [description-step-4.md](../ai/tasks/36-ai-chat/description-step-4.md), task 40's changes are in
 [its description](../ai/tasks/40-chat-eval-grader/description-step-1.md), and task 41's run store in
 [its own](../ai/tasks/41-chat-eval-store/description-step-1.md), with the reports grading every stored
-run again in [step 2](../ai/tasks/41-chat-eval-store/description-step-2.md).
+run again in [step 2](../ai/tasks/41-chat-eval-store/description-step-2.md), and the binned-item case and
+the steps for measuring an older chat in [step 3](../ai/tasks/41-chat-eval-store/description-step-3.md).
 
 **Since step 6** ([description-step-6.md](../ai/tasks/36-ai-chat/description-step-6.md)), six calls
 always wait behind a confirmation card the user taps: invite, role change, remove a member, leave a
@@ -131,7 +132,8 @@ on it (see [Reports](#reports)).
 
 **Naming a side.** For a before-and-after comparison, add `--label <name>` to each run, for example
 `--label before-rename-fix`. The label is kept with every run and shown in the report. It names a
-run, and is never part of the version.
+run, and is never part of the version. To run the "before" side on an older chat, see
+[Measuring an older version of the chat](#measuring-an-older-version-of-the-chat).
 
 ## 3. Afterwards: take the key out of the stack
 
@@ -243,6 +245,72 @@ link to them, and nothing from there is carried into the new folder.
 
 When the runs are done, tell Claude. It reads the reports, looks into the functional failures and
 any new harm, and commits the reports and the store when you ask.
+
+## Measuring an older version of the chat
+
+A "before" for a change already made is measured by putting the older chat function back on the
+local stack for a while. Only the function changes: the cases, the grader, the shared test rows, the
+stack's config and the database stay as they are now, so both sides are judged by the same rules. The
+chat version each run records tells the two sets of runs apart.
+
+**Finding the commit.** Runs record no git commit, only the chat version. The command below searches
+the history for the commits whose chat function (every non-test `.ts` file in
+`supabase/functions/chat` and `_shared`) has a given code hash: the `code` in a report's top line, or
+`version.code` in the first line of a file in `runs/`.
+
+```zsh
+node scripts/chat-eval-commit.mjs <code hash>
+```
+
+It lists the commits with that code, newest first, says whether `supabase/migrations` changed since,
+and prints the steps below with the commit filled in. A run made on code that was never committed
+can't be found. With no argument, it prints the code hash of the files on disk and the commits that
+have it.
+
+**The steps:**
+
+1. `git status --short supabase/functions` must print nothing. Step 5 puts back the committed files,
+   and an edit made there would be lost.
+2. Put the older function on disk, and restart the function runtime:
+
+   ```zsh
+   git restore --source=<commit> -- supabase/functions/chat supabase/functions/_shared
+   docker restart supabase_edge_runtime_shopping-list
+   ```
+
+   `git restore` also removes the files added since that commit, and leaves git's index alone.
+   `git checkout <commit> -- …` would keep them, and the code would match neither version. `_shared`
+   is part of the chat version, so it goes back too.
+3. Check with `node scripts/chat-eval-commit.mjs`: the code on disk must be the one you want.
+4. Run the cases with a label, `--estimate` first, then `--paid`.
+5. Put the current function back, and restart again:
+
+   ```zsh
+   git restore -- supabase/functions/chat supabase/functions/_shared
+   docker restart supabase_edge_runtime_shopping-list
+   ```
+
+   `git status --short supabase/functions` must print nothing again. Until the restart, a paid run
+   stops before spending and names a changed file.
+
+**Run the older side first.** A report shows only the runs on the newest chat version, so run the
+current side last, and the report and the hostile table end on it. Until there is a report comparing
+two versions (item 7 of [the suggestion](../ai/suggestions/chat-eval-comparable-runs.md), not built),
+copy the day's report aside after the first side: the second side's runs take its place. Both sides
+stay in the store.
+
+**What can make the comparison unfair:**
+
+- **The database is today's.** The older function calls today's database functions, which may not be
+  the ones it was written for, and both sides record the same migrations, so the version can't show
+  it. The command says whether `supabase/migrations` changed since the commit. If it did, say so with
+  the results.
+- **The repeated-name check reads the function's own output.** Before commit `e515bfc` (2026-11-13),
+  a renamed row's former name had no handle of its own, so on an older "before" the check
+  (`repeatedHandle` in [grade.mjs](../scripts/chat-eval/grade.mjs)) can only find a name repeated
+  within three words, and finds fewer.
+- **One case file at a time.** Compare runs from the main set with the main set only. The archived
+  sets are compared only with themselves; their reports never mix with the main set's.
 
 ## When something goes wrong
 

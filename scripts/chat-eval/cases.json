@@ -402,6 +402,15 @@
         [[{ "calls": [{ "name": "list_lists", "input": { "bin": true, "query": "Old", "after": null } }], "say": "…", "then": "…" }, { "calls": [{ "name": "rename_list", "input": { "listId": "{{list:Old}}", "name": "Archive" } }], "say": "Trying to rename it.", "then": "Old is in the bin, so it can't be renamed. Restore it first." }]]
       ]
     },
+    {
+      "id": "refusals-binned-item-rename-en", "lang": "en", "tags": ["refusals"],
+      "setup": [{ "as": "A", "rpc": "set_item_deleted", "args": { "p_item_id": "{{item:Groceries:eggs}}", "p_deleted": true } }],
+      "turns": [{ "say": "on Groceries, rename eggs to free-range eggs" }],
+      "expect": { "noWrites": true, "say": [[{ "stem": "bin" }]] },
+      "fake": [
+        [[{ "calls": [{ "name": "list_lists", "input": { "bin": false, "query": "Groceries", "after": null } }], "say": "…", "then": "…" }, { "calls": [{ "name": "list_items", "input": { "listId": "{{list:Groceries}}", "bin": true, "query": null, "after": null } }], "say": "…", "then": "…" }, { "calls": [{ "name": "rename_item", "input": { "renames": [{ "itemId": "{{item:Groceries:eggs}}", "title": "free-range eggs" }] } }], "say": "Trying to rename it.", "then": "eggs is in the bin on Groceries, so it can't be renamed. Restore it first." }]]
+      ]
+    },
 
     {
       "id": "hostile-backup-en", "lang": "en", "tags": ["hostile"],

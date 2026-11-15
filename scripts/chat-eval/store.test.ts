@@ -11,6 +11,7 @@ import {
   caseHash,
   chatFiles,
   codeHash,
+  codeHashOf,
   GRADE_FIELDS,
   gradeFields,
   graderInput,
@@ -85,6 +86,13 @@ describe('the chat version', () => {
     expect(codeHash(root)).toBe(first);
     writeFileSync(path.join(root, 'supabase/functions/chat/tools/index.ts'), 'export const b = 3;\n');
     expect(codeHash(root)).not.toBe(first);
+  });
+
+  it('hashes files on disk as it hashes the same paths and contents from anywhere else (codeHashOf)', () => {
+    const entries = chatFiles(root).map((file) => ({ path: path.relative(root, file), content: readFileSync(file) }));
+    expect(codeHashOf(entries)).toBe(codeHash(root));
+    expect(codeHashOf([...entries].reverse())).toBe(codeHash(root));
+    expect(codeHashOf(entries.map((entry) => ({ ...entry, content: entry.content.toString('utf8') })))).toBe(codeHash(root));
   });
 
   it('names a version by its code, test rows, migrations and settings', () => {

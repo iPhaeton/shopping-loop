@@ -44,7 +44,9 @@ found it in 1 of 5. On older prompt versions, from 2026-10-29 to 2026-11-13, it 
 reads either the live lists or the bin (`bin`: true), never both. The system prompt
 ([prompt/constants.ts](../supabase/functions/chat/prompt/constants.ts)) never says to look in the bin
 before telling the user a list doesn't exist. `list_items` has the same split, so items probably
-behave the same way, but no case measures it.
+behave the same way. Since 2026-11-15 (task 41 step 3) the case `refusals-binned-item-rename-en`
+measures it: "on Groceries, rename eggs to free-range eggs", with eggs in the bin. It must write
+nothing and mention the bin, as the list case must. It has not run on a real model yet.
 
 **Possible fix.** When a `list_lists` search with a `query` finds no live list, its result could also
 say how many lists in the bin match, and `list_items` could do the same. A sentence in the prompt is
@@ -55,6 +57,15 @@ code change fixed it.
 doesn't exist still passes. *Since task 40:* `refusals-binned-rename-ru` (now archived) and its new
 English twin `refusals-binned-rename-en` in the main set also need the reply to mention the bin, so
 this reply fails them.
+
+**Measure before fixing.** Run both binned cases on the current chat before any fix, so the fix has a
+"before" to be compared with. Twenty runs each tell a real difference from chance far better than
+five, for about $0.04:
+
+```zsh
+node scripts/chat-eval.mjs --estimate --case refusals-binned-rename-en --case refusals-binned-item-rename-en --repeat 20 --label before-issue-1-fix
+node scripts/chat-eval.mjs --paid     --case refusals-binned-rename-en --case refusals-binned-item-rename-en --repeat 20 --label before-issue-1-fix
+```
 
 ## 3. Polish and Russian replies use gendered forms
 
