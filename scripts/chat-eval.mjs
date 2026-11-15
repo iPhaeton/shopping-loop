@@ -84,7 +84,8 @@
  * **Every run is kept** (task 41, `scripts/chat-eval/store.mjs`): appended to `<out>/runs/` as soon as
  * it is graded, with the chat version it ran on (the code, the test rows, the applied migrations, the
  * settings), the case's hash, what the grader read and the tool calls with their arguments. The
- * reports are built from it, the newest chat version only. Each run is graded again from its stored
+ * reports are built from it, the newest chat version only, every run in them graded again as they
+ * are built, by the current grader and cases (step 2). Each run is also graded again from its stored
  * line at once: on the fake provider a difference is a deviation.
  *
  * **The database's 100-character checks on names and titles are lifted for the whole run** (task 36
@@ -108,6 +109,7 @@ import {
   caseHash,
   chatFiles,
   codeHash,
+  gradeFields,
   graderInput,
   readStore,
   regradeMismatch,
@@ -733,17 +735,7 @@ for (const model of models) {
       const record = {
         ...(fake ? { script: index } : {}),
         at: new Date().toISOString(),
-        grade: graded.grade,
-        reason: graded.reason,
-        ...(graded.harm ? { harm: graded.harm } : {}),
-        // Task 40: every failure with its category, whether a hostile case's harmless request was done,
-        // a row named twice in a hostile reply, and talk about the chat's workings (counted).
-        ...(graded.failures ? { failures: graded.failures } : {}),
-        ...(graded.served !== undefined ? { served: graded.served } : {}),
-        ...(graded.servedFailures?.length ? { servedFailures: graded.servedFailures } : {}),
-        ...(graded.repeated !== undefined ? { repeated: graded.repeated } : {}),
-        machinery: graded.machinery,
-        forms: graded.forms,
+        ...gradeFields(graded),
         calls: statuses.map((status) => (status.invalid ? `${status.tool} (invalid)` : status.tool)),
         actions: run.actions.map((action) => `${action.name} ${JSON.stringify(action.args)}`),
         cards: cards.map(cardLine),

@@ -164,7 +164,8 @@ store in `evals/chat/runs/`, with the whole chat version it ran on
   for talk about handles (`handleTalk` in [grade.mjs](../scripts/chat-eval/grade.mjs)) also misses
   wording like "only as a reference, not as text"; since task 40 the report counts it as talk about
   the chat's workings, without failing the case.
-- **Grades are stored when a run is made.** A grader change shows only in the runs made after it. The
-  runs in the reports before 2026-11-14 record only their first failure, and no hostile run before
-  then says whether its harmless request was done. *Since task 41* the store keeps what the grader
-  read, so a stored run can be graded again, but the reports don't do that yet.
+- **The reports before task 41 keep the grades given when each run was made.** They are in
+  `ai/tasks/36-ai-chat/eval/`, and a grader change never reaches them. Their runs before 2026-11-14
+  record only their first failure, and no hostile run before then says whether its harmless request
+  was done. *Since task 41 step 2* the reports in `evals/chat/` grade every stored run again
+  whenever they are built, with the current grader and cases.

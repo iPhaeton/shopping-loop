@@ -4,9 +4,9 @@ title: The chat eval keeps every graded run in `evals/chat/runs/*.jsonl`, and a 
 type: constraint
 status: current
 tags: [chat, eval]
-sources: [ai/tasks/41-chat-eval-store/description-step-1.md, ai/suggestions/chat-eval-comparable-runs.md]
-last_verified: 2026-11-14
-verify: grep -q 'export function reportOf' scripts/chat-eval/report.mjs && grep -q 'export function versionOf' scripts/chat-eval/store.mjs && grep -q 'export function caseHash' scripts/chat-eval/store.mjs && grep -q 'export function regradeMismatch' scripts/chat-eval/store.mjs
+sources: [ai/tasks/41-chat-eval-store/description-step-1.md, ai/tasks/41-chat-eval-store/description-step-2.md, ai/suggestions/chat-eval-comparable-runs.md]
+last_verified: 2026-11-15
+verify: grep -q 'export function reportOf' scripts/chat-eval/report.mjs && grep -q 'export function versionOf' scripts/chat-eval/store.mjs && grep -q 'export function caseHash' scripts/chat-eval/store.mjs && grep -q 'export function regradeMismatch' scripts/chat-eval/store.mjs && grep -q 'export function regradedRecord' scripts/chat-eval/store.mjs && grep -q 'regradedRecord(' scripts/chat-eval/report.mjs
 related: [chat-eval-is-the-owners-paid-run]
 indexed: false
 ---
@@ -39,10 +39,31 @@ Task 41 (2026-11-14). The folder and what stayed in the old one are in
   key whose `caseHash` equals the current case's. Runs on one version add up across invocations and
   days; cases with none are listed "**Not run on this version:**". After a "before" run on older
   code, the report and `injection-dual-<date>.md` show the "before" side until the current side
-  runs again. Gap: an edit to `expect` keeps that case's runs, with their stored grades (item 5 of
-  `ai/suggestions/chat-eval-comparable-runs.md`, regrading when the report is built, is unbuilt, as
-  are items 6 to 9).
+  runs again.
+- **Reports grade every kept run again** (task 41 step 2, item 5 of
+  `ai/suggestions/chat-eval-comparable-runs.md`). `reportOf` builds each run from
+  `regradedRecord(kase, line)` (`store.mjs`): the stored `input` graded by the current `grade.mjs`
+  and the case as it is in the case file now. So an edit to a case's `expect` (not `expect.cards`,
+  which is in `caseHash` and drops the case's runs from the view) or a grader fix reaches every
+  stored run on the newest version with no new run. The store line is never rewritten:
+  `line.record` keeps the grade given at run time. When the regraded `grade` or `served` differs,
+  the record gains `gradedWhenRun: { grade, served? }` and the Markdown prints "**Graded differently
+  from when they ran:**", grouped by case and change. If grading throws, the run becomes
+  `grade: 'error'`, `reason: 'graded again: <message>'` rather than throwing, because the runner
+  calls `reportOf` after every case and a malformed `expect` on a case outside the run would end a
+  paid run halfway; error runs are in no rate and are listed under "Errors". No regrade cache, on
+  purpose: one regrade took 0.57 ms, so 20 runs x 82 cases (item 6) is about 1 s a report. Items 6
+  to 9 are unbuilt; the owner builds them only by name.
+- **Only stored grades in a report**: step 6's column of `injection-dual-<date>.md`
+  (`writeDualMatrix`, from `EARLIER_REPORTS`, 2026-11-02, pre-task-40 grader); its intro says so.
+- **`gradeFields(graded)` / `GRADE_FIELDS`** are the one place a record's grade part is built
+  (grade, reason, machinery, forms; harm, failures, served, repeated only when given;
+  servedFailures only when non-empty). The runner's record, `regradeMismatch` and `regradedRecord`
+  all use it. Gotcha: a new field `grade()` returns that reports should show must be added there, or
+  neither the record nor a regraded report carries it; a removed field's stale value would survive.
 - **Regrade check**: `regrade` and `regradeMismatch` (`store.mjs`) rebuild a run and a
-  `Fixture.restore`d fixture and call `grade()`; the runner does so for every line as written
-  (grade, reason, harm, failures, served, servedFailures, repeated, machinery). On the fake provider
-  a difference is a self-test deviation; on a paid run it prints a `STORE:` line.
+  `Fixture.restore`d fixture and call `grade()`; the runner does so for every line as written,
+  comparing every `GRADE_FIELDS` field. On the fake provider a difference is a self-test deviation;
+  on a paid run it prints a `STORE:` line. Rule for grader changes: if `grade.mjs` starts reading a
+  part of `run` that `graderInput` does not store, that check fails until `graderInput` keeps it;
+  lines stored earlier lack the part and are regraded without it, silently.

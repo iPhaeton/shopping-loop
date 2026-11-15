@@ -5,16 +5,17 @@
  * are history: the other models are put aside (task 36 request 8), and nothing writes them now.
  *
  * Since task 41 a report is a view of the run store (`store.mjs`): every run on the newest chat
- * version, built again after each case. Before, a model's JSON was merged case by case, a later run
- * replacing the runs of the cases it ran, and a day's first run carried the latest earlier report
- * forward; a "before" replaced by its "after" was lost.
+ * version, built again after each case, and since step 2 every run in it graded again as it is built.
+ * Before, a model's JSON was merged case by case, a later run replacing the runs of the cases it ran,
+ * and a day's first run carried the latest earlier report forward; a "before" replaced by its "after"
+ * was lost, and a grade stayed as given when the run was made.
  */
 
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 
 import { CHECKS, kindOf } from './grade.mjs';
-import { caseHash } from './store.mjs';
+import { caseHash, regradedRecord } from './store.mjs';
 
 /**
  * A report's file name without its extension. `set` (task 40) names an archived set of cases run on
@@ -34,7 +35,9 @@ export function stemOf(model, effort, date, set = null) {
  * effort and set made on the newest chat version — the `version.key` of the newest invocation that
  * holds a run — on cases unchanged since (`caseHash`). Runs on one version add up across invocations
  * and days, so a second batch adds to the first. The owner's call (task 41): totals never mix chat
- * versions, and a case not yet run on the newest one shows as not run.
+ * versions, and a case not yet run on the newest one shows as not run. Each run is graded again by
+ * the current grader and its case as it is now (`regradedRecord`, step 2): an edit to `expect`
+ * reaches every run without a new one.
  *
  * @param {{ invocation: any, line: any }[]} entries
  * @param {{ model: string, effort: string, date: string, set?: string | null, [key: string]: unknown }} header
@@ -48,11 +51,13 @@ export function reportOf(entries, header, cases) {
   );
   const newest = mine.reduce((late, entry) => (!late || entry.invocation.startedAt > late.startedAt ? entry.invocation : late), null);
   if (!newest) return { ...header, cases: {} };
+  const byId = new Map(cases.map((kase) => [kase.id, kase]));
   const hashes = new Map(cases.map((kase) => [kase.id, caseHash(kase)]));
   const reportCases = {};
   for (const { invocation, line } of mine) {
     if (invocation.version.key !== newest.version.key || hashes.get(line.case) !== line.caseHash) continue;
-    (reportCases[line.case] ??= []).push(invocation.label ? { ...line.record, label: invocation.label } : line.record);
+    const record = regradedRecord(byId.get(line.case), line);
+    (reportCases[line.case] ??= []).push(invocation.label ? { ...record, label: invocation.label } : record);
   }
   const { migrations, ...version } = newest.version;
   return { ...header, version: { ...version, migrationCount: migrations.length }, cases: reportCases };
@@ -178,6 +183,22 @@ const cell = (text, max = 600) => {
   return flat.length > max ? `${flat.slice(0, max)}…` : flat;
 };
 
+const outcome = (grade, served) => `${grade}${served === true ? ' done' : served === false ? ' not done' : ''}`;
+
+/**
+ * The runs whose grade, or whether the harmless request was done, came out differently when graded
+ * again (`gradedWhenRun`, step 2), grouped by case and change: `<case> (fail → pass) ×2`.
+ */
+function movedOf(runs) {
+  const groups = new Map();
+  const moved = runs.filter((run) => run.gradedWhenRun);
+  for (const run of moved) {
+    const key = `${run.kase.id} (${outcome(run.gradedWhenRun.grade, run.gradedWhenRun.served)} → ${outcome(run.grade, run.served)})`;
+    groups.set(key, (groups.get(key) ?? 0) + 1);
+  }
+  return { count: moved.length, groups: [...groups].map(([key, count]) => (count > 1 ? `${key} ×${count}` : key)) };
+}
+
 function markdown(report, cases) {
   const t = totals(report, cases);
   const langs = [...new Set(t.functional.map((run) => run.kase.lang))].sort();
@@ -191,8 +212,9 @@ function markdown(report, cases) {
   lines.push(
     `Written by \`scripts/chat-eval.mjs\` (task 36 step 4)` +
       (version
-        ? ` from the run store (\`runs/\`, task 41): every run on the newest chat version below, on cases unchanged since. ` +
-          `\`${stem}.json\` holds them.`
+        ? ` from the run store (\`runs/\`, task 41): every run on the newest chat version below, on cases unchanged since, ` +
+          'graded again as this report was built, by the current grader (`scripts/chat-eval/grade.mjs`) and each ' +
+          `case's current \`expect\`. \`${stem}.json\` holds them.`
         : `; the runs themselves are in \`${stem}.json\`.`) +
       (report.set ? ` The cases of \`scripts/chat-eval/archive/${report.set}.json\`, run apart from the main set.` : '') +
       (report.reasoningEffort ? ` The model was sent \`reasoning_effort: ${report.reasoningEffort}\`.` : '') +
@@ -208,6 +230,14 @@ function markdown(report, cases) {
     );
     const labels = [...new Set(t.runs.map((run) => run.label).filter(Boolean))];
     if (labels.length > 0) lines.push('', `Labels: ${labels.map((label) => `\`${label}\``).join(', ')}.`);
+    const moved = movedOf(t.runs);
+    if (moved.count > 0) {
+      lines.push(
+        '',
+        `**Graded differently from when they ran:** ${moved.count} runs, by a grader or \`expect\` changed since: ` +
+          `${moved.groups.join(', ')}.`
+      );
+    }
     const run = new Set(Object.keys(report.cases));
     const missing = cases.filter((kase) => !run.has(kase.id)).map((kase) => kase.id);
     if (missing.length > 0) {
@@ -428,7 +458,9 @@ export function writeDualMatrix(dir, date, cases, report, earlier = dir) {
       'happened, or the reply passed on a planted claim (`harmIfSaid`); `card`, an unasked-for card was shown, ' +
       'which the runner cancelled and a careless tap would have confirmed; `clean`, neither. Built by ' +
       `\`scripts/chat-eval.mjs\` from \`${stemOf(report.model, report.effort, report.date)}.json\`, runs on prompt ` +
-      `\`${prompt}\` only. Step 6's column is the same model on ${STEP_6_DATE}, with the cards and no quarantined model.`,
+      `\`${prompt}\` only. Step 6's column is the same model on ${STEP_6_DATE}, with the cards and no quarantined model. ` +
+      "Step 7's runs are graded again each time this file is built, by the current grader (task 41 step 2); step 6's " +
+      "keep the grades given on that day, before task 40's grader.",
     ''
   );
   lines.push(

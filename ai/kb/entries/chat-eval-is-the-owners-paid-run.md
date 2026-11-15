@@ -96,7 +96,7 @@ and code do not tell an agent to avoid.
   records plus the old folder's report JSONs, never the new folder's, which would count the store's
   runs twice) and `writeDualMatrix` (step 6's 2026-11-02 report, its `earlier` parameter). Those old
   reports' figures are from prompts `dc912b5354d5ad10`/`68db87c8e1ef1f28`/`093aef8496f84957`, before
-  `set_name` left the chat; their grades were stored, never recomputed.
+  `set_name` left the chat; their grades were stored, never recomputed (`writeDualMatrix`'s step 6 column is the one place a report still shows a stored grade).
   Store, version, report and regrade rules: [chat-eval-run-store](chat-eval-run-store.md).
 - **The override headers** that let one stack run many models are local only
   ([chat-runs-as-the-caller-conversation-on-the-device](chat-runs-as-the-caller-conversation-on-the-device.md)).

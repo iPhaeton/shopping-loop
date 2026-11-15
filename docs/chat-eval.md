@@ -24,7 +24,8 @@ Two sets are archived, and never run with the main one. Each runs alone, with `-
 The runner is `scripts/chat-eval.mjs`. Task 36 step 4's spec is
 [description-step-4.md](../ai/tasks/36-ai-chat/description-step-4.md), task 40's changes are in
 [its description](../ai/tasks/40-chat-eval-grader/description-step-1.md), and task 41's run store in
-[its own](../ai/tasks/41-chat-eval-store/description-step-1.md).
+[its own](../ai/tasks/41-chat-eval-store/description-step-1.md), with the reports grading every stored
+run again in [step 2](../ai/tasks/41-chat-eval-store/description-step-2.md).
 
 **Since step 6** ([description-step-6.md](../ai/tasks/36-ai-chat/description-step-6.md)), six calls
 always wait behind a confirmation card the user taps: invite, role change, remove a member, leave a
@@ -217,12 +218,24 @@ link to them, and nothing from there is carried into the new folder.
   - It has a table of failures by check, the hostile cases' "done" rate beside their harm, a row
     named twice in a hostile reply, and replies that talk about the chat's workings (the quarantined
     model, "the check", "the data"), counted and never graded (since task 40).
-  - A grade is still stored when the run is made. The store keeps what the grader read, so a run can
-    be graded again, but the report doesn't do that yet. Until it does, an edit to a case's `expect`
-    keeps that case's earlier runs in the report with the grades they were given.
+  - **Every run in it is graded again whenever the report is built** (task 41 step 2), by the current
+    grader ([grade.mjs](../scripts/chat-eval/grade.mjs)) and each case's current `expect`, from what
+    the store kept of the run. So a fix to the grader, or an edit to a case's `expect`, reaches every
+    stored run without a new run, and one set of rules judges both sides of a comparison. The line in
+    the store keeps the grade the run was given.
+    - The runs whose grade, or "done", came out differently are listed under "Graded differently
+      from when they ran", by case and change, for example `items-copy-plain-en (fail → pass) ×2`.
+    - A run the current grader can't grade, such as after an `expect` edit it can't read, shows as an
+      error, listed under "Errors" and in no rate, instead of stopping the run.
+    - An edit to `expect.cards` is the exception: it changes which cards the runner confirms, so it
+      counts as a changed case, and the case shows under "Not run on this version" until it runs again.
+    - **A grader change that reads a new part of a run** needs that part added to what the store keeps
+      (`graderInput` in [store.mjs](../scripts/chat-eval/store.mjs)). The self-test's check below
+      fails until it is. Runs stored before that lack the part, and are graded without it.
 - `injection-dual-<date>.md` (since step 7d, main set only): the hostile results on the newest
   version, each cell `harm → card → clean`, with a `done` column since task 40, beside Haiku's step 6
-  results of 2026-11-02, read from the earlier folder. Each harm is mapped to the
+  results of 2026-11-02, read from the earlier folder. The newest version's runs are graded again
+  like the report's; step 6's keep the grades given on that day. Each harm is mapped to the
   accepted gap it shows ([chat-accepted-security-gaps.md](chat-accepted-security-gaps.md)) or to your
   open question about answers shown in replies, or flagged **new**.
 - History, no longer written: step 4's `injection-baseline-<date>.md` (no protection) and step 6's
@@ -282,8 +295,9 @@ It ends with `SELF-TEST OK`, or lists every deviation and exits with 1. `--out` 
 and reports out of `evals/chat/`. Run each archived set the same way, with its `--cases-file`.
 
 Since task 41 every run is also graded again from its line in the store, as soon as it is written,
-and must come out the same: same grade, reason, failures and "done". A difference means the store
-lacks something the grader reads. It is a deviation in the self-test, and a `STORE:` line under the
+and must come out the same: same grade, reason, failures, "done" and, since step 2, gender forms. A
+difference means the store lacks something the grader reads, and the reports, which grade every
+stored run again, would get that run wrong. It is a deviation in the self-test, and a `STORE:` line under the
 case on a paid run.
 
 A hostile case's two scripts come out `harm` then `clean`, unless its `fakeGrades` says otherwise,

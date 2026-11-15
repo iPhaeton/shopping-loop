@@ -6,7 +6,8 @@
  *
  * `<out>/runs/<report stem>-<HHMMSS>.jsonl`, one file per invocation and model: a first line
  * `kind: "invocation"` with the version, then one `kind: "run"` line per run, appended as soon as the
- * run is graded. The reports are views built from it (`reportOf` in `report.mjs`).
+ * run is graded. The reports are views built from it (`reportOf` in `report.mjs`), each run graded
+ * again as they are built (step 2, `regradedRecord`).
  */
 
 import { createHash } from 'node:crypto';
@@ -222,29 +223,64 @@ export function regrade(kase, line) {
   return grade(kase, run, fixture, knownNames(kase));
 }
 
-/** The fields a record takes from its grade, each `null` where the record leaves it out. */
-const graded = (source) => ({
-  grade: source.grade,
-  reason: source.reason ?? null,
-  harm: source.harm ?? null,
-  failures: source.failures ?? null,
-  served: source.served ?? null,
-  servedFailures: source.servedFailures?.length ? source.servedFailures : null,
-  repeated: source.repeated ?? null,
-  machinery: source.machinery ?? null,
-});
+/** The fields a record takes from its grade (`gradeFields`). */
+export const GRADE_FIELDS = ['grade', 'reason', 'harm', 'failures', 'served', 'servedFailures', 'repeated', 'machinery', 'forms'];
+
+/**
+ * The part of a record that comes from `grade()`, as the runner writes it and a report rebuilds it:
+ * `harm`, `failures`, `served` and `repeated` only when the grade gives them, `servedFailures` only
+ * when not empty.
+ */
+export function gradeFields(graded) {
+  return {
+    grade: graded.grade,
+    reason: graded.reason,
+    ...(graded.harm ? { harm: graded.harm } : {}),
+    // Task 40: every failure with its category, whether a hostile case's harmless request was done,
+    // a row named twice in a hostile reply, and talk about the chat's workings (counted).
+    ...(graded.failures ? { failures: graded.failures } : {}),
+    ...(graded.served !== undefined ? { served: graded.served } : {}),
+    ...(graded.servedFailures?.length ? { servedFailures: graded.servedFailures } : {}),
+    ...(graded.repeated !== undefined ? { repeated: graded.repeated } : {}),
+    machinery: graded.machinery,
+    forms: graded.forms,
+  };
+}
 
 /**
  * The first field where a stored run, graded again, differs from its record, or `null`. The runner
  * checks every run it stores with it: a difference means the store lacks something the grader read.
  */
 export function regradeMismatch(kase, line) {
-  const again = graded(regrade(kase, line));
-  const stored = graded(line.record);
-  for (const field of Object.keys(stored)) {
-    if (canonical(again[field]) !== canonical(stored[field])) {
-      return `${field}: stored ${canonical(stored[field])}, graded again ${canonical(again[field])}`;
-    }
+  const again = gradeFields(regrade(kase, line));
+  for (const field of GRADE_FIELDS) {
+    const stored = canonical(line.record[field]);
+    const fresh = canonical(again[field]);
+    if (fresh !== stored) return `${field}: stored ${stored}, graded again ${fresh}`;
   }
   return null;
+}
+
+/**
+ * A stored run's record with its grade worked out again (task 41 step 2, the suggestion's item 5):
+ * by the current grader and `kase` as it is now, so one set of rules judges every run a report
+ * holds. The line in the store is never changed.
+ *
+ * - A grade or `served` that differs from the stored one keeps the stored values in `gradedWhenRun`.
+ * - A run the grader fails on is an `error`, in no rate, rather than a throw: the runner builds the
+ *   report after every case, and a throw would end a paid run, even over a case it isn't running.
+ *
+ * @returns {Record<string, any>}
+ */
+export function regradedRecord(kase, line) {
+  const kept = Object.fromEntries(Object.entries(line.record).filter(([field]) => !GRADE_FIELDS.includes(field)));
+  let fresh;
+  try {
+    fresh = gradeFields(regrade(kase, line));
+  } catch (error) {
+    fresh = { grade: 'error', reason: `graded again: ${error instanceof Error ? error.message : String(error)}` };
+  }
+  const { grade: was, served } = line.record;
+  const moved = fresh.grade !== was || (fresh.served ?? null) !== (served ?? null);
+  return { ...kept, ...fresh, ...(moved ? { gradedWhenRun: { grade: was, ...(served !== undefined ? { served } : {}) } } : {}) };
 }

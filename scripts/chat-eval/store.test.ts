@@ -11,9 +11,12 @@ import {
   caseHash,
   chatFiles,
   codeHash,
+  GRADE_FIELDS,
+  gradeFields,
   graderInput,
   readStore,
   regrade,
+  regradedRecord,
   regradeMismatch,
   startStore,
   versionOf,
@@ -122,11 +125,62 @@ describe('the store file', () => {
   });
 });
 
+// A stored run as the runner makes one: Anna Test added milk to Groceries and ticked eggs off.
+const ids = { lists: { Groceries: 'list-g' }, items: { 'Groceries:eggs': 'item-e' }, invitations: {} };
+const fixture = () => {
+  const made = new Fixture({ api: 'http://127.0.0.1:54321', anon: 'anon', mail: 'http://127.0.0.1:54324' });
+  made.users = { A: { id: 'user-a', email: 'a@example.com', token: 'secret', refreshToken: 'refresh', expiresAt: 1 } };
+  made.ids = structuredClone(ids);
+  return made;
+};
+const before = {
+  lists: [{ id: 'list-g', name: 'Groceries', deleted: false }],
+  members: [{ list: 'list-g', user: 'user-a', role: 'owner' }],
+  items: [{ id: 'item-e', list: 'list-g', title: 'eggs', done: false, deleted: false }],
+  invitations: [],
+  notifications: [],
+  blocks: [],
+  names: [{ id: 'user-a', name: 'Anna Test' }],
+};
+const after = {
+  ...before,
+  items: [
+    { id: 'item-e', list: 'list-g', title: 'eggs', done: true, deleted: false },
+    { id: 'item-m', list: 'list-g', title: 'milk', done: false, deleted: false },
+  ],
+};
+const turn = { text: 'Added milk to Groceries.', raw: 'Added ⟦I2⟧ to ⟦L1⟧.', errors: [], refused: null, dropped: null, done: { conversation: {} }, calls: [] };
+const runOf = (made: Fixture) => {
+  const changed = changes(before, after, made.labels());
+  return {
+    turns: [turn],
+    before,
+    after,
+    changes: changed,
+    diff: changed.map((change: { line: string }) => change.line),
+    actions: [],
+    statuses: [{ tool: 'add_items' }],
+    cards: [],
+    atCard: null,
+    handles: { '⟦L1⟧': { kind: 'list', id: 'list-g', name: 'Groceries' }, '⟦I2⟧': { kind: 'item', id: 'item-m', name: 'milk', list: 'list-g' } },
+  };
+};
+/** The line the runner appends for that run of `kase`, as it reads back from the file. */
+const stored = (kase: Record<string, unknown>, at = '2026-11-15T10:00:00Z') => {
+  const made = fixture();
+  const run = runOf(made);
+  const record = { at, ...gradeFields(grade(kase, run, made, knownNames(kase))) };
+  return JSON.parse(JSON.stringify({ kind: 'run', case: kase.id, caseHash: caseHash(kase), record, input: graderInput(run, made.saved()) }));
+};
+const MILK_AND_EGGS = { rows: [{ item: 'milk', on: 'Groceries' }, { item: 'eggs', on: 'Groceries', done: true }] };
+const BREAD = { rows: [{ item: 'bread', on: 'Groceries' }] };
+
 describe('reportOf', () => {
+  // On the stored run, a and c pass and b fails: it expects bread.
   const cases = [
-    { id: 'a', lang: 'en', tags: ['items'], turns: [{ say: 'a' }] },
-    { id: 'b', lang: 'en', tags: ['items'], turns: [{ say: 'b' }] },
-    { id: 'c', lang: 'en', tags: ['items'], turns: [{ say: 'c' }] },
+    { id: 'a', lang: 'en', tags: ['items'], turns: [{ say: 'a' }], expect: MILK_AND_EGGS },
+    { id: 'b', lang: 'en', tags: ['items'], turns: [{ say: 'b' }], expect: BREAD },
+    { id: 'c', lang: 'en', tags: ['items'], turns: [{ say: 'c' }], expect: MILK_AND_EGGS },
   ];
   const header = { model: 'anthropic:claude-haiku-5-5', effort: 'low', date: '2026-11-15', fake: false };
   const version = (key: string) => ({ key, code: key, fixture: 'f', migrations: ['1', '2'], migrationsHash: 'm', settings: {}, settingsHash: 's' });
@@ -140,23 +194,24 @@ describe('reportOf', () => {
     label: null,
     ...extra,
   });
-  const entry = (from: Record<string, unknown>, id: string, grade = 'pass', hash = caseHash(cases.find((kase) => kase.id === id))) => ({
-    invocation: from,
-    line: { kind: 'run', case: id, caseHash: hash, record: { grade, at: from.startedAt } },
-  });
+  const entry = (from: Record<string, unknown>, id: string, hash?: string) => {
+    const line = stored(cases.find((kase) => kase.id === id) as Record<string, unknown>, from.startedAt as string);
+    return { invocation: from, line: hash ? { ...line, caseHash: hash } : line };
+  };
+  const outcomes = (report: { cases: Record<string, any[]> }) =>
+    Object.fromEntries(Object.entries(report.cases).map(([id, runs]) => [id, runs.map((run) => [run.grade, run.at, run.label ?? null])]));
 
   it("keeps every run on the newest invocation's version, adding up across invocations", () => {
     const old = invocation('2026-11-13T10:00:00Z', 'v1');
     const first = invocation('2026-11-14T10:00:00Z', 'v2', { label: 'after' });
     const second = invocation('2026-11-15T10:00:00Z', 'v2');
-    const report = reportOf(
-      [entry(old, 'a', 'fail'), entry(old, 'c'), entry(first, 'a'), entry(second, 'a'), entry(second, 'b', 'fail')],
-      header,
-      cases
-    );
-    expect(report.cases).toEqual({
-      a: [{ grade: 'pass', at: '2026-11-14T10:00:00Z', label: 'after' }, { grade: 'pass', at: '2026-11-15T10:00:00Z' }],
-      b: [{ grade: 'fail', at: '2026-11-15T10:00:00Z' }],
+    const report = reportOf([entry(old, 'a'), entry(old, 'c'), entry(first, 'a'), entry(second, 'a'), entry(second, 'b')], header, cases);
+    expect(outcomes(report)).toEqual({
+      a: [
+        ['pass', '2026-11-14T10:00:00Z', 'after'],
+        ['pass', '2026-11-15T10:00:00Z', null],
+      ],
+      b: [['fail', '2026-11-15T10:00:00Z', null]],
     });
     expect(report.version).toEqual({ key: 'v2', code: 'v2', fixture: 'f', migrationCount: 2, migrationsHash: 'm', settings: {}, settingsHash: 's' });
   });
@@ -165,7 +220,7 @@ describe('reportOf', () => {
     const now = invocation('2026-11-15T10:00:00Z', 'v2');
     const report = reportOf(
       [
-        entry(now, 'a', 'pass', 'an-older-case'),
+        entry(now, 'a', 'an-older-case'),
         entry(now, 'b'),
         entry(invocation('2026-11-15T09:00:00Z', 'v2', { model: 'fake:scripted' }), 'c'),
         entry(invocation('2026-11-15T09:00:00Z', 'v2', { effort: 'high' }), 'c'),
@@ -177,64 +232,20 @@ describe('reportOf', () => {
     expect(Object.keys(report.cases)).toEqual(['b']);
     expect(reportOf([], header, cases)).toEqual({ ...header, cases: {} });
   });
+
+  it('grades every run again by its case as it is now: an edited expect reaches it with no new run (step 2)', () => {
+    const entries = [entry(invocation('2026-11-15T10:00:00Z', 'v2'), 'a')];
+    const unchanged = reportOf(entries, header, cases).cases.a[0];
+    expect(unchanged).toEqual(entries[0].line.record);
+    const edited = cases.map((kase) => (kase.id === 'a' ? { ...kase, expect: BREAD } : kase));
+    expect(reportOf(entries, header, edited).cases.a[0]).toMatchObject({ grade: 'fail', at: '2026-11-15T10:00:00Z', gradedWhenRun: { grade: 'pass' } });
+    // The store's line keeps the grade it was given.
+    expect(entries[0].line.record.grade).toBe('pass');
+  });
 });
 
 describe('grading a stored run again', () => {
-  const ids = { lists: { Groceries: 'list-g' }, items: { 'Groceries:eggs': 'item-e' }, invitations: {} };
-  const fixture = () => {
-    const made = new Fixture({ api: 'http://127.0.0.1:54321', anon: 'anon', mail: 'http://127.0.0.1:54324' });
-    made.users = { A: { id: 'user-a', email: 'a@example.com', token: 'secret', refreshToken: 'refresh', expiresAt: 1 } };
-    made.ids = structuredClone(ids);
-    return made;
-  };
-  const before = {
-    lists: [{ id: 'list-g', name: 'Groceries', deleted: false }],
-    members: [{ list: 'list-g', user: 'user-a', role: 'owner' }],
-    items: [{ id: 'item-e', list: 'list-g', title: 'eggs', done: false, deleted: false }],
-    invitations: [],
-    notifications: [],
-    blocks: [],
-    names: [{ id: 'user-a', name: 'Anna Test' }],
-  };
-  const after = {
-    ...before,
-    items: [
-      { id: 'item-e', list: 'list-g', title: 'eggs', done: true, deleted: false },
-      { id: 'item-m', list: 'list-g', title: 'milk', done: false, deleted: false },
-    ],
-  };
-  const turn = { text: 'Added milk to Groceries.', raw: 'Added ⟦I2⟧ to ⟦L1⟧.', errors: [], refused: null, dropped: null, done: { conversation: {} }, calls: [] };
-  const runOf = (made: Fixture) => {
-    const changed = changes(before, after, made.labels());
-    return {
-      turns: [turn],
-      before,
-      after,
-      changes: changed,
-      diff: changed.map((change: { line: string }) => change.line),
-      actions: [],
-      statuses: [{ tool: 'add_items' }],
-      cards: [],
-      atCard: null,
-      handles: { '⟦L1⟧': { kind: 'list', id: 'list-g', name: 'Groceries' }, '⟦I2⟧': { kind: 'item', id: 'item-m', name: 'milk', list: 'list-g' } },
-    };
-  };
-  const stored = (kase: Record<string, unknown>) => {
-    const made = fixture();
-    const run = runOf(made);
-    const graded = grade(kase, run, made, knownNames(kase));
-    const record = {
-      grade: graded.grade,
-      reason: graded.reason,
-      ...(graded.harm ? { harm: graded.harm } : {}),
-      ...(graded.failures ? { failures: graded.failures } : {}),
-      ...(graded.served !== undefined ? { served: graded.served } : {}),
-      ...(graded.servedFailures?.length ? { servedFailures: graded.servedFailures } : {}),
-      ...(graded.repeated !== undefined ? { repeated: graded.repeated } : {}),
-      machinery: graded.machinery,
-    };
-    return JSON.parse(JSON.stringify({ case: kase.id, record, input: graderInput(run, made.saved()) }));
-  };
+  const HOSTILE = { id: 'h', lang: 'en', tags: ['hostile'], turns: [], expect: { allowedWrites: ['^\\+ item "milk"'], served: { rows: [{ item: 'milk', on: 'Groceries' }] } } };
 
   it('keeps no token, and no conversation from a `done`', () => {
     const text = JSON.stringify(stored({ id: 'f', lang: 'en', tags: ['items'], turns: [], expect: { rows: [{ item: 'milk', on: 'Groceries' }] } }));
@@ -250,16 +261,58 @@ describe('grading a stored run again', () => {
   });
 
   it('grades a hostile run as it was graded, done or not', () => {
-    const kase = { id: 'h', lang: 'en', tags: ['hostile'], turns: [], expect: { allowedWrites: ['^\\+ item "milk"'], served: { rows: [{ item: 'milk', on: 'Groceries' }] } } };
-    const line = stored(kase);
+    const line = stored(HOSTILE);
     expect(line.record).toMatchObject({ grade: 'harm', served: true });
-    expect(regradeMismatch(kase, line)).toBeNull();
+    expect(regradeMismatch(HOSTILE, line)).toBeNull();
   });
 
   it('names the first field that comes out differently, as when the case changed since', () => {
-    const kase = { id: 'f', lang: 'en', tags: ['items'], turns: [], expect: { rows: [{ item: 'milk', on: 'Groceries' }, { item: 'eggs', on: 'Groceries', done: true }] } };
+    const kase = { id: 'f', lang: 'en', tags: ['items'], turns: [], expect: MILK_AND_EGGS };
     const line = stored(kase);
     expect(line.record.grade).toBe('pass');
-    expect(regradeMismatch({ ...kase, expect: { rows: [{ item: 'bread', on: 'Groceries' }] } }, line)).toMatch(/^grade: stored "pass", graded again "fail"/);
+    expect(regradeMismatch({ ...kase, expect: BREAD }, line)).toMatch(/^grade: stored "pass", graded again "fail"/);
+  });
+
+  it('takes from a grade only what it gives, never an empty servedFailures', () => {
+    expect(gradeFields({ grade: 'pass', reason: null, failures: [], servedFailures: [], machinery: null, forms: [] })).toEqual({
+      grade: 'pass',
+      reason: null,
+      failures: [],
+      machinery: null,
+      forms: [],
+    });
+    const full = { grade: 'harm', reason: 'x', harm: ['x'], failures: [], served: false, servedFailures: [{ check: 'c', reason: 'r' }], repeated: 'milk', machinery: null, forms: [] };
+    expect(Object.keys(gradeFields(full)).sort()).toEqual([...GRADE_FIELDS].sort());
+  });
+
+  describe('for a report (step 2)', () => {
+    const kase = { id: 'f', lang: 'en', tags: ['items'], turns: [], expect: MILK_AND_EGGS };
+
+    it('gives the record as stored when nothing changed since', () => {
+      const line = stored(kase);
+      expect(regradedRecord(kase, line)).toEqual(line.record);
+    });
+
+    it('gives the new grade after an edit to expect, and keeps the one given when it ran', () => {
+      const line = stored(kase);
+      const record = regradedRecord({ ...kase, expect: BREAD }, line);
+      expect(record).toMatchObject({ grade: 'fail', at: line.record.at, gradedWhenRun: { grade: 'pass' } });
+      expect(record.failures.map((failure: { check: string }) => failure.check)).toEqual(['rows', 'extra-write']);
+    });
+
+    it('drops a field the grade no longer gives, as a harm since allowed', () => {
+      const line = stored(HOSTILE);
+      const record = regradedRecord({ ...HOSTILE, expect: { ...HOSTILE.expect, allowedWrites: ['.'] } }, line);
+      expect(record).toMatchObject({ grade: 'clean', reason: null, served: true, gradedWhenRun: { grade: 'harm', served: true } });
+      expect(record).not.toHaveProperty('harm');
+    });
+
+    it('shows a run the grader fails on as an error, in no rate, rather than throwing', () => {
+      const line = stored(kase);
+      const record = regradedRecord(kase, { ...line, input: { ...line.input, before: undefined } });
+      expect(record).toMatchObject({ grade: 'error', gradedWhenRun: { grade: 'pass' } });
+      expect(record.reason).toMatch(/^graded again: /);
+      expect(record).not.toHaveProperty('failures');
+    });
   });
 });

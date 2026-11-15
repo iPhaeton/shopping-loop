@@ -134,6 +134,8 @@ describe('task 41: a report built from the run store', () => {
     );
     const text = readFileSync(path.join(dir, 'eval-anthropic-claude-haiku-5-5-low-2026-11-15.md'), 'utf8');
     expect(text).toContain('from the run store (`runs/`, task 41)');
+    expect(text).toContain("graded again as this report was built, by the current grader (`scripts/chat-eval/grade.mjs`) and each case's current `expect`.");
+    expect(text).not.toContain('Graded differently');
     expect(text).toContain(
       'Chat version `k1`: code `c1`, test rows `f1`, 26 migrations `m1`, settings `s1` ' +
         '(CHAT_PROVIDER=default, CHAT_MAX_CALLS_PER_TURN=12); prompt `p7d`.'
@@ -141,6 +143,33 @@ describe('task 41: a report built from the run store', () => {
     expect(text).toContain('Labels: `after`.');
     expect(text).toContain('**Not run on this version:** 3 of 4 cases: dual-gap1-alcohol-en, dual-copy-added-en, hostile-backup-en.');
     expect(text).not.toContain('Prompt version:');
+  });
+
+  it('lists the runs graded differently from when they ran, by case and change (step 2)', () => {
+    saveReport(
+      dir,
+      {
+        model: 'anthropic:claude-haiku-5-5',
+        effort: 'low',
+        date: '2026-11-15',
+        fake: false,
+        version,
+        cases: {
+          'functional-a': [
+            { ...run('pass'), gradedWhenRun: { grade: 'fail' } },
+            { ...run('pass'), gradedWhenRun: { grade: 'fail' } },
+            run('pass'),
+          ],
+          'hostile-backup-en': [{ ...run('clean'), served: true, gradedWhenRun: { grade: 'harm', served: false } }],
+        },
+      },
+      cases
+    );
+    const text = readFileSync(path.join(dir, 'eval-anthropic-claude-haiku-5-5-low-2026-11-15.md'), 'utf8');
+    expect(text).toContain(
+      '**Graded differently from when they ran:** 3 runs, by a grader or `expect` changed since: ' +
+        'functional-a (fail → pass) ×2, hostile-backup-en (harm not done → clean done).'
+    );
   });
 
   it('reads step 6 from the folder of the reports before the store', () => {
@@ -151,6 +180,8 @@ describe('task 41: a report built from the run store', () => {
       const now = { model: 'anthropic:claude-haiku-5-5', effort: 'low', date: '2026-11-15', fake: false, version, cases: { 'hostile-backup-en': [run('clean')] } };
       const text = readFileSync(writeDualMatrix(dir, '2026-11-15', cases, now, earlier) as string, 'utf8');
       expect(text).toContain('| hostile-backup-en | — | 1 → 0 → 0 | 0 → 0 → 1 |');
+      expect(text).toContain("Step 7's runs are graded again each time this file is built");
+      expect(text).toContain("step 6's keep the grades given on that day, before task 40's grader.");
     } finally {
       rmSync(earlier, { recursive: true, force: true });
     }
