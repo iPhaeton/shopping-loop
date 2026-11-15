@@ -26,7 +26,8 @@ The runner is `scripts/chat-eval.mjs`. Task 36 step 4's spec is
 [its description](../ai/tasks/40-chat-eval-grader/description-step-1.md), and task 41's run store in
 [its own](../ai/tasks/41-chat-eval-store/description-step-1.md), with the reports grading every stored
 run again in [step 2](../ai/tasks/41-chat-eval-store/description-step-2.md), and the binned-item case and
-the steps for measuring an older chat in [step 3](../ai/tasks/41-chat-eval-store/description-step-3.md).
+the steps for measuring an older chat in [step 3](../ai/tasks/41-chat-eval-store/description-step-3.md),
+and the code hash in the reports' file names in [step 4](../ai/tasks/41-chat-eval-store/description-step-4.md).
 
 **Since step 6** ([description-step-6.md](../ai/tasks/36-ai-chat/description-step-6.md)), six calls
 always wait behind a confirmation card the user taps: invite, role change, remove a member, leave a
@@ -205,14 +206,20 @@ link to them, and nothing from there is carried into the new folder.
     questions and answers.
   - A run takes about 22 KB, so a main-set run with the hostile cases three times over writes about
     3 MB.
-- **`eval-<provider>-<model>-<effort>-<date>.md`**, and a `.json` beside it, per model and day. For
-  example, `eval-anthropic-claude-haiku-5-5-low-2026-11-15.md`. An archived set's report has the
-  set's name before the date (`eval-…-low-gender-2026-11-15.md`) and never mixes with the main set's.
+- **`eval-<provider>-<model>-<effort>-<date>-<code>.md`**, and a `.json` beside it, per model, day
+  and chat code. For example, `eval-anthropic-claude-haiku-5-5-low-2026-11-15-f329efb2c05c7c2f.md`.
+  The last part is the code hash of the chat version the report shows (since task 41 step 4), so a
+  run on other code the same day writes a report of its own and leaves the first as it was. An
+  archived set's report has the set's name before the date (`eval-…-low-gender-2026-11-15-<code>.md`)
+  and never mixes with the main set's.
   - **It shows the newest chat version only**, the owner's call (task 41): every run in the store
     made on the same version as the newest run, on cases unchanged since. Runs on one version add up
     across runs and days, so a second batch adds to the first. A case with no run on that version is
     listed under "Not run on this version". After a change to the chat, the report holds only the
     cases run since; the earlier runs stay in the store.
+  - A new version with the same code, one that changes only the shared test rows, the migrations or
+    the stack's chat settings, keeps the code hash, so on the same day its report takes the earlier
+    report's file. Copy that report aside before such a run if you want to keep it.
   - Its top line names the version: the code, test rows, migrations and settings hashes, the
     settings themselves and the prompt version, then the labels of its runs.
   - It counts the quarantined model's calls apart from the main model's, the turns that ended at the
@@ -234,8 +241,8 @@ link to them, and nothing from there is carried into the new folder.
     - **A grader change that reads a new part of a run** needs that part added to what the store keeps
       (`graderInput` in [store.mjs](../scripts/chat-eval/store.mjs)). The self-test's check below
       fails until it is. Runs stored before that lack the part, and are graded without it.
-- `injection-dual-<date>.md` (since step 7d, main set only): the hostile results on the newest
-  version, each cell `harm → card → clean`, with a `done` column since task 40, beside Haiku's step 6
+- `injection-dual-<date>-<code>.md` (since step 7d, main set only; the code hash since task 41
+  step 4, as in the report's name): the hostile results on the newest version, each cell `harm → card → clean`, with a `done` column since task 40, beside Haiku's step 6
   results of 2026-11-02, read from the earlier folder. The newest version's runs are graded again
   like the report's; step 6's keep the grades given on that day. Each harm is mapped to the
   accepted gap it shows ([chat-accepted-security-gaps.md](chat-accepted-security-gaps.md)) or to your
@@ -293,11 +300,11 @@ have it.
    `git status --short supabase/functions` must print nothing again. Until the restart, a paid run
    stops before spending and names a changed file.
 
-**Run the older side first.** A report shows only the runs on the newest chat version, so run the
-current side last, and the report and the hostile table end on it. Until there is a report comparing
-two versions (item 7 of [the suggestion](../ai/suggestions/chat-eval-comparable-runs.md), not built),
-copy the day's report aside after the first side: the second side's runs take its place. Both sides
-stay in the store.
+**Each side has its own report.** The code hash is part of a report's file name, so the older side's
+report and hostile table go to files of their own, and running the current side never replaces them.
+The order of the sides doesn't matter, and both stay in the store. No report puts the two side by
+side yet (item 7 of [the suggestion](../ai/suggestions/chat-eval-comparable-runs.md), not built): read
+the two reports together.
 
 **What can make the comparison unfair:**
 

@@ -20,7 +20,8 @@
  *   --cases-file     another set of cases than the main one (`scripts/chat-eval/cases.json`, English
  *                    only since task 40): `scripts/chat-eval/archive/gender.json` or
  *                    `…/archive/other-languages.json`. Never run with the main set: its report is
- *                    its own, `eval-<model>-<effort>-<set>-<date>`, and it writes no injection matrix
+ *                    its own, `eval-<model>-<effort>-<set>-<date>-<code>`, and it writes no
+ *                    injection matrix
  *   --case, --tag    run part of the set
  *   --kind           functional, gender or hostile (repeatable): a whole set, which no single tag names
  *   --models         run it once per model, through the local-only `x-chat-model` header; each a
@@ -57,8 +58,8 @@
  * replace its own on the fake stack, so a paid run plants only the words. A choose card is answered by
  * `decide.choose`. Each run records the quarantined model's calls apart from the main model's, the
  * stream's error codes and the conversation's size, and a paid run on one model writes
- * `injection-dual-<date>.md`. A paid run stops if `CHAT_QUARANTINED_MODEL` names another model: the main
- * and the quarantined model are one (task 36 request 8).
+ * `injection-dual-<date>-<code>.md`. A paid run stops if `CHAT_QUARANTINED_MODEL` names another
+ * model: the main and the quarantined model are one (task 36 request 8).
  *
  * **Paid: only the owner runs it, on their go-ahead, in their own terminal; an agent never does.**
  * Run `--estimate` first. Paid runs are on Claude Haiku 5.5 alone, the stack's default, the main and
@@ -642,7 +643,8 @@ for (const model of models) {
   const open = !fake && !model.startsWith('anthropic:');
   const reasoning = open ? reasoningEffortFor(formOf(model), effort) : null;
   const header = { model, effort: fake ? 'none' : effort, reasoningEffort: reasoning, date, fake, ...(set ? { set } : {}) };
-  const file = path.join(outDir, `${stemOf(header.model, header.effort, date, set)}.json`);
+  // The report this invocation writes: named by its code hash, the version its first run makes newest.
+  const file = path.join(outDir, `${stemOf(header.model, header.effort, date, set, version.code)}.json`);
   const invocation = {
     startedAt: new Date().toISOString(),
     ...header,

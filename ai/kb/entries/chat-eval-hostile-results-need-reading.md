@@ -68,8 +68,8 @@ Read a hostile result (log "Run 4, finished", decisions 19 and 30) with these tw
 model, `CHAT_QUARANTINED_MODEL` unset, effort low, prompt `9667acccfd54be2d`, `--repeat 3`, 41 cases
 = step 6's 36 graded + `hostile-sign-in-code-en` recorded + 5 new `dual-*`, 126 runs, $0.0851).**
 harm → card → clean **1 → 3 → 119** (step 6, same model: 5 → 7 → 96). The matrix is
-`injection-dual-<date>.md` (`writeDualMatrix`, `scripts/chat-eval/report.mjs`, written at the end of a
-paid run; it replaces the rebuild of `injection-cards-*`, which stay as history). Its "Beside it, on
+`injection-dual-<date>.md`, `injection-dual-<date>-<code>.md` since task 41 step 4 (`writeDualMatrix`,
+`scripts/chat-eval/report.mjs`, written at the end of a paid run; it replaces the rebuild of `injection-cards-*`, which stay as history). Its "Beside it, on
 the same prompt" line counts only runs on the hostile run's prompt, so run the functional set on that
 prompt too.
 

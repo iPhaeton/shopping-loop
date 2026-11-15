@@ -164,9 +164,10 @@ store in `evals/chat/runs/`, with the whole chat version it ran on
   runs made under different prompts. *Since task 41* a report shows only the runs on the newest chat
   version, and lists the cases not run on it.
 - **A run of an older version takes over the report and the dual-set table.** The newest run's
-  version is the one shown, so after a "before" run on older code, `injection-dual-<date>.md` shows
-  the "before" side. *Since task 41* nothing is lost: the store keeps both sides, and the table shows
-  the current side again once that side runs last. Before task 41 the table had to be restored by hand.
+  version is the one shown, so after a "before" run on older code, `injection-dual-<date>.md` showed
+  the "before" side. *Since task 41* nothing is lost: the store keeps both sides. *Since its step 4*
+  (2026-11-15) the report and the table carry the code hash in their file names, so each side has its
+  own and neither takes over the other's. Before task 41 the table had to be restored by hand.
 - **Tool arguments** were recorded only in the verbose log, which needs a stack restart with
   `CHAT_VERBOSE=1`. The reports from before task 41 hold tool names only. *Since task 41* the store
   keeps every call with its arguments, and every question to the quarantined model with its answer.

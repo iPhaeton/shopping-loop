@@ -20,8 +20,8 @@ and code do not tell an agent to avoid.
   included) and `archive/other-languages.json` (30 pl/ru functional + 7 pl/ru hostile) run only
   alone, `node scripts/chat-eval.mjs --cases-file <path>`, never with the main set; the reply
   language "doesn't matter at this point" and gender is archived. An archived run writes
-  `eval-<model>-<effort>-<set>-<date>.{json,md}` (`stemOf`, `report.mjs`; `measured()` skips set
-  reports) and never `injection-dual-<date>.md`. `mostlyCyrillic` and
+  `eval-<model>-<effort>-<set>-<date>-<code>.{json,md}` (`stemOf`, `report.mjs`; `measured()` skips set
+  reports) and never `injection-dual-*.md`. `mostlyCyrillic` and
   `mostlyPolish` still exist but fire only for pl/ru cases, so a main run never applies them.
   **Owner rule: an archived case no English case checks the same thing as gets an English twin in
   the main set** (22 added, e.g. `refusals-binned-rename-en`, `people-remove-en`, `items-tick-en`).

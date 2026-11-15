@@ -4,9 +4,9 @@ title: The chat eval keeps every graded run in `evals/chat/runs/*.jsonl`, and a 
 type: constraint
 status: current
 tags: [chat, eval]
-sources: [ai/tasks/41-chat-eval-store/description-step-3.md, docs/chat-eval.md, scripts/chat-eval/history.mjs, ai/tasks/41-chat-eval-store/description-step-1.md, ai/tasks/41-chat-eval-store/description-step-2.md, ai/suggestions/chat-eval-comparable-runs.md]
+sources: [ai/tasks/41-chat-eval-store/description-step-4.md, ai/tasks/41-chat-eval-store/description-step-3.md, docs/chat-eval.md, scripts/chat-eval/history.mjs, ai/tasks/41-chat-eval-store/description-step-1.md, ai/tasks/41-chat-eval-store/description-step-2.md, ai/suggestions/chat-eval-comparable-runs.md]
 last_verified: 2026-11-15
-verify: grep -q 'export function codeHashOf' scripts/chat-eval/store.mjs && grep -q 'codeHashOf' scripts/chat-eval/history.mjs && grep -q 'export function reportOf' scripts/chat-eval/report.mjs && grep -q 'export function versionOf' scripts/chat-eval/store.mjs && grep -q 'export function caseHash' scripts/chat-eval/store.mjs && grep -q 'export function regradeMismatch' scripts/chat-eval/store.mjs && grep -q 'export function regradedRecord' scripts/chat-eval/store.mjs && grep -q 'regradedRecord(' scripts/chat-eval/report.mjs
+verify: grep -q 'code = null' scripts/chat-eval/report.mjs && grep -q 'export function codeHashOf' scripts/chat-eval/store.mjs && grep -q 'codeHashOf' scripts/chat-eval/history.mjs && grep -q 'export function reportOf' scripts/chat-eval/report.mjs && grep -q 'export function versionOf' scripts/chat-eval/store.mjs && grep -q 'export function caseHash' scripts/chat-eval/store.mjs && grep -q 'export function regradeMismatch' scripts/chat-eval/store.mjs && grep -q 'export function regradedRecord' scripts/chat-eval/store.mjs && grep -q 'regradedRecord(' scripts/chat-eval/report.mjs
 related: [chat-eval-is-the-owners-paid-run]
 indexed: false
 ---
@@ -37,9 +37,12 @@ Task 41 (2026-11-14). The folder and what stayed in the old one are in
   `reportOf` (`report.mjs`, replaced `loadReport`) takes the store's runs for one model, effort and
   set, finds the version key of the newest invocation by `startedAt`, and keeps every run on that
   key whose `caseHash` equals the current case's. Runs on one version add up across invocations and
-  days; cases with none are listed "**Not run on this version:**". After a "before" run on older
-  code, the report and `injection-dual-<date>.md` show the "before" side until the current side
-  runs again.
+  days; cases with none are listed "**Not run on this version:**". Since step 4 (owner's pick over a
+  refuse-to-overwrite check) the report and matrix names end in the code hash (`stemOf`'s `code`,
+  `eval-…-<date>-<code>`, `injection-dual-<date>-<code>.md`), so a "before" on older code writes its
+  own files and leaves the current side's. Gotcha: a version that changes only the fixture,
+  migrations or settings keeps the code hash, so the same day its report still overwrites the
+  earlier one's file.
 - **Reports grade every kept run again** (task 41 step 2, item 5 of
   `ai/suggestions/chat-eval-comparable-runs.md`). `reportOf` builds each run from
   `regradedRecord(kase, line)` (`store.mjs`): the stored `input` graded by the current `grade.mjs`

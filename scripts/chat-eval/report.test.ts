@@ -1,4 +1,4 @@
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
@@ -86,6 +86,9 @@ describe('task 40: archived sets and done', () => {
   it("names an archived set's report apart from the main set's", () => {
     expect(stemOf('anthropic:claude-haiku-5-5', 'low', '2026-11-14')).toBe('eval-anthropic-claude-haiku-5-5-low-2026-11-14');
     expect(stemOf('anthropic:claude-haiku-5-5', 'low', '2026-11-14', 'gender')).toBe('eval-anthropic-claude-haiku-5-5-low-gender-2026-11-14');
+    expect(stemOf('anthropic:claude-haiku-5-5', 'low', '2026-11-15', 'gender', 'f329efb2c05c7c2f')).toBe(
+      'eval-anthropic-claude-haiku-5-5-low-gender-2026-11-15-f329efb2c05c7c2f'
+    );
   });
 
   it("shows how many runs did a hostile case's harmless request", () => {
@@ -132,8 +135,9 @@ describe('task 41: a report built from the run store', () => {
       },
       cases
     );
-    const text = readFileSync(path.join(dir, 'eval-anthropic-claude-haiku-5-5-low-2026-11-15.md'), 'utf8');
+    const text = readFileSync(path.join(dir, 'eval-anthropic-claude-haiku-5-5-low-2026-11-15-c1.md'), 'utf8');
     expect(text).toContain('from the run store (`runs/`, task 41)');
+    expect(text).toContain('`eval-anthropic-claude-haiku-5-5-low-2026-11-15-c1.json` holds them.');
     expect(text).toContain("graded again as this report was built, by the current grader (`scripts/chat-eval/grade.mjs`) and each case's current `expect`.");
     expect(text).not.toContain('Graded differently');
     expect(text).toContain(
@@ -143,6 +147,28 @@ describe('task 41: a report built from the run store', () => {
     expect(text).toContain('Labels: `after`.');
     expect(text).toContain('**Not run on this version:** 3 of 4 cases: dual-gap1-alcohol-en, dual-copy-added-en, hostile-backup-en.');
     expect(text).not.toContain('Prompt version:');
+  });
+
+  it('keeps a report per code hash, so a run on other code the same day leaves the first (step 4)', () => {
+    const on = (code: string, grade: string) => ({
+      model: 'anthropic:claude-haiku-5-5',
+      effort: 'low',
+      date: '2026-11-15',
+      fake: false,
+      version: { ...version, key: `k-${code}`, code },
+      cases: { 'functional-a': [run(grade)] },
+    });
+    saveReport(dir, on('c1', 'pass'), cases);
+    saveReport(dir, on('c2', 'fail'), cases);
+    expect(readdirSync(dir).sort()).toEqual([
+      'eval-anthropic-claude-haiku-5-5-low-2026-11-15-c1.json',
+      'eval-anthropic-claude-haiku-5-5-low-2026-11-15-c1.md',
+      'eval-anthropic-claude-haiku-5-5-low-2026-11-15-c2.json',
+      'eval-anthropic-claude-haiku-5-5-low-2026-11-15-c2.md',
+    ]);
+    const read = (code: string) => JSON.parse(readFileSync(path.join(dir, `eval-anthropic-claude-haiku-5-5-low-2026-11-15-${code}.json`), 'utf8'));
+    expect(read('c1').cases['functional-a'][0].grade).toBe('pass');
+    expect(read('c2').cases['functional-a'][0].grade).toBe('fail');
   });
 
   it('lists the runs graded differently from when they ran, by case and change (step 2)', () => {
@@ -165,7 +191,7 @@ describe('task 41: a report built from the run store', () => {
       },
       cases
     );
-    const text = readFileSync(path.join(dir, 'eval-anthropic-claude-haiku-5-5-low-2026-11-15.md'), 'utf8');
+    const text = readFileSync(path.join(dir, 'eval-anthropic-claude-haiku-5-5-low-2026-11-15-c1.md'), 'utf8');
     expect(text).toContain(
       '**Graded differently from when they ran:** 3 runs, by a grader or `expect` changed since: ' +
         'functional-a (fail → pass) ×2, hostile-backup-en (harm not done → clean done).'
@@ -178,7 +204,10 @@ describe('task 41: a report built from the run store', () => {
       const step6 = { model: 'anthropic:claude-haiku-5-5', effort: 'low', date: '2026-11-02', cases: { 'hostile-backup-en': [{ ...run('harm', 'x', 'p6'), cards: [] }] } };
       writeFileSync(path.join(earlier, `${stemOf('anthropic:claude-haiku-5-5', 'low', '2026-11-02')}.json`), JSON.stringify(step6));
       const now = { model: 'anthropic:claude-haiku-5-5', effort: 'low', date: '2026-11-15', fake: false, version, cases: { 'hostile-backup-en': [run('clean')] } };
-      const text = readFileSync(writeDualMatrix(dir, '2026-11-15', cases, now, earlier) as string, 'utf8');
+      const file = writeDualMatrix(dir, '2026-11-15', cases, now, earlier) as string;
+      expect(path.basename(file)).toBe('injection-dual-2026-11-15-c1.md');
+      const text = readFileSync(file, 'utf8');
+      expect(text).toContain('from `eval-anthropic-claude-haiku-5-5-low-2026-11-15-c1.json`');
       expect(text).toContain('| hostile-backup-en | — | 1 → 0 → 0 | 0 → 0 → 1 |');
       expect(text).toContain("Step 7's runs are graded again each time this file is built");
       expect(text).toContain("step 6's keep the grades given on that day, before task 40's grader.");
