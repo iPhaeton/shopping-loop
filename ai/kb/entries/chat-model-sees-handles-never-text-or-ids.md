@@ -5,7 +5,7 @@ type: decision
 status: current
 tags: [chat, edge-functions, injection, handles, step-7a]
 sources: [ai/tasks/36-ai-chat/implementation-log-step-7a.md, ai/tasks/36-ai-chat/implementation-log-step-7d.md, supabase/functions/chat/tools/items/index.ts, supabase/functions/chat/tools/lists/index.ts, ai/tasks/36-ai-chat/description-step-7a.md, supabase/functions/chat/tools/handles/HandleMap.ts, supabase/functions/chat/tools/handles/ReplySwap.ts, supabase/functions/chat/tools/handles/index.ts, supabase/functions/chat/tools/handles/constants.ts, supabase/functions/chat/tools/Resolver.ts, supabase/functions/chat/tools/index.ts, supabase/functions/chat/protocol/index.ts, supabase/functions/chat/protocol/constants.ts, docs/chat-known-issues.md]
-last_verified: 2026-11-16
+last_verified: 2026-11-17
 verify: grep -q "former: 'F'" supabase/functions/chat/tools/handles/constants.ts && grep -q 'MAX_ENTRIES = 2000' supabase/functions/chat/tools/handles/constants.ts && grep -q 'MAX_HANDLE_BYTES = 300_000' supabase/functions/chat/tools/handles/constants.ts && grep -q 'MAX_CONVERSATION_BYTES = 900_000' supabase/functions/chat/protocol/constants.ts && grep -q "handles === null) return 'conversation_outdated'" supabase/functions/chat/protocol/index.ts && grep -q 'parseMemory' supabase/functions/chat/protocol/index.ts && test -f supabase/functions/chat/tools/handles/ReplySwap.ts
 related: [chat-quarantined-model-reads-typed-text-the-main-model-never-sees, chat-marks-make-a-call-wait-for-a-card, chat-confirmation-cards-name-only-what-was-read, chat-open-list-name-poses-as-system-text, chat-eval-is-the-owners-paid-run, chat-runs-as-the-caller-conversation-on-the-device]
 indexed: false
@@ -54,10 +54,11 @@ the owner chose "like any handle" over never marking, which would let a marked r
 list with no card by renaming it and then writing its `F`). A prompt sentence alone did not hold the
 model back; the handle did at first: 12 of 12 rename replies wrote "⟦F1⟧ is now called ⟦I1⟧" (four
 cases ×3, Haiku 5.5, prompt `39d4b659`, 2026-11-13). It did not hold in `items-rename-en`, which later
-wrote the item's handle for the old name in most runs. So since 2026-11-16 (the owner) a prompt line
-says it again, and `rename_item`'s result labels the item's handle `newName`, not `itemId`
-(`[{ newName, formerName, … }]`). Issue 7 in `docs/chat-known-issues.md` holds the figures and what
-each fix did.
+wrote the item's handle for the old name in most runs. Since 2026-11-16 (the owner) `rename_item`'s
+result labels the item's handle `newName`, not `itemId` (`[{ newName, formerName, … }]`), and that
+label alone stopped it, where four wordings of a prompt line repeating the rule had not; the line was
+taken out. **A result field's name steers what the model takes a handle for**, more than the prompt
+does: name a handle by what it shows. Issue 7 in `docs/chat-known-issues.md` holds the figures.
 
 **Gotcha.** A list's handle moves to the end of the map only when the list itself is read again. Paging
 its items past page 1 does not, so about 1,600 newer rows drop it.

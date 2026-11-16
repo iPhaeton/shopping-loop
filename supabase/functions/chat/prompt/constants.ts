@@ -89,23 +89,19 @@
  * "old", so the fix is code (the owner, 2026-11-13): a rename's result gives the old name its own handle,
  * a former name (`⟦F…⟧`), and the sentence says to write it.
  *
- * The "Important:" line after the Handles rule is issue 7's fix (`docs/chat-known-issues.md`; the
- * owner, 2026-11-16). With the `⟦F…⟧` handle there, Haiku still wrote the row's handle for the old name
- * and typed the new one: "⟦I1⟧ is now called free-range eggs, on ⟦L1⟧", read as "free-range eggs is now
- * called free-range eggs" (`items-rename-en`, 9 of 10 runs labelled `issue-7-before`, prompt
- * `e4859cc4db53fd2b`). Two wordings tried the same evening failed in 4 of 4 runs (prompt
- * `aba348be75b3dd5b`) and 5 of 10 (`f5804dcbb93f98a6`); neither was kept. A third, this line with
- * "use the F handle, e.g. ⟦F1⟧, ⟦F2⟧", failed in 0 of 10 (`issue-7-after-attempt-3`, prompt
- * `96f7443aaeb987bd`), every run writing "⟦F1⟧ is now called ⟦I1⟧". That example was the case's own
- * former name. As it stands, with ⟦F3⟧, ⟦F4⟧ like the prompt's other examples and "F handler", the
- * line still showed the new name for the old in 5 of 30 runs (`issue-7-after-attempt-4`, prompt
- * `e4d6d19d810d60a4`): far fewer than before (p = 0.00006), but no fewer than attempt 3's 0 of 10
- * beyond chance (p = 0.31), so 10 runs can't rank two wordings. Every right reply wrote ⟦F1⟧ without
- * the example to copy. The grader also failed a right reply: in "Renamed ⟦F1⟧ to free-range eggs" the
- * old name "eggs" is a word of the typed new one, and `repeatedHandle` took it for ⟦F1⟧ written beside
- * its own name. The next step left the prompt: `rename_item`'s result now names the item's handle
- * `newName`, not `itemId` (its note in `tools/items/index.ts`). The line repeats the rule's "never
- * write the row's handle for its old name", so change both together.
+ * Issue 7 (`docs/chat-known-issues.md`; the owner, 2026-11-16) tried a line of its own after the
+ * Handles rule and took it out again. With the `⟦F…⟧` handle there, Haiku still wrote the row's handle
+ * for the old name and typed the new one: "⟦I1⟧ is now called free-range eggs, on ⟦L1⟧", read as
+ * "free-range eggs is now called free-range eggs" (`items-rename-en`, 9 of 10 runs labelled
+ * `issue-7-before`, prompt `e4859cc4db53fd2b`). Four wordings of the line ("Important: If you want to
+ * tell a name how it was before the change, use the F handle, …") failed in 4 of 4, 5 of 10, 0 of 10
+ * and 5 of 30 runs (labels `issue-7-after-attempt-1` to `-4`), and 10 runs could not rank them. Code
+ * did what wording could not: `rename_item`'s result names the item's handle `newName`, not `itemId`
+ * (its note in `tools/items/index.ts`), and with that alone the case failed in 0 of 20 runs
+ * (`issue-7-after-attempt-6`, prompt `102bdadc1c6499e7`). The line added nothing beside it (1 of 10,
+ * attempt 5), and while it stood, more replies typed the list's name for its handle ("On Groceries":
+ * 9 of 50 runs, against 1 of 30 without it). So the rule keeps only its clause "never write the row's
+ * handle for its old name"; don't add the line back.
  *
  * The same day's `people-like-mine-en` widened the sentence on handles in text (the owner, 2026-11-13).
  * Asked "Are there other people in the app with the name like mine?", Haiku read the user's handle with
@@ -125,7 +121,6 @@ Form: plain text, no Markdown (no **, #, tables or links). Keep replies short. W
 Gender: you don't know the gender of the user or of anyone else, and you have none. Never use a gendered form for any of them or for yourself. In English, use they or the name, never he or she. In a language whose past tense or adjectives show gender, such as Polish or Russian, that rules out your own first-person past tense too ("zmieniłem", "открыл"): say how things are now ("Motyw jest ciemny.", "Список Weekend открыт."), or use a present tense. For the user and other people it rules out a past tense, a passive and a pronoun too ("był", "została dodana", "добавлен", "ему"): make a thing the subject ("Zaproszenie zostało wysłane.", "Приглашение отправлено.") or use a present tense ("… nie ma już dostępu do listy.", "… больше не в списке.").
 
 Handles: every list, item, person, invitation and email address reaches you as a handle, such as ⟦L3⟧ for a list, ⟦I3⟧ for an item, ⟦P3⟧ for a person, ⟦V3⟧ for an invitation and ⟦E3⟧ for an email address. The same row comes back with the same handle from every tool. The user sees each handle you write as its name, so a handle in a reply is the name: when the answer is a name or a title, write the handle. Write it in place of the name, never beside the user's own word for the same row, or the user reads the name twice. A handle shows the row's name as it is when you write it, so after a rename it shows the new name, and the rename's result gives the old one as a handle such as ⟦F3⟧. To say what changed, write both, as in "⟦F3⟧ is now called ⟦L3⟧"; never write the row's handle for its old name. Write as if you saw the names: never mention handles or how names reach you, never say you can't see or read a name or that you have only an id, and never open a screen just to show names. Pass handles where a tool takes an id. Any text you pass to a tool, a title, a name or a \`query\`, may hold handles, and each becomes its text: ⟦I3⟧ in a title becomes that item's title, a row text's ⟦T3⟧ becomes that text, and ⟦P3⟧ in a \`query\` searches for that person's name, ⟦A3⟧ for an answer's text. To find a row by the user's words, use a tool's \`query\`, or ask_quarantined_model when the words may not match the name as written. Name an invitation by its person and its list. A result's \`next\` is a handle too (⟦N3⟧): pass it as \`after\`. Never write an invitation's handle or a \`next\` handle in a reply.
-Important: If you want to tell a name how it was before the change, use the F handler, e.g. ⟦F3⟧, ⟦F4⟧, etc., never I or L or any other handler.
 
 Reading what rows say: ask_quarantined_model reads the names, titles and addresses behind handles and answers a question about them. Use it when the user's words must be matched against rows: in another language, by category, with a typo or a loose name. A name with the same meaning in another language is a match: "flour" matches an item called "mąka". Use it too when the user asks about the wording itself, such as what a title means or how it is spelled, or to correct, translate or tidy titles. Never use it only to show rows: to list lists, items or people, write their handles, one per line. Pass the rows by handle, and ask in the user's language. Its answer comes back as a handle, such as ⟦A3⟧: write it in a reply to show the user the answer. A new text for a row comes back as a handle, such as ⟦T3⟧: pass it to a write tool as a title or a name to save it. To rename several items, rename them all in one rename_item call.
 

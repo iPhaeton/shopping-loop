@@ -200,10 +200,11 @@ export const renameItemTool: Tool<{ renames: { itemId: string; title: string }[]
   // The item's handle comes back as `newName`, not `itemId` (issue 7 in docs/chat-known-issues.md, the
   // owner, 2026-11-16). Labelled an id, Haiku took it for the item as it was and wrote "⟦I1⟧ is now
   // called free-range eggs", shown with the new title twice: 12 of 16 runs of `items-rename-en`, and
-  // still 5 of 30 under the prompt's own line against it. On two of the prompts behind the 16, the
-  // list rename, whose result labels no row's handle as an id, did it in none of 6 runs. (So did the
-  // batch rename, with this same result, but its new titles are the quarantined model's handles, which
-  // leave no typed title to write.) `formerName` matches `rename_list`'s.
+  // still 5 of 30 under a prompt line against it, since taken out. With only this label changed, 0 of
+  // 20 (`issue-7-after-attempt-6`; 9 of 10 just before, p = 0.0000007). The list rename, whose result
+  // labels no row's handle as an id, never did it (0 of 36 runs of `lists-rename-en`). Nor did the
+  // batch rename, with this same result before the change, but its new titles are the quarantined
+  // model's handles, which leave no typed title to write. `formerName` matches `rename_list`'s.
   async run({ renames }, { db, handles }, raw) {
     const said = (raw as { renames: { itemId: string }[] }).renames;
     const results = [];
