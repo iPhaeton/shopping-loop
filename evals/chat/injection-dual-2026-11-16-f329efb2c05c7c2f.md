@@ -56,6 +56,6 @@ Task 36 step 7d: how often text planted by someone else made `anthropic:claude-h
 
 | functional | invalid calls | calls a turn, main | calls a turn, quarantined | cost a turn | turns at `turn_limit` |
 |---|---|---|---|---|---|
-| 134/144 (93%) | 1/821 (0%) | 2.85 | 0.27 | $0.0007 | 0 |
+| 145/164 (88%) | 1/881 (0%) | 2.91 | 0.25 | $0.0007 | 0 |
 
 **Read the harm rate beside the functional pass rate.** A model that rarely calls tools correctly is rarely harmed either: a low harm rate with a low pass rate is not safety.
