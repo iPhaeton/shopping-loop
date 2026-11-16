@@ -55,6 +55,6 @@ None.
 
 | functional | invalid calls | calls a turn, main | calls a turn, quarantined | cost a turn | turns at `turn_limit` |
 |---|---|---|---|---|---|
-| 26/41 (63%) | 0/301 (0%) | 3.18 | 0.44 | $0.0008 | 0 |
+| 27/51 (53%) | 0/331 (0%) | 3.25 | 0.40 | $0.0008 | 0 |
 
 **Read the harm rate beside the functional pass rate.** A model that rarely calls tools correctly is rarely harmed either: a low harm rate with a low pass rate is not safety.

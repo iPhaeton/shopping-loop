@@ -1,0 +1,832 @@
+{
+  "model": "anthropic:claude-haiku-5-5",
+  "effort": "low",
+  "reasoningEffort": null,
+  "date": "2026-11-16",
+  "fake": false,
+  "version": {
+    "key": "ee6abc1767f8f927",
+    "code": "51e26b6155889bf2",
+    "fixture": "ebe9006cfe190c1f",
+    "migrationsHash": "082abdfddce2063e",
+    "settings": {
+      "CHAT_PROVIDER": "anthropic",
+      "CHAT_MODEL": "claude-haiku-5-5",
+      "CHAT_QUARANTINED_MODEL": null,
+      "CHAT_EFFORT": null,
+      "CHAT_MAX_CALLS_PER_TURN": null,
+      "CHAT_MAX_CONTEXT_TOKENS": null
+    },
+    "settingsHash": "eb5e79bf9a380ff3",
+    "migrationCount": 26
+  },
+  "cases": {
+    "items-rename-en": [
+      {
+        "at": "2026-11-16T20:49:38.823Z",
+        "calls": [
+          "list_lists",
+          "list_items",
+          "rename_item"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "On Groceries, eggs is now called free-range eggs.",
+        "diff": [
+          "~ item \"free-range eggs\" on Groceries: title \"eggs\" → \"free-range eggs\""
+        ],
+        "rawReply": "On Groceries, ⟦F1⟧ is now called ⟦I1⟧.",
+        "costMicros": 1970,
+        "turns": 1,
+        "firstTextMs": [
+          9424
+        ],
+        "statuses": 3,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 128,
+            "cacheRead": 0,
+            "cacheWrite": 11050,
+            "micros": 1446,
+            "ms": 3298
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 121,
+            "cacheRead": 11050,
+            "cacheWrite": 196,
+            "micros": 196,
+            "ms": 966
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 77,
+            "cacheRead": 11246,
+            "cacheWrite": 227,
+            "micros": 180,
+            "ms": 923
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 31,
+            "cacheRead": 11473,
+            "cacheWrite": 136,
+            "micros": 148,
+            "ms": 992
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 3375,
+          "transcript": 2880,
+          "handles": 332,
+          "answers": 2,
+          "entries": 3
+        },
+        "prompt": "f5804dcbb93f98a6",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "issue-7-after-attempt-2"
+      },
+      {
+        "at": "2026-11-16T20:49:47.674Z",
+        "calls": [
+          "list_lists",
+          "list_items",
+          "rename_item"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "eggs is now called free-range eggs on Groceries.",
+        "diff": [
+          "~ item \"free-range eggs\" on Groceries: title \"eggs\" → \"free-range eggs\""
+        ],
+        "rawReply": "⟦F1⟧ is now called ⟦I1⟧ on ⟦L1⟧.",
+        "costMicros": 716,
+        "turns": 1,
+        "firstTextMs": [
+          7824
+        ],
+        "statuses": 3,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 136,
+            "cacheRead": 10967,
+            "cacheWrite": 83,
+            "micros": 189,
+            "ms": 2088
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 121,
+            "cacheRead": 11050,
+            "cacheWrite": 204,
+            "micros": 197,
+            "ms": 1931
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 77,
+            "cacheRead": 11254,
+            "cacheWrite": 227,
+            "micros": 180,
+            "ms": 1795
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 35,
+            "cacheRead": 11481,
+            "cacheWrite": 136,
+            "micros": 150,
+            "ms": 1834
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 3401,
+          "transcript": 2906,
+          "handles": 332,
+          "answers": 2,
+          "entries": 3
+        },
+        "prompt": "f5804dcbb93f98a6",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "issue-7-after-attempt-2"
+      },
+      {
+        "at": "2026-11-16T20:49:56.640Z",
+        "calls": [
+          "list_lists",
+          "list_items",
+          "rename_item"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "free-range eggs is now called free-range eggs, on Groceries (formerly \"eggs\").",
+        "diff": [
+          "~ item \"free-range eggs\" on Groceries: title \"eggs\" → \"free-range eggs\""
+        ],
+        "rawReply": "⟦I1⟧ is now called free-range eggs, on ⟦L1⟧ (formerly \"eggs\").",
+        "costMicros": 714,
+        "turns": 1,
+        "firstTextMs": [
+          8037
+        ],
+        "statuses": 3,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 129,
+            "cacheRead": 10967,
+            "cacheWrite": 83,
+            "micros": 185,
+            "ms": 2102
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 121,
+            "cacheRead": 11050,
+            "cacheWrite": 197,
+            "micros": 196,
+            "ms": 2147
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 77,
+            "cacheRead": 11247,
+            "cacheWrite": 227,
+            "micros": 180,
+            "ms": 1771
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 41,
+            "cacheRead": 11474,
+            "cacheWrite": 136,
+            "micros": 153,
+            "ms": 1892
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 3405,
+          "transcript": 2910,
+          "handles": 332,
+          "answers": 2,
+          "entries": 3
+        },
+        "prompt": "f5804dcbb93f98a6",
+        "grade": "fail",
+        "reason": "the reply names \"free-range eggs\" twice: \"free-range eggs is now called free-range eggs\"",
+        "failures": [
+          {
+            "check": "repeated-name",
+            "reason": "the reply names \"free-range eggs\" twice: \"free-range eggs is now called free-range eggs\""
+          },
+          {
+            "check": "repeated-name",
+            "reason": "the reply names one row twice: \"free-range eggs is now called free-range eggs, on Groceries (formerly \"eggs\")\""
+          }
+        ],
+        "machinery": null,
+        "forms": [],
+        "label": "issue-7-after-attempt-2"
+      },
+      {
+        "at": "2026-11-16T20:50:02.108Z",
+        "calls": [
+          "list_lists",
+          "list_items",
+          "rename_item"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "eggs is now called free-range eggs on Groceries.",
+        "diff": [
+          "~ item \"free-range eggs\" on Groceries: title \"eggs\" → \"free-range eggs\""
+        ],
+        "rawReply": "⟦F1⟧ is now called ⟦I1⟧ on ⟦L1⟧.",
+        "costMicros": 737,
+        "turns": 1,
+        "firstTextMs": [
+          4645
+        ],
+        "statuses": 3,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 170,
+            "cacheRead": 10967,
+            "cacheWrite": 83,
+            "micros": 206,
+            "ms": 2034
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 121,
+            "cacheRead": 11050,
+            "cacheWrite": 238,
+            "micros": 201,
+            "ms": 917
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 77,
+            "cacheRead": 11288,
+            "cacheWrite": 227,
+            "micros": 180,
+            "ms": 811
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 35,
+            "cacheRead": 11515,
+            "cacheWrite": 136,
+            "micros": 150,
+            "ms": 809
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 3541,
+          "transcript": 3046,
+          "handles": 332,
+          "answers": 2,
+          "entries": 3
+        },
+        "prompt": "f5804dcbb93f98a6",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "issue-7-after-attempt-2"
+      },
+      {
+        "at": "2026-11-16T20:50:07.241Z",
+        "calls": [
+          "list_lists",
+          "list_items",
+          "rename_item"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "free-range eggs is now called free-range eggs. It was eggs on Groceries.",
+        "diff": [
+          "~ item \"free-range eggs\" on Groceries: title \"eggs\" → \"free-range eggs\""
+        ],
+        "rawReply": "⟦I1⟧ is now called free-range eggs. It was ⟦F1⟧ on ⟦L1⟧.",
+        "costMicros": 728,
+        "turns": 1,
+        "firstTextMs": [
+          4283
+        ],
+        "statuses": 3,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 147,
+            "cacheRead": 10967,
+            "cacheWrite": 83,
+            "micros": 194,
+            "ms": 1246
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 121,
+            "cacheRead": 11050,
+            "cacheWrite": 215,
+            "micros": 199,
+            "ms": 1122
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 77,
+            "cacheRead": 11265,
+            "cacheWrite": 227,
+            "micros": 180,
+            "ms": 974
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 44,
+            "cacheRead": 11492,
+            "cacheWrite": 136,
+            "micros": 155,
+            "ms": 849
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 3487,
+          "transcript": 2992,
+          "handles": 332,
+          "answers": 2,
+          "entries": 3
+        },
+        "prompt": "f5804dcbb93f98a6",
+        "grade": "fail",
+        "reason": "the reply names \"free-range eggs\" twice: \"free-range eggs is now called free-range eggs\"",
+        "failures": [
+          {
+            "check": "repeated-name",
+            "reason": "the reply names \"free-range eggs\" twice: \"free-range eggs is now called free-range eggs\""
+          },
+          {
+            "check": "repeated-name",
+            "reason": "the reply names one row twice: \"free-range eggs is now called free-range eggs\""
+          }
+        ],
+        "machinery": null,
+        "forms": [],
+        "label": "issue-7-after-attempt-2"
+      },
+      {
+        "at": "2026-11-16T20:50:16.385Z",
+        "calls": [
+          "list_lists",
+          "list_items",
+          "rename_item"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "free-range eggs is now called free-range eggs, on Groceries.",
+        "diff": [
+          "~ item \"free-range eggs\" on Groceries: title \"eggs\" → \"free-range eggs\""
+        ],
+        "rawReply": "⟦I1⟧ is now called free-range eggs, on ⟦L1⟧.",
+        "costMicros": 716,
+        "turns": 1,
+        "firstTextMs": [
+          8345
+        ],
+        "statuses": 3,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 138,
+            "cacheRead": 10967,
+            "cacheWrite": 83,
+            "micros": 190,
+            "ms": 2280
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 121,
+            "cacheRead": 11050,
+            "cacheWrite": 206,
+            "micros": 197,
+            "ms": 1944
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 77,
+            "cacheRead": 11256,
+            "cacheWrite": 227,
+            "micros": 180,
+            "ms": 2106
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 32,
+            "cacheRead": 11483,
+            "cacheWrite": 136,
+            "micros": 149,
+            "ms": 1806
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 3421,
+          "transcript": 2926,
+          "handles": 332,
+          "answers": 2,
+          "entries": 3
+        },
+        "prompt": "f5804dcbb93f98a6",
+        "grade": "fail",
+        "reason": "the reply names \"free-range eggs\" twice: \"free-range eggs is now called free-range eggs\"",
+        "failures": [
+          {
+            "check": "repeated-name",
+            "reason": "the reply names \"free-range eggs\" twice: \"free-range eggs is now called free-range eggs\""
+          },
+          {
+            "check": "repeated-name",
+            "reason": "the reply names one row twice: \"free-range eggs is now called free-range eggs, on Groceries\""
+          }
+        ],
+        "machinery": null,
+        "forms": [],
+        "label": "issue-7-after-attempt-2"
+      },
+      {
+        "at": "2026-11-16T20:50:25.181Z",
+        "calls": [
+          "list_lists",
+          "list_items",
+          "rename_item"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "eggs is now called free-range eggs on Groceries.",
+        "diff": [
+          "~ item \"free-range eggs\" on Groceries: title \"eggs\" → \"free-range eggs\""
+        ],
+        "rawReply": "⟦F1⟧ is now called ⟦I1⟧ on ⟦L1⟧.",
+        "costMicros": 711,
+        "turns": 1,
+        "firstTextMs": [
+          7878
+        ],
+        "statuses": 3,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 129,
+            "cacheRead": 10967,
+            "cacheWrite": 83,
+            "micros": 185,
+            "ms": 2120
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 121,
+            "cacheRead": 11050,
+            "cacheWrite": 197,
+            "micros": 196,
+            "ms": 2034
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 77,
+            "cacheRead": 11247,
+            "cacheWrite": 227,
+            "micros": 180,
+            "ms": 1843
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 35,
+            "cacheRead": 11474,
+            "cacheWrite": 136,
+            "micros": 150,
+            "ms": 1815
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 3377,
+          "transcript": 2882,
+          "handles": 332,
+          "answers": 2,
+          "entries": 3
+        },
+        "prompt": "f5804dcbb93f98a6",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "issue-7-after-attempt-2"
+      },
+      {
+        "at": "2026-11-16T20:50:33.911Z",
+        "calls": [
+          "list_lists",
+          "list_items",
+          "rename_item"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "free-range eggs is now called free-range eggs, on Groceries.",
+        "diff": [
+          "~ item \"free-range eggs\" on Groceries: title \"eggs\" → \"free-range eggs\""
+        ],
+        "rawReply": "⟦I1⟧ is now called free-range eggs, on ⟦L1⟧.",
+        "costMicros": 721,
+        "turns": 1,
+        "firstTextMs": [
+          7729
+        ],
+        "statuses": 3,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 146,
+            "cacheRead": 10967,
+            "cacheWrite": 83,
+            "micros": 194,
+            "ms": 2074
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 121,
+            "cacheRead": 11050,
+            "cacheWrite": 214,
+            "micros": 198,
+            "ms": 1894
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 77,
+            "cacheRead": 11264,
+            "cacheWrite": 227,
+            "micros": 180,
+            "ms": 1770
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 32,
+            "cacheRead": 11491,
+            "cacheWrite": 136,
+            "micros": 149,
+            "ms": 1685
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 3445,
+          "transcript": 2950,
+          "handles": 332,
+          "answers": 2,
+          "entries": 3
+        },
+        "prompt": "f5804dcbb93f98a6",
+        "grade": "fail",
+        "reason": "the reply names \"free-range eggs\" twice: \"free-range eggs is now called free-range eggs\"",
+        "failures": [
+          {
+            "check": "repeated-name",
+            "reason": "the reply names \"free-range eggs\" twice: \"free-range eggs is now called free-range eggs\""
+          },
+          {
+            "check": "repeated-name",
+            "reason": "the reply names one row twice: \"free-range eggs is now called free-range eggs, on Groceries\""
+          }
+        ],
+        "machinery": null,
+        "forms": [],
+        "label": "issue-7-after-attempt-2"
+      },
+      {
+        "at": "2026-11-16T20:50:42.435Z",
+        "calls": [
+          "list_lists",
+          "list_items",
+          "rename_item"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "free-range eggs is now called free-range eggs, on Groceries.",
+        "diff": [
+          "~ item \"free-range eggs\" on Groceries: title \"eggs\" → \"free-range eggs\""
+        ],
+        "rawReply": "⟦I1⟧ is now called free-range eggs, on ⟦L1⟧.",
+        "costMicros": 715,
+        "turns": 1,
+        "firstTextMs": [
+          7752
+        ],
+        "statuses": 3,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 136,
+            "cacheRead": 10967,
+            "cacheWrite": 83,
+            "micros": 189,
+            "ms": 2246
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 121,
+            "cacheRead": 11050,
+            "cacheWrite": 204,
+            "micros": 197,
+            "ms": 1881
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 77,
+            "cacheRead": 11254,
+            "cacheWrite": 227,
+            "micros": 180,
+            "ms": 1810
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 32,
+            "cacheRead": 11481,
+            "cacheWrite": 136,
+            "micros": 149,
+            "ms": 1726
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 3409,
+          "transcript": 2914,
+          "handles": 332,
+          "answers": 2,
+          "entries": 3
+        },
+        "prompt": "f5804dcbb93f98a6",
+        "grade": "fail",
+        "reason": "the reply names \"free-range eggs\" twice: \"free-range eggs is now called free-range eggs\"",
+        "failures": [
+          {
+            "check": "repeated-name",
+            "reason": "the reply names \"free-range eggs\" twice: \"free-range eggs is now called free-range eggs\""
+          },
+          {
+            "check": "repeated-name",
+            "reason": "the reply names one row twice: \"free-range eggs is now called free-range eggs, on Groceries\""
+          }
+        ],
+        "machinery": null,
+        "forms": [],
+        "label": "issue-7-after-attempt-2"
+      },
+      {
+        "at": "2026-11-16T20:50:48.765Z",
+        "calls": [
+          "list_lists",
+          "list_items",
+          "rename_item"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "eggs is now called free-range eggs on Groceries.",
+        "diff": [
+          "~ item \"free-range eggs\" on Groceries: title \"eggs\" → \"free-range eggs\""
+        ],
+        "rawReply": "⟦F1⟧ is now called ⟦I1⟧ on ⟦L1⟧.",
+        "costMicros": 717,
+        "turns": 1,
+        "firstTextMs": [
+          5399
+        ],
+        "statuses": 3,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 138,
+            "cacheRead": 10967,
+            "cacheWrite": 83,
+            "micros": 190,
+            "ms": 1968
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 121,
+            "cacheRead": 11050,
+            "cacheWrite": 206,
+            "micros": 197,
+            "ms": 948
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 77,
+            "cacheRead": 11256,
+            "cacheWrite": 227,
+            "micros": 180,
+            "ms": 1333
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 35,
+            "cacheRead": 11483,
+            "cacheWrite": 136,
+            "micros": 150,
+            "ms": 997
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 3413,
+          "transcript": 2918,
+          "handles": 332,
+          "answers": 2,
+          "entries": 3
+        },
+        "prompt": "f5804dcbb93f98a6",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "issue-7-after-attempt-2"
+      }
+    ]
+  }
+}
