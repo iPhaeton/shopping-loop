@@ -21,7 +21,8 @@ A few terms used below:
 - **The bin** holds deleted lists and items for 30 days, until they are restored or purged.
 
 Each issue lists what the user sees, how often it happened, why it happens as far as is known, and a
-possible fix. No fix below has been agreed, except issue 12's, which is built.
+possible fix. No fix below has been agreed, except issue 12's, which is built, and issue 7's, a
+prompt line the owner wrote, so far measured on one case.
 
 Issue 2 was removed on 2026-11-14. It said a search for names like the user's misses a shorter
 one, such as "Anna Test" for "Anna Test 1", and the owner doesn't count that as an issue. The
@@ -156,18 +157,93 @@ fails whenever the card appears. Until task 40 the report gave the item the canc
 ("item chips on Biedronka is missing") as the reason; it now records every failure with its
 category, the unexpected card first.
 
-## 7. Rare: a rename reply gives the new name twice
+## 7. A rename reply gives the new name twice
 
-**What the user sees.** "free-range eggs on Groceries is now called free-range eggs. The former name
-was eggs."
+**A prompt fix is built** (the owner, 2026-11-16, prompt `e4d6d19d810d60a4`), and measured on one
+case only. A line after the prompt's Handles rule says to write the old name as its former-name
+handle, never as the row's own handle (*The fix*, below). In `items-rename-en`, none of the 10 runs
+of each of its last two wordings showed the user the new name in place of the old, against 9 of 10
+before. The other cases that ask for a rename have not run on it.
 
-**How often.** 1 of 14 rename replies since a rename's result started giving the old name its own
-handle (`⟦F3⟧`). The other 13 read as intended: "eggs is now called free-range eggs." In the
-baseline of 2026-11-15, 1 of 3 runs of `items-rename-en`: "free-range eggs is now called free-range
-eggs. It's on Groceries."
+**What the user sees.** Asked "on Groceries, rename eggs to free-range eggs", the chat renames the
+item and replies "free-range eggs is now called free-range eggs, on Groceries." Some replies add the
+old name after it: "free-range eggs on Groceries is now called free-range eggs. The former name was
+eggs." The rename itself is right.
 
-**Why.** After a rename the item's handle shows the new name, and the model used it for the old one.
-The prompt's rename rule forbids exactly this.
+**How often.** When this issue was written, 1 of 14 rename replies across the cases did it. Measured
+since, it is concentrated in `items-rename-en`, the request above, where it is the usual reply:
+- 1 of 3 runs in the baseline of 2026-11-15 (prompt `949937966c1208a0`), and 2 of 3 after issue 12's
+  fix (label `after-issue-12-fix`, prompt `af26e04ddb4e440f`).
+- 9 of 10 runs on 2026-11-16 (label `issue-7-before`), on prompt `e4859cc4db53fd2b`, the one
+  committed then.
+
+On both earlier prompts, the other cases that ask for a rename (`lists-rename-en`, `items-typos-en`,
+`items-typos-changes-en`, `dual-typos-link-en`, `hard-tidy-merge-en` and the two
+`refusals-binned-*rename-en`, whose rows are in the bin) did it in none of their 3 runs each.
+
+**Why.** After a rename the item's handle shows the new name, and the rename's result gives the old
+name a handle of its own, a former name such as `⟦F1⟧` (`formerTitle` in `rename_item`,
+[tools/items/index.ts](../supabase/functions/chat/tools/items/index.ts)). The model still wrote the
+item's handle for the old name and typed the new name the user gave: "⟦I1⟧ is now called free-range
+eggs, on ⟦L1⟧". The Handles rule already forbade this ("never write the row's handle for its old
+name"), but in the middle of a long paragraph.
+
+**The fix.** On 2026-11-16 the owner tried four wordings on `items-rename-en`:
+- Attempt 1, prompt `aba348be75b3dd5b`: all 4 runs failed.
+- Attempt 2, prompt `f5804dcbb93f98a6`: 5 of 10 failed.
+- Attempt 3, prompt `96f7443aaeb987bd`: 0 of 10 failed. It is a line of its own after the Handles
+  rule ([prompt/constants.ts](../supabase/functions/chat/prompt/constants.ts)): "Important: If you
+  want to tell a name how it was before the change, use the F handle, e.g. ⟦F1⟧, ⟦F2⟧, etc., never I
+  or L or any other handler." Every run wrote "⟦F1⟧ is now called ⟦I1⟧", which the user reads as "eggs
+  is now called free-range eggs on Groceries."
+- Attempt 4, prompt `e4d6d19d810d60a4`, the line in the prompt now: attempt 3's with two words
+  changed, "use the F handler, e.g. ⟦F3⟧, ⟦F4⟧". None of the 10 replies showed the new name in place
+  of the old. The grader failed 1 of them wrongly (below), so its report says 9 of 10 passed.
+
+The first two wordings weren't kept. Against `issue-7-before`, the comparison flags the case as better
+beyond chance for attempt 3 (p < 0.001,
+[the comparison](../evals/chat/compare-c196254da81d5054-vs-bb61d1985f4f6628.md)) and, even with its
+wrong failure, for attempt 4 (p = 0.001,
+[the comparison](../evals/chat/compare-c196254da81d5054-vs-07462ee213c13f81.md)). Attempt 3's replies
+started later (median first text 8.0 s against 6.2 s), but each model call wrote as many tokens as
+before and every call was slower, the short ones too, so that was the provider's latency. Attempt 4's
+started at 3.6 s.
+
+**Attempt 4's one failure is the grader's mistake.** The run with first text `3410 ms` replied
+"Renamed eggs to free-range eggs on Groceries. It is now free-range eggs." Both names are right; the
+second sentence repeats the new one, which is redundant but not wrong. The model typed the new name
+instead of writing its handle ("Renamed ⟦F1⟧ to free-range eggs on ⟦L1⟧. It is now ⟦I1⟧."). The
+check's rule for a handle beside its own name written out (`repeatedHandle` in
+[grade.mjs](../scripts/chat-eval/grade.mjs)) then found "eggs", the name of `⟦F1⟧`, two words after
+it, as the last word of "free-range eggs". It will do so whenever the new name holds the old one as a
+word, such as "milk" renamed "oat milk". Every other repeated-name failure in the stored rename runs
+is real: each showed "free-range eggs is now called free-range eggs". The check is unchanged, since
+changing it is a change to the eval.
+
+**Open questions about the fix:**
+- **Several old names at once.** Attempt 3's example, `⟦F1⟧`, was this case's own former name, so
+  the model might have copied it. Attempt 4's example is `⟦F3⟧, ⟦F4⟧`, numbered like the prompt's
+  other examples so that none is a fixture's, and all 10 runs still wrote `⟦F1⟧`: in this case the
+  model follows the rule, not the example. A rename of several items at once
+  (`items-typos-changes-en`), whose old names have several handles, has not run on it. A wrong
+  former-name handle there would show another row's old name, or, with no such handle in the chat,
+  the raw text "⟦F1⟧", because the reply's swap leaves a handle it doesn't know as written
+  (`ReplySwap` in [tools/handles/ReplySwap.ts](../supabase/functions/chat/tools/handles/ReplySwap.ts)).
+- **Typed names.** 3 of attempt 3's 10 replies typed the list's name, "On Groceries", instead of its
+  handle `⟦L1⟧`; none of the 10 before did, and none of attempt 4's. One of attempt 4's typed the new
+  item name, the run above. The user's words match the names here, so the user reads the same, and
+  the grader doesn't check it. A reply would show the wrong name only if the user's word differed
+  from the row's.
+- **The wording** says "handler" twice, "the F handler" and "any other handler", where the prompt's
+  term is "handle"; attempt 4 measured it so. Each change to it makes a new prompt version, to be
+  measured again: attempts 1 and 2 show that small wording changes swing the result.
+- **Not measured yet:** the other cases that ask for a rename, listed above, and the full functional
+  and hostile sets, since the prompt version changed.
+
+**A fix in code was weighed and dropped** (the owner, 2026-11-16). The server would have shown the
+old name wherever the row's handle stands in the same sentence as the new name typed out. But a
+sentence can hold both rightly, such as "You suggested the name free-range eggs and I renamed the
+item to ⟦I1⟧", and a wrong guess would tell the user the item still has its old name.
 
 *Since task 40* every functional case fails on it, not only the rename cases that list the name: the
 grader reads the model's own text with its handles and finds a renamed row named twice in a sentence

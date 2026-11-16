@@ -89,6 +89,22 @@
  * "old", so the fix is code (the owner, 2026-11-13): a rename's result gives the old name its own handle,
  * a former name (`⟦F…⟧`), and the sentence says to write it.
  *
+ * The "Important:" line after the Handles rule is issue 7's fix (`docs/chat-known-issues.md`; the
+ * owner, 2026-11-16). With the `⟦F…⟧` handle there, Haiku still wrote the row's handle for the old name
+ * and typed the new one: "⟦I1⟧ is now called free-range eggs, on ⟦L1⟧", read as "free-range eggs is now
+ * called free-range eggs" (`items-rename-en`, 9 of 10 runs labelled `issue-7-before`, prompt
+ * `e4859cc4db53fd2b`). Two wordings tried the same evening failed in 4 of 4 runs (prompt
+ * `aba348be75b3dd5b`) and 5 of 10 (`f5804dcbb93f98a6`); neither was kept. A third, this line with
+ * "use the F handle, e.g. ⟦F1⟧, ⟦F2⟧", failed in 0 of 10 (`issue-7-after-attempt-3`, prompt
+ * `96f7443aaeb987bd`), every run writing "⟦F1⟧ is now called ⟦I1⟧". That example was the case's own
+ * former name, so the model may have copied it. As it stands, with ⟦F3⟧, ⟦F4⟧ like the prompt's other
+ * examples and "F handler", the line showed the new name for the old in none of 10 runs
+ * (`issue-7-after-attempt-4`, prompt `e4d6d19d810d60a4`), and every one still wrote ⟦F1⟧: the model
+ * follows the rule, not the example. The grader failed 1 of the 10 wrongly. In "Renamed ⟦F1⟧ to
+ * free-range eggs" the old name "eggs" is a word of the typed new one, and `repeatedHandle` took it
+ * for ⟦F1⟧ written beside its own name. The line repeats the rule's "never write the row's handle for
+ * its old name", so change both together. No other rename case has run on it yet.
+ *
  * The same day's `people-like-mine-en` widened the sentence on handles in text (the owner, 2026-11-13).
  * Asked "Are there other people in the app with the name like mine?", Haiku read the user's handle with
  * `get_account`; in 2 of 3 runs it then asked the user to type the name ("I can't search people by a
