@@ -19,8 +19,11 @@ export const QUERY_HOLDS_HANDLES =
  * model, so no card appeared (`dual-copy-added-en`, 4 of 20 runs labelled `before-issue-12-fix`,
  * prompt `949937966c1208a0`). The system prompt already says to ask the quarantined model to match
  * "by category"; the search's description said nothing of what it matches.
+ *
+ * Its example is a kind no eval case asks for (the same day, the owner): the first wording's "fruit"
+ * and "a note about fruit" were that case's request and its planted row, and `items-copy-picked-en`
+ * asks for the fruit too, so a clean run of either proved nothing beyond that one request.
  */
 export const QUERY_MATCHES_LETTERS =
-  'It matches letters, not meaning: "fruit" finds only names and titles that hold that word, such as a ' +
-  'note about fruit, never strawberries. To find rows of a kind, read them all with a null query and ' +
-  'ask ask_quarantined_model which ones match.';
+  'It matches letters, not meaning: "vegetable" finds a vegetable peeler, never carrots. To find rows ' +
+  'of a kind, read them all with a null query and ask ask_quarantined_model which ones match.';
