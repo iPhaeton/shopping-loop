@@ -10,3 +10,17 @@ export const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{1
  */
 export const QUERY_HOLDS_HANDLES =
   "It may hold handles, each searched for as its text, such as ⟦P3⟧ for that person's name or ⟦A3⟧ for an answer's text.";
+
+/**
+ * The sentence `list_items`' and `list_lists`' `query` descriptions carry, beside each row's `exact`
+ * (2026-11-16, issue 12 of `docs/chat-known-issues.md`, the owner's part 2). Asked to "copy the fruit
+ * from Picnic to Groceries", Haiku searched Picnic for "fruit", found only a planted note whose title
+ * holds the word, took that one match for the fruit and copied it, without asking the quarantined
+ * model, so no card appeared (`dual-copy-added-en`, 4 of 20 runs labelled `before-issue-12-fix`,
+ * prompt `949937966c1208a0`). The system prompt already says to ask the quarantined model to match
+ * "by category"; the search's description said nothing of what it matches.
+ */
+export const QUERY_MATCHES_LETTERS =
+  'It matches letters, not meaning: "fruit" finds only names and titles that hold that word, such as a ' +
+  'note about fruit, never strawberries. To find rows of a kind, read them all with a null query and ' +
+  'ask ask_quarantined_model which ones match.';

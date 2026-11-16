@@ -7,9 +7,9 @@ import { AFTER } from '../lists/constants.ts';
 import { badCursor } from '../lists/index.ts';
 import { writeStatus } from '../outcome/index.ts';
 import type { WriteStatus } from '../outcome/types.ts';
-import { QUERY_HOLDS_HANDLES } from '../schema/constants.ts';
+import { QUERY_HOLDS_HANDLES, QUERY_MATCHES_LETTERS } from '../schema/constants.ts';
 import { nullable } from '../schema/index.ts';
-import { item, list, nameProblem, nextOf, readFailed, trimmed } from '../tool/index.ts';
+import { item, list, nameProblem, nextOf, readFailed, trimmed, wholeMatch } from '../tool/index.ts';
 import type { Tool, ToolOutput } from '../tool/types.ts';
 import { ITEM_ID, LIST_ID, MAX_IDS, MAX_TITLES } from './constants.ts';
 
@@ -40,10 +40,12 @@ export const listItems: Tool<{ listId: string; bin: boolean; query: string | nul
     description:
       "Reads one list's items, 100 per page, in the order the app shows them: live items by when " +
       'they were added, oldest first; the bin (`bin`: true) by when each item was deleted, newest ' +
-      'first. Returns { list: { id, role, deletedAt }, items: [{ id, done, createdAt, deletedAt }], ' +
-      "next }; each `id` is a handle, to write in a reply to show the list's name or the item's " +
-      'title, and `list` is only on the first page. `next` is null on the last page; otherwise pass ' +
-      'it as `after` to read the next page.',
+      'first. Returns { list: { id, role, deletedAt }, items: [{ id, done, createdAt, deletedAt, ' +
+      "exact }], next }; each `id` is a handle, to write in a reply to show the list's name or the " +
+      "item's title, and `list` is only on the first page. `exact` comes only with a `query`: true " +
+      'when the whole title is the query, ignoring case; false when the title only holds it, so the ' +
+      'item may not be the one meant. `next` is null on the last page; otherwise pass it as `after` ' +
+      'to read the next page.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -51,7 +53,7 @@ export const listItems: Tool<{ listId: string; bin: boolean; query: string | nul
         bin: { type: 'boolean', description: "true reads the list's bin, false its live items." },
         query: nullable(
           `Only items whose title contains this text. ${QUERY_HOLDS_HANDLES} Ignores case but not ` +
-            'accents: try another spelling if nothing matches. null reads every item.'
+            `accents: try another spelling if nothing matches. ${QUERY_MATCHES_LETTERS} null reads every item.`
         ),
         after: AFTER,
       },
@@ -83,7 +85,9 @@ export const listItems: Tool<{ listId: string; bin: boolean; query: string | nul
     if (page.error) return readFailed(page);
 
     const rows = page.data as ItemRow[];
-    content.items = rows.map((row) => item(row, listId, handles));
+    content.items = rows.map((row) =>
+      search === null ? item(row, listId, handles) : { ...item(row, listId, handles), exact: wholeMatch(row.title, search) }
+    );
     content.next = nextOf(
       rows,
       stream,

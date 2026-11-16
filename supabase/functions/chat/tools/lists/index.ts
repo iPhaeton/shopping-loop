@@ -3,9 +3,9 @@ import { insertList, likePattern, listCounts, listPage, renameList, setListDelet
 import type { MembershipRow } from '../db/types.ts';
 import type { Page } from '../handles/types.ts';
 import { writeStatus } from '../outcome/index.ts';
-import { QUERY_HOLDS_HANDLES } from '../schema/constants.ts';
+import { QUERY_HOLDS_HANDLES, QUERY_MATCHES_LETTERS } from '../schema/constants.ts';
 import { nullable } from '../schema/index.ts';
-import { list, nameProblem, nextOf, readFailed, trimmed } from '../tool/index.ts';
+import { list, nameProblem, nextOf, readFailed, trimmed, wholeMatch } from '../tool/index.ts';
 import type { Tool, ToolOutput } from '../tool/types.ts';
 import { AFTER, LIST_ID } from './constants.ts';
 
@@ -25,8 +25,10 @@ export const listLists: Tool<{ bin: boolean; query: string | null; after: Page |
     description:
       "Reads the user's lists, 100 per page, in the order the app shows them: live lists by when the " +
       'user joined, oldest first; the bin (`bin`: true) by when each list was deleted, newest first. ' +
-      "Returns { lists: [{ id, role, deletedAt }], next }; `id` is the list's handle, to write in a " +
-      "reply to show the list's name. `next` is null on the last page; otherwise pass it as `after` " +
+      "Returns { lists: [{ id, role, deletedAt, exact }], next }; `id` is the list's handle, to write " +
+      "in a reply to show the list's name. `exact` comes only with a `query`: true when the whole name " +
+      'is the query, ignoring case; false when the name only holds it, so the list may not be the one ' +
+      'meant. `next` is null on the last page; otherwise pass it as `after` ' +
       'to read the next page. The first page of live lists also returns `counts`: { owned, total }, ' +
       'the live lists the user owns and is on, which the list limits count.',
     inputSchema: {
@@ -35,7 +37,7 @@ export const listLists: Tool<{ bin: boolean; query: string | null; after: Page |
         bin: { type: 'boolean', description: 'true reads the bin, false the live lists.' },
         query: nullable(
           `Only lists whose name contains this text. ${QUERY_HOLDS_HANDLES} Ignores case but not ` +
-            'accents: try another spelling if nothing matches. null reads every list.'
+            `accents: try another spelling if nothing matches. ${QUERY_MATCHES_LETTERS} null reads every list.`
         ),
         after: AFTER,
       },
@@ -54,7 +56,9 @@ export const listLists: Tool<{ bin: boolean; query: string | null; after: Page |
 
     const rows = page.data as MembershipRow[];
     const content: Record<string, unknown> = {
-      lists: rows.map((row) => list(row, handles)),
+      lists: rows.map((row) =>
+        search === null ? list(row, handles) : { ...list(row, handles), exact: wholeMatch(row.lists.name, search) }
+      ),
       next: nextOf(
         rows,
         stream,

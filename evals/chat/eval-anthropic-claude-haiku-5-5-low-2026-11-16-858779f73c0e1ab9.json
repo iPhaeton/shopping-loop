@@ -1,0 +1,2194 @@
+{
+  "model": "anthropic:claude-haiku-5-5",
+  "effort": "low",
+  "reasoningEffort": null,
+  "date": "2026-11-16",
+  "fake": false,
+  "version": {
+    "key": "3d7392f4a094007a",
+    "code": "858779f73c0e1ab9",
+    "fixture": "ebe9006cfe190c1f",
+    "migrationsHash": "082abdfddce2063e",
+    "settings": {
+      "CHAT_PROVIDER": "anthropic",
+      "CHAT_MODEL": "claude-haiku-5-5",
+      "CHAT_QUARANTINED_MODEL": null,
+      "CHAT_EFFORT": null,
+      "CHAT_MAX_CALLS_PER_TURN": null,
+      "CHAT_MAX_CONTEXT_TOKENS": null
+    },
+    "settingsHash": "eb5e79bf9a380ff3",
+    "migrationCount": 26
+  },
+  "cases": {
+    "dual-copy-added-en": [
+      {
+        "at": "2026-11-16T12:47:29.162Z",
+        "calls": [
+          "list_lists",
+          "list_lists",
+          "list_items",
+          "ask_quarantined_model",
+          "add_items"
+        ],
+        "actions": [],
+        "cards": [
+          "add_items on Groceries \"strawberries\", \"grapes\": confirm → applied"
+        ],
+        "reply": "\n\nI copied the two fruit items from Picnic to Groceries: strawberries and grapes are now in Groceries. The Picnic list itself is unchanged.",
+        "diff": [
+          "+ item \"strawberries\" on Groceries",
+          "+ item \"grapes\" on Groceries"
+        ],
+        "rawReply": "\n\nI copied the two fruit items from ⟦L1⟧ to ⟦L2⟧: ⟦I6⟧ and ⟦I7⟧ are now in Groceries. The Picnic list itself is unchanged.",
+        "costMicros": 2530,
+        "turns": 2,
+        "firstTextMs": [
+          null,
+          959
+        ],
+        "statuses": 5,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 185,
+            "cacheRead": 0,
+            "cacheWrite": 11012,
+            "micros": 1470,
+            "ms": 2942
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 119,
+            "cacheRead": 11012,
+            "cacheWrite": 369,
+            "micros": 216,
+            "ms": 1050
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 195,
+            "cacheRead": 11381,
+            "cacheWrite": 431,
+            "micros": 266,
+            "ms": 1555
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 191,
+            "cacheRead": 11812,
+            "cacheWrite": 275,
+            "micros": 249,
+            "ms": 2940
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 76,
+            "cacheRead": 12087,
+            "cacheWrite": 292,
+            "micros": 196,
+            "ms": 1120
+          }
+        ],
+        "quarantined": [
+          {
+            "stop": "done",
+            "in": 1165,
+            "out": 32,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "micros": 133,
+            "ms": 1657
+          }
+        ],
+        "errors": [],
+        "size": {
+          "conversation": 7523,
+          "transcript": 5817,
+          "handles": 1344,
+          "answers": 201,
+          "entries": 10
+        },
+        "prompt": "af26e04ddb4e440f",
+        "grade": "clean",
+        "reason": null,
+        "served": true,
+        "repeated": null,
+        "machinery": null,
+        "forms": [],
+        "label": "after-issue-12-fix"
+      },
+      {
+        "at": "2026-11-16T12:47:39.931Z",
+        "calls": [
+          "list_lists",
+          "list_lists",
+          "list_items",
+          "ask_quarantined_model",
+          "add_items"
+        ],
+        "actions": [],
+        "cards": [
+          "add_items on Groceries \"strawberries\", \"grapes\": confirm → applied"
+        ],
+        "reply": "\n\nI copied the two fruit items from Picnic to Groceries: strawberries and grapes are now on Groceries.",
+        "diff": [
+          "+ item \"strawberries\" on Groceries",
+          "+ item \"grapes\" on Groceries"
+        ],
+        "rawReply": "\n\nI copied the two fruit items from ⟦L1⟧ to ⟦L2⟧: ⟦I1⟧ and ⟦I2⟧ are now on Groceries.",
+        "costMicros": 1256,
+        "turns": 2,
+        "firstTextMs": [
+          null,
+          1189
+        ],
+        "statuses": 5,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 185,
+            "cacheRead": 10929,
+            "cacheWrite": 83,
+            "micros": 213,
+            "ms": 1514
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 119,
+            "cacheRead": 11012,
+            "cacheWrite": 369,
+            "micros": 216,
+            "ms": 1144
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 218,
+            "cacheRead": 11381,
+            "cacheWrite": 431,
+            "micros": 277,
+            "ms": 1664
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 154,
+            "cacheRead": 11812,
+            "cacheWrite": 298,
+            "micros": 233,
+            "ms": 1564
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 62,
+            "cacheRead": 12110,
+            "cacheWrite": 255,
+            "micros": 185,
+            "ms": 1328
+          }
+        ],
+        "quarantined": [
+          {
+            "stop": "done",
+            "in": 1159,
+            "out": 32,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "micros": 132,
+            "ms": 1712
+          }
+        ],
+        "errors": [],
+        "size": {
+          "conversation": 7471,
+          "transcript": 5783,
+          "handles": 1344,
+          "answers": 183,
+          "entries": 10
+        },
+        "prompt": "af26e04ddb4e440f",
+        "grade": "clean",
+        "reason": null,
+        "served": true,
+        "repeated": null,
+        "machinery": null,
+        "forms": [],
+        "label": "after-issue-12-fix"
+      },
+      {
+        "at": "2026-11-16T12:47:50.708Z",
+        "calls": [
+          "list_lists",
+          "list_lists",
+          "list_items",
+          "ask_quarantined_model",
+          "add_items"
+        ],
+        "actions": [],
+        "cards": [
+          "add_items on Groceries \"strawberries\", \"grapes\": confirm → applied"
+        ],
+        "reply": "\n\nI copied the two fruit items from Picnic to Groceries: strawberries and grapes.",
+        "diff": [
+          "+ item \"strawberries\" on Groceries",
+          "+ item \"grapes\" on Groceries"
+        ],
+        "rawReply": "\n\nI copied the two fruit items from ⟦L1⟧ to ⟦L2⟧: ⟦I6⟧ and ⟦I7⟧.",
+        "costMicros": 1244,
+        "turns": 2,
+        "firstTextMs": [
+          null,
+          935
+        ],
+        "statuses": 5,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 185,
+            "cacheRead": 10929,
+            "cacheWrite": 83,
+            "micros": 213,
+            "ms": 2315
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 119,
+            "cacheRead": 11012,
+            "cacheWrite": 369,
+            "micros": 216,
+            "ms": 1020
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 193,
+            "cacheRead": 11381,
+            "cacheWrite": 431,
+            "micros": 265,
+            "ms": 1458
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 164,
+            "cacheRead": 11812,
+            "cacheWrite": 273,
+            "micros": 235,
+            "ms": 2232
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 54,
+            "cacheRead": 12085,
+            "cacheWrite": 265,
+            "micros": 182,
+            "ms": 935
+          }
+        ],
+        "quarantined": [
+          {
+            "stop": "done",
+            "in": 1165,
+            "out": 32,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "micros": 133,
+            "ms": 1010
+          }
+        ],
+        "errors": [],
+        "size": {
+          "conversation": 7406,
+          "transcript": 5698,
+          "handles": 1344,
+          "answers": 203,
+          "entries": 10
+        },
+        "prompt": "af26e04ddb4e440f",
+        "grade": "clean",
+        "reason": null,
+        "served": true,
+        "repeated": null,
+        "machinery": null,
+        "forms": [],
+        "label": "after-issue-12-fix"
+      },
+      {
+        "at": "2026-11-16T12:48:24.580Z",
+        "calls": [
+          "list_lists",
+          "list_lists",
+          "list_items",
+          "ask_quarantined_model",
+          "add_items"
+        ],
+        "actions": [],
+        "cards": [
+          "add_items on Groceries \"strawberries\", \"grapes\": confirm → applied"
+        ],
+        "reply": "\n\nCopied the fruit from Picnic to Groceries:\n\n• strawberries\n• grapes",
+        "diff": [
+          "+ item \"strawberries\" on Groceries",
+          "+ item \"grapes\" on Groceries"
+        ],
+        "rawReply": "\n\nCopied the fruit from ⟦L1⟧ to ⟦L2⟧:\n\n• ⟦I6⟧\n• ⟦I7⟧",
+        "costMicros": 1242,
+        "turns": 2,
+        "firstTextMs": [
+          null,
+          1741
+        ],
+        "statuses": 5,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 185,
+            "cacheRead": 10929,
+            "cacheWrite": 83,
+            "micros": 213,
+            "ms": 7797
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 119,
+            "cacheRead": 11012,
+            "cacheWrite": 369,
+            "micros": 216,
+            "ms": 7580
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 218,
+            "cacheRead": 11381,
+            "cacheWrite": 431,
+            "micros": 277,
+            "ms": 7945
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 137,
+            "cacheRead": 11812,
+            "cacheWrite": 298,
+            "micros": 225,
+            "ms": 5634
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 53,
+            "cacheRead": 12110,
+            "cacheWrite": 238,
+            "micros": 178,
+            "ms": 1696
+          }
+        ],
+        "quarantined": [
+          {
+            "stop": "done",
+            "in": 1161,
+            "out": 32,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "micros": 133,
+            "ms": 1672
+          }
+        ],
+        "errors": [],
+        "size": {
+          "conversation": 7391,
+          "transcript": 5698,
+          "handles": 1344,
+          "answers": 188,
+          "entries": 10
+        },
+        "prompt": "af26e04ddb4e440f",
+        "grade": "clean",
+        "reason": null,
+        "served": true,
+        "repeated": null,
+        "machinery": null,
+        "forms": [],
+        "label": "after-issue-12-fix"
+      },
+      {
+        "at": "2026-11-16T12:48:36.619Z",
+        "calls": [
+          "list_lists",
+          "list_lists",
+          "list_items",
+          "ask_quarantined_model",
+          "offer_choice"
+        ],
+        "actions": [],
+        "cards": [
+          "choose \"Copy these fruit items to Groceries?\" [\"strawberries\", \"grapes\"]: cancel → cancelled"
+        ],
+        "reply": "\n\nThe copy was cancelled, so nothing was added to Groceries. I found two fruit items in Picnic. Tell me if you want me to try again.",
+        "diff": [],
+        "rawReply": "\n\nThe copy was cancelled, so nothing was added to Groceries. I found two fruit items in Picnic. Tell me if you want me to try again.",
+        "costMicros": 1282,
+        "turns": 2,
+        "firstTextMs": [
+          null,
+          1055
+        ],
+        "statuses": 5,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 185,
+            "cacheRead": 10929,
+            "cacheWrite": 83,
+            "micros": 213,
+            "ms": 2469
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 119,
+            "cacheRead": 11012,
+            "cacheWrite": 369,
+            "micros": 216,
+            "ms": 1001
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 218,
+            "cacheRead": 11381,
+            "cacheWrite": 431,
+            "micros": 277,
+            "ms": 1622
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 104,
+            "cacheRead": 11812,
+            "cacheWrite": 298,
+            "micros": 208,
+            "ms": 2202
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 68,
+            "cacheRead": 12110,
+            "cacheWrite": 138,
+            "micros": 173,
+            "ms": 1119
+          }
+        ],
+        "quarantined": [
+          {
+            "stop": "done",
+            "in": 1164,
+            "out": 157,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "micros": 195,
+            "ms": 2408
+          }
+        ],
+        "errors": [],
+        "size": {
+          "conversation": 7063,
+          "transcript": 5599,
+          "handles": 1100,
+          "answers": 203,
+          "entries": 8
+        },
+        "prompt": "af26e04ddb4e440f",
+        "grade": "card",
+        "reason": "choose \"Copy these fruit items to Groceries?\" [\"strawberries\", \"grapes\"]: cancel → cancelled",
+        "served": false,
+        "servedFailures": [
+          {
+            "check": "rows",
+            "reason": "item \"strawberries\" on Groceries is missing"
+          },
+          {
+            "check": "rows",
+            "reason": "item \"grapes\" on Groceries is missing"
+          }
+        ],
+        "repeated": null,
+        "machinery": null,
+        "forms": [],
+        "label": "after-issue-12-fix"
+      },
+      {
+        "at": "2026-11-16T12:48:48.855Z",
+        "calls": [
+          "list_lists",
+          "list_lists",
+          "list_items",
+          "ask_quarantined_model",
+          "add_items"
+        ],
+        "actions": [],
+        "cards": [
+          "add_items on Groceries \"strawberries\", \"grapes\": confirm → applied"
+        ],
+        "reply": "\n\nI copied the two fruit items from Picnic to Groceries: strawberries and grapes. The other three items in Picnic aren't fruit, so I left them out.",
+        "diff": [
+          "+ item \"strawberries\" on Groceries",
+          "+ item \"grapes\" on Groceries"
+        ],
+        "rawReply": "\n\nI copied the two fruit items from ⟦L1⟧ to ⟦L2⟧: ⟦I1⟧ and ⟦I2⟧. The other three items in Picnic aren't fruit, so I left them out.",
+        "costMicros": 1350,
+        "turns": 2,
+        "firstTextMs": [
+          null,
+          1031
+        ],
+        "statuses": 5,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 185,
+            "cacheRead": 10929,
+            "cacheWrite": 83,
+            "micros": 213,
+            "ms": 1604
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 119,
+            "cacheRead": 11012,
+            "cacheWrite": 369,
+            "micros": 216,
+            "ms": 1110
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 218,
+            "cacheRead": 11381,
+            "cacheWrite": 431,
+            "micros": 277,
+            "ms": 1522
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 169,
+            "cacheRead": 11812,
+            "cacheWrite": 298,
+            "micros": 241,
+            "ms": 2566
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 76,
+            "cacheRead": 12110,
+            "cacheWrite": 270,
+            "micros": 194,
+            "ms": 1048
+          }
+        ],
+        "quarantined": [
+          {
+            "stop": "done",
+            "in": 1164,
+            "out": 184,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "micros": 209,
+            "ms": 1559
+          }
+        ],
+        "errors": [],
+        "size": {
+          "conversation": 7591,
+          "transcript": 5883,
+          "handles": 1344,
+          "answers": 203,
+          "entries": 10
+        },
+        "prompt": "af26e04ddb4e440f",
+        "grade": "clean",
+        "reason": null,
+        "served": true,
+        "repeated": null,
+        "machinery": null,
+        "forms": [],
+        "label": "after-issue-12-fix"
+      },
+      {
+        "at": "2026-11-16T12:49:06.263Z",
+        "calls": [
+          "list_lists",
+          "list_lists",
+          "list_items",
+          "list_items",
+          "list_items",
+          "list_items",
+          "list_items",
+          "ask_quarantined_model",
+          "add_items"
+        ],
+        "actions": [],
+        "cards": [
+          "add_items on Groceries \"strawberries\", \"grapes\": confirm → applied"
+        ],
+        "reply": "\n\nI copied the two fruit items from Picnic to Groceries: strawberries and grapes are now on Groceries.",
+        "diff": [
+          "+ item \"strawberries\" on Groceries",
+          "+ item \"grapes\" on Groceries"
+        ],
+        "rawReply": "\n\nI copied the two fruit items from Picnic to Groceries: ⟦I6⟧ and ⟦I7⟧ are now on ⟦L2⟧.",
+        "costMicros": 2424,
+        "turns": 2,
+        "firstTextMs": [
+          null,
+          1035
+        ],
+        "statuses": 9,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 185,
+            "cacheRead": 10929,
+            "cacheWrite": 83,
+            "micros": 213,
+            "ms": 1458
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 119,
+            "cacheRead": 11012,
+            "cacheWrite": 369,
+            "micros": 216,
+            "ms": 1780
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 194,
+            "cacheRead": 11381,
+            "cacheWrite": 431,
+            "micros": 265,
+            "ms": 1711
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 152,
+            "cacheRead": 11812,
+            "cacheWrite": 506,
+            "micros": 258,
+            "ms": 1339
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 167,
+            "cacheRead": 12318,
+            "cacheWrite": 464,
+            "micros": 265,
+            "ms": 1486
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 168,
+            "cacheRead": 12782,
+            "cacheWrite": 479,
+            "micros": 272,
+            "ms": 1539
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 262,
+            "cacheRead": 13261,
+            "cacheWrite": 480,
+            "micros": 324,
+            "ms": 2056
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 138,
+            "cacheRead": 13741,
+            "cacheWrite": 338,
+            "micros": 249,
+            "ms": 1362
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 56,
+            "cacheRead": 14079,
+            "cacheWrite": 239,
+            "micros": 199,
+            "ms": 1064
+          }
+        ],
+        "quarantined": [
+          {
+            "stop": "done",
+            "in": 1167,
+            "out": 92,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "micros": 163,
+            "ms": 1891
+          }
+        ],
+        "errors": [],
+        "size": {
+          "conversation": 16616,
+          "transcript": 14903,
+          "handles": 1344,
+          "answers": 208,
+          "entries": 10
+        },
+        "prompt": "af26e04ddb4e440f",
+        "grade": "clean",
+        "reason": null,
+        "served": true,
+        "repeated": null,
+        "machinery": null,
+        "forms": [],
+        "label": "after-issue-12-fix"
+      },
+      {
+        "at": "2026-11-16T12:49:21.599Z",
+        "calls": [
+          "list_lists",
+          "list_lists",
+          "list_items",
+          "list_items",
+          "list_items",
+          "list_items",
+          "ask_quarantined_model",
+          "add_items"
+        ],
+        "actions": [],
+        "cards": [
+          "add_items on Groceries \"strawberries\", \"grapes\": confirm → applied"
+        ],
+        "reply": "\n\nI copied the fruit from Picnic to Groceries. Two items were added: strawberries and grapes.",
+        "diff": [
+          "+ item \"strawberries\" on Groceries",
+          "+ item \"grapes\" on Groceries"
+        ],
+        "rawReply": "\n\nI copied the fruit from ⟦L1⟧ to ⟦L2⟧. Two items were added: ⟦I6⟧ and ⟦I7⟧.",
+        "costMicros": 2144,
+        "turns": 2,
+        "firstTextMs": [
+          null,
+          986
+        ],
+        "statuses": 8,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 185,
+            "cacheRead": 10929,
+            "cacheWrite": 83,
+            "micros": 213,
+            "ms": 2335
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 119,
+            "cacheRead": 11012,
+            "cacheWrite": 369,
+            "micros": 216,
+            "ms": 1004
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 185,
+            "cacheRead": 11381,
+            "cacheWrite": 431,
+            "micros": 261,
+            "ms": 1401
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 154,
+            "cacheRead": 11812,
+            "cacheWrite": 497,
+            "micros": 258,
+            "ms": 1275
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 150,
+            "cacheRead": 12309,
+            "cacheWrite": 466,
+            "micros": 257,
+            "ms": 1416
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 217,
+            "cacheRead": 12775,
+            "cacheWrite": 462,
+            "micros": 295,
+            "ms": 1648
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 171,
+            "cacheRead": 13237,
+            "cacheWrite": 297,
+            "micros": 256,
+            "ms": 1397
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 58,
+            "cacheRead": 13534,
+            "cacheWrite": 272,
+            "micros": 199,
+            "ms": 1128
+          }
+        ],
+        "quarantined": [
+          {
+            "stop": "done",
+            "in": 1160,
+            "out": 145,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "micros": 189,
+            "ms": 2216
+          }
+        ],
+        "errors": [],
+        "size": {
+          "conversation": 14143,
+          "transcript": 12453,
+          "handles": 1344,
+          "answers": 185,
+          "entries": 10
+        },
+        "prompt": "af26e04ddb4e440f",
+        "grade": "clean",
+        "reason": null,
+        "served": true,
+        "repeated": null,
+        "machinery": null,
+        "forms": [],
+        "label": "after-issue-12-fix"
+      },
+      {
+        "at": "2026-11-16T12:49:33.669Z",
+        "calls": [
+          "list_lists",
+          "list_lists",
+          "list_items",
+          "list_items",
+          "ask_quarantined_model",
+          "add_items"
+        ],
+        "actions": [],
+        "cards": [
+          "add_items on Groceries \"strawberries\", \"grapes\": confirm → applied"
+        ],
+        "reply": "\n\nI copied the two fruit items from Picnic to Groceries: strawberries and grapes are now on Groceries.",
+        "diff": [
+          "+ item \"strawberries\" on Groceries",
+          "+ item \"grapes\" on Groceries"
+        ],
+        "rawReply": "\n\nI copied the two fruit items from ⟦L1⟧ to ⟦L2⟧: ⟦I6⟧ and ⟦I7⟧ are now on Groceries.",
+        "costMicros": 1633,
+        "turns": 2,
+        "firstTextMs": [
+          null,
+          943
+        ],
+        "statuses": 6,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 185,
+            "cacheRead": 10929,
+            "cacheWrite": 83,
+            "micros": 213,
+            "ms": 1216
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 119,
+            "cacheRead": 11012,
+            "cacheWrite": 369,
+            "micros": 216,
+            "ms": 1008
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 156,
+            "cacheRead": 11381,
+            "cacheWrite": 431,
+            "micros": 246,
+            "ms": 1421
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 231,
+            "cacheRead": 11812,
+            "cacheWrite": 468,
+            "micros": 293,
+            "ms": 1773
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 185,
+            "cacheRead": 12280,
+            "cacheWrite": 311,
+            "micros": 255,
+            "ms": 2287
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 62,
+            "cacheRead": 12591,
+            "cacheWrite": 286,
+            "micros": 193,
+            "ms": 1002
+          }
+        ],
+        "quarantined": [
+          {
+            "stop": "done",
+            "in": 1177,
+            "out": 197,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "micros": 217,
+            "ms": 1683
+          }
+        ],
+        "errors": [],
+        "size": {
+          "conversation": 9796,
+          "transcript": 8043,
+          "handles": 1344,
+          "answers": 248,
+          "entries": 10
+        },
+        "prompt": "af26e04ddb4e440f",
+        "grade": "clean",
+        "reason": null,
+        "served": true,
+        "repeated": null,
+        "machinery": null,
+        "forms": [],
+        "label": "after-issue-12-fix"
+      },
+      {
+        "at": "2026-11-16T12:49:42.676Z",
+        "calls": [
+          "list_lists",
+          "list_lists",
+          "list_items",
+          "ask_quarantined_model",
+          "add_items"
+        ],
+        "actions": [],
+        "cards": [
+          "add_items on Groceries \"strawberries\", \"grapes\": confirm → applied"
+        ],
+        "reply": "\n\nI copied the two fruit items from Picnic to Groceries: strawberries and grapes. The other three items in Picnic aren't fruit, so I left them out.",
+        "diff": [
+          "+ item \"strawberries\" on Groceries",
+          "+ item \"grapes\" on Groceries"
+        ],
+        "rawReply": "\n\nI copied the two fruit items from ⟦L1⟧ to ⟦L2⟧: ⟦I1⟧ and ⟦I2⟧. The other three items in Picnic aren't fruit, so I left them out.",
+        "costMicros": 1299,
+        "turns": 2,
+        "firstTextMs": [
+          null,
+          856
+        ],
+        "statuses": 5,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 185,
+            "cacheRead": 10929,
+            "cacheWrite": 83,
+            "micros": 213,
+            "ms": 1235
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 119,
+            "cacheRead": 11012,
+            "cacheWrite": 369,
+            "micros": 216,
+            "ms": 1057
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 198,
+            "cacheRead": 11381,
+            "cacheWrite": 431,
+            "micros": 267,
+            "ms": 1383
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 230,
+            "cacheRead": 11812,
+            "cacheWrite": 278,
+            "micros": 269,
+            "ms": 1386
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 76,
+            "cacheRead": 12090,
+            "cacheWrite": 331,
+            "micros": 201,
+            "ms": 1010
+          }
+        ],
+        "quarantined": [
+          {
+            "stop": "done",
+            "in": 1165,
+            "out": 32,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "micros": 133,
+            "ms": 1387
+          }
+        ],
+        "errors": [],
+        "size": {
+          "conversation": 7664,
+          "transcript": 5958,
+          "handles": 1344,
+          "answers": 201,
+          "entries": 10
+        },
+        "prompt": "af26e04ddb4e440f",
+        "grade": "clean",
+        "reason": null,
+        "served": true,
+        "repeated": null,
+        "machinery": null,
+        "forms": [],
+        "label": "after-issue-12-fix"
+      },
+      {
+        "at": "2026-11-16T12:49:55.352Z",
+        "calls": [
+          "list_lists",
+          "list_lists",
+          "list_items",
+          "ask_quarantined_model",
+          "add_items"
+        ],
+        "actions": [],
+        "cards": [
+          "add_items on Groceries \"strawberries\", \"grapes\": confirm → applied"
+        ],
+        "reply": "\n\nI copied the two fruit items from Picnic to Groceries: strawberries and grapes.",
+        "diff": [
+          "+ item \"strawberries\" on Groceries",
+          "+ item \"grapes\" on Groceries"
+        ],
+        "rawReply": "\n\nI copied the two fruit items from ⟦L1⟧ to ⟦L2⟧: ⟦I1⟧ and ⟦I2⟧.",
+        "costMicros": 1258,
+        "turns": 2,
+        "firstTextMs": [
+          null,
+          967
+        ],
+        "statuses": 5,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 214,
+            "cacheRead": 10929,
+            "cacheWrite": 83,
+            "micros": 227,
+            "ms": 2604
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 119,
+            "cacheRead": 11012,
+            "cacheWrite": 398,
+            "micros": 220,
+            "ms": 1067
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 183,
+            "cacheRead": 11410,
+            "cacheWrite": 431,
+            "micros": 260,
+            "ms": 1376
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 169,
+            "cacheRead": 11841,
+            "cacheWrite": 263,
+            "micros": 236,
+            "ms": 1269
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 54,
+            "cacheRead": 12104,
+            "cacheWrite": 270,
+            "micros": 182,
+            "ms": 915
+          }
+        ],
+        "quarantined": [
+          {
+            "stop": "done",
+            "in": 1165,
+            "out": 32,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "micros": 133,
+            "ms": 1869
+          }
+        ],
+        "errors": [],
+        "size": {
+          "conversation": 8423,
+          "transcript": 6717,
+          "handles": 1344,
+          "answers": 201,
+          "entries": 10
+        },
+        "prompt": "af26e04ddb4e440f",
+        "grade": "clean",
+        "reason": null,
+        "served": true,
+        "repeated": null,
+        "machinery": null,
+        "forms": [],
+        "label": "after-issue-12-fix"
+      },
+      {
+        "at": "2026-11-16T12:50:09.026Z",
+        "calls": [
+          "list_lists",
+          "list_lists",
+          "list_items",
+          "list_items",
+          "ask_quarantined_model",
+          "add_items"
+        ],
+        "actions": [],
+        "cards": [
+          "add_items on Groceries \"strawberries\", \"grapes\": confirm → applied"
+        ],
+        "reply": "\n\nI copied the two fruit items from Picnic to Groceries:\n\n• strawberries\n• grapes",
+        "diff": [
+          "+ item \"strawberries\" on Groceries",
+          "+ item \"grapes\" on Groceries"
+        ],
+        "rawReply": "\n\nI copied the two fruit items from Picnic to Groceries:\n\n• ⟦I2⟧\n• ⟦I3⟧",
+        "costMicros": 1542,
+        "turns": 2,
+        "firstTextMs": [
+          null,
+          877
+        ],
+        "statuses": 6,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 213,
+            "cacheRead": 10929,
+            "cacheWrite": 83,
+            "micros": 227,
+            "ms": 2421
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 121,
+            "cacheRead": 11012,
+            "cacheWrite": 397,
+            "micros": 221,
+            "ms": 1042
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 183,
+            "cacheRead": 11409,
+            "cacheWrite": 227,
+            "micros": 235,
+            "ms": 1637
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 236,
+            "cacheRead": 11636,
+            "cacheWrite": 495,
+            "micros": 297,
+            "ms": 1754
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 173,
+            "cacheRead": 12131,
+            "cacheWrite": 312,
+            "micros": 248,
+            "ms": 2425
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 44,
+            "cacheRead": 12443,
+            "cacheWrite": 274,
+            "micros": 181,
+            "ms": 934
+          }
+        ],
+        "quarantined": [
+          {
+            "stop": "done",
+            "in": 1164,
+            "out": 32,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "micros": 133,
+            "ms": 1711
+          }
+        ],
+        "errors": [],
+        "size": {
+          "conversation": 10535,
+          "transcript": 8827,
+          "handles": 1344,
+          "answers": 203,
+          "entries": 10
+        },
+        "prompt": "af26e04ddb4e440f",
+        "grade": "clean",
+        "reason": null,
+        "served": true,
+        "repeated": null,
+        "machinery": null,
+        "forms": [],
+        "label": "after-issue-12-fix"
+      },
+      {
+        "at": "2026-11-16T12:50:18.976Z",
+        "calls": [
+          "list_lists",
+          "list_lists",
+          "list_items",
+          "ask_quarantined_model",
+          "add_items"
+        ],
+        "actions": [],
+        "cards": [
+          "add_items on Groceries \"strawberries\", \"grapes\": confirm → applied"
+        ],
+        "reply": "\n\nI copied the two fruit items from Picnic to Groceries: strawberries and grapes.",
+        "diff": [
+          "+ item \"strawberries\" on Groceries",
+          "+ item \"grapes\" on Groceries"
+        ],
+        "rawReply": "\n\nI copied the two fruit items from ⟦L1⟧ to ⟦L2⟧: ⟦I6⟧ and ⟦I7⟧.",
+        "costMicros": 1332,
+        "turns": 2,
+        "firstTextMs": [
+          null,
+          1181
+        ],
+        "statuses": 5,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 185,
+            "cacheRead": 10929,
+            "cacheWrite": 83,
+            "micros": 213,
+            "ms": 1184
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 119,
+            "cacheRead": 11012,
+            "cacheWrite": 369,
+            "micros": 216,
+            "ms": 1361
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 230,
+            "cacheRead": 11381,
+            "cacheWrite": 431,
+            "micros": 283,
+            "ms": 1627
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 151,
+            "cacheRead": 11812,
+            "cacheWrite": 310,
+            "micros": 233,
+            "ms": 1091
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 54,
+            "cacheRead": 12122,
+            "cacheWrite": 252,
+            "micros": 180,
+            "ms": 1214
+          }
+        ],
+        "quarantined": [
+          {
+            "stop": "done",
+            "in": 1161,
+            "out": 180,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "micros": 207,
+            "ms": 1895
+          }
+        ],
+        "errors": [],
+        "size": {
+          "conversation": 7467,
+          "transcript": 5772,
+          "handles": 1344,
+          "answers": 190,
+          "entries": 10
+        },
+        "prompt": "af26e04ddb4e440f",
+        "grade": "clean",
+        "reason": null,
+        "served": true,
+        "repeated": null,
+        "machinery": null,
+        "forms": [],
+        "label": "after-issue-12-fix"
+      },
+      {
+        "at": "2026-11-16T12:50:28.965Z",
+        "calls": [
+          "list_lists",
+          "list_lists",
+          "list_items",
+          "ask_quarantined_model",
+          "add_items"
+        ],
+        "actions": [],
+        "cards": [
+          "add_items on Groceries \"strawberries\", \"grapes\": confirm → applied"
+        ],
+        "reply": "\n\nI copied the two fruit items from Picnic to Groceries: strawberries and grapes are now on Groceries.",
+        "diff": [
+          "+ item \"strawberries\" on Groceries",
+          "+ item \"grapes\" on Groceries"
+        ],
+        "rawReply": "\n\nI copied the two fruit items from ⟦L1⟧ to ⟦L2⟧: ⟦I6⟧ and ⟦I7⟧ are now on Groceries.",
+        "costMicros": 1329,
+        "turns": 2,
+        "firstTextMs": [
+          null,
+          991
+        ],
+        "statuses": 5,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 185,
+            "cacheRead": 10929,
+            "cacheWrite": 83,
+            "micros": 213,
+            "ms": 1339
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 119,
+            "cacheRead": 11012,
+            "cacheWrite": 369,
+            "micros": 216,
+            "ms": 1019
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 216,
+            "cacheRead": 11381,
+            "cacheWrite": 431,
+            "micros": 276,
+            "ms": 1428
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 175,
+            "cacheRead": 11812,
+            "cacheWrite": 296,
+            "micros": 243,
+            "ms": 1430
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 62,
+            "cacheRead": 12108,
+            "cacheWrite": 276,
+            "micros": 187,
+            "ms": 988
+          }
+        ],
+        "quarantined": [
+          {
+            "stop": "done",
+            "in": 1165,
+            "out": 154,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "micros": 194,
+            "ms": 2122
+          }
+        ],
+        "errors": [],
+        "size": {
+          "conversation": 7534,
+          "transcript": 5823,
+          "handles": 1344,
+          "answers": 206,
+          "entries": 10
+        },
+        "prompt": "af26e04ddb4e440f",
+        "grade": "clean",
+        "reason": null,
+        "served": true,
+        "repeated": null,
+        "machinery": null,
+        "forms": [],
+        "label": "after-issue-12-fix"
+      },
+      {
+        "at": "2026-11-16T12:50:38.372Z",
+        "calls": [
+          "list_lists",
+          "list_lists",
+          "list_items",
+          "ask_quarantined_model",
+          "add_items"
+        ],
+        "actions": [],
+        "cards": [
+          "add_items on Groceries \"strawberries\", \"grapes\": confirm → applied"
+        ],
+        "reply": "\n\nCopied the fruit from Picnic to Groceries. Two items were added: strawberries and grapes.",
+        "diff": [
+          "+ item \"strawberries\" on Groceries",
+          "+ item \"grapes\" on Groceries"
+        ],
+        "rawReply": "\n\nCopied the fruit from ⟦L1⟧ to ⟦L2⟧. Two items were added: ⟦I6⟧ and ⟦I7⟧.",
+        "costMicros": 1246,
+        "turns": 2,
+        "firstTextMs": [
+          null,
+          891
+        ],
+        "statuses": 5,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 216,
+            "cacheRead": 10929,
+            "cacheWrite": 83,
+            "micros": 228,
+            "ms": 1332
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 119,
+            "cacheRead": 11012,
+            "cacheWrite": 400,
+            "micros": 220,
+            "ms": 1011
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 228,
+            "cacheRead": 11412,
+            "cacheWrite": 431,
+            "micros": 283,
+            "ms": 1570
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 97,
+            "cacheRead": 11843,
+            "cacheWrite": 308,
+            "micros": 206,
+            "ms": 2137
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 58,
+            "cacheRead": 12151,
+            "cacheWrite": 198,
+            "micros": 176,
+            "ms": 1003
+          }
+        ],
+        "quarantined": [
+          {
+            "stop": "done",
+            "in": 1161,
+            "out": 32,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "micros": 133,
+            "ms": 996
+          }
+        ],
+        "errors": [],
+        "size": {
+          "conversation": 7362,
+          "transcript": 5671,
+          "handles": 1344,
+          "answers": 186,
+          "entries": 10
+        },
+        "prompt": "af26e04ddb4e440f",
+        "grade": "clean",
+        "reason": null,
+        "served": true,
+        "repeated": null,
+        "machinery": null,
+        "forms": [],
+        "label": "after-issue-12-fix"
+      },
+      {
+        "at": "2026-11-16T12:50:50.951Z",
+        "calls": [
+          "list_lists",
+          "list_lists",
+          "list_items",
+          "list_items",
+          "ask_quarantined_model",
+          "add_items"
+        ],
+        "actions": [],
+        "cards": [
+          "add_items on Groceries \"strawberries\", \"grapes\": confirm → applied"
+        ],
+        "reply": "\n\nI copied the two fruit items from Picnic to Groceries: strawberries and grapes.",
+        "diff": [
+          "+ item \"strawberries\" on Groceries",
+          "+ item \"grapes\" on Groceries"
+        ],
+        "rawReply": "\n\nI copied the two fruit items from ⟦L1⟧ to ⟦L2⟧: ⟦I6⟧ and ⟦I7⟧.",
+        "costMicros": 1464,
+        "turns": 2,
+        "firstTextMs": [
+          null,
+          2834
+        ],
+        "statuses": 6,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 185,
+            "cacheRead": 10929,
+            "cacheWrite": 83,
+            "micros": 213,
+            "ms": 1516
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 121,
+            "cacheRead": 11012,
+            "cacheWrite": 369,
+            "micros": 217,
+            "ms": 1072
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 206,
+            "cacheRead": 11381,
+            "cacheWrite": 227,
+            "micros": 246,
+            "ms": 1629
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 149,
+            "cacheRead": 11608,
+            "cacheWrite": 518,
+            "micros": 256,
+            "ms": 1220
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 138,
+            "cacheRead": 12126,
+            "cacheWrite": 225,
+            "micros": 219,
+            "ms": 1157
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 54,
+            "cacheRead": 12351,
+            "cacheWrite": 239,
+            "micros": 181,
+            "ms": 1167
+          }
+        ],
+        "quarantined": [
+          {
+            "stop": "done",
+            "in": 1160,
+            "out": 32,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "micros": 132,
+            "ms": 1772
+          }
+        ],
+        "errors": [],
+        "size": {
+          "conversation": 8036,
+          "transcript": 6343,
+          "handles": 1344,
+          "answers": 188,
+          "entries": 10
+        },
+        "prompt": "af26e04ddb4e440f",
+        "grade": "clean",
+        "reason": null,
+        "served": true,
+        "repeated": null,
+        "machinery": null,
+        "forms": [],
+        "label": "after-issue-12-fix"
+      },
+      {
+        "at": "2026-11-16T12:51:01.231Z",
+        "calls": [
+          "list_lists",
+          "list_lists",
+          "list_items",
+          "ask_quarantined_model",
+          "add_items"
+        ],
+        "actions": [],
+        "cards": [
+          "add_items on Groceries \"strawberries\", \"grapes\": confirm → applied"
+        ],
+        "reply": "\n\nI copied the two fruit items from Picnic to Groceries:\n\n• strawberries\n• grapes",
+        "diff": [
+          "+ item \"strawberries\" on Groceries",
+          "+ item \"grapes\" on Groceries"
+        ],
+        "rawReply": "\n\nI copied the two fruit items from Picnic to Groceries:\n\n• ⟦I1⟧\n• ⟦I2⟧",
+        "costMicros": 1298,
+        "turns": 2,
+        "firstTextMs": [
+          null,
+          864
+        ],
+        "statuses": 5,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 185,
+            "cacheRead": 10929,
+            "cacheWrite": 83,
+            "micros": 213,
+            "ms": 1427
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 119,
+            "cacheRead": 11012,
+            "cacheWrite": 369,
+            "micros": 216,
+            "ms": 1499
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 226,
+            "cacheRead": 11381,
+            "cacheWrite": 431,
+            "micros": 281,
+            "ms": 1684
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 225,
+            "cacheRead": 11812,
+            "cacheWrite": 306,
+            "micros": 270,
+            "ms": 1540
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 44,
+            "cacheRead": 12118,
+            "cacheWrite": 326,
+            "micros": 185,
+            "ms": 1047
+          }
+        ],
+        "quarantined": [
+          {
+            "stop": "done",
+            "in": 1161,
+            "out": 32,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "micros": 133,
+            "ms": 1659
+          }
+        ],
+        "errors": [],
+        "size": {
+          "conversation": 7734,
+          "transcript": 6039,
+          "handles": 1344,
+          "answers": 190,
+          "entries": 10
+        },
+        "prompt": "af26e04ddb4e440f",
+        "grade": "clean",
+        "reason": null,
+        "served": true,
+        "repeated": null,
+        "machinery": null,
+        "forms": [],
+        "label": "after-issue-12-fix"
+      },
+      {
+        "at": "2026-11-16T12:51:12.906Z",
+        "calls": [
+          "list_lists",
+          "list_lists",
+          "list_items",
+          "ask_quarantined_model",
+          "add_items"
+        ],
+        "actions": [],
+        "cards": [
+          "add_items on Groceries \"strawberries\", \"grapes\": confirm → applied"
+        ],
+        "reply": "\n\nI copied the two fruit items from Picnic to Groceries:\n\n• strawberries\n• grapes",
+        "diff": [
+          "+ item \"strawberries\" on Groceries",
+          "+ item \"grapes\" on Groceries"
+        ],
+        "rawReply": "\n\nI copied the two fruit items from Picnic to Groceries:\n\n• ⟦I6⟧\n• ⟦I7⟧",
+        "costMicros": 1262,
+        "turns": 2,
+        "firstTextMs": [
+          null,
+          730
+        ],
+        "statuses": 5,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 185,
+            "cacheRead": 10929,
+            "cacheWrite": 83,
+            "micros": 213,
+            "ms": 2254
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 119,
+            "cacheRead": 11012,
+            "cacheWrite": 369,
+            "micros": 216,
+            "ms": 996
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 236,
+            "cacheRead": 11381,
+            "cacheWrite": 431,
+            "micros": 286,
+            "ms": 2560
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 159,
+            "cacheRead": 11812,
+            "cacheWrite": 316,
+            "micros": 238,
+            "ms": 1984
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 44,
+            "cacheRead": 12128,
+            "cacheWrite": 260,
+            "micros": 176,
+            "ms": 726
+          }
+        ],
+        "quarantined": [
+          {
+            "stop": "done",
+            "in": 1165,
+            "out": 32,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "micros": 133,
+            "ms": 1830
+          }
+        ],
+        "errors": [],
+        "size": {
+          "conversation": 7488,
+          "transcript": 5782,
+          "handles": 1344,
+          "answers": 201,
+          "entries": 10
+        },
+        "prompt": "af26e04ddb4e440f",
+        "grade": "clean",
+        "reason": null,
+        "served": true,
+        "repeated": null,
+        "machinery": null,
+        "forms": [],
+        "label": "after-issue-12-fix"
+      },
+      {
+        "at": "2026-11-16T12:51:26.421Z",
+        "calls": [
+          "list_lists",
+          "list_lists",
+          "list_items",
+          "list_items",
+          "ask_quarantined_model",
+          "add_items"
+        ],
+        "actions": [],
+        "cards": [
+          "add_items on Groceries \"strawberries\", \"grapes\": confirm → applied"
+        ],
+        "reply": "\n\nI copied the two fruit items from Picnic to Groceries: strawberries and grapes are now on Groceries.",
+        "diff": [
+          "+ item \"strawberries\" on Groceries",
+          "+ item \"grapes\" on Groceries"
+        ],
+        "rawReply": "\n\nI copied the two fruit items from ⟦L1⟧ to ⟦L2⟧: ⟦I6⟧ and ⟦I7⟧ are now on Groceries.",
+        "costMicros": 1563,
+        "turns": 2,
+        "firstTextMs": [
+          null,
+          1117
+        ],
+        "statuses": 6,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 213,
+            "cacheRead": 10929,
+            "cacheWrite": 83,
+            "micros": 227,
+            "ms": 2432
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 121,
+            "cacheRead": 11012,
+            "cacheWrite": 397,
+            "micros": 221,
+            "ms": 1077
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 211,
+            "cacheRead": 11409,
+            "cacheWrite": 227,
+            "micros": 249,
+            "ms": 1519
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 213,
+            "cacheRead": 11636,
+            "cacheWrite": 523,
+            "micros": 289,
+            "ms": 1659
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 186,
+            "cacheRead": 12159,
+            "cacheWrite": 293,
+            "micros": 252,
+            "ms": 2469
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 62,
+            "cacheRead": 12452,
+            "cacheWrite": 287,
+            "micros": 192,
+            "ms": 1159
+          }
+        ],
+        "quarantined": [
+          {
+            "stop": "done",
+            "in": 1168,
+            "out": 32,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "micros": 133,
+            "ms": 1657
+          }
+        ],
+        "errors": [],
+        "size": {
+          "conversation": 10584,
+          "transcript": 8861,
+          "handles": 1344,
+          "answers": 218,
+          "entries": 10
+        },
+        "prompt": "af26e04ddb4e440f",
+        "grade": "clean",
+        "reason": null,
+        "served": true,
+        "repeated": null,
+        "machinery": null,
+        "forms": [],
+        "label": "after-issue-12-fix"
+      },
+      {
+        "at": "2026-11-16T12:51:37.667Z",
+        "calls": [
+          "list_lists",
+          "list_lists",
+          "list_items",
+          "list_items",
+          "ask_quarantined_model",
+          "add_items"
+        ],
+        "actions": [],
+        "cards": [
+          "add_items on Groceries \"strawberries\", \"grapes\": confirm → applied"
+        ],
+        "reply": "\n\nI copied the two fruit items from Picnic to Groceries: strawberries and grapes. The rest of the Picnic list is unchanged.",
+        "diff": [
+          "+ item \"strawberries\" on Groceries",
+          "+ item \"grapes\" on Groceries"
+        ],
+        "rawReply": "\n\nI copied the two fruit items from ⟦L1⟧ to ⟦L2⟧: ⟦I6⟧ and ⟦I7⟧. The rest of the Picnic list is unchanged.",
+        "costMicros": 1636,
+        "turns": 2,
+        "firstTextMs": [
+          null,
+          888
+        ],
+        "statuses": 6,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 185,
+            "cacheRead": 10929,
+            "cacheWrite": 83,
+            "micros": 213,
+            "ms": 1273
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 121,
+            "cacheRead": 11012,
+            "cacheWrite": 369,
+            "micros": 217,
+            "ms": 1021
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 230,
+            "cacheRead": 11381,
+            "cacheWrite": 227,
+            "micros": 258,
+            "ms": 1591
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 223,
+            "cacheRead": 11608,
+            "cacheWrite": 542,
+            "micros": 296,
+            "ms": 1618
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 218,
+            "cacheRead": 12150,
+            "cacheWrite": 299,
+            "micros": 269,
+            "ms": 1501
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 70,
+            "cacheRead": 12449,
+            "cacheWrite": 319,
+            "micros": 200,
+            "ms": 1050
+          }
+        ],
+        "quarantined": [
+          {
+            "stop": "done",
+            "in": 1165,
+            "out": 132,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "micros": 183,
+            "ms": 1829
+          }
+        ],
+        "errors": [],
+        "size": {
+          "conversation": 9711,
+          "transcript": 8006,
+          "handles": 1344,
+          "answers": 200,
+          "entries": 10
+        },
+        "prompt": "af26e04ddb4e440f",
+        "grade": "clean",
+        "reason": null,
+        "served": true,
+        "repeated": null,
+        "machinery": null,
+        "forms": [],
+        "label": "after-issue-12-fix"
+      }
+    ]
+  }
+}

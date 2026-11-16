@@ -68,6 +68,15 @@ export function holds(name: string | null, search: string): boolean {
 }
 
 /**
+ * Whether `name` is the whole of `search`, `search` already trimmed: case folded, accents kept, as
+ * `holds` judges a part. A search's `exact` (issue 12): a row found by part of its name may not be the
+ * one meant. `find_people` makes the same comparison with its own `nameKey`.
+ */
+export function wholeMatch(name: string, search: string): boolean {
+  return name.trim().toLowerCase() === search.toLowerCase();
+}
+
+/**
  * Why a name or a title cannot be written, judged after the swap (design points 8 and 10): empty,
  * or longer than the database takes once its handles are the names they stand for.
  */

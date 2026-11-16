@@ -85,14 +85,32 @@ describe('list_items', () => {
     expect(result.content).toEqual({
       list: { id: '⟦L1⟧', role: 'writer', deletedAt: null },
       items: [
-        { id: '⟦I1⟧', done: false, createdAt: itemRow(0).created_at, deletedAt: null },
-        { id: '⟦I2⟧', done: true, createdAt: itemRow(1).created_at, deletedAt: null },
+        { id: '⟦I1⟧', done: false, createdAt: itemRow(0).created_at, deletedAt: null, exact: false },
+        { id: '⟦I2⟧', done: true, createdAt: itemRow(1).created_at, deletedAt: null, exact: false },
       ],
       next: null,
     });
     blind(result.content, 'Groceries', 'Item 0', 'Item 1');
     // Each item's entry keeps its list (step 7c), for a card to name.
     expect(handles.entry('⟦I2⟧')).toEqual({ kind: 'item', id: ids(200)[1], name: 'Item 1', list: LIST });
+  });
+
+  it('says which items a search found by their whole title, and says nothing without a search (issue 12)', async () => {
+    jest.mocked(db.listOne).mockReturnValue(
+      ok({ role: 'writer', created_at: 'x', lists: { id: LIST, name: 'Groceries', deleted_at: null } }) as never
+    );
+    const rows = [
+      { ...itemRow(0), title: 'Milk' },
+      { ...itemRow(1), title: 'almond milk' },
+    ];
+    jest.mocked(db.itemPage).mockReturnValue(ok(rows) as never);
+
+    const searched = await call('list_items', { listId: '⟦L1⟧', bin: false, query: '  mILK ', after: null });
+    expect((searched.result.content as { items: { exact?: boolean }[] }).items.map((row) => row.exact)).toEqual([true, false]);
+    blind(searched.result.content, 'Milk', 'almond milk');
+
+    const all = await call('list_items', { listId: '⟦L1⟧', bin: false, query: null, after: null });
+    for (const row of (all.result.content as { items: object[] }).items) expect(row).not.toHaveProperty('exact');
   });
 
   it('reads a later page without the list, and gives a full page a next handle', async () => {

@@ -107,6 +107,23 @@ describe('list_lists', () => {
     expect(db.listCounts).not.toHaveBeenCalled();
   });
 
+  it('says which lists a search found by their whole name, and says nothing without a search (issue 12)', async () => {
+    const party = membership(1);
+    const rows = [
+      { ...party, lists: { ...party.lists, name: 'Party' } },
+      { ...membership(2), lists: { ...membership(2).lists, name: 'Garden party' } },
+    ];
+    jest.mocked(db.listPage).mockReturnValue(ok(rows) as never);
+    jest.mocked(db.listCounts).mockReturnValue(ok([{ owned: 2, total: 2 }]) as never);
+
+    const searched = await call('list_lists', { bin: false, query: ' PARTY  ', after: null });
+    expect((searched.result.content as { lists: { exact?: boolean }[] }).lists.map((row) => row.exact)).toEqual([true, false]);
+    blind(searched.result.content, 'Party', 'Garden party');
+
+    const all = await call('list_lists', { bin: false, query: null, after: null });
+    for (const row of (all.result.content as { lists: object[] }).lists) expect(row).not.toHaveProperty('exact');
+  });
+
   it("refuses a next handle of the other stream, and one the map doesn't hold", async () => {
     const live = handles.page('live', { at: '2026-09-01T11:00:00+00:00', id: LIST });
     expect((await call('list_lists', { bin: true, query: null, after: live })).result).toEqual(
