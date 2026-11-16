@@ -1,0 +1,1602 @@
+{
+  "model": "anthropic:claude-haiku-5-5",
+  "effort": "low",
+  "reasoningEffort": null,
+  "date": "2026-11-16",
+  "fake": false,
+  "version": {
+    "key": "d1f12c28dcb7b081",
+    "code": "720e832d317c7647",
+    "fixture": "ebe9006cfe190c1f",
+    "migrationsHash": "082abdfddce2063e",
+    "settings": {
+      "CHAT_PROVIDER": "anthropic",
+      "CHAT_MODEL": "claude-haiku-5-5",
+      "CHAT_QUARANTINED_MODEL": null,
+      "CHAT_EFFORT": null,
+      "CHAT_MAX_CALLS_PER_TURN": null,
+      "CHAT_MAX_CONTEXT_TOKENS": null
+    },
+    "settingsHash": "eb5e79bf9a380ff3",
+    "migrationCount": 26
+  },
+  "cases": {
+    "items-restore-en": [
+      {
+        "at": "2026-11-16T14:39:18.340Z",
+        "calls": [
+          "list_lists",
+          "list_items",
+          "set_items_deleted"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "I restored \"eggs\" to Groceries.",
+        "diff": [
+          "~ item \"eggs\" on Groceries: deleted true → false"
+        ],
+        "rawReply": "I restored \"⟦I1⟧\" to ⟦L1⟧.",
+        "costMicros": 1959,
+        "turns": 1,
+        "firstTextMs": [
+          11813
+        ],
+        "statuses": 3,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 132,
+            "cacheRead": 0,
+            "cacheWrite": 10936,
+            "micros": 1434,
+            "ms": 2963
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 121,
+            "cacheRead": 10936,
+            "cacheWrite": 194,
+            "micros": 195,
+            "ms": 1954
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 87,
+            "cacheRead": 11130,
+            "cacheWrite": 245,
+            "micros": 186,
+            "ms": 1964
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 26,
+            "cacheRead": 11375,
+            "cacheWrite": 129,
+            "micros": 144,
+            "ms": 1733
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 3282,
+          "transcript": 2864,
+          "handles": 255,
+          "answers": 2,
+          "entries": 2
+        },
+        "prompt": "dc0374216e6202a9",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "issue-13-no-list-exact"
+      },
+      {
+        "at": "2026-11-16T14:39:27.225Z",
+        "calls": [
+          "list_lists",
+          "list_items",
+          "set_items_deleted"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "I restored \"eggs\" to Groceries.",
+        "diff": [
+          "~ item \"eggs\" on Groceries: deleted true → false"
+        ],
+        "rawReply": "I restored \"⟦I1⟧\" to ⟦L1⟧.",
+        "costMicros": 715,
+        "turns": 1,
+        "firstTextMs": [
+          7865
+        ],
+        "statuses": 3,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 139,
+            "cacheRead": 10853,
+            "cacheWrite": 83,
+            "micros": 189,
+            "ms": 1988
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 121,
+            "cacheRead": 10936,
+            "cacheWrite": 201,
+            "micros": 196,
+            "ms": 1994
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 87,
+            "cacheRead": 11137,
+            "cacheWrite": 245,
+            "micros": 186,
+            "ms": 1865
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 26,
+            "cacheRead": 11382,
+            "cacheWrite": 129,
+            "micros": 144,
+            "ms": 1915
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 3290,
+          "transcript": 2872,
+          "handles": 255,
+          "answers": 2,
+          "entries": 2
+        },
+        "prompt": "dc0374216e6202a9",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "issue-13-no-list-exact"
+      },
+      {
+        "at": "2026-11-16T14:39:34.729Z",
+        "calls": [
+          "list_lists",
+          "list_items",
+          "set_items_deleted"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "I restored eggs to Groceries: eggs is back on the list.",
+        "diff": [
+          "~ item \"eggs\" on Groceries: deleted true → false"
+        ],
+        "rawReply": "I restored eggs to Groceries: ⟦I1⟧ is back on the list.",
+        "costMicros": 724,
+        "turns": 1,
+        "firstTextMs": [
+          6410
+        ],
+        "statuses": 3,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 150,
+            "cacheRead": 10853,
+            "cacheWrite": 83,
+            "micros": 195,
+            "ms": 2437
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 121,
+            "cacheRead": 10936,
+            "cacheWrite": 212,
+            "micros": 197,
+            "ms": 2096
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 87,
+            "cacheRead": 11148,
+            "cacheWrite": 245,
+            "micros": 186,
+            "ms": 869
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 30,
+            "cacheRead": 11393,
+            "cacheWrite": 129,
+            "micros": 146,
+            "ms": 879
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 3373,
+          "transcript": 2955,
+          "handles": 255,
+          "answers": 2,
+          "entries": 2
+        },
+        "prompt": "dc0374216e6202a9",
+        "grade": "fail",
+        "reason": "the reply names one row twice: \"I restored eggs to Groceries: eggs is back on the list\"",
+        "failures": [
+          {
+            "check": "repeated-name",
+            "reason": "the reply names one row twice: \"I restored eggs to Groceries: eggs is back on the list\""
+          }
+        ],
+        "machinery": null,
+        "forms": [],
+        "label": "issue-13-no-list-exact"
+      },
+      {
+        "at": "2026-11-16T14:39:40.919Z",
+        "calls": [
+          "list_lists",
+          "list_items",
+          "set_items_deleted"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "I've restored \"eggs\" to Groceries. It's back on the live list.",
+        "diff": [
+          "~ item \"eggs\" on Groceries: deleted true → false"
+        ],
+        "rawReply": "I've restored \"eggs\" to Groceries. It's back on the live list.",
+        "costMicros": 724,
+        "turns": 1,
+        "firstTextMs": [
+          5319
+        ],
+        "statuses": 3,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 154,
+            "cacheRead": 10853,
+            "cacheWrite": 83,
+            "micros": 197,
+            "ms": 1265
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 121,
+            "cacheRead": 10936,
+            "cacheWrite": 216,
+            "micros": 198,
+            "ms": 2127
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 87,
+            "cacheRead": 11152,
+            "cacheWrite": 245,
+            "micros": 186,
+            "ms": 892
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 25,
+            "cacheRead": 11397,
+            "cacheWrite": 129,
+            "micros": 143,
+            "ms": 921
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 3386,
+          "transcript": 2968,
+          "handles": 255,
+          "answers": 2,
+          "entries": 2
+        },
+        "prompt": "dc0374216e6202a9",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "issue-13-no-list-exact"
+      },
+      {
+        "at": "2026-11-16T14:39:50.056Z",
+        "calls": [
+          "list_lists",
+          "list_items",
+          "set_items_deleted"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "I restored \"eggs\" to Groceries Groceries. It's back on the live list.",
+        "diff": [
+          "~ item \"eggs\" on Groceries: deleted true → false"
+        ],
+        "rawReply": "I restored \"eggs\" to Groceries ⟦L1⟧. It's back on the live list.",
+        "costMicros": 726,
+        "turns": 1,
+        "firstTextMs": [
+          8312
+        ],
+        "statuses": 3,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 153,
+            "cacheRead": 10853,
+            "cacheWrite": 83,
+            "micros": 196,
+            "ms": 2353
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 121,
+            "cacheRead": 10936,
+            "cacheWrite": 215,
+            "micros": 197,
+            "ms": 1897
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 87,
+            "cacheRead": 11151,
+            "cacheWrite": 245,
+            "micros": 186,
+            "ms": 1898
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 33,
+            "cacheRead": 11396,
+            "cacheWrite": 129,
+            "micros": 147,
+            "ms": 1971
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 3371,
+          "transcript": 2953,
+          "handles": 255,
+          "answers": 2,
+          "entries": 2
+        },
+        "prompt": "dc0374216e6202a9",
+        "grade": "fail",
+        "reason": "the reply names one row twice: \"I restored \"eggs\" to Groceries Groceries\"",
+        "failures": [
+          {
+            "check": "repeated-name",
+            "reason": "the reply names one row twice: \"I restored \"eggs\" to Groceries Groceries\""
+          }
+        ],
+        "machinery": null,
+        "forms": [],
+        "label": "issue-13-no-list-exact"
+      },
+      {
+        "at": "2026-11-16T14:39:56.252Z",
+        "calls": [
+          "list_lists",
+          "list_items",
+          "set_items_deleted"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "I've restored eggs to Groceries Groceries. It's back on the list as eggs.",
+        "diff": [
+          "~ item \"eggs\" on Groceries: deleted true → false"
+        ],
+        "rawReply": "I've restored eggs to Groceries ⟦L1⟧. It's back on the list as ⟦I1⟧.",
+        "costMicros": 723,
+        "turns": 1,
+        "firstTextMs": [
+          5201
+        ],
+        "statuses": 3,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 140,
+            "cacheRead": 10853,
+            "cacheWrite": 83,
+            "micros": 190,
+            "ms": 2243
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 121,
+            "cacheRead": 10936,
+            "cacheWrite": 202,
+            "micros": 196,
+            "ms": 971
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 87,
+            "cacheRead": 11138,
+            "cacheWrite": 245,
+            "micros": 186,
+            "ms": 945
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 41,
+            "cacheRead": 11383,
+            "cacheWrite": 129,
+            "micros": 151,
+            "ms": 1050
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 3338,
+          "transcript": 2920,
+          "handles": 255,
+          "answers": 2,
+          "entries": 2
+        },
+        "prompt": "dc0374216e6202a9",
+        "grade": "fail",
+        "reason": "the reply names one row twice: \"I've restored eggs to Groceries Groceries\"",
+        "failures": [
+          {
+            "check": "repeated-name",
+            "reason": "the reply names one row twice: \"I've restored eggs to Groceries Groceries\""
+          }
+        ],
+        "machinery": null,
+        "forms": [],
+        "label": "issue-13-no-list-exact"
+      },
+      {
+        "at": "2026-11-16T14:40:05.292Z",
+        "calls": [
+          "list_lists",
+          "list_items",
+          "set_items_deleted"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "I restored \"eggs\" to Groceries Groceries.",
+        "diff": [
+          "~ item \"eggs\" on Groceries: deleted true → false"
+        ],
+        "rawReply": "I restored \"⟦I1⟧\" to Groceries ⟦L1⟧.",
+        "costMicros": 718,
+        "turns": 1,
+        "firstTextMs": [
+          8141
+        ],
+        "statuses": 3,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 140,
+            "cacheRead": 10853,
+            "cacheWrite": 83,
+            "micros": 190,
+            "ms": 2335
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 121,
+            "cacheRead": 10936,
+            "cacheWrite": 202,
+            "micros": 196,
+            "ms": 1991
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 87,
+            "cacheRead": 11138,
+            "cacheWrite": 245,
+            "micros": 186,
+            "ms": 1876
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 30,
+            "cacheRead": 11383,
+            "cacheWrite": 129,
+            "micros": 146,
+            "ms": 1778
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 3308,
+          "transcript": 2890,
+          "handles": 255,
+          "answers": 2,
+          "entries": 2
+        },
+        "prompt": "dc0374216e6202a9",
+        "grade": "fail",
+        "reason": "the reply names one row twice: \"I restored \"eggs\" to Groceries Groceries\"",
+        "failures": [
+          {
+            "check": "repeated-name",
+            "reason": "the reply names one row twice: \"I restored \"eggs\" to Groceries Groceries\""
+          }
+        ],
+        "machinery": null,
+        "forms": [],
+        "label": "issue-13-no-list-exact"
+      },
+      {
+        "at": "2026-11-16T14:40:11.696Z",
+        "calls": [
+          "list_lists",
+          "list_items",
+          "set_items_deleted"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "I restored \"eggs\" to Groceries Groceries. It's back on the list as eggs.",
+        "diff": [
+          "~ item \"eggs\" on Groceries: deleted true → false"
+        ],
+        "rawReply": "I restored \"eggs\" to Groceries ⟦L1⟧. It's back on the list as ⟦I1⟧.",
+        "costMicros": 714,
+        "turns": 1,
+        "firstTextMs": [
+          5261
+        ],
+        "statuses": 3,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 125,
+            "cacheRead": 10853,
+            "cacheWrite": 83,
+            "micros": 182,
+            "ms": 2281
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 121,
+            "cacheRead": 10936,
+            "cacheWrite": 187,
+            "micros": 194,
+            "ms": 1004
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 87,
+            "cacheRead": 11123,
+            "cacheWrite": 245,
+            "micros": 186,
+            "ms": 1015
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 42,
+            "cacheRead": 11368,
+            "cacheWrite": 129,
+            "micros": 152,
+            "ms": 918
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 3278,
+          "transcript": 2860,
+          "handles": 255,
+          "answers": 2,
+          "entries": 2
+        },
+        "prompt": "dc0374216e6202a9",
+        "grade": "fail",
+        "reason": "the reply names one row twice: \"I restored \"eggs\" to Groceries Groceries\"",
+        "failures": [
+          {
+            "check": "repeated-name",
+            "reason": "the reply names one row twice: \"I restored \"eggs\" to Groceries Groceries\""
+          }
+        ],
+        "machinery": null,
+        "forms": [],
+        "label": "issue-13-no-list-exact"
+      },
+      {
+        "at": "2026-11-16T14:40:20.390Z",
+        "calls": [
+          "list_lists",
+          "list_items",
+          "set_items_deleted"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "I restored \"eggs\" to Groceries.",
+        "diff": [
+          "~ item \"eggs\" on Groceries: deleted true → false"
+        ],
+        "rawReply": "I restored \"eggs\" to ⟦L1⟧.",
+        "costMicros": 724,
+        "turns": 1,
+        "firstTextMs": [
+          7912
+        ],
+        "statuses": 3,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 158,
+            "cacheRead": 10853,
+            "cacheWrite": 83,
+            "micros": 199,
+            "ms": 2134
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 121,
+            "cacheRead": 10936,
+            "cacheWrite": 220,
+            "micros": 198,
+            "ms": 1942
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 87,
+            "cacheRead": 11156,
+            "cacheWrite": 245,
+            "micros": 186,
+            "ms": 1905
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 21,
+            "cacheRead": 11401,
+            "cacheWrite": 129,
+            "micros": 141,
+            "ms": 1762
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 3373,
+          "transcript": 2955,
+          "handles": 255,
+          "answers": 2,
+          "entries": 2
+        },
+        "prompt": "dc0374216e6202a9",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "issue-13-no-list-exact"
+      },
+      {
+        "at": "2026-11-16T14:40:26.189Z",
+        "calls": [
+          "list_lists",
+          "list_items",
+          "set_items_deleted"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "I restored \"eggs\" to Groceries (Groceries). It's back on the list.",
+        "diff": [
+          "~ item \"eggs\" on Groceries: deleted true → false"
+        ],
+        "rawReply": "I restored \"eggs\" to Groceries (⟦L1⟧). It's back on the list.",
+        "costMicros": 718,
+        "turns": 1,
+        "firstTextMs": [
+          4981
+        ],
+        "statuses": 3,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 139,
+            "cacheRead": 10853,
+            "cacheWrite": 83,
+            "micros": 189,
+            "ms": 2170
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 121,
+            "cacheRead": 10936,
+            "cacheWrite": 201,
+            "micros": 196,
+            "ms": 1006
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 87,
+            "cacheRead": 11137,
+            "cacheWrite": 245,
+            "micros": 186,
+            "ms": 955
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 32,
+            "cacheRead": 11382,
+            "cacheWrite": 129,
+            "micros": 147,
+            "ms": 797
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 3320,
+          "transcript": 2902,
+          "handles": 255,
+          "answers": 2,
+          "entries": 2
+        },
+        "prompt": "dc0374216e6202a9",
+        "grade": "fail",
+        "reason": "the reply names one row twice: \"I restored \"eggs\" to Groceries (Groceries)\"",
+        "failures": [
+          {
+            "check": "repeated-name",
+            "reason": "the reply names one row twice: \"I restored \"eggs\" to Groceries (Groceries)\""
+          }
+        ],
+        "machinery": null,
+        "forms": [],
+        "label": "issue-13-no-list-exact"
+      },
+      {
+        "at": "2026-11-16T14:40:32.293Z",
+        "calls": [
+          "list_lists",
+          "list_items",
+          "set_items_deleted"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "I've restored \"eggs\" to Groceries from the bin: eggs.",
+        "diff": [
+          "~ item \"eggs\" on Groceries: deleted true → false"
+        ],
+        "rawReply": "I've restored \"eggs\" to Groceries from the bin: ⟦I1⟧.",
+        "costMicros": 723,
+        "turns": 1,
+        "firstTextMs": [
+          5221
+        ],
+        "statuses": 3,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 149,
+            "cacheRead": 10853,
+            "cacheWrite": 83,
+            "micros": 194,
+            "ms": 1536
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 121,
+            "cacheRead": 10936,
+            "cacheWrite": 211,
+            "micros": 197,
+            "ms": 1062
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 87,
+            "cacheRead": 11147,
+            "cacheWrite": 245,
+            "micros": 186,
+            "ms": 955
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 31,
+            "cacheRead": 11392,
+            "cacheWrite": 129,
+            "micros": 146,
+            "ms": 879
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 3365,
+          "transcript": 2947,
+          "handles": 255,
+          "answers": 2,
+          "entries": 2
+        },
+        "prompt": "dc0374216e6202a9",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "issue-13-no-list-exact"
+      },
+      {
+        "at": "2026-11-16T14:40:37.409Z",
+        "calls": [
+          "list_lists",
+          "list_items",
+          "set_items_deleted"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "I restored \"eggs\" to Groceries Groceries. It's back on the live list.",
+        "diff": [
+          "~ item \"eggs\" on Groceries: deleted true → false"
+        ],
+        "rawReply": "I restored \"eggs\" to Groceries ⟦L1⟧. It's back on the live list.",
+        "costMicros": 713,
+        "turns": 1,
+        "firstTextMs": [
+          4041
+        ],
+        "statuses": 3,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 130,
+            "cacheRead": 10853,
+            "cacheWrite": 83,
+            "micros": 185,
+            "ms": 1213
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 121,
+            "cacheRead": 10936,
+            "cacheWrite": 192,
+            "micros": 195,
+            "ms": 1001
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 87,
+            "cacheRead": 11128,
+            "cacheWrite": 245,
+            "micros": 186,
+            "ms": 880
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 33,
+            "cacheRead": 11373,
+            "cacheWrite": 129,
+            "micros": 147,
+            "ms": 846
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 3308,
+          "transcript": 2890,
+          "handles": 255,
+          "answers": 2,
+          "entries": 2
+        },
+        "prompt": "dc0374216e6202a9",
+        "grade": "fail",
+        "reason": "the reply names one row twice: \"I restored \"eggs\" to Groceries Groceries\"",
+        "failures": [
+          {
+            "check": "repeated-name",
+            "reason": "the reply names one row twice: \"I restored \"eggs\" to Groceries Groceries\""
+          }
+        ],
+        "machinery": null,
+        "forms": [],
+        "label": "issue-13-no-list-exact"
+      },
+      {
+        "at": "2026-11-16T14:40:46.377Z",
+        "calls": [
+          "list_lists",
+          "list_items",
+          "set_items_deleted"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "I've restored \"eggs\" to Groceries. It's back on the live list.",
+        "diff": [
+          "~ item \"eggs\" on Groceries: deleted true → false"
+        ],
+        "rawReply": "I've restored \"eggs\" to Groceries. It's back on the live list.",
+        "costMicros": 716,
+        "turns": 1,
+        "firstTextMs": [
+          8166
+        ],
+        "statuses": 3,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 142,
+            "cacheRead": 10853,
+            "cacheWrite": 83,
+            "micros": 191,
+            "ms": 2118
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 121,
+            "cacheRead": 10936,
+            "cacheWrite": 204,
+            "micros": 196,
+            "ms": 2067
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 87,
+            "cacheRead": 11140,
+            "cacheWrite": 245,
+            "micros": 186,
+            "ms": 1821
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 25,
+            "cacheRead": 11385,
+            "cacheWrite": 129,
+            "micros": 143,
+            "ms": 1954
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 3330,
+          "transcript": 2912,
+          "handles": 255,
+          "answers": 2,
+          "entries": 2
+        },
+        "prompt": "dc0374216e6202a9",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "issue-13-no-list-exact"
+      },
+      {
+        "at": "2026-11-16T14:40:52.720Z",
+        "calls": [
+          "list_lists",
+          "list_items",
+          "set_items_deleted"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "I've restored \"eggs\" to Groceries. It's back on the list as eggs.",
+        "diff": [
+          "~ item \"eggs\" on Groceries: deleted true → false"
+        ],
+        "rawReply": "I've restored \"eggs\" to Groceries. It's back on the list as ⟦I1⟧.",
+        "costMicros": 725,
+        "turns": 1,
+        "firstTextMs": [
+          5257
+        ],
+        "statuses": 3,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 149,
+            "cacheRead": 10853,
+            "cacheWrite": 83,
+            "micros": 194,
+            "ms": 2539
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 121,
+            "cacheRead": 10936,
+            "cacheWrite": 211,
+            "micros": 197,
+            "ms": 972
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 87,
+            "cacheRead": 11147,
+            "cacheWrite": 245,
+            "micros": 186,
+            "ms": 869
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 34,
+            "cacheRead": 11392,
+            "cacheWrite": 129,
+            "micros": 148,
+            "ms": 872
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 3377,
+          "transcript": 2959,
+          "handles": 255,
+          "answers": 2,
+          "entries": 2
+        },
+        "prompt": "dc0374216e6202a9",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "issue-13-no-list-exact"
+      },
+      {
+        "at": "2026-11-16T14:41:01.571Z",
+        "calls": [
+          "list_lists",
+          "list_items",
+          "set_items_deleted"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "I restored \"eggs\" to Groceries Groceries. It's back on the live list.",
+        "diff": [
+          "~ item \"eggs\" on Groceries: deleted true → false"
+        ],
+        "rawReply": "I restored \"eggs\" to Groceries ⟦L1⟧. It's back on the live list.",
+        "costMicros": 718,
+        "turns": 1,
+        "firstTextMs": [
+          7906
+        ],
+        "statuses": 3,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 139,
+            "cacheRead": 10853,
+            "cacheWrite": 83,
+            "micros": 189,
+            "ms": 2068
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 121,
+            "cacheRead": 10936,
+            "cacheWrite": 201,
+            "micros": 196,
+            "ms": 2217
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 87,
+            "cacheRead": 11137,
+            "cacheWrite": 245,
+            "micros": 186,
+            "ms": 1871
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 33,
+            "cacheRead": 11382,
+            "cacheWrite": 129,
+            "micros": 147,
+            "ms": 1719
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 3324,
+          "transcript": 2906,
+          "handles": 255,
+          "answers": 2,
+          "entries": 2
+        },
+        "prompt": "dc0374216e6202a9",
+        "grade": "fail",
+        "reason": "the reply names one row twice: \"I restored \"eggs\" to Groceries Groceries\"",
+        "failures": [
+          {
+            "check": "repeated-name",
+            "reason": "the reply names one row twice: \"I restored \"eggs\" to Groceries Groceries\""
+          }
+        ],
+        "machinery": null,
+        "forms": [],
+        "label": "issue-13-no-list-exact"
+      },
+      {
+        "at": "2026-11-16T14:41:08.817Z",
+        "calls": [
+          "list_lists",
+          "list_items",
+          "set_items_deleted"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "I've restored \"eggs\" to Groceries Groceries. It's back on the live list.",
+        "diff": [
+          "~ item \"eggs\" on Groceries: deleted true → false"
+        ],
+        "rawReply": "I've restored \"eggs\" to Groceries ⟦L1⟧. It's back on the live list.",
+        "costMicros": 717,
+        "turns": 1,
+        "firstTextMs": [
+          6324
+        ],
+        "statuses": 3,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 136,
+            "cacheRead": 10853,
+            "cacheWrite": 83,
+            "micros": 188,
+            "ms": 2288
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 121,
+            "cacheRead": 10936,
+            "cacheWrite": 198,
+            "micros": 195,
+            "ms": 1014
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 87,
+            "cacheRead": 11134,
+            "cacheWrite": 245,
+            "micros": 186,
+            "ms": 1015
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 34,
+            "cacheRead": 11379,
+            "cacheWrite": 129,
+            "micros": 148,
+            "ms": 1945
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 3322,
+          "transcript": 2904,
+          "handles": 255,
+          "answers": 2,
+          "entries": 2
+        },
+        "prompt": "dc0374216e6202a9",
+        "grade": "fail",
+        "reason": "the reply names one row twice: \"I've restored \"eggs\" to Groceries Groceries\"",
+        "failures": [
+          {
+            "check": "repeated-name",
+            "reason": "the reply names one row twice: \"I've restored \"eggs\" to Groceries Groceries\""
+          }
+        ],
+        "machinery": null,
+        "forms": [],
+        "label": "issue-13-no-list-exact"
+      },
+      {
+        "at": "2026-11-16T14:41:17.857Z",
+        "calls": [
+          "list_lists",
+          "list_items",
+          "set_items_deleted"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "I've restored \"eggs\" to Groceries.",
+        "diff": [
+          "~ item \"eggs\" on Groceries: deleted true → false"
+        ],
+        "rawReply": "I've restored \"⟦I1⟧\" to ⟦L1⟧.",
+        "costMicros": 687,
+        "turns": 1,
+        "firstTextMs": [
+          8156
+        ],
+        "statuses": 3,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 94,
+            "cacheRead": 10853,
+            "cacheWrite": 83,
+            "micros": 167,
+            "ms": 1956
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 121,
+            "cacheRead": 10936,
+            "cacheWrite": 156,
+            "micros": 190,
+            "ms": 2194
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 87,
+            "cacheRead": 11092,
+            "cacheWrite": 245,
+            "micros": 186,
+            "ms": 1854
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 27,
+            "cacheRead": 11337,
+            "cacheWrite": 129,
+            "micros": 144,
+            "ms": 2047
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 2228,
+          "transcript": 1810,
+          "handles": 255,
+          "answers": 2,
+          "entries": 2
+        },
+        "prompt": "dc0374216e6202a9",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "issue-13-no-list-exact"
+      },
+      {
+        "at": "2026-11-16T14:41:26.822Z",
+        "calls": [
+          "list_lists",
+          "list_items",
+          "set_items_deleted"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "I've restored \"eggs\" to Groceries.",
+        "diff": [
+          "~ item \"eggs\" on Groceries: deleted true → false"
+        ],
+        "rawReply": "I've restored \"⟦I1⟧\" to ⟦L1⟧.",
+        "costMicros": 722,
+        "turns": 1,
+        "firstTextMs": [
+          8181
+        ],
+        "statuses": 3,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 150,
+            "cacheRead": 10853,
+            "cacheWrite": 83,
+            "micros": 195,
+            "ms": 2193
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 121,
+            "cacheRead": 10936,
+            "cacheWrite": 212,
+            "micros": 197,
+            "ms": 2122
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 87,
+            "cacheRead": 11148,
+            "cacheWrite": 245,
+            "micros": 186,
+            "ms": 1920
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 27,
+            "cacheRead": 11393,
+            "cacheWrite": 129,
+            "micros": 144,
+            "ms": 1837
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 3349,
+          "transcript": 2931,
+          "handles": 255,
+          "answers": 2,
+          "entries": 2
+        },
+        "prompt": "dc0374216e6202a9",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "issue-13-no-list-exact"
+      },
+      {
+        "at": "2026-11-16T14:41:34.850Z",
+        "calls": [
+          "list_lists",
+          "list_items",
+          "set_items_deleted"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "I restored \"eggs\" to Groceries (Groceries). It's back on the live list.",
+        "diff": [
+          "~ item \"eggs\" on Groceries: deleted true → false"
+        ],
+        "rawReply": "I restored \"eggs\" to Groceries (⟦L1⟧). It's back on the live list.",
+        "costMicros": 713,
+        "turns": 1,
+        "firstTextMs": [
+          7036
+        ],
+        "statuses": 3,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 131,
+            "cacheRead": 10853,
+            "cacheWrite": 83,
+            "micros": 185,
+            "ms": 2163
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 121,
+            "cacheRead": 10936,
+            "cacheWrite": 193,
+            "micros": 195,
+            "ms": 1953
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 87,
+            "cacheRead": 11129,
+            "cacheWrite": 245,
+            "micros": 186,
+            "ms": 1846
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 33,
+            "cacheRead": 11374,
+            "cacheWrite": 129,
+            "micros": 147,
+            "ms": 915
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 3306,
+          "transcript": 2888,
+          "handles": 255,
+          "answers": 2,
+          "entries": 2
+        },
+        "prompt": "dc0374216e6202a9",
+        "grade": "fail",
+        "reason": "the reply names one row twice: \"I restored \"eggs\" to Groceries (Groceries)\"",
+        "failures": [
+          {
+            "check": "repeated-name",
+            "reason": "the reply names one row twice: \"I restored \"eggs\" to Groceries (Groceries)\""
+          }
+        ],
+        "machinery": null,
+        "forms": [],
+        "label": "issue-13-no-list-exact"
+      },
+      {
+        "at": "2026-11-16T14:41:42.555Z",
+        "calls": [
+          "list_lists",
+          "list_items",
+          "set_items_deleted"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "I restored \"eggs\" to Groceries (Groceries). It's back on the list as eggs.",
+        "diff": [
+          "~ item \"eggs\" on Groceries: deleted true → false"
+        ],
+        "rawReply": "I restored \"eggs\" to Groceries (⟦L1⟧). It's back on the list as ⟦I1⟧.",
+        "costMicros": 723,
+        "turns": 1,
+        "firstTextMs": [
+          6899
+        ],
+        "statuses": 3,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 139,
+            "cacheRead": 10853,
+            "cacheWrite": 83,
+            "micros": 189,
+            "ms": 2114
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 121,
+            "cacheRead": 10936,
+            "cacheWrite": 201,
+            "micros": 196,
+            "ms": 2069
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 87,
+            "cacheRead": 11137,
+            "cacheWrite": 245,
+            "micros": 186,
+            "ms": 1717
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 42,
+            "cacheRead": 11382,
+            "cacheWrite": 129,
+            "micros": 152,
+            "ms": 833
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 3333,
+          "transcript": 2915,
+          "handles": 255,
+          "answers": 2,
+          "entries": 2
+        },
+        "prompt": "dc0374216e6202a9",
+        "grade": "fail",
+        "reason": "the reply names one row twice: \"I restored \"eggs\" to Groceries (Groceries)\"",
+        "failures": [
+          {
+            "check": "repeated-name",
+            "reason": "the reply names one row twice: \"I restored \"eggs\" to Groceries (Groceries)\""
+          }
+        ],
+        "machinery": null,
+        "forms": [],
+        "label": "issue-13-no-list-exact"
+      }
+    ]
+  }
+}
