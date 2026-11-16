@@ -158,8 +158,9 @@ export const renameItemTool: Tool<{ renames: { itemId: string; title: string }[]
     strict: true,
     description:
       `Renames 1 to ${MAX_TITLES} items, in the order given: rename several items in one call. Returns ` +
-      'one result per item: [{ itemId, formerTitle, status, code, message }]. Once a rename is applied, ' +
-      '`itemId` shows the new title and `formerTitle`, a handle, the title before it; otherwise `formerTitle` is null.',
+      'one result per item: [{ newName, formerName, status, code, message }]. `newName` is the item\'s handle. ' +
+      'Once a rename is applied, it shows the new title and `formerName`, a handle, the title before it; ' +
+      'otherwise it shows the title unchanged and `formerName` is null.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -196,6 +197,13 @@ export const renameItemTool: Tool<{ renames: { itemId: string; title: string }[]
     if ('lookUp' in listed) return listed;
     return waitFor('rename_item', { items: listed.items, texts: renames.map(({ title }) => trimmed(title) as string) });
   },
+  // The item's handle comes back as `newName`, not `itemId` (issue 7 in docs/chat-known-issues.md, the
+  // owner, 2026-11-16). Labelled an id, Haiku took it for the item as it was and wrote "⟦I1⟧ is now
+  // called free-range eggs", shown with the new title twice: 12 of 16 runs of `items-rename-en`, and
+  // still 5 of 30 under the prompt's own line against it. On two of the prompts behind the 16, the
+  // list rename, whose result labels no row's handle as an id, did it in none of 6 runs. (So did the
+  // batch rename, with this same result, but its new titles are the quarantined model's handles, which
+  // leave no typed title to write.) `formerName` matches `rename_list`'s.
   async run({ renames }, { db, handles }, raw) {
     const said = (raw as { renames: { itemId: string }[] }).renames;
     const results = [];
@@ -205,12 +213,12 @@ export const renameItemTool: Tool<{ renames: { itemId: string; title: string }[]
       const outcome = writeStatus(await renameItem(db, itemId, text));
       // The item keeps its handle and its list, and takes the title it now has, for the next reply.
       // The title it had gets a handle of its own (step 7d), so a reply can say what changed.
-      let formerTitle: string | null = null;
+      let formerName: string | null = null;
       if (outcome.status === 'applied') {
         handles.item(itemId, text);
-        if (before !== null) formerTitle = handles.former(said[index].itemId, before);
+        if (before !== null) formerName = handles.former(said[index].itemId, before);
       }
-      results.push({ itemId: said[index].itemId, formerTitle, ...outcome });
+      results.push({ newName: said[index].itemId, formerName, ...outcome });
     }
     return batch(results);
   },

@@ -4,8 +4,8 @@ title: The chat's main model sees every list, item, person, invitation and email
 type: decision
 status: current
 tags: [chat, edge-functions, injection, handles, step-7a]
-sources: [ai/tasks/36-ai-chat/implementation-log-step-7a.md, ai/tasks/36-ai-chat/implementation-log-step-7d.md, supabase/functions/chat/tools/items/index.ts, supabase/functions/chat/tools/lists/index.ts, ai/tasks/36-ai-chat/description-step-7a.md, supabase/functions/chat/tools/handles/HandleMap.ts, supabase/functions/chat/tools/handles/ReplySwap.ts, supabase/functions/chat/tools/handles/index.ts, supabase/functions/chat/tools/handles/constants.ts, supabase/functions/chat/tools/Resolver.ts, supabase/functions/chat/tools/index.ts, supabase/functions/chat/protocol/index.ts, supabase/functions/chat/protocol/constants.ts]
-last_verified: 2026-11-13
+sources: [ai/tasks/36-ai-chat/implementation-log-step-7a.md, ai/tasks/36-ai-chat/implementation-log-step-7d.md, supabase/functions/chat/tools/items/index.ts, supabase/functions/chat/tools/lists/index.ts, ai/tasks/36-ai-chat/description-step-7a.md, supabase/functions/chat/tools/handles/HandleMap.ts, supabase/functions/chat/tools/handles/ReplySwap.ts, supabase/functions/chat/tools/handles/index.ts, supabase/functions/chat/tools/handles/constants.ts, supabase/functions/chat/tools/Resolver.ts, supabase/functions/chat/tools/index.ts, supabase/functions/chat/protocol/index.ts, supabase/functions/chat/protocol/constants.ts, docs/chat-known-issues.md]
+last_verified: 2026-11-16
 verify: grep -q "former: 'F'" supabase/functions/chat/tools/handles/constants.ts && grep -q 'MAX_ENTRIES = 2000' supabase/functions/chat/tools/handles/constants.ts && grep -q 'MAX_HANDLE_BYTES = 300_000' supabase/functions/chat/tools/handles/constants.ts && grep -q 'MAX_CONVERSATION_BYTES = 900_000' supabase/functions/chat/protocol/constants.ts && grep -q "handles === null) return 'conversation_outdated'" supabase/functions/chat/protocol/index.ts && grep -q 'parseMemory' supabase/functions/chat/protocol/index.ts && test -f supabase/functions/chat/tools/handles/ReplySwap.ts
 related: [chat-quarantined-model-reads-typed-text-the-main-model-never-sees, chat-marks-make-a-call-wait-for-a-card, chat-confirmation-cards-name-only-what-was-read, chat-open-list-name-poses-as-system-text, chat-eval-is-the-owners-paid-run, chat-runs-as-the-caller-conversation-on-the-device]
 indexed: false
@@ -47,13 +47,17 @@ grows). `parseMemory` (map and step 7b's answers together) refuses a forged one 
 handle names the old one, and Haiku wrote the row's handle for it: "flashlight was renamed to
 flashlight", "Lista Zakupy ma teraz nazwę Zakupy" (2 of 3 single-row renames, under two prompt wordings
 that forbade it, step 7d log Part B 3b–3d). Since 2026-11-13 (the owner, "Fix the code") an applied
-rename returns the old name as a **former name**, `⟦F…⟧` (`formerTitle`, `formerName`; entry `{ kind:
-'former', row, name }`, `HandleMap.former`): no id, swapped like a name in replies and text, not
+rename returns the old name as a **former name**, `⟦F…⟧` (`formerName` in both tools' results; entry
+`{ kind: 'former', row, name }`, `HandleMap.former`): no id, swapped like a name in replies and text, not
 cleared by a card, marked like any minted handle (`MarkingStore`, when the rename's input held a mark:
 the owner chose "like any handle" over never marking, which would let a marked row's text reach another
 list with no card by renaming it and then writing its `F`). A prompt sentence alone did not hold the
-model back; the handle did: 12 of 12 rename replies wrote "⟦F1⟧ is now called ⟦I1⟧" (four cases ×3,
-Haiku 5.5, prompt `39d4b659`, 2026-11-13).
+model back; the handle did at first: 12 of 12 rename replies wrote "⟦F1⟧ is now called ⟦I1⟧" (four
+cases ×3, Haiku 5.5, prompt `39d4b659`, 2026-11-13). It did not hold in `items-rename-en`, which later
+wrote the item's handle for the old name in most runs. So since 2026-11-16 (the owner) a prompt line
+says it again, and `rename_item`'s result labels the item's handle `newName`, not `itemId`
+(`[{ newName, formerName, … }]`). Issue 7 in `docs/chat-known-issues.md` holds the figures and what
+each fix did.
 
 **Gotcha.** A list's handle moves to the end of the map only when the list itself is read again. Paging
 its items past page 1 does not, so about 1,600 newer rows drop it.

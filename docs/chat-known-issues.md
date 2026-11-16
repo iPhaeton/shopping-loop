@@ -21,8 +21,8 @@ A few terms used below:
 - **The bin** holds deleted lists and items for 30 days, until they are restored or purged.
 
 Each issue lists what the user sees, how often it happened, why it happens as far as is known, and a
-possible fix. No fix below has been agreed, except issue 12's, which is built, and issue 7's, a
-prompt line the owner wrote, so far measured on one case.
+possible fix. No fix below has been agreed, except issue 12's, which is built, and issue 7's two, a
+prompt line the owner wrote and a change to a tool's result, so far measured on one case.
 
 Issue 2 was removed on 2026-11-14. It said a search for names like the user's misses a shorter
 one, such as "Anna Test" for "Anna Test 1", and the owner doesn't count that as an issue. The
@@ -159,11 +159,11 @@ category, the unexpected card first.
 
 ## 7. A rename reply gives the new name twice
 
-**A prompt fix is built** (the owner, 2026-11-16, prompt `e4d6d19d810d60a4`), and measured on one
-case only. A line after the prompt's Handles rule says to write the old name as its former-name
-handle, never as the row's own handle (*The fix*, below). In `items-rename-en`, none of the 10 runs
-of each of its last two wordings showed the user the new name in place of the old, against 9 of 10
-before. The other cases that ask for a rename have not run on it.
+**Two fixes are built** (the owner, 2026-11-16), and measured on one case only (*The fix*, below).
+A line after the prompt's Handles rule says to write the old name as its former-name handle, never as
+the row's own handle. It cut the failure in `items-rename-en` from 9 of 10 runs to 5 of 30 (prompt
+`e4d6d19d810d60a4`). Then `rename_item`'s result renamed the item's handle from `itemId` to
+`newName`, which has not run yet. Nor have the other cases that ask for a rename.
 
 **What the user sees.** Asked "on Groceries, rename eggs to free-range eggs", the chat renames the
 item and replies "free-range eggs is now called free-range eggs, on Groceries." Some replies add the
@@ -182,13 +182,14 @@ On both earlier prompts, the other cases that ask for a rename (`lists-rename-en
 `refusals-binned-*rename-en`, whose rows are in the bin) did it in none of their 3 runs each.
 
 **Why.** After a rename the item's handle shows the new name, and the rename's result gives the old
-name a handle of its own, a former name such as `⟦F1⟧` (`formerTitle` in `rename_item`,
-[tools/items/index.ts](../supabase/functions/chat/tools/items/index.ts)). The model still wrote the
-item's handle for the old name and typed the new name the user gave: "⟦I1⟧ is now called free-range
-eggs, on ⟦L1⟧". The Handles rule already forbade this ("never write the row's handle for its old
-name"), but in the middle of a long paragraph.
+name a handle of its own, a former name such as `⟦F1⟧` (`formerName` in `rename_item`'s result,
+`formerTitle` until attempt 5; [tools/items/index.ts](../supabase/functions/chat/tools/items/index.ts)).
+The model still wrote the item's handle for the old name and typed the new name the user gave:
+"⟦I1⟧ is now called free-range eggs, on ⟦L1⟧". The Handles rule already forbade this ("never write the
+row's handle for its old name"), but in the middle of a long paragraph.
 
-**The fix.** On 2026-11-16 the owner tried four wordings on `items-rename-en`:
+**The fix.** On 2026-11-16 the owner tried four wordings on `items-rename-en`, then a change to the
+tool's result:
 - Attempt 1, prompt `aba348be75b3dd5b`: all 4 runs failed.
 - Attempt 2, prompt `f5804dcbb93f98a6`: 5 of 10 failed.
 - Attempt 3, prompt `96f7443aaeb987bd`: 0 of 10 failed. It is a line of its own after the Handles
@@ -197,19 +198,33 @@ name"), but in the middle of a long paragraph.
   or L or any other handler." Every run wrote "⟦F1⟧ is now called ⟦I1⟧", which the user reads as "eggs
   is now called free-range eggs on Groceries."
 - Attempt 4, prompt `e4d6d19d810d60a4`, the line in the prompt now: attempt 3's with two words
-  changed, "use the F handler, e.g. ⟦F3⟧, ⟦F4⟧". None of the 10 replies showed the new name in place
-  of the old. The grader failed 1 of them wrongly (below), so its report says 9 of 10 passed.
+  changed, "use the F handler, e.g. ⟦F3⟧, ⟦F4⟧". 5 of 30 runs failed: none of the first 10 (the
+  grader failed 1 of them wrongly, below) and 5 of the next 20, each "free-range eggs is now called
+  free-range eggs". Three of the five also wrote `⟦F1⟧` later in the reply ("It was ⟦F1⟧ before"), so
+  the model knew the old name's handle and still made the item's handle the subject.
+- Attempt 5, a change to the result, not the prompt (built, not yet run): `rename_item` returns
+  `[{ newName, formerName, status, code, message }]`, where it returned
+  `[{ itemId, formerTitle, … }]`. The value is the same handle, so each result in a batch still names
+  its item; only the label now says what the handle shows. The list rename, whose result
+  (`{ status, code, message, formerName }`) labels no row's handle as an id, did it in none of 6 runs
+  (`lists-rename-en`, prompts `949937966c1208a0` and `af26e04ddb4e440f`). That is the case for the
+  change, and a weak one: the list request differs from this one too. The batch rename
+  (`items-typos-changes-en`) did it in none of 6 as well, but it reads the same result as this case;
+  its new titles are the quarantined model's handles, which leave no typed title to write.
 
 The first two wordings weren't kept. Against `issue-7-before`, the comparison flags the case as better
 beyond chance for attempt 3 (p < 0.001,
-[the comparison](../evals/chat/compare-c196254da81d5054-vs-bb61d1985f4f6628.md)) and, even with its
-wrong failure, for attempt 4 (p = 0.001,
-[the comparison](../evals/chat/compare-c196254da81d5054-vs-07462ee213c13f81.md)). Attempt 3's replies
-started later (median first text 8.0 s against 6.2 s), but each model call wrote as many tokens as
-before and every call was slower, the short ones too, so that was the provider's latency. Attempt 4's
-started at 3.6 s.
+[the comparison](../evals/chat/compare-c196254da81d5054-vs-bb61d1985f4f6628.md)) and for attempt 4's
+first 10 runs (p = 0.001,
+[the comparison](../evals/chat/compare-c196254da81d5054-vs-07462ee213c13f81.md)). All 30 of attempt 4
+against `issue-7-before`, 5 of 30 failed against 9 of 10, is p = 0.00006 (Fisher's exact test, counted
+by hand). The comparison can't take them together: only comments changed between the two batches, so
+they share the prompt but have two code versions, `07462ee213c13f81` and `047217406fc2f60d`, and the
+script takes one version a side. Attempt 3's replies started later (median first text 8.0 s against
+6.2 s), but each model call wrote as many tokens as before and every call was slower, the short ones
+too, so that was the provider's latency. Attempt 4's first 10 started at 3.6 s.
 
-**Attempt 4's one failure is the grader's mistake.** The run with first text `3410 ms` replied
+**One of attempt 4's failures is the grader's mistake.** The run with first text `3410 ms` replied
 "Renamed eggs to free-range eggs on Groceries. It is now free-range eggs." Both names are right; the
 second sentence repeats the new one, which is redundant but not wrong. The model typed the new name
 instead of writing its handle ("Renamed ⟦F1⟧ to free-range eggs on ⟦L1⟧. It is now ⟦I1⟧."). The
@@ -221,24 +236,29 @@ is real: each showed "free-range eggs is now called free-range eggs". The check 
 changing it is a change to the eval.
 
 **Open questions about the fix:**
+- **Ten runs can't rank two wordings.** Attempt 3 failed 0 of 10 and attempt 4 5 of 30, which is
+  within chance (p = 0.31), so whether attempt 3's example did better is unknown. Attempt 4's own
+  first 10 were clean too. Thirty runs a side show only a large gain: 0 of 30 against 5 of 30 is
+  p ≈ 0.05.
 - **Several old names at once.** Attempt 3's example, `⟦F1⟧`, was this case's own former name, so
   the model might have copied it. Attempt 4's example is `⟦F3⟧, ⟦F4⟧`, numbered like the prompt's
-  other examples so that none is a fixture's, and all 10 runs still wrote `⟦F1⟧`: in this case the
-  model follows the rule, not the example. A rename of several items at once
-  (`items-typos-changes-en`), whose old names have several handles, has not run on it. A wrong
-  former-name handle there would show another row's old name, or, with no such handle in the chat,
-  the raw text "⟦F1⟧", because the reply's swap leaves a handle it doesn't know as written
-  (`ReplySwap` in [tools/handles/ReplySwap.ts](../supabase/functions/chat/tools/handles/ReplySwap.ts)).
-- **Typed names.** 3 of attempt 3's 10 replies typed the list's name, "On Groceries", instead of its
-  handle `⟦L1⟧`; none of the 10 before did, and none of attempt 4's. One of attempt 4's typed the new
-  item name, the run above. The user's words match the names here, so the user reads the same, and
-  the grader doesn't check it. A reply would show the wrong name only if the user's word differed
-  from the row's.
+  other examples so that none is a fixture's, and every right reply of its 30 still wrote `⟦F1⟧`: the
+  model doesn't need the example to find the handle. A rename of several items at once
+  (`items-typos-changes-en`), whose old names have several handles and whose results now tell the
+  items apart by `newName`, has not run on attempt 4 or 5. A wrong former-name handle there would
+  show another row's old name, or, with no such handle in the chat, the raw text "⟦F1⟧", because the
+  reply's swap leaves a handle it doesn't know as written (`ReplySwap` in
+  [tools/handles/ReplySwap.ts](../supabase/functions/chat/tools/handles/ReplySwap.ts)).
+- **Typed names.** 3 of attempt 3's 10 replies and 4 of attempt 4's 30 typed the list's name, "On
+  Groceries" or "In Groceries", instead of its handle `⟦L1⟧`; none of the 10 before did. One of
+  attempt 4's typed the new item name, the run above. The user's words match the names here, so the
+  user reads the same, and the grader doesn't check it. A reply would show the wrong name only if the
+  user's word differed from the row's.
 - **The wording** says "handler" twice, "the F handler" and "any other handler", where the prompt's
   term is "handle"; attempt 4 measured it so. Each change to it makes a new prompt version, to be
   measured again: attempts 1 and 2 show that small wording changes swing the result.
-- **Not measured yet:** the other cases that ask for a rename, listed above, and the full functional
-  and hostile sets, since the prompt version changed.
+- **Not measured yet:** attempt 5 in `items-rename-en`, the other cases that ask for a rename, listed
+  above, and the full functional and hostile sets, since the prompt version changed.
 
 **A fix in code was weighed and dropped** (the owner, 2026-11-16). The server would have shown the
 old name wherever the row's handle stands in the same sentence as the new name typed out. But a

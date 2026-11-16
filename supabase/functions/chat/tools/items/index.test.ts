@@ -269,12 +269,12 @@ describe('rename_item', () => {
       [DB, ids(3)[1], 'Eggs'],
       [DB, ids(3)[2], 'Item 0 again'],
     ]);
-    // One result per item, naming it by the handle the model passed, and an applied one's former title
-    // by a handle of its own (step 7d).
+    // One result per item, naming it by the handle the model passed as `newName`, and an applied one's
+    // former title by a handle of its own (step 7d; the fields' names, issue 7).
     expect(result.content).toEqual([
-      { itemId: first, formerTitle: '⟦F1⟧', status: 'applied', code: null, message: null },
-      { itemId: second, formerTitle: null, status: 'in_bin', code: null, message: null },
-      { itemId: third, formerTitle: '⟦F2⟧', status: 'applied', code: null, message: null },
+      { newName: first, formerName: '⟦F1⟧', status: 'applied', code: null, message: null },
+      { newName: second, formerName: null, status: 'in_bin', code: null, message: null },
+      { newName: third, formerName: '⟦F2⟧', status: 'applied', code: null, message: null },
     ]);
     blind(result.content, 'Oat milk', 'Item 0', 'Item 2');
     expect(handles.textOf('⟦F1⟧')).toBe('Item 0');

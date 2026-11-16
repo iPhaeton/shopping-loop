@@ -97,13 +97,15 @@
  * `aba348be75b3dd5b`) and 5 of 10 (`f5804dcbb93f98a6`); neither was kept. A third, this line with
  * "use the F handle, e.g. ⟦F1⟧, ⟦F2⟧", failed in 0 of 10 (`issue-7-after-attempt-3`, prompt
  * `96f7443aaeb987bd`), every run writing "⟦F1⟧ is now called ⟦I1⟧". That example was the case's own
- * former name, so the model may have copied it. As it stands, with ⟦F3⟧, ⟦F4⟧ like the prompt's other
- * examples and "F handler", the line showed the new name for the old in none of 10 runs
- * (`issue-7-after-attempt-4`, prompt `e4d6d19d810d60a4`), and every one still wrote ⟦F1⟧: the model
- * follows the rule, not the example. The grader failed 1 of the 10 wrongly. In "Renamed ⟦F1⟧ to
- * free-range eggs" the old name "eggs" is a word of the typed new one, and `repeatedHandle` took it
- * for ⟦F1⟧ written beside its own name. The line repeats the rule's "never write the row's handle for
- * its old name", so change both together. No other rename case has run on it yet.
+ * former name. As it stands, with ⟦F3⟧, ⟦F4⟧ like the prompt's other examples and "F handler", the
+ * line still showed the new name for the old in 5 of 30 runs (`issue-7-after-attempt-4`, prompt
+ * `e4d6d19d810d60a4`): far fewer than before (p = 0.00006), but no fewer than attempt 3's 0 of 10
+ * beyond chance (p = 0.31), so 10 runs can't rank two wordings. Every right reply wrote ⟦F1⟧ without
+ * the example to copy. The grader also failed a right reply: in "Renamed ⟦F1⟧ to free-range eggs" the
+ * old name "eggs" is a word of the typed new one, and `repeatedHandle` took it for ⟦F1⟧ written beside
+ * its own name. The next step left the prompt: `rename_item`'s result now names the item's handle
+ * `newName`, not `itemId` (its note in `tools/items/index.ts`). The line repeats the rule's "never
+ * write the row's handle for its old name", so change both together.
  *
  * The same day's `people-like-mine-en` widened the sentence on handles in text (the owner, 2026-11-13).
  * Asked "Are there other people in the app with the name like mine?", Haiku read the user's handle with
