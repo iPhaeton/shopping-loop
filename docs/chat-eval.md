@@ -277,6 +277,11 @@ and prints the steps below with the commit filled in. A run made on code that wa
 can't be found. With no argument, it prints the code hash of the files on disk and the commits that
 have it.
 
+It also goes the other way. Given a commit instead (an id, whole or short, a branch, a tag or
+`HEAD~2`), it prints that commit's code hash and the reports in `evals/chat/` made on that code. An
+argument of 16 hex digits is read as a code hash first, and as a commit only when no commit has that
+code.
+
 **The steps:**
 
 1. `git status --short supabase/functions` must print nothing. Step 5 puts back the committed files,

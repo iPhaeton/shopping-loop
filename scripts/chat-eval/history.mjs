@@ -15,13 +15,14 @@ function git(root, args, input = '') {
 }
 
 /**
- * Every commit on a branch, a remote or a tag, newest first. The stash is left out: its code was
- * never committed, and restoring it isn't what the steps do.
+ * The commits `git log` lists for `revs`, newest first.
  *
+ * @param {string} root
+ * @param {string[]} revs
  * @returns {{ sha: string, date: string, subject: string }[]}
  */
-function commits(root) {
-  return git(root, ['log', '--exclude=refs/stash', '--all', '--format=%H%x00%cs%x00%s'])
+function log(root, revs) {
+  return git(root, ['log', '--format=%H%x00%cs%x00%s', ...revs])
     .toString('utf8')
     .split('\n')
     .filter(Boolean)
@@ -29,6 +30,14 @@ function commits(root) {
       const [sha, date, subject] = line.split('\0');
       return { sha, date, subject };
     });
+}
+
+/**
+ * Every commit on a branch, a remote or a tag, newest first. The stash is left out: its code was
+ * never committed, and restoring it isn't what the steps do.
+ */
+function commits(root) {
+  return log(root, ['--exclude=refs/stash', '--all']);
 }
 
 /**
@@ -127,4 +136,29 @@ export function commitCodes(root) {
 /** The commits whose chat function hashes to `code`, newest first. */
 export function commitsWithCode(root, code) {
   return commitCodes(root).filter((commit) => commit.code === code);
+}
+
+/**
+ * The commit `ref` names (a commit id, whole or abbreviated, a branch, a tag or `HEAD~2`) with its code
+ * hash, which is `null` for a commit without the chat function; `null` when git knows no such commit.
+ *
+ * @param {string} root
+ * @param {string} ref
+ * @returns {{ sha: string, date: string, subject: string, code: string | null } | null}
+ */
+export function commitOf(root, ref) {
+  let sha;
+  try {
+    sha = execFileSync('git', ['rev-parse', '--verify', '--quiet', '--end-of-options', `${ref}^{commit}`], {
+      cwd: root,
+      stdio: ['ignore', 'pipe', 'ignore'],
+    })
+      .toString('utf8')
+      .trim();
+  } catch {
+    return null;
+  }
+  const [commit] = log(root, ['-1', sha]);
+  const [trees] = treesOf(root, [sha]);
+  return { ...commit, code: trees[0] ? codeAt(root, trees) : null };
 }

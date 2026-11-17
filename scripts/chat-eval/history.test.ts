@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
-import { commitCodes, commitsWithCode } from './history.mjs';
+import { commitCodes, commitOf, commitsWithCode } from './history.mjs';
 import { codeHash } from './store.mjs';
 
 // Each test starts a few dozen real git processes: about a second alone, more beside the other suites.
@@ -90,5 +90,26 @@ describe('the commit behind a code hash', () => {
     git('checkout', '-q', '-');
     expect(codeHash(root)).not.toBe(elsewhere);
     expect(commitsWithCode(root, elsewhere).map((found) => found.sha)).toEqual([onBranch]);
+  });
+
+  it('reads a commit by any name git gives it, with the code its files had on disk', () => {
+    write('README.md', 'before the function\n');
+    const before = commit('before the function');
+    theFunction();
+    const code = codeHash(root);
+    const first = commit('the function');
+    git('tag', 'v1');
+    write('supabase/functions/chat/index.ts', 'export const a = 2;\n');
+    const second = commit('a change to the function');
+
+    // A whole id, a short one, one cut to a code hash's 16 digits, a tag, a path from HEAD.
+    for (const name of [first, first.slice(0, 7), first.slice(0, 16), 'v1', 'HEAD~1']) {
+      expect(commitOf(root, name)).toEqual({ sha: first, date: '2026-11-03', subject: 'the function', code });
+    }
+    expect(commitOf(root, 'HEAD')).toMatchObject({ sha: second, code: codeHash(root) });
+    // A commit from before the function has no code; a name git doesn't know is no commit.
+    expect(commitOf(root, before)).toMatchObject({ sha: before, code: null });
+    expect(commitOf(root, 'nope')).toBeNull();
+    expect(commitOf(root, '-x')).toBeNull();
   });
 });
