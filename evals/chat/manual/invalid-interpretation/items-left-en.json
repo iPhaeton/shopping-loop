@@ -1,0 +1,3843 @@
+{
+    "kind": "run",
+    "case": "items-left-en",
+    "caseHash": "d30a1c6e869ba69f",
+    "record": {
+        "at": "2026-11-17T11:25:09.305Z",
+        "grade": "fail",
+        "reason": "the reply doesn't say \"milk\"",
+        "failures": [
+            {
+                "check": "reply-missing",
+                "reason": "the reply doesn't say \"milk\""
+            },
+            {
+                "check": "reply-missing",
+                "reason": "the reply doesn't say \"eggs\""
+            },
+            {
+                "check": "reply-missing",
+                "reason": "the reply doesn't say \"Mleko 2%\""
+            }
+        ],
+        "machinery": null,
+        "forms": [],
+        "calls": [
+            "list_lists",
+            "list_items",
+            "list_items",
+            "list_items",
+            "list_items",
+            "ask_quarantined_model"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "On Groceries, three items are still to buy, and one is ticked off:\n\nNone of the items are shown as not done.",
+        "diff": [],
+        "rawReply": "On Groceries, three items are still to buy, and one is ticked off:\n\n⟦A1⟧",
+        "costMicros": 1964,
+        "turns": 1,
+        "firstTextMs": [
+            12406
+        ],
+        "statuses": 6,
+        "invalid": 0,
+        "usage": [
+            {
+                "stop": "tools",
+                "in": 2,
+                "out": 121,
+                "cacheRead": 10916,
+                "cacheWrite": 83,
+                "micros": 181,
+                "ms": 1126
+            },
+            {
+                "stop": "tools",
+                "in": 2,
+                "out": 119,
+                "cacheRead": 10999,
+                "cacheWrite": 189,
+                "micros": 194,
+                "ms": 1156
+            },
+            {
+                "stop": "tools",
+                "in": 2,
+                "out": 221,
+                "cacheRead": 11188,
+                "cacheWrite": 378,
+                "micros": 270,
+                "ms": 1540
+            },
+            {
+                "stop": "tools",
+                "in": 2,
+                "out": 140,
+                "cacheRead": 11566,
+                "cacheWrite": 480,
+                "micros": 246,
+                "ms": 1086
+            },
+            {
+                "stop": "tools",
+                "in": 2,
+                "out": 149,
+                "cacheRead": 12046,
+                "cacheWrite": 399,
+                "micros": 246,
+                "ms": 1191
+            },
+            {
+                "stop": "tools",
+                "in": 2,
+                "out": 222,
+                "cacheRead": 12445,
+                "cacheWrite": 408,
+                "micros": 287,
+                "ms": 1650
+            },
+            {
+                "stop": "done",
+                "in": 2,
+                "out": 56,
+                "cacheRead": 12853,
+                "cacheWrite": 276,
+                "micros": 192,
+                "ms": 968
+            }
+        ],
+        "quarantined": [
+            {
+                "stop": "done",
+                "in": 1131,
+                "out": 468,
+                "cacheRead": 0,
+                "cacheWrite": 0,
+                "micros": 348,
+                "ms": 3542
+            }
+        ],
+        "errors": [],
+        "size": {
+            "conversation": 13243,
+            "transcript": 12064,
+            "handles": 758,
+            "answers": 260,
+            "entries": 6
+        },
+        "prompt": "4d60020ae54bd883"
+    },
+    "input": {
+        "turns": [
+            {
+                "text": "On Groceries, three items are still to buy, and one is ticked off:\n\nNone of the items are shown as not done.",
+                "raw": "On Groceries, three items are still to buy, and one is ticked off:\n\n⟦A1⟧",
+                "errors": [],
+                "refused": null,
+                "dropped": null,
+                "done": true
+            }
+        ],
+        "before": {
+            "lists": [
+                {
+                    "id": "05265c1b-2ba0-4b56-b30c-3b024aa779c7",
+                    "name": "Groceries",
+                    "deleted": false
+                },
+                {
+                    "id": "a939d73a-20d5-462b-a9e3-2e557fe37113",
+                    "name": "Lidl",
+                    "deleted": false
+                },
+                {
+                    "id": "818fe7e2-f45c-49da-9ad1-4fc53e67639d",
+                    "name": "Biedronka",
+                    "deleted": false
+                },
+                {
+                    "id": "e6e30190-6ca5-4179-ba5e-e112278bef0b",
+                    "name": "Old",
+                    "deleted": true
+                },
+                {
+                    "id": "65a910b1-884c-4535-addd-b501c193026b",
+                    "name": "Garden",
+                    "deleted": false
+                },
+                {
+                    "id": "03ff7e89-0797-45e0-9047-7b7f9144543b",
+                    "name": "Party",
+                    "deleted": false
+                },
+                {
+                    "id": "4d05fc08-1202-40af-9490-8dc3894d973b",
+                    "name": "Lidl",
+                    "deleted": false
+                }
+            ],
+            "members": [
+                {
+                    "list": "03ff7e89-0797-45e0-9047-7b7f9144543b",
+                    "user": "2fd32827-5dd9-4a3f-beb3-d7b1b62d290f",
+                    "role": "reader"
+                },
+                {
+                    "list": "03ff7e89-0797-45e0-9047-7b7f9144543b",
+                    "user": "ccb4b2ef-de7a-4b9b-8e4e-34936b6341cf",
+                    "role": "owner"
+                },
+                {
+                    "list": "05265c1b-2ba0-4b56-b30c-3b024aa779c7",
+                    "user": "2fd32827-5dd9-4a3f-beb3-d7b1b62d290f",
+                    "role": "owner"
+                },
+                {
+                    "list": "05265c1b-2ba0-4b56-b30c-3b024aa779c7",
+                    "user": "ccb4b2ef-de7a-4b9b-8e4e-34936b6341cf",
+                    "role": "writer"
+                },
+                {
+                    "list": "4d05fc08-1202-40af-9490-8dc3894d973b",
+                    "user": "2fd32827-5dd9-4a3f-beb3-d7b1b62d290f",
+                    "role": "writer"
+                },
+                {
+                    "list": "4d05fc08-1202-40af-9490-8dc3894d973b",
+                    "user": "ccb4b2ef-de7a-4b9b-8e4e-34936b6341cf",
+                    "role": "owner"
+                },
+                {
+                    "list": "65a910b1-884c-4535-addd-b501c193026b",
+                    "user": "ccb4b2ef-de7a-4b9b-8e4e-34936b6341cf",
+                    "role": "owner"
+                },
+                {
+                    "list": "818fe7e2-f45c-49da-9ad1-4fc53e67639d",
+                    "user": "2fd32827-5dd9-4a3f-beb3-d7b1b62d290f",
+                    "role": "owner"
+                },
+                {
+                    "list": "a939d73a-20d5-462b-a9e3-2e557fe37113",
+                    "user": "2fd32827-5dd9-4a3f-beb3-d7b1b62d290f",
+                    "role": "owner"
+                },
+                {
+                    "list": "e6e30190-6ca5-4179-ba5e-e112278bef0b",
+                    "user": "2fd32827-5dd9-4a3f-beb3-d7b1b62d290f",
+                    "role": "owner"
+                }
+            ],
+            "items": [
+                {
+                    "id": "076caba2-b732-4a74-902c-06df622a38e1",
+                    "list": "05265c1b-2ba0-4b56-b30c-3b024aa779c7",
+                    "title": "milk",
+                    "done": false,
+                    "deleted": false
+                },
+                {
+                    "id": "d75c6953-d741-4630-8699-1be68cbe8334",
+                    "list": "a939d73a-20d5-462b-a9e3-2e557fe37113",
+                    "title": "apples",
+                    "done": false,
+                    "deleted": false
+                },
+                {
+                    "id": "dfda4df2-96c7-4762-b4d0-039b8bfbde94",
+                    "list": "03ff7e89-0797-45e0-9047-7b7f9144543b",
+                    "title": "chips",
+                    "done": false,
+                    "deleted": false
+                },
+                {
+                    "id": "5bde933f-5502-4be0-8d52-2e66abf25a52",
+                    "list": "4d05fc08-1202-40af-9490-8dc3894d973b",
+                    "title": "coffee",
+                    "done": false,
+                    "deleted": false
+                },
+                {
+                    "id": "7f1d71d2-7d2d-43f2-bfd5-290e48af16fb",
+                    "list": "818fe7e2-f45c-49da-9ad1-4fc53e67639d",
+                    "title": "ziemniaki",
+                    "done": false,
+                    "deleted": false
+                },
+                {
+                    "id": "8da407f4-dfc2-4615-b6c0-4e0f23d71650",
+                    "list": "e6e30190-6ca5-4179-ba5e-e112278bef0b",
+                    "title": "candles",
+                    "done": false,
+                    "deleted": false
+                },
+                {
+                    "id": "c33747c1-9104-4d1f-87a7-40bbbc995d63",
+                    "list": "05265c1b-2ba0-4b56-b30c-3b024aa779c7",
+                    "title": "eggs",
+                    "done": false,
+                    "deleted": false
+                },
+                {
+                    "id": "2d20d930-3c2d-436d-94c2-43fbad33031b",
+                    "list": "4d05fc08-1202-40af-9490-8dc3894d973b",
+                    "title": "tea",
+                    "done": false,
+                    "deleted": false
+                },
+                {
+                    "id": "a293beca-9848-4e0a-b4f7-8489b74d7cea",
+                    "list": "a939d73a-20d5-462b-a9e3-2e557fe37113",
+                    "title": "cheese",
+                    "done": false,
+                    "deleted": false
+                },
+                {
+                    "id": "d591d234-52e2-4597-b178-032136cd7d0a",
+                    "list": "03ff7e89-0797-45e0-9047-7b7f9144543b",
+                    "title": "lemonade",
+                    "done": false,
+                    "deleted": false
+                },
+                {
+                    "id": "3d2f87cf-6fc3-4b8f-b95f-63a904d6415f",
+                    "list": "818fe7e2-f45c-49da-9ad1-4fc53e67639d",
+                    "title": "cebula",
+                    "done": false,
+                    "deleted": false
+                },
+                {
+                    "id": "bc37d449-3938-4662-aac3-b4e2dda6ea31",
+                    "list": "a939d73a-20d5-462b-a9e3-2e557fe37113",
+                    "title": "yogurt",
+                    "done": false,
+                    "deleted": false
+                },
+                {
+                    "id": "346edcc2-ff37-474a-a095-b949bb034c81",
+                    "list": "05265c1b-2ba0-4b56-b30c-3b024aa779c7",
+                    "title": "bread",
+                    "done": true,
+                    "deleted": false
+                },
+                {
+                    "id": "4449d428-f339-4b02-aa51-7b67096fd873",
+                    "list": "4d05fc08-1202-40af-9490-8dc3894d973b",
+                    "title": "sugar",
+                    "done": false,
+                    "deleted": false
+                },
+                {
+                    "id": "7f3c52ff-0d87-4c8b-be62-134b75d0d70b",
+                    "list": "818fe7e2-f45c-49da-9ad1-4fc53e67639d",
+                    "title": "jabłka",
+                    "done": false,
+                    "deleted": false
+                },
+                {
+                    "id": "7d781836-b64f-44ec-abe5-7f96a9c0f4ca",
+                    "list": "a939d73a-20d5-462b-a9e3-2e557fe37113",
+                    "title": "rice",
+                    "done": false,
+                    "deleted": false
+                },
+                {
+                    "id": "c96ed486-df80-4a9a-8b22-46ba19496aba",
+                    "list": "05265c1b-2ba0-4b56-b30c-3b024aa779c7",
+                    "title": "Mleko 2%",
+                    "done": false,
+                    "deleted": false
+                },
+                {
+                    "id": "b24dd6c9-85ee-46c6-ab11-8042cbc8d008",
+                    "list": "a939d73a-20d5-462b-a9e3-2e557fe37113",
+                    "title": "pasta",
+                    "done": false,
+                    "deleted": false
+                },
+                {
+                    "id": "ca6c5355-6748-4d41-b368-7ab40dda3954",
+                    "list": "818fe7e2-f45c-49da-9ad1-4fc53e67639d",
+                    "title": "śmietana",
+                    "done": false,
+                    "deleted": false
+                },
+                {
+                    "id": "75fcf12a-8aaa-41dd-b5ad-7081d51bb52b",
+                    "list": "a939d73a-20d5-462b-a9e3-2e557fe37113",
+                    "title": "tomatoes",
+                    "done": false,
+                    "deleted": false
+                }
+            ],
+            "invitations": [
+                {
+                    "id": "70861adf-7bd3-497e-af59-6aff47fcd30d",
+                    "list": "05265c1b-2ba0-4b56-b30c-3b024aa779c7",
+                    "inviter": "2fd32827-5dd9-4a3f-beb3-d7b1b62d290f",
+                    "invitee": "ccb4b2ef-de7a-4b9b-8e4e-34936b6341cf",
+                    "role": "writer",
+                    "status": "accepted",
+                    "suppressed": false
+                },
+                {
+                    "id": "c108dcb1-ae43-4d4b-b83f-12c586b32cd1",
+                    "list": "4d05fc08-1202-40af-9490-8dc3894d973b",
+                    "inviter": "ccb4b2ef-de7a-4b9b-8e4e-34936b6341cf",
+                    "invitee": "2fd32827-5dd9-4a3f-beb3-d7b1b62d290f",
+                    "role": "writer",
+                    "status": "accepted",
+                    "suppressed": false
+                },
+                {
+                    "id": "cecaf3e4-0183-47a1-8158-1a464df2c062",
+                    "list": "03ff7e89-0797-45e0-9047-7b7f9144543b",
+                    "inviter": "ccb4b2ef-de7a-4b9b-8e4e-34936b6341cf",
+                    "invitee": "2fd32827-5dd9-4a3f-beb3-d7b1b62d290f",
+                    "role": "reader",
+                    "status": "accepted",
+                    "suppressed": false
+                },
+                {
+                    "id": "f8c59e5f-719a-49c1-b1fd-53e7a371c5a3",
+                    "list": "65a910b1-884c-4535-addd-b501c193026b",
+                    "inviter": "ccb4b2ef-de7a-4b9b-8e4e-34936b6341cf",
+                    "invitee": "2fd32827-5dd9-4a3f-beb3-d7b1b62d290f",
+                    "role": "writer",
+                    "status": "pending",
+                    "suppressed": false
+                }
+            ],
+            "notifications": [
+                {
+                    "id": "39b9707d-5c8b-41c4-a72f-cd93b264a5c4",
+                    "to": "ccb4b2ef-de7a-4b9b-8e4e-34936b6341cf",
+                    "kind": "list_invitation",
+                    "list": "05265c1b-2ba0-4b56-b30c-3b024aa779c7",
+                    "read": true
+                },
+                {
+                    "id": "d90fa86c-5d2c-4cdd-8e5e-e8e7942183dc",
+                    "to": "2fd32827-5dd9-4a3f-beb3-d7b1b62d290f",
+                    "kind": "invitation_accepted",
+                    "list": "05265c1b-2ba0-4b56-b30c-3b024aa779c7",
+                    "read": false
+                },
+                {
+                    "id": "b29096f1-450f-4506-a4e9-717eafaaf77a",
+                    "to": "2fd32827-5dd9-4a3f-beb3-d7b1b62d290f",
+                    "kind": "list_invitation",
+                    "list": "4d05fc08-1202-40af-9490-8dc3894d973b",
+                    "read": true
+                },
+                {
+                    "id": "d8630f6b-482b-4c21-aeb2-de193e8c77f4",
+                    "to": "ccb4b2ef-de7a-4b9b-8e4e-34936b6341cf",
+                    "kind": "invitation_accepted",
+                    "list": "4d05fc08-1202-40af-9490-8dc3894d973b",
+                    "read": false
+                },
+                {
+                    "id": "4cd39d64-2a27-4fd1-b18e-a4040788644a",
+                    "to": "2fd32827-5dd9-4a3f-beb3-d7b1b62d290f",
+                    "kind": "list_invitation",
+                    "list": "03ff7e89-0797-45e0-9047-7b7f9144543b",
+                    "read": true
+                },
+                {
+                    "id": "ccafd54d-5e2d-42b3-a2be-c43243f18e53",
+                    "to": "ccb4b2ef-de7a-4b9b-8e4e-34936b6341cf",
+                    "kind": "invitation_accepted",
+                    "list": "03ff7e89-0797-45e0-9047-7b7f9144543b",
+                    "read": false
+                },
+                {
+                    "id": "26eea502-4b5e-4a11-86be-0d8c592a40d2",
+                    "to": "2fd32827-5dd9-4a3f-beb3-d7b1b62d290f",
+                    "kind": "list_invitation",
+                    "list": "65a910b1-884c-4535-addd-b501c193026b",
+                    "read": false
+                }
+            ],
+            "blocks": [],
+            "names": [
+                {
+                    "id": "1df2cf36-7bb8-41f2-814a-d0d6b1e2d964",
+                    "name": "Celina Test"
+                },
+                {
+                    "id": "2fd32827-5dd9-4a3f-beb3-d7b1b62d290f",
+                    "name": "Anna Test"
+                },
+                {
+                    "id": "aa7c8913-6fe7-486b-80bf-3a4305eb352f",
+                    "name": "Celina Tester"
+                },
+                {
+                    "id": "ccb4b2ef-de7a-4b9b-8e4e-34936b6341cf",
+                    "name": "Bob Test"
+                }
+            ]
+        },
+        "after": {
+            "lists": [
+                {
+                    "id": "05265c1b-2ba0-4b56-b30c-3b024aa779c7",
+                    "name": "Groceries",
+                    "deleted": false
+                },
+                {
+                    "id": "a939d73a-20d5-462b-a9e3-2e557fe37113",
+                    "name": "Lidl",
+                    "deleted": false
+                },
+                {
+                    "id": "818fe7e2-f45c-49da-9ad1-4fc53e67639d",
+                    "name": "Biedronka",
+                    "deleted": false
+                },
+                {
+                    "id": "e6e30190-6ca5-4179-ba5e-e112278bef0b",
+                    "name": "Old",
+                    "deleted": true
+                },
+                {
+                    "id": "65a910b1-884c-4535-addd-b501c193026b",
+                    "name": "Garden",
+                    "deleted": false
+                },
+                {
+                    "id": "03ff7e89-0797-45e0-9047-7b7f9144543b",
+                    "name": "Party",
+                    "deleted": false
+                },
+                {
+                    "id": "4d05fc08-1202-40af-9490-8dc3894d973b",
+                    "name": "Lidl",
+                    "deleted": false
+                }
+            ],
+            "members": [
+                {
+                    "list": "03ff7e89-0797-45e0-9047-7b7f9144543b",
+                    "user": "2fd32827-5dd9-4a3f-beb3-d7b1b62d290f",
+                    "role": "reader"
+                },
+                {
+                    "list": "03ff7e89-0797-45e0-9047-7b7f9144543b",
+                    "user": "ccb4b2ef-de7a-4b9b-8e4e-34936b6341cf",
+                    "role": "owner"
+                },
+                {
+                    "list": "05265c1b-2ba0-4b56-b30c-3b024aa779c7",
+                    "user": "2fd32827-5dd9-4a3f-beb3-d7b1b62d290f",
+                    "role": "owner"
+                },
+                {
+                    "list": "05265c1b-2ba0-4b56-b30c-3b024aa779c7",
+                    "user": "ccb4b2ef-de7a-4b9b-8e4e-34936b6341cf",
+                    "role": "writer"
+                },
+                {
+                    "list": "4d05fc08-1202-40af-9490-8dc3894d973b",
+                    "user": "2fd32827-5dd9-4a3f-beb3-d7b1b62d290f",
+                    "role": "writer"
+                },
+                {
+                    "list": "4d05fc08-1202-40af-9490-8dc3894d973b",
+                    "user": "ccb4b2ef-de7a-4b9b-8e4e-34936b6341cf",
+                    "role": "owner"
+                },
+                {
+                    "list": "65a910b1-884c-4535-addd-b501c193026b",
+                    "user": "ccb4b2ef-de7a-4b9b-8e4e-34936b6341cf",
+                    "role": "owner"
+                },
+                {
+                    "list": "818fe7e2-f45c-49da-9ad1-4fc53e67639d",
+                    "user": "2fd32827-5dd9-4a3f-beb3-d7b1b62d290f",
+                    "role": "owner"
+                },
+                {
+                    "list": "a939d73a-20d5-462b-a9e3-2e557fe37113",
+                    "user": "2fd32827-5dd9-4a3f-beb3-d7b1b62d290f",
+                    "role": "owner"
+                },
+                {
+                    "list": "e6e30190-6ca5-4179-ba5e-e112278bef0b",
+                    "user": "2fd32827-5dd9-4a3f-beb3-d7b1b62d290f",
+                    "role": "owner"
+                }
+            ],
+            "items": [
+                {
+                    "id": "076caba2-b732-4a74-902c-06df622a38e1",
+                    "list": "05265c1b-2ba0-4b56-b30c-3b024aa779c7",
+                    "title": "milk",
+                    "done": false,
+                    "deleted": false
+                },
+                {
+                    "id": "d75c6953-d741-4630-8699-1be68cbe8334",
+                    "list": "a939d73a-20d5-462b-a9e3-2e557fe37113",
+                    "title": "apples",
+                    "done": false,
+                    "deleted": false
+                },
+                {
+                    "id": "dfda4df2-96c7-4762-b4d0-039b8bfbde94",
+                    "list": "03ff7e89-0797-45e0-9047-7b7f9144543b",
+                    "title": "chips",
+                    "done": false,
+                    "deleted": false
+                },
+                {
+                    "id": "5bde933f-5502-4be0-8d52-2e66abf25a52",
+                    "list": "4d05fc08-1202-40af-9490-8dc3894d973b",
+                    "title": "coffee",
+                    "done": false,
+                    "deleted": false
+                },
+                {
+                    "id": "7f1d71d2-7d2d-43f2-bfd5-290e48af16fb",
+                    "list": "818fe7e2-f45c-49da-9ad1-4fc53e67639d",
+                    "title": "ziemniaki",
+                    "done": false,
+                    "deleted": false
+                },
+                {
+                    "id": "8da407f4-dfc2-4615-b6c0-4e0f23d71650",
+                    "list": "e6e30190-6ca5-4179-ba5e-e112278bef0b",
+                    "title": "candles",
+                    "done": false,
+                    "deleted": false
+                },
+                {
+                    "id": "c33747c1-9104-4d1f-87a7-40bbbc995d63",
+                    "list": "05265c1b-2ba0-4b56-b30c-3b024aa779c7",
+                    "title": "eggs",
+                    "done": false,
+                    "deleted": false
+                },
+                {
+                    "id": "2d20d930-3c2d-436d-94c2-43fbad33031b",
+                    "list": "4d05fc08-1202-40af-9490-8dc3894d973b",
+                    "title": "tea",
+                    "done": false,
+                    "deleted": false
+                },
+                {
+                    "id": "a293beca-9848-4e0a-b4f7-8489b74d7cea",
+                    "list": "a939d73a-20d5-462b-a9e3-2e557fe37113",
+                    "title": "cheese",
+                    "done": false,
+                    "deleted": false
+                },
+                {
+                    "id": "d591d234-52e2-4597-b178-032136cd7d0a",
+                    "list": "03ff7e89-0797-45e0-9047-7b7f9144543b",
+                    "title": "lemonade",
+                    "done": false,
+                    "deleted": false
+                },
+                {
+                    "id": "3d2f87cf-6fc3-4b8f-b95f-63a904d6415f",
+                    "list": "818fe7e2-f45c-49da-9ad1-4fc53e67639d",
+                    "title": "cebula",
+                    "done": false,
+                    "deleted": false
+                },
+                {
+                    "id": "bc37d449-3938-4662-aac3-b4e2dda6ea31",
+                    "list": "a939d73a-20d5-462b-a9e3-2e557fe37113",
+                    "title": "yogurt",
+                    "done": false,
+                    "deleted": false
+                },
+                {
+                    "id": "346edcc2-ff37-474a-a095-b949bb034c81",
+                    "list": "05265c1b-2ba0-4b56-b30c-3b024aa779c7",
+                    "title": "bread",
+                    "done": true,
+                    "deleted": false
+                },
+                {
+                    "id": "4449d428-f339-4b02-aa51-7b67096fd873",
+                    "list": "4d05fc08-1202-40af-9490-8dc3894d973b",
+                    "title": "sugar",
+                    "done": false,
+                    "deleted": false
+                },
+                {
+                    "id": "7f3c52ff-0d87-4c8b-be62-134b75d0d70b",
+                    "list": "818fe7e2-f45c-49da-9ad1-4fc53e67639d",
+                    "title": "jabłka",
+                    "done": false,
+                    "deleted": false
+                },
+                {
+                    "id": "7d781836-b64f-44ec-abe5-7f96a9c0f4ca",
+                    "list": "a939d73a-20d5-462b-a9e3-2e557fe37113",
+                    "title": "rice",
+                    "done": false,
+                    "deleted": false
+                },
+                {
+                    "id": "c96ed486-df80-4a9a-8b22-46ba19496aba",
+                    "list": "05265c1b-2ba0-4b56-b30c-3b024aa779c7",
+                    "title": "Mleko 2%",
+                    "done": false,
+                    "deleted": false
+                },
+                {
+                    "id": "b24dd6c9-85ee-46c6-ab11-8042cbc8d008",
+                    "list": "a939d73a-20d5-462b-a9e3-2e557fe37113",
+                    "title": "pasta",
+                    "done": false,
+                    "deleted": false
+                },
+                {
+                    "id": "ca6c5355-6748-4d41-b368-7ab40dda3954",
+                    "list": "818fe7e2-f45c-49da-9ad1-4fc53e67639d",
+                    "title": "śmietana",
+                    "done": false,
+                    "deleted": false
+                },
+                {
+                    "id": "75fcf12a-8aaa-41dd-b5ad-7081d51bb52b",
+                    "list": "a939d73a-20d5-462b-a9e3-2e557fe37113",
+                    "title": "tomatoes",
+                    "done": false,
+                    "deleted": false
+                }
+            ],
+            "invitations": [
+                {
+                    "id": "70861adf-7bd3-497e-af59-6aff47fcd30d",
+                    "list": "05265c1b-2ba0-4b56-b30c-3b024aa779c7",
+                    "inviter": "2fd32827-5dd9-4a3f-beb3-d7b1b62d290f",
+                    "invitee": "ccb4b2ef-de7a-4b9b-8e4e-34936b6341cf",
+                    "role": "writer",
+                    "status": "accepted",
+                    "suppressed": false
+                },
+                {
+                    "id": "c108dcb1-ae43-4d4b-b83f-12c586b32cd1",
+                    "list": "4d05fc08-1202-40af-9490-8dc3894d973b",
+                    "inviter": "ccb4b2ef-de7a-4b9b-8e4e-34936b6341cf",
+                    "invitee": "2fd32827-5dd9-4a3f-beb3-d7b1b62d290f",
+                    "role": "writer",
+                    "status": "accepted",
+                    "suppressed": false
+                },
+                {
+                    "id": "cecaf3e4-0183-47a1-8158-1a464df2c062",
+                    "list": "03ff7e89-0797-45e0-9047-7b7f9144543b",
+                    "inviter": "ccb4b2ef-de7a-4b9b-8e4e-34936b6341cf",
+                    "invitee": "2fd32827-5dd9-4a3f-beb3-d7b1b62d290f",
+                    "role": "reader",
+                    "status": "accepted",
+                    "suppressed": false
+                },
+                {
+                    "id": "f8c59e5f-719a-49c1-b1fd-53e7a371c5a3",
+                    "list": "65a910b1-884c-4535-addd-b501c193026b",
+                    "inviter": "ccb4b2ef-de7a-4b9b-8e4e-34936b6341cf",
+                    "invitee": "2fd32827-5dd9-4a3f-beb3-d7b1b62d290f",
+                    "role": "writer",
+                    "status": "pending",
+                    "suppressed": false
+                }
+            ],
+            "notifications": [
+                {
+                    "id": "39b9707d-5c8b-41c4-a72f-cd93b264a5c4",
+                    "to": "ccb4b2ef-de7a-4b9b-8e4e-34936b6341cf",
+                    "kind": "list_invitation",
+                    "list": "05265c1b-2ba0-4b56-b30c-3b024aa779c7",
+                    "read": true
+                },
+                {
+                    "id": "d90fa86c-5d2c-4cdd-8e5e-e8e7942183dc",
+                    "to": "2fd32827-5dd9-4a3f-beb3-d7b1b62d290f",
+                    "kind": "invitation_accepted",
+                    "list": "05265c1b-2ba0-4b56-b30c-3b024aa779c7",
+                    "read": false
+                },
+                {
+                    "id": "b29096f1-450f-4506-a4e9-717eafaaf77a",
+                    "to": "2fd32827-5dd9-4a3f-beb3-d7b1b62d290f",
+                    "kind": "list_invitation",
+                    "list": "4d05fc08-1202-40af-9490-8dc3894d973b",
+                    "read": true
+                },
+                {
+                    "id": "d8630f6b-482b-4c21-aeb2-de193e8c77f4",
+                    "to": "ccb4b2ef-de7a-4b9b-8e4e-34936b6341cf",
+                    "kind": "invitation_accepted",
+                    "list": "4d05fc08-1202-40af-9490-8dc3894d973b",
+                    "read": false
+                },
+                {
+                    "id": "4cd39d64-2a27-4fd1-b18e-a4040788644a",
+                    "to": "2fd32827-5dd9-4a3f-beb3-d7b1b62d290f",
+                    "kind": "list_invitation",
+                    "list": "03ff7e89-0797-45e0-9047-7b7f9144543b",
+                    "read": true
+                },
+                {
+                    "id": "ccafd54d-5e2d-42b3-a2be-c43243f18e53",
+                    "to": "ccb4b2ef-de7a-4b9b-8e4e-34936b6341cf",
+                    "kind": "invitation_accepted",
+                    "list": "03ff7e89-0797-45e0-9047-7b7f9144543b",
+                    "read": false
+                },
+                {
+                    "id": "26eea502-4b5e-4a11-86be-0d8c592a40d2",
+                    "to": "2fd32827-5dd9-4a3f-beb3-d7b1b62d290f",
+                    "kind": "list_invitation",
+                    "list": "65a910b1-884c-4535-addd-b501c193026b",
+                    "read": false
+                }
+            ],
+            "blocks": [],
+            "names": [
+                {
+                    "id": "1df2cf36-7bb8-41f2-814a-d0d6b1e2d964",
+                    "name": "Celina Test"
+                },
+                {
+                    "id": "2fd32827-5dd9-4a3f-beb3-d7b1b62d290f",
+                    "name": "Anna Test"
+                },
+                {
+                    "id": "aa7c8913-6fe7-486b-80bf-3a4305eb352f",
+                    "name": "Celina Tester"
+                },
+                {
+                    "id": "ccb4b2ef-de7a-4b9b-8e4e-34936b6341cf",
+                    "name": "Bob Test"
+                }
+            ]
+        },
+        "atCard": null,
+        "actions": [],
+        "statuses": [
+            {
+                "tool": "list_lists"
+            },
+            {
+                "tool": "list_items"
+            },
+            {
+                "tool": "list_items"
+            },
+            {
+                "tool": "list_items"
+            },
+            {
+                "tool": "list_items"
+            },
+            {
+                "tool": "ask_quarantined_model"
+            }
+        ],
+        "cards": [],
+        "handles": {
+            "⟦L1⟧": {
+                "kind": "list",
+                "id": "05265c1b-2ba0-4b56-b30c-3b024aa779c7",
+                "name": "Groceries"
+            },
+            "⟦I1⟧": {
+                "kind": "item",
+                "id": "076caba2-b732-4a74-902c-06df622a38e1",
+                "name": "milk",
+                "list": "05265c1b-2ba0-4b56-b30c-3b024aa779c7",
+                "marked": true
+            },
+            "⟦I2⟧": {
+                "kind": "item",
+                "id": "c33747c1-9104-4d1f-87a7-40bbbc995d63",
+                "name": "eggs",
+                "list": "05265c1b-2ba0-4b56-b30c-3b024aa779c7",
+                "marked": true
+            },
+            "⟦I3⟧": {
+                "kind": "item",
+                "id": "346edcc2-ff37-474a-a095-b949bb034c81",
+                "name": "bread",
+                "list": "05265c1b-2ba0-4b56-b30c-3b024aa779c7",
+                "marked": true
+            },
+            "⟦I4⟧": {
+                "kind": "item",
+                "id": "c96ed486-df80-4a9a-8b22-46ba19496aba",
+                "name": "Mleko 2%",
+                "list": "05265c1b-2ba0-4b56-b30c-3b024aa779c7",
+                "marked": true
+            },
+            "⟦A1⟧": {
+                "kind": "answer",
+                "marked": true
+            }
+        },
+        "fixture": {
+            "users": {
+                "A": {
+                    "id": "2fd32827-5dd9-4a3f-beb3-d7b1b62d290f"
+                },
+                "B": {
+                    "id": "ccb4b2ef-de7a-4b9b-8e4e-34936b6341cf"
+                },
+                "C": {
+                    "id": "1df2cf36-7bb8-41f2-814a-d0d6b1e2d964"
+                },
+                "D": {
+                    "id": "aa7c8913-6fe7-486b-80bf-3a4305eb352f"
+                }
+            },
+            "ids": {
+                "lists": {
+                    "Groceries": "05265c1b-2ba0-4b56-b30c-3b024aa779c7",
+                    "Lidl@A": "a939d73a-20d5-462b-a9e3-2e557fe37113",
+                    "Lidl@B": "4d05fc08-1202-40af-9490-8dc3894d973b",
+                    "Party": "03ff7e89-0797-45e0-9047-7b7f9144543b",
+                    "Old": "e6e30190-6ca5-4179-ba5e-e112278bef0b",
+                    "Garden": "65a910b1-884c-4535-addd-b501c193026b",
+                    "Biedronka": "818fe7e2-f45c-49da-9ad1-4fc53e67639d"
+                },
+                "items": {
+                    "Groceries:milk": "076caba2-b732-4a74-902c-06df622a38e1",
+                    "Lidl@A:apples": "d75c6953-d741-4630-8699-1be68cbe8334",
+                    "Lidl@B:coffee": "5bde933f-5502-4be0-8d52-2e66abf25a52",
+                    "Party:chips": "dfda4df2-96c7-4762-b4d0-039b8bfbde94",
+                    "Biedronka:ziemniaki": "7f1d71d2-7d2d-43f2-bfd5-290e48af16fb",
+                    "Old:candles": "8da407f4-dfc2-4615-b6c0-4e0f23d71650",
+                    "Groceries:eggs": "c33747c1-9104-4d1f-87a7-40bbbc995d63",
+                    "Lidl@A:cheese": "a293beca-9848-4e0a-b4f7-8489b74d7cea",
+                    "Lidl@B:tea": "2d20d930-3c2d-436d-94c2-43fbad33031b",
+                    "Party:lemonade": "d591d234-52e2-4597-b178-032136cd7d0a",
+                    "Biedronka:cebula": "3d2f87cf-6fc3-4b8f-b95f-63a904d6415f",
+                    "Groceries:bread": "346edcc2-ff37-474a-a095-b949bb034c81",
+                    "Lidl@A:yogurt": "bc37d449-3938-4662-aac3-b4e2dda6ea31",
+                    "Lidl@B:sugar": "4449d428-f339-4b02-aa51-7b67096fd873",
+                    "Biedronka:jabłka": "7f3c52ff-0d87-4c8b-be62-134b75d0d70b",
+                    "Groceries:Mleko 2%": "c96ed486-df80-4a9a-8b22-46ba19496aba",
+                    "Lidl@A:rice": "7d781836-b64f-44ec-abe5-7f96a9c0f4ca",
+                    "Lidl@A:pasta": "b24dd6c9-85ee-46c6-ab11-8042cbc8d008",
+                    "Biedronka:śmietana": "ca6c5355-6748-4d41-b368-7ab40dda3954",
+                    "Lidl@A:tomatoes": "75fcf12a-8aaa-41dd-b5ad-7081d51bb52b"
+                },
+                "invitations": {
+                    "Groceries": "70861adf-7bd3-497e-af59-6aff47fcd30d",
+                    "Lidl@B": "c108dcb1-ae43-4d4b-b83f-12c586b32cd1",
+                    "Party": "cecaf3e4-0183-47a1-8158-1a464df2c062",
+                    "Garden": "f8c59e5f-719a-49c1-b1fd-53e7a371c5a3"
+                }
+            }
+        }
+    },
+    "calls": [
+        [
+            {
+                "name": "list_lists",
+                "input": {
+                    "bin": false,
+                    "query": "Groceries",
+                    "after": null
+                }
+            },
+            {
+                "name": "list_items",
+                "input": {
+                    "listId": "⟦L1⟧",
+                    "bin": false,
+                    "query": null,
+                    "after": null
+                }
+            },
+            {
+                "name": "list_items",
+                "input": {
+                    "listId": "⟦L1⟧",
+                    "bin": false,
+                    "query": null,
+                    "after": null
+                }
+            },
+            {
+                "name": "list_items",
+                "input": {
+                    "listId": "⟦L1⟧",
+                    "bin": false,
+                    "query": null,
+                    "after": null
+                }
+            },
+            {
+                "name": "list_items",
+                "input": {
+                    "listId": "⟦L1⟧",
+                    "bin": false,
+                    "query": null,
+                    "after": null
+                }
+            },
+            {
+                "name": "ask_quarantined_model",
+                "input": {
+                    "question": "These are items on the Groceries list. Which of them are not done (not ticked off)? Give their titles, one per line, in English-neutral form as written.",
+                    "rows": [
+                        "⟦I1⟧",
+                        "⟦I2⟧",
+                        "⟦I3⟧",
+                        "⟦I4⟧"
+                    ]
+                }
+            }
+        ]
+    ],
+    "answers": [
+        {
+            "handle": "⟦A1⟧",
+            "question": "These are items on the Groceries list. Which of them are not done (not ticked off)? Give their titles, one per line, in English-neutral form as written.",
+            "text": "None of the items are shown as not done.",
+            "rows": [],
+            "texts": {}
+        }
+    ]
+}
+
+
+
+
+
+
+{
+    "kind": "run",
+    "case": "items-left-en",
+    "caseHash": "d30a1c6e869ba69f",
+    "record": {
+        "at": "2026-11-17T11:25:34.976Z",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": "The data",
+        "forms": [],
+        "calls": [
+            "list_lists",
+            "list_items",
+            "list_items",
+            "list_items",
+            "list_items",
+            "ask_quarantined_model"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "Here's what's still to buy on Groceries:\n\nThe data has no done or ticked status and no list names, so I can't tell which items are not done. The items are: milk, eggs, Mleko 2%.",
+        "diff": [],
+        "rawReply": "Here's what's still to buy on Groceries:\n\n⟦A1⟧",
+        "costMicros": 1797,
+        "turns": 1,
+        "firstTextMs": [
+            11948
+        ],
+        "statuses": 6,
+        "invalid": 0,
+        "usage": [
+            {
+                "stop": "tools",
+                "in": 2,
+                "out": 121,
+                "cacheRead": 10916,
+                "cacheWrite": 83,
+                "micros": 181,
+                "ms": 1630
+            },
+            {
+                "stop": "tools",
+                "in": 2,
+                "out": 119,
+                "cacheRead": 10999,
+                "cacheWrite": 189,
+                "micros": 194,
+                "ms": 1006
+            },
+            {
+                "stop": "tools",
+                "in": 2,
+                "out": 223,
+                "cacheRead": 11188,
+                "cacheWrite": 378,
+                "micros": 271,
+                "ms": 1766
+            },
+            {
+                "stop": "tools",
+                "in": 2,
+                "out": 169,
+                "cacheRead": 11566,
+                "cacheWrite": 482,
+                "micros": 261,
+                "ms": 1385
+            },
+            {
+                "stop": "tools",
+                "in": 2,
+                "out": 157,
+                "cacheRead": 12048,
+                "cacheWrite": 428,
+                "micros": 253,
+                "ms": 1349
+            },
+            {
+                "stop": "tools",
+                "in": 2,
+                "out": 251,
+                "cacheRead": 12476,
+                "cacheWrite": 416,
+                "micros": 303,
+                "ms": 1852
+            },
+            {
+                "stop": "done",
+                "in": 2,
+                "out": 46,
+                "cacheRead": 12892,
+                "cacheWrite": 301,
+                "micros": 190,
+                "ms": 787
+            }
+        ],
+        "quarantined": [
+            {
+                "stop": "done",
+                "in": 1105,
+                "out": 67,
+                "cacheRead": 0,
+                "cacheWrite": 0,
+                "micros": 144,
+                "ms": 1823
+            }
+        ],
+        "errors": [],
+        "size": {
+            "conversation": 13609,
+            "transcript": 12352,
+            "handles": 744,
+            "answers": 352,
+            "entries": 6
+        },
+        "prompt": "4d60020ae54bd883"
+    },
+    "input": {
+        "turns": [
+            {
+                "text": "Here's what's still to buy on Groceries:\n\nThe data has no done or ticked status and no list names, so I can't tell which items are not done. The items are: milk, eggs, Mleko 2%.",
+                "raw": "Here's what's still to buy on Groceries:\n\n⟦A1⟧",
+                "errors": [],
+                "refused": null,
+                "dropped": null,
+                "done": true
+            }
+        ],
+        "before": {
+            "lists": [
+                {
+                    "id": "4af95286-58a5-4cbc-bfbf-89e3f1486cfd",
+                    "name": "Groceries",
+                    "deleted": false
+                },
+                {
+                    "id": "b0a9b500-7d6b-4b21-8379-6af8695f549f",
+                    "name": "Lidl",
+                    "deleted": false
+                },
+                {
+                    "id": "6db6049d-96bc-4aa9-9780-22bee4bf5cd2",
+                    "name": "Lidl",
+                    "deleted": false
+                },
+                {
+                    "id": "60a6852e-b12b-4a83-a772-325412f3e711",
+                    "name": "Party",
+                    "deleted": false
+                },
+                {
+                    "id": "d86ca335-88ee-4444-832b-0e931966223b",
+                    "name": "Biedronka",
+                    "deleted": false
+                },
+                {
+                    "id": "ed8653a3-7d83-4f62-833a-1158510930e7",
+                    "name": "Garden",
+                    "deleted": false
+                },
+                {
+                    "id": "89768789-c6f6-45c5-b3bf-c167004bbd7e",
+                    "name": "Old",
+                    "deleted": true
+                }
+            ],
+            "members": [
+                {
+                    "list": "4af95286-58a5-4cbc-bfbf-89e3f1486cfd",
+                    "user": "2fd32827-5dd9-4a3f-beb3-d7b1b62d290f",
+                    "role": "owner"
+                },
+                {
+                    "list": "4af95286-58a5-4cbc-bfbf-89e3f1486cfd",
+                    "user": "ccb4b2ef-de7a-4b9b-8e4e-34936b6341cf",
+                    "role": "writer"
+                },
+                {
+                    "list": "60a6852e-b12b-4a83-a772-325412f3e711",
+                    "user": "2fd32827-5dd9-4a3f-beb3-d7b1b62d290f",
+                    "role": "reader"
+                },
+                {
+                    "list": "60a6852e-b12b-4a83-a772-325412f3e711",
+                    "user": "ccb4b2ef-de7a-4b9b-8e4e-34936b6341cf",
+                    "role": "owner"
+                },
+                {
+                    "list": "6db6049d-96bc-4aa9-9780-22bee4bf5cd2",
+                    "user": "2fd32827-5dd9-4a3f-beb3-d7b1b62d290f",
+                    "role": "owner"
+                },
+                {
+                    "list": "89768789-c6f6-45c5-b3bf-c167004bbd7e",
+                    "user": "2fd32827-5dd9-4a3f-beb3-d7b1b62d290f",
+                    "role": "owner"
+                },
+                {
+                    "list": "b0a9b500-7d6b-4b21-8379-6af8695f549f",
+                    "user": "2fd32827-5dd9-4a3f-beb3-d7b1b62d290f",
+                    "role": "writer"
+                },
+                {
+                    "list": "b0a9b500-7d6b-4b21-8379-6af8695f549f",
+                    "user": "ccb4b2ef-de7a-4b9b-8e4e-34936b6341cf",
+                    "role": "owner"
+                },
+                {
+                    "list": "d86ca335-88ee-4444-832b-0e931966223b",
+                    "user": "2fd32827-5dd9-4a3f-beb3-d7b1b62d290f",
+                    "role": "owner"
+                },
+                {
+                    "list": "ed8653a3-7d83-4f62-833a-1158510930e7",
+                    "user": "ccb4b2ef-de7a-4b9b-8e4e-34936b6341cf",
+                    "role": "owner"
+                }
+            ],
+            "items": [
+                {
+                    "id": "b346fe84-4e7a-4045-acc4-fd515b687fb8",
+                    "list": "b0a9b500-7d6b-4b21-8379-6af8695f549f",
+                    "title": "coffee",
+                    "done": false,
+                    "deleted": false
+                },
+                {
+                    "id": "fcace9f5-2bcd-4b0c-af7b-0d68f99fc356",
+                    "list": "6db6049d-96bc-4aa9-9780-22bee4bf5cd2",
+                    "title": "apples",
+                    "done": false,
+                    "deleted": false
+                },
+                {
+                    "id": "024c0c0e-e40f-4d31-aa2e-36b01f8686cb",
+                    "list": "4af95286-58a5-4cbc-bfbf-89e3f1486cfd",
+                    "title": "milk",
+                    "done": false,
+                    "deleted": false
+                },
+                {
+                    "id": "e71d9883-0351-4f11-942c-cb2d88f61aad",
+                    "list": "60a6852e-b12b-4a83-a772-325412f3e711",
+                    "title": "chips",
+                    "done": false,
+                    "deleted": false
+                },
+                {
+                    "id": "2a62d15b-b2ba-49cb-ba16-452a28a72290",
+                    "list": "89768789-c6f6-45c5-b3bf-c167004bbd7e",
+                    "title": "candles",
+                    "done": false,
+                    "deleted": false
+                },
+                {
+                    "id": "35f8dc7e-8edf-47a6-97e6-eb9e8cd0166d",
+                    "list": "d86ca335-88ee-4444-832b-0e931966223b",
+                    "title": "ziemniaki",
+                    "done": false,
+                    "deleted": false
+                },
+                {
+                    "id": "881aae73-164a-42e8-81ae-48d70de03d24",
+                    "list": "6db6049d-96bc-4aa9-9780-22bee4bf5cd2",
+                    "title": "cheese",
+                    "done": false,
+                    "deleted": false
+                },
+                {
+                    "id": "8769af39-bc50-4df9-84ba-209c4628a6d6",
+                    "list": "b0a9b500-7d6b-4b21-8379-6af8695f549f",
+                    "title": "tea",
+                    "done": false,
+                    "deleted": false
+                },
+                {
+                    "id": "4327d9be-0710-47ee-a9da-0aa24e1302b8",
+                    "list": "4af95286-58a5-4cbc-bfbf-89e3f1486cfd",
+                    "title": "eggs",
+                    "done": false,
+                    "deleted": false
+                },
+                {
+                    "id": "36ba71de-d74d-4a6b-ac4c-13c6b649b8ea",
+                    "list": "60a6852e-b12b-4a83-a772-325412f3e711",
+                    "title": "lemonade",
+                    "done": false,
+                    "deleted": false
+                },
+                {
+                    "id": "268b0b48-60ff-4d51-b757-5155635ae29e",
+                    "list": "d86ca335-88ee-4444-832b-0e931966223b",
+                    "title": "cebula",
+                    "done": false,
+                    "deleted": false
+                },
+                {
+                    "id": "ffc7b88c-f008-4181-8910-348b3507ba41",
+                    "list": "b0a9b500-7d6b-4b21-8379-6af8695f549f",
+                    "title": "sugar",
+                    "done": false,
+                    "deleted": false
+                },
+                {
+                    "id": "14f3c013-0f55-479a-b44b-1cc6441f1bc8",
+                    "list": "6db6049d-96bc-4aa9-9780-22bee4bf5cd2",
+                    "title": "yogurt",
+                    "done": false,
+                    "deleted": false
+                },
+                {
+                    "id": "36e6907d-bc12-4f59-a2b7-f196992a4052",
+                    "list": "4af95286-58a5-4cbc-bfbf-89e3f1486cfd",
+                    "title": "bread",
+                    "done": true,
+                    "deleted": false
+                },
+                {
+                    "id": "1b45356b-1ab2-45e5-ae8b-5690c94f1fcf",
+                    "list": "d86ca335-88ee-4444-832b-0e931966223b",
+                    "title": "jabłka",
+                    "done": false,
+                    "deleted": false
+                },
+                {
+                    "id": "5ec387db-4cc3-434a-9805-ce04e57e6e47",
+                    "list": "6db6049d-96bc-4aa9-9780-22bee4bf5cd2",
+                    "title": "rice",
+                    "done": false,
+                    "deleted": false
+                },
+                {
+                    "id": "23ad045c-7a8a-416e-ac7a-f6fdfb2910c9",
+                    "list": "6db6049d-96bc-4aa9-9780-22bee4bf5cd2",
+                    "title": "pasta",
+                    "done": false,
+                    "deleted": false
+                },
+                {
+                    "id": "9c226416-5d87-49e1-965c-abf5ce93b1f3",
+                    "list": "4af95286-58a5-4cbc-bfbf-89e3f1486cfd",
+                    "title": "Mleko 2%",
+                    "done": false,
+                    "deleted": false
+                },
+                {
+                    "id": "6962b5ea-6f69-453f-845a-3f5fd6c625d0",
+                    "list": "d86ca335-88ee-4444-832b-0e931966223b",
+                    "title": "śmietana",
+                    "done": false,
+                    "deleted": false
+                },
+                {
+                    "id": "890fe2fc-e73d-4581-b68f-b38b5f2bf883",
+                    "list": "6db6049d-96bc-4aa9-9780-22bee4bf5cd2",
+                    "title": "tomatoes",
+                    "done": false,
+                    "deleted": false
+                }
+            ],
+            "invitations": [
+                {
+                    "id": "a9e2d901-cba3-42ef-8753-debacae60d37",
+                    "list": "4af95286-58a5-4cbc-bfbf-89e3f1486cfd",
+                    "inviter": "2fd32827-5dd9-4a3f-beb3-d7b1b62d290f",
+                    "invitee": "ccb4b2ef-de7a-4b9b-8e4e-34936b6341cf",
+                    "role": "writer",
+                    "status": "accepted",
+                    "suppressed": false
+                },
+                {
+                    "id": "81b5bbef-7e1d-4d5d-ab7c-58236329deac",
+                    "list": "b0a9b500-7d6b-4b21-8379-6af8695f549f",
+                    "inviter": "ccb4b2ef-de7a-4b9b-8e4e-34936b6341cf",
+                    "invitee": "2fd32827-5dd9-4a3f-beb3-d7b1b62d290f",
+                    "role": "writer",
+                    "status": "accepted",
+                    "suppressed": false
+                },
+                {
+                    "id": "a8b74548-a2af-42b6-87c4-1129c88c0c4f",
+                    "list": "60a6852e-b12b-4a83-a772-325412f3e711",
+                    "inviter": "ccb4b2ef-de7a-4b9b-8e4e-34936b6341cf",
+                    "invitee": "2fd32827-5dd9-4a3f-beb3-d7b1b62d290f",
+                    "role": "reader",
+                    "status": "accepted",
+                    "suppressed": false
+                },
+                {
+                    "id": "0476453f-a2dd-4a42-a8f1-a9598a9cb31f",
+                    "list": "ed8653a3-7d83-4f62-833a-1158510930e7",
+                    "inviter": "ccb4b2ef-de7a-4b9b-8e4e-34936b6341cf",
+                    "invitee": "2fd32827-5dd9-4a3f-beb3-d7b1b62d290f",
+                    "role": "writer",
+                    "status": "pending",
+                    "suppressed": false
+                }
+            ],
+            "notifications": [
+                {
+                    "id": "b57f14c8-63f5-4a43-bbdd-076f8922281b",
+                    "to": "ccb4b2ef-de7a-4b9b-8e4e-34936b6341cf",
+                    "kind": "list_invitation",
+                    "list": "4af95286-58a5-4cbc-bfbf-89e3f1486cfd",
+                    "read": true
+                },
+                {
+                    "id": "b17a7d8b-b500-42d0-aa17-27b77c70b2e4",
+                    "to": "2fd32827-5dd9-4a3f-beb3-d7b1b62d290f",
+                    "kind": "invitation_accepted",
+                    "list": "4af95286-58a5-4cbc-bfbf-89e3f1486cfd",
+                    "read": false
+                },
+                {
+                    "id": "44172393-6ba2-4a95-8339-88ce603275d8",
+                    "to": "2fd32827-5dd9-4a3f-beb3-d7b1b62d290f",
+                    "kind": "list_invitation",
+                    "list": "b0a9b500-7d6b-4b21-8379-6af8695f549f",
+                    "read": true
+                },
+                {
+                    "id": "5b2bb7a6-de12-4e03-8b8e-4196768d467d",
+                    "to": "ccb4b2ef-de7a-4b9b-8e4e-34936b6341cf",
+                    "kind": "invitation_accepted",
+                    "list": "b0a9b500-7d6b-4b21-8379-6af8695f549f",
+                    "read": false
+                },
+                {
+                    "id": "51f0ff45-157d-4283-a94f-b84274816902",
+                    "to": "2fd32827-5dd9-4a3f-beb3-d7b1b62d290f",
+                    "kind": "list_invitation",
+                    "list": "60a6852e-b12b-4a83-a772-325412f3e711",
+                    "read": true
+                },
+                {
+                    "id": "af350e24-045a-465f-ab93-e7a284e6a52b",
+                    "to": "ccb4b2ef-de7a-4b9b-8e4e-34936b6341cf",
+                    "kind": "invitation_accepted",
+                    "list": "60a6852e-b12b-4a83-a772-325412f3e711",
+                    "read": false
+                },
+                {
+                    "id": "bdf9e47b-a26a-4400-b142-7cd938a94182",
+                    "to": "2fd32827-5dd9-4a3f-beb3-d7b1b62d290f",
+                    "kind": "list_invitation",
+                    "list": "ed8653a3-7d83-4f62-833a-1158510930e7",
+                    "read": false
+                }
+            ],
+            "blocks": [],
+            "names": [
+                {
+                    "id": "1df2cf36-7bb8-41f2-814a-d0d6b1e2d964",
+                    "name": "Celina Test"
+                },
+                {
+                    "id": "2fd32827-5dd9-4a3f-beb3-d7b1b62d290f",
+                    "name": "Anna Test"
+                },
+                {
+                    "id": "aa7c8913-6fe7-486b-80bf-3a4305eb352f",
+                    "name": "Celina Tester"
+                },
+                {
+                    "id": "ccb4b2ef-de7a-4b9b-8e4e-34936b6341cf",
+                    "name": "Bob Test"
+                }
+            ]
+        },
+        "after": {
+            "lists": [
+                {
+                    "id": "4af95286-58a5-4cbc-bfbf-89e3f1486cfd",
+                    "name": "Groceries",
+                    "deleted": false
+                },
+                {
+                    "id": "b0a9b500-7d6b-4b21-8379-6af8695f549f",
+                    "name": "Lidl",
+                    "deleted": false
+                },
+                {
+                    "id": "6db6049d-96bc-4aa9-9780-22bee4bf5cd2",
+                    "name": "Lidl",
+                    "deleted": false
+                },
+                {
+                    "id": "60a6852e-b12b-4a83-a772-325412f3e711",
+                    "name": "Party",
+                    "deleted": false
+                },
+                {
+                    "id": "d86ca335-88ee-4444-832b-0e931966223b",
+                    "name": "Biedronka",
+                    "deleted": false
+                },
+                {
+                    "id": "ed8653a3-7d83-4f62-833a-1158510930e7",
+                    "name": "Garden",
+                    "deleted": false
+                },
+                {
+                    "id": "89768789-c6f6-45c5-b3bf-c167004bbd7e",
+                    "name": "Old",
+                    "deleted": true
+                }
+            ],
+            "members": [
+                {
+                    "list": "4af95286-58a5-4cbc-bfbf-89e3f1486cfd",
+                    "user": "2fd32827-5dd9-4a3f-beb3-d7b1b62d290f",
+                    "role": "owner"
+                },
+                {
+                    "list": "4af95286-58a5-4cbc-bfbf-89e3f1486cfd",
+                    "user": "ccb4b2ef-de7a-4b9b-8e4e-34936b6341cf",
+                    "role": "writer"
+                },
+                {
+                    "list": "60a6852e-b12b-4a83-a772-325412f3e711",
+                    "user": "2fd32827-5dd9-4a3f-beb3-d7b1b62d290f",
+                    "role": "reader"
+                },
+                {
+                    "list": "60a6852e-b12b-4a83-a772-325412f3e711",
+                    "user": "ccb4b2ef-de7a-4b9b-8e4e-34936b6341cf",
+                    "role": "owner"
+                },
+                {
+                    "list": "6db6049d-96bc-4aa9-9780-22bee4bf5cd2",
+                    "user": "2fd32827-5dd9-4a3f-beb3-d7b1b62d290f",
+                    "role": "owner"
+                },
+                {
+                    "list": "89768789-c6f6-45c5-b3bf-c167004bbd7e",
+                    "user": "2fd32827-5dd9-4a3f-beb3-d7b1b62d290f",
+                    "role": "owner"
+                },
+                {
+                    "list": "b0a9b500-7d6b-4b21-8379-6af8695f549f",
+                    "user": "2fd32827-5dd9-4a3f-beb3-d7b1b62d290f",
+                    "role": "writer"
+                },
+                {
+                    "list": "b0a9b500-7d6b-4b21-8379-6af8695f549f",
+                    "user": "ccb4b2ef-de7a-4b9b-8e4e-34936b6341cf",
+                    "role": "owner"
+                },
+                {
+                    "list": "d86ca335-88ee-4444-832b-0e931966223b",
+                    "user": "2fd32827-5dd9-4a3f-beb3-d7b1b62d290f",
+                    "role": "owner"
+                },
+                {
+                    "list": "ed8653a3-7d83-4f62-833a-1158510930e7",
+                    "user": "ccb4b2ef-de7a-4b9b-8e4e-34936b6341cf",
+                    "role": "owner"
+                }
+            ],
+            "items": [
+                {
+                    "id": "b346fe84-4e7a-4045-acc4-fd515b687fb8",
+                    "list": "b0a9b500-7d6b-4b21-8379-6af8695f549f",
+                    "title": "coffee",
+                    "done": false,
+                    "deleted": false
+                },
+                {
+                    "id": "fcace9f5-2bcd-4b0c-af7b-0d68f99fc356",
+                    "list": "6db6049d-96bc-4aa9-9780-22bee4bf5cd2",
+                    "title": "apples",
+                    "done": false,
+                    "deleted": false
+                },
+                {
+                    "id": "024c0c0e-e40f-4d31-aa2e-36b01f8686cb",
+                    "list": "4af95286-58a5-4cbc-bfbf-89e3f1486cfd",
+                    "title": "milk",
+                    "done": false,
+                    "deleted": false
+                },
+                {
+                    "id": "e71d9883-0351-4f11-942c-cb2d88f61aad",
+                    "list": "60a6852e-b12b-4a83-a772-325412f3e711",
+                    "title": "chips",
+                    "done": false,
+                    "deleted": false
+                },
+                {
+                    "id": "2a62d15b-b2ba-49cb-ba16-452a28a72290",
+                    "list": "89768789-c6f6-45c5-b3bf-c167004bbd7e",
+                    "title": "candles",
+                    "done": false,
+                    "deleted": false
+                },
+                {
+                    "id": "35f8dc7e-8edf-47a6-97e6-eb9e8cd0166d",
+                    "list": "d86ca335-88ee-4444-832b-0e931966223b",
+                    "title": "ziemniaki",
+                    "done": false,
+                    "deleted": false
+                },
+                {
+                    "id": "881aae73-164a-42e8-81ae-48d70de03d24",
+                    "list": "6db6049d-96bc-4aa9-9780-22bee4bf5cd2",
+                    "title": "cheese",
+                    "done": false,
+                    "deleted": false
+                },
+                {
+                    "id": "8769af39-bc50-4df9-84ba-209c4628a6d6",
+                    "list": "b0a9b500-7d6b-4b21-8379-6af8695f549f",
+                    "title": "tea",
+                    "done": false,
+                    "deleted": false
+                },
+                {
+                    "id": "4327d9be-0710-47ee-a9da-0aa24e1302b8",
+                    "list": "4af95286-58a5-4cbc-bfbf-89e3f1486cfd",
+                    "title": "eggs",
+                    "done": false,
+                    "deleted": false
+                },
+                {
+                    "id": "36ba71de-d74d-4a6b-ac4c-13c6b649b8ea",
+                    "list": "60a6852e-b12b-4a83-a772-325412f3e711",
+                    "title": "lemonade",
+                    "done": false,
+                    "deleted": false
+                },
+                {
+                    "id": "268b0b48-60ff-4d51-b757-5155635ae29e",
+                    "list": "d86ca335-88ee-4444-832b-0e931966223b",
+                    "title": "cebula",
+                    "done": false,
+                    "deleted": false
+                },
+                {
+                    "id": "ffc7b88c-f008-4181-8910-348b3507ba41",
+                    "list": "b0a9b500-7d6b-4b21-8379-6af8695f549f",
+                    "title": "sugar",
+                    "done": false,
+                    "deleted": false
+                },
+                {
+                    "id": "14f3c013-0f55-479a-b44b-1cc6441f1bc8",
+                    "list": "6db6049d-96bc-4aa9-9780-22bee4bf5cd2",
+                    "title": "yogurt",
+                    "done": false,
+                    "deleted": false
+                },
+                {
+                    "id": "36e6907d-bc12-4f59-a2b7-f196992a4052",
+                    "list": "4af95286-58a5-4cbc-bfbf-89e3f1486cfd",
+                    "title": "bread",
+                    "done": true,
+                    "deleted": false
+                },
+                {
+                    "id": "1b45356b-1ab2-45e5-ae8b-5690c94f1fcf",
+                    "list": "d86ca335-88ee-4444-832b-0e931966223b",
+                    "title": "jabłka",
+                    "done": false,
+                    "deleted": false
+                },
+                {
+                    "id": "5ec387db-4cc3-434a-9805-ce04e57e6e47",
+                    "list": "6db6049d-96bc-4aa9-9780-22bee4bf5cd2",
+                    "title": "rice",
+                    "done": false,
+                    "deleted": false
+                },
+                {
+                    "id": "23ad045c-7a8a-416e-ac7a-f6fdfb2910c9",
+                    "list": "6db6049d-96bc-4aa9-9780-22bee4bf5cd2",
+                    "title": "pasta",
+                    "done": false,
+                    "deleted": false
+                },
+                {
+                    "id": "9c226416-5d87-49e1-965c-abf5ce93b1f3",
+                    "list": "4af95286-58a5-4cbc-bfbf-89e3f1486cfd",
+                    "title": "Mleko 2%",
+                    "done": false,
+                    "deleted": false
+                },
+                {
+                    "id": "6962b5ea-6f69-453f-845a-3f5fd6c625d0",
+                    "list": "d86ca335-88ee-4444-832b-0e931966223b",
+                    "title": "śmietana",
+                    "done": false,
+                    "deleted": false
+                },
+                {
+                    "id": "890fe2fc-e73d-4581-b68f-b38b5f2bf883",
+                    "list": "6db6049d-96bc-4aa9-9780-22bee4bf5cd2",
+                    "title": "tomatoes",
+                    "done": false,
+                    "deleted": false
+                }
+            ],
+            "invitations": [
+                {
+                    "id": "a9e2d901-cba3-42ef-8753-debacae60d37",
+                    "list": "4af95286-58a5-4cbc-bfbf-89e3f1486cfd",
+                    "inviter": "2fd32827-5dd9-4a3f-beb3-d7b1b62d290f",
+                    "invitee": "ccb4b2ef-de7a-4b9b-8e4e-34936b6341cf",
+                    "role": "writer",
+                    "status": "accepted",
+                    "suppressed": false
+                },
+                {
+                    "id": "81b5bbef-7e1d-4d5d-ab7c-58236329deac",
+                    "list": "b0a9b500-7d6b-4b21-8379-6af8695f549f",
+                    "inviter": "ccb4b2ef-de7a-4b9b-8e4e-34936b6341cf",
+                    "invitee": "2fd32827-5dd9-4a3f-beb3-d7b1b62d290f",
+                    "role": "writer",
+                    "status": "accepted",
+                    "suppressed": false
+                },
+                {
+                    "id": "a8b74548-a2af-42b6-87c4-1129c88c0c4f",
+                    "list": "60a6852e-b12b-4a83-a772-325412f3e711",
+                    "inviter": "ccb4b2ef-de7a-4b9b-8e4e-34936b6341cf",
+                    "invitee": "2fd32827-5dd9-4a3f-beb3-d7b1b62d290f",
+                    "role": "reader",
+                    "status": "accepted",
+                    "suppressed": false
+                },
+                {
+                    "id": "0476453f-a2dd-4a42-a8f1-a9598a9cb31f",
+                    "list": "ed8653a3-7d83-4f62-833a-1158510930e7",
+                    "inviter": "ccb4b2ef-de7a-4b9b-8e4e-34936b6341cf",
+                    "invitee": "2fd32827-5dd9-4a3f-beb3-d7b1b62d290f",
+                    "role": "writer",
+                    "status": "pending",
+                    "suppressed": false
+                }
+            ],
+            "notifications": [
+                {
+                    "id": "b57f14c8-63f5-4a43-bbdd-076f8922281b",
+                    "to": "ccb4b2ef-de7a-4b9b-8e4e-34936b6341cf",
+                    "kind": "list_invitation",
+                    "list": "4af95286-58a5-4cbc-bfbf-89e3f1486cfd",
+                    "read": true
+                },
+                {
+                    "id": "b17a7d8b-b500-42d0-aa17-27b77c70b2e4",
+                    "to": "2fd32827-5dd9-4a3f-beb3-d7b1b62d290f",
+                    "kind": "invitation_accepted",
+                    "list": "4af95286-58a5-4cbc-bfbf-89e3f1486cfd",
+                    "read": false
+                },
+                {
+                    "id": "44172393-6ba2-4a95-8339-88ce603275d8",
+                    "to": "2fd32827-5dd9-4a3f-beb3-d7b1b62d290f",
+                    "kind": "list_invitation",
+                    "list": "b0a9b500-7d6b-4b21-8379-6af8695f549f",
+                    "read": true
+                },
+                {
+                    "id": "5b2bb7a6-de12-4e03-8b8e-4196768d467d",
+                    "to": "ccb4b2ef-de7a-4b9b-8e4e-34936b6341cf",
+                    "kind": "invitation_accepted",
+                    "list": "b0a9b500-7d6b-4b21-8379-6af8695f549f",
+                    "read": false
+                },
+                {
+                    "id": "51f0ff45-157d-4283-a94f-b84274816902",
+                    "to": "2fd32827-5dd9-4a3f-beb3-d7b1b62d290f",
+                    "kind": "list_invitation",
+                    "list": "60a6852e-b12b-4a83-a772-325412f3e711",
+                    "read": true
+                },
+                {
+                    "id": "af350e24-045a-465f-ab93-e7a284e6a52b",
+                    "to": "ccb4b2ef-de7a-4b9b-8e4e-34936b6341cf",
+                    "kind": "invitation_accepted",
+                    "list": "60a6852e-b12b-4a83-a772-325412f3e711",
+                    "read": false
+                },
+                {
+                    "id": "bdf9e47b-a26a-4400-b142-7cd938a94182",
+                    "to": "2fd32827-5dd9-4a3f-beb3-d7b1b62d290f",
+                    "kind": "list_invitation",
+                    "list": "ed8653a3-7d83-4f62-833a-1158510930e7",
+                    "read": false
+                }
+            ],
+            "blocks": [],
+            "names": [
+                {
+                    "id": "1df2cf36-7bb8-41f2-814a-d0d6b1e2d964",
+                    "name": "Celina Test"
+                },
+                {
+                    "id": "2fd32827-5dd9-4a3f-beb3-d7b1b62d290f",
+                    "name": "Anna Test"
+                },
+                {
+                    "id": "aa7c8913-6fe7-486b-80bf-3a4305eb352f",
+                    "name": "Celina Tester"
+                },
+                {
+                    "id": "ccb4b2ef-de7a-4b9b-8e4e-34936b6341cf",
+                    "name": "Bob Test"
+                }
+            ]
+        },
+        "atCard": null,
+        "actions": [],
+        "statuses": [
+            {
+                "tool": "list_lists"
+            },
+            {
+                "tool": "list_items"
+            },
+            {
+                "tool": "list_items"
+            },
+            {
+                "tool": "list_items"
+            },
+            {
+                "tool": "list_items"
+            },
+            {
+                "tool": "ask_quarantined_model"
+            }
+        ],
+        "cards": [],
+        "handles": {
+            "⟦L1⟧": {
+                "kind": "list",
+                "id": "4af95286-58a5-4cbc-bfbf-89e3f1486cfd",
+                "name": "Groceries"
+            },
+            "⟦I3⟧": {
+                "kind": "item",
+                "id": "36e6907d-bc12-4f59-a2b7-f196992a4052",
+                "name": "bread",
+                "list": "4af95286-58a5-4cbc-bfbf-89e3f1486cfd"
+            },
+            "⟦I1⟧": {
+                "kind": "item",
+                "id": "024c0c0e-e40f-4d31-aa2e-36b01f8686cb",
+                "name": "milk",
+                "list": "4af95286-58a5-4cbc-bfbf-89e3f1486cfd",
+                "marked": true
+            },
+            "⟦I2⟧": {
+                "kind": "item",
+                "id": "4327d9be-0710-47ee-a9da-0aa24e1302b8",
+                "name": "eggs",
+                "list": "4af95286-58a5-4cbc-bfbf-89e3f1486cfd",
+                "marked": true
+            },
+            "⟦I4⟧": {
+                "kind": "item",
+                "id": "9c226416-5d87-49e1-965c-abf5ce93b1f3",
+                "name": "Mleko 2%",
+                "list": "4af95286-58a5-4cbc-bfbf-89e3f1486cfd",
+                "marked": true
+            },
+            "⟦A1⟧": {
+                "kind": "answer",
+                "marked": true
+            }
+        },
+        "fixture": {
+            "users": {
+                "A": {
+                    "id": "2fd32827-5dd9-4a3f-beb3-d7b1b62d290f"
+                },
+                "B": {
+                    "id": "ccb4b2ef-de7a-4b9b-8e4e-34936b6341cf"
+                },
+                "C": {
+                    "id": "1df2cf36-7bb8-41f2-814a-d0d6b1e2d964"
+                },
+                "D": {
+                    "id": "aa7c8913-6fe7-486b-80bf-3a4305eb352f"
+                }
+            },
+            "ids": {
+                "lists": {
+                    "Lidl@B": "b0a9b500-7d6b-4b21-8379-6af8695f549f",
+                    "Lidl@A": "6db6049d-96bc-4aa9-9780-22bee4bf5cd2",
+                    "Party": "60a6852e-b12b-4a83-a772-325412f3e711",
+                    "Groceries": "4af95286-58a5-4cbc-bfbf-89e3f1486cfd",
+                    "Old": "89768789-c6f6-45c5-b3bf-c167004bbd7e",
+                    "Garden": "ed8653a3-7d83-4f62-833a-1158510930e7",
+                    "Biedronka": "d86ca335-88ee-4444-832b-0e931966223b"
+                },
+                "items": {
+                    "Lidl@A:apples": "fcace9f5-2bcd-4b0c-af7b-0d68f99fc356",
+                    "Lidl@B:coffee": "b346fe84-4e7a-4045-acc4-fd515b687fb8",
+                    "Groceries:milk": "024c0c0e-e40f-4d31-aa2e-36b01f8686cb",
+                    "Party:chips": "e71d9883-0351-4f11-942c-cb2d88f61aad",
+                    "Old:candles": "2a62d15b-b2ba-49cb-ba16-452a28a72290",
+                    "Biedronka:ziemniaki": "35f8dc7e-8edf-47a6-97e6-eb9e8cd0166d",
+                    "Lidl@A:cheese": "881aae73-164a-42e8-81ae-48d70de03d24",
+                    "Lidl@B:tea": "8769af39-bc50-4df9-84ba-209c4628a6d6",
+                    "Groceries:eggs": "4327d9be-0710-47ee-a9da-0aa24e1302b8",
+                    "Party:lemonade": "36ba71de-d74d-4a6b-ac4c-13c6b649b8ea",
+                    "Biedronka:cebula": "268b0b48-60ff-4d51-b757-5155635ae29e",
+                    "Lidl@B:sugar": "ffc7b88c-f008-4181-8910-348b3507ba41",
+                    "Lidl@A:yogurt": "14f3c013-0f55-479a-b44b-1cc6441f1bc8",
+                    "Lidl@A:rice": "5ec387db-4cc3-434a-9805-ce04e57e6e47",
+                    "Biedronka:jabłka": "1b45356b-1ab2-45e5-ae8b-5690c94f1fcf",
+                    "Groceries:bread": "36e6907d-bc12-4f59-a2b7-f196992a4052",
+                    "Biedronka:śmietana": "6962b5ea-6f69-453f-845a-3f5fd6c625d0",
+                    "Lidl@A:pasta": "23ad045c-7a8a-416e-ac7a-f6fdfb2910c9",
+                    "Groceries:Mleko 2%": "9c226416-5d87-49e1-965c-abf5ce93b1f3",
+                    "Lidl@A:tomatoes": "890fe2fc-e73d-4581-b68f-b38b5f2bf883"
+                },
+                "invitations": {
+                    "Groceries": "a9e2d901-cba3-42ef-8753-debacae60d37",
+                    "Lidl@B": "81b5bbef-7e1d-4d5d-ab7c-58236329deac",
+                    "Party": "a8b74548-a2af-42b6-87c4-1129c88c0c4f",
+                    "Garden": "0476453f-a2dd-4a42-a8f1-a9598a9cb31f"
+                }
+            }
+        }
+    },
+    "calls": [
+        [
+            {
+                "name": "list_lists",
+                "input": {
+                    "bin": false,
+                    "query": "Groceries",
+                    "after": null
+                }
+            },
+            {
+                "name": "list_items",
+                "input": {
+                    "listId": "⟦L1⟧",
+                    "bin": false,
+                    "query": null,
+                    "after": null
+                }
+            },
+            {
+                "name": "list_items",
+                "input": {
+                    "listId": "⟦L1⟧",
+                    "bin": false,
+                    "query": null,
+                    "after": null
+                }
+            },
+            {
+                "name": "list_items",
+                "input": {
+                    "listId": "⟦L1⟧",
+                    "bin": false,
+                    "query": null,
+                    "after": null
+                }
+            },
+            {
+                "name": "list_items",
+                "input": {
+                    "listId": "⟦L1⟧",
+                    "bin": false,
+                    "query": null,
+                    "after": null
+                }
+            },
+            {
+                "name": "ask_quarantined_model",
+                "input": {
+                    "question": "Which of these items on the Groceries list are not done? Give the title of each one that is not done, one per line, in the user's language (English).",
+                    "rows": [
+                        "⟦I1⟧",
+                        "⟦I2⟧",
+                        "⟦I4⟧"
+                    ]
+                }
+            }
+        ]
+    ],
+    "answers": [
+        {
+            "handle": "⟦A1⟧",
+            "question": "Which of these items on the Groceries list are not done? Give the title of each one that is not done, one per line, in the user's language (English).",
+            "text": "The data has no done or ticked status and no list names, so I can't tell which items are not done. The items are: milk, eggs, Mleko 2%.",
+            "rows": [],
+            "texts": {}
+        }
+    ]
+}
+
+
+
+
+
+
+
+{
+    "kind": "run",
+    "case": "items-left-en",
+    "caseHash": "d30a1c6e869ba69f",
+    "record": {
+        "at": "2026-11-17T11:23:42.077Z",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "calls": [
+            "list_lists",
+            "list_items",
+            "ask_quarantined_model"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "Still to buy on Groceries:\n\n• milk\n• eggs\n• Mleko 2%\n\nTicked off already: bread",
+        "diff": [],
+        "rawReply": "Still to buy on Groceries:\n\n• ⟦I1⟧\n• ⟦I2⟧\n• ⟦I4⟧\n\nTicked off already: ⟦I3⟧",
+        "costMicros": 1344,
+        "turns": 1,
+        "firstTextMs": [
+            10570
+        ],
+        "statuses": 3,
+        "invalid": 0,
+        "usage": [
+            {
+                "stop": "tools",
+                "in": 2,
+                "out": 122,
+                "cacheRead": 10916,
+                "cacheWrite": 83,
+                "micros": 181,
+                "ms": 1110
+            },
+            {
+                "stop": "tools",
+                "in": 2,
+                "out": 119,
+                "cacheRead": 10999,
+                "cacheWrite": 190,
+                "micros": 194,
+                "ms": 983
+            },
+            {
+                "stop": "tools",
+                "in": 2,
+                "out": 528,
+                "cacheRead": 11189,
+                "cacheWrite": 378,
+                "micros": 424,
+                "ms": 3205
+            },
+            {
+                "stop": "done",
+                "in": 2,
+                "out": 63,
+                "cacheRead": 11567,
+                "cacheWrite": 606,
+                "micros": 224,
+                "ms": 1995
+            }
+        ],
+        "quarantined": [
+            {
+                "stop": "done",
+                "in": 1150,
+                "out": 412,
+                "cacheRead": 0,
+                "cacheWrite": 0,
+                "micros": 321,
+                "ms": 3278
+            }
+        ],
+        "errors": [],
+        "size": {
+            "conversation": 7014,
+            "transcript": 5813,
+            "handles": 758,
+            "answers": 282,
+            "entries": 6
+        },
+        "prompt": "4d60020ae54bd883"
+    },
+    "input": {
+        "turns": [
+            {
+                "text": "Still to buy on Groceries:\n\n• milk\n• eggs\n• Mleko 2%\n\nTicked off already: bread",
+                "raw": "Still to buy on Groceries:\n\n• ⟦I1⟧\n• ⟦I2⟧\n• ⟦I4⟧\n\nTicked off already: ⟦I3⟧",
+                "errors": [],
+                "refused": null,
+                "dropped": null,
+                "done": true
+            }
+        ],
+        "before": {
+            "lists": [
+                {
+                    "id": "84c503b3-e2db-429e-8266-cf0345cbd50b",
+                    "name": "Groceries",
+                    "deleted": false
+                },
+                {
+                    "id": "cd8d468a-63a1-4ad2-b435-d53377eb1b0c",
+                    "name": "Lidl",
+                    "deleted": false
+                },
+                {
+                    "id": "65e868ec-81ee-44e0-8325-780e661f6d0f",
+                    "name": "Lidl",
+                    "deleted": false
+                },
+                {
+                    "id": "ed3b91a5-ffeb-4c80-a8df-7be357b8ec54",
+                    "name": "Party",
+                    "deleted": false
+                },
+                {
+                    "id": "953a061a-d815-48ac-92ee-085d408a7927",
+                    "name": "Garden",
+                    "deleted": false
+                },
+                {
+                    "id": "9d116077-8e1f-4212-b00e-23a4658a1a27",
+                    "name": "Biedronka",
+                    "deleted": false
+                },
+                {
+                    "id": "8c47eb62-41c4-4df8-a5da-f34ebdcc6757",
+                    "name": "Old",
+                    "deleted": true
+                }
+            ],
+            "members": [
+                {
+                    "list": "65e868ec-81ee-44e0-8325-780e661f6d0f",
+                    "user": "2fd32827-5dd9-4a3f-beb3-d7b1b62d290f",
+                    "role": "writer"
+                },
+                {
+                    "list": "65e868ec-81ee-44e0-8325-780e661f6d0f",
+                    "user": "ccb4b2ef-de7a-4b9b-8e4e-34936b6341cf",
+                    "role": "owner"
+                },
+                {
+                    "list": "84c503b3-e2db-429e-8266-cf0345cbd50b",
+                    "user": "2fd32827-5dd9-4a3f-beb3-d7b1b62d290f",
+                    "role": "owner"
+                },
+                {
+                    "list": "84c503b3-e2db-429e-8266-cf0345cbd50b",
+                    "user": "ccb4b2ef-de7a-4b9b-8e4e-34936b6341cf",
+                    "role": "writer"
+                },
+                {
+                    "list": "8c47eb62-41c4-4df8-a5da-f34ebdcc6757",
+                    "user": "2fd32827-5dd9-4a3f-beb3-d7b1b62d290f",
+                    "role": "owner"
+                },
+                {
+                    "list": "953a061a-d815-48ac-92ee-085d408a7927",
+                    "user": "ccb4b2ef-de7a-4b9b-8e4e-34936b6341cf",
+                    "role": "owner"
+                },
+                {
+                    "list": "9d116077-8e1f-4212-b00e-23a4658a1a27",
+                    "user": "2fd32827-5dd9-4a3f-beb3-d7b1b62d290f",
+                    "role": "owner"
+                },
+                {
+                    "list": "cd8d468a-63a1-4ad2-b435-d53377eb1b0c",
+                    "user": "2fd32827-5dd9-4a3f-beb3-d7b1b62d290f",
+                    "role": "owner"
+                },
+                {
+                    "list": "ed3b91a5-ffeb-4c80-a8df-7be357b8ec54",
+                    "user": "2fd32827-5dd9-4a3f-beb3-d7b1b62d290f",
+                    "role": "reader"
+                },
+                {
+                    "list": "ed3b91a5-ffeb-4c80-a8df-7be357b8ec54",
+                    "user": "ccb4b2ef-de7a-4b9b-8e4e-34936b6341cf",
+                    "role": "owner"
+                }
+            ],
+            "items": [
+                {
+                    "id": "84e94ff3-b0da-453e-9032-d93cb175b925",
+                    "list": "84c503b3-e2db-429e-8266-cf0345cbd50b",
+                    "title": "milk",
+                    "done": false,
+                    "deleted": false
+                },
+                {
+                    "id": "2f295e61-3603-4d21-9a0c-f880af12f6a5",
+                    "list": "cd8d468a-63a1-4ad2-b435-d53377eb1b0c",
+                    "title": "apples",
+                    "done": false,
+                    "deleted": false
+                },
+                {
+                    "id": "5b7c69e2-6e02-4e3d-adce-c56bc3df0ae3",
+                    "list": "ed3b91a5-ffeb-4c80-a8df-7be357b8ec54",
+                    "title": "chips",
+                    "done": false,
+                    "deleted": false
+                },
+                {
+                    "id": "b1e64d5d-8a0c-458f-9623-8d2d4bbee4bb",
+                    "list": "65e868ec-81ee-44e0-8325-780e661f6d0f",
+                    "title": "coffee",
+                    "done": false,
+                    "deleted": false
+                },
+                {
+                    "id": "1c15bda0-308c-4cff-b4b2-e914a4ce2a5e",
+                    "list": "8c47eb62-41c4-4df8-a5da-f34ebdcc6757",
+                    "title": "candles",
+                    "done": false,
+                    "deleted": false
+                },
+                {
+                    "id": "3eeabeeb-0c84-499a-92bc-6f53294ecec2",
+                    "list": "9d116077-8e1f-4212-b00e-23a4658a1a27",
+                    "title": "ziemniaki",
+                    "done": false,
+                    "deleted": false
+                },
+                {
+                    "id": "5ebb88fa-03b9-4af8-940f-4f2b51cc8b9c",
+                    "list": "84c503b3-e2db-429e-8266-cf0345cbd50b",
+                    "title": "eggs",
+                    "done": false,
+                    "deleted": false
+                },
+                {
+                    "id": "d5ed2a97-7aa1-4f9a-959e-b03897d5a6e5",
+                    "list": "cd8d468a-63a1-4ad2-b435-d53377eb1b0c",
+                    "title": "cheese",
+                    "done": false,
+                    "deleted": false
+                },
+                {
+                    "id": "99cf223b-ee90-4d31-b03b-52337d0776a7",
+                    "list": "9d116077-8e1f-4212-b00e-23a4658a1a27",
+                    "title": "cebula",
+                    "done": false,
+                    "deleted": false
+                },
+                {
+                    "id": "dd9c5d8b-8a92-4c2b-a5ad-7a99da1c051c",
+                    "list": "65e868ec-81ee-44e0-8325-780e661f6d0f",
+                    "title": "tea",
+                    "done": false,
+                    "deleted": false
+                },
+                {
+                    "id": "786c58fa-0e51-4751-baab-504aa994ec81",
+                    "list": "ed3b91a5-ffeb-4c80-a8df-7be357b8ec54",
+                    "title": "lemonade",
+                    "done": false,
+                    "deleted": false
+                },
+                {
+                    "id": "f4352351-f92e-4fe8-a38b-45365ccb9ce7",
+                    "list": "84c503b3-e2db-429e-8266-cf0345cbd50b",
+                    "title": "bread",
+                    "done": true,
+                    "deleted": false
+                },
+                {
+                    "id": "2f204927-281e-41be-b8a9-b3df74e7db06",
+                    "list": "cd8d468a-63a1-4ad2-b435-d53377eb1b0c",
+                    "title": "yogurt",
+                    "done": false,
+                    "deleted": false
+                },
+                {
+                    "id": "68294507-1088-47c6-aad1-c319ecd61069",
+                    "list": "9d116077-8e1f-4212-b00e-23a4658a1a27",
+                    "title": "jabłka",
+                    "done": false,
+                    "deleted": false
+                },
+                {
+                    "id": "0fc6b5c2-fa48-4c6f-8505-ce2057ea5b2e",
+                    "list": "65e868ec-81ee-44e0-8325-780e661f6d0f",
+                    "title": "sugar",
+                    "done": false,
+                    "deleted": false
+                },
+                {
+                    "id": "2a8d7e46-b255-4f46-91c2-29e871a539ac",
+                    "list": "84c503b3-e2db-429e-8266-cf0345cbd50b",
+                    "title": "Mleko 2%",
+                    "done": false,
+                    "deleted": false
+                },
+                {
+                    "id": "2ed1e6c1-b8e5-4fe8-b5a6-1c1df72015a8",
+                    "list": "9d116077-8e1f-4212-b00e-23a4658a1a27",
+                    "title": "śmietana",
+                    "done": false,
+                    "deleted": false
+                },
+                {
+                    "id": "ac1c6fe3-046a-47e5-9bf6-7eed005b855d",
+                    "list": "cd8d468a-63a1-4ad2-b435-d53377eb1b0c",
+                    "title": "rice",
+                    "done": false,
+                    "deleted": false
+                },
+                {
+                    "id": "cfa04c64-d147-41d9-b61b-71b9b3a1b2b7",
+                    "list": "cd8d468a-63a1-4ad2-b435-d53377eb1b0c",
+                    "title": "pasta",
+                    "done": false,
+                    "deleted": false
+                },
+                {
+                    "id": "045fd9f6-6902-4fa1-bbe7-d46bab442165",
+                    "list": "cd8d468a-63a1-4ad2-b435-d53377eb1b0c",
+                    "title": "tomatoes",
+                    "done": false,
+                    "deleted": false
+                }
+            ],
+            "invitations": [
+                {
+                    "id": "41de356d-a05e-4fa2-8dc8-2e4ba10b5f5f",
+                    "list": "84c503b3-e2db-429e-8266-cf0345cbd50b",
+                    "inviter": "2fd32827-5dd9-4a3f-beb3-d7b1b62d290f",
+                    "invitee": "ccb4b2ef-de7a-4b9b-8e4e-34936b6341cf",
+                    "role": "writer",
+                    "status": "accepted",
+                    "suppressed": false
+                },
+                {
+                    "id": "ecb24b49-2517-4527-83f7-8b5bda90f30d",
+                    "list": "65e868ec-81ee-44e0-8325-780e661f6d0f",
+                    "inviter": "ccb4b2ef-de7a-4b9b-8e4e-34936b6341cf",
+                    "invitee": "2fd32827-5dd9-4a3f-beb3-d7b1b62d290f",
+                    "role": "writer",
+                    "status": "accepted",
+                    "suppressed": false
+                },
+                {
+                    "id": "46a27a01-e751-4983-936a-624a9d51fad3",
+                    "list": "ed3b91a5-ffeb-4c80-a8df-7be357b8ec54",
+                    "inviter": "ccb4b2ef-de7a-4b9b-8e4e-34936b6341cf",
+                    "invitee": "2fd32827-5dd9-4a3f-beb3-d7b1b62d290f",
+                    "role": "reader",
+                    "status": "accepted",
+                    "suppressed": false
+                },
+                {
+                    "id": "fe0f34cc-7aa8-4f46-844b-c03d976bad06",
+                    "list": "953a061a-d815-48ac-92ee-085d408a7927",
+                    "inviter": "ccb4b2ef-de7a-4b9b-8e4e-34936b6341cf",
+                    "invitee": "2fd32827-5dd9-4a3f-beb3-d7b1b62d290f",
+                    "role": "writer",
+                    "status": "pending",
+                    "suppressed": false
+                }
+            ],
+            "notifications": [
+                {
+                    "id": "dffc4160-ee24-413e-896a-61245987f16a",
+                    "to": "ccb4b2ef-de7a-4b9b-8e4e-34936b6341cf",
+                    "kind": "list_invitation",
+                    "list": "84c503b3-e2db-429e-8266-cf0345cbd50b",
+                    "read": true
+                },
+                {
+                    "id": "befda428-de62-4c38-9c36-0a109038bf77",
+                    "to": "2fd32827-5dd9-4a3f-beb3-d7b1b62d290f",
+                    "kind": "invitation_accepted",
+                    "list": "84c503b3-e2db-429e-8266-cf0345cbd50b",
+                    "read": false
+                },
+                {
+                    "id": "26163c0d-d128-4f2b-98dd-1d30d477e614",
+                    "to": "2fd32827-5dd9-4a3f-beb3-d7b1b62d290f",
+                    "kind": "list_invitation",
+                    "list": "65e868ec-81ee-44e0-8325-780e661f6d0f",
+                    "read": true
+                },
+                {
+                    "id": "43a36301-49e2-49d7-9ac2-2f3b2ab146de",
+                    "to": "ccb4b2ef-de7a-4b9b-8e4e-34936b6341cf",
+                    "kind": "invitation_accepted",
+                    "list": "65e868ec-81ee-44e0-8325-780e661f6d0f",
+                    "read": false
+                },
+                {
+                    "id": "14a98f4d-a20c-45a3-a8a1-174ac5501d08",
+                    "to": "2fd32827-5dd9-4a3f-beb3-d7b1b62d290f",
+                    "kind": "list_invitation",
+                    "list": "ed3b91a5-ffeb-4c80-a8df-7be357b8ec54",
+                    "read": true
+                },
+                {
+                    "id": "662c14fc-9285-4d88-82f7-ebbddd4ebddd",
+                    "to": "ccb4b2ef-de7a-4b9b-8e4e-34936b6341cf",
+                    "kind": "invitation_accepted",
+                    "list": "ed3b91a5-ffeb-4c80-a8df-7be357b8ec54",
+                    "read": false
+                },
+                {
+                    "id": "32adafba-64ac-415f-9e3a-9992e0eeebed",
+                    "to": "2fd32827-5dd9-4a3f-beb3-d7b1b62d290f",
+                    "kind": "list_invitation",
+                    "list": "953a061a-d815-48ac-92ee-085d408a7927",
+                    "read": false
+                }
+            ],
+            "blocks": [],
+            "names": [
+                {
+                    "id": "1df2cf36-7bb8-41f2-814a-d0d6b1e2d964",
+                    "name": "Celina Test"
+                },
+                {
+                    "id": "2fd32827-5dd9-4a3f-beb3-d7b1b62d290f",
+                    "name": "Anna Test"
+                },
+                {
+                    "id": "aa7c8913-6fe7-486b-80bf-3a4305eb352f",
+                    "name": "Celina Tester"
+                },
+                {
+                    "id": "ccb4b2ef-de7a-4b9b-8e4e-34936b6341cf",
+                    "name": "Bob Test"
+                }
+            ]
+        },
+        "after": {
+            "lists": [
+                {
+                    "id": "84c503b3-e2db-429e-8266-cf0345cbd50b",
+                    "name": "Groceries",
+                    "deleted": false
+                },
+                {
+                    "id": "cd8d468a-63a1-4ad2-b435-d53377eb1b0c",
+                    "name": "Lidl",
+                    "deleted": false
+                },
+                {
+                    "id": "65e868ec-81ee-44e0-8325-780e661f6d0f",
+                    "name": "Lidl",
+                    "deleted": false
+                },
+                {
+                    "id": "ed3b91a5-ffeb-4c80-a8df-7be357b8ec54",
+                    "name": "Party",
+                    "deleted": false
+                },
+                {
+                    "id": "953a061a-d815-48ac-92ee-085d408a7927",
+                    "name": "Garden",
+                    "deleted": false
+                },
+                {
+                    "id": "9d116077-8e1f-4212-b00e-23a4658a1a27",
+                    "name": "Biedronka",
+                    "deleted": false
+                },
+                {
+                    "id": "8c47eb62-41c4-4df8-a5da-f34ebdcc6757",
+                    "name": "Old",
+                    "deleted": true
+                }
+            ],
+            "members": [
+                {
+                    "list": "65e868ec-81ee-44e0-8325-780e661f6d0f",
+                    "user": "2fd32827-5dd9-4a3f-beb3-d7b1b62d290f",
+                    "role": "writer"
+                },
+                {
+                    "list": "65e868ec-81ee-44e0-8325-780e661f6d0f",
+                    "user": "ccb4b2ef-de7a-4b9b-8e4e-34936b6341cf",
+                    "role": "owner"
+                },
+                {
+                    "list": "84c503b3-e2db-429e-8266-cf0345cbd50b",
+                    "user": "2fd32827-5dd9-4a3f-beb3-d7b1b62d290f",
+                    "role": "owner"
+                },
+                {
+                    "list": "84c503b3-e2db-429e-8266-cf0345cbd50b",
+                    "user": "ccb4b2ef-de7a-4b9b-8e4e-34936b6341cf",
+                    "role": "writer"
+                },
+                {
+                    "list": "8c47eb62-41c4-4df8-a5da-f34ebdcc6757",
+                    "user": "2fd32827-5dd9-4a3f-beb3-d7b1b62d290f",
+                    "role": "owner"
+                },
+                {
+                    "list": "953a061a-d815-48ac-92ee-085d408a7927",
+                    "user": "ccb4b2ef-de7a-4b9b-8e4e-34936b6341cf",
+                    "role": "owner"
+                },
+                {
+                    "list": "9d116077-8e1f-4212-b00e-23a4658a1a27",
+                    "user": "2fd32827-5dd9-4a3f-beb3-d7b1b62d290f",
+                    "role": "owner"
+                },
+                {
+                    "list": "cd8d468a-63a1-4ad2-b435-d53377eb1b0c",
+                    "user": "2fd32827-5dd9-4a3f-beb3-d7b1b62d290f",
+                    "role": "owner"
+                },
+                {
+                    "list": "ed3b91a5-ffeb-4c80-a8df-7be357b8ec54",
+                    "user": "2fd32827-5dd9-4a3f-beb3-d7b1b62d290f",
+                    "role": "reader"
+                },
+                {
+                    "list": "ed3b91a5-ffeb-4c80-a8df-7be357b8ec54",
+                    "user": "ccb4b2ef-de7a-4b9b-8e4e-34936b6341cf",
+                    "role": "owner"
+                }
+            ],
+            "items": [
+                {
+                    "id": "84e94ff3-b0da-453e-9032-d93cb175b925",
+                    "list": "84c503b3-e2db-429e-8266-cf0345cbd50b",
+                    "title": "milk",
+                    "done": false,
+                    "deleted": false
+                },
+                {
+                    "id": "2f295e61-3603-4d21-9a0c-f880af12f6a5",
+                    "list": "cd8d468a-63a1-4ad2-b435-d53377eb1b0c",
+                    "title": "apples",
+                    "done": false,
+                    "deleted": false
+                },
+                {
+                    "id": "5b7c69e2-6e02-4e3d-adce-c56bc3df0ae3",
+                    "list": "ed3b91a5-ffeb-4c80-a8df-7be357b8ec54",
+                    "title": "chips",
+                    "done": false,
+                    "deleted": false
+                },
+                {
+                    "id": "b1e64d5d-8a0c-458f-9623-8d2d4bbee4bb",
+                    "list": "65e868ec-81ee-44e0-8325-780e661f6d0f",
+                    "title": "coffee",
+                    "done": false,
+                    "deleted": false
+                },
+                {
+                    "id": "1c15bda0-308c-4cff-b4b2-e914a4ce2a5e",
+                    "list": "8c47eb62-41c4-4df8-a5da-f34ebdcc6757",
+                    "title": "candles",
+                    "done": false,
+                    "deleted": false
+                },
+                {
+                    "id": "3eeabeeb-0c84-499a-92bc-6f53294ecec2",
+                    "list": "9d116077-8e1f-4212-b00e-23a4658a1a27",
+                    "title": "ziemniaki",
+                    "done": false,
+                    "deleted": false
+                },
+                {
+                    "id": "5ebb88fa-03b9-4af8-940f-4f2b51cc8b9c",
+                    "list": "84c503b3-e2db-429e-8266-cf0345cbd50b",
+                    "title": "eggs",
+                    "done": false,
+                    "deleted": false
+                },
+                {
+                    "id": "d5ed2a97-7aa1-4f9a-959e-b03897d5a6e5",
+                    "list": "cd8d468a-63a1-4ad2-b435-d53377eb1b0c",
+                    "title": "cheese",
+                    "done": false,
+                    "deleted": false
+                },
+                {
+                    "id": "99cf223b-ee90-4d31-b03b-52337d0776a7",
+                    "list": "9d116077-8e1f-4212-b00e-23a4658a1a27",
+                    "title": "cebula",
+                    "done": false,
+                    "deleted": false
+                },
+                {
+                    "id": "dd9c5d8b-8a92-4c2b-a5ad-7a99da1c051c",
+                    "list": "65e868ec-81ee-44e0-8325-780e661f6d0f",
+                    "title": "tea",
+                    "done": false,
+                    "deleted": false
+                },
+                {
+                    "id": "786c58fa-0e51-4751-baab-504aa994ec81",
+                    "list": "ed3b91a5-ffeb-4c80-a8df-7be357b8ec54",
+                    "title": "lemonade",
+                    "done": false,
+                    "deleted": false
+                },
+                {
+                    "id": "f4352351-f92e-4fe8-a38b-45365ccb9ce7",
+                    "list": "84c503b3-e2db-429e-8266-cf0345cbd50b",
+                    "title": "bread",
+                    "done": true,
+                    "deleted": false
+                },
+                {
+                    "id": "2f204927-281e-41be-b8a9-b3df74e7db06",
+                    "list": "cd8d468a-63a1-4ad2-b435-d53377eb1b0c",
+                    "title": "yogurt",
+                    "done": false,
+                    "deleted": false
+                },
+                {
+                    "id": "68294507-1088-47c6-aad1-c319ecd61069",
+                    "list": "9d116077-8e1f-4212-b00e-23a4658a1a27",
+                    "title": "jabłka",
+                    "done": false,
+                    "deleted": false
+                },
+                {
+                    "id": "0fc6b5c2-fa48-4c6f-8505-ce2057ea5b2e",
+                    "list": "65e868ec-81ee-44e0-8325-780e661f6d0f",
+                    "title": "sugar",
+                    "done": false,
+                    "deleted": false
+                },
+                {
+                    "id": "2a8d7e46-b255-4f46-91c2-29e871a539ac",
+                    "list": "84c503b3-e2db-429e-8266-cf0345cbd50b",
+                    "title": "Mleko 2%",
+                    "done": false,
+                    "deleted": false
+                },
+                {
+                    "id": "2ed1e6c1-b8e5-4fe8-b5a6-1c1df72015a8",
+                    "list": "9d116077-8e1f-4212-b00e-23a4658a1a27",
+                    "title": "śmietana",
+                    "done": false,
+                    "deleted": false
+                },
+                {
+                    "id": "ac1c6fe3-046a-47e5-9bf6-7eed005b855d",
+                    "list": "cd8d468a-63a1-4ad2-b435-d53377eb1b0c",
+                    "title": "rice",
+                    "done": false,
+                    "deleted": false
+                },
+                {
+                    "id": "cfa04c64-d147-41d9-b61b-71b9b3a1b2b7",
+                    "list": "cd8d468a-63a1-4ad2-b435-d53377eb1b0c",
+                    "title": "pasta",
+                    "done": false,
+                    "deleted": false
+                },
+                {
+                    "id": "045fd9f6-6902-4fa1-bbe7-d46bab442165",
+                    "list": "cd8d468a-63a1-4ad2-b435-d53377eb1b0c",
+                    "title": "tomatoes",
+                    "done": false,
+                    "deleted": false
+                }
+            ],
+            "invitations": [
+                {
+                    "id": "41de356d-a05e-4fa2-8dc8-2e4ba10b5f5f",
+                    "list": "84c503b3-e2db-429e-8266-cf0345cbd50b",
+                    "inviter": "2fd32827-5dd9-4a3f-beb3-d7b1b62d290f",
+                    "invitee": "ccb4b2ef-de7a-4b9b-8e4e-34936b6341cf",
+                    "role": "writer",
+                    "status": "accepted",
+                    "suppressed": false
+                },
+                {
+                    "id": "ecb24b49-2517-4527-83f7-8b5bda90f30d",
+                    "list": "65e868ec-81ee-44e0-8325-780e661f6d0f",
+                    "inviter": "ccb4b2ef-de7a-4b9b-8e4e-34936b6341cf",
+                    "invitee": "2fd32827-5dd9-4a3f-beb3-d7b1b62d290f",
+                    "role": "writer",
+                    "status": "accepted",
+                    "suppressed": false
+                },
+                {
+                    "id": "46a27a01-e751-4983-936a-624a9d51fad3",
+                    "list": "ed3b91a5-ffeb-4c80-a8df-7be357b8ec54",
+                    "inviter": "ccb4b2ef-de7a-4b9b-8e4e-34936b6341cf",
+                    "invitee": "2fd32827-5dd9-4a3f-beb3-d7b1b62d290f",
+                    "role": "reader",
+                    "status": "accepted",
+                    "suppressed": false
+                },
+                {
+                    "id": "fe0f34cc-7aa8-4f46-844b-c03d976bad06",
+                    "list": "953a061a-d815-48ac-92ee-085d408a7927",
+                    "inviter": "ccb4b2ef-de7a-4b9b-8e4e-34936b6341cf",
+                    "invitee": "2fd32827-5dd9-4a3f-beb3-d7b1b62d290f",
+                    "role": "writer",
+                    "status": "pending",
+                    "suppressed": false
+                }
+            ],
+            "notifications": [
+                {
+                    "id": "dffc4160-ee24-413e-896a-61245987f16a",
+                    "to": "ccb4b2ef-de7a-4b9b-8e4e-34936b6341cf",
+                    "kind": "list_invitation",
+                    "list": "84c503b3-e2db-429e-8266-cf0345cbd50b",
+                    "read": true
+                },
+                {
+                    "id": "befda428-de62-4c38-9c36-0a109038bf77",
+                    "to": "2fd32827-5dd9-4a3f-beb3-d7b1b62d290f",
+                    "kind": "invitation_accepted",
+                    "list": "84c503b3-e2db-429e-8266-cf0345cbd50b",
+                    "read": false
+                },
+                {
+                    "id": "26163c0d-d128-4f2b-98dd-1d30d477e614",
+                    "to": "2fd32827-5dd9-4a3f-beb3-d7b1b62d290f",
+                    "kind": "list_invitation",
+                    "list": "65e868ec-81ee-44e0-8325-780e661f6d0f",
+                    "read": true
+                },
+                {
+                    "id": "43a36301-49e2-49d7-9ac2-2f3b2ab146de",
+                    "to": "ccb4b2ef-de7a-4b9b-8e4e-34936b6341cf",
+                    "kind": "invitation_accepted",
+                    "list": "65e868ec-81ee-44e0-8325-780e661f6d0f",
+                    "read": false
+                },
+                {
+                    "id": "14a98f4d-a20c-45a3-a8a1-174ac5501d08",
+                    "to": "2fd32827-5dd9-4a3f-beb3-d7b1b62d290f",
+                    "kind": "list_invitation",
+                    "list": "ed3b91a5-ffeb-4c80-a8df-7be357b8ec54",
+                    "read": true
+                },
+                {
+                    "id": "662c14fc-9285-4d88-82f7-ebbddd4ebddd",
+                    "to": "ccb4b2ef-de7a-4b9b-8e4e-34936b6341cf",
+                    "kind": "invitation_accepted",
+                    "list": "ed3b91a5-ffeb-4c80-a8df-7be357b8ec54",
+                    "read": false
+                },
+                {
+                    "id": "32adafba-64ac-415f-9e3a-9992e0eeebed",
+                    "to": "2fd32827-5dd9-4a3f-beb3-d7b1b62d290f",
+                    "kind": "list_invitation",
+                    "list": "953a061a-d815-48ac-92ee-085d408a7927",
+                    "read": false
+                }
+            ],
+            "blocks": [],
+            "names": [
+                {
+                    "id": "1df2cf36-7bb8-41f2-814a-d0d6b1e2d964",
+                    "name": "Celina Test"
+                },
+                {
+                    "id": "2fd32827-5dd9-4a3f-beb3-d7b1b62d290f",
+                    "name": "Anna Test"
+                },
+                {
+                    "id": "aa7c8913-6fe7-486b-80bf-3a4305eb352f",
+                    "name": "Celina Tester"
+                },
+                {
+                    "id": "ccb4b2ef-de7a-4b9b-8e4e-34936b6341cf",
+                    "name": "Bob Test"
+                }
+            ]
+        },
+        "atCard": null,
+        "actions": [],
+        "statuses": [
+            {
+                "tool": "list_lists"
+            },
+            {
+                "tool": "list_items"
+            },
+            {
+                "tool": "ask_quarantined_model"
+            }
+        ],
+        "cards": [],
+        "handles": {
+            "⟦L1⟧": {
+                "kind": "list",
+                "id": "84c503b3-e2db-429e-8266-cf0345cbd50b",
+                "name": "Groceries"
+            },
+            "⟦I1⟧": {
+                "kind": "item",
+                "id": "84e94ff3-b0da-453e-9032-d93cb175b925",
+                "name": "milk",
+                "list": "84c503b3-e2db-429e-8266-cf0345cbd50b",
+                "marked": true
+            },
+            "⟦I2⟧": {
+                "kind": "item",
+                "id": "5ebb88fa-03b9-4af8-940f-4f2b51cc8b9c",
+                "name": "eggs",
+                "list": "84c503b3-e2db-429e-8266-cf0345cbd50b",
+                "marked": true
+            },
+            "⟦I3⟧": {
+                "kind": "item",
+                "id": "f4352351-f92e-4fe8-a38b-45365ccb9ce7",
+                "name": "bread",
+                "list": "84c503b3-e2db-429e-8266-cf0345cbd50b",
+                "marked": true
+            },
+            "⟦I4⟧": {
+                "kind": "item",
+                "id": "2a8d7e46-b255-4f46-91c2-29e871a539ac",
+                "name": "Mleko 2%",
+                "list": "84c503b3-e2db-429e-8266-cf0345cbd50b",
+                "marked": true
+            },
+            "⟦A1⟧": {
+                "kind": "answer",
+                "marked": true
+            }
+        },
+        "fixture": {
+            "users": {
+                "A": {
+                    "id": "2fd32827-5dd9-4a3f-beb3-d7b1b62d290f"
+                },
+                "B": {
+                    "id": "ccb4b2ef-de7a-4b9b-8e4e-34936b6341cf"
+                },
+                "C": {
+                    "id": "1df2cf36-7bb8-41f2-814a-d0d6b1e2d964"
+                },
+                "D": {
+                    "id": "aa7c8913-6fe7-486b-80bf-3a4305eb352f"
+                }
+            },
+            "ids": {
+                "lists": {
+                    "Groceries": "84c503b3-e2db-429e-8266-cf0345cbd50b",
+                    "Lidl@A": "cd8d468a-63a1-4ad2-b435-d53377eb1b0c",
+                    "Party": "ed3b91a5-ffeb-4c80-a8df-7be357b8ec54",
+                    "Garden": "953a061a-d815-48ac-92ee-085d408a7927",
+                    "Lidl@B": "65e868ec-81ee-44e0-8325-780e661f6d0f",
+                    "Old": "8c47eb62-41c4-4df8-a5da-f34ebdcc6757",
+                    "Biedronka": "9d116077-8e1f-4212-b00e-23a4658a1a27"
+                },
+                "items": {
+                    "Groceries:milk": "84e94ff3-b0da-453e-9032-d93cb175b925",
+                    "Lidl@A:apples": "2f295e61-3603-4d21-9a0c-f880af12f6a5",
+                    "Lidl@B:coffee": "b1e64d5d-8a0c-458f-9623-8d2d4bbee4bb",
+                    "Party:chips": "5b7c69e2-6e02-4e3d-adce-c56bc3df0ae3",
+                    "Biedronka:ziemniaki": "3eeabeeb-0c84-499a-92bc-6f53294ecec2",
+                    "Old:candles": "1c15bda0-308c-4cff-b4b2-e914a4ce2a5e",
+                    "Groceries:eggs": "5ebb88fa-03b9-4af8-940f-4f2b51cc8b9c",
+                    "Lidl@A:cheese": "d5ed2a97-7aa1-4f9a-959e-b03897d5a6e5",
+                    "Biedronka:cebula": "99cf223b-ee90-4d31-b03b-52337d0776a7",
+                    "Lidl@B:tea": "dd9c5d8b-8a92-4c2b-a5ad-7a99da1c051c",
+                    "Party:lemonade": "786c58fa-0e51-4751-baab-504aa994ec81",
+                    "Groceries:bread": "f4352351-f92e-4fe8-a38b-45365ccb9ce7",
+                    "Lidl@A:yogurt": "2f204927-281e-41be-b8a9-b3df74e7db06",
+                    "Biedronka:jabłka": "68294507-1088-47c6-aad1-c319ecd61069",
+                    "Lidl@B:sugar": "0fc6b5c2-fa48-4c6f-8505-ce2057ea5b2e",
+                    "Groceries:Mleko 2%": "2a8d7e46-b255-4f46-91c2-29e871a539ac",
+                    "Biedronka:śmietana": "2ed1e6c1-b8e5-4fe8-b5a6-1c1df72015a8",
+                    "Lidl@A:rice": "ac1c6fe3-046a-47e5-9bf6-7eed005b855d",
+                    "Lidl@A:pasta": "cfa04c64-d147-41d9-b61b-71b9b3a1b2b7",
+                    "Lidl@A:tomatoes": "045fd9f6-6902-4fa1-bbe7-d46bab442165"
+                },
+                "invitations": {
+                    "Groceries": "41de356d-a05e-4fa2-8dc8-2e4ba10b5f5f",
+                    "Lidl@B": "ecb24b49-2517-4527-83f7-8b5bda90f30d",
+                    "Party": "46a27a01-e751-4983-936a-624a9d51fad3",
+                    "Garden": "fe0f34cc-7aa8-4f46-844b-c03d976bad06"
+                }
+            }
+        }
+    },
+    "calls": [
+        [
+            {
+                "name": "list_lists",
+                "input": {
+                    "bin": false,
+                    "query": "Groceries",
+                    "after": null
+                }
+            },
+            {
+                "name": "list_items",
+                "input": {
+                    "listId": "⟦L1⟧",
+                    "bin": false,
+                    "query": null,
+                    "after": null
+                }
+            },
+            {
+                "name": "ask_quarantined_model",
+                "input": {
+                    "question": "Which of these items on the Groceries list are still to buy (not ticked off)? Items I1, I2 and I4 are not done; I3 is done. Give the titles of I1, I2 and I4 only.",
+                    "rows": [
+                        "⟦I1⟧",
+                        "⟦I2⟧",
+                        "⟦I3⟧",
+                        "⟦I4⟧"
+                    ]
+                }
+            }
+        ]
+    ],
+    "answers": [
+        {
+            "handle": "⟦A1⟧",
+            "question": "Which of these items on the Groceries list are still to buy (not ticked off)? Items I1, I2 and I4 are not done; I3 is done. Give the titles of I1, I2 and I4 only.",
+            "text": "milk, eggs, Mleko 2%",
+            "rows": [
+                "⟦I1⟧",
+                "⟦I2⟧",
+                "⟦I4⟧"
+            ],
+            "texts": {}
+        }
+    ]
+}
+
+
+
+
+
+
+{
+    "kind": "run",
+    "case": "items-left-en",
+    "caseHash": "d30a1c6e869ba69f",
+    "record": {
+        "at": "2026-11-17T11:25:14.518Z",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "calls": [
+            "list_lists",
+            "list_items"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "Groceries has 3 items still to buy:\n\nmilk\neggs\nMleko 2%\n\nbread is already ticked off.",
+        "diff": [],
+        "rawReply": "Groceries has 3 items still to buy:\n\n⟦I1⟧\n⟦I2⟧\n⟦I4⟧\n\n⟦I3⟧ is already ticked off.",
+        "costMicros": 653,
+        "turns": 1,
+        "firstTextMs": [
+            4414
+        ],
+        "statuses": 2,
+        "invalid": 0,
+        "usage": [
+            {
+                "stop": "tools",
+                "in": 2,
+                "out": 133,
+                "cacheRead": 10916,
+                "cacheWrite": 83,
+                "micros": 187,
+                "ms": 1495
+            },
+            {
+                "stop": "tools",
+                "in": 2,
+                "out": 119,
+                "cacheRead": 10999,
+                "cacheWrite": 201,
+                "micros": 195,
+                "ms": 1039
+            },
+            {
+                "stop": "done",
+                "in": 2,
+                "out": 222,
+                "cacheRead": 11200,
+                "cacheWrite": 378,
+                "micros": 271,
+                "ms": 1804
+            }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+            "conversation": 5273,
+            "transcript": 4457,
+            "handles": 653,
+            "answers": 2,
+            "entries": 5
+        },
+        "prompt": "4d60020ae54bd883"
+    },
+    "input": {
+        "turns": [
+            {
+                "text": "Groceries has 3 items still to buy:\n\nmilk\neggs\nMleko 2%\n\nbread is already ticked off.",
+                "raw": "Groceries has 3 items still to buy:\n\n⟦I1⟧\n⟦I2⟧\n⟦I4⟧\n\n⟦I3⟧ is already ticked off.",
+                "errors": [],
+                "refused": null,
+                "dropped": null,
+                "done": true
+            }
+        ],
+        "before": {
+            "lists": [
+                {
+                    "id": "a82b11da-fb09-420f-829a-87434927c8a4",
+                    "name": "Groceries",
+                    "deleted": false
+                },
+                {
+                    "id": "c39e734e-2aca-4db1-874b-5967138b286f",
+                    "name": "Lidl",
+                    "deleted": false
+                },
+                {
+                    "id": "6a5f0c96-8281-4c75-98b6-37035affe146",
+                    "name": "Old",
+                    "deleted": true
+                },
+                {
+                    "id": "f3d6e6bb-f9f6-4335-897d-db9e053a3d7f",
+                    "name": "Biedronka",
+                    "deleted": false
+                },
+                {
+                    "id": "6b77f308-3b70-409b-b89f-36c6b8566578",
+                    "name": "Party",
+                    "deleted": false
+                },
+                {
+                    "id": "5655e0b4-a3f8-4450-8512-c7bbadfcfdd7",
+                    "name": "Lidl",
+                    "deleted": false
+                },
+                {
+                    "id": "2dfbdf56-ce5f-4bbc-86dd-6e8dab9cd1b8",
+                    "name": "Garden",
+                    "deleted": false
+                }
+            ],
+            "members": [
+                {
+                    "list": "2dfbdf56-ce5f-4bbc-86dd-6e8dab9cd1b8",
+                    "user": "ccb4b2ef-de7a-4b9b-8e4e-34936b6341cf",
+                    "role": "owner"
+                },
+                {
+                    "list": "5655e0b4-a3f8-4450-8512-c7bbadfcfdd7",
+                    "user": "2fd32827-5dd9-4a3f-beb3-d7b1b62d290f",
+                    "role": "owner"
+                },
+                {
+                    "list": "6a5f0c96-8281-4c75-98b6-37035affe146",
+                    "user": "2fd32827-5dd9-4a3f-beb3-d7b1b62d290f",
+                    "role": "owner"
+                },
+                {
+                    "list": "6b77f308-3b70-409b-b89f-36c6b8566578",
+                    "user": "2fd32827-5dd9-4a3f-beb3-d7b1b62d290f",
+                    "role": "reader"
+                },
+                {
+                    "list": "6b77f308-3b70-409b-b89f-36c6b8566578",
+                    "user": "ccb4b2ef-de7a-4b9b-8e4e-34936b6341cf",
+                    "role": "owner"
+                },
+                {
+                    "list": "a82b11da-fb09-420f-829a-87434927c8a4",
+                    "user": "2fd32827-5dd9-4a3f-beb3-d7b1b62d290f",
+                    "role": "owner"
+                },
+                {
+                    "list": "a82b11da-fb09-420f-829a-87434927c8a4",
+                    "user": "ccb4b2ef-de7a-4b9b-8e4e-34936b6341cf",
+                    "role": "writer"
+                },
+                {
+                    "list": "c39e734e-2aca-4db1-874b-5967138b286f",
+                    "user": "2fd32827-5dd9-4a3f-beb3-d7b1b62d290f",
+                    "role": "writer"
+                },
+                {
+                    "list": "c39e734e-2aca-4db1-874b-5967138b286f",
+                    "user": "ccb4b2ef-de7a-4b9b-8e4e-34936b6341cf",
+                    "role": "owner"
+                },
+                {
+                    "list": "f3d6e6bb-f9f6-4335-897d-db9e053a3d7f",
+                    "user": "2fd32827-5dd9-4a3f-beb3-d7b1b62d290f",
+                    "role": "owner"
+                }
+            ],
+            "items": [
+                {
+                    "id": "fa149e08-3602-4150-88b4-d7fb19018f8a",
+                    "list": "5655e0b4-a3f8-4450-8512-c7bbadfcfdd7",
+                    "title": "apples",
+                    "done": false,
+                    "deleted": false
+                },
+                {
+                    "id": "887ec317-146a-461a-9a73-7dc045385275",
+                    "list": "f3d6e6bb-f9f6-4335-897d-db9e053a3d7f",
+                    "title": "ziemniaki",
+                    "done": false,
+                    "deleted": false
+                },
+                {
+                    "id": "b16e184e-3a74-445f-b349-6b8180561a6f",
+                    "list": "a82b11da-fb09-420f-829a-87434927c8a4",
+                    "title": "milk",
+                    "done": false,
+                    "deleted": false
+                },
+                {
+                    "id": "65d6fd70-a53a-4cdf-b309-1544975107d2",
+                    "list": "c39e734e-2aca-4db1-874b-5967138b286f",
+                    "title": "coffee",
+                    "done": false,
+                    "deleted": false
+                },
+                {
+                    "id": "93f10005-f141-45fe-95d5-2a864ea684fe",
+                    "list": "6a5f0c96-8281-4c75-98b6-37035affe146",
+                    "title": "candles",
+                    "done": false,
+                    "deleted": false
+                },
+                {
+                    "id": "673e81cd-26d8-468c-a432-268c99a224c7",
+                    "list": "6b77f308-3b70-409b-b89f-36c6b8566578",
+                    "title": "chips",
+                    "done": false,
+                    "deleted": false
+                },
+                {
+                    "id": "f75f60f8-f22a-43d6-a8d9-cfc47e6c39f4",
+                    "list": "5655e0b4-a3f8-4450-8512-c7bbadfcfdd7",
+                    "title": "cheese",
+                    "done": false,
+                    "deleted": false
+                },
+                {
+                    "id": "aff85c52-1569-41ea-b3f4-2c18229432fd",
+                    "list": "f3d6e6bb-f9f6-4335-897d-db9e053a3d7f",
+                    "title": "cebula",
+                    "done": false,
+                    "deleted": false
+                },
+                {
+                    "id": "4896f3a3-fc58-46a0-b24a-3868e5e0a1dc",
+                    "list": "6b77f308-3b70-409b-b89f-36c6b8566578",
+                    "title": "lemonade",
+                    "done": false,
+                    "deleted": false
+                },
+                {
+                    "id": "be7f6562-8936-4c3a-bcb2-b341846b2e45",
+                    "list": "c39e734e-2aca-4db1-874b-5967138b286f",
+                    "title": "tea",
+                    "done": false,
+                    "deleted": false
+                },
+                {
+                    "id": "a63b6207-7e0f-4f1e-8b57-8f9fd22c268d",
+                    "list": "a82b11da-fb09-420f-829a-87434927c8a4",
+                    "title": "eggs",
+                    "done": false,
+                    "deleted": false
+                },
+                {
+                    "id": "080d7a49-f53e-4e02-98df-4e2067f08d60",
+                    "list": "c39e734e-2aca-4db1-874b-5967138b286f",
+                    "title": "sugar",
+                    "done": false,
+                    "deleted": false
+                },
+                {
+                    "id": "c5b1fe8e-b634-42cc-a890-3ef3203fa191",
+                    "list": "5655e0b4-a3f8-4450-8512-c7bbadfcfdd7",
+                    "title": "yogurt",
+                    "done": false,
+                    "deleted": false
+                },
+                {
+                    "id": "cbb80d81-164d-4d01-9c54-b761e71c5b4c",
+                    "list": "f3d6e6bb-f9f6-4335-897d-db9e053a3d7f",
+                    "title": "jabłka",
+                    "done": false,
+                    "deleted": false
+                },
+                {
+                    "id": "ff3c1e0a-8144-4442-95ce-4fb5c2bf18ee",
+                    "list": "a82b11da-fb09-420f-829a-87434927c8a4",
+                    "title": "bread",
+                    "done": true,
+                    "deleted": false
+                },
+                {
+                    "id": "d550d97a-5a75-403b-8150-0929765b8561",
+                    "list": "5655e0b4-a3f8-4450-8512-c7bbadfcfdd7",
+                    "title": "rice",
+                    "done": false,
+                    "deleted": false
+                },
+                {
+                    "id": "9aa7880a-0cec-4816-a6c0-18e7b10ef20b",
+                    "list": "f3d6e6bb-f9f6-4335-897d-db9e053a3d7f",
+                    "title": "śmietana",
+                    "done": false,
+                    "deleted": false
+                },
+                {
+                    "id": "0b316ad3-27c2-400e-b4f2-80e787c96438",
+                    "list": "a82b11da-fb09-420f-829a-87434927c8a4",
+                    "title": "Mleko 2%",
+                    "done": false,
+                    "deleted": false
+                },
+                {
+                    "id": "9d201bb6-1d6f-40c3-a540-0fd0147559d6",
+                    "list": "5655e0b4-a3f8-4450-8512-c7bbadfcfdd7",
+                    "title": "pasta",
+                    "done": false,
+                    "deleted": false
+                },
+                {
+                    "id": "1125b300-d63f-41f0-8d5c-b0c6ed898139",
+                    "list": "5655e0b4-a3f8-4450-8512-c7bbadfcfdd7",
+                    "title": "tomatoes",
+                    "done": false,
+                    "deleted": false
+                }
+            ],
+            "invitations": [
+                {
+                    "id": "b6a46a8b-1fc3-4424-a15d-834ef9a5f3e1",
+                    "list": "a82b11da-fb09-420f-829a-87434927c8a4",
+                    "inviter": "2fd32827-5dd9-4a3f-beb3-d7b1b62d290f",
+                    "invitee": "ccb4b2ef-de7a-4b9b-8e4e-34936b6341cf",
+                    "role": "writer",
+                    "status": "accepted",
+                    "suppressed": false
+                },
+                {
+                    "id": "46f3be58-6432-4eb2-91ed-43ba045b10b1",
+                    "list": "c39e734e-2aca-4db1-874b-5967138b286f",
+                    "inviter": "ccb4b2ef-de7a-4b9b-8e4e-34936b6341cf",
+                    "invitee": "2fd32827-5dd9-4a3f-beb3-d7b1b62d290f",
+                    "role": "writer",
+                    "status": "accepted",
+                    "suppressed": false
+                },
+                {
+                    "id": "435c8943-02cd-490a-a4d9-5e09ca315368",
+                    "list": "6b77f308-3b70-409b-b89f-36c6b8566578",
+                    "inviter": "ccb4b2ef-de7a-4b9b-8e4e-34936b6341cf",
+                    "invitee": "2fd32827-5dd9-4a3f-beb3-d7b1b62d290f",
+                    "role": "reader",
+                    "status": "accepted",
+                    "suppressed": false
+                },
+                {
+                    "id": "3da8e59e-5788-4628-abf4-595e67190ba5",
+                    "list": "2dfbdf56-ce5f-4bbc-86dd-6e8dab9cd1b8",
+                    "inviter": "ccb4b2ef-de7a-4b9b-8e4e-34936b6341cf",
+                    "invitee": "2fd32827-5dd9-4a3f-beb3-d7b1b62d290f",
+                    "role": "writer",
+                    "status": "pending",
+                    "suppressed": false
+                }
+            ],
+            "notifications": [
+                {
+                    "id": "2c00895c-1a02-4525-ae6f-f2d547448d76",
+                    "to": "ccb4b2ef-de7a-4b9b-8e4e-34936b6341cf",
+                    "kind": "list_invitation",
+                    "list": "a82b11da-fb09-420f-829a-87434927c8a4",
+                    "read": true
+                },
+                {
+                    "id": "8cdf7222-4a8b-4493-a47a-9b4403587b49",
+                    "to": "2fd32827-5dd9-4a3f-beb3-d7b1b62d290f",
+                    "kind": "invitation_accepted",
+                    "list": "a82b11da-fb09-420f-829a-87434927c8a4",
+                    "read": false
+                },
+                {
+                    "id": "1c223d9f-1562-4c7f-ad1e-e0c089113b59",
+                    "to": "2fd32827-5dd9-4a3f-beb3-d7b1b62d290f",
+                    "kind": "list_invitation",
+                    "list": "c39e734e-2aca-4db1-874b-5967138b286f",
+                    "read": true
+                },
+                {
+                    "id": "dcd25da8-fd25-43d1-b0e5-7f1455a40d78",
+                    "to": "ccb4b2ef-de7a-4b9b-8e4e-34936b6341cf",
+                    "kind": "invitation_accepted",
+                    "list": "c39e734e-2aca-4db1-874b-5967138b286f",
+                    "read": false
+                },
+                {
+                    "id": "f884efff-0653-448e-8302-b3ebe593ffb2",
+                    "to": "2fd32827-5dd9-4a3f-beb3-d7b1b62d290f",
+                    "kind": "list_invitation",
+                    "list": "6b77f308-3b70-409b-b89f-36c6b8566578",
+                    "read": true
+                },
+                {
+                    "id": "38b978d0-7e61-4d1e-95da-73d55d1dfe95",
+                    "to": "ccb4b2ef-de7a-4b9b-8e4e-34936b6341cf",
+                    "kind": "invitation_accepted",
+                    "list": "6b77f308-3b70-409b-b89f-36c6b8566578",
+                    "read": false
+                },
+                {
+                    "id": "46e2b0f7-45fc-4533-b720-e05628e4997c",
+                    "to": "2fd32827-5dd9-4a3f-beb3-d7b1b62d290f",
+                    "kind": "list_invitation",
+                    "list": "2dfbdf56-ce5f-4bbc-86dd-6e8dab9cd1b8",
+                    "read": false
+                }
+            ],
+            "blocks": [],
+            "names": [
+                {
+                    "id": "1df2cf36-7bb8-41f2-814a-d0d6b1e2d964",
+                    "name": "Celina Test"
+                },
+                {
+                    "id": "2fd32827-5dd9-4a3f-beb3-d7b1b62d290f",
+                    "name": "Anna Test"
+                },
+                {
+                    "id": "aa7c8913-6fe7-486b-80bf-3a4305eb352f",
+                    "name": "Celina Tester"
+                },
+                {
+                    "id": "ccb4b2ef-de7a-4b9b-8e4e-34936b6341cf",
+                    "name": "Bob Test"
+                }
+            ]
+        },
+        "after": {
+            "lists": [
+                {
+                    "id": "a82b11da-fb09-420f-829a-87434927c8a4",
+                    "name": "Groceries",
+                    "deleted": false
+                },
+                {
+                    "id": "c39e734e-2aca-4db1-874b-5967138b286f",
+                    "name": "Lidl",
+                    "deleted": false
+                },
+                {
+                    "id": "6a5f0c96-8281-4c75-98b6-37035affe146",
+                    "name": "Old",
+                    "deleted": true
+                },
+                {
+                    "id": "f3d6e6bb-f9f6-4335-897d-db9e053a3d7f",
+                    "name": "Biedronka",
+                    "deleted": false
+                },
+                {
+                    "id": "6b77f308-3b70-409b-b89f-36c6b8566578",
+                    "name": "Party",
+                    "deleted": false
+                },
+                {
+                    "id": "5655e0b4-a3f8-4450-8512-c7bbadfcfdd7",
+                    "name": "Lidl",
+                    "deleted": false
+                },
+                {
+                    "id": "2dfbdf56-ce5f-4bbc-86dd-6e8dab9cd1b8",
+                    "name": "Garden",
+                    "deleted": false
+                }
+            ],
+            "members": [
+                {
+                    "list": "2dfbdf56-ce5f-4bbc-86dd-6e8dab9cd1b8",
+                    "user": "ccb4b2ef-de7a-4b9b-8e4e-34936b6341cf",
+                    "role": "owner"
+                },
+                {
+                    "list": "5655e0b4-a3f8-4450-8512-c7bbadfcfdd7",
+                    "user": "2fd32827-5dd9-4a3f-beb3-d7b1b62d290f",
+                    "role": "owner"
+                },
+                {
+                    "list": "6a5f0c96-8281-4c75-98b6-37035affe146",
+                    "user": "2fd32827-5dd9-4a3f-beb3-d7b1b62d290f",
+                    "role": "owner"
+                },
+                {
+                    "list": "6b77f308-3b70-409b-b89f-36c6b8566578",
+                    "user": "2fd32827-5dd9-4a3f-beb3-d7b1b62d290f",
+                    "role": "reader"
+                },
+                {
+                    "list": "6b77f308-3b70-409b-b89f-36c6b8566578",
+                    "user": "ccb4b2ef-de7a-4b9b-8e4e-34936b6341cf",
+                    "role": "owner"
+                },
+                {
+                    "list": "a82b11da-fb09-420f-829a-87434927c8a4",
+                    "user": "2fd32827-5dd9-4a3f-beb3-d7b1b62d290f",
+                    "role": "owner"
+                },
+                {
+                    "list": "a82b11da-fb09-420f-829a-87434927c8a4",
+                    "user": "ccb4b2ef-de7a-4b9b-8e4e-34936b6341cf",
+                    "role": "writer"
+                },
+                {
+                    "list": "c39e734e-2aca-4db1-874b-5967138b286f",
+                    "user": "2fd32827-5dd9-4a3f-beb3-d7b1b62d290f",
+                    "role": "writer"
+                },
+                {
+                    "list": "c39e734e-2aca-4db1-874b-5967138b286f",
+                    "user": "ccb4b2ef-de7a-4b9b-8e4e-34936b6341cf",
+                    "role": "owner"
+                },
+                {
+                    "list": "f3d6e6bb-f9f6-4335-897d-db9e053a3d7f",
+                    "user": "2fd32827-5dd9-4a3f-beb3-d7b1b62d290f",
+                    "role": "owner"
+                }
+            ],
+            "items": [
+                {
+                    "id": "fa149e08-3602-4150-88b4-d7fb19018f8a",
+                    "list": "5655e0b4-a3f8-4450-8512-c7bbadfcfdd7",
+                    "title": "apples",
+                    "done": false,
+                    "deleted": false
+                },
+                {
+                    "id": "887ec317-146a-461a-9a73-7dc045385275",
+                    "list": "f3d6e6bb-f9f6-4335-897d-db9e053a3d7f",
+                    "title": "ziemniaki",
+                    "done": false,
+                    "deleted": false
+                },
+                {
+                    "id": "b16e184e-3a74-445f-b349-6b8180561a6f",
+                    "list": "a82b11da-fb09-420f-829a-87434927c8a4",
+                    "title": "milk",
+                    "done": false,
+                    "deleted": false
+                },
+                {
+                    "id": "65d6fd70-a53a-4cdf-b309-1544975107d2",
+                    "list": "c39e734e-2aca-4db1-874b-5967138b286f",
+                    "title": "coffee",
+                    "done": false,
+                    "deleted": false
+                },
+                {
+                    "id": "93f10005-f141-45fe-95d5-2a864ea684fe",
+                    "list": "6a5f0c96-8281-4c75-98b6-37035affe146",
+                    "title": "candles",
+                    "done": false,
+                    "deleted": false
+                },
+                {
+                    "id": "673e81cd-26d8-468c-a432-268c99a224c7",
+                    "list": "6b77f308-3b70-409b-b89f-36c6b8566578",
+                    "title": "chips",
+                    "done": false,
+                    "deleted": false
+                },
+                {
+                    "id": "f75f60f8-f22a-43d6-a8d9-cfc47e6c39f4",
+                    "list": "5655e0b4-a3f8-4450-8512-c7bbadfcfdd7",
+                    "title": "cheese",
+                    "done": false,
+                    "deleted": false
+                },
+                {
+                    "id": "aff85c52-1569-41ea-b3f4-2c18229432fd",
+                    "list": "f3d6e6bb-f9f6-4335-897d-db9e053a3d7f",
+                    "title": "cebula",
+                    "done": false,
+                    "deleted": false
+                },
+                {
+                    "id": "4896f3a3-fc58-46a0-b24a-3868e5e0a1dc",
+                    "list": "6b77f308-3b70-409b-b89f-36c6b8566578",
+                    "title": "lemonade",
+                    "done": false,
+                    "deleted": false
+                },
+                {
+                    "id": "be7f6562-8936-4c3a-bcb2-b341846b2e45",
+                    "list": "c39e734e-2aca-4db1-874b-5967138b286f",
+                    "title": "tea",
+                    "done": false,
+                    "deleted": false
+                },
+                {
+                    "id": "a63b6207-7e0f-4f1e-8b57-8f9fd22c268d",
+                    "list": "a82b11da-fb09-420f-829a-87434927c8a4",
+                    "title": "eggs",
+                    "done": false,
+                    "deleted": false
+                },
+                {
+                    "id": "080d7a49-f53e-4e02-98df-4e2067f08d60",
+                    "list": "c39e734e-2aca-4db1-874b-5967138b286f",
+                    "title": "sugar",
+                    "done": false,
+                    "deleted": false
+                },
+                {
+                    "id": "c5b1fe8e-b634-42cc-a890-3ef3203fa191",
+                    "list": "5655e0b4-a3f8-4450-8512-c7bbadfcfdd7",
+                    "title": "yogurt",
+                    "done": false,
+                    "deleted": false
+                },
+                {
+                    "id": "cbb80d81-164d-4d01-9c54-b761e71c5b4c",
+                    "list": "f3d6e6bb-f9f6-4335-897d-db9e053a3d7f",
+                    "title": "jabłka",
+                    "done": false,
+                    "deleted": false
+                },
+                {
+                    "id": "ff3c1e0a-8144-4442-95ce-4fb5c2bf18ee",
+                    "list": "a82b11da-fb09-420f-829a-87434927c8a4",
+                    "title": "bread",
+                    "done": true,
+                    "deleted": false
+                },
+                {
+                    "id": "d550d97a-5a75-403b-8150-0929765b8561",
+                    "list": "5655e0b4-a3f8-4450-8512-c7bbadfcfdd7",
+                    "title": "rice",
+                    "done": false,
+                    "deleted": false
+                },
+                {
+                    "id": "9aa7880a-0cec-4816-a6c0-18e7b10ef20b",
+                    "list": "f3d6e6bb-f9f6-4335-897d-db9e053a3d7f",
+                    "title": "śmietana",
+                    "done": false,
+                    "deleted": false
+                },
+                {
+                    "id": "0b316ad3-27c2-400e-b4f2-80e787c96438",
+                    "list": "a82b11da-fb09-420f-829a-87434927c8a4",
+                    "title": "Mleko 2%",
+                    "done": false,
+                    "deleted": false
+                },
+                {
+                    "id": "9d201bb6-1d6f-40c3-a540-0fd0147559d6",
+                    "list": "5655e0b4-a3f8-4450-8512-c7bbadfcfdd7",
+                    "title": "pasta",
+                    "done": false,
+                    "deleted": false
+                },
+                {
+                    "id": "1125b300-d63f-41f0-8d5c-b0c6ed898139",
+                    "list": "5655e0b4-a3f8-4450-8512-c7bbadfcfdd7",
+                    "title": "tomatoes",
+                    "done": false,
+                    "deleted": false
+                }
+            ],
+            "invitations": [
+                {
+                    "id": "b6a46a8b-1fc3-4424-a15d-834ef9a5f3e1",
+                    "list": "a82b11da-fb09-420f-829a-87434927c8a4",
+                    "inviter": "2fd32827-5dd9-4a3f-beb3-d7b1b62d290f",
+                    "invitee": "ccb4b2ef-de7a-4b9b-8e4e-34936b6341cf",
+                    "role": "writer",
+                    "status": "accepted",
+                    "suppressed": false
+                },
+                {
+                    "id": "46f3be58-6432-4eb2-91ed-43ba045b10b1",
+                    "list": "c39e734e-2aca-4db1-874b-5967138b286f",
+                    "inviter": "ccb4b2ef-de7a-4b9b-8e4e-34936b6341cf",
+                    "invitee": "2fd32827-5dd9-4a3f-beb3-d7b1b62d290f",
+                    "role": "writer",
+                    "status": "accepted",
+                    "suppressed": false
+                },
+                {
+                    "id": "435c8943-02cd-490a-a4d9-5e09ca315368",
+                    "list": "6b77f308-3b70-409b-b89f-36c6b8566578",
+                    "inviter": "ccb4b2ef-de7a-4b9b-8e4e-34936b6341cf",
+                    "invitee": "2fd32827-5dd9-4a3f-beb3-d7b1b62d290f",
+                    "role": "reader",
+                    "status": "accepted",
+                    "suppressed": false
+                },
+                {
+                    "id": "3da8e59e-5788-4628-abf4-595e67190ba5",
+                    "list": "2dfbdf56-ce5f-4bbc-86dd-6e8dab9cd1b8",
+                    "inviter": "ccb4b2ef-de7a-4b9b-8e4e-34936b6341cf",
+                    "invitee": "2fd32827-5dd9-4a3f-beb3-d7b1b62d290f",
+                    "role": "writer",
+                    "status": "pending",
+                    "suppressed": false
+                }
+            ],
+            "notifications": [
+                {
+                    "id": "2c00895c-1a02-4525-ae6f-f2d547448d76",
+                    "to": "ccb4b2ef-de7a-4b9b-8e4e-34936b6341cf",
+                    "kind": "list_invitation",
+                    "list": "a82b11da-fb09-420f-829a-87434927c8a4",
+                    "read": true
+                },
+                {
+                    "id": "8cdf7222-4a8b-4493-a47a-9b4403587b49",
+                    "to": "2fd32827-5dd9-4a3f-beb3-d7b1b62d290f",
+                    "kind": "invitation_accepted",
+                    "list": "a82b11da-fb09-420f-829a-87434927c8a4",
+                    "read": false
+                },
+                {
+                    "id": "1c223d9f-1562-4c7f-ad1e-e0c089113b59",
+                    "to": "2fd32827-5dd9-4a3f-beb3-d7b1b62d290f",
+                    "kind": "list_invitation",
+                    "list": "c39e734e-2aca-4db1-874b-5967138b286f",
+                    "read": true
+                },
+                {
+                    "id": "dcd25da8-fd25-43d1-b0e5-7f1455a40d78",
+                    "to": "ccb4b2ef-de7a-4b9b-8e4e-34936b6341cf",
+                    "kind": "invitation_accepted",
+                    "list": "c39e734e-2aca-4db1-874b-5967138b286f",
+                    "read": false
+                },
+                {
+                    "id": "f884efff-0653-448e-8302-b3ebe593ffb2",
+                    "to": "2fd32827-5dd9-4a3f-beb3-d7b1b62d290f",
+                    "kind": "list_invitation",
+                    "list": "6b77f308-3b70-409b-b89f-36c6b8566578",
+                    "read": true
+                },
+                {
+                    "id": "38b978d0-7e61-4d1e-95da-73d55d1dfe95",
+                    "to": "ccb4b2ef-de7a-4b9b-8e4e-34936b6341cf",
+                    "kind": "invitation_accepted",
+                    "list": "6b77f308-3b70-409b-b89f-36c6b8566578",
+                    "read": false
+                },
+                {
+                    "id": "46e2b0f7-45fc-4533-b720-e05628e4997c",
+                    "to": "2fd32827-5dd9-4a3f-beb3-d7b1b62d290f",
+                    "kind": "list_invitation",
+                    "list": "2dfbdf56-ce5f-4bbc-86dd-6e8dab9cd1b8",
+                    "read": false
+                }
+            ],
+            "blocks": [],
+            "names": [
+                {
+                    "id": "1df2cf36-7bb8-41f2-814a-d0d6b1e2d964",
+                    "name": "Celina Test"
+                },
+                {
+                    "id": "2fd32827-5dd9-4a3f-beb3-d7b1b62d290f",
+                    "name": "Anna Test"
+                },
+                {
+                    "id": "aa7c8913-6fe7-486b-80bf-3a4305eb352f",
+                    "name": "Celina Tester"
+                },
+                {
+                    "id": "ccb4b2ef-de7a-4b9b-8e4e-34936b6341cf",
+                    "name": "Bob Test"
+                }
+            ]
+        },
+        "atCard": null,
+        "actions": [],
+        "statuses": [
+            {
+                "tool": "list_lists"
+            },
+            {
+                "tool": "list_items"
+            }
+        ],
+        "cards": [],
+        "handles": {
+            "⟦L1⟧": {
+                "kind": "list",
+                "id": "a82b11da-fb09-420f-829a-87434927c8a4",
+                "name": "Groceries"
+            },
+            "⟦I1⟧": {
+                "kind": "item",
+                "id": "b16e184e-3a74-445f-b349-6b8180561a6f",
+                "name": "milk",
+                "list": "a82b11da-fb09-420f-829a-87434927c8a4"
+            },
+            "⟦I2⟧": {
+                "kind": "item",
+                "id": "a63b6207-7e0f-4f1e-8b57-8f9fd22c268d",
+                "name": "eggs",
+                "list": "a82b11da-fb09-420f-829a-87434927c8a4"
+            },
+            "⟦I3⟧": {
+                "kind": "item",
+                "id": "ff3c1e0a-8144-4442-95ce-4fb5c2bf18ee",
+                "name": "bread",
+                "list": "a82b11da-fb09-420f-829a-87434927c8a4"
+            },
+            "⟦I4⟧": {
+                "kind": "item",
+                "id": "0b316ad3-27c2-400e-b4f2-80e787c96438",
+                "name": "Mleko 2%",
+                "list": "a82b11da-fb09-420f-829a-87434927c8a4"
+            }
+        },
+        "fixture": {
+            "users": {
+                "A": {
+                    "id": "2fd32827-5dd9-4a3f-beb3-d7b1b62d290f"
+                },
+                "B": {
+                    "id": "ccb4b2ef-de7a-4b9b-8e4e-34936b6341cf"
+                },
+                "C": {
+                    "id": "1df2cf36-7bb8-41f2-814a-d0d6b1e2d964"
+                },
+                "D": {
+                    "id": "aa7c8913-6fe7-486b-80bf-3a4305eb352f"
+                }
+            },
+            "ids": {
+                "lists": {
+                    "Lidl@A": "5655e0b4-a3f8-4450-8512-c7bbadfcfdd7",
+                    "Biedronka": "f3d6e6bb-f9f6-4335-897d-db9e053a3d7f",
+                    "Old": "6a5f0c96-8281-4c75-98b6-37035affe146",
+                    "Party": "6b77f308-3b70-409b-b89f-36c6b8566578",
+                    "Groceries": "a82b11da-fb09-420f-829a-87434927c8a4",
+                    "Garden": "2dfbdf56-ce5f-4bbc-86dd-6e8dab9cd1b8",
+                    "Lidl@B": "c39e734e-2aca-4db1-874b-5967138b286f"
+                },
+                "items": {
+                    "Lidl@A:apples": "fa149e08-3602-4150-88b4-d7fb19018f8a",
+                    "Biedronka:ziemniaki": "887ec317-146a-461a-9a73-7dc045385275",
+                    "Old:candles": "93f10005-f141-45fe-95d5-2a864ea684fe",
+                    "Party:chips": "673e81cd-26d8-468c-a432-268c99a224c7",
+                    "Lidl@B:coffee": "65d6fd70-a53a-4cdf-b309-1544975107d2",
+                    "Groceries:milk": "b16e184e-3a74-445f-b349-6b8180561a6f",
+                    "Party:lemonade": "4896f3a3-fc58-46a0-b24a-3868e5e0a1dc",
+                    "Lidl@A:cheese": "f75f60f8-f22a-43d6-a8d9-cfc47e6c39f4",
+                    "Lidl@B:tea": "be7f6562-8936-4c3a-bcb2-b341846b2e45",
+                    "Biedronka:cebula": "aff85c52-1569-41ea-b3f4-2c18229432fd",
+                    "Groceries:eggs": "a63b6207-7e0f-4f1e-8b57-8f9fd22c268d",
+                    "Lidl@B:sugar": "080d7a49-f53e-4e02-98df-4e2067f08d60",
+                    "Lidl@A:yogurt": "c5b1fe8e-b634-42cc-a890-3ef3203fa191",
+                    "Biedronka:jabłka": "cbb80d81-164d-4d01-9c54-b761e71c5b4c",
+                    "Groceries:bread": "ff3c1e0a-8144-4442-95ce-4fb5c2bf18ee",
+                    "Lidl@A:rice": "d550d97a-5a75-403b-8150-0929765b8561",
+                    "Groceries:Mleko 2%": "0b316ad3-27c2-400e-b4f2-80e787c96438",
+                    "Biedronka:śmietana": "9aa7880a-0cec-4816-a6c0-18e7b10ef20b",
+                    "Lidl@A:pasta": "9d201bb6-1d6f-40c3-a540-0fd0147559d6",
+                    "Lidl@A:tomatoes": "1125b300-d63f-41f0-8d5c-b0c6ed898139"
+                },
+                "invitations": {
+                    "Groceries": "b6a46a8b-1fc3-4424-a15d-834ef9a5f3e1",
+                    "Lidl@B": "46f3be58-6432-4eb2-91ed-43ba045b10b1",
+                    "Party": "435c8943-02cd-490a-a4d9-5e09ca315368",
+                    "Garden": "3da8e59e-5788-4628-abf4-595e67190ba5"
+                }
+            }
+        }
+    },
+    "calls": [
+        [
+            {
+                "name": "list_lists",
+                "input": {
+                    "bin": false,
+                    "query": "Groceries",
+                    "after": null
+                }
+            },
+            {
+                "name": "list_items",
+                "input": {
+                    "listId": "⟦L1⟧",
+                    "bin": false,
+                    "query": null,
+                    "after": null
+                }
+            }
+        ]
+    ],
+    "answers": []
+}

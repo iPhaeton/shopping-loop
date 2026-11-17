@@ -9,6 +9,7 @@
 9. Batch rename for lists
 10. Quotation marks for names
 11. Chat should answer in the app language
+12. Rate limits
 
 
 
