@@ -33,6 +33,15 @@ import { ITEM_ID, LIST_ID, MAX_IDS, MAX_TITLES } from './constants.ts';
  * items names each one's list from the map (request 6).
  */
 
+/**
+ * The list's and each item's handle come back as `handle`, not `id` (issue 14 in
+ * docs/chat-known-issues.md, the owner, 2026-11-17). Labelled an id, Haiku acted as if it had no
+ * titles: asked what is left on a list, it read the list three or four times, then asked the
+ * quarantined model for the titles or told the user they "didn't come through" (5 of 40 runs of
+ * `items-left-en` and `followup-tick-en`, label `baseline-after-issue-7`, prompt
+ * `4d60020ae54bd883`). Issue 7 showed that a result's label leads the model where prompt wording
+ * doesn't. Not yet measured. `list_lists` still labels its handles `id`.
+ */
 export const listItems: Tool<{ listId: string; bin: boolean; query: string | null; after: Page | null }> = {
   spec: {
     name: 'list_items',
@@ -40,8 +49,8 @@ export const listItems: Tool<{ listId: string; bin: boolean; query: string | nul
     description:
       "Reads one list's items, 100 per page, in the order the app shows them: live items by when " +
       'they were added, oldest first; the bin (`bin`: true) by when each item was deleted, newest ' +
-      'first. Returns { list: { id, role, deletedAt }, items: [{ id, done, createdAt, deletedAt, ' +
-      "exact }], next }; each `id` is a handle, to write in a reply to show the list's name or the " +
+      'first. Returns { list: { handle, role, deletedAt }, items: [{ handle, done, createdAt, deletedAt, ' +
+      "exact }], next }; write each `handle` in a reply to show the list's name or the " +
       "item's title, and `list` is only on the first page. `exact` comes only with a `query`: true " +
       'when the whole title is the query, ignoring case; false when the title only holds it, so the ' +
       'item may not be the one meant. `next` is null on the last page; otherwise pass it as `after` ' +
@@ -77,7 +86,8 @@ export const listItems: Tool<{ listId: string; bin: boolean; query: string | nul
           wrote: false,
         };
       }
-      content.list = list(one.data as MembershipRow, handles);
+      const { id: handle, ...rest } = list(one.data as MembershipRow, handles);
+      content.list = { handle, ...rest };
     }
 
     const search = query === null ? null : trimmed(query);

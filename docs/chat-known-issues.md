@@ -22,7 +22,8 @@ A few terms used below:
 
 Each issue lists what the user sees, how often it happened, why it happens as far as is known, and a
 possible fix. No fix below has been agreed, except issue 12's and issue 7's, which are built: the
-owner marked issue 12 fixed and issue 7 partially fixed. The owner accepted issues 1, 3, 5, 10 and 15
+owner marked issue 12 fixed and issue 7 partially fixed. Issue 14's fix is built too, on
+2026-11-17, and not yet measured. The owner accepted issues 1, 3, 5, 10 and 15
 on 2026-11-17: the chat keeps them as they are. The same day the owner postponed issues 4 and 6.
 The open issues come first, then the postponed ones, the fixed ones and the accepted ones, each group
 in number order.
@@ -321,6 +322,15 @@ line." 3 of the 5 runs read the same list 3 or 4 times in a row, with the same a
 asking or giving up, as if another read might bring the titles, though such repeated reads happen in
 runs that reply right too. Asking also marks every row it shows
 the quarantined model, so a later rename or delete of those items would wait for a card.
+
+**Fix tried, not yet measured.** On 2026-11-17 the owner had `list_items`' result relabelled: the
+list's handle and each item's handle now come back as `handle`, not `id`, and the description says
+"write each `handle` in a reply to show the list's name or the item's title"
+([tools/items/index.ts](../supabase/functions/chat/tools/items/index.ts)). The idea is issue 7's: a
+result's label led the model where prompt wording didn't. `list_lists` still labels its handles
+`id`, and the system prompt is unchanged. The fix is on prompt `6061db284e327ef6`. To measure it, run
+`items-left-en` and `followup-tick-en` 20 times each and compare them with the
+`baseline-after-issue-7` runs above.
 
 ## 16. A sort can fail over its date order
 

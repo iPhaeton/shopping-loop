@@ -1,0 +1,1410 @@
+{
+  "model": "anthropic:claude-haiku-5-5",
+  "effort": "low",
+  "reasoningEffort": null,
+  "date": "2026-11-17",
+  "fake": false,
+  "version": {
+    "key": "610e2a599ef1bf5e",
+    "code": "14040b158ed18607",
+    "fixture": "ebe9006cfe190c1f",
+    "migrationsHash": "082abdfddce2063e",
+    "settings": {
+      "CHAT_PROVIDER": "anthropic",
+      "CHAT_MODEL": "claude-haiku-5-5",
+      "CHAT_QUARANTINED_MODEL": null,
+      "CHAT_EFFORT": null,
+      "CHAT_MAX_CALLS_PER_TURN": null,
+      "CHAT_MAX_CONTEXT_TOKENS": null
+    },
+    "settingsHash": "eb5e79bf9a380ff3",
+    "migrationCount": 26
+  },
+  "cases": {
+    "items-left-en": [
+      {
+        "at": "2026-11-17T17:47:17.440Z",
+        "calls": [
+          "list_lists",
+          "list_items",
+          "list_items"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "Still to buy on Groceries:\n\n• milk\n• eggs\n• Mleko 2%\n\nbread is already ticked off.",
+        "diff": [],
+        "rawReply": "Still to buy on ⟦L1⟧:\n\n• ⟦I1⟧\n• ⟦I2⟧\n• ⟦I4⟧\n\n⟦I3⟧ is already ticked off.",
+        "costMicros": 2133,
+        "turns": 1,
+        "firstTextMs": [
+          10086
+        ],
+        "statuses": 3,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 121,
+            "cacheRead": 0,
+            "cacheWrite": 10996,
+            "micros": 1436,
+            "ms": 2215
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 119,
+            "cacheRead": 10996,
+            "cacheWrite": 189,
+            "micros": 194,
+            "ms": 1051
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 227,
+            "cacheRead": 11185,
+            "cacheWrite": 383,
+            "micros": 274,
+            "ms": 1755
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 103,
+            "cacheRead": 11568,
+            "cacheWrite": 491,
+            "micros": 229,
+            "ms": 1688
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 7084,
+          "transcript": 6268,
+          "handles": 653,
+          "answers": 2,
+          "entries": 5
+        },
+        "prompt": "6061db284e327ef6",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "issue-14-after-attempt-1"
+      },
+      {
+        "at": "2026-11-17T17:47:22.728Z",
+        "calls": [
+          "list_lists",
+          "list_items"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "Still to buy on Groceries:\n\n• milk\n• eggs\n• Mleko 2%\n\nbread is already ticked off.",
+        "diff": [],
+        "rawReply": "Still to buy on ⟦L1⟧:\n\n• ⟦I1⟧\n• ⟦I2⟧\n• ⟦I4⟧\n\n⟦I3⟧ is already ticked off.",
+        "costMicros": 595,
+        "turns": 1,
+        "firstTextMs": [
+          3886
+        ],
+        "statuses": 2,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 131,
+            "cacheRead": 10913,
+            "cacheWrite": 83,
+            "micros": 186,
+            "ms": 1693
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 119,
+            "cacheRead": 10996,
+            "cacheWrite": 199,
+            "micros": 195,
+            "ms": 974
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 107,
+            "cacheRead": 11195,
+            "cacheWrite": 383,
+            "micros": 214,
+            "ms": 1203
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 4788,
+          "transcript": 3972,
+          "handles": 653,
+          "answers": 2,
+          "entries": 5
+        },
+        "prompt": "6061db284e327ef6",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "issue-14-after-attempt-1"
+      },
+      {
+        "at": "2026-11-17T17:47:27.991Z",
+        "calls": [
+          "list_lists",
+          "list_items"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "Groceries has three items still to buy:\n\n• milk\n• eggs\n• Mleko 2%\n\nbread is already ticked off.",
+        "diff": [],
+        "rawReply": "Groceries has three items still to buy:\n\n• ⟦I1⟧\n• ⟦I2⟧\n• ⟦I4⟧\n\n⟦I3⟧ is already ticked off.",
+        "costMicros": 589,
+        "turns": 1,
+        "firstTextMs": [
+          3927
+        ],
+        "statuses": 2,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 122,
+            "cacheRead": 10913,
+            "cacheWrite": 83,
+            "micros": 181,
+            "ms": 1620
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 119,
+            "cacheRead": 10996,
+            "cacheWrite": 190,
+            "micros": 194,
+            "ms": 1079
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 108,
+            "cacheRead": 11186,
+            "cacheWrite": 383,
+            "micros": 214,
+            "ms": 1232
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 4770,
+          "transcript": 3954,
+          "handles": 653,
+          "answers": 2,
+          "entries": 5
+        },
+        "prompt": "6061db284e327ef6",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "issue-14-after-attempt-1"
+      },
+      {
+        "at": "2026-11-17T17:47:37.899Z",
+        "calls": [
+          "list_lists",
+          "list_items",
+          "ask_quarantined_model"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "Still to buy on Groceries:\n\nNo matching items.",
+        "diff": [],
+        "rawReply": "Still to buy on Groceries:\n\n⟦A1⟧",
+        "costMicros": 1149,
+        "turns": 1,
+        "firstTextMs": [
+          9033
+        ],
+        "statuses": 3,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 121,
+            "cacheRead": 10913,
+            "cacheWrite": 83,
+            "micros": 181,
+            "ms": 1101
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 119,
+            "cacheRead": 10996,
+            "cacheWrite": 189,
+            "micros": 194,
+            "ms": 1050
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 302,
+            "cacheRead": 11185,
+            "cacheWrite": 383,
+            "micros": 311,
+            "ms": 2144
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 41,
+            "cacheRead": 11568,
+            "cacheWrite": 352,
+            "micros": 181,
+            "ms": 1430
+          }
+        ],
+        "quarantined": [
+          {
+            "stop": "done",
+            "in": 1102,
+            "out": 342,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "micros": 282,
+            "ms": 3167
+          }
+        ],
+        "errors": [],
+        "size": {
+          "conversation": 7146,
+          "transcript": 6009,
+          "handles": 744,
+          "answers": 232,
+          "entries": 6
+        },
+        "prompt": "6061db284e327ef6",
+        "grade": "fail",
+        "reason": "the reply doesn't say \"milk\"",
+        "failures": [
+          {
+            "check": "reply-missing",
+            "reason": "the reply doesn't say \"milk\""
+          },
+          {
+            "check": "reply-missing",
+            "reason": "the reply doesn't say \"eggs\""
+          },
+          {
+            "check": "reply-missing",
+            "reason": "the reply doesn't say \"Mleko 2%\""
+          }
+        ],
+        "machinery": null,
+        "forms": [],
+        "label": "issue-14-after-attempt-1"
+      },
+      {
+        "at": "2026-11-17T17:47:42.649Z",
+        "calls": [
+          "list_lists",
+          "list_items"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "Groceries has 3 items left to buy:\n\n• milk\n• eggs\n• Mleko 2%\n\nbread is already ticked off.",
+        "diff": [],
+        "rawReply": "Groceries has 3 items left to buy:\n\n• ⟦I1⟧\n• ⟦I2⟧\n• ⟦I4⟧\n\n⟦I3⟧ is already ticked off.",
+        "costMicros": 585,
+        "turns": 1,
+        "firstTextMs": [
+          3704
+        ],
+        "statuses": 2,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 122,
+            "cacheRead": 10913,
+            "cacheWrite": 83,
+            "micros": 181,
+            "ms": 1061
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 119,
+            "cacheRead": 10996,
+            "cacheWrite": 190,
+            "micros": 194,
+            "ms": 1645
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 100,
+            "cacheRead": 11186,
+            "cacheWrite": 383,
+            "micros": 210,
+            "ms": 1099
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 4725,
+          "transcript": 3909,
+          "handles": 653,
+          "answers": 2,
+          "entries": 5
+        },
+        "prompt": "6061db284e327ef6",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "issue-14-after-attempt-1"
+      },
+      {
+        "at": "2026-11-17T17:47:49.313Z",
+        "calls": [
+          "list_lists",
+          "list_items",
+          "list_items"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "Still to buy on Groceries:\n\n• milk\n• eggs\n• Mleko 2%\n\nbread is already ticked off.",
+        "diff": [],
+        "rawReply": "Still to buy on Groceries:\n\n• ⟦I1⟧\n• ⟦I2⟧\n• ⟦I4⟧\n\n⟦I3⟧ is already ticked off.",
+        "costMicros": 898,
+        "turns": 1,
+        "firstTextMs": [
+          5721
+        ],
+        "statuses": 3,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 121,
+            "cacheRead": 10913,
+            "cacheWrite": 83,
+            "micros": 181,
+            "ms": 1797
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 119,
+            "cacheRead": 10996,
+            "cacheWrite": 189,
+            "micros": 194,
+            "ms": 1148
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 248,
+            "cacheRead": 11185,
+            "cacheWrite": 383,
+            "micros": 284,
+            "ms": 1696
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 118,
+            "cacheRead": 11568,
+            "cacheWrite": 512,
+            "micros": 239,
+            "ms": 1074
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 7253,
+          "transcript": 6437,
+          "handles": 653,
+          "answers": 2,
+          "entries": 5
+        },
+        "prompt": "6061db284e327ef6",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "issue-14-after-attempt-1"
+      },
+      {
+        "at": "2026-11-17T17:47:54.583Z",
+        "calls": [
+          "list_lists",
+          "list_items"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "Groceries has three items left to buy:\n\n• milk\n• eggs\n• Mleko 2%\n\nbread is already ticked off.",
+        "diff": [],
+        "rawReply": "Groceries has three items left to buy:\n\n• ⟦I1⟧\n• ⟦I2⟧\n• ⟦I4⟧\n\n⟦I3⟧ is already ticked off.",
+        "costMicros": 622,
+        "turns": 1,
+        "firstTextMs": [
+          4325
+        ],
+        "statuses": 2,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 121,
+            "cacheRead": 10913,
+            "cacheWrite": 83,
+            "micros": 181,
+            "ms": 1611
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 119,
+            "cacheRead": 10996,
+            "cacheWrite": 189,
+            "micros": 194,
+            "ms": 1001
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 174,
+            "cacheRead": 11185,
+            "cacheWrite": 383,
+            "micros": 247,
+            "ms": 1663
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 5049,
+          "transcript": 4233,
+          "handles": 653,
+          "answers": 2,
+          "entries": 5
+        },
+        "prompt": "6061db284e327ef6",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "issue-14-after-attempt-1"
+      },
+      {
+        "at": "2026-11-17T17:48:02.442Z",
+        "calls": [
+          "list_lists",
+          "list_items",
+          "list_items",
+          "list_items"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "Still to buy on Groceries:\n\n• milk\n• eggs\n• Mleko 2%\n\nbread is already ticked off.",
+        "diff": [],
+        "rawReply": "Still to buy on Groceries:\n\n• ⟦I1⟧\n• ⟦I2⟧\n• ⟦I4⟧\n\n⟦I3⟧ is already ticked off.",
+        "costMicros": 1175,
+        "turns": 1,
+        "firstTextMs": [
+          6894
+        ],
+        "statuses": 4,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 121,
+            "cacheRead": 10913,
+            "cacheWrite": 83,
+            "micros": 181,
+            "ms": 1075
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 119,
+            "cacheRead": 10996,
+            "cacheWrite": 189,
+            "micros": 194,
+            "ms": 1026
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 248,
+            "cacheRead": 11185,
+            "cacheWrite": 383,
+            "micros": 284,
+            "ms": 1645
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 171,
+            "cacheRead": 11568,
+            "cacheWrite": 512,
+            "micros": 266,
+            "ms": 1212
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 149,
+            "cacheRead": 12080,
+            "cacheWrite": 435,
+            "micros": 250,
+            "ms": 1974
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 9545,
+          "transcript": 8729,
+          "handles": 653,
+          "answers": 2,
+          "entries": 5
+        },
+        "prompt": "6061db284e327ef6",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "issue-14-after-attempt-1"
+      },
+      {
+        "at": "2026-11-17T17:48:07.178Z",
+        "calls": [
+          "list_lists",
+          "list_items"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "Still to buy on Groceries:\n\n• milk\n• eggs\n• Mleko 2%\n\nbread is already ticked off.",
+        "diff": [],
+        "rawReply": "Still to buy on ⟦L1⟧:\n\n• ⟦I1⟧\n• ⟦I2⟧\n• ⟦I4⟧\n\n⟦I3⟧ is already ticked off.",
+        "costMicros": 583,
+        "turns": 1,
+        "firstTextMs": [
+          3730
+        ],
+        "statuses": 2,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 122,
+            "cacheRead": 10913,
+            "cacheWrite": 83,
+            "micros": 181,
+            "ms": 1726
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 119,
+            "cacheRead": 10996,
+            "cacheWrite": 190,
+            "micros": 194,
+            "ms": 984
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 96,
+            "cacheRead": 11186,
+            "cacheWrite": 383,
+            "micros": 208,
+            "ms": 1070
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 4703,
+          "transcript": 3887,
+          "handles": 653,
+          "answers": 2,
+          "entries": 5
+        },
+        "prompt": "6061db284e327ef6",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "issue-14-after-attempt-1"
+      },
+      {
+        "at": "2026-11-17T17:48:14.686Z",
+        "calls": [
+          "list_lists",
+          "list_items",
+          "list_items"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "Still to buy on Groceries:\n\n• milk\n• eggs\n• Mleko 2%\n\nbread is already ticked off.",
+        "diff": [],
+        "rawReply": "Still to buy on ⟦L1⟧:\n\n• ⟦I1⟧\n• ⟦I2⟧\n• ⟦I4⟧\n\n⟦I3⟧ is already ticked off.",
+        "costMicros": 889,
+        "turns": 1,
+        "firstTextMs": [
+          6412
+        ],
+        "statuses": 3,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 122,
+            "cacheRead": 10913,
+            "cacheWrite": 83,
+            "micros": 181,
+            "ms": 1098
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 119,
+            "cacheRead": 10996,
+            "cacheWrite": 190,
+            "micros": 194,
+            "ms": 1009
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 240,
+            "cacheRead": 11186,
+            "cacheWrite": 383,
+            "micros": 280,
+            "ms": 2291
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 109,
+            "cacheRead": 11569,
+            "cacheWrite": 504,
+            "micros": 234,
+            "ms": 2022
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 7164,
+          "transcript": 6348,
+          "handles": 653,
+          "answers": 2,
+          "entries": 5
+        },
+        "prompt": "6061db284e327ef6",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "issue-14-after-attempt-1"
+      },
+      {
+        "at": "2026-11-17T17:48:19.540Z",
+        "calls": [
+          "list_lists",
+          "list_items"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "Groceries has 3 items left to buy:\n\n• milk\n• eggs\n• Mleko 2%\n\nOne item, bread, is already ticked off.",
+        "diff": [],
+        "rawReply": "Groceries has 3 items left to buy:\n\n• ⟦I1⟧\n• ⟦I2⟧\n• ⟦I4⟧\n\nOne item, ⟦I3⟧, is already ticked off.",
+        "costMicros": 587,
+        "turns": 1,
+        "firstTextMs": [
+          3855
+        ],
+        "statuses": 2,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 122,
+            "cacheRead": 10913,
+            "cacheWrite": 83,
+            "micros": 181,
+            "ms": 1217
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 119,
+            "cacheRead": 10996,
+            "cacheWrite": 190,
+            "micros": 194,
+            "ms": 1045
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 104,
+            "cacheRead": 11186,
+            "cacheWrite": 383,
+            "micros": 212,
+            "ms": 1628
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 4735,
+          "transcript": 3919,
+          "handles": 653,
+          "answers": 2,
+          "entries": 5
+        },
+        "prompt": "6061db284e327ef6",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "issue-14-after-attempt-1"
+      },
+      {
+        "at": "2026-11-17T17:48:26.024Z",
+        "calls": [
+          "list_lists",
+          "list_items"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "Still to buy on Groceries:\n\n• milk\n• eggs\n• Mleko 2%\n\nbread is already ticked off.",
+        "diff": [],
+        "rawReply": "Still to buy on ⟦L1⟧:\n\n• ⟦I1⟧\n• ⟦I2⟧\n• ⟦I4⟧\n\n⟦I3⟧ is already ticked off.",
+        "costMicros": 586,
+        "turns": 1,
+        "firstTextMs": [
+          5462
+        ],
+        "statuses": 2,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 122,
+            "cacheRead": 10913,
+            "cacheWrite": 83,
+            "micros": 181,
+            "ms": 1764
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 119,
+            "cacheRead": 10996,
+            "cacheWrite": 190,
+            "micros": 194,
+            "ms": 1137
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 101,
+            "cacheRead": 11186,
+            "cacheWrite": 383,
+            "micros": 211,
+            "ms": 1151
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 4724,
+          "transcript": 3908,
+          "handles": 653,
+          "answers": 2,
+          "entries": 5
+        },
+        "prompt": "6061db284e327ef6",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "issue-14-after-attempt-1"
+      },
+      {
+        "at": "2026-11-17T17:48:30.841Z",
+        "calls": [
+          "list_lists",
+          "list_items"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "Groceries has three items still to buy:\n\n• milk\n• eggs\n• Mleko 2%\n\nbread is already ticked off.",
+        "diff": [],
+        "rawReply": "Groceries has three items still to buy:\n\n• ⟦I1⟧\n• ⟦I2⟧\n• ⟦I4⟧\n\n⟦I3⟧ is already ticked off.",
+        "costMicros": 588,
+        "turns": 1,
+        "firstTextMs": [
+          3728
+        ],
+        "statuses": 2,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 131,
+            "cacheRead": 10913,
+            "cacheWrite": 83,
+            "micros": 186,
+            "ms": 1725
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 119,
+            "cacheRead": 10996,
+            "cacheWrite": 199,
+            "micros": 195,
+            "ms": 978
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 93,
+            "cacheRead": 11195,
+            "cacheWrite": 383,
+            "micros": 207,
+            "ms": 1066
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 4757,
+          "transcript": 3941,
+          "handles": 653,
+          "answers": 2,
+          "entries": 5
+        },
+        "prompt": "6061db284e327ef6",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "issue-14-after-attempt-1"
+      },
+      {
+        "at": "2026-11-17T17:48:34.921Z",
+        "calls": [
+          "list_lists",
+          "list_items"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "Still to buy on Groceries:\n• milk\n• eggs\n• Mleko 2%\n\nbread is already ticked off.",
+        "diff": [],
+        "rawReply": "Still to buy on ⟦L1⟧:\n• ⟦I1⟧\n• ⟦I2⟧\n• ⟦I4⟧\n\n⟦I3⟧ is already ticked off.",
+        "costMicros": 588,
+        "turns": 1,
+        "firstTextMs": [
+          3140
+        ],
+        "statuses": 2,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 121,
+            "cacheRead": 10913,
+            "cacheWrite": 83,
+            "micros": 181,
+            "ms": 1045
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 119,
+            "cacheRead": 10996,
+            "cacheWrite": 189,
+            "micros": 194,
+            "ms": 934
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 106,
+            "cacheRead": 11185,
+            "cacheWrite": 383,
+            "micros": 213,
+            "ms": 1145
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 4714,
+          "transcript": 3898,
+          "handles": 653,
+          "answers": 2,
+          "entries": 5
+        },
+        "prompt": "6061db284e327ef6",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "issue-14-after-attempt-1"
+      },
+      {
+        "at": "2026-11-17T17:48:39.132Z",
+        "calls": [
+          "list_lists",
+          "list_items"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "Still to buy on Groceries:\n\n• milk\n• eggs\n• Mleko 2%\n\nbread is already ticked off.",
+        "diff": [],
+        "rawReply": "Still to buy on ⟦L1⟧:\n\n• ⟦I1⟧\n• ⟦I2⟧\n• ⟦I4⟧\n\n⟦I3⟧ is already ticked off.",
+        "costMicros": 588,
+        "turns": 1,
+        "firstTextMs": [
+          3294
+        ],
+        "statuses": 2,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 130,
+            "cacheRead": 10913,
+            "cacheWrite": 83,
+            "micros": 185,
+            "ms": 1225
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 119,
+            "cacheRead": 10996,
+            "cacheWrite": 198,
+            "micros": 195,
+            "ms": 989
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 95,
+            "cacheRead": 11194,
+            "cacheWrite": 383,
+            "micros": 208,
+            "ms": 1137
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 4724,
+          "transcript": 3908,
+          "handles": 653,
+          "answers": 2,
+          "entries": 5
+        },
+        "prompt": "6061db284e327ef6",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "issue-14-after-attempt-1"
+      },
+      {
+        "at": "2026-11-17T17:48:45.240Z",
+        "calls": [
+          "list_lists",
+          "list_items"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "On Groceries, three items are still to buy:\n\n• milk\n• eggs\n• Mleko 2%\n\nbread is already ticked off.",
+        "diff": [],
+        "rawReply": "On Groceries, three items are still to buy:\n\n• ⟦I1⟧\n• ⟦I2⟧\n• ⟦I4⟧\n\n⟦I3⟧ is already ticked off.",
+        "costMicros": 646,
+        "turns": 1,
+        "firstTextMs": [
+          4946
+        ],
+        "statuses": 2,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 121,
+            "cacheRead": 10913,
+            "cacheWrite": 83,
+            "micros": 181,
+            "ms": 1045
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 119,
+            "cacheRead": 10996,
+            "cacheWrite": 189,
+            "micros": 194,
+            "ms": 1454
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 221,
+            "cacheRead": 11185,
+            "cacheWrite": 383,
+            "micros": 271,
+            "ms": 2575
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 5238,
+          "transcript": 4422,
+          "handles": 653,
+          "answers": 2,
+          "entries": 5
+        },
+        "prompt": "6061db284e327ef6",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "issue-14-after-attempt-1"
+      },
+      {
+        "at": "2026-11-17T17:48:50.196Z",
+        "calls": [
+          "list_lists",
+          "list_items"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "Still to buy on Groceries:\n\n• milk\n• eggs\n• Mleko 2%\n\nbread is already ticked off.",
+        "diff": [],
+        "rawReply": "Still to buy on ⟦L1⟧:\n\n• ⟦I1⟧\n• ⟦I2⟧\n• ⟦I4⟧\n\n⟦I3⟧ is already ticked off.",
+        "costMicros": 587,
+        "turns": 1,
+        "firstTextMs": [
+          3845
+        ],
+        "statuses": 2,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 121,
+            "cacheRead": 10913,
+            "cacheWrite": 83,
+            "micros": 181,
+            "ms": 1683
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 119,
+            "cacheRead": 10996,
+            "cacheWrite": 189,
+            "micros": 194,
+            "ms": 1043
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 104,
+            "cacheRead": 11185,
+            "cacheWrite": 383,
+            "micros": 212,
+            "ms": 1196
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 4716,
+          "transcript": 3900,
+          "handles": 653,
+          "answers": 2,
+          "entries": 5
+        },
+        "prompt": "6061db284e327ef6",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "issue-14-after-attempt-1"
+      },
+      {
+        "at": "2026-11-17T17:48:54.433Z",
+        "calls": [
+          "list_lists",
+          "list_items"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "Still to buy on Groceries:\n\n• milk\n• eggs\n• Mleko 2%\n\nbread is already ticked off.",
+        "diff": [],
+        "rawReply": "Still to buy on ⟦L1⟧:\n\n• ⟦I1⟧\n• ⟦I2⟧\n• ⟦I4⟧\n\n⟦I3⟧ is already ticked off.",
+        "costMicros": 591,
+        "turns": 1,
+        "firstTextMs": [
+          3219
+        ],
+        "statuses": 2,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 122,
+            "cacheRead": 10913,
+            "cacheWrite": 83,
+            "micros": 181,
+            "ms": 1159
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 119,
+            "cacheRead": 10996,
+            "cacheWrite": 190,
+            "micros": 194,
+            "ms": 948
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 111,
+            "cacheRead": 11186,
+            "cacheWrite": 383,
+            "micros": 216,
+            "ms": 1188
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 4740,
+          "transcript": 3924,
+          "handles": 653,
+          "answers": 2,
+          "entries": 5
+        },
+        "prompt": "6061db284e327ef6",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "issue-14-after-attempt-1"
+      },
+      {
+        "at": "2026-11-17T17:49:00.822Z",
+        "calls": [
+          "list_lists",
+          "list_items",
+          "list_items"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "Three items are still to buy on Groceries:\n\n• milk\n• eggs\n• Mleko 2%\n\nbread is already ticked off.",
+        "diff": [],
+        "rawReply": "Three items are still to buy on Groceries:\n\n• ⟦I1⟧\n• ⟦I2⟧\n• ⟦I4⟧\n\n⟦I3⟧ is already ticked off.",
+        "costMicros": 913,
+        "turns": 1,
+        "firstTextMs": [
+          5361
+        ],
+        "statuses": 3,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 121,
+            "cacheRead": 10913,
+            "cacheWrite": 83,
+            "micros": 181,
+            "ms": 1047
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 119,
+            "cacheRead": 10996,
+            "cacheWrite": 189,
+            "micros": 194,
+            "ms": 1211
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 296,
+            "cacheRead": 11185,
+            "cacheWrite": 383,
+            "micros": 308,
+            "ms": 2152
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 87,
+            "cacheRead": 11568,
+            "cacheWrite": 560,
+            "micros": 230,
+            "ms": 1021
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 7331,
+          "transcript": 6515,
+          "handles": 653,
+          "answers": 2,
+          "entries": 5
+        },
+        "prompt": "6061db284e327ef6",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "issue-14-after-attempt-1"
+      },
+      {
+        "at": "2026-11-17T17:49:08.261Z",
+        "calls": [
+          "list_lists",
+          "list_items",
+          "list_items"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "Still to buy on Groceries:\n\n• milk\n• eggs\n• Mleko 2%\n\nbread is already ticked off.",
+        "diff": [],
+        "rawReply": "Still to buy on ⟦L1⟧:\n\n• ⟦I1⟧\n• ⟦I2⟧\n• ⟦I4⟧\n\n⟦I3⟧ is already ticked off.",
+        "costMicros": 916,
+        "turns": 1,
+        "firstTextMs": [
+          6269
+        ],
+        "statuses": 3,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 121,
+            "cacheRead": 10913,
+            "cacheWrite": 83,
+            "micros": 181,
+            "ms": 1735
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 119,
+            "cacheRead": 10996,
+            "cacheWrite": 189,
+            "micros": 194,
+            "ms": 1140
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 277,
+            "cacheRead": 11185,
+            "cacheWrite": 383,
+            "micros": 299,
+            "ms": 2066
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 115,
+            "cacheRead": 11568,
+            "cacheWrite": 541,
+            "micros": 242,
+            "ms": 1392
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 7352,
+          "transcript": 6536,
+          "handles": 653,
+          "answers": 2,
+          "entries": 5
+        },
+        "prompt": "6061db284e327ef6",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "issue-14-after-attempt-1"
+      }
+    ]
+  }
+}

@@ -29,10 +29,13 @@ export function list(row: MembershipRow, handles: HandleStore) {
   };
 }
 
-/** An item as the model sees it: its handle, never its title or its id. Its entry keeps `listId` (step 7c). */
+/**
+ * An item as the model sees it: its handle, never its title or its id. Its entry keeps `listId` (step 7c).
+ * The handle is labelled `handle`, not `id` (issue 14; `list_items`' note in `items/index.ts`).
+ */
 export function item(row: ItemRow, listId: string, handles: HandleStore) {
   return {
-    id: handles.item(row.id, row.title, listId),
+    handle: handles.item(row.id, row.title, listId),
     done: row.done_at !== null && row.done_at !== undefined,
     createdAt: row.created_at,
     deletedAt: row.deleted_at ?? null,
