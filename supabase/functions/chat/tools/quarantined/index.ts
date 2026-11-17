@@ -13,7 +13,6 @@ import {
   QUARANTINED_PROMPT,
   REFUSED_ROW,
   REREAD_CHUNK,
-  ROW_LETTERS,
 } from './constants.ts';
 import type { CheckedAnswer, RefusedAnswer, Reread, ShownRow } from './types.ts';
 
@@ -138,7 +137,8 @@ function inputProblem(question: string, rows: string[]): string | null {
   for (const [index, row] of rows.entries()) {
     const key = HANDLE_KEY.exec(row);
     if (!key) return `rows[${index}] must be a handle from a tool result, such as ⟦I1⟧`;
-    if (!ROW_LETTERS.includes(key[1])) return `rows[${index}] is ${row}: ${REFUSED_ROW[key[1]]}`;
+    const reason = REFUSED_ROW[letterOf(row)];
+    if (reason !== null) return `rows[${index}] is ${row}: ${reason}`;
   }
   if (question.trim() === '' || Array.from(question).length > MAX_QUESTION_CHARS) {
     return `question must hold 1 to ${MAX_QUESTION_CHARS} characters`;

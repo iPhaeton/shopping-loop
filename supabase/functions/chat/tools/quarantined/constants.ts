@@ -1,3 +1,4 @@
+import type { Letter } from '../handles/types.ts';
 import type { JsonSchema } from '../schema/types.ts';
 
 /**
@@ -77,14 +78,24 @@ export const MAX_NUMBERED = 300;
  */
 export const REREAD_CHUNK = 100;
 
-/** The letters `rows` takes: lists, items, people, email addresses and earlier answers. */
-export const ROW_LETTERS: readonly string[] = ['L', 'I', 'P', 'E', 'A'];
-
-/** Why `rows` refuses the other letters, for the model. */
-export const REFUSED_ROW: Record<string, string> = {
+/**
+ * Why `rows` refuses a letter, for the model, or null for the letters it takes: lists, items, people,
+ * email addresses and earlier answers. Keyed by every letter, as `READ_WITH` is, so a new letter fails
+ * the typecheck until it is given a reason or taken. A former name (`F`, step 7d) had none until
+ * 2026-11-17: the table predated it, and the model read "rows[0] is ⟦F1⟧: undefined" (2 of 2,883
+ * stored eval runs, both `items-typos-changes-en`, asking to show what a confirmed rename changed).
+ * It is refused because the tool re-reads every row from the database, and a former name has no row.
+ */
+export const REFUSED_ROW: Record<Letter, string | null> = {
+  L: null,
+  I: null,
+  P: null,
+  E: null,
+  A: null,
   V: "an invitation has no text of its own: pass its list's and its person's handles",
   N: 'a next handle names a page, not a row',
   T: "a row text travels with the answer that holds it: pass that answer's handle",
+  F: 'a former name has no row to read: write its handle in the reply to show the name before the change',
 };
 
 /** What the main model reads when no answer came back. */

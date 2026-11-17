@@ -90,6 +90,7 @@ describe('its input', () => {
     ['an invitation', ['⟦V1⟧'], 'rows[0] is ⟦V1⟧: an invitation has no text of its own'],
     ['a next', ['⟦I1⟧', '⟦N1⟧'], 'rows[1] is ⟦N1⟧: a next handle names a page, not a row'],
     ['a row text', ['⟦T1⟧'], 'rows[0] is ⟦T1⟧: a row text travels with the answer that holds it'],
+    ['a former name', ['⟦F1⟧'], 'rows[0] is ⟦F1⟧: a former name has no row to read'],
     ['no handle', ['flour'], 'rows[0] must be a handle from a tool result'],
     ['no rows', [], `rows must hold 1 to ${MAX_ROWS} handles`],
     ['too many rows', Array.from({ length: MAX_ROWS + 1 }, () => '⟦I1⟧'), `rows must hold 1 to ${MAX_ROWS} handles`],
