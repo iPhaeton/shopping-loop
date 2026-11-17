@@ -6,7 +6,7 @@ status: current
 tags: [chat, edge-functions, injection, handles, step-7a]
 sources: [ai/tasks/36-ai-chat/implementation-log-step-7a.md, ai/tasks/36-ai-chat/implementation-log-step-7d.md, supabase/functions/chat/tools/items/index.ts, supabase/functions/chat/tools/lists/index.ts, ai/tasks/36-ai-chat/description-step-7a.md, supabase/functions/chat/tools/handles/HandleMap.ts, supabase/functions/chat/tools/handles/ReplySwap.ts, supabase/functions/chat/tools/handles/index.ts, supabase/functions/chat/tools/handles/constants.ts, supabase/functions/chat/tools/Resolver.ts, supabase/functions/chat/tools/index.ts, supabase/functions/chat/protocol/index.ts, supabase/functions/chat/protocol/constants.ts, docs/chat-known-issues.md]
 last_verified: 2026-11-17
-verify: grep -q "former: 'F'" supabase/functions/chat/tools/handles/constants.ts && grep -q 'MAX_ENTRIES = 2000' supabase/functions/chat/tools/handles/constants.ts && grep -q 'MAX_HANDLE_BYTES = 300_000' supabase/functions/chat/tools/handles/constants.ts && grep -q 'MAX_CONVERSATION_BYTES = 900_000' supabase/functions/chat/protocol/constants.ts && grep -q "handles === null) return 'conversation_outdated'" supabase/functions/chat/protocol/index.ts && grep -q 'parseMemory' supabase/functions/chat/protocol/index.ts && test -f supabase/functions/chat/tools/handles/ReplySwap.ts
+verify: grep -q "former: 'F'" supabase/functions/chat/tools/handles/constants.ts && grep -q 'MAX_ENTRIES = 2000' supabase/functions/chat/tools/handles/constants.ts && grep -q 'MAX_HANDLE_BYTES = 300_000' supabase/functions/chat/tools/handles/constants.ts && grep -q 'MAX_CONVERSATION_BYTES = 900_000' supabase/functions/chat/protocol/constants.ts && grep -q "handles === null) return 'conversation_outdated'" supabase/functions/chat/protocol/index.ts && grep -q 'parseMemory' supabase/functions/chat/protocol/index.ts && test -f supabase/functions/chat/tools/handles/ReplySwap.ts && grep -q 'handle, name: handle, id: handle' supabase/functions/chat/tools/items/index.ts && grep -q 'name: handle,' supabase/functions/chat/tools/tool/index.ts
 related: [chat-quarantined-model-reads-typed-text-the-main-model-never-sees, chat-marks-make-a-call-wait-for-a-card, chat-confirmation-cards-name-only-what-was-read, chat-open-list-name-poses-as-system-text, chat-eval-is-the-owners-paid-run, chat-runs-as-the-caller-conversation-on-the-device]
 indexed: false
 ---
@@ -63,7 +63,12 @@ field's name steers what the model takes a handle for**, more than the prompt do
 what it shows, in the system prompt's word for it. `newTitle` and `formerTitle` failed 17 of 20 where
 `newName` and `formerName` failed 2 of 40. Moving a renamed row to a new handle, so the one the model
 passed in keeps the old name, was dropped (the owner, 2026-11-17): the model goes on writing that
-handle for the row. Issue 7 in `docs/chat-known-issues.md` holds the figures.
+handle for the row. Issue 7 in `docs/chat-known-issues.md` holds the figures. Issue 14 is the same
+lesson: `list_items` gives the list's and each item's handle three times, as `handle`, `name` and
+`id` (the owner, 2026-11-17, marked fixed). Labelled `id` alone, Haiku re-read the list and asked the
+quarantined model for titles it had, or said they were missing, in 5 of 40 runs; `handle` alone, 1 of
+20; all three, 0 of 40, and 1 of 40 re-read the list against 23. The three are not redundant: don't
+fold them back into one. `list_lists` still says `id`.
 
 **Gotcha.** A list's handle moves to the end of the map only when the list itself is read again. Paging
 its items past page 1 does not, so about 1,600 newer rows drop it.

@@ -34,13 +34,18 @@ import { ITEM_ID, LIST_ID, MAX_IDS, MAX_TITLES } from './constants.ts';
  */
 
 /**
- * The list's and each item's handle come back as `handle`, not `id` (issue 14 in
- * docs/chat-known-issues.md, the owner, 2026-11-17). Labelled an id, Haiku acted as if it had no
+ * The list's and each item's handle come back three times, as `handle`, `name` and `id` (issue 14 in
+ * docs/chat-known-issues.md, the owner, 2026-11-17). Labelled only an id, Haiku acted as if it had no
  * titles: asked what is left on a list, it read the list three or four times, then asked the
  * quarantined model for the titles or told the user they "didn't come through" (5 of 40 runs of
  * `items-left-en` and `followup-tick-en`, label `baseline-after-issue-7`, prompt
  * `4d60020ae54bd883`). Issue 7 showed that a result's label leads the model where prompt wording
- * doesn't. Not yet measured. `list_lists` still labels its handles `id`.
+ * doesn't. The owner's first try, `handle` alone in place of `id` (prompt `6061db284e327ef6`, label
+ * `issue-14-after-attempt-1`), was run on `items-left-en` only: 1 of 20 runs still asked the
+ * quarantined model, and failed. The second, these three labels (prompt `934adde8fa4718a3`, label
+ * `issue-14-after-attempt-2`), fixed it: 0 of 40 runs of the two cases asked or gave up, and 1 of 40
+ * read the list twice, against 23 of the baseline's 40 that re-read it. `list_lists` still labels
+ * its handles `id`.
  */
 export const listItems: Tool<{ listId: string; bin: boolean; query: string | null; after: Page | null }> = {
   spec: {
@@ -49,9 +54,10 @@ export const listItems: Tool<{ listId: string; bin: boolean; query: string | nul
     description:
       "Reads one list's items, 100 per page, in the order the app shows them: live items by when " +
       'they were added, oldest first; the bin (`bin`: true) by when each item was deleted, newest ' +
-      'first. Returns { list: { handle, role, deletedAt }, items: [{ handle, done, createdAt, deletedAt, ' +
-      "exact }], next }; write each `handle` in a reply to show the list's name or the " +
-      "item's title, and `list` is only on the first page. `exact` comes only with a `query`: true " +
+      'first. Returns { list: { handle, name, id, role, deletedAt }, items: [{ handle, name, id, done, ' +
+      'createdAt, deletedAt, exact }], next }; `handle`, `name` and `id` each hold the same handle: ' +
+      "write it in a reply to show the list's name or the item's title, and `list` is only on the " +
+      "first page. `exact` comes only with a `query`: true " +
       'when the whole title is the query, ignoring case; false when the title only holds it, so the ' +
       'item may not be the one meant. `next` is null on the last page; otherwise pass it as `after` ' +
       'to read the next page.',
@@ -87,7 +93,7 @@ export const listItems: Tool<{ listId: string; bin: boolean; query: string | nul
         };
       }
       const { id: handle, ...rest } = list(one.data as MembershipRow, handles);
-      content.list = { handle, ...rest };
+      content.list = { handle, name: handle, id: handle, ...rest };
     }
 
     const search = query === null ? null : trimmed(query);

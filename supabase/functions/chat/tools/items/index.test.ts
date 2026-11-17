@@ -83,10 +83,26 @@ describe('list_items', () => {
 
     expect(db.itemPage).toHaveBeenCalledWith(DB, LIST, 'live', null, '%milk%');
     expect(result.content).toEqual({
-      list: { handle: '⟦L1⟧', role: 'writer', deletedAt: null },
+      list: { handle: '⟦L1⟧', name: '⟦L1⟧', id: '⟦L1⟧', role: 'writer', deletedAt: null },
       items: [
-        { handle: '⟦I1⟧', done: false, createdAt: itemRow(0).created_at, deletedAt: null, exact: false },
-        { handle: '⟦I2⟧', done: true, createdAt: itemRow(1).created_at, deletedAt: null, exact: false },
+        {
+          handle: '⟦I1⟧',
+          name: '⟦I1⟧',
+          id: '⟦I1⟧',
+          done: false,
+          createdAt: itemRow(0).created_at,
+          deletedAt: null,
+          exact: false,
+        },
+        {
+          handle: '⟦I2⟧',
+          name: '⟦I2⟧',
+          id: '⟦I2⟧',
+          done: true,
+          createdAt: itemRow(1).created_at,
+          deletedAt: null,
+          exact: false,
+        },
       ],
       next: null,
     });
