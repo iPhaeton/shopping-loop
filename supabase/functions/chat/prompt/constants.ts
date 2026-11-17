@@ -96,10 +96,12 @@
  * `issue-7-before`, prompt `e4859cc4db53fd2b`). Four wordings of the line ("Important: If you want to
  * tell a name how it was before the change, use the F handle, …") failed in 4 of 4, 5 of 10, 0 of 10
  * and 5 of 30 runs (labels `issue-7-after-attempt-1` to `-4`), and 10 runs could not rank them. Code
- * did what wording could not: `rename_item`'s result names the item's handle `newName`, not `itemId`
- * (its note in `tools/items/index.ts`), and with that alone the case failed in 0 of 20 runs
- * (`issue-7-after-attempt-6`, prompt `102bdadc1c6499e7`). The line added nothing beside it (1 of 10,
- * attempt 5), and while it stood, more replies typed the list's name for its handle ("On Groceries":
+ * did what wording could not: `rename_item`'s result names the item's handle `newName`, not `itemId`,
+ * and its description says what `formerName` shows in a sentence of its own (its note in
+ * `tools/items/index.ts`). With the label alone the case failed in 4 of 60 runs (attempts 6 and 8),
+ * and with the sentence in 0 of 60 (`issue-7-after-attempt-9`, prompt `4d60020ae54bd883`); the owner
+ * marked issue 7 fixed on 2026-11-17. The line added nothing beside the label (1 of 10, attempt 5),
+ * and while it stood, more replies typed the list's name for its handle ("On Groceries":
  * 9 of 50 runs, against 1 of 30 without it). So the rule keeps only its clause "never write the row's
  * handle for its old name"; don't add the line back.
  *

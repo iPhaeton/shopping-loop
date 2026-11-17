@@ -159,7 +159,7 @@ export const renameItemTool: Tool<{ renames: { itemId: string; name: string }[] 
     description:
       `Renames 1 to ${MAX_TITLES} items, in the order given: rename several items in one call. Returns ` +
       'one result per item: [{ newName, formerName, status, code, message }]. `newName` is the item\'s handle. ' +
-      'Once a rename is applied, it shows the new name and `formerName`, a handle, the name before it; ' +
+      'Once a rename is applied, it shows the new name. `formerName` is the item\'s handle, it shows the name before the change; ' +
       'otherwise it shows the name unchanged and `formerName` is null.',
     inputSchema: {
       type: 'object',
@@ -197,14 +197,16 @@ export const renameItemTool: Tool<{ renames: { itemId: string; name: string }[] 
     if ('lookUp' in listed) return listed;
     return waitFor('rename_item', { items: listed.items, texts: renames.map(({ name }) => trimmed(name) as string) });
   },
-  // The item's handle comes back as `newName`, not `itemId` (issue 7 in docs/chat-known-issues.md, the
-  // owner, 2026-11-16). Labelled an id, Haiku took it for the item as it was and wrote "⟦I1⟧ is now
-  // called free-range eggs", shown with the new title twice: 12 of 16 runs of `items-rename-en`, and
-  // still 5 of 30 under a prompt line against it, since taken out. With only this label changed, 0 of
-  // 20 (`issue-7-after-attempt-6`; 9 of 10 just before, p = 0.0000007). The list rename, whose result
-  // labels no row's handle as an id, never did it (0 of 36 runs of `lists-rename-en`). Nor did the
-  // batch rename, with this same result before the change, but its new titles are the quarantined
-  // model's handles, which leave no typed title to write. `formerName` matches `rename_list`'s.
+  // The item's handle comes back as `newName`, not `itemId` (issue 7 in docs/chat-known-issues.md, fixed
+  // 2026-11-17). Labelled an id, Haiku took it for the item as it was and wrote "⟦I1⟧ is now called
+  // free-range eggs", shown with the new name twice: 12 of 16 runs of `items-rename-en`, and still 5 of
+  // 30 under a prompt line against it, since taken out. Labelled `newName`, 4 of 60; with the
+  // description's sentence on `formerName` standing alone, 0 of 60 (`issue-7-after-attempt-9`). That
+  // sentence is worded as measured, though `formerName` is a former name's handle, not the item's:
+  // rewording it is a prompt change, to be measured again. The fields and the input use the system
+  // prompt's word, "name": labelled `newTitle` and `formerTitle`, 17 of 20 failed. The list rename,
+  // whose result labels no row's handle as an id, never did it (0 of 36 runs of `lists-rename-en`).
+  // `formerName` matches `rename_list`'s.
   async run({ renames }, { db, handles }, raw) {
     const said = (raw as { renames: { itemId: string }[] }).renames;
     const results = [];

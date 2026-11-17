@@ -55,10 +55,15 @@ list with no card by renaming it and then writing its `F`). A prompt sentence al
 model back; the handle did at first: 12 of 12 rename replies wrote "⟦F1⟧ is now called ⟦I1⟧" (four
 cases ×3, Haiku 5.5, prompt `39d4b659`, 2026-11-13). It did not hold in `items-rename-en`, which later
 wrote the item's handle for the old name in most runs. Since 2026-11-16 (the owner) `rename_item`'s
-result labels the item's handle `newName`, not `itemId` (`[{ newName, formerName, … }]`), and that
-label alone stopped it, where four wordings of a prompt line repeating the rule had not; the line was
-taken out. **A result field's name steers what the model takes a handle for**, more than the prompt
-does: name a handle by what it shows. Issue 7 in `docs/chat-known-issues.md` holds the figures.
+result labels the item's handle `newName`, not `itemId` (`[{ newName, formerName, … }]`), which made
+it rare (4 of 60), where four wordings of a prompt line repeating the rule had not; the line was taken
+out. Since 2026-11-17 its input takes the new text as `name`, and its description says what
+`formerName` shows in a sentence of its own: 0 of 60, and the owner marked issue 7 fixed. **A result
+field's name steers what the model takes a handle for**, more than the prompt does: name a handle by
+what it shows, in the system prompt's word for it. `newTitle` and `formerTitle` failed 17 of 20 where
+`newName` and `formerName` failed 2 of 40. Moving a renamed row to a new handle, so the one the model
+passed in keeps the old name, was dropped (the owner, 2026-11-17): the model goes on writing that
+handle for the row. Issue 7 in `docs/chat-known-issues.md` holds the figures.
 
 **Gotcha.** A list's handle moves to the end of the map only when the list itself is read again. Paging
 its items past page 1 does not, so about 1,600 newer rows drop it.
