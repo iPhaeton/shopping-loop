@@ -233,7 +233,7 @@ describe('resolve', () => {
   });
 
   it('refuses an unknown handle in text with look_up_first', () => {
-    expect(refused('rename_item', { renames: [{ itemId: '⟦I1⟧', title: 'like ⟦I9⟧' }] }).content).toEqual({
+    expect(refused('rename_item', { renames: [{ itemId: '⟦I1⟧', name: 'like ⟦I9⟧' }] }).content).toEqual({
       status: 'refused',
       code: 'look_up_first',
       message: 'read it again with list_items',
@@ -261,9 +261,9 @@ describe('resolve', () => {
       name: '🍎'.repeat(100),
     });
     expect(refused('create_list', { name: '🍎'.repeat(101) }).content).toEqual(expect.objectContaining({ error: 'invalid_input' }));
-    expect(refused('rename_item', { renames: [{ itemId: '⟦I1⟧', title: '   ' }] }).content).toEqual({
+    expect(refused('rename_item', { renames: [{ itemId: '⟦I1⟧', name: '   ' }] }).content).toEqual({
       error: 'invalid_input',
-      message: 'renames[0].title must not be empty',
+      message: 'renames[0].name must not be empty',
     });
   });
 
@@ -470,8 +470,8 @@ describe('marks', () => {
     });
 
     it('rename_item: when any title holds a marked handle, pairing each current title with its new one', () => {
-      expect(card('rename_item', { renames: [{ itemId: '⟦I1⟧', title: 'Milk' }] })).toBeNull();
-      expect(card('rename_item', { renames: [{ itemId: '⟦I1⟧', title: '⟦T1⟧' }, { itemId: '⟦I2⟧', title: ' Say ' }] })).toEqual(
+      expect(card('rename_item', { renames: [{ itemId: '⟦I1⟧', name: 'Milk' }] })).toBeNull();
+      expect(card('rename_item', { renames: [{ itemId: '⟦I1⟧', name: '⟦T1⟧' }, { itemId: '⟦I2⟧', name: ' Say ' }] })).toEqual(
         waits('rename_item', {
           items: [
             { id: id(2), name: 'mleko 2%', list: GROCERIES },
@@ -537,7 +537,7 @@ describe("a card's items and their lists", () => {
         }),
       })
     );
-    expect(card('rename_item', { renames: [{ itemId: '⟦I1⟧', title: '⟦T1⟧' }, { itemId: '⟦I3⟧', title: 'Cake' }] })).toEqual(
+    expect(card('rename_item', { renames: [{ itemId: '⟦I1⟧', name: '⟦T1⟧' }, { itemId: '⟦I3⟧', name: 'Cake' }] })).toEqual(
       expect.objectContaining({
         card: expect.objectContaining({
           kind: 'rename_item',
@@ -554,6 +554,6 @@ describe("a card's items and their lists", () => {
   it('asks for the list again when its entry has gone, and for the items when one has no list', () => {
     expect(card('set_items_deleted', { itemIds: ['⟦I1⟧', '⟦I5⟧'], deleted: true })).toEqual({ lookUp: 'list_lists' });
     expect(card('set_items_deleted', { itemIds: ['⟦I4⟧'], deleted: true })).toEqual({ lookUp: 'list_items' });
-    expect(card('rename_item', { renames: [{ itemId: '⟦I4⟧', title: '⟦T1⟧' }] })).toEqual({ lookUp: 'list_items' });
+    expect(card('rename_item', { renames: [{ itemId: '⟦I4⟧', name: '⟦T1⟧' }] })).toEqual({ lookUp: 'list_items' });
   });
 });

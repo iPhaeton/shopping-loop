@@ -258,9 +258,9 @@ describe('rename_item', () => {
 
     const { result, wrote } = await call('rename_item', {
       renames: [
-        { itemId: first, title: ' Oat milk ' },
-        { itemId: second, title: 'Eggs' },
-        { itemId: third, title: `${first} again` },
+        { itemId: first, name: ' Oat milk ' },
+        { itemId: second, name: 'Eggs' },
+        { itemId: third, name: `${first} again` },
       ],
     });
 
@@ -293,8 +293,8 @@ describe('rename_item', () => {
     handles.mark(shown);
     jest.mocked(db.renameItem).mockReturnValue(ok('applied') as never);
 
-    await call('rename_item', { renames: [{ itemId: plain, title: 'Oats' }] });
-    await call('rename_item', { renames: [{ itemId: shown, title: 'Rice' }] });
+    await call('rename_item', { renames: [{ itemId: plain, name: 'Oats' }] });
+    await call('rename_item', { renames: [{ itemId: shown, name: 'Rice' }] });
     expect(handles.entry('⟦F1⟧')).toEqual({ kind: 'former', row: plain, name: 'Item 0' });
     expect(handles.entry('⟦F2⟧')).toEqual({ kind: 'former', row: shown, name: 'Item 1', marked: true });
 
@@ -307,9 +307,9 @@ describe('rename_item', () => {
     expect(waits('⟦F2⟧')).toBe(true);
   });
 
-  it('refuses no renames, more than 50, or a blank title, before any write', async () => {
+  it('refuses no renames, more than 50, or a blank name, before any write', async () => {
     const [item] = known(1);
-    for (const renames of [[], Array.from({ length: 51 }, () => ({ itemId: item, title: 'x' })), [{ itemId: item, title: ' ' }]]) {
+    for (const renames of [[], Array.from({ length: 51 }, () => ({ itemId: item, name: 'x' })), [{ itemId: item, name: ' ' }]]) {
       const { result } = await call('rename_item', { renames });
       expect(result).toEqual(expect.objectContaining({ isError: true, content: expect.objectContaining({ error: 'invalid_input' }) }));
     }

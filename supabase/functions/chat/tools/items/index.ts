@@ -152,15 +152,15 @@ export const addItems: Tool<{ listId: string; titles: string[] }> = {
   },
 };
 
-export const renameItemTool: Tool<{ renames: { itemId: string; title: string }[] }> = {
+export const renameItemTool: Tool<{ renames: { itemId: string; name: string }[] }> = {
   spec: {
     name: 'rename_item',
     strict: true,
     description:
       `Renames 1 to ${MAX_TITLES} items, in the order given: rename several items in one call. Returns ` +
       'one result per item: [{ newName, formerName, status, code, message }]. `newName` is the item\'s handle. ' +
-      'Once a rename is applied, it shows the new title and `formerName`, a handle, the title before it; ' +
-      'otherwise it shows the title unchanged and `formerName` is null.',
+      'Once a rename is applied, it shows the new name and `formerName`, a handle, the name before it; ' +
+      'otherwise it shows the name unchanged and `formerName` is null.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -170,12 +170,12 @@ export const renameItemTool: Tool<{ renames: { itemId: string; title: string }[]
             type: 'object',
             properties: {
               itemId: { ...ITEM_ID, description: 'An item handle from a tool result.' },
-              title: { type: 'string', description: 'The new title, as the user gave it. Not empty; at most 100 characters.' },
+              name: { type: 'string', description: 'The new name, as the user gave it. Not empty; at most 100 characters.' },
             },
-            required: ['itemId', 'title'],
+            required: ['itemId', 'name'],
             additionalProperties: false,
           },
-          description: `1 to ${MAX_TITLES} renames: each item's handle and its new title.`,
+          description: `1 to ${MAX_TITLES} renames: each item's handle and its new name.`,
         },
       },
       required: ['renames'],
@@ -184,8 +184,8 @@ export const renameItemTool: Tool<{ renames: { itemId: string; title: string }[]
   },
   check: ({ renames }) => {
     if (renames.length < 1 || renames.length > MAX_TITLES) return `renames must hold 1 to ${MAX_TITLES} renames`;
-    for (const [index, { title }] of renames.entries()) {
-      const problem = nameProblem(`renames[${index}].title`, title);
+    for (const [index, { name }] of renames.entries()) {
+      const problem = nameProblem(`renames[${index}].name`, name);
       if (problem) return problem;
     }
     return null;
@@ -195,7 +195,7 @@ export const renameItemTool: Tool<{ renames: { itemId: string; title: string }[]
     if (!marks.text) return null;
     const listed = listedItems(renames.map(({ itemId }) => itemId), handles);
     if ('lookUp' in listed) return listed;
-    return waitFor('rename_item', { items: listed.items, texts: renames.map(({ title }) => trimmed(title) as string) });
+    return waitFor('rename_item', { items: listed.items, texts: renames.map(({ name }) => trimmed(name) as string) });
   },
   // The item's handle comes back as `newName`, not `itemId` (issue 7 in docs/chat-known-issues.md, the
   // owner, 2026-11-16). Labelled an id, Haiku took it for the item as it was and wrote "⟦I1⟧ is now
@@ -208,8 +208,8 @@ export const renameItemTool: Tool<{ renames: { itemId: string; title: string }[]
   async run({ renames }, { db, handles }, raw) {
     const said = (raw as { renames: { itemId: string }[] }).renames;
     const results = [];
-    for (const [index, { itemId, title }] of renames.entries()) {
-      const text = trimmed(title) as string;
+    for (const [index, { itemId, name }] of renames.entries()) {
+      const text = trimmed(name) as string;
       const before = handles.named('item', itemId)?.name ?? null;
       const outcome = writeStatus(await renameItem(db, itemId, text));
       // The item keeps its handle and its list, and takes the title it now has, for the next reply.

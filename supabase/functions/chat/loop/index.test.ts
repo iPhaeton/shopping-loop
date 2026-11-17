@@ -976,7 +976,7 @@ describe('marks', () => {
   };
   const at = (id: string, name: string, input: unknown): ToolCall => ({ id, name, input });
   const BIN = at('c1', 'set_items_deleted', { itemIds: ['⟦I1⟧', '⟦I3⟧'], deleted: true });
-  const FIX = at('c1', 'rename_item', { renames: [{ itemId: '⟦I3⟧', title: '⟦T1⟧' }] });
+  const FIX = at('c1', 'rename_item', { renames: [{ itemId: '⟦I3⟧', name: '⟦T1⟧' }] });
   const GROCERIES = { id: LIST, name: 'Groceries' };
   const markOf = (conversation: Conversation | undefined, handle: string) => conversation?.handles?.entries[handle]?.marked === true;
 
@@ -1084,7 +1084,7 @@ describe('marks', () => {
   });
 
   it('leave a write of plain text to run at once', async () => {
-    const { first, db } = await paused(at('c1', 'rename_item', { renames: [{ itemId: '⟦I1⟧', title: 'Flour' }] }));
+    const { first, db } = await paused(at('c1', 'rename_item', { renames: [{ itemId: '⟦I1⟧', name: 'Flour' }] }));
     expect(first.events.some((event) => event.type === 'confirm')).toBe(false);
     expect(db.rpc).toHaveBeenCalledWith('rename_item', { p_item_id: item(1), p_title: 'Flour' });
   });
@@ -1239,8 +1239,8 @@ describe('a batch card', () => {
   it('renames many items in one call: one card pairs each item, with its list, with its new title', async () => {
     const rename = at('c1', 'rename_item', {
       renames: [
-        { itemId: '⟦I2⟧', title: 'Mleko' },
-        { itemId: '⟦I3⟧', title: '⟦I1⟧ bio' },
+        { itemId: '⟦I2⟧', name: 'Mleko' },
+        { itemId: '⟦I3⟧', name: '⟦I1⟧ bio' },
       ],
     });
     const { confirm, second, db } = await confirmed(rename);
