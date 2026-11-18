@@ -48,8 +48,8 @@ beforeEach(() => {
 });
 
 const ok = (data: unknown) => Promise.resolve({ data, error: null, status: 200 });
-// A person's handle as these tools return it: under three labels (task 42).
-const user = (handle: string) => ({ userId: handle, userHandle: handle, userName: handle });
+// A person's handle as these tools return it: under two labels (task 42).
+const user = (handle: string) => ({ userId: handle, userName: handle });
 const failure = (status: number, code: string, message: string) =>
   Promise.resolve({ data: null, error: { code, message }, status });
 
@@ -104,8 +104,8 @@ describe('list_members', () => {
       ],
     });
     const { members, invitations } = result.content as { members: object[]; invitations: object[] };
-    expect(Object.keys(members[0])).toEqual(['userId', 'userHandle', 'userName', 'role', 'you']);
-    expect(Object.keys(invitations[0])).toEqual(['invitationId', 'userId', 'userHandle', 'userName', 'role', 'createdAt']);
+    expect(Object.keys(members[0])).toEqual(['userId', 'userName', 'role', 'you']);
+    expect(Object.keys(invitations[0])).toEqual(['invitationId', 'userId', 'userName', 'role', 'createdAt']);
     blind(result.content, 'Anna', 'Bob', 'Carol', 'Groceries', '@example.com');
     // The other half: each person's name, a missing one the email, and each invitation with its list.
     expect(handles.named('person', NONAME)).toEqual({ id: NONAME, name: 'old@example.com' });

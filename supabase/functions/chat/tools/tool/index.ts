@@ -21,31 +21,32 @@ export function readFailed({ error, status }: DbResult): ToolOutput {
 }
 
 /**
- * A handle under three labels, each holding it (task 42, the owner, 2026-11-18). Labelled only an id,
- * Haiku acted as if a row had no name: it re-read the list and asked the quarantined model for the
- * titles (issue 14 in docs/chat-known-issues.md, `list_items`' note in `items/index.ts`), and three
- * labels fixed that there. Ten more results carry them, with the owner's names and in the owner's order:
- * `{ id, handle, name }` for `list_lists`' rows and `list_notifications`' `actor` and `list`,
- * `listFields` and `userFields` below, and `add_items`' and `eachItem`'s results in `items/index.ts`.
- * Not measured yet.
+ * A handle under two labels, `id` and `name`, each holding it. Labelled only an id, Haiku acted as if
+ * a row had no name: it re-read the list and asked the quarantined model for the titles (issue 14 in
+ * docs/chat-known-issues.md, `list_items`' note in `items/index.ts`). Task 42 step 1 (the owner,
+ * 2026-11-18) gave eleven results three labels, `handle` the third, as `list_items` was measured with;
+ * step 2 (the owner, the same day) took `handle` out of every result. The labels, with the owner's
+ * names: `{ id, name }` for `list_lists`' rows and `list_notifications`' `actor` and `list`,
+ * `listFields` and `userFields` below, and `list_items`', `add_items`' and `eachItem`'s results in
+ * `items/index.ts`. Two labels are not measured yet.
  */
 export function handleFields(handle: string) {
-  return { id: handle, handle, name: handle };
+  return { id: handle, name: handle };
 }
 
-/** A list's handle as `create_list` and `answer_invitation` return it (`handleFields`), null in all three when none. */
+/** A list's handle as `create_list` and `answer_invitation` return it (`handleFields`), null in both when none. */
 export function listFields(handle: string | null) {
-  return { listId: handle, listName: handle, listHandle: handle };
+  return { listId: handle, listName: handle };
 }
 
 /** A person's handle as `list_members`, `find_people` and `list_blocked_people` return it (`handleFields`). */
 export function userFields(handle: string) {
-  return { userId: handle, userHandle: handle, userName: handle };
+  return { userId: handle, userName: handle };
 }
 
 /**
- * A list as the model sees it: its handle, never its name or its id, labelled `id`, `handle` and
- * `name` (`handleFields`). `list_items` picks the handle out and keeps its own order.
+ * A list as the model sees it: its handle, never its name or its id, labelled `id` and `name`
+ * (`handleFields`). `list_items` picks the handle out and keeps its own order.
  */
 export function list(row: MembershipRow, handles: HandleStore) {
   return {
@@ -57,13 +58,12 @@ export function list(row: MembershipRow, handles: HandleStore) {
 
 /**
  * An item as the model sees it: its handle, never its title or its database id. Its entry keeps
- * `listId` (step 7c). `handle`, `name` and `id` all hold the handle (issue 14; `list_items`' note in
+ * `listId` (step 7c). `name` and `id` both hold the handle (issue 14; `list_items`' note in
  * `items/index.ts`).
  */
 export function item(row: ItemRow, listId: string, handles: HandleStore) {
   const handle = handles.item(row.id, row.title, listId);
   return {
-    handle,
     name: handle,
     id: handle,
     done: row.done_at !== null && row.done_at !== undefined,

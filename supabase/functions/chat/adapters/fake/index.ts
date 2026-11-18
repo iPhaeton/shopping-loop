@@ -111,7 +111,7 @@ function replyTo(add: Add[], grown: unknown[]): Reply {
     const contents = results.results.map((result) => result.content);
     // One field a line (task 42, the owner, 2026-11-18). The eval's grader counts a handle written
     // twice in one sentence, and a sentence ends at a line break (`repeatedHandle` in
-    // scripts/chat-eval/grade.mjs). Results that give one handle under three labels (`handleFields`
+    // scripts/chat-eval/grade.mjs). Results that give one handle under several labels (`handleFields`
     // in tools/tool/index.ts) failed the self-test on one line, though no model wrote it.
     return { text: asked?.then ?? `Fake results: ${JSON.stringify(contents, null, 1)}`, calls: [], waitMs: 0 };
   }

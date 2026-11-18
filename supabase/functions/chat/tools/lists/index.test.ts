@@ -66,14 +66,14 @@ describe('list_lists', () => {
     expect(result).toEqual({
       callId: 'call_1',
       content: {
-        lists: [{ id: '⟦L2⟧', handle: '⟦L2⟧', name: '⟦L2⟧', role: 'owner', deletedAt: null }],
+        lists: [{ id: '⟦L2⟧', name: '⟦L2⟧', role: 'owner', deletedAt: null }],
         next: null,
         counts: { owned: 1, total: 3 },
       },
       isError: false,
     });
     // The owner's order (task 42), which `toEqual` doesn't check.
-    expect(Object.keys((result.content as { lists: object[] }).lists[0])).toEqual(['id', 'handle', 'name', 'role', 'deletedAt']);
+    expect(Object.keys((result.content as { lists: object[] }).lists[0])).toEqual(['id', 'name', 'role', 'deletedAt']);
     blind(result.content, 'List 1');
     // The other half: the name, for cards and replies.
     expect(handles.entry('⟦L2⟧')).toEqual({ kind: 'list', id: membership(1).lists.id, name: 'List 1' });
@@ -87,7 +87,7 @@ describe('list_lists', () => {
     jest.mocked(db.listCounts).mockReturnValue(ok([{ owned: 0, total: 1 }]) as never);
     const { result } = await call('list_lists', { bin: false, query: null, after: null });
     expect((result.content as { lists: unknown[] }).lists).toEqual([
-      { id: '⟦L1⟧', handle: '⟦L1⟧', name: '⟦L1⟧', role: 'writer', deletedAt: null },
+      { id: '⟦L1⟧', name: '⟦L1⟧', role: 'writer', deletedAt: null },
     ]);
     expect(handles.named('list', LIST)).toEqual({ id: LIST, name: 'Food' });
   });
@@ -164,7 +164,6 @@ describe('create_list', () => {
       message: null,
       listId: '⟦L2⟧',
       listName: '⟦L2⟧',
-      listHandle: '⟦L2⟧',
     });
     // The new list's entry takes the name as written.
     expect(handles.entry('⟦L2⟧')).toEqual({ kind: 'list', id: NEW_ID, name: 'Weekend' });
@@ -188,7 +187,6 @@ describe('create_list', () => {
       message: 'you already own 100 lists',
       listId: null,
       listName: null,
-      listHandle: null,
     });
     expect(handles.size).toBe(1);
     expect(wrote).toBe(false);

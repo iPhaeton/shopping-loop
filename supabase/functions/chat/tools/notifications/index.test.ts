@@ -32,10 +32,10 @@ beforeEach(() => {
 });
 
 const ok = (data: unknown) => Promise.resolve({ data, error: null, status: 200 });
-// A handle under three labels, as these tools return it (task 42).
-const labelled = (handle: string) => ({ id: handle, handle, name: handle });
-const listed = (handle: string | null) => ({ listId: handle, listName: handle, listHandle: handle });
-const user = (handle: string) => ({ userId: handle, userHandle: handle, userName: handle });
+// A handle under two labels, as these tools return it (task 42).
+const labelled = (handle: string) => ({ id: handle, name: handle });
+const listed = (handle: string | null) => ({ listId: handle, listName: handle });
+const user = (handle: string) => ({ userId: handle, userName: handle });
 const failure = (status: number, code: string, message: string) =>
   Promise.resolve({ data: null, error: { code, message }, status });
 

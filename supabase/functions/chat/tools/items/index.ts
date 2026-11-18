@@ -44,9 +44,11 @@ import { ITEM_ID, LIST_ID, MAX_IDS, MAX_TITLES } from './constants.ts';
  * `issue-14-after-attempt-1`), was run on `items-left-en` only: 1 of 20 runs still asked the
  * quarantined model, and failed. The second, these three labels (prompt `934adde8fa4718a3`, label
  * `issue-14-after-attempt-2`), fixed it: 0 of 40 runs of the two cases asked or gave up, and 1 of 40
- * read the list twice, against 23 of the baseline's 40 that re-read it. Task 42 (2026-11-18) gave ten
- * more tools' results three labels each, with the owner's names (`handleFields` in `tool/index.ts`);
- * that is not measured yet, and this result's shape is kept as measured.
+ * read the list twice, against 23 of the baseline's 40 that re-read it. Task 42 step 1 (2026-11-18)
+ * gave ten more tools' results three labels each, with the owner's names (`handleFields` in
+ * `tool/index.ts`). Step 2 (the owner, the same day) took `handle` out of every result, this one
+ * included: the list and each item now give the handle as `name` and `id`, in that order. Neither
+ * step is measured yet; the three labels above are the measured shape.
  */
 export const listItems: Tool<{ listId: string; bin: boolean; query: string | null; after: Page | null }> = {
   spec: {
@@ -55,8 +57,8 @@ export const listItems: Tool<{ listId: string; bin: boolean; query: string | nul
     description:
       "Reads one list's items, 100 per page, in the order the app shows them: live items by when " +
       'they were added, oldest first; the bin (`bin`: true) by when each item was deleted, newest ' +
-      'first. Returns { list: { handle, name, id, role, deletedAt }, items: [{ handle, name, id, done, ' +
-      'createdAt, deletedAt, exact }], next }; `handle`, `name` and `id` each hold the same handle: ' +
+      'first. Returns { list: { name, id, role, deletedAt }, items: [{ name, id, done, ' +
+      'createdAt, deletedAt, exact }], next }; `name` and `id` each hold the same handle: ' +
       "write it in a reply to show the list's name or the item's title, and `list` is only on the " +
       "first page. `exact` comes only with a `query`: true " +
       'when the whole title is the query, ignoring case; false when the title only holds it, so the ' +
@@ -93,8 +95,8 @@ export const listItems: Tool<{ listId: string; bin: boolean; query: string | nul
           wrote: false,
         };
       }
-      const { handle, role, deletedAt } = list(one.data as MembershipRow, handles);
-      content.list = { handle, name: handle, id: handle, role, deletedAt };
+      const { id: handle, role, deletedAt } = list(one.data as MembershipRow, handles);
+      content.list = { name: handle, id: handle, role, deletedAt };
     }
 
     const search = query === null ? null : trimmed(query);
@@ -122,9 +124,9 @@ export const addItems: Tool<{ listId: string; titles: string[] }> = {
     description:
       `Adds 1 to ${MAX_TITLES} items to a list, in the order given. A title may hold item handles: ` +
       "each becomes that item's title, so titles that are item handles copy those items. Returns one " +
-      'result per title: [{ title, status, itemId, itemHandle, createdTitle, code, message }]; `title` ' +
-      'is as you wrote it. When `status` is applied, `itemId`, `itemHandle` and `createdTitle` each ' +
-      "hold the new item's handle: write it in a reply to show the item's title. Otherwise all three " +
+      'result per title: [{ title, status, itemId, createdTitle, code, message }]; `title` ' +
+      'is as you wrote it. When `status` is applied, `itemId` and `createdTitle` each ' +
+      "hold the new item's handle: write it in a reply to show the item's title. Otherwise both " +
       'are null.',
     inputSchema: {
       type: 'object',
@@ -169,7 +171,6 @@ export const addItems: Tool<{ listId: string; titles: string[] }> = {
         title: said[index],
         status: outcome.status,
         itemId: handle,
-        itemHandle: handle,
         createdTitle: handle,
         code: outcome.code,
         message: outcome.message,
@@ -260,8 +261,8 @@ export const setItemsDone: Tool<{ itemIds: string[]; done: boolean }> = {
     strict: true,
     description:
       `Ticks 1 to ${MAX_IDS} items off as bought (\`done\`: true) or back to buy (\`done\`: false). ` +
-      'Returns one result per handle: [{ itemId, itemName, itemHandle, status, code, message }]; ' +
-      "`itemId`, `itemName` and `itemHandle` each hold the item's handle: write it in a reply to show " +
+      'Returns one result per handle: [{ itemId, itemName, status, code, message }]; ' +
+      "`itemId` and `itemName` each hold the item's handle: write it in a reply to show " +
       "the item's title.",
     inputSchema: {
       type: 'object',
@@ -284,7 +285,7 @@ export const setItemsDeleted: Tool<{ itemIds: string[]; deleted: boolean }> = {
     description:
       `Puts 1 to ${MAX_IDS} items in their list's bin (\`deleted\`: true) or restores them ` +
       '(`deleted`: false). An item stays in the bin for 30 days. Returns one result per handle: [{ ' +
-      "itemId, itemName, itemHandle, status, code, message }]; `itemId`, `itemName` and `itemHandle` " +
+      "itemId, itemName, status, code, message }]; `itemId` and `itemName` " +
       "each hold the item's handle: write it in a reply to show the item's title.",
     inputSchema: {
       type: 'object',
@@ -327,15 +328,15 @@ function idCount(itemIds: string[]): string | null {
 }
 
 /**
- * Each id's write, its result naming the item by the handle the model passed, as `itemId`, `itemName`
- * and `itemHandle` (`handleFields` in `tool/index.ts`).
+ * Each id's write, its result naming the item by the handle the model passed, as `itemId` and
+ * `itemName` (`handleFields` in `tool/index.ts`).
  */
 async function eachItem(itemIds: string[], raw: unknown, write: (itemId: string) => PromiseLike<DbResult>) {
   const said = (raw as { itemIds: string[] }).itemIds;
   const results = [];
   for (const [index, itemId] of itemIds.entries()) {
     const handle = said[index];
-    results.push({ itemId: handle, itemName: handle, itemHandle: handle, ...writeStatus(await write(itemId)) });
+    results.push({ itemId: handle, itemName: handle, ...writeStatus(await write(itemId)) });
   }
   return batch(results);
 }

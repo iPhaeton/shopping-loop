@@ -25,7 +25,7 @@ export const listLists: Tool<{ bin: boolean; query: string | null; after: Page |
     description:
       "Reads the user's lists, 100 per page, in the order the app shows them: live lists by when the " +
       'user joined, oldest first; the bin (`bin`: true) by when each list was deleted, newest first. ' +
-      'Returns { lists: [{ id, handle, name, role, deletedAt, exact }], next }; `id`, `handle` and ' +
+      'Returns { lists: [{ id, name, role, deletedAt, exact }], next }; `id` and ' +
       "`name` each hold the list's handle: write it in a reply to show the list's name. `exact` comes " +
       'only with a `query`: true when the whole name ' +
       'is the query, ignoring case; false when the name only holds it, so the list may not be the one ' +
@@ -86,9 +86,9 @@ export const createList: Tool<{ name: string }> = {
     name: 'create_list',
     strict: true,
     description:
-      'Creates a list the user owns. Returns { status, code, message, listId, listName, listHandle }. ' +
-      "When `status` is applied, `listId`, `listName` and `listHandle` each hold the new list's handle: " +
-      "write it in a reply to show the list's name. Otherwise all three are null.",
+      'Creates a list the user owns. Returns { status, code, message, listId, listName }. ' +
+      "When `status` is applied, `listId` and `listName` each hold the new list's handle: " +
+      "write it in a reply to show the list's name. Otherwise both are null.",
     inputSchema: {
       type: 'object',
       properties: {

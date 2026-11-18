@@ -791,6 +791,16 @@ no name of its own, keeps its one label): `list_lists`' lists and `list_notifica
 these tools, so measuring it takes the whole main set on both sides, which waits for the owner's
 go-ahead.
 
+**`handle` taken out of every result, not measured yet.** Later the same day (task 42 step 2) the
+owner had the `handle` label removed from every chat tool's result, `list_items`' included, so each
+handle now comes back under two labels: `id` and `name` (`list_items`' list and items as `name`
+then `id`, the rest as `id` then `name`); `listId` and `listName`; `itemId` and `createdTitle`;
+`itemId` and `itemName`; `userId` and `userName`. The descriptions say "`id` and `name` each hold
+…", and "Otherwise both are null" where all three were. This undoes part of the second fix above:
+`list_items` was measured with three labels, and two (`name` and `id`) have never been run. Prompt
+`5a8b572d88b699bb` → `247808829897c0c2`. `items-left-en` and `followup-tick-en` would show whether
+issue 14 comes back; the whole main set, whether the other ten tools changed.
+
 ## 1. A list or an item in the bin is reported as missing (accepted)
 
 **Accepted**, by the owner's decision on 2026-11-17: the chat keeps this behaviour.

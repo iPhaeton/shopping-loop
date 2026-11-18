@@ -36,9 +36,9 @@ export const listNotifications: Tool<{ query: string | null; after: Page | null 
     description:
       "Reads the user's notifications, 100 per page, newest first: invitations to a list, and " +
       "answers to the user's own invitations. Reading them marks none read. Returns { notifications: " +
-      '[{ kind, createdAt, read, actor: { id, handle, name }, list: { id, handle, name }, invitation: ' +
+      '[{ kind, createdAt, read, actor: { id, name }, list: { id, name }, invitation: ' +
       '{ id, role, status, available } | null }], next }. `actor` is the person who sent it and `list` ' +
-      'its list: in each, `id`, `handle` and `name` hold the same handle; write it in a reply to show ' +
+      'its list: in each, `id` and `name` hold the same handle; write it in a reply to show ' +
       "the person's or the list's name. `invitation.id` is the handle of the invitation. `kind` is " +
       'list_invitation, invitation_accepted or invitation_declined; ' +
       '`invitation` is set on a list_invitation only. `status` is pending, accepted or declined; a ' +
@@ -120,8 +120,8 @@ export const answerInvitation: Tool<{ invitationId: string; answer: Answer }> = 
       'turns it down. block turns it down and blocks the person who sent it: their other invitations ' +
       'and their notifications are hidden until the user unblocks them. The sender is told of an ' +
       'accept or a decline, and of a block as a decline. Returns { status, code, message, listId, ' +
-      'listName, listHandle }. After an applied accept, `listId`, `listName` and `listHandle` each hold ' +
-      "the joined list's handle: write it in a reply to show the list's name. Otherwise all three are null.",
+      'listName }. After an applied accept, `listId` and `listName` each hold ' +
+      "the joined list's handle: write it in a reply to show the list's name. Otherwise both are null.",
     inputSchema: {
       type: 'object',
       properties: {
@@ -162,7 +162,7 @@ export const listBlockedPeople: Tool<{ after: Page | null }> = {
     strict: false,
     description:
       'Reads the people the user has blocked, 100 per page, newest block first. Returns { people: [{ ' +
-      'userId, userHandle, userName, blockedAt }], next }; `userId`, `userHandle` and `userName` each ' +
+      'userId, userName, blockedAt }], next }; `userId` and `userName` each ' +
       "hold the person's handle: write it in a reply to show the person's name. " +
       '`next` is null on the last page; otherwise pass it as `after` to read the next page. It has no ' +
       'name search: to find a blocked person by name, call find_people with `listId` null, which ' +

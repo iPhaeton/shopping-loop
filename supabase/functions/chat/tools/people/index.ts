@@ -34,8 +34,8 @@ export const listMembers: Tool<{ listId: string; query: string | null }> = {
     strict: false,
     description:
       'Reads who is on a list and, for an owner, who has been invited and not answered yet. Returns ' +
-      '{ members: [{ userId, userHandle, userName, role, you }], invitations: [{ invitationId, userId, ' +
-      'userHandle, userName, role, createdAt }] }; `userId`, `userHandle` and `userName` each hold the ' +
+      '{ members: [{ userId, userName, role, you }], invitations: [{ invitationId, userId, ' +
+      'userName, role, createdAt }] }; `userId` and `userName` each hold the ' +
       "person's handle: write it in a reply to show the person's name. `invitationId` is the " +
       "invitation's handle, and `you` is true on the user's own row. `invitations` is empty unless " +
       'the user owns the list.',
@@ -115,7 +115,7 @@ export const findPeople: Tool<{ query: string; listId: string | null }> = {
       'Finds up to 5 other people whose name contains `query`, by name only. `query` needs at least ' +
       `${MIN_QUERY} characters; at most ${MAX_SEARCHES} searches a turn. With a list the user owns, ` +
       'its members and the people already invited to it are left out. Returns { people: [{ userId, ' +
-      'userHandle, userName, exact }] }: `userId`, `userHandle` and `userName` each hold the ' +
+      'userName, exact }] }: `userId` and `userName` each hold the ' +
       "person's handle: write it in a reply to show the person's name. `exact` is true " +
       'when the whole name is `query`, ignoring case. One exact match is the person meant, even when ' +
       'other names contain `query`.',
