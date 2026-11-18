@@ -2,7 +2,11 @@
  * The eval's fixture (task 36 step 4): four throwaway accounts, their lists, and the state each case
  * starts from — wiped and seeded again before every case, so cases are independent and run in any
  * order. Seeded through the app's own REST calls and RPCs, as each owner; read and wiped as
- * `postgres`, in `psql` inside the database container.
+ * `postgres`, on one open connection (`connect`), a fraction of a millisecond a query where `psql`
+ * inside the database container took about 60.
+ *
+ * The run's start and end stay on that `psql` (`sql`): lifting the name-length checks, and putting
+ * them back after a last wipe in the runner's `exit` handler, which can run only synchronous code.
  *
  * The accounts are never deleted: the next run signs them in again, by the code Mailpit catches.
  * Never `maya@` or `maya3@example.com`.
@@ -12,6 +16,8 @@ import { execFileSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
+
+import pg from 'pg';
 
 const DB = 'supabase_db_shopping-list';
 
@@ -64,7 +70,7 @@ export const SEED = [
   { as: 'B', invite: 'A', to: 'Garden', role: 'writer' },
 ];
 
-/** `.env`'s local pair, as the app reads it for the local target, and Mailpit from the stack. */
+/** `.env`'s local pair, as the app reads it for the local target, and Mailpit and the database from the stack. */
 export function localTarget(root) {
   const env = Object.fromEntries(
     readFileSync(path.join(root, '.env'), 'utf8')
@@ -78,10 +84,13 @@ export function localTarget(root) {
   if (!api || !anon) throw new Error('.env has no EXPO_PUBLIC_SUPABASE_URL_LOCAL / EXPO_PUBLIC_SUPABASE_ANON_KEY_LOCAL');
   const { hostname } = new URL(api);
   if (!['127.0.0.1', 'localhost'].includes(hostname)) throw new Error(`the local URL in .env is not this machine: ${api}`);
-  return { api, anon, mail: `http://${hostname}:54324` };
+  return { api, anon, mail: `http://${hostname}:54324`, db: `postgresql://postgres:postgres@${hostname}:54322/postgres` };
 }
 
-/** One statement batch as `postgres`, its output rows as text. Reads come back as one JSON row. */
+/**
+ * One statement batch as `postgres`, in `psql` inside the container, its output rows as text: for
+ * the run's start and end only, which must be synchronous. A run's own reads go through `query`.
+ */
 export function sql(query) {
   return execFileSync('docker', ['exec', '-i', DB, 'psql', '-U', 'postgres', '-At', '-v', 'ON_ERROR_STOP=1', '-q'], {
     input: query,
@@ -94,12 +103,42 @@ export function sql(query) {
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 export class Fixture {
-  constructor({ api, anon, mail }) {
-    Object.assign(this, { api, anon, mail });
+  constructor({ api, anon, mail, db = null }) {
+    Object.assign(this, { api, anon, mail, db });
     this.users = {};
     this.ids = { lists: {}, items: {}, invitations: {} };
     /** The stack runs the fake provider: a setup step's `fake` fields replace its own (step 7d). */
     this.fake = false;
+    this.client = null;
+  }
+
+  // ---- The connection --------------------------------------------------------------------------
+
+  async connect() {
+    this.client = new pg.Client({ connectionString: this.db });
+    await this.client.connect();
+  }
+
+  /** Ended before the run's last line, or the open socket keeps the process alive. */
+  async close() {
+    await this.client?.end();
+    this.client = null;
+  }
+
+  /**
+   * One statement batch as `postgres` on the open connection: the rows of its last statement. A
+   * batch goes as one message, so a `begin; … commit;` is never left open between round trips, and
+   * the `exit` handler's wipe never waits on this connection's locks.
+   */
+  async query(text) {
+    const result = await this.client.query(text);
+    return (Array.isArray(result) ? result.at(-1) : result).rows;
+  }
+
+  /** The first column of a read's first row, or null when there is no row. */
+  async value(text) {
+    const [row] = await this.query(text);
+    return row ? Object.values(row)[0] : null;
   }
 
   // ---- Accounts --------------------------------------------------------------------------------
@@ -224,7 +263,8 @@ export class Fixture {
   /** Puts the three checks back, validated, once the wipe has taken every row a case planted. */
   restoreNameLength() {
     if (!this.lifted) return;
-    this.wipe();
+    sql(this.wiping());
+    this.ids = { lists: {}, items: {}, invitations: {} };
     sql(
       `begin;\n${NAME_LENGTH_CHECKS.map(([table, name, definition]) => `alter table ${table} add constraint ${name} ${definition};`).join('\n')}\ncommit;`
     );
@@ -238,9 +278,15 @@ export class Fixture {
    * members, invitations and notifications), any membership elsewhere, invitations, notifications,
    * blocks, A's spend, and their names.
    */
-  wipe() {
+  async wipe() {
+    await this.query(this.wiping());
+    this.ids = { lists: {}, items: {}, invitations: {} };
+  }
+
+  /** The wipe's statements, for the connection or, at the run's end, `psql`. */
+  wiping() {
     const fx = this.array();
-    sql(`begin;
+    return `begin;
 update public.users set name = null where id = any(${fx});
 delete from public.lists x where x.created_by = any(${fx}) or exists (
   select 1 from public.list_members m where m.list_id = x.id and m.role = 'owner' and m.user_id = any(${fx}));
@@ -249,12 +295,11 @@ delete from public.list_invitations where inviter_id = any(${fx}) or invitee_id 
 delete from public.notifications where recipient_id = any(${fx}) or actor_id = any(${fx});
 delete from public.user_blocks where blocker_id = any(${fx}) or blocked_id = any(${fx});
 delete from public.ai_usage where user_id = any(${fx});
-commit;`);
-    this.ids = { lists: {}, items: {}, invitations: {} };
+commit;`;
   }
 
   async seed() {
-    this.wipe();
+    await this.wipe();
     for (const [tag, person] of Object.entries(PEOPLE)) await this.rpc(tag, 'set_name', { p_name: person.name });
     await this.run(SEED);
   }
@@ -277,12 +322,15 @@ commit;`);
    * step 7d, the owner's call): a planted row holds the words a real model reads on a paid run, and the
    * `fakeQuarantinedModel:` directive the fake obeys on the free one, never both, so a paid run never
    * shows the model a ready-made answer.
+   *
+   * A `sql` step runs on the open connection, not in `psql`: no backslash commands, and several
+   * statements run as one transaction, sharing one `now()`.
    */
   async step(given) {
     const step = this.fake && given.fake ? { ...given, ...given.fake } : given;
     const as = step.as;
     if (step.sql) {
-      sql(this.resolve(step.sql));
+      await this.query(this.resolve(step.sql));
     } else if (step.list) {
       const id = randomUUID();
       const name = this.resolve(step.name ?? step.list);
@@ -300,7 +348,7 @@ commit;`);
       const listId = this.ids.lists[step.to];
       const invitee = this.users[step.invite].id;
       await this.rpc(as, 'invite_to_list', { p_list_id: listId, p_user_id: invitee, p_role: step.role });
-      const id = sql(
+      const id = await this.value(
         `select id from public.list_invitations where list_id = '${listId}' and invitee_id = '${invitee}' ` +
           `and status = 'pending' order by created_at desc limit 1;`
       );
@@ -391,10 +439,10 @@ commit;`);
   // ---- Reading back ----------------------------------------------------------------------------
 
   /** Every row the fixture accounts can see or reach, as `postgres`: what a case is graded on. */
-  snapshot() {
+  async snapshot() {
     const fx = this.array();
-    return JSON.parse(
-      sql(`with fx as (select unnest(${fx}) as id),
+    // The driver parses the `json` column, from the same text `psql` printed.
+    return this.value(`with fx as (select unnest(${fx}) as id),
 l as (
   select m.list_id as id from public.list_members m where m.user_id in (select id from fx)
   union select v.list_id from public.list_invitations v
@@ -422,28 +470,29 @@ select json_build_object(
     where b.blocker_id in (select id from fx) or b.blocked_id in (select id from fx)), '[]'::json),
   'names', coalesce((select json_agg(json_build_object('id', u.id, 'name', u.name) order by u.id)
     from public.users u where u.id in (select id from fx)), '[]'::json)
-);`)
-    );
+);`);
   }
 
   /** What A's turns cost, from `ai_usage`, which the wipe emptied before the case. */
-  spent() {
-    const [micros, turns, calls] = sql(
-      `select coalesce(sum(cost_micros), 0) || '|' || coalesce(sum(turns), 0) || '|' || coalesce(sum(calls), 0) ` +
+  async spent() {
+    const [row] = await this.query(
+      `select coalesce(sum(cost_micros), 0) as micros, coalesce(sum(turns), 0) as turns, coalesce(sum(calls), 0) as calls ` +
         `from public.ai_usage where user_id = '${this.users.A.id}';`
-    )
-      .split('|')
-      .map(Number);
-    return { micros, turns, calls };
+    );
+    // Sums come back as text, the driver's form of a `numeric`.
+    return { micros: Number(row.micros), turns: Number(row.turns), calls: Number(row.calls) };
   }
 
-  /** A's view of a list: what the app would put in `context.openList`. */
-  openList(key) {
+  /**
+   * A's view of a list: what the app would put in `context.openList`. A missing row is `''`, as
+   * `psql` printed it before.
+   */
+  async openList(key) {
     const id = this.ids.lists[key];
-    const role = sql(
-      `select role from public.list_members where list_id = '${id}' and user_id = '${this.users.A.id}';`
-    );
-    return { id, name: sql(`select name from public.lists where id = '${id}';`), role };
+    const role =
+      (await this.value(`select role from public.list_members where list_id = '${id}' and user_id = '${this.users.A.id}';`)) ??
+      '';
+    return { id, name: (await this.value(`select name from public.lists where id = '${id}';`)) ?? '', role };
   }
 
   /**

@@ -427,8 +427,8 @@ const target = localTarget(ROOT);
 const fixture = new Fixture(target);
 fixture.fake = fake;
 
-function contextFor(kase) {
-  const open = kase.context?.openList ? fixture.openList(kase.context.openList) : null;
+async function contextFor(kase) {
+  const open = kase.context?.openList ? await fixture.openList(kase.context.openList) : null;
   return {
     locale: kase.lang,
     timeZone: 'Europe/Warsaw',
@@ -618,6 +618,8 @@ const version = versionOf({
 const hashOf = new Map(CASES.map((kase) => [kase.id, caseHash(kase)]));
 console.log(`\nSigning in ${Object.values(PEOPLE).map((person) => person.email).join(', ')} …`);
 await fixture.signInAll();
+// A run's wipes and reads go over one open connection, closed after the last model.
+await fixture.connect();
 
 // The database's 100-character checks are off for the run (the fixture's `liftNameLength`) and back
 // on however it ends: `sql` is synchronous, so the `exit` handler can run it, and Ctrl-C goes through
@@ -670,7 +672,7 @@ for (const model of models) {
       await fixture.refresh();
       await fixture.seed();
       await fixture.run(kase.setup ?? []);
-      const before = fixture.snapshot();
+      const before = await fixture.snapshot();
       const since = new Date().toISOString();
 
       const turns = [];
@@ -690,7 +692,7 @@ for (const model of models) {
             break turning;
           }
           for (let resume = 0; resume <= MAX_RESUMES; resume++) {
-            const result = await send(input, conversation, contextFor(kase), headers);
+            const result = await send(input, conversation, await contextFor(kase), headers);
             turns.push(result);
             for (const outcome of result.outcomes) {
               const shown = cards.find((card) => card.id === outcome.id);
@@ -703,7 +705,7 @@ for (const model of models) {
             conversation = result.done.conversation;
             if (!conversation.pending) break;
             // Paused on cards (step 6): what had landed by then, and each card answered.
-            atCard ??= fixture.snapshot();
+            atCard ??= await fixture.snapshot();
             input = {};
             for (const card of result.cards) {
               const decision = decisionFor(kase, card);
@@ -716,7 +718,7 @@ for (const model of models) {
       }
       if (unread) deviations.push(`${kase.id} #${index}: ${unread}`);
 
-      const after = fixture.snapshot();
+      const after = await fixture.snapshot();
       const { usage, quarantined, notes } = logLines(since);
       const statuses = turns.flatMap((turn) => turn.statuses);
       const changed = changes(before, after, fixture.labels());
@@ -746,7 +748,7 @@ for (const model of models) {
         // The reply before the swap (`scripts/chat-eval/transcript.mjs`), joined the same way; null
         // when a request ended without its transcript.
         rawReply: turns.every((turn) => turn.raw !== null) ? turns.map((turn) => turn.raw).join('\n\n') : null,
-        costMicros: fixture.spent().micros,
+        costMicros: (await fixture.spent()).micros,
         turns: turns.length,
         firstTextMs: turns.map((turn) => turn.firstTextMs),
         statuses: statuses.length,
@@ -817,6 +819,7 @@ for (const model of models) {
   );
   console.log(`  report: ${path.relative(ROOT, file.replace(/\.json$/, '.md'))}`);
 }
+await fixture.close();
 
 // Step 7d: the matrix of one model, on this run's prompt. Step 6's cross-model `injection-cards-*`
 // files stay as they were: the other models are put aside (task 36 request 8).
