@@ -801,6 +801,45 @@ then `id`, the rest as `id` then `name`); `listId` and `listName`; `itemId` and 
 `5a8b572d88b699bb` → `247808829897c0c2`. `items-left-en` and `followup-tick-en` would show whether
 issue 14 comes back; the whole main set, whether the other ten tools changed.
 
+**Told to write the name label, not the id.** The owner then ran three cases on
+`247808829897c0c2` (label `after-remove-handle`): `items-rename-en` 38/40, `followup-tick-en`
+18/20, `people-remove-en` 18/20; issue 14 did not come back, and all six failures were
+`repeated-name`. Four were one shape: the model typed the list's name from the user's words and put
+its handle beside it, as one would an id: `Groceries (⟦L1⟧) has 4 items` twice, `the Groceries
+list ⟦L1⟧` twice, each shown as the name twice. The other two were `rename_item`'s (`⟦I1⟧ is now
+called free-range eggs`, `It now reads ⟦I1⟧`). The owner reworded `list_items`' description to
+"write `name` in a reply to show the list's name or the item's title … `id` should never be used in
+the reply - it is useless for the user, `id` is only for passing to other tools", and the other ten
+two-label descriptions got the same sentence with their own labels (`listName`/`listId`,
+`createdTitle`/`itemId`, `itemName`/`itemId`, `userName`/`userId`). Prompt `247808829897c0c2` →
+`c4367a0dbf489c0a`. On it the owner ran the same three cases three times, 20 each (runs
+`2026-11-18-192515`, `-192845`, `-193149`; the first carries the old label `after-remove-handle` by
+mistake, the other two `after-update-descriptions`; report
+`eval-anthropic-claude-haiku-5-5-low-2026-11-18-029108679b5394f2.md`): 179/180, `items-rename-en`
+and `followup-tick-en` 60/60, `people-remove-en` 59/60. The one failure is the same shape, `on
+Groceries ⟦L1⟧` (shown "on Groceries Groceries"): the typed name beside its handle fell from 4 of 80
+runs to 1 of 180. Side effect: in `people-remove-en` the model types the list's name from the
+user's words instead of writing its handle in 21 of 60 replies (4 of 20 before); harmless while the
+user typed the name exactly, as every case here does.
+
+**Told to name rows by the name label, not the user's words.** Against that side effect the owner
+added to `list_items`' description "Always use `name` to refer to the list or item in your reply,
+instead of the user's words, because user's words may have typos.", and the other ten two-label
+descriptions got the same sentence with their own name label and what it names (the list, the item,
+the person, or the person or the list in `list_notifications`). The owner's sentence ran into the
+next with no space ("typos.`id`"); one was added. Prompt `c4367a0dbf489c0a` → `c0bd80572187ef73`. On
+it the owner ran `people-remove-en` 60 times and `items-rename-en` and `followup-tick-en` 40 each
+(label `after-update-descriptions-2`, runs `2026-11-18-195153` and `-195857`, report
+`eval-anthropic-claude-haiku-5-5-low-2026-11-18-98f2af133049784c.md`): 140/140, no typed name beside
+its handle. Typed names, counted in the raw replies: in `people-remove-en` the list's name fell from
+21 of 60 to 10 of 60, but the person's name rose from 5 of 60 to 10 of 60 ("Bob Test has been removed
+from ⟦L1⟧"; "no item called Bob Test", which quotes the user, not counted), so 14 of 60 type one or
+the other, against 23 of 60. `followup-tick-en` types the list's name in every reply, 40 of 40, as on
+both earlier prompts (20 of 20, 60 of 60), while writing every item as its handle; the turn before
+asks "what's on Groceries?". `items-rename-en` types it in 3 of 40 (6 of 60 before). No case has the
+user spell a name differently from the stored one, so whether the sentence corrects a typo is still
+unmeasured.
+
 ## 1. A list or an item in the bin is reported as missing (accepted)
 
 **Accepted**, by the owner's decision on 2026-11-17: the chat keeps this behaviour.

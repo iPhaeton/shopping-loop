@@ -26,7 +26,11 @@ export const listLists: Tool<{ bin: boolean; query: string | null; after: Page |
       "Reads the user's lists, 100 per page, in the order the app shows them: live lists by when the " +
       'user joined, oldest first; the bin (`bin`: true) by when each list was deleted, newest first. ' +
       'Returns { lists: [{ id, name, role, deletedAt, exact }], next }; `id` and ' +
-      "`name` each hold the list's handle: write it in a reply to show the list's name. `exact` comes " +
+      "`name` each hold the list's handle: write `name` in a reply to show the list's name. Always " +
+      "use `name` to refer to the list in your reply, instead of the user's words, because user's " +
+      'words may have typos. `id` should never be used in the reply - it is useless for the user, ' +
+      '`id` is only for passing to ' +
+      'other tools. `exact` comes ' +
       'only with a `query`: true when the whole name ' +
       'is the query, ignoring case; false when the name only holds it, so the list may not be the one ' +
       'meant. `next` is null on the last page; otherwise pass it as `after` ' +
@@ -88,7 +92,11 @@ export const createList: Tool<{ name: string }> = {
     description:
       'Creates a list the user owns. Returns { status, code, message, listId, listName }. ' +
       "When `status` is applied, `listId` and `listName` each hold the new list's handle: " +
-      "write it in a reply to show the list's name. Otherwise both are null.",
+      "write `listName` in a reply to show the list's name. Always use `listName` to refer to the " +
+      "list in your reply, instead of the user's words, because user's words may have typos. " +
+      '`listId` should never be used in the ' +
+      'reply - it is useless for the user, `listId` is only for passing to other tools. Otherwise ' +
+      'both are null.',
     inputSchema: {
       type: 'object',
       properties: {

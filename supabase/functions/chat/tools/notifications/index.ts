@@ -38,8 +38,12 @@ export const listNotifications: Tool<{ query: string | null; after: Page | null 
       "answers to the user's own invitations. Reading them marks none read. Returns { notifications: " +
       '[{ kind, createdAt, read, actor: { id, name }, list: { id, name }, invitation: ' +
       '{ id, role, status, available } | null }], next }. `actor` is the person who sent it and `list` ' +
-      'its list: in each, `id` and `name` hold the same handle; write it in a reply to show ' +
-      "the person's or the list's name. `invitation.id` is the handle of the invitation. `kind` is " +
+      'its list: in each, `id` and `name` hold the same handle; write `name` in a reply to show ' +
+      "the person's or the list's name. Always use `name` to refer to the person or the list in your " +
+      "reply, instead of the user's words, because user's words may have typos. `id` should never " +
+      'be used in the reply - it is useless for ' +
+      'the user, `id` is only for passing to other tools. `invitation.id` is the handle of the ' +
+      'invitation. `kind` is ' +
       'list_invitation, invitation_accepted or invitation_declined; ' +
       '`invitation` is set on a list_invitation only. `status` is pending, accepted or declined; a ' +
       'pending invitation can be answered only while `available` is true. `next` is null on the last ' +
@@ -121,7 +125,11 @@ export const answerInvitation: Tool<{ invitationId: string; answer: Answer }> = 
       'and their notifications are hidden until the user unblocks them. The sender is told of an ' +
       'accept or a decline, and of a block as a decline. Returns { status, code, message, listId, ' +
       'listName }. After an applied accept, `listId` and `listName` each hold ' +
-      "the joined list's handle: write it in a reply to show the list's name. Otherwise both are null.",
+      "the joined list's handle: write `listName` in a reply to show the list's name. Always use " +
+      "`listName` to refer to the list in your reply, instead of the user's words, because user's " +
+      'words may have typos. `listId` ' +
+      'should never be used in the reply - it is useless for the user, `listId` is only for passing ' +
+      'to other tools. Otherwise both are null.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -163,7 +171,11 @@ export const listBlockedPeople: Tool<{ after: Page | null }> = {
     description:
       'Reads the people the user has blocked, 100 per page, newest block first. Returns { people: [{ ' +
       'userId, userName, blockedAt }], next }; `userId` and `userName` each ' +
-      "hold the person's handle: write it in a reply to show the person's name. " +
+      "hold the person's handle: write `userName` in a reply to show the person's name. Always use " +
+      "`userName` to refer to the person in your reply, instead of the user's words, because user's " +
+      'words may have typos. `userId` ' +
+      'should never be used in the reply - it is useless for the user, `userId` is only for passing ' +
+      'to other tools. ' +
       '`next` is null on the last page; otherwise pass it as `after` to read the next page. It has no ' +
       'name search: to find a blocked person by name, call find_people with `listId` null, which ' +
       'returns the same handle.',

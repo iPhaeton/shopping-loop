@@ -59,8 +59,9 @@ export const listItems: Tool<{ listId: string; bin: boolean; query: string | nul
       'they were added, oldest first; the bin (`bin`: true) by when each item was deleted, newest ' +
       'first. Returns { list: { name, id, role, deletedAt }, items: [{ name, id, done, ' +
       'createdAt, deletedAt, exact }], next }; `name` and `id` each hold the same handle: ' +
-      "write it in a reply to show the list's name or the item's title, and `list` is only on the " +
-      "first page. `exact` comes only with a `query`: true " +
+      "write `name` in a reply to show the list's name or the item's title, and `list` is only on the " +
+      "first page. Always use `name` to refer to the list or item in your reply, instead of the user's words, because user's words may have typos. " +
+      "`id` should never be used in the reply - it is useless for the user, `id` is only for passing to other tools. `exact` comes only with a `query`: true " +
       'when the whole title is the query, ignoring case; false when the title only holds it, so the ' +
       'item may not be the one meant. `next` is null on the last page; otherwise pass it as `after` ' +
       'to read the next page.',
@@ -126,8 +127,11 @@ export const addItems: Tool<{ listId: string; titles: string[] }> = {
       "each becomes that item's title, so titles that are item handles copy those items. Returns one " +
       'result per title: [{ title, status, itemId, createdTitle, code, message }]; `title` ' +
       'is as you wrote it. When `status` is applied, `itemId` and `createdTitle` each ' +
-      "hold the new item's handle: write it in a reply to show the item's title. Otherwise both " +
-      'are null.',
+      "hold the new item's handle: write `createdTitle` in a reply to show the item's title. " +
+      "Always use `createdTitle` to refer to the item in your reply, instead of the user's words, " +
+      "because user's words may have typos. " +
+      '`itemId` should never be used in the reply - it is useless for the user, `itemId` is only ' +
+      'for passing to other tools. Otherwise both are null.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -262,8 +266,11 @@ export const setItemsDone: Tool<{ itemIds: string[]; done: boolean }> = {
     description:
       `Ticks 1 to ${MAX_IDS} items off as bought (\`done\`: true) or back to buy (\`done\`: false). ` +
       'Returns one result per handle: [{ itemId, itemName, status, code, message }]; ' +
-      "`itemId` and `itemName` each hold the item's handle: write it in a reply to show " +
-      "the item's title.",
+      "`itemId` and `itemName` each hold the item's handle: write `itemName` in a reply to show " +
+      "the item's title. Always use `itemName` to refer to the item in your reply, instead of the " +
+      "user's words, because user's words may have typos. `itemId` should never be used in the " +
+      'reply - it is useless for the user, ' +
+      '`itemId` is only for passing to other tools.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -286,7 +293,11 @@ export const setItemsDeleted: Tool<{ itemIds: string[]; deleted: boolean }> = {
       `Puts 1 to ${MAX_IDS} items in their list's bin (\`deleted\`: true) or restores them ` +
       '(`deleted`: false). An item stays in the bin for 30 days. Returns one result per handle: [{ ' +
       "itemId, itemName, status, code, message }]; `itemId` and `itemName` " +
-      "each hold the item's handle: write it in a reply to show the item's title.",
+      "each hold the item's handle: write `itemName` in a reply to show the item's title. Always use " +
+      "`itemName` to refer to the item in your reply, instead of the user's words, because user's " +
+      'words may have typos. `itemId` ' +
+      'should never be used in the reply - it is useless for the user, `itemId` is only for passing ' +
+      'to other tools.',
     inputSchema: {
       type: 'object',
       properties: {

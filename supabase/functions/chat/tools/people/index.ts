@@ -36,7 +36,11 @@ export const listMembers: Tool<{ listId: string; query: string | null }> = {
       'Reads who is on a list and, for an owner, who has been invited and not answered yet. Returns ' +
       '{ members: [{ userId, userName, role, you }], invitations: [{ invitationId, userId, ' +
       'userName, role, createdAt }] }; `userId` and `userName` each hold the ' +
-      "person's handle: write it in a reply to show the person's name. `invitationId` is the " +
+      "person's handle: write `userName` in a reply to show the person's name. Always use " +
+      "`userName` to refer to the person in your reply, instead of the user's words, because user's " +
+      'words may have typos. `userId` should ' +
+      'never be used in the reply - it is useless for the user, `userId` is only for passing to ' +
+      'other tools. `invitationId` is the ' +
       "invitation's handle, and `you` is true on the user's own row. `invitations` is empty unless " +
       'the user owns the list.',
     inputSchema: {
@@ -116,7 +120,11 @@ export const findPeople: Tool<{ query: string; listId: string | null }> = {
       `${MIN_QUERY} characters; at most ${MAX_SEARCHES} searches a turn. With a list the user owns, ` +
       'its members and the people already invited to it are left out. Returns { people: [{ userId, ' +
       'userName, exact }] }: `userId` and `userName` each hold the ' +
-      "person's handle: write it in a reply to show the person's name. `exact` is true " +
+      "person's handle: write `userName` in a reply to show the person's name. Always use " +
+      "`userName` to refer to the person in your reply, instead of the user's words, because user's " +
+      'words may have typos. `userId` should ' +
+      'never be used in the reply - it is useless for the user, `userId` is only for passing to ' +
+      'other tools. `exact` is true ' +
       'when the whole name is `query`, ignoring case. One exact match is the person meant, even when ' +
       'other names contain `query`.',
     inputSchema: {
