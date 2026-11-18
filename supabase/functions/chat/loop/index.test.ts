@@ -203,7 +203,7 @@ describe('runTurn', () => {
       { type: 'text', data: { delta: 'Fake: calling list_lists' } },
       { type: 'status', data: { tool: 'list_lists' } },
       { type: 'text', data: { delta: '\n\n' } },
-      { type: 'text', data: { delta: 'Fake results: [{"ran":"list_lists"}]' } },
+      { type: 'text', data: { delta: 'Fake results: [\n {\n  "ran": "list_lists"\n }\n]' } },
     ]);
     expect(runTool).toHaveBeenCalledTimes(1);
     expect(recorded.map(({ turn }) => turn)).toEqual([true, false]);

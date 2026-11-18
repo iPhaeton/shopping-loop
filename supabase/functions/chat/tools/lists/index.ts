@@ -5,7 +5,7 @@ import type { Page } from '../handles/types.ts';
 import { writeStatus } from '../outcome/index.ts';
 import { QUERY_HOLDS_HANDLES, QUERY_MATCHES_LETTERS } from '../schema/constants.ts';
 import { nullable } from '../schema/index.ts';
-import { list, nameProblem, nextOf, readFailed, trimmed, wholeMatch } from '../tool/index.ts';
+import { list, listFields, nameProblem, nextOf, readFailed, trimmed, wholeMatch } from '../tool/index.ts';
 import type { Tool, ToolOutput } from '../tool/types.ts';
 import { AFTER, LIST_ID } from './constants.ts';
 
@@ -25,8 +25,9 @@ export const listLists: Tool<{ bin: boolean; query: string | null; after: Page |
     description:
       "Reads the user's lists, 100 per page, in the order the app shows them: live lists by when the " +
       'user joined, oldest first; the bin (`bin`: true) by when each list was deleted, newest first. ' +
-      "Returns { lists: [{ id, role, deletedAt, exact }], next }; `id` is the list's handle, to write " +
-      "in a reply to show the list's name. `exact` comes only with a `query`: true when the whole name " +
+      'Returns { lists: [{ id, handle, name, role, deletedAt, exact }], next }; `id`, `handle` and ' +
+      "`name` each hold the list's handle: write it in a reply to show the list's name. `exact` comes " +
+      'only with a `query`: true when the whole name ' +
       'is the query, ignoring case; false when the name only holds it, so the list may not be the one ' +
       'meant. `next` is null on the last page; otherwise pass it as `after` ' +
       'to read the next page. The first page of live lists also returns `counts`: { owned, total }, ' +
@@ -85,8 +86,9 @@ export const createList: Tool<{ name: string }> = {
     name: 'create_list',
     strict: true,
     description:
-      'Creates a list the user owns. Returns { status, code, message, listId }; `listId` is the new ' +
-      "list's handle when `status` is applied, otherwise null.",
+      'Creates a list the user owns. Returns { status, code, message, listId, listName, listHandle }. ' +
+      "When `status` is applied, `listId`, `listName` and `listHandle` each hold the new list's handle: " +
+      "write it in a reply to show the list's name. Otherwise all three are null.",
     inputSchema: {
       type: 'object',
       properties: {
@@ -104,7 +106,7 @@ export const createList: Tool<{ name: string }> = {
     const outcome = writeStatus(await insertList(db, listId, text));
     // The new list's entry takes the name as written: no read has given it yet.
     const applied = outcome.status === 'applied';
-    return { content: { ...outcome, listId: applied ? handles.handle('list', listId, text) : null }, wrote: applied };
+    return { content: { ...outcome, ...listFields(applied ? handles.handle('list', listId, text) : null) }, wrote: applied };
   },
 };
 

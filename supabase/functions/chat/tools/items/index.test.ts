@@ -82,6 +82,8 @@ describe('list_items', () => {
     const { result } = await call('list_items', { listId: '⟦L1⟧', bin: false, query: 'milk', after: null });
 
     expect(db.itemPage).toHaveBeenCalledWith(DB, LIST, 'live', null, '%milk%');
+    // Kept as measured (issue 14), though `list()` now gives `list_lists` the owner's order (task 42).
+    expect(Object.keys((result.content as { list: object }).list)).toEqual(['handle', 'name', 'id', 'role', 'deletedAt']);
     expect(result.content).toEqual({
       list: { handle: '⟦L1⟧', name: '⟦L1⟧', id: '⟦L1⟧', role: 'writer', deletedAt: null },
       items: [
@@ -174,11 +176,21 @@ describe('add_items', () => {
       [DB, newIdAt(1), LIST, 'Eggs'],
       [DB, newIdAt(2), LIST, 'Bread'],
     ]);
-    // Each new row comes back as a new handle; a refused one has none.
+    // Each new row comes back as a new handle, under three labels; a refused one has none.
+    const added = (handle: string | null) => ({ itemId: handle, itemHandle: handle, createdTitle: handle });
     expect(result.content).toEqual([
-      { title: ' Milk ', status: 'applied', itemId: '⟦I1⟧', code: null, message: null },
-      { title: 'Eggs', status: 'refused', itemId: null, code: 'LM003', message: 'this list already has 1000 items' },
-      { title: 'Bread', status: 'applied', itemId: '⟦I2⟧', code: null, message: null },
+      { title: ' Milk ', status: 'applied', ...added('⟦I1⟧'), code: null, message: null },
+      { title: 'Eggs', status: 'refused', ...added(null), code: 'LM003', message: 'this list already has 1000 items' },
+      { title: 'Bread', status: 'applied', ...added('⟦I2⟧'), code: null, message: null },
+    ]);
+    expect(Object.keys((result.content as object[])[0])).toEqual([
+      'title',
+      'status',
+      'itemId',
+      'itemHandle',
+      'createdTitle',
+      'code',
+      'message',
     ]);
     expect(handles.entry('⟦I1⟧')).toEqual({ kind: 'item', id: newIdAt(0), name: 'Milk', list: LIST });
     expect(wrote).toBe(true);
@@ -241,9 +253,10 @@ describe('set_items_done and set_items_deleted', () => {
       [DB, ids(2)[1], true],
     ]);
     expect(result.content).toEqual([
-      { itemId: '⟦I1⟧', status: 'applied', code: null, message: null },
-      { itemId: '⟦I2⟧', status: 'in_bin', code: null, message: null },
+      { itemId: '⟦I1⟧', itemName: '⟦I1⟧', itemHandle: '⟦I1⟧', status: 'applied', code: null, message: null },
+      { itemId: '⟦I2⟧', itemName: '⟦I2⟧', itemHandle: '⟦I2⟧', status: 'in_bin', code: null, message: null },
     ]);
+    expect(Object.keys((result.content as object[])[0])).toEqual(['itemId', 'itemName', 'itemHandle', 'status', 'code', 'message']);
     expect(wrote).toBe(true);
   });
 

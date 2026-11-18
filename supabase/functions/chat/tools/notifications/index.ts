@@ -14,7 +14,7 @@ import { AFTER } from '../lists/constants.ts';
 import { writeStatus } from '../outcome/index.ts';
 import { QUERY_HOLDS_HANDLES } from '../schema/constants.ts';
 import { nullable } from '../schema/index.ts';
-import { holds, nextOf, readFailed, trimmed, written } from '../tool/index.ts';
+import { handleFields, holds, listFields, nextOf, readFailed, trimmed, userFields, written } from '../tool/index.ts';
 import type { Tool, ToolOutput } from '../tool/types.ts';
 import { ANSWERS, INVITATION_ID, KINDS, USER_ID } from './constants.ts';
 import type { Answer, NotificationRow } from './types.ts';
@@ -36,10 +36,11 @@ export const listNotifications: Tool<{ query: string | null; after: Page | null 
     description:
       "Reads the user's notifications, 100 per page, newest first: invitations to a list, and " +
       "answers to the user's own invitations. Reading them marks none read. Returns { notifications: " +
-      '[{ kind, createdAt, read, actor, list, invitation: { id, role, status, available } | null }], ' +
-      'next }. `actor` is the handle of the person who sent it, `list` the handle of its list, and ' +
-      '`invitation.id` the handle of the invitation. To show a name in a reply, write the handle that ' +
-      '`actor` or `list` holds. `kind` is list_invitation, invitation_accepted or invitation_declined; ' +
+      '[{ kind, createdAt, read, actor: { id, handle, name }, list: { id, handle, name }, invitation: ' +
+      '{ id, role, status, available } | null }], next }. `actor` is the person who sent it and `list` ' +
+      'its list: in each, `id`, `handle` and `name` hold the same handle; write it in a reply to show ' +
+      "the person's or the list's name. `invitation.id` is the handle of the invitation. `kind` is " +
+      'list_invitation, invitation_accepted or invitation_declined; ' +
       '`invitation` is set on a list_invitation only. `status` is pending, accepted or declined; a ' +
       'pending invitation can be answered only while `available` is true. `next` is null on the last ' +
       'page; otherwise pass it as `after` to read the next page, with the same `query`.',
@@ -96,8 +97,8 @@ function notification(row: NotificationRow, handles: HandleStore) {
       kind: row.kind,
       createdAt: row.created_at,
       read: row.read_at !== null && row.read_at !== undefined,
-      actor,
-      list,
+      actor: handleFields(actor),
+      list: handleFields(list),
       invitation: invitation
         ? {
             id: handles.invitation(row.invitation_id as string, list, actor),
@@ -118,8 +119,9 @@ export const answerInvitation: Tool<{ invitationId: string; answer: Answer }> = 
       "Answers an invitation to a list. accept joins the list with the invitation's role. decline " +
       'turns it down. block turns it down and blocks the person who sent it: their other invitations ' +
       'and their notifications are hidden until the user unblocks them. The sender is told of an ' +
-      'accept or a decline, and of a block as a decline. Returns { status, code, message, listId }; ' +
-      "`listId` is the joined list's handle after an applied accept, otherwise null.",
+      'accept or a decline, and of a block as a decline. Returns { status, code, message, listId, ' +
+      'listName, listHandle }. After an applied accept, `listId`, `listName` and `listHandle` each hold ' +
+      "the joined list's handle: write it in a reply to show the list's name. Otherwise all three are null.",
     inputSchema: {
       type: 'object',
       properties: {
@@ -144,7 +146,7 @@ export const answerInvitation: Tool<{ invitationId: string; answer: Answer }> = 
       answer === 'accept' && outcome.status === 'applied' && typeof result.data === 'string'
         ? handles.handleOf('list', result.data)
         : null;
-    return { content: { ...outcome, listId }, wrote: outcome.status === 'applied' };
+    return { content: { ...outcome, ...listFields(listId) }, wrote: outcome.status === 'applied' };
   },
 };
 
@@ -160,7 +162,8 @@ export const listBlockedPeople: Tool<{ after: Page | null }> = {
     strict: false,
     description:
       'Reads the people the user has blocked, 100 per page, newest block first. Returns { people: [{ ' +
-      'userId, blockedAt }], next }; `userId` is a handle, to write in a reply to show the name. ' +
+      'userId, userHandle, userName, blockedAt }], next }; `userId`, `userHandle` and `userName` each ' +
+      "hold the person's handle: write it in a reply to show the person's name. " +
       '`next` is null on the last page; otherwise pass it as `after` to read the next page. It has no ' +
       'name search: to find a blocked person by name, call find_people with `listId` null, which ' +
       'returns the same handle.',
@@ -180,7 +183,10 @@ export const listBlockedPeople: Tool<{ after: Page | null }> = {
     const rows = (page.data ?? []) as { user_id: string; name: string; blocked_at: string }[];
     return {
       content: {
-        people: rows.map((row) => ({ userId: handles.handle('person', row.user_id, row.name), blockedAt: row.blocked_at })),
+        people: rows.map((row) => ({
+          ...userFields(handles.handle('person', row.user_id, row.name)),
+          blockedAt: row.blocked_at,
+        })),
         next: nextOf(rows, 'blocked', (row) => ({ at: row.blocked_at, id: row.user_id }), handles),
       },
       wrote: false,

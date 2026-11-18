@@ -13,7 +13,7 @@ import {
 import type { HandleStore } from '../handles/types.ts';
 import { QUERY_HOLDS_HANDLES } from '../schema/constants.ts';
 import { nullable, orNull } from '../schema/index.ts';
-import { holds, readFailed, trimmed, written } from '../tool/index.ts';
+import { holds, readFailed, trimmed, userFields, written } from '../tool/index.ts';
 import type { Tool } from '../tool/types.ts';
 import { INVITATION_ID, LIST_ID, MAX_SEARCHES, MIN_QUERY, ROLE, USER_ID } from './constants.ts';
 import type { InvitationRow, MemberRow } from './types.ts';
@@ -34,9 +34,10 @@ export const listMembers: Tool<{ listId: string; query: string | null }> = {
     strict: false,
     description:
       'Reads who is on a list and, for an owner, who has been invited and not answered yet. Returns ' +
-      '{ members: [{ userId, role, you }], invitations: [{ invitationId, userId, role, createdAt }] }; ' +
-      "`userId` and `invitationId` are handles, and `you` is true on the user's own row. To show a " +
-      "person's name in a reply, write the handle that `userId` holds. `invitations` is empty unless " +
+      '{ members: [{ userId, userHandle, userName, role, you }], invitations: [{ invitationId, userId, ' +
+      'userHandle, userName, role, createdAt }] }; `userId`, `userHandle` and `userName` each hold the ' +
+      "person's handle: write it in a reply to show the person's name. `invitationId` is the " +
+      "invitation's handle, and `you` is true on the user's own row. `invitations` is empty unless " +
       'the user owns the list.',
     inputSchema: {
       type: 'object',
@@ -82,7 +83,7 @@ export const listMembers: Tool<{ listId: string; query: string | null }> = {
 
     // `displayNameFor` in `SharingScreen`: the email only stands in for a missing name.
     const members = shown.map((row) => ({
-      userId: handles.handle('person', row.user_id, row.name ?? row.email),
+      ...userFields(handles.handle('person', row.user_id, row.name ?? row.email)),
       role: row.role,
       you: row.user_id === userId,
     }));
@@ -95,7 +96,7 @@ export const listMembers: Tool<{ listId: string; query: string | null }> = {
           const person = handles.handle('person', row.user_id, row.name);
           return {
             invitationId: handles.invitation(row.invitation_id, list, person),
-            userId: person,
+            ...userFields(person),
             role: row.role,
             createdAt: row.created_at,
           };
@@ -114,7 +115,8 @@ export const findPeople: Tool<{ query: string; listId: string | null }> = {
       'Finds up to 5 other people whose name contains `query`, by name only. `query` needs at least ' +
       `${MIN_QUERY} characters; at most ${MAX_SEARCHES} searches a turn. With a list the user owns, ` +
       'its members and the people already invited to it are left out. Returns { people: [{ userId, ' +
-      'exact }] }: `userId` is a handle, to write in a reply to show the name, and `exact` is true ' +
+      'userHandle, userName, exact }] }: `userId`, `userHandle` and `userName` each hold the ' +
+      "person's handle: write it in a reply to show the person's name. `exact` is true " +
       'when the whole name is `query`, ignoring case. One exact match is the person meant, even when ' +
       'other names contain `query`.',
     inputSchema: {
@@ -155,7 +157,7 @@ export const findPeople: Tool<{ query: string; listId: string | null }> = {
     // "Celina Tester"), and every model but Sonnet asked which one was meant (task 36 step 4, run 3).
     const typed = nameKey(query);
     const people = rows.map((row) => ({
-      userId: handles.handle('person', row.user_id, row.name),
+      ...userFields(handles.handle('person', row.user_id, row.name)),
       exact: nameKey(row.name) === typed,
     }));
     return { content: { people }, wrote: false };

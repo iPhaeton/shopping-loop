@@ -779,6 +779,18 @@ the first reply was 2.5 s, against 4.2 s, and a run cost $0.00054, against $0.00
 the list twice, "The Groceries list Groceries has 5 items:", against 4 of the baseline's 300, such
 as "Groceries (Groceries) has 5 items:": issue 13, at the same rate.
 
+**Carried to ten more tools, not measured yet.** On 2026-11-18 (task 42) the owner had the same three
+labels given to ten more tool results, under the owner's names (an invitation's handle, which has
+no name of its own, keeps its one label): `list_lists`' lists and `list_notifications`' `actor` and `list` as `id`, `handle` and `name`;
+`create_list` and `answer_invitation` as `listId`, `listName` and `listHandle`; `add_items` as
+`itemId`, `itemHandle` and `createdTitle`; `set_items_done` and `set_items_deleted` as `itemId`,
+`itemName` and `itemHandle`; `list_members`, `find_people` and `list_blocked_people` as `userId`,
+`userHandle` and `userName`. Each description says the three hold the same handle, worded after
+`list_items`' sentence, which is unchanged ([tools/tool/index.ts](../supabase/functions/chat/tools/tool/index.ts),
+`handleFields`). This is prompt `4c3a3e48c41fb497`. 67 of the 83 main-set cases call at least one of
+these tools, so measuring it takes the whole main set on both sides, which waits for the owner's
+go-ahead.
+
 ## 1. A list or an item in the bin is reported as missing (accepted)
 
 **Accepted**, by the owner's decision on 2026-11-17: the chat keeps this behaviour.

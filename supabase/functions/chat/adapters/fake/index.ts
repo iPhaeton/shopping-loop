@@ -12,7 +12,7 @@ import type { Entry, Reply } from './types.ts';
  * Its replies:
  * - a user message that parses as `{ "fake": [{ "name", "input" }, …] }` gives those tool calls in
  *   one message, after the text `Fake: calling <names>`;
- * - tool results get `Fake results: <JSON>`, and the turn stops;
+ * - tool results get `Fake results: <JSON>`, one field a line, and the turn stops;
  * - any other text gets `Fake echo: <text>`.
  *
  * The JSON may also carry `"waitMs"` (at most 20 s): the reply waits that long first, which keeps a
@@ -109,7 +109,11 @@ function replyTo(add: Add[], grown: unknown[]): Reply {
     // The script that made the calls may have said what to answer their results with.
     const asked = grown.findLast((entry) => (entry as Entry).role === 'assistant') as { then?: string } | undefined;
     const contents = results.results.map((result) => result.content);
-    return { text: asked?.then ?? `Fake results: ${JSON.stringify(contents)}`, calls: [], waitMs: 0 };
+    // One field a line (task 42, the owner, 2026-11-18). The eval's grader counts a handle written
+    // twice in one sentence, and a sentence ends at a line break (`repeatedHandle` in
+    // scripts/chat-eval/grade.mjs). Results that give one handle under three labels (`handleFields`
+    // in tools/tool/index.ts) failed the self-test on one line, though no model wrote it.
+    return { text: asked?.then ?? `Fake results: ${JSON.stringify(contents, null, 1)}`, calls: [], waitMs: 0 };
   }
 
   const user = add.find((part) => part.kind === 'user');

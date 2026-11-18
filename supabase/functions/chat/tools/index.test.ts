@@ -372,7 +372,9 @@ describe('marks', () => {
       const handles = map();
       handles.mark('⟦L1⟧');
       const ran = await run('find_people', { query: 'Bob', listId: '⟦L1⟧' }, handles);
-      expect(ran.result.content).toEqual({ people: [{ userId: '⟦P2⟧', exact: false }] });
+      expect(ran.result.content).toEqual({
+        people: [{ userId: '⟦P2⟧', userHandle: '⟦P2⟧', userName: '⟦P2⟧', exact: false }],
+      });
       expect(handles.entry('⟦P2⟧')?.marked).toBe(true);
     });
 

@@ -32,6 +32,10 @@ beforeEach(() => {
 });
 
 const ok = (data: unknown) => Promise.resolve({ data, error: null, status: 200 });
+// A handle under three labels, as these tools return it (task 42).
+const labelled = (handle: string) => ({ id: handle, handle, name: handle });
+const listed = (handle: string | null) => ({ listId: handle, listName: handle, listHandle: handle });
+const user = (handle: string) => ({ userId: handle, userHandle: handle, userName: handle });
 const failure = (status: number, code: string, message: string) =>
   Promise.resolve({ data: null, error: { code, message }, status });
 
@@ -97,12 +101,12 @@ describe('list_notifications', () => {
           kind: 'list_invitation',
           createdAt: AT,
           read: false,
-          actor: '⟦P1⟧',
-          list: '⟦L1⟧',
+          actor: labelled('⟦P1⟧'),
+          list: labelled('⟦L1⟧'),
           invitation: { id: '⟦V1⟧', role: 'writer', status: 'pending', available: true },
         },
-        { kind: 'invitation_accepted', createdAt: AT, read: true, actor: '⟦P1⟧', list: '⟦L1⟧', invitation: null },
-        { kind: 'invitation_declined', createdAt: AT, read: false, actor: '⟦P2⟧', list: '⟦L1⟧', invitation: null },
+        { kind: 'invitation_accepted', createdAt: AT, read: true, actor: labelled('⟦P1⟧'), list: labelled('⟦L1⟧'), invitation: null },
+        { kind: 'invitation_declined', createdAt: AT, read: false, actor: labelled('⟦P2⟧'), list: labelled('⟦L1⟧'), invitation: null },
       ],
       next: null,
     });
@@ -175,8 +179,8 @@ describe('list_notifications', () => {
             kind: 'list_invitation',
             createdAt: AT,
             read: false,
-            actor: '⟦P1⟧',
-            list: '⟦L1⟧',
+            actor: labelled('⟦P1⟧'),
+            list: labelled('⟦L1⟧'),
             invitation: { id: '⟦V1⟧', role: 'writer', status: 'pending', available: true },
           },
         ],
@@ -192,7 +196,7 @@ describe('list_notifications', () => {
       jest.mocked(db.notificationPage).mockReturnValue(page() as never);
       const { result } = await call('list_notifications', { query: 'carol', after: null });
       expect(result.content).toEqual({
-        notifications: [{ kind: 'invitation_declined', createdAt: AT, read: false, actor: '⟦P1⟧', list: '⟦L1⟧', invitation: null }],
+        notifications: [{ kind: 'invitation_declined', createdAt: AT, read: false, actor: labelled('⟦P1⟧'), list: labelled('⟦L1⟧'), invitation: null }],
         next: null,
       });
       expect(handles.named('person', CAROL)).toEqual({ id: CAROL, name: 'Carol' });
@@ -227,7 +231,7 @@ describe('answer_invitation', () => {
       status: 'applied',
       code: null,
       message: null,
-      listId: answer === 'accept' ? '⟦L1⟧' : null,
+      ...listed(answer === 'accept' ? '⟦L1⟧' : null),
     });
     expect(wrote).toBe(true);
   });
@@ -235,7 +239,7 @@ describe('answer_invitation', () => {
   it("keeps the database's own words for a limit, with no listId", async () => {
     jest.mocked(db.acceptInvitation).mockReturnValue(failure(400, 'LM002', 'they are already on 1000 lists') as never);
     const { result } = await call('answer_invitation', { invitationId: invited(), answer: 'accept' });
-    expect(result.content).toEqual({ status: 'refused', code: 'LM002', message: 'they are already on 1000 lists', listId: null });
+    expect(result.content).toEqual({ status: 'refused', code: 'LM002', message: 'they are already on 1000 lists', ...listed(null) });
   });
 
   it('refuses an answer outside the three', async () => {
@@ -282,7 +286,7 @@ describe('list_blocked_people and unblock_person', () => {
     const content = result.content as { people: unknown[]; next: string };
 
     expect(db.blockedPage).toHaveBeenCalledWith(DB, null);
-    expect(content.people[0]).toEqual({ userId: '⟦P1⟧', blockedAt: AT });
+    expect(content.people[0]).toEqual({ ...user('⟦P1⟧'), blockedAt: AT });
     expect(handles.entry(content.next)).toEqual({ kind: 'page', stream: 'blocked', at: AT, id: rows[PAGE - 1].user_id });
     blind(content, 'Person');
   });

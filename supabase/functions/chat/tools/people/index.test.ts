@@ -48,6 +48,8 @@ beforeEach(() => {
 });
 
 const ok = (data: unknown) => Promise.resolve({ data, error: null, status: 200 });
+// A person's handle as these tools return it: under three labels (task 42).
+const user = (handle: string) => ({ userId: handle, userHandle: handle, userName: handle });
 const failure = (status: number, code: string, message: string) =>
   Promise.resolve({ data: null, error: { code, message }, status });
 
@@ -92,15 +94,18 @@ describe('list_members', () => {
     expect(db.invitationsOf).toHaveBeenCalledWith(DB, LIST);
     expect(result.content).toEqual({
       members: [
-        { userId: '⟦P3⟧', role: 'owner', you: true },
-        { userId: '⟦P1⟧', role: 'writer', you: false },
-        { userId: '⟦P4⟧', role: 'reader', you: false },
+        { ...user('⟦P3⟧'), role: 'owner', you: true },
+        { ...user('⟦P1⟧'), role: 'writer', you: false },
+        { ...user('⟦P4⟧'), role: 'reader', you: false },
       ],
       invitations: [
-        { invitationId: '⟦V1⟧', userId: '⟦P2⟧', role: 'reader', createdAt: '2026-10-28T09:00:00+00:00' },
-        { invitationId: '⟦V2⟧', userId: '⟦P1⟧', role: 'writer', createdAt: '2026-10-29T09:00:00+00:00' },
+        { invitationId: '⟦V1⟧', ...user('⟦P2⟧'), role: 'reader', createdAt: '2026-10-28T09:00:00+00:00' },
+        { invitationId: '⟦V2⟧', ...user('⟦P1⟧'), role: 'writer', createdAt: '2026-10-29T09:00:00+00:00' },
       ],
     });
+    const { members, invitations } = result.content as { members: object[]; invitations: object[] };
+    expect(Object.keys(members[0])).toEqual(['userId', 'userHandle', 'userName', 'role', 'you']);
+    expect(Object.keys(invitations[0])).toEqual(['invitationId', 'userId', 'userHandle', 'userName', 'role', 'createdAt']);
     blind(result.content, 'Anna', 'Bob', 'Carol', 'Groceries', '@example.com');
     // The other half: each person's name, a missing one the email, and each invitation with its list.
     expect(handles.named('person', NONAME)).toEqual({ id: NONAME, name: 'old@example.com' });
@@ -145,8 +150,8 @@ describe('list_members', () => {
     expect(db.membersOf).toHaveBeenCalledWith(DB, LIST);
     expect(db.invitationsOf).toHaveBeenCalledWith(DB, LIST);
     expect(result.content).toEqual({
-      members: [{ userId: '⟦P1⟧', role: 'writer', you: false }],
-      invitations: [{ invitationId: '⟦V2⟧', userId: '⟦P1⟧', role: 'writer', createdAt: '2026-10-29T09:00:00+00:00' }],
+      members: [{ ...user('⟦P1⟧'), role: 'writer', you: false }],
+      invitations: [{ invitationId: '⟦V2⟧', ...user('⟦P1⟧'), role: 'writer', createdAt: '2026-10-29T09:00:00+00:00' }],
     });
     // Only what was shown went into the map.
     expect(handles.named('person', ME)).toBeNull();
@@ -156,7 +161,7 @@ describe('list_members', () => {
   it('matches a member with no name by the email shown for them', async () => {
     jest.mocked(db.membersOf).mockReturnValue(ok(roster('writer')) as never);
     const { result } = await call('list_members', { listId: '⟦L1⟧', query: 'OLD@' });
-    expect(result.content).toEqual({ members: [{ userId: '⟦P3⟧', role: 'reader', you: false }], invitations: [] });
+    expect(result.content).toEqual({ members: [{ ...user('⟦P3⟧'), role: 'reader', you: false }], invitations: [] });
   });
 
   it("answers an empty roster, not not_found, when nobody's name holds the query", async () => {
@@ -182,7 +187,7 @@ describe('find_people', () => {
 
     expect(db.searchPeople).toHaveBeenNthCalledWith(1, DB, 'bob', LIST);
     expect(db.searchPeople).toHaveBeenNthCalledWith(2, DB, 'bob', null);
-    expect(result.content).toEqual({ people: [{ userId: '⟦P1⟧', exact: false }] });
+    expect(result.content).toEqual({ people: [{ ...user('⟦P1⟧'), exact: false }] });
     blind(result.content, 'Bob');
     expect(handles.named('person', BOB)).toEqual({ id: BOB, name: 'Bob Stone' });
   });
@@ -199,8 +204,8 @@ describe('find_people', () => {
 
     expect(result.content).toEqual({
       people: [
-        { userId: '⟦P1⟧', exact: true },
-        { userId: '⟦P2⟧', exact: false },
+        { ...user('⟦P1⟧'), exact: true },
+        { ...user('⟦P2⟧'), exact: false },
       ],
     });
   });

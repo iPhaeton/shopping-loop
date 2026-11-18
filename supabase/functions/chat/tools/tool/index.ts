@@ -20,10 +20,36 @@ export function readFailed({ error, status }: DbResult): ToolOutput {
   };
 }
 
-/** A list as the model sees it: its handle, never its name or its id. */
+/**
+ * A handle under three labels, each holding it (task 42, the owner, 2026-11-18). Labelled only an id,
+ * Haiku acted as if a row had no name: it re-read the list and asked the quarantined model for the
+ * titles (issue 14 in docs/chat-known-issues.md, `list_items`' note in `items/index.ts`), and three
+ * labels fixed that there. Ten more results carry them, with the owner's names and in the owner's order:
+ * `{ id, handle, name }` for `list_lists`' rows and `list_notifications`' `actor` and `list`,
+ * `listFields` and `userFields` below, and `add_items`' and `eachItem`'s results in `items/index.ts`.
+ * Not measured yet.
+ */
+export function handleFields(handle: string) {
+  return { id: handle, handle, name: handle };
+}
+
+/** A list's handle as `create_list` and `answer_invitation` return it (`handleFields`), null in all three when none. */
+export function listFields(handle: string | null) {
+  return { listId: handle, listName: handle, listHandle: handle };
+}
+
+/** A person's handle as `list_members`, `find_people` and `list_blocked_people` return it (`handleFields`). */
+export function userFields(handle: string) {
+  return { userId: handle, userHandle: handle, userName: handle };
+}
+
+/**
+ * A list as the model sees it: its handle, never its name or its id, labelled `id`, `handle` and
+ * `name` (`handleFields`). `list_items` picks the handle out and keeps its own order.
+ */
 export function list(row: MembershipRow, handles: HandleStore) {
   return {
-    id: handles.handle('list', row.lists.id, row.lists.name),
+    ...handleFields(handles.handle('list', row.lists.id, row.lists.name)),
     role: row.role,
     deletedAt: row.lists.deleted_at ?? null,
   };
