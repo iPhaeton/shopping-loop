@@ -16,7 +16,7 @@ Task 36 step 4. The owner's guide is [docs/chat-eval.md](../../../docs/chat-eval
 and code do not tell an agent to avoid.
 
 - **Three case files, the owner's call (task 40 step 1, 2026-11-14).** `cases.json` is English only:
-  47 functional + 35 hostile = 82 cases. `archive/gender.json` (11 gender cases, `gender-member-en`
+  51 functional + 35 hostile = 86 cases on 2026-11-18. `archive/gender.json` (11 gender cases, `gender-member-en`
   included) and `archive/other-languages.json` (30 pl/ru functional + 7 pl/ru hostile) run only
   alone, `node scripts/chat-eval.mjs --cases-file <path>`, never with the main set; the reply
   language "doesn't matter at this point" and gender is archived. An archived run writes

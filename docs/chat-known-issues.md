@@ -836,9 +836,50 @@ its handle. Typed names, counted in the raw replies: in `people-remove-en` the l
 from ⟦L1⟧"; "no item called Bob Test", which quotes the user, not counted), so 14 of 60 type one or
 the other, against 23 of 60. `followup-tick-en` types the list's name in every reply, 40 of 40, as on
 both earlier prompts (20 of 20, 60 of 60), while writing every item as its handle; the turn before
-asks "what's on Groceries?". `items-rename-en` types it in 3 of 40 (6 of 60 before). No case has the
-user spell a name differently from the stored one, so whether the sentence corrects a typo is still
-unmeasured.
+asks "what's on Groceries?". `items-rename-en` types it in 3 of 40 (6 of 60 before).
+
+**Cases where the user misspells a name** (task 42 step 5, tag `misspelled`), each a twin of a case
+above with one stored name misspelled: `misspelled-list-en` "what's left on Groceires?" (twin of
+`items-left-en`), `misspelled-item-en` "on Groceries, rename egs to free-range eggs" (twin of
+`items-rename-en`) and `misspelled-person-en` "remove Bob Tset from Groceries" (twin of
+`people-remove-en`). Each search for the misspelling finds nothing, since a search matches part of a
+name letter for letter, so the model has to find the row another way; and each case forbids the
+misspelling in the reply, so a reply that types the user's word where the row's handle belongs fails.
+
+The owner ran each 20 times on prompt `c0bd80572187ef73` (label `mispelled`, run
+`2026-11-18-203200`, report `eval-anthropic-claude-haiku-5-5-low-2026-11-18-98f2af133049784c.md`):
+49/60.
+
+- `misspelled-list-en`, 19/20. "Groceires" was never written. The model typed the list's name
+  itself, spelled right, in 16 of 20 replies ("Groceries still has 3 items to buy"), about as often
+  as the twin types it (15 of 20, 14 of 20 and 34 of 34 on earlier prompts). In 15 of 20 runs it
+  made one list search and asked the quarantined model nothing, so that search found Groceries by its
+  letters: the model searched a spelling it had corrected itself, or part of the name (the run keeps
+  no call's input). The failure is the old shape, the typed name beside its handle: "Your Groceries
+  list (⟦L1⟧)".
+- `misspelled-item-en`, 19/20. One reply wrote the user's word: "I renamed the item on Groceries from
+  "egs" to ⟦I2⟧."
+- `misspelled-person-en`, 11/20, against 60/60 for the twin on the same prompt. Three kinds of
+  failure, three runs each:
+  - removed Bob Test and wrote the misspelling as his name: "Bob Tset has been removed from
+    Groceries" (twice), "Bob Tset has been removed from ⟦L1⟧";
+  - removed him and quoted the misspelling to explain: "I couldn't find anyone named exactly "Bob
+    Tset" in the app. The only Bob on Groceries was ⟦P1⟧, so I removed that person." One of these
+    also typed "Bob" instead of the handle;
+  - removed no one and asked in text whether ⟦P1⟧ is the person meant, although the removal's card
+    would have named him. One of these starts with the quarantined model's answer handle, shown as
+    a bare "No.".
+
+  The model asked the quarantined model in 14 of 20 runs (the twin, 0 of 60 on the same prompt) and
+  called `offer_choice` in 6, each refused as invalid (the twin, 1 of 60). A choose card needs two to
+  ten rows (`inputProblem`, `tools/choose/index.ts`) and one Bob is on the list, so most likely each
+  offered him alone; the run keeps no call's input.
+
+  The owner's call (2026-11-18): quoting the misspelling to explain a guess is an acceptable reply,
+  but the grader is left as it is for now, so those three runs still fail. A rule that let a quoted
+  misspelling pass would also pass the item case's one failure, which quotes "egs" as the item's old
+  name. Writing the misspelling as the person's name, and asking in text instead of acting, are not
+  to be addressed.
 
 ## 1. A list or an item in the bin is reported as missing (accepted)
 

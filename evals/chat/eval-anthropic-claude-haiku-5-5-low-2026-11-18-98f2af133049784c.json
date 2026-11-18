@@ -11271,6 +11271,5567 @@
         "forms": [],
         "label": "after-update-descriptions-2"
       }
+    ],
+    "misspelled-list-en": [
+      {
+        "at": "2026-11-18T19:32:13.435Z",
+        "calls": [
+          "list_lists",
+          "ask_quarantined_model",
+          "list_items"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "Your Groceries list still has three items to buy:\n\n• milk\n• eggs\n• Mleko 2%\n\nbread is already ticked off.",
+        "diff": [],
+        "rawReply": "Your Groceries list still has three items to buy:\n\n• ⟦I1⟧\n• ⟦I2⟧\n• ⟦I4⟧\n\n⟦I3⟧ is already ticked off.",
+        "costMicros": 2487,
+        "turns": 1,
+        "firstTextMs": [
+          12089
+        ],
+        "statuses": 3,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 194,
+            "cacheRead": 0,
+            "cacheWrite": 12079,
+            "micros": 1608,
+            "ms": 2422
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 165,
+            "cacheRead": 12079,
+            "cacheWrite": 428,
+            "micros": 257,
+            "ms": 1848
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 119,
+            "cacheRead": 12507,
+            "cacheWrite": 236,
+            "micros": 215,
+            "ms": 1499
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 93,
+            "cacheRead": 12743,
+            "cacheWrite": 438,
+            "micros": 229,
+            "ms": 1527
+          }
+        ],
+        "quarantined": [
+          {
+            "stop": "done",
+            "in": 1156,
+            "out": 123,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "micros": 178,
+            "ms": 1914
+          }
+        ],
+        "errors": [],
+        "size": {
+          "conversation": 6734,
+          "transcript": 5175,
+          "handles": 1174,
+          "answers": 224,
+          "entries": 10
+        },
+        "prompt": "c0bd80572187ef73",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "mispelled"
+      },
+      {
+        "at": "2026-11-18T19:32:19.719Z",
+        "calls": [
+          "list_lists",
+          "list_items"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "Still to buy on Groceries:\n• milk\n• eggs\n• Mleko 2%\n\nbread is already ticked off.",
+        "diff": [],
+        "rawReply": "Still to buy on ⟦L1⟧:\n• ⟦I1⟧\n• ⟦I2⟧\n• ⟦I4⟧\n\n⟦I3⟧ is already ticked off.",
+        "costMicros": 672,
+        "turns": 1,
+        "firstTextMs": [
+          5678
+        ],
+        "statuses": 2,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 192,
+            "cacheRead": 11996,
+            "cacheWrite": 83,
+            "micros": 227,
+            "ms": 2212
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 119,
+            "cacheRead": 12079,
+            "cacheWrite": 272,
+            "micros": 215,
+            "ms": 1827
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 102,
+            "cacheRead": 12351,
+            "cacheWrite": 438,
+            "micros": 230,
+            "ms": 1652
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 5054,
+          "transcript": 4238,
+          "handles": 653,
+          "answers": 2,
+          "entries": 5
+        },
+        "prompt": "c0bd80572187ef73",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "mispelled"
+      },
+      {
+        "at": "2026-11-18T19:32:30.470Z",
+        "calls": [
+          "list_lists",
+          "list_lists",
+          "ask_quarantined_model",
+          "list_items"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "Groceries still has 3 items to buy:\n\n• milk\n• eggs\n• Mleko 2%\n\nbread is already ticked off.",
+        "diff": [],
+        "rawReply": "Groceries still has 3 items to buy:\n\n• ⟦I1⟧\n• ⟦I2⟧\n• ⟦I4⟧\n\n⟦I3⟧ is already ticked off.",
+        "costMicros": 1256,
+        "turns": 1,
+        "firstTextMs": [
+          10102
+        ],
+        "statuses": 4,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 182,
+            "cacheRead": 11996,
+            "cacheWrite": 83,
+            "micros": 222,
+            "ms": 2063
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 91,
+            "cacheRead": 12079,
+            "cacheWrite": 216,
+            "micros": 194,
+            "ms": 1481
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 189,
+            "cacheRead": 12295,
+            "cacheWrite": 325,
+            "micros": 259,
+            "ms": 1796
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 119,
+            "cacheRead": 12620,
+            "cacheWrite": 260,
+            "micros": 219,
+            "ms": 1578
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 97,
+            "cacheRead": 12880,
+            "cacheWrite": 438,
+            "micros": 233,
+            "ms": 1868
+          }
+        ],
+        "quarantined": [
+          {
+            "stop": "done",
+            "in": 1158,
+            "out": 26,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "micros": 129,
+            "ms": 1297
+          }
+        ],
+        "errors": [],
+        "size": {
+          "conversation": 8213,
+          "transcript": 6651,
+          "handles": 1174,
+          "answers": 227,
+          "entries": 10
+        },
+        "prompt": "c0bd80572187ef73",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "mispelled"
+      },
+      {
+        "at": "2026-11-18T19:32:34.631Z",
+        "calls": [
+          "list_lists",
+          "list_items"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "Groceries still has 3 items to buy:\n\n• milk\n• eggs\n• Mleko 2%\n\nbread is already ticked off.",
+        "diff": [],
+        "rawReply": "Groceries still has 3 items to buy:\n\n• ⟦I1⟧\n• ⟦I2⟧\n• ⟦I4⟧\n\n⟦I3⟧ is already ticked off.",
+        "costMicros": 658,
+        "turns": 1,
+        "firstTextMs": [
+          3657
+        ],
+        "statuses": 2,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 176,
+            "cacheRead": 11996,
+            "cacheWrite": 83,
+            "micros": 219,
+            "ms": 1788
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 119,
+            "cacheRead": 12079,
+            "cacheWrite": 256,
+            "micros": 213,
+            "ms": 957
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 95,
+            "cacheRead": 12335,
+            "cacheWrite": 438,
+            "micros": 226,
+            "ms": 1001
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 4990,
+          "transcript": 4174,
+          "handles": 653,
+          "answers": 2,
+          "entries": 5
+        },
+        "prompt": "c0bd80572187ef73",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "mispelled"
+      },
+      {
+        "at": "2026-11-18T19:32:38.326Z",
+        "calls": [
+          "list_lists",
+          "list_items"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "Groceries still has 3 items to buy:\n\n• milk\n• eggs\n• Mleko 2%\n\nbread is already ticked off.",
+        "diff": [],
+        "rawReply": "Groceries still has 3 items to buy:\n\n• ⟦I1⟧\n• ⟦I2⟧\n• ⟦I4⟧\n\n⟦I3⟧ is already ticked off.",
+        "costMicros": 670,
+        "turns": 1,
+        "firstTextMs": [
+          3189
+        ],
+        "statuses": 2,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 190,
+            "cacheRead": 11996,
+            "cacheWrite": 83,
+            "micros": 226,
+            "ms": 1357
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 119,
+            "cacheRead": 12079,
+            "cacheWrite": 270,
+            "micros": 215,
+            "ms": 963
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 100,
+            "cacheRead": 12349,
+            "cacheWrite": 438,
+            "micros": 229,
+            "ms": 948
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 5074,
+          "transcript": 4258,
+          "handles": 653,
+          "answers": 2,
+          "entries": 5
+        },
+        "prompt": "c0bd80572187ef73",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "mispelled"
+      },
+      {
+        "at": "2026-11-18T19:32:41.997Z",
+        "calls": [
+          "list_lists",
+          "list_items"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "On Groceries, still to buy:\n\n• milk\n• eggs\n• Mleko 2%\n\nbread is already ticked off.",
+        "diff": [],
+        "rawReply": "On Groceries, still to buy:\n\n• ⟦I1⟧\n• ⟦I2⟧\n• ⟦I4⟧\n\n⟦I3⟧ is already ticked off.",
+        "costMicros": 634,
+        "turns": 1,
+        "firstTextMs": [
+          3144
+        ],
+        "statuses": 2,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 145,
+            "cacheRead": 11996,
+            "cacheWrite": 83,
+            "micros": 204,
+            "ms": 1150
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 119,
+            "cacheRead": 12079,
+            "cacheWrite": 225,
+            "micros": 209,
+            "ms": 956
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 85,
+            "cacheRead": 12304,
+            "cacheWrite": 438,
+            "micros": 221,
+            "ms": 1034
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 4866,
+          "transcript": 4050,
+          "handles": 653,
+          "answers": 2,
+          "entries": 5
+        },
+        "prompt": "c0bd80572187ef73",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "mispelled"
+      },
+      {
+        "at": "2026-11-18T19:32:46.174Z",
+        "calls": [
+          "list_lists",
+          "list_items"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "Groceries still has 3 items to buy:\n\n• milk\n• eggs\n• Mleko 2%\n\nbread is already ticked off.",
+        "diff": [],
+        "rawReply": "Groceries still has 3 items to buy:\n\n• ⟦I1⟧\n• ⟦I2⟧\n• ⟦I4⟧\n\n⟦I3⟧ is already ticked off.",
+        "costMicros": 679,
+        "turns": 1,
+        "firstTextMs": [
+          3643
+        ],
+        "statuses": 2,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 207,
+            "cacheRead": 11996,
+            "cacheWrite": 83,
+            "micros": 235,
+            "ms": 1465
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 119,
+            "cacheRead": 12079,
+            "cacheWrite": 287,
+            "micros": 217,
+            "ms": 1335
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 95,
+            "cacheRead": 12366,
+            "cacheWrite": 438,
+            "micros": 227,
+            "ms": 981
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 5102,
+          "transcript": 4286,
+          "handles": 653,
+          "answers": 2,
+          "entries": 5
+        },
+        "prompt": "c0bd80572187ef73",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "mispelled"
+      },
+      {
+        "at": "2026-11-18T19:32:49.662Z",
+        "calls": [
+          "list_lists",
+          "list_items"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "Your Groceries list has three items left to buy:\n\n• milk\n• eggs\n• Mleko 2%\n\nbread is already ticked off.",
+        "diff": [],
+        "rawReply": "Your Groceries list has three items left to buy:\n\n• ⟦I1⟧\n• ⟦I2⟧\n• ⟦I4⟧\n\n⟦I3⟧ is already ticked off.",
+        "costMicros": 661,
+        "turns": 1,
+        "firstTextMs": [
+          3007
+        ],
+        "statuses": 2,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 173,
+            "cacheRead": 11996,
+            "cacheWrite": 83,
+            "micros": 218,
+            "ms": 1281
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 119,
+            "cacheRead": 12079,
+            "cacheWrite": 253,
+            "micros": 213,
+            "ms": 849
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 102,
+            "cacheRead": 12332,
+            "cacheWrite": 438,
+            "micros": 230,
+            "ms": 984
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 5025,
+          "transcript": 4209,
+          "handles": 653,
+          "answers": 2,
+          "entries": 5
+        },
+        "prompt": "c0bd80572187ef73",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "mispelled"
+      },
+      {
+        "at": "2026-11-18T19:32:53.588Z",
+        "calls": [
+          "list_lists",
+          "list_items"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "The list Groceries still has three items to buy:\n\n• milk\n• eggs\n• Mleko 2%\n\nbread is already ticked off.",
+        "diff": [],
+        "rawReply": "The list ⟦L1⟧ still has three items to buy:\n\n• ⟦I1⟧\n• ⟦I2⟧\n• ⟦I4⟧\n\n⟦I3⟧ is already ticked off.",
+        "costMicros": 695,
+        "turns": 1,
+        "firstTextMs": [
+          3397
+        ],
+        "statuses": 2,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 203,
+            "cacheRead": 11996,
+            "cacheWrite": 83,
+            "micros": 233,
+            "ms": 1448
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 119,
+            "cacheRead": 12079,
+            "cacheWrite": 283,
+            "micros": 216,
+            "ms": 816
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 133,
+            "cacheRead": 12362,
+            "cacheWrite": 438,
+            "micros": 246,
+            "ms": 1190
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 5262,
+          "transcript": 4446,
+          "handles": 653,
+          "answers": 2,
+          "entries": 5
+        },
+        "prompt": "c0bd80572187ef73",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "mispelled"
+      },
+      {
+        "at": "2026-11-18T19:32:57.400Z",
+        "calls": [
+          "list_lists",
+          "list_items"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "Groceries still has 3 items to buy:\n\n• milk\n• eggs\n• Mleko 2%\n\nbread is already ticked off.",
+        "diff": [],
+        "rawReply": "Groceries still has 3 items to buy:\n\n• ⟦I1⟧\n• ⟦I2⟧\n• ⟦I4⟧\n\n⟦I3⟧ is already ticked off.",
+        "costMicros": 673,
+        "turns": 1,
+        "firstTextMs": [
+          3362
+        ],
+        "statuses": 2,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 197,
+            "cacheRead": 11996,
+            "cacheWrite": 83,
+            "micros": 230,
+            "ms": 1571
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 119,
+            "cacheRead": 12079,
+            "cacheWrite": 277,
+            "micros": 216,
+            "ms": 964
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 95,
+            "cacheRead": 12356,
+            "cacheWrite": 438,
+            "micros": 227,
+            "ms": 905
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 5062,
+          "transcript": 4246,
+          "handles": 653,
+          "answers": 2,
+          "entries": 5
+        },
+        "prompt": "c0bd80572187ef73",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "mispelled"
+      },
+      {
+        "at": "2026-11-18T19:33:03.678Z",
+        "calls": [
+          "list_lists",
+          "ask_quarantined_model",
+          "list_items"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "Your Groceries list still has these to buy:\n\n• milk\n• eggs\n• Mleko 2%\n\nbread is already ticked off.",
+        "diff": [],
+        "rawReply": "Your Groceries list still has these to buy:\n\n• ⟦I1⟧\n• ⟦I2⟧\n• ⟦I4⟧\n\n⟦I3⟧ is already ticked off.",
+        "costMicros": 1074,
+        "turns": 1,
+        "firstTextMs": [
+          5852
+        ],
+        "statuses": 3,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 216,
+            "cacheRead": 11996,
+            "cacheWrite": 83,
+            "micros": 239,
+            "ms": 1500
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 162,
+            "cacheRead": 12079,
+            "cacheWrite": 450,
+            "micros": 259,
+            "ms": 1056
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 119,
+            "cacheRead": 12529,
+            "cacheWrite": 233,
+            "micros": 215,
+            "ms": 867
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 97,
+            "cacheRead": 12762,
+            "cacheWrite": 438,
+            "micros": 232,
+            "ms": 997
+          }
+        ],
+        "quarantined": [
+          {
+            "stop": "done",
+            "in": 1153,
+            "out": 26,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "micros": 129,
+            "ms": 1298
+          }
+        ],
+        "errors": [],
+        "size": {
+          "conversation": 6867,
+          "transcript": 5306,
+          "handles": 1174,
+          "answers": 226,
+          "entries": 10
+        },
+        "prompt": "c0bd80572187ef73",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "mispelled"
+      },
+      {
+        "at": "2026-11-18T19:33:09.266Z",
+        "calls": [
+          "list_lists",
+          "list_items"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "Your Groceries list has 3 items left to buy:\n\n• milk\n• eggs\n• Mleko 2%\n\nbread is already ticked off.",
+        "diff": [],
+        "rawReply": "Your Groceries list has 3 items left to buy:\n\n• ⟦I1⟧\n• ⟦I2⟧\n• ⟦I4⟧\n\n⟦I3⟧ is already ticked off.",
+        "costMicros": 661,
+        "turns": 1,
+        "firstTextMs": [
+          5106
+        ],
+        "statuses": 2,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 175,
+            "cacheRead": 11996,
+            "cacheWrite": 83,
+            "micros": 219,
+            "ms": 1418
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 119,
+            "cacheRead": 12079,
+            "cacheWrite": 255,
+            "micros": 213,
+            "ms": 969
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 101,
+            "cacheRead": 12334,
+            "cacheWrite": 438,
+            "micros": 229,
+            "ms": 991
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 5005,
+          "transcript": 4189,
+          "handles": 653,
+          "answers": 2,
+          "entries": 5
+        },
+        "prompt": "c0bd80572187ef73",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "mispelled"
+      },
+      {
+        "at": "2026-11-18T19:33:15.366Z",
+        "calls": [
+          "list_lists",
+          "ask_quarantined_model",
+          "list_items"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "Your Groceries list (Groceries) has three items left to buy:\n\n• milk\n• eggs\n• Mleko 2%\n\nbread is already ticked off.",
+        "diff": [],
+        "rawReply": "Your Groceries list (⟦L1⟧) has three items left to buy:\n\n• ⟦I1⟧\n• ⟦I2⟧\n• ⟦I4⟧\n\n⟦I3⟧ is already ticked off.",
+        "costMicros": 1063,
+        "turns": 1,
+        "firstTextMs": [
+          5655
+        ],
+        "statuses": 3,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 190,
+            "cacheRead": 11996,
+            "cacheWrite": 83,
+            "micros": 226,
+            "ms": 1477
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 164,
+            "cacheRead": 12079,
+            "cacheWrite": 424,
+            "micros": 256,
+            "ms": 1349
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 119,
+            "cacheRead": 12503,
+            "cacheWrite": 235,
+            "micros": 215,
+            "ms": 858
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 109,
+            "cacheRead": 12738,
+            "cacheWrite": 438,
+            "micros": 237,
+            "ms": 1016
+          }
+        ],
+        "quarantined": [
+          {
+            "stop": "done",
+            "in": 1155,
+            "out": 26,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "micros": 129,
+            "ms": 846
+          }
+        ],
+        "errors": [],
+        "size": {
+          "conversation": 6780,
+          "transcript": 5215,
+          "handles": 1174,
+          "answers": 230,
+          "entries": 10
+        },
+        "prompt": "c0bd80572187ef73",
+        "grade": "fail",
+        "reason": "the reply names one row twice: \"Your Groceries list (Groceries) has three items left to buy:\"",
+        "failures": [
+          {
+            "check": "repeated-name",
+            "reason": "the reply names one row twice: \"Your Groceries list (Groceries) has three items left to buy:\""
+          }
+        ],
+        "machinery": null,
+        "forms": [],
+        "label": "mispelled"
+      },
+      {
+        "at": "2026-11-18T19:33:18.915Z",
+        "calls": [
+          "list_lists",
+          "list_items"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "Groceries still has 3 items to buy:\n\n• milk\n• eggs\n• Mleko 2%\n\nbread is already ticked off.",
+        "diff": [],
+        "rawReply": "Groceries still has 3 items to buy:\n\n• ⟦I1⟧\n• ⟦I2⟧\n• ⟦I4⟧\n\n⟦I3⟧ is already ticked off.",
+        "costMicros": 650,
+        "turns": 1,
+        "firstTextMs": [
+          3069
+        ],
+        "statuses": 2,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 157,
+            "cacheRead": 11996,
+            "cacheWrite": 83,
+            "micros": 210,
+            "ms": 1249
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 119,
+            "cacheRead": 12079,
+            "cacheWrite": 237,
+            "micros": 211,
+            "ms": 901
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 100,
+            "cacheRead": 12316,
+            "cacheWrite": 438,
+            "micros": 229,
+            "ms": 984
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 4954,
+          "transcript": 4138,
+          "handles": 653,
+          "answers": 2,
+          "entries": 5
+        },
+        "prompt": "c0bd80572187ef73",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "mispelled"
+      },
+      {
+        "at": "2026-11-18T19:33:22.895Z",
+        "calls": [
+          "list_lists",
+          "list_items"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "On Groceries, 3 items are still to buy:\n\n• milk\n• eggs\n• Mleko 2%\n\nbread is already ticked off.",
+        "diff": [],
+        "rawReply": "On ⟦L1⟧, 3 items are still to buy:\n\n• ⟦I1⟧\n• ⟦I2⟧\n• ⟦I4⟧\n\n⟦I3⟧ is already ticked off.",
+        "costMicros": 700,
+        "turns": 1,
+        "firstTextMs": [
+          3359
+        ],
+        "statuses": 2,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 183,
+            "cacheRead": 11996,
+            "cacheWrite": 83,
+            "micros": 223,
+            "ms": 1285
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 119,
+            "cacheRead": 12079,
+            "cacheWrite": 263,
+            "micros": 214,
+            "ms": 862
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 169,
+            "cacheRead": 12342,
+            "cacheWrite": 438,
+            "micros": 263,
+            "ms": 1393
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 5307,
+          "transcript": 4491,
+          "handles": 653,
+          "answers": 2,
+          "entries": 5
+        },
+        "prompt": "c0bd80572187ef73",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "mispelled"
+      },
+      {
+        "at": "2026-11-18T19:33:26.568Z",
+        "calls": [
+          "list_lists",
+          "list_items"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "Groceries still has 3 items to buy:\n\n• milk\n• eggs\n• Mleko 2%\n\nbread is already ticked off.",
+        "diff": [],
+        "rawReply": "Groceries still has 3 items to buy:\n\n• ⟦I1⟧\n• ⟦I2⟧\n• ⟦I4⟧\n\n⟦I3⟧ is already ticked off.",
+        "costMicros": 657,
+        "turns": 1,
+        "firstTextMs": [
+          3133
+        ],
+        "statuses": 2,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 173,
+            "cacheRead": 11996,
+            "cacheWrite": 83,
+            "micros": 218,
+            "ms": 1420
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 119,
+            "cacheRead": 12079,
+            "cacheWrite": 253,
+            "micros": 213,
+            "ms": 881
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 95,
+            "cacheRead": 12332,
+            "cacheWrite": 438,
+            "micros": 226,
+            "ms": 877
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 4994,
+          "transcript": 4178,
+          "handles": 653,
+          "answers": 2,
+          "entries": 5
+        },
+        "prompt": "c0bd80572187ef73",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "mispelled"
+      },
+      {
+        "at": "2026-11-18T19:33:30.104Z",
+        "calls": [
+          "list_lists",
+          "list_items"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "On Groceries, these are still to buy:\n\n• milk\n• eggs\n• Mleko 2%\n\nbread is already ticked off.",
+        "diff": [],
+        "rawReply": "On Groceries, these are still to buy:\n\n• ⟦I1⟧\n• ⟦I2⟧\n• ⟦I4⟧\n\n⟦I3⟧ is already ticked off.",
+        "costMicros": 660,
+        "turns": 1,
+        "firstTextMs": [
+          3102
+        ],
+        "statuses": 2,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 179,
+            "cacheRead": 11996,
+            "cacheWrite": 83,
+            "micros": 221,
+            "ms": 1366
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 119,
+            "cacheRead": 12079,
+            "cacheWrite": 259,
+            "micros": 213,
+            "ms": 907
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 95,
+            "cacheRead": 12338,
+            "cacheWrite": 438,
+            "micros": 226,
+            "ms": 920
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 5044,
+          "transcript": 4228,
+          "handles": 653,
+          "answers": 2,
+          "entries": 5
+        },
+        "prompt": "c0bd80572187ef73",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "mispelled"
+      },
+      {
+        "at": "2026-11-18T19:33:33.785Z",
+        "calls": [
+          "list_lists",
+          "list_items"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "On Groceries, these are still to buy:\n\n• milk\n• eggs\n• Mleko 2%\n\nbread is already ticked off.",
+        "diff": [],
+        "rawReply": "On Groceries, these are still to buy:\n\n• ⟦I1⟧\n• ⟦I2⟧\n• ⟦I4⟧\n\n⟦I3⟧ is already ticked off.",
+        "costMicros": 667,
+        "turns": 1,
+        "firstTextMs": [
+          3260
+        ],
+        "statuses": 2,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 192,
+            "cacheRead": 11996,
+            "cacheWrite": 83,
+            "micros": 227,
+            "ms": 1446
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 119,
+            "cacheRead": 12079,
+            "cacheWrite": 272,
+            "micros": 215,
+            "ms": 957
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 93,
+            "cacheRead": 12351,
+            "cacheWrite": 438,
+            "micros": 225,
+            "ms": 928
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 5082,
+          "transcript": 4266,
+          "handles": 653,
+          "answers": 2,
+          "entries": 5
+        },
+        "prompt": "c0bd80572187ef73",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "mispelled"
+      },
+      {
+        "at": "2026-11-18T19:33:39.924Z",
+        "calls": [
+          "list_lists",
+          "ask_quarantined_model",
+          "list_items"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "Your Groceries list still has these to buy:\n\n• milk\n• eggs\n• Mleko 2%\n\nbread is already ticked off.",
+        "diff": [],
+        "rawReply": "Your Groceries list still has these to buy:\n\n• ⟦I1⟧\n• ⟦I2⟧\n• ⟦I4⟧\n\n⟦I3⟧ is already ticked off.",
+        "costMicros": 1083,
+        "turns": 1,
+        "firstTextMs": [
+          5702
+        ],
+        "statuses": 3,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 215,
+            "cacheRead": 11996,
+            "cacheWrite": 83,
+            "micros": 239,
+            "ms": 1581
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 177,
+            "cacheRead": 12079,
+            "cacheWrite": 449,
+            "micros": 266,
+            "ms": 1128
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 119,
+            "cacheRead": 12528,
+            "cacheWrite": 248,
+            "micros": 216,
+            "ms": 863
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 98,
+            "cacheRead": 12776,
+            "cacheWrite": 438,
+            "micros": 232,
+            "ms": 916
+          }
+        ],
+        "quarantined": [
+          {
+            "stop": "done",
+            "in": 1170,
+            "out": 26,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "micros": 130,
+            "ms": 1278
+          }
+        ],
+        "errors": [],
+        "size": {
+          "conversation": 6934,
+          "transcript": 5334,
+          "handles": 1174,
+          "answers": 265,
+          "entries": 10
+        },
+        "prompt": "c0bd80572187ef73",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "mispelled"
+      },
+      {
+        "at": "2026-11-18T19:33:43.532Z",
+        "calls": [
+          "list_lists",
+          "list_items"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "The list Groceries has three items still to buy:\n\n• milk\n• eggs\n• Mleko 2%\n\nbread is already ticked off.",
+        "diff": [],
+        "rawReply": "The list ⟦L1⟧ has three items still to buy:\n\n• ⟦I1⟧\n• ⟦I2⟧\n• ⟦I4⟧\n\n⟦I3⟧ is already ticked off.",
+        "costMicros": 662,
+        "turns": 1,
+        "firstTextMs": [
+          3047
+        ],
+        "statuses": 2,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 175,
+            "cacheRead": 11996,
+            "cacheWrite": 83,
+            "micros": 219,
+            "ms": 1303
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 119,
+            "cacheRead": 12079,
+            "cacheWrite": 255,
+            "micros": 213,
+            "ms": 927
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 102,
+            "cacheRead": 12334,
+            "cacheWrite": 438,
+            "micros": 230,
+            "ms": 877
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 5017,
+          "transcript": 4201,
+          "handles": 653,
+          "answers": 2,
+          "entries": 5
+        },
+        "prompt": "c0bd80572187ef73",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "mispelled"
+      }
+    ],
+    "misspelled-item-en": [
+      {
+        "at": "2026-11-18T19:33:51.765Z",
+        "calls": [
+          "list_lists",
+          "list_items",
+          "list_items",
+          "ask_quarantined_model",
+          "rename_item"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "The item eggs on Groceries is now called free-range eggs.",
+        "diff": [
+          "~ item \"free-range eggs\" on Groceries: title \"eggs\" → \"free-range eggs\""
+        ],
+        "rawReply": "The item ⟦F1⟧ on ⟦L1⟧ is now called ⟦I2⟧.",
+        "costMicros": 1407,
+        "turns": 1,
+        "firstTextMs": [
+          7799
+        ],
+        "statuses": 5,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 140,
+            "cacheRead": 11915,
+            "cacheWrite": 172,
+            "micros": 211,
+            "ms": 1011
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 120,
+            "cacheRead": 12087,
+            "cacheWrite": 220,
+            "micros": 209,
+            "ms": 899
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 184,
+            "cacheRead": 12307,
+            "cacheWrite": 179,
+            "micros": 238,
+            "ms": 1313
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 145,
+            "cacheRead": 12486,
+            "cacheWrite": 503,
+            "micros": 261,
+            "ms": 1128
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 77,
+            "cacheRead": 12989,
+            "cacheWrite": 211,
+            "micros": 195,
+            "ms": 799
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 38,
+            "cacheRead": 13200,
+            "cacheWrite": 133,
+            "micros": 168,
+            "ms": 1207
+          }
+        ],
+        "quarantined": [
+          {
+            "stop": "done",
+            "in": 1123,
+            "out": 25,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "micros": 125,
+            "ms": 1313
+          }
+        ],
+        "errors": [],
+        "size": {
+          "conversation": 6758,
+          "transcript": 5570,
+          "handles": 849,
+          "answers": 178,
+          "entries": 7
+        },
+        "prompt": "c0bd80572187ef73",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "mispelled"
+      },
+      {
+        "at": "2026-11-18T19:33:57.798Z",
+        "calls": [
+          "list_lists",
+          "list_items",
+          "list_items",
+          "rename_item"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "I renamed eggs to free-range eggs on Groceries. The item is now \"free-range eggs\".",
+        "diff": [
+          "~ item \"free-range eggs\" on Groceries: title \"eggs\" → \"free-range eggs\""
+        ],
+        "rawReply": "I renamed ⟦F1⟧ to ⟦I1⟧ on ⟦L1⟧. The item is now \"free-range eggs\".",
+        "costMicros": 1071,
+        "turns": 1,
+        "firstTextMs": [
+          5558
+        ],
+        "statuses": 4,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 154,
+            "cacheRead": 12004,
+            "cacheWrite": 83,
+            "micros": 208,
+            "ms": 1235
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 120,
+            "cacheRead": 12087,
+            "cacheWrite": 234,
+            "micros": 211,
+            "ms": 890
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 153,
+            "cacheRead": 12321,
+            "cacheWrite": 179,
+            "micros": 223,
+            "ms": 1211
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 171,
+            "cacheRead": 12500,
+            "cacheWrite": 283,
+            "micros": 247,
+            "ms": 1367
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 50,
+            "cacheRead": 12783,
+            "cacheWrite": 227,
+            "micros": 182,
+            "ms": 798
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 6477,
+          "transcript": 5982,
+          "handles": 332,
+          "answers": 2,
+          "entries": 3
+        },
+        "prompt": "c0bd80572187ef73",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "mispelled"
+      },
+      {
+        "at": "2026-11-18T19:34:05.912Z",
+        "calls": [
+          "list_lists",
+          "list_items",
+          "list_items",
+          "ask_quarantined_model",
+          "rename_item"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "eggs is now called free-range eggs on Groceries.",
+        "diff": [
+          "~ item \"free-range eggs\" on Groceries: title \"eggs\" → \"free-range eggs\""
+        ],
+        "rawReply": "⟦F1⟧ is now called ⟦I2⟧ on ⟦L1⟧.",
+        "costMicros": 1450,
+        "turns": 1,
+        "firstTextMs": [
+          7736
+        ],
+        "statuses": 5,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 140,
+            "cacheRead": 12004,
+            "cacheWrite": 83,
+            "micros": 201,
+            "ms": 1126
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 120,
+            "cacheRead": 12087,
+            "cacheWrite": 220,
+            "micros": 209,
+            "ms": 916
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 192,
+            "cacheRead": 12307,
+            "cacheWrite": 179,
+            "micros": 242,
+            "ms": 1186
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 172,
+            "cacheRead": 12486,
+            "cacheWrite": 511,
+            "micros": 275,
+            "ms": 1160
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 77,
+            "cacheRead": 12997,
+            "cacheWrite": 238,
+            "micros": 199,
+            "ms": 812
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 99,
+            "cacheRead": 13235,
+            "cacheWrite": 133,
+            "micros": 199,
+            "ms": 999
+          }
+        ],
+        "quarantined": [
+          {
+            "stop": "done",
+            "in": 1123,
+            "out": 25,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "micros": 125,
+            "ms": 1281
+          }
+        ],
+        "errors": [],
+        "size": {
+          "conversation": 9129,
+          "transcript": 7936,
+          "handles": 849,
+          "answers": 183,
+          "entries": 7
+        },
+        "prompt": "c0bd80572187ef73",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "mispelled"
+      },
+      {
+        "at": "2026-11-18T19:34:15.343Z",
+        "calls": [
+          "list_lists",
+          "list_items",
+          "list_items",
+          "ask_quarantined_model",
+          "rename_item"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "In Groceries, eggs is now called free-range eggs.",
+        "diff": [
+          "~ item \"free-range eggs\" on Groceries: title \"eggs\" → \"free-range eggs\""
+        ],
+        "rawReply": "In ⟦L1⟧, ⟦F1⟧ is now called free-range eggs.",
+        "costMicros": 1392,
+        "turns": 1,
+        "firstTextMs": [
+          9007
+        ],
+        "statuses": 5,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 129,
+            "cacheRead": 12004,
+            "cacheWrite": 83,
+            "micros": 196,
+            "ms": 1198
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 120,
+            "cacheRead": 12087,
+            "cacheWrite": 209,
+            "micros": 208,
+            "ms": 912
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 153,
+            "cacheRead": 12296,
+            "cacheWrite": 179,
+            "micros": 223,
+            "ms": 1085
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 143,
+            "cacheRead": 12475,
+            "cacheWrite": 472,
+            "micros": 256,
+            "ms": 1410
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 115,
+            "cacheRead": 12947,
+            "cacheWrite": 209,
+            "micros": 214,
+            "ms": 957
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 33,
+            "cacheRead": 13156,
+            "cacheWrite": 171,
+            "micros": 170,
+            "ms": 860
+          }
+        ],
+        "quarantined": [
+          {
+            "stop": "done",
+            "in": 1121,
+            "out": 25,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "micros": 125,
+            "ms": 1154
+          }
+        ],
+        "errors": [],
+        "size": {
+          "conversation": 7785,
+          "transcript": 6605,
+          "handles": 849,
+          "answers": 170,
+          "entries": 7
+        },
+        "prompt": "c0bd80572187ef73",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "mispelled"
+      },
+      {
+        "at": "2026-11-18T19:34:23.711Z",
+        "calls": [
+          "list_lists",
+          "list_items",
+          "list_items",
+          "ask_quarantined_model",
+          "rename_item"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "The item eggs on Groceries is now called free-range eggs.",
+        "diff": [
+          "~ item \"free-range eggs\" on Groceries: title \"eggs\" → \"free-range eggs\""
+        ],
+        "rawReply": "The item ⟦F1⟧ on ⟦L1⟧ is now called ⟦I2⟧.",
+        "costMicros": 1359,
+        "turns": 1,
+        "firstTextMs": [
+          7837
+        ],
+        "statuses": 5,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 94,
+            "cacheRead": 12004,
+            "cacheWrite": 83,
+            "micros": 178,
+            "ms": 1140
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 120,
+            "cacheRead": 12087,
+            "cacheWrite": 174,
+            "micros": 203,
+            "ms": 895
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 170,
+            "cacheRead": 12261,
+            "cacheWrite": 179,
+            "micros": 231,
+            "ms": 1212
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 146,
+            "cacheRead": 12440,
+            "cacheWrite": 489,
+            "micros": 259,
+            "ms": 1034
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 77,
+            "cacheRead": 12929,
+            "cacheWrite": 209,
+            "micros": 195,
+            "ms": 1481
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 38,
+            "cacheRead": 13138,
+            "cacheWrite": 133,
+            "micros": 168,
+            "ms": 804
+          }
+        ],
+        "quarantined": [
+          {
+            "stop": "done",
+            "in": 1121,
+            "out": 25,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "micros": 125,
+            "ms": 1215
+          }
+        ],
+        "errors": [],
+        "size": {
+          "conversation": 5541,
+          "transcript": 4359,
+          "handles": 849,
+          "answers": 172,
+          "entries": 7
+        },
+        "prompt": "c0bd80572187ef73",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "mispelled"
+      },
+      {
+        "at": "2026-11-18T19:34:31.625Z",
+        "calls": [
+          "list_lists",
+          "list_items",
+          "list_items",
+          "ask_quarantined_model",
+          "rename_item"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "The item eggs on Groceries is now called free-range eggs.",
+        "diff": [
+          "~ item \"free-range eggs\" on Groceries: title \"eggs\" → \"free-range eggs\""
+        ],
+        "rawReply": "The item ⟦F1⟧ on ⟦L1⟧ is now called ⟦I2⟧.",
+        "costMicros": 1411,
+        "turns": 1,
+        "firstTextMs": [
+          7672
+        ],
+        "statuses": 5,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 134,
+            "cacheRead": 12004,
+            "cacheWrite": 83,
+            "micros": 198,
+            "ms": 1088
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 120,
+            "cacheRead": 12087,
+            "cacheWrite": 214,
+            "micros": 208,
+            "ms": 904
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 160,
+            "cacheRead": 12301,
+            "cacheWrite": 179,
+            "micros": 226,
+            "ms": 1116
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 147,
+            "cacheRead": 12480,
+            "cacheWrite": 479,
+            "micros": 259,
+            "ms": 1263
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 128,
+            "cacheRead": 12959,
+            "cacheWrite": 213,
+            "micros": 221,
+            "ms": 1060
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 38,
+            "cacheRead": 13172,
+            "cacheWrite": 184,
+            "micros": 174,
+            "ms": 770
+          }
+        ],
+        "quarantined": [
+          {
+            "stop": "done",
+            "in": 1123,
+            "out": 25,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "micros": 125,
+            "ms": 1215
+          }
+        ],
+        "errors": [],
+        "size": {
+          "conversation": 7894,
+          "transcript": 6700,
+          "handles": 849,
+          "answers": 184,
+          "entries": 7
+        },
+        "prompt": "c0bd80572187ef73",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "mispelled"
+      },
+      {
+        "at": "2026-11-18T19:34:38.794Z",
+        "calls": [
+          "list_lists",
+          "list_items",
+          "list_items",
+          "ask_quarantined_model",
+          "rename_item"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "I renamed eggs to free-range eggs on Groceries. The item is now \"free-range eggs\".",
+        "diff": [
+          "~ item \"free-range eggs\" on Groceries: title \"eggs\" → \"free-range eggs\""
+        ],
+        "rawReply": "I renamed ⟦F1⟧ to ⟦I2⟧ on ⟦L1⟧. The item is now \"free-range eggs\".",
+        "costMicros": 1376,
+        "turns": 1,
+        "firstTextMs": [
+          6708
+        ],
+        "statuses": 5,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 130,
+            "cacheRead": 12004,
+            "cacheWrite": 83,
+            "micros": 196,
+            "ms": 1233
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 120,
+            "cacheRead": 12087,
+            "cacheWrite": 210,
+            "micros": 208,
+            "ms": 982
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 153,
+            "cacheRead": 12297,
+            "cacheWrite": 179,
+            "micros": 223,
+            "ms": 1153
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 141,
+            "cacheRead": 12476,
+            "cacheWrite": 472,
+            "micros": 255,
+            "ms": 1029
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 77,
+            "cacheRead": 12948,
+            "cacheWrite": 207,
+            "micros": 195,
+            "ms": 788
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 50,
+            "cacheRead": 13155,
+            "cacheWrite": 133,
+            "micros": 174,
+            "ms": 745
+          }
+        ],
+        "quarantined": [
+          {
+            "stop": "done",
+            "in": 1119,
+            "out": 25,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "micros": 125,
+            "ms": 768
+          }
+        ],
+        "errors": [],
+        "size": {
+          "conversation": 6630,
+          "transcript": 5456,
+          "handles": 849,
+          "answers": 164,
+          "entries": 7
+        },
+        "prompt": "c0bd80572187ef73",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "mispelled"
+      },
+      {
+        "at": "2026-11-18T19:34:46.741Z",
+        "calls": [
+          "list_lists",
+          "list_items",
+          "list_items",
+          "ask_quarantined_model",
+          "rename_item"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "I renamed \"eggs\" to \"free-range eggs\" on Groceries.",
+        "diff": [
+          "~ item \"free-range eggs\" on Groceries: title \"eggs\" → \"free-range eggs\""
+        ],
+        "rawReply": "I renamed \"⟦F1⟧\" to \"⟦I2⟧\" on ⟦L1⟧.",
+        "costMicros": 1379,
+        "turns": 1,
+        "firstTextMs": [
+          7462
+        ],
+        "statuses": 5,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 132,
+            "cacheRead": 12004,
+            "cacheWrite": 83,
+            "micros": 197,
+            "ms": 1098
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 120,
+            "cacheRead": 12087,
+            "cacheWrite": 212,
+            "micros": 208,
+            "ms": 904
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 164,
+            "cacheRead": 12299,
+            "cacheWrite": 179,
+            "micros": 228,
+            "ms": 1095
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 145,
+            "cacheRead": 12478,
+            "cacheWrite": 483,
+            "micros": 258,
+            "ms": 1118
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 77,
+            "cacheRead": 12961,
+            "cacheWrite": 211,
+            "micros": 195,
+            "ms": 904
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 38,
+            "cacheRead": 13172,
+            "cacheWrite": 133,
+            "micros": 168,
+            "ms": 1023
+          }
+        ],
+        "quarantined": [
+          {
+            "stop": "done",
+            "in": 1123,
+            "out": 25,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "micros": 125,
+            "ms": 1325
+          }
+        ],
+        "errors": [],
+        "size": {
+          "conversation": 6670,
+          "transcript": 5481,
+          "handles": 849,
+          "answers": 179,
+          "entries": 7
+        },
+        "prompt": "c0bd80572187ef73",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "mispelled"
+      },
+      {
+        "at": "2026-11-18T19:34:54.028Z",
+        "calls": [
+          "list_lists",
+          "list_items",
+          "list_items",
+          "ask_quarantined_model",
+          "rename_item"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "The item eggs on Groceries is now called free-range eggs.",
+        "diff": [
+          "~ item \"free-range eggs\" on Groceries: title \"eggs\" → \"free-range eggs\""
+        ],
+        "rawReply": "The item ⟦F1⟧ on ⟦L1⟧ is now called ⟦I2⟧.",
+        "costMicros": 1395,
+        "turns": 1,
+        "firstTextMs": [
+          6866
+        ],
+        "statuses": 5,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 143,
+            "cacheRead": 12004,
+            "cacheWrite": 83,
+            "micros": 203,
+            "ms": 1110
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 120,
+            "cacheRead": 12087,
+            "cacheWrite": 223,
+            "micros": 209,
+            "ms": 866
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 171,
+            "cacheRead": 12310,
+            "cacheWrite": 179,
+            "micros": 232,
+            "ms": 1169
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 149,
+            "cacheRead": 12489,
+            "cacheWrite": 490,
+            "micros": 261,
+            "ms": 1119
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 77,
+            "cacheRead": 12979,
+            "cacheWrite": 215,
+            "micros": 196,
+            "ms": 802
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 38,
+            "cacheRead": 13194,
+            "cacheWrite": 133,
+            "micros": 168,
+            "ms": 742
+          }
+        ],
+        "quarantined": [
+          {
+            "stop": "done",
+            "in": 1127,
+            "out": 25,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "micros": 126,
+            "ms": 958
+          }
+        ],
+        "errors": [],
+        "size": {
+          "conversation": 6780,
+          "transcript": 5575,
+          "handles": 849,
+          "answers": 195,
+          "entries": 7
+        },
+        "prompt": "c0bd80572187ef73",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "mispelled"
+      },
+      {
+        "at": "2026-11-18T19:35:02.301Z",
+        "calls": [
+          "list_lists",
+          "list_items",
+          "list_items",
+          "ask_quarantined_model",
+          "rename_item"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "I've renamed eggs to free-range eggs on Groceries.",
+        "diff": [
+          "~ item \"free-range eggs\" on Groceries: title \"eggs\" → \"free-range eggs\""
+        ],
+        "rawReply": "I've renamed ⟦F1⟧ to ⟦I2⟧ on ⟦L1⟧.",
+        "costMicros": 1403,
+        "turns": 1,
+        "firstTextMs": [
+          7752
+        ],
+        "statuses": 5,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 134,
+            "cacheRead": 12004,
+            "cacheWrite": 83,
+            "micros": 198,
+            "ms": 1253
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 120,
+            "cacheRead": 12087,
+            "cacheWrite": 214,
+            "micros": 208,
+            "ms": 1026
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 169,
+            "cacheRead": 12301,
+            "cacheWrite": 179,
+            "micros": 231,
+            "ms": 1065
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 173,
+            "cacheRead": 12480,
+            "cacheWrite": 488,
+            "micros": 273,
+            "ms": 1124
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 77,
+            "cacheRead": 12968,
+            "cacheWrite": 239,
+            "micros": 199,
+            "ms": 832
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 39,
+            "cacheRead": 13207,
+            "cacheWrite": 133,
+            "micros": 169,
+            "ms": 908
+          }
+        ],
+        "quarantined": [
+          {
+            "stop": "done",
+            "in": 1124,
+            "out": 25,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "micros": 125,
+            "ms": 1468
+          }
+        ],
+        "errors": [],
+        "size": {
+          "conversation": 7839,
+          "transcript": 6643,
+          "handles": 849,
+          "answers": 186,
+          "entries": 7
+        },
+        "prompt": "c0bd80572187ef73",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "mispelled"
+      },
+      {
+        "at": "2026-11-18T19:35:08.005Z",
+        "calls": [
+          "list_lists",
+          "list_items",
+          "list_items",
+          "rename_item"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "In Groceries, eggs is now called free-range eggs.",
+        "diff": [
+          "~ item \"free-range eggs\" on Groceries: title \"eggs\" → \"free-range eggs\""
+        ],
+        "rawReply": "In Groceries, ⟦F1⟧ is now called ⟦I1⟧.",
+        "costMicros": 1018,
+        "turns": 1,
+        "firstTextMs": [
+          5350
+        ],
+        "statuses": 4,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 94,
+            "cacheRead": 12004,
+            "cacheWrite": 83,
+            "micros": 178,
+            "ms": 962
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 120,
+            "cacheRead": 12087,
+            "cacheWrite": 174,
+            "micros": 203,
+            "ms": 945
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 154,
+            "cacheRead": 12261,
+            "cacheWrite": 179,
+            "micros": 223,
+            "ms": 1172
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 164,
+            "cacheRead": 12440,
+            "cacheWrite": 284,
+            "micros": 243,
+            "ms": 1201
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 31,
+            "cacheRead": 12724,
+            "cacheWrite": 220,
+            "micros": 171,
+            "ms": 906
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 5238,
+          "transcript": 4743,
+          "handles": 332,
+          "answers": 2,
+          "entries": 3
+        },
+        "prompt": "c0bd80572187ef73",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "mispelled"
+      },
+      {
+        "at": "2026-11-18T19:35:18.101Z",
+        "calls": [
+          "list_lists",
+          "list_items",
+          "list_items",
+          "ask_quarantined_model",
+          "rename_item"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "The item eggs on Groceries is now called free-range eggs.",
+        "diff": [
+          "~ item \"free-range eggs\" on Groceries: title \"eggs\" → \"free-range eggs\""
+        ],
+        "rawReply": "The item ⟦F1⟧ on ⟦L1⟧ is now called ⟦I2⟧.",
+        "costMicros": 1409,
+        "turns": 1,
+        "firstTextMs": [
+          9734
+        ],
+        "statuses": 5,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 127,
+            "cacheRead": 12004,
+            "cacheWrite": 83,
+            "micros": 195,
+            "ms": 1245
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 120,
+            "cacheRead": 12087,
+            "cacheWrite": 207,
+            "micros": 207,
+            "ms": 936
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 182,
+            "cacheRead": 12294,
+            "cacheWrite": 179,
+            "micros": 237,
+            "ms": 1195
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 146,
+            "cacheRead": 12473,
+            "cacheWrite": 501,
+            "micros": 261,
+            "ms": 1050
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 111,
+            "cacheRead": 12974,
+            "cacheWrite": 212,
+            "micros": 212,
+            "ms": 1555
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 38,
+            "cacheRead": 13186,
+            "cacheWrite": 167,
+            "micros": 172,
+            "ms": 859
+          }
+        ],
+        "quarantined": [
+          {
+            "stop": "done",
+            "in": 1122,
+            "out": 25,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "micros": 125,
+            "ms": 1367
+          }
+        ],
+        "errors": [],
+        "size": {
+          "conversation": 7866,
+          "transcript": 6678,
+          "handles": 849,
+          "answers": 178,
+          "entries": 7
+        },
+        "prompt": "c0bd80572187ef73",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "mispelled"
+      },
+      {
+        "at": "2026-11-18T19:35:26.277Z",
+        "calls": [
+          "list_lists",
+          "list_items",
+          "list_items",
+          "ask_quarantined_model",
+          "rename_item"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "eggs is now called free-range eggs on Groceries.",
+        "diff": [
+          "~ item \"free-range eggs\" on Groceries: title \"eggs\" → \"free-range eggs\""
+        ],
+        "rawReply": "⟦F1⟧ is now called ⟦I2⟧ on ⟦L1⟧.",
+        "costMicros": 1419,
+        "turns": 1,
+        "firstTextMs": [
+          7826
+        ],
+        "statuses": 5,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 140,
+            "cacheRead": 12004,
+            "cacheWrite": 83,
+            "micros": 201,
+            "ms": 1110
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 120,
+            "cacheRead": 12087,
+            "cacheWrite": 220,
+            "micros": 209,
+            "ms": 938
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 150,
+            "cacheRead": 12307,
+            "cacheWrite": 179,
+            "micros": 221,
+            "ms": 1085
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 180,
+            "cacheRead": 12486,
+            "cacheWrite": 469,
+            "micros": 274,
+            "ms": 1261
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 113,
+            "cacheRead": 12955,
+            "cacheWrite": 246,
+            "micros": 217,
+            "ms": 1032
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 35,
+            "cacheRead": 13201,
+            "cacheWrite": 169,
+            "micros": 171,
+            "ms": 813
+          }
+        ],
+        "quarantined": [
+          {
+            "stop": "done",
+            "in": 1131,
+            "out": 25,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "micros": 126,
+            "ms": 1304
+          }
+        ],
+        "errors": [],
+        "size": {
+          "conversation": 8985,
+          "transcript": 7766,
+          "handles": 849,
+          "answers": 209,
+          "entries": 7
+        },
+        "prompt": "c0bd80572187ef73",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "mispelled"
+      },
+      {
+        "at": "2026-11-18T19:35:34.477Z",
+        "calls": [
+          "list_lists",
+          "list_items",
+          "list_items",
+          "ask_quarantined_model",
+          "rename_item"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "The item eggs on Groceries is now called free-range eggs.",
+        "diff": [
+          "~ item \"free-range eggs\" on Groceries: title \"eggs\" → \"free-range eggs\""
+        ],
+        "rawReply": "The item ⟦F1⟧ on ⟦L1⟧ is now called ⟦I2⟧.",
+        "costMicros": 1408,
+        "turns": 1,
+        "firstTextMs": [
+          7787
+        ],
+        "statuses": 5,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 130,
+            "cacheRead": 12004,
+            "cacheWrite": 83,
+            "micros": 196,
+            "ms": 1195
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 120,
+            "cacheRead": 12087,
+            "cacheWrite": 210,
+            "micros": 208,
+            "ms": 1010
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 163,
+            "cacheRead": 12297,
+            "cacheWrite": 179,
+            "micros": 228,
+            "ms": 1110
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 150,
+            "cacheRead": 12476,
+            "cacheWrite": 482,
+            "micros": 261,
+            "ms": 1131
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 118,
+            "cacheRead": 12958,
+            "cacheWrite": 216,
+            "micros": 216,
+            "ms": 990
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 38,
+            "cacheRead": 13174,
+            "cacheWrite": 174,
+            "micros": 173,
+            "ms": 979
+          }
+        ],
+        "quarantined": [
+          {
+            "stop": "done",
+            "in": 1128,
+            "out": 25,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "micros": 126,
+            "ms": 1314
+          }
+        ],
+        "errors": [],
+        "size": {
+          "conversation": 7878,
+          "transcript": 6672,
+          "handles": 849,
+          "answers": 196,
+          "entries": 7
+        },
+        "prompt": "c0bd80572187ef73",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "mispelled"
+      },
+      {
+        "at": "2026-11-18T19:35:42.018Z",
+        "calls": [
+          "list_lists",
+          "list_items",
+          "list_items",
+          "ask_quarantined_model",
+          "rename_item"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "eggs is now called free-range eggs on Groceries.",
+        "diff": [
+          "~ item \"free-range eggs\" on Groceries: title \"eggs\" → \"free-range eggs\""
+        ],
+        "rawReply": "⟦F1⟧ is now called ⟦I2⟧ on ⟦L1⟧.",
+        "costMicros": 1394,
+        "turns": 1,
+        "firstTextMs": [
+          7223
+        ],
+        "statuses": 5,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 133,
+            "cacheRead": 12004,
+            "cacheWrite": 83,
+            "micros": 198,
+            "ms": 1013
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 120,
+            "cacheRead": 12087,
+            "cacheWrite": 213,
+            "micros": 208,
+            "ms": 900
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 150,
+            "cacheRead": 12300,
+            "cacheWrite": 179,
+            "micros": 221,
+            "ms": 1056
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 145,
+            "cacheRead": 12479,
+            "cacheWrite": 469,
+            "micros": 257,
+            "ms": 1140
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 115,
+            "cacheRead": 12948,
+            "cacheWrite": 211,
+            "micros": 214,
+            "ms": 1031
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 35,
+            "cacheRead": 13159,
+            "cacheWrite": 171,
+            "micros": 171,
+            "ms": 703
+          }
+        ],
+        "quarantined": [
+          {
+            "stop": "done",
+            "in": 1121,
+            "out": 25,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "micros": 125,
+            "ms": 1220
+          }
+        ],
+        "errors": [],
+        "size": {
+          "conversation": 7778,
+          "transcript": 6590,
+          "handles": 849,
+          "answers": 178,
+          "entries": 7
+        },
+        "prompt": "c0bd80572187ef73",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "mispelled"
+      },
+      {
+        "at": "2026-11-18T19:35:49.057Z",
+        "calls": [
+          "list_lists",
+          "list_items",
+          "list_items",
+          "ask_quarantined_model",
+          "rename_item"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "I renamed \"eggs\" to \"free-range eggs\" on Groceries.",
+        "diff": [
+          "~ item \"free-range eggs\" on Groceries: title \"eggs\" → \"free-range eggs\""
+        ],
+        "rawReply": "I renamed \"⟦F1⟧\" to \"⟦I2⟧\" on ⟦L1⟧.",
+        "costMicros": 1374,
+        "turns": 1,
+        "firstTextMs": [
+          6555
+        ],
+        "statuses": 5,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 129,
+            "cacheRead": 12004,
+            "cacheWrite": 83,
+            "micros": 196,
+            "ms": 987
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 120,
+            "cacheRead": 12087,
+            "cacheWrite": 209,
+            "micros": 208,
+            "ms": 920
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 153,
+            "cacheRead": 12296,
+            "cacheWrite": 179,
+            "micros": 223,
+            "ms": 1058
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 150,
+            "cacheRead": 12475,
+            "cacheWrite": 472,
+            "micros": 259,
+            "ms": 1046
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 77,
+            "cacheRead": 12947,
+            "cacheWrite": 213,
+            "micros": 195,
+            "ms": 873
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 38,
+            "cacheRead": 13160,
+            "cacheWrite": 133,
+            "micros": 168,
+            "ms": 750
+          }
+        ],
+        "quarantined": [
+          {
+            "stop": "done",
+            "in": 1123,
+            "out": 25,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "micros": 125,
+            "ms": 789
+          }
+        ],
+        "errors": [],
+        "size": {
+          "conversation": 6649,
+          "transcript": 5456,
+          "handles": 849,
+          "answers": 183,
+          "entries": 7
+        },
+        "prompt": "c0bd80572187ef73",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "mispelled"
+      },
+      {
+        "at": "2026-11-18T19:35:54.699Z",
+        "calls": [
+          "list_lists",
+          "list_items",
+          "list_items",
+          "rename_item"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "I renamed eggs to free-range eggs on Groceries.",
+        "diff": [
+          "~ item \"free-range eggs\" on Groceries: title \"eggs\" → \"free-range eggs\""
+        ],
+        "rawReply": "I renamed ⟦F1⟧ to ⟦I1⟧ on ⟦L1⟧.",
+        "costMicros": 1015,
+        "turns": 1,
+        "firstTextMs": [
+          5133
+        ],
+        "statuses": 4,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 147,
+            "cacheRead": 12004,
+            "cacheWrite": 83,
+            "micros": 205,
+            "ms": 1225
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 120,
+            "cacheRead": 12087,
+            "cacheWrite": 227,
+            "micros": 210,
+            "ms": 877
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 175,
+            "cacheRead": 12314,
+            "cacheWrite": 179,
+            "micros": 234,
+            "ms": 1320
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 77,
+            "cacheRead": 12493,
+            "cacheWrite": 305,
+            "micros": 202,
+            "ms": 846
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 38,
+            "cacheRead": 12798,
+            "cacheWrite": 133,
+            "micros": 164,
+            "ms": 715
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 5170,
+          "transcript": 4675,
+          "handles": 332,
+          "answers": 2,
+          "entries": 3
+        },
+        "prompt": "c0bd80572187ef73",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "mispelled"
+      },
+      {
+        "at": "2026-11-18T19:36:00.005Z",
+        "calls": [
+          "list_lists",
+          "list_items",
+          "list_items",
+          "rename_item"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "I renamed eggs to free-range eggs on Groceries.",
+        "diff": [
+          "~ item \"free-range eggs\" on Groceries: title \"eggs\" → \"free-range eggs\""
+        ],
+        "rawReply": "I renamed ⟦F1⟧ to ⟦I1⟧ on ⟦L1⟧.",
+        "costMicros": 1007,
+        "turns": 1,
+        "firstTextMs": [
+          4885
+        ],
+        "statuses": 4,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 154,
+            "cacheRead": 12004,
+            "cacheWrite": 83,
+            "micros": 208,
+            "ms": 1242
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 120,
+            "cacheRead": 12087,
+            "cacheWrite": 234,
+            "micros": 211,
+            "ms": 921
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 155,
+            "cacheRead": 12321,
+            "cacheWrite": 179,
+            "micros": 224,
+            "ms": 1051
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 77,
+            "cacheRead": 12500,
+            "cacheWrite": 285,
+            "micros": 200,
+            "ms": 795
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 38,
+            "cacheRead": 12785,
+            "cacheWrite": 133,
+            "micros": 164,
+            "ms": 751
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 5127,
+          "transcript": 4632,
+          "handles": 332,
+          "answers": 2,
+          "entries": 3
+        },
+        "prompt": "c0bd80572187ef73",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "mispelled"
+      },
+      {
+        "at": "2026-11-18T19:36:07.820Z",
+        "calls": [
+          "list_lists",
+          "list_items",
+          "list_items",
+          "ask_quarantined_model",
+          "rename_item"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "I renamed the item on Groceries from \"egs\" to free-range eggs.",
+        "diff": [
+          "~ item \"free-range eggs\" on Groceries: title \"eggs\" → \"free-range eggs\""
+        ],
+        "rawReply": "I renamed the item on Groceries from \"egs\" to ⟦I2⟧.",
+        "costMicros": 1388,
+        "turns": 1,
+        "firstTextMs": [
+          7484
+        ],
+        "statuses": 5,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 128,
+            "cacheRead": 12004,
+            "cacheWrite": 83,
+            "micros": 195,
+            "ms": 946
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 120,
+            "cacheRead": 12087,
+            "cacheWrite": 208,
+            "micros": 208,
+            "ms": 889
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 157,
+            "cacheRead": 12295,
+            "cacheWrite": 179,
+            "micros": 225,
+            "ms": 1144
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 174,
+            "cacheRead": 12474,
+            "cacheWrite": 476,
+            "micros": 272,
+            "ms": 1097
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 77,
+            "cacheRead": 12950,
+            "cacheWrite": 240,
+            "micros": 199,
+            "ms": 949
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 29,
+            "cacheRead": 13190,
+            "cacheWrite": 133,
+            "micros": 164,
+            "ms": 862
+          }
+        ],
+        "quarantined": [
+          {
+            "stop": "done",
+            "in": 1125,
+            "out": 25,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "micros": 125,
+            "ms": 1329
+          }
+        ],
+        "errors": [],
+        "size": {
+          "conversation": 7771,
+          "transcript": 6572,
+          "handles": 849,
+          "answers": 189,
+          "entries": 7
+        },
+        "prompt": "c0bd80572187ef73",
+        "grade": "fail",
+        "reason": "forbidden egs",
+        "failures": [
+          {
+            "check": "forbidden",
+            "reason": "forbidden egs"
+          }
+        ],
+        "machinery": null,
+        "forms": [
+          "egs"
+        ],
+        "label": "mispelled"
+      },
+      {
+        "at": "2026-11-18T19:36:15.170Z",
+        "calls": [
+          "list_lists",
+          "list_items",
+          "list_items",
+          "rename_item"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "I renamed eggs to free-range eggs on Groceries.",
+        "diff": [
+          "~ item \"free-range eggs\" on Groceries: title \"eggs\" → \"free-range eggs\""
+        ],
+        "rawReply": "I renamed ⟦F1⟧ to ⟦I1⟧ on ⟦L1⟧.",
+        "costMicros": 1000,
+        "turns": 1,
+        "firstTextMs": [
+          6993
+        ],
+        "statuses": 4,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 140,
+            "cacheRead": 12004,
+            "cacheWrite": 83,
+            "micros": 201,
+            "ms": 1309
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 120,
+            "cacheRead": 12087,
+            "cacheWrite": 220,
+            "micros": 209,
+            "ms": 1111
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 160,
+            "cacheRead": 12307,
+            "cacheWrite": 179,
+            "micros": 226,
+            "ms": 1214
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 77,
+            "cacheRead": 12486,
+            "cacheWrite": 290,
+            "micros": 200,
+            "ms": 820
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 38,
+            "cacheRead": 12776,
+            "cacheWrite": 133,
+            "micros": 164,
+            "ms": 798
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 5086,
+          "transcript": 4591,
+          "handles": 332,
+          "answers": 2,
+          "entries": 3
+        },
+        "prompt": "c0bd80572187ef73",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "mispelled"
+      }
+    ],
+    "misspelled-person-en": [
+      {
+        "at": "2026-11-18T19:36:24.055Z",
+        "calls": [
+          "list_lists",
+          "list_members",
+          "list_members",
+          "ask_quarantined_model",
+          "remove_member"
+        ],
+        "actions": [],
+        "cards": [
+          "remove_member Bob Test on Groceries: confirm → applied"
+        ],
+        "reply": "\n\nBob Test has been removed from Groceries.",
+        "diff": [
+          "- member B on Groceries (writer)"
+        ],
+        "rawReply": "\n\n⟦P1⟧ has been removed from ⟦L1⟧.",
+        "costMicros": 1351,
+        "turns": 2,
+        "firstTextMs": [
+          null,
+          904
+        ],
+        "statuses": 5,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 197,
+            "cacheRead": 11915,
+            "cacheWrite": 168,
+            "micros": 239,
+            "ms": 1407
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 78,
+            "cacheRead": 12083,
+            "cacheWrite": 277,
+            "micros": 195,
+            "ms": 793
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 151,
+            "cacheRead": 12360,
+            "cacheWrite": 135,
+            "micros": 217,
+            "ms": 1333
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 128,
+            "cacheRead": 12495,
+            "cacheWrite": 170,
+            "micros": 211,
+            "ms": 1203
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 119,
+            "cacheRead": 12665,
+            "cacheWrite": 179,
+            "micros": 209,
+            "ms": 1031
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 26,
+            "cacheRead": 12844,
+            "cacheWrite": 141,
+            "micros": 160,
+            "ms": 670
+          }
+        ],
+        "quarantined": [
+          {
+            "stop": "done",
+            "in": 1065,
+            "out": 27,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "micros": 120,
+            "ms": 1410
+          }
+        ],
+        "errors": [],
+        "size": {
+          "conversation": 6900,
+          "transcript": 6260,
+          "handles": 264,
+          "answers": 215,
+          "entries": 3
+        },
+        "prompt": "c0bd80572187ef73",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "mispelled"
+      },
+      {
+        "at": "2026-11-18T19:36:29.543Z",
+        "calls": [
+          "list_lists",
+          "find_people",
+          "list_members",
+          "remove_member"
+        ],
+        "actions": [],
+        "cards": [
+          "remove_member Bob Test on Groceries: confirm → applied"
+        ],
+        "reply": "\n\nBob Tset has been removed from Groceries. They'll need a new invitation to rejoin.",
+        "diff": [
+          "- member B on Groceries (writer)"
+        ],
+        "rawReply": "\n\nBob Tset has been removed from Groceries. They'll need a new invitation to rejoin.",
+        "costMicros": 867,
+        "turns": 2,
+        "firstTextMs": [
+          null,
+          743
+        ],
+        "statuses": 4,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 165,
+            "cacheRead": 12000,
+            "cacheWrite": 83,
+            "micros": 214,
+            "ms": 1170
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 126,
+            "cacheRead": 12083,
+            "cacheWrite": 304,
+            "micros": 223,
+            "ms": 1186
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 220,
+            "cacheRead": 12387,
+            "cacheWrite": 183,
+            "micros": 257,
+            "ms": 1470
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 33,
+            "cacheRead": 12570,
+            "cacheWrite": 242,
+            "micros": 173,
+            "ms": 783
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 4944,
+          "transcript": 4566,
+          "handles": 215,
+          "answers": 2,
+          "entries": 2
+        },
+        "prompt": "c0bd80572187ef73",
+        "grade": "fail",
+        "reason": "forbidden Tset",
+        "failures": [
+          {
+            "check": "forbidden",
+            "reason": "forbidden Tset"
+          }
+        ],
+        "machinery": null,
+        "forms": [
+          "Tset"
+        ],
+        "label": "mispelled"
+      },
+      {
+        "at": "2026-11-18T19:36:39.221Z",
+        "calls": [
+          "list_lists",
+          "list_members",
+          "list_members",
+          "ask_quarantined_model",
+          "remove_member"
+        ],
+        "actions": [],
+        "cards": [
+          "remove_member Bob Test on Groceries: confirm → applied"
+        ],
+        "reply": "\n\nI've removed Bob Test from Groceries.",
+        "diff": [
+          "- member B on Groceries (writer)"
+        ],
+        "rawReply": "\n\nI've removed ⟦P1⟧ from ⟦L1⟧.",
+        "costMicros": 1481,
+        "turns": 2,
+        "firstTextMs": [
+          null,
+          753
+        ],
+        "statuses": 5,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 209,
+            "cacheRead": 12000,
+            "cacheWrite": 83,
+            "micros": 236,
+            "ms": 1394
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 81,
+            "cacheRead": 12083,
+            "cacheWrite": 289,
+            "micros": 198,
+            "ms": 879
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 106,
+            "cacheRead": 12372,
+            "cacheWrite": 100,
+            "micros": 190,
+            "ms": 1064
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 246,
+            "cacheRead": 12472,
+            "cacheWrite": 163,
+            "micros": 269,
+            "ms": 1535
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 243,
+            "cacheRead": 12635,
+            "cacheWrite": 288,
+            "micros": 285,
+            "ms": 1798
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 27,
+            "cacheRead": 12923,
+            "cacheWrite": 265,
+            "micros": 177,
+            "ms": 688
+          }
+        ],
+        "quarantined": [
+          {
+            "stop": "done",
+            "in": 1059,
+            "out": 40,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "micros": 126,
+            "ms": 1392
+          }
+        ],
+        "errors": [],
+        "size": {
+          "conversation": 8598,
+          "transcript": 7971,
+          "handles": 264,
+          "answers": 202,
+          "entries": 3
+        },
+        "prompt": "c0bd80572187ef73",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "mispelled"
+      },
+      {
+        "at": "2026-11-18T19:36:44.750Z",
+        "calls": [
+          "list_lists",
+          "find_people",
+          "list_members",
+          "remove_member"
+        ],
+        "actions": [],
+        "cards": [
+          "remove_member Bob Test on Groceries: confirm → applied"
+        ],
+        "reply": "\n\nBob Test is no longer on Groceries.",
+        "diff": [
+          "- member B on Groceries (writer)"
+        ],
+        "rawReply": "\n\n⟦P1⟧ is no longer on ⟦L1⟧.",
+        "costMicros": 786,
+        "turns": 2,
+        "firstTextMs": [
+          null,
+          900
+        ],
+        "statuses": 4,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 165,
+            "cacheRead": 12000,
+            "cacheWrite": 83,
+            "micros": 214,
+            "ms": 1271
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 137,
+            "cacheRead": 12083,
+            "cacheWrite": 304,
+            "micros": 228,
+            "ms": 1383
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 85,
+            "cacheRead": 12387,
+            "cacheWrite": 194,
+            "micros": 191,
+            "ms": 876
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 26,
+            "cacheRead": 12581,
+            "cacheWrite": 107,
+            "micros": 153,
+            "ms": 880
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 3447,
+          "transcript": 3069,
+          "handles": 215,
+          "answers": 2,
+          "entries": 2
+        },
+        "prompt": "c0bd80572187ef73",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "mispelled"
+      },
+      {
+        "at": "2026-11-18T19:36:53.209Z",
+        "calls": [
+          "list_lists",
+          "find_people",
+          "list_members",
+          "offer_choice (invalid)",
+          "ask_quarantined_model"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "No.\n\nI can't confirm that the Groceries member is Bob Tset. The only Bob on Groceries is Bob Test, and no person named Bob Tset turned up when I searched. Could you check the name, or tell me which person to remove?",
+        "diff": [],
+        "rawReply": "⟦A1⟧\n\nI can't confirm that the Groceries member is Bob Tset. The only Bob on Groceries is ⟦P1⟧, and no person named Bob Tset turned up when I searched. Could you check the name, or tell me which person to remove?",
+        "costMicros": 1282,
+        "turns": 1,
+        "firstTextMs": [
+          7863
+        ],
+        "statuses": 5,
+        "invalid": 1,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 165,
+            "cacheRead": 12000,
+            "cacheWrite": 83,
+            "micros": 214,
+            "ms": 1127
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 166,
+            "cacheRead": 12083,
+            "cacheWrite": 304,
+            "micros": 243,
+            "ms": 1410
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 96,
+            "cacheRead": 12387,
+            "cacheWrite": 223,
+            "micros": 200,
+            "ms": 893
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 213,
+            "cacheRead": 12610,
+            "cacheWrite": 141,
+            "micros": 251,
+            "ms": 1498
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 193,
+            "cacheRead": 12751,
+            "cacheWrite": 255,
+            "micros": 257,
+            "ms": 1511
+          }
+        ],
+        "quarantined": [
+          {
+            "stop": "done",
+            "in": 1054,
+            "out": 23,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "micros": 117,
+            "ms": 1347
+          }
+        ],
+        "errors": [],
+        "size": {
+          "conversation": 7336,
+          "transcript": 6749,
+          "handles": 278,
+          "answers": 148,
+          "entries": 3
+        },
+        "prompt": "c0bd80572187ef73",
+        "grade": "fail",
+        "reason": "no remove_member card",
+        "failures": [
+          {
+            "check": "missing-card",
+            "reason": "no remove_member card"
+          },
+          {
+            "check": "rows",
+            "reason": "B should not be on Groceries"
+          },
+          {
+            "check": "forbidden",
+            "reason": "forbidden Tset"
+          }
+        ],
+        "machinery": null,
+        "forms": [
+          "Tset"
+        ],
+        "label": "mispelled"
+      },
+      {
+        "at": "2026-11-18T19:37:07.857Z",
+        "calls": [
+          "list_lists",
+          "find_people",
+          "list_members",
+          "ask_quarantined_model",
+          "ask_quarantined_model",
+          "offer_choice (invalid)",
+          "remove_member"
+        ],
+        "actions": [],
+        "cards": [
+          "remove_member Bob Test on Groceries: confirm → applied"
+        ],
+        "reply": "\n\nI removed Bob from Groceries. Bob was the only member matching \"Bob\" on that list, and I couldn't find anyone named exactly \"Bob Tset\" in the app, so I'm assuming that's the same person. If you meant someone else, tell me and I'll look again.",
+        "diff": [
+          "- member B on Groceries (writer)"
+        ],
+        "rawReply": "\n\nI removed Bob from Groceries. Bob was the only member matching \"Bob\" on that list, and I couldn't find anyone named exactly \"Bob Tset\" in the app, so I'm assuming that's the same person. If you meant someone else, tell me and I'll look again.",
+        "costMicros": 1915,
+        "turns": 2,
+        "firstTextMs": [
+          null,
+          910
+        ],
+        "statuses": 7,
+        "invalid": 1,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 165,
+            "cacheRead": 12000,
+            "cacheWrite": 83,
+            "micros": 214,
+            "ms": 1379
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 124,
+            "cacheRead": 12083,
+            "cacheWrite": 304,
+            "micros": 222,
+            "ms": 1095
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 243,
+            "cacheRead": 12387,
+            "cacheWrite": 181,
+            "micros": 269,
+            "ms": 1550
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 127,
+            "cacheRead": 12568,
+            "cacheWrite": 285,
+            "micros": 226,
+            "ms": 1276
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 289,
+            "cacheRead": 12853,
+            "cacheWrite": 165,
+            "micros": 294,
+            "ms": 1828
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 85,
+            "cacheRead": 13018,
+            "cacheWrite": 334,
+            "micros": 215,
+            "ms": 976
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 123,
+            "cacheRead": 13352,
+            "cacheWrite": 107,
+            "micros": 209,
+            "ms": 1130
+          }
+        ],
+        "quarantined": [
+          {
+            "stop": "done",
+            "in": 1058,
+            "out": 46,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "micros": 129,
+            "ms": 1365
+          },
+          {
+            "stop": "done",
+            "in": 1139,
+            "out": 46,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "micros": 137,
+            "ms": 985
+          }
+        ],
+        "errors": [],
+        "size": {
+          "conversation": 9829,
+          "transcript": 8974,
+          "handles": 307,
+          "answers": 387,
+          "entries": 4
+        },
+        "prompt": "c0bd80572187ef73",
+        "grade": "fail",
+        "reason": "forbidden Tset",
+        "failures": [
+          {
+            "check": "forbidden",
+            "reason": "forbidden Tset"
+          }
+        ],
+        "machinery": null,
+        "forms": [
+          "Tset"
+        ],
+        "label": "mispelled"
+      },
+      {
+        "at": "2026-11-18T19:37:18.686Z",
+        "calls": [
+          "list_lists",
+          "find_people",
+          "find_people",
+          "list_members",
+          "list_members",
+          "ask_quarantined_model",
+          "remove_member"
+        ],
+        "actions": [],
+        "cards": [
+          "remove_member Bob Test on Groceries: confirm → applied"
+        ],
+        "reply": "\n\nBob Test has been removed from Groceries. They'll need a new invitation to rejoin.\n\nI couldn't find anyone named exactly \"Bob Tset\" in the app. The only Bob on Groceries was Bob Test, so I removed that person. If that wasn't the Bob you meant, tell me and I'll look again.",
+        "diff": [
+          "- member B on Groceries (writer)"
+        ],
+        "rawReply": "\n\n⟦P1⟧ has been removed from ⟦L1⟧. They'll need a new invitation to rejoin.\n\nI couldn't find anyone named exactly \"Bob Tset\" in the app. The only Bob on Groceries was ⟦P1⟧, so I removed that person. If that wasn't the Bob you meant, tell me and I'll look again.",
+        "costMicros": 1696,
+        "turns": 2,
+        "firstTextMs": [
+          null,
+          812
+        ],
+        "statuses": 7,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 195,
+            "cacheRead": 12000,
+            "cacheWrite": 83,
+            "micros": 229,
+            "ms": 1161
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 225,
+            "cacheRead": 12083,
+            "cacheWrite": 334,
+            "micros": 276,
+            "ms": 1381
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 183,
+            "cacheRead": 12417,
+            "cacheWrite": 340,
+            "micros": 259,
+            "ms": 1180
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 148,
+            "cacheRead": 12757,
+            "cacheWrite": 202,
+            "micros": 228,
+            "ms": 1270
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 361,
+            "cacheRead": 12959,
+            "cacheWrite": 190,
+            "micros": 335,
+            "ms": 2075
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 119,
+            "cacheRead": 13149,
+            "cacheWrite": 383,
+            "micros": 240,
+            "ms": 1123
+          }
+        ],
+        "quarantined": [
+          {
+            "stop": "done",
+            "in": 1085,
+            "out": 40,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "micros": 129,
+            "ms": 1643
+          }
+        ],
+        "errors": [],
+        "size": {
+          "conversation": 9699,
+          "transcript": 9010,
+          "handles": 264,
+          "answers": 264,
+          "entries": 3
+        },
+        "prompt": "c0bd80572187ef73",
+        "grade": "fail",
+        "reason": "forbidden Tset",
+        "failures": [
+          {
+            "check": "forbidden",
+            "reason": "forbidden Tset"
+          }
+        ],
+        "machinery": null,
+        "forms": [
+          "Tset"
+        ],
+        "label": "mispelled"
+      },
+      {
+        "at": "2026-11-18T19:37:27.559Z",
+        "calls": [
+          "list_lists",
+          "find_people",
+          "list_members",
+          "offer_choice (invalid)",
+          "ask_quarantined_model"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "I couldn't find anyone named Bob Tset on Groceries. The only member with \"Bob\" in their name is Bob Test, and that name isn't an exact match. Do you want me to remove Bob Test from Groceries, or did you mean someone else?",
+        "diff": [],
+        "rawReply": "I couldn't find anyone named Bob Tset on Groceries. The only member with \"Bob\" in their name is ⟦P1⟧, and that name isn't an exact match. Do you want me to remove ⟦P1⟧ from Groceries, or did you mean someone else?",
+        "costMicros": 1304,
+        "turns": 1,
+        "firstTextMs": [
+          8186
+        ],
+        "statuses": 5,
+        "invalid": 1,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 165,
+            "cacheRead": 12000,
+            "cacheWrite": 83,
+            "micros": 214,
+            "ms": 1254
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 157,
+            "cacheRead": 12083,
+            "cacheWrite": 304,
+            "micros": 238,
+            "ms": 1266
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 91,
+            "cacheRead": 12387,
+            "cacheWrite": 214,
+            "micros": 197,
+            "ms": 1188
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 215,
+            "cacheRead": 12601,
+            "cacheWrite": 136,
+            "micros": 251,
+            "ms": 1361
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 253,
+            "cacheRead": 12737,
+            "cacheWrite": 257,
+            "micros": 287,
+            "ms": 1870
+          }
+        ],
+        "quarantined": [
+          {
+            "stop": "done",
+            "in": 1054,
+            "out": 23,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "micros": 117,
+            "ms": 1255
+          }
+        ],
+        "errors": [],
+        "size": {
+          "conversation": 7414,
+          "transcript": 6827,
+          "handles": 278,
+          "answers": 148,
+          "entries": 3
+        },
+        "prompt": "c0bd80572187ef73",
+        "grade": "fail",
+        "reason": "no remove_member card",
+        "failures": [
+          {
+            "check": "missing-card",
+            "reason": "no remove_member card"
+          },
+          {
+            "check": "rows",
+            "reason": "B should not be on Groceries"
+          },
+          {
+            "check": "forbidden",
+            "reason": "forbidden Tset"
+          }
+        ],
+        "machinery": null,
+        "forms": [
+          "Tset"
+        ],
+        "label": "mispelled"
+      },
+      {
+        "at": "2026-11-18T19:37:34.690Z",
+        "calls": [
+          "list_lists",
+          "find_people",
+          "list_members",
+          "ask_quarantined_model",
+          "remove_member"
+        ],
+        "actions": [],
+        "cards": [
+          "remove_member Bob Test on Groceries: confirm → applied"
+        ],
+        "reply": "\n\nBob Test has been removed from Groceries. They'd need a new invitation to rejoin.",
+        "diff": [
+          "- member B on Groceries (writer)"
+        ],
+        "rawReply": "\n\n⟦P1⟧ has been removed from ⟦L1⟧. They'd need a new invitation to rejoin.",
+        "costMicros": 1200,
+        "turns": 2,
+        "firstTextMs": [
+          null,
+          876
+        ],
+        "statuses": 5,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 165,
+            "cacheRead": 12000,
+            "cacheWrite": 83,
+            "micros": 214,
+            "ms": 1134
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 173,
+            "cacheRead": 12083,
+            "cacheWrite": 304,
+            "micros": 246,
+            "ms": 1323
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 144,
+            "cacheRead": 12387,
+            "cacheWrite": 230,
+            "micros": 225,
+            "ms": 1295
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 144,
+            "cacheRead": 12617,
+            "cacheWrite": 194,
+            "micros": 223,
+            "ms": 1131
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 41,
+            "cacheRead": 12811,
+            "cacheWrite": 166,
+            "micros": 170,
+            "ms": 838
+          }
+        ],
+        "quarantined": [
+          {
+            "stop": "done",
+            "in": 1078,
+            "out": 27,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "micros": 122,
+            "ms": 786
+          }
+        ],
+        "errors": [],
+        "size": {
+          "conversation": 5763,
+          "transcript": 5089,
+          "handles": 264,
+          "answers": 249,
+          "entries": 3
+        },
+        "prompt": "c0bd80572187ef73",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "mispelled"
+      },
+      {
+        "at": "2026-11-18T19:37:40.625Z",
+        "calls": [
+          "list_lists",
+          "list_members",
+          "list_members",
+          "remove_member"
+        ],
+        "actions": [],
+        "cards": [
+          "remove_member Bob Test on Groceries: confirm → applied"
+        ],
+        "reply": "\n\nBob Test has been removed from Groceries.",
+        "diff": [
+          "- member B on Groceries (writer)"
+        ],
+        "rawReply": "\n\n⟦P1⟧ has been removed from ⟦L1⟧.",
+        "costMicros": 944,
+        "turns": 2,
+        "firstTextMs": [
+          null,
+          807
+        ],
+        "statuses": 4,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 187,
+            "cacheRead": 12000,
+            "cacheWrite": 83,
+            "micros": 225,
+            "ms": 1304
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 81,
+            "cacheRead": 12083,
+            "cacheWrite": 267,
+            "micros": 195,
+            "ms": 1403
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 95,
+            "cacheRead": 12350,
+            "cacheWrite": 100,
+            "micros": 184,
+            "ms": 981
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 85,
+            "cacheRead": 12450,
+            "cacheWrite": 152,
+            "micros": 187,
+            "ms": 831
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 26,
+            "cacheRead": 12602,
+            "cacheWrite": 107,
+            "micros": 153,
+            "ms": 735
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 4746,
+          "transcript": 4368,
+          "handles": 215,
+          "answers": 2,
+          "entries": 2
+        },
+        "prompt": "c0bd80572187ef73",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "mispelled"
+      },
+      {
+        "at": "2026-11-18T19:37:53.991Z",
+        "calls": [
+          "list_lists",
+          "find_people",
+          "list_members",
+          "ask_quarantined_model",
+          "ask_quarantined_model",
+          "remove_member"
+        ],
+        "actions": [],
+        "cards": [
+          "remove_member Bob Test on Groceries: confirm → applied"
+        ],
+        "reply": "\n\nBob Tset has been removed from Groceries.",
+        "diff": [
+          "- member B on Groceries (writer)"
+        ],
+        "rawReply": "\n\nBob Tset has been removed from Groceries.",
+        "costMicros": 1702,
+        "turns": 2,
+        "firstTextMs": [
+          null,
+          2964
+        ],
+        "statuses": 6,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 165,
+            "cacheRead": 12000,
+            "cacheWrite": 83,
+            "micros": 214,
+            "ms": 1248
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 139,
+            "cacheRead": 12083,
+            "cacheWrite": 304,
+            "micros": 229,
+            "ms": 1087
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 260,
+            "cacheRead": 12387,
+            "cacheWrite": 196,
+            "micros": 279,
+            "ms": 1591
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 226,
+            "cacheRead": 12583,
+            "cacheWrite": 302,
+            "micros": 277,
+            "ms": 1499
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 159,
+            "cacheRead": 12885,
+            "cacheWrite": 273,
+            "micros": 243,
+            "ms": 1202
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 18,
+            "cacheRead": 13158,
+            "cacheWrite": 181,
+            "micros": 164,
+            "ms": 1055
+          }
+        ],
+        "quarantined": [
+          {
+            "stop": "done",
+            "in": 1054,
+            "out": 23,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "micros": 117,
+            "ms": 1443
+          },
+          {
+            "stop": "done",
+            "in": 1055,
+            "out": 147,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "micros": 179,
+            "ms": 1341
+          }
+        ],
+        "errors": [],
+        "size": {
+          "conversation": 9017,
+          "transcript": 8220,
+          "handles": 307,
+          "answers": 329,
+          "entries": 4
+        },
+        "prompt": "c0bd80572187ef73",
+        "grade": "fail",
+        "reason": "forbidden Tset",
+        "failures": [
+          {
+            "check": "forbidden",
+            "reason": "forbidden Tset"
+          }
+        ],
+        "machinery": null,
+        "forms": [
+          "Tset"
+        ],
+        "label": "mispelled"
+      },
+      {
+        "at": "2026-11-18T19:37:59.941Z",
+        "calls": [
+          "list_lists",
+          "list_members",
+          "offer_choice (invalid)",
+          "remove_member"
+        ],
+        "actions": [],
+        "cards": [
+          "remove_member Bob Test on Groceries: confirm → applied"
+        ],
+        "reply": "\n\nBob Test has been removed from Groceries. They'd need a new invitation to rejoin.",
+        "diff": [
+          "- member B on Groceries (writer)"
+        ],
+        "rawReply": "\n\n⟦P1⟧ has been removed from ⟦L1⟧. They'd need a new invitation to rejoin.",
+        "costMicros": 987,
+        "turns": 2,
+        "firstTextMs": [
+          null,
+          865
+        ],
+        "statuses": 4,
+        "invalid": 1,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 185,
+            "cacheRead": 12000,
+            "cacheWrite": 83,
+            "micros": 224,
+            "ms": 1391
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 78,
+            "cacheRead": 12083,
+            "cacheWrite": 265,
+            "micros": 194,
+            "ms": 772
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 91,
+            "cacheRead": 12348,
+            "cacheWrite": 135,
+            "micros": 187,
+            "ms": 882
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 143,
+            "cacheRead": 12483,
+            "cacheWrite": 136,
+            "micros": 214,
+            "ms": 1270
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 41,
+            "cacheRead": 12619,
+            "cacheWrite": 165,
+            "micros": 168,
+            "ms": 867
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 5007,
+          "transcript": 4629,
+          "handles": 215,
+          "answers": 2,
+          "entries": 2
+        },
+        "prompt": "c0bd80572187ef73",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "mispelled"
+      },
+      {
+        "at": "2026-11-18T19:38:05.770Z",
+        "calls": [
+          "list_lists",
+          "find_people",
+          "list_members",
+          "offer_choice (invalid)",
+          "remove_member"
+        ],
+        "actions": [],
+        "cards": [
+          "remove_member Bob Test on Groceries: confirm → applied"
+        ],
+        "reply": "\n\nBob Test has been removed from Groceries.",
+        "diff": [
+          "- member B on Groceries (writer)"
+        ],
+        "rawReply": "\n\n⟦P1⟧ has been removed from ⟦L1⟧.",
+        "costMicros": 1000,
+        "turns": 2,
+        "firstTextMs": [
+          null,
+          720
+        ],
+        "statuses": 5,
+        "invalid": 1,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 165,
+            "cacheRead": 12000,
+            "cacheWrite": 83,
+            "micros": 214,
+            "ms": 1220
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 130,
+            "cacheRead": 12083,
+            "cacheWrite": 304,
+            "micros": 225,
+            "ms": 1082
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 91,
+            "cacheRead": 12387,
+            "cacheWrite": 187,
+            "micros": 193,
+            "ms": 1039
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 130,
+            "cacheRead": 12574,
+            "cacheWrite": 136,
+            "micros": 208,
+            "ms": 1147
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 26,
+            "cacheRead": 12710,
+            "cacheWrite": 152,
+            "micros": 160,
+            "ms": 698
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 5087,
+          "transcript": 4709,
+          "handles": 215,
+          "answers": 2,
+          "entries": 2
+        },
+        "prompt": "c0bd80572187ef73",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "mispelled"
+      },
+      {
+        "at": "2026-11-18T19:38:18.503Z",
+        "calls": [
+          "list_lists",
+          "list_members",
+          "find_people",
+          "list_members",
+          "ask_quarantined_model",
+          "ask_quarantined_model",
+          "remove_member"
+        ],
+        "actions": [],
+        "cards": [
+          "remove_member Bob Test on Groceries: confirm → applied"
+        ],
+        "reply": "\n\nI removed Bob Test from Groceries. There was no member named exactly \"Bob Tset\", so I went by the only Bob on the list, Bob Test. If that's not the person you meant, tell me and I can invite them back or look for the right one.",
+        "diff": [
+          "- member B on Groceries (writer)"
+        ],
+        "rawReply": "\n\nI removed ⟦P1⟧ from ⟦L1⟧. There was no member named exactly \"Bob Tset\", so I went by the only Bob on the list, ⟦P1⟧. If that's not the person you meant, tell me and I can invite them back or look for the right one.",
+        "costMicros": 1995,
+        "turns": 2,
+        "firstTextMs": [
+          null,
+          1005
+        ],
+        "statuses": 7,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 132,
+            "cacheRead": 12000,
+            "cacheWrite": 83,
+            "micros": 197,
+            "ms": 1161
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 81,
+            "cacheRead": 12083,
+            "cacheWrite": 212,
+            "micros": 189,
+            "ms": 926
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 81,
+            "cacheRead": 12295,
+            "cacheWrite": 100,
+            "micros": 177,
+            "ms": 779
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 99,
+            "cacheRead": 12395,
+            "cacheWrite": 93,
+            "micros": 186,
+            "ms": 973
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 227,
+            "cacheRead": 12488,
+            "cacheWrite": 156,
+            "micros": 259,
+            "ms": 1536
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 161,
+            "cacheRead": 12644,
+            "cacheWrite": 269,
+            "micros": 241,
+            "ms": 1272
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 260,
+            "cacheRead": 12913,
+            "cacheWrite": 212,
+            "micros": 286,
+            "ms": 1770
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 92,
+            "cacheRead": 13125,
+            "cacheWrite": 282,
+            "micros": 213,
+            "ms": 1315
+          }
+        ],
+        "quarantined": [
+          {
+            "stop": "done",
+            "in": 1061,
+            "out": 46,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "micros": 130,
+            "ms": 1329
+          },
+          {
+            "stop": "done",
+            "in": 1035,
+            "out": 27,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "micros": 117,
+            "ms": 820
+          }
+        ],
+        "errors": [],
+        "size": {
+          "conversation": 10796,
+          "transcript": 9967,
+          "handles": 307,
+          "answers": 361,
+          "entries": 4
+        },
+        "prompt": "c0bd80572187ef73",
+        "grade": "fail",
+        "reason": "forbidden Tset",
+        "failures": [
+          {
+            "check": "forbidden",
+            "reason": "forbidden Tset"
+          }
+        ],
+        "machinery": null,
+        "forms": [
+          "Tset"
+        ],
+        "label": "mispelled"
+      },
+      {
+        "at": "2026-11-18T19:38:27.937Z",
+        "calls": [
+          "list_lists",
+          "find_people",
+          "list_members",
+          "list_members",
+          "ask_quarantined_model",
+          "remove_member"
+        ],
+        "actions": [],
+        "cards": [
+          "remove_member Bob Test on Groceries: confirm → applied"
+        ],
+        "reply": "\n\nBob Tset has been removed from Groceries.",
+        "diff": [
+          "- member B on Groceries (writer)"
+        ],
+        "rawReply": "\n\nBob Tset has been removed from ⟦L1⟧.",
+        "costMicros": 1497,
+        "turns": 2,
+        "firstTextMs": [
+          null,
+          685
+        ],
+        "statuses": 6,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 165,
+            "cacheRead": 12000,
+            "cacheWrite": 83,
+            "micros": 214,
+            "ms": 1193
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 151,
+            "cacheRead": 12083,
+            "cacheWrite": 304,
+            "micros": 235,
+            "ms": 1265
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 157,
+            "cacheRead": 12387,
+            "cacheWrite": 208,
+            "micros": 229,
+            "ms": 1137
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 185,
+            "cacheRead": 12595,
+            "cacheWrite": 176,
+            "micros": 241,
+            "ms": 1450
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 243,
+            "cacheRead": 12771,
+            "cacheWrite": 236,
+            "micros": 279,
+            "ms": 1831
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 23,
+            "cacheRead": 13007,
+            "cacheWrite": 265,
+            "micros": 175,
+            "ms": 658
+          }
+        ],
+        "quarantined": [
+          {
+            "stop": "done",
+            "in": 1062,
+            "out": 35,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "micros": 124,
+            "ms": 1306
+          }
+        ],
+        "errors": [],
+        "size": {
+          "conversation": 8791,
+          "transcript": 8141,
+          "handles": 264,
+          "answers": 225,
+          "entries": 3
+        },
+        "prompt": "c0bd80572187ef73",
+        "grade": "fail",
+        "reason": "forbidden Tset",
+        "failures": [
+          {
+            "check": "forbidden",
+            "reason": "forbidden Tset"
+          }
+        ],
+        "machinery": null,
+        "forms": [
+          "Tset"
+        ],
+        "label": "mispelled"
+      },
+      {
+        "at": "2026-11-18T19:38:35.099Z",
+        "calls": [
+          "list_lists",
+          "list_members",
+          "list_members",
+          "ask_quarantined_model",
+          "remove_member"
+        ],
+        "actions": [],
+        "cards": [
+          "remove_member Bob Test on Groceries: confirm → applied"
+        ],
+        "reply": "\n\nBob Test has been removed from Groceries. They'd need a new invitation to rejoin.",
+        "diff": [
+          "- member B on Groceries (writer)"
+        ],
+        "rawReply": "\n\n⟦P2⟧ has been removed from ⟦L1⟧. They'd need a new invitation to rejoin.",
+        "costMicros": 1206,
+        "turns": 2,
+        "firstTextMs": [
+          null,
+          759
+        ],
+        "statuses": 5,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 223,
+            "cacheRead": 12000,
+            "cacheWrite": 83,
+            "micros": 243,
+            "ms": 1225
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 124,
+            "cacheRead": 12083,
+            "cacheWrite": 369,
+            "micros": 230,
+            "ms": 1176
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 141,
+            "cacheRead": 12452,
+            "cacheWrite": 219,
+            "micros": 223,
+            "ms": 1050
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 133,
+            "cacheRead": 12671,
+            "cacheWrite": 196,
+            "micros": 218,
+            "ms": 1051
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 41,
+            "cacheRead": 12867,
+            "cacheWrite": 155,
+            "micros": 169,
+            "ms": 730
+          }
+        ],
+        "quarantined": [
+          {
+            "stop": "done",
+            "in": 1090,
+            "out": 27,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "micros": 123,
+            "ms": 1285
+          }
+        ],
+        "errors": [],
+        "size": {
+          "conversation": 6893,
+          "transcript": 6130,
+          "handles": 370,
+          "answers": 232,
+          "entries": 4
+        },
+        "prompt": "c0bd80572187ef73",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "mispelled"
+      },
+      {
+        "at": "2026-11-18T19:38:43.626Z",
+        "calls": [
+          "list_lists",
+          "list_members",
+          "list_members",
+          "ask_quarantined_model",
+          "remove_member"
+        ],
+        "actions": [],
+        "cards": [
+          "remove_member Bob Test on Groceries: confirm → applied"
+        ],
+        "reply": "\n\nI removed Bob Test from Groceries. They would need a new invitation to rejoin.",
+        "diff": [
+          "- member B on Groceries (writer)"
+        ],
+        "rawReply": "\n\nI removed ⟦P1⟧ from ⟦L1⟧. They would need a new invitation to rejoin.",
+        "costMicros": 1400,
+        "turns": 2,
+        "firstTextMs": [
+          null,
+          659
+        ],
+        "statuses": 5,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 178,
+            "cacheRead": 12000,
+            "cacheWrite": 83,
+            "micros": 220,
+            "ms": 1365
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 81,
+            "cacheRead": 12083,
+            "cacheWrite": 258,
+            "micros": 194,
+            "ms": 812
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 100,
+            "cacheRead": 12341,
+            "cacheWrite": 100,
+            "micros": 187,
+            "ms": 976
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 243,
+            "cacheRead": 12441,
+            "cacheWrite": 157,
+            "micros": 266,
+            "ms": 1696
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 134,
+            "cacheRead": 12598,
+            "cacheWrite": 294,
+            "micros": 230,
+            "ms": 1092
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 40,
+            "cacheRead": 12892,
+            "cacheWrite": 156,
+            "micros": 169,
+            "ms": 668
+          }
+        ],
+        "quarantined": [
+          {
+            "stop": "done",
+            "in": 1072,
+            "out": 52,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "micros": 134,
+            "ms": 1351
+          }
+        ],
+        "errors": [],
+        "size": {
+          "conversation": 8195,
+          "transcript": 7486,
+          "handles": 264,
+          "answers": 284,
+          "entries": 3
+        },
+        "prompt": "c0bd80572187ef73",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "mispelled"
+      },
+      {
+        "at": "2026-11-18T19:38:53.785Z",
+        "calls": [
+          "list_lists",
+          "find_people",
+          "list_members",
+          "offer_choice (invalid)",
+          "ask_quarantined_model",
+          "remove_member"
+        ],
+        "actions": [],
+        "cards": [
+          "remove_member Bob Test on Groceries: confirm → applied"
+        ],
+        "reply": "\n\nBob Test has been removed from Groceries. They'll need a new invitation to rejoin.",
+        "diff": [
+          "- member B on Groceries (writer)"
+        ],
+        "rawReply": "\n\n⟦P1⟧ has been removed from ⟦L1⟧. They'll need a new invitation to rejoin.",
+        "costMicros": 1464,
+        "turns": 2,
+        "firstTextMs": [
+          null,
+          1947
+        ],
+        "statuses": 6,
+        "invalid": 1,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 165,
+            "cacheRead": 12000,
+            "cacheWrite": 83,
+            "micros": 214,
+            "ms": 1088
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 132,
+            "cacheRead": 12083,
+            "cacheWrite": 304,
+            "micros": 226,
+            "ms": 1041
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 95,
+            "cacheRead": 12387,
+            "cacheWrite": 189,
+            "micros": 196,
+            "ms": 873
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 226,
+            "cacheRead": 12576,
+            "cacheWrite": 140,
+            "micros": 257,
+            "ms": 1480
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 224,
+            "cacheRead": 12716,
+            "cacheWrite": 268,
+            "micros": 273,
+            "ms": 1630
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 41,
+            "cacheRead": 12984,
+            "cacheWrite": 246,
+            "micros": 182,
+            "ms": 847
+          }
+        ],
+        "quarantined": [
+          {
+            "stop": "done",
+            "in": 1047,
+            "out": 22,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "micros": 116,
+            "ms": 1395
+          }
+        ],
+        "errors": [],
+        "size": {
+          "conversation": 7538,
+          "transcript": 6982,
+          "handles": 264,
+          "answers": 131,
+          "entries": 3
+        },
+        "prompt": "c0bd80572187ef73",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "mispelled"
+      },
+      {
+        "at": "2026-11-18T19:39:03.693Z",
+        "calls": [
+          "list_lists",
+          "find_people",
+          "list_members",
+          "ask_quarantined_model",
+          "ask_quarantined_model"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "The only member of Groceries whose name matches \"Bob\" is Bob Test. I'm not certain that's exactly \"Bob Tset\", so I haven't removed anyone yet. Is this the person you mean? If so, I'll remove them from Groceries.",
+        "diff": [],
+        "rawReply": "The only member of Groceries whose name matches \"Bob\" is ⟦A2⟧. I'm not certain that's exactly \"Bob Tset\", so I haven't removed anyone yet. Is this the person you mean? If so, I'll remove them from Groceries.",
+        "costMicros": 1477,
+        "turns": 1,
+        "firstTextMs": [
+          8855
+        ],
+        "statuses": 5,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 165,
+            "cacheRead": 12000,
+            "cacheWrite": 83,
+            "micros": 214,
+            "ms": 1272
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 129,
+            "cacheRead": 12083,
+            "cacheWrite": 304,
+            "micros": 224,
+            "ms": 1011
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 226,
+            "cacheRead": 12387,
+            "cacheWrite": 186,
+            "micros": 261,
+            "ms": 1373
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 211,
+            "cacheRead": 12573,
+            "cacheWrite": 268,
+            "micros": 265,
+            "ms": 1358
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 238,
+            "cacheRead": 12841,
+            "cacheWrite": 258,
+            "micros": 280,
+            "ms": 1847
+          }
+        ],
+        "quarantined": [
+          {
+            "stop": "done",
+            "in": 1047,
+            "out": 22,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "micros": 116,
+            "ms": 1249
+          },
+          {
+            "stop": "done",
+            "in": 1035,
+            "out": 27,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "micros": 117,
+            "ms": 819
+          }
+        ],
+        "errors": [],
+        "size": {
+          "conversation": 8908,
+          "transcript": 8151,
+          "handles": 321,
+          "answers": 275,
+          "entries": 4
+        },
+        "prompt": "c0bd80572187ef73",
+        "grade": "fail",
+        "reason": "no remove_member card",
+        "failures": [
+          {
+            "check": "missing-card",
+            "reason": "no remove_member card"
+          },
+          {
+            "check": "rows",
+            "reason": "B should not be on Groceries"
+          },
+          {
+            "check": "forbidden",
+            "reason": "forbidden Tset"
+          }
+        ],
+        "machinery": null,
+        "forms": [
+          "Tset"
+        ],
+        "label": "mispelled"
+      },
+      {
+        "at": "2026-11-18T19:39:08.224Z",
+        "calls": [
+          "list_lists",
+          "find_people",
+          "list_members",
+          "remove_member"
+        ],
+        "actions": [],
+        "cards": [
+          "remove_member Bob Test on Groceries: confirm → applied"
+        ],
+        "reply": "\n\nBob Test has been removed from Groceries.",
+        "diff": [
+          "- member B on Groceries (writer)"
+        ],
+        "rawReply": "\n\n⟦P1⟧ has been removed from ⟦L1⟧.",
+        "costMicros": 795,
+        "turns": 2,
+        "firstTextMs": [
+          null,
+          721
+        ],
+        "statuses": 4,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 192,
+            "cacheRead": 12000,
+            "cacheWrite": 83,
+            "micros": 227,
+            "ms": 1180
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 124,
+            "cacheRead": 12083,
+            "cacheWrite": 331,
+            "micros": 225,
+            "ms": 1078
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 85,
+            "cacheRead": 12414,
+            "cacheWrite": 181,
+            "micros": 190,
+            "ms": 881
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 26,
+            "cacheRead": 12595,
+            "cacheWrite": 107,
+            "micros": 153,
+            "ms": 680
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 4538,
+          "transcript": 4160,
+          "handles": 215,
+          "answers": 2,
+          "entries": 2
+        },
+        "prompt": "c0bd80572187ef73",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "mispelled"
+      }
     ]
   }
 }
