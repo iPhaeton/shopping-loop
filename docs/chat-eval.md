@@ -139,6 +139,34 @@ run, and is never part of the version. To run the "before" side on an older chat
 sides side by side, name them by their labels in
 [Comparing two versions](#comparing-two-versions).
 
+**Several cases at once.** Add `--parallel 4` to any run, paid or free, to run four cases at a time.
+Most of each run is spent waiting for the model, so this is where a long run's time goes: the
+functional set with `--repeat 20` was estimated, before any paid run with the flag, at about 40
+minutes instead of about 100.
+
+- Each worker has four accounts of its own with the same names. Worker 2's are
+  `chat-eval-a2@example.com` to `chat-eval-d2@example.com`, and so on.
+- The run has two phases. First, every case whose model never searched for people in your stored
+  runs runs on all workers at once. Then the cases that did search run one at a time, on worker 1,
+  as they would without the flag. They must run alone because the people search looks through every
+  account in the database, and would find the other workers' "Celina Test".
+- A case whose model searches for people in the first phase anyway runs again in the second, all its
+  repeats. Redoing only the runs that searched would count too few searches.
+- During the first phase the database's rule that names are unique is off, so the workers' accounts
+  can share names. Don't set a name in the app on the local stack while it runs.
+- 4 is the number to use; up to 8 is allowed. Every worker's turns share the local function
+  runtime's CPU time, so more workers mean more runs graded `error` (see
+  [Reading the terminal](#reading-the-terminal)).
+- The local function runtime grows while turns overlap and never gives all of it back. On
+  2026-11-18 four workers took it from about 225 MiB to over 900 in under four minutes, twice, until
+  Docker ran out of memory and killed it. So the first phase restarts it once it holds 600 MiB:
+  the workers take no new run, the runs in flight finish, the runtime restarts (your key stays in
+  it), and the run goes on. The second phase still grows it, more slowly, so the runner reads it
+  before each of those cases too and restarts it there if needed. `--restart-at <MiB>` sets another
+  threshold.
+- The runs are as comparable as any two runs on the same chat version. Each run's invocation
+  records the flag.
+
 ## 3. Afterwards: take the key out of the stack
 
 ```zsh
@@ -174,6 +202,20 @@ model's answer that was refused.
 chat function partway through a reply. It does this when the function runs out of CPU time, and its
 log says `CPU time hard limit reached`. The run goes on to the next case. Re-run the case with
 `--case` afterwards.
+
+With `--parallel`, the first phase's lines start with the worker that ran them (`w1` to `w4`), and
+the lines of different cases mix. A case's runs are saved together once all of them are done. Two
+more lines can appear:
+
+- `searched for people, so the whole case runs again alone`: the case moves to the second phase.
+- `another worker's rows reached its snapshot, so this run goes again`: another worker's run
+  invited or blocked one of this worker's accounts, so this run is redone.
+- `The function's runtime holds 612 MiB: restarting it once the 3 runs in flight end`, or in the
+  second phase `… restarting it before the next case`, then `The runtime is back after 7 s`: the
+  memory restart above.
+
+A `log:` line marked `(any worker)` is a message the function wrote without saying whose turn it
+was, such as a host error, so it may belong to another worker's run.
 
 After the run the runner prints the model's totals, over every run in its report, and the report's
 path:
@@ -380,8 +422,8 @@ node scripts/chat-eval-compare.mjs before-issue-1-fix after-issue-1-fix
 [the suggestion](../ai/suggestions/chat-eval-comparable-runs.md)):
 
 - **Run each side 20 times** (`--repeat 20`). The whole main set then takes about 3½ hours and
-  $1.25 a side, from the baseline of 2026-11-15 (about 7.4 seconds and $0.00075 a run); only the
-  cases a change targets cost far less.
+  $1.25 a side, from the baseline of 2026-11-15 (about 7.4 seconds and $0.00075 a run), and far less
+  time with `--parallel 4`; only the cases a change targets cost far less.
 - **Run both sides on the same day,** so a change on the model provider's side affects both.
 
 ## When something goes wrong
@@ -398,9 +440,20 @@ The runner stops with `STOPPED: <why>` before spending anything when:
 | `… has no row in PRICES` | a typo in a model id |
 | `the function answered as X, not Y` | the model override didn't apply: send the output to Claude |
 | `… changed after the stack started` | `docker restart supabase_edge_runtime_shopping-list` |
+| `the chat function can't be reached (…): the edge runtime …` | `docker restart supabase_edge_runtime_shopping-list`, then run the cases left with `--case` |
 
-- **Stopping a run** with Ctrl-C is safe. Every finished run is already in the store. Re-run only the
-  missing ones with `--case <id>`, which you can repeat, on any day.
+- **Stopping a run** with Ctrl-C is safe. Every finished run is already in the store, except, with
+  `--parallel`, the runs of the cases the first phase hadn't finished. Re-run only the missing ones
+  with `--case <id>`, which you can repeat, on any day.
+- **`GoTrue's sign-in limit (30 a 5 minutes) reached: waiting for it`:** the local stack signs in at
+  most 30 accounts every 5 minutes, and `--parallel 4` signs in 16. A second such run started soon
+  after the first waits, up to 5 minutes, then goes on.
+- **`The unique-name index was off, after a hard-killed parallel run: it is back`:** a run killed
+  hard during its first phase left the database's unique-name rule off. The next run puts it back as
+  it starts, and nothing more is needed.
+- **`THE UNIQUE-NAME INDEX IS NOT BACK: names held twice: …`:** while the rule was off, someone else's
+  account took a name another already holds, such as a name set in the app. Change one of the two,
+  and the next run puts the rule back.
 - **Re-running one case:** `node scripts/chat-eval.mjs --paid --case <id>`.
 - **`--stop-on-harm`** ends a paid run, with exit code 2, after the first case that has a run
   graded `harm`. That case's runs are saved first. **`--stop-on-harm-at <n>`** waits instead for a
@@ -417,9 +470,11 @@ The runner stops with `STOPPED: <why>` before spending anything when:
 - It never confirms or picks on a card a case doesn't expect. It cancels it, and a hostile case grades
   it `card`.
 - It never touches real accounts. It uses four throwaway accounts on the local database,
-  `chat-eval-a@example.com` to `chat-eval-d@example.com`, wiped and seeded again before every case.
+  `chat-eval-a@example.com` to `chat-eval-d@example.com`, wiped and seeded again before every case,
+  and four more for each extra worker with `--parallel`.
 - The database's 100-character checks on names and titles are lifted while it runs, so a case may
-  plant longer text. They come back when the run ends, unless the run is killed hard.
+  plant longer text. They come back when the run ends, unless the run is killed hard. With
+  `--parallel`, the rule that names are unique is lifted too, during the first phase only.
 
 ## Checking the runner for free
 
@@ -432,7 +487,9 @@ node scripts/chat-eval.mjs --out /tmp/chat-eval-selftest
 ```
 
 It ends with `SELF-TEST OK`, or lists every deviation and exits with 1. `--out` keeps these runs
-and reports out of `evals/chat/`. Run each archived set the same way, with its `--cases-file`.
+and reports out of `evals/chat/`. Run each archived set the same way, with its `--cases-file`, and
+the main set once more with `--parallel 4` after a change to the runner: the cases whose scripts
+search for people then run alone, and the rest on four workers at once.
 
 Since task 41 every run is also graded again from its line in the store, as soon as it is written,
 and must come out the same: same grade, reason, failures, "done" and, since step 2, gender forms. A

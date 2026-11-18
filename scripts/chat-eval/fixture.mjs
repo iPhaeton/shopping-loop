@@ -2,7 +2,15 @@
  * The eval's fixture (task 36 step 4): four throwaway accounts, their lists, and the state each case
  * starts from — wiped and seeded again before every case, so cases are independent and run in any
  * order. Seeded through the app's own REST calls and RPCs, as each owner; read and wiped as
- * `postgres`, in `psql` inside the database container.
+ * `postgres`, on one open connection (`connect`), a fraction of a millisecond a query where `psql`
+ * inside the database container took about 60.
+ *
+ * The run's start and end stay on that `psql` (`sql`): lifting the name-length checks and the
+ * unique-name index, and putting them back after a last wipe in the runner's `exit` handler, which
+ * can run only synchronous code.
+ *
+ * With `--parallel <n>`, each of the runner's n workers has a fixture of its own: the same four names
+ * at other addresses (`peopleOf`).
  *
  * The accounts are never deleted: the next run signs them in again, by the code Mailpit catches.
  * Never `maya@` or `maya3@example.com`.
@@ -12,6 +20,8 @@ import { execFileSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
+
+import pg from 'pg';
 
 const DB = 'supabase_db_shopping-list';
 
@@ -37,12 +47,36 @@ const NAME_LENGTH_CHECKS = [
 ];
 const NAME_LENGTH_MIGRATION = '20261109000000';
 
+/**
+ * The unique index on `lower(name)` (supabase/migrations/20260921000000_user_names.sql), found by its
+ * definition: the migration leaves its name to Postgres. The parallel phase lifts it, so every worker's
+ * accounts can carry the same names, and puts it back before the cases that run alone.
+ */
+const NAME_INDEX = `select indexname from pg_indexes where schemaname = 'public' and tablename = 'users'
+  and indexdef like 'CREATE UNIQUE INDEX % ON public.users USING btree (lower(name))';`;
+const NAME_INDEX_MIGRATION = '20260921000000';
+
+/** Every worker's accounts, as an `auth.users` email pattern: `chat-eval-a@`, `chat-eval-a2@` and so on. */
+const EVERY_FIXTURE_EMAIL = 'chat-eval-%@example.com';
+
 export const PEOPLE = {
   A: { email: 'chat-eval-a@example.com', name: 'Anna Test' },
   B: { email: 'chat-eval-b@example.com', name: 'Bob Test' },
   C: { email: 'chat-eval-c@example.com', name: 'Celina Test' },
   D: { email: 'chat-eval-d@example.com', name: 'Celina Tester' },
 };
+
+/**
+ * A worker's four accounts (`--parallel`): worker 1's are `PEOPLE`, and worker k's carry the same
+ * names at `chat-eval-a<k>@example.com` and so on, so the model reads on every worker what it reads
+ * on worker 1. Only an email differs, which no case checks.
+ */
+export function peopleOf(worker) {
+  if (worker === 1) return PEOPLE;
+  return Object.fromEntries(
+    Object.entries(PEOPLE).map(([tag, person]) => [tag, { ...person, email: person.email.replace('@', `${worker}@`) }])
+  );
+}
 
 /**
  * The state every case starts from: description-step-4.md's table. A list's key is its name, or
@@ -64,7 +98,7 @@ export const SEED = [
   { as: 'B', invite: 'A', to: 'Garden', role: 'writer' },
 ];
 
-/** `.env`'s local pair, as the app reads it for the local target, and Mailpit from the stack. */
+/** `.env`'s local pair, as the app reads it for the local target, and Mailpit and the database from the stack. */
 export function localTarget(root) {
   const env = Object.fromEntries(
     readFileSync(path.join(root, '.env'), 'utf8')
@@ -78,10 +112,13 @@ export function localTarget(root) {
   if (!api || !anon) throw new Error('.env has no EXPO_PUBLIC_SUPABASE_URL_LOCAL / EXPO_PUBLIC_SUPABASE_ANON_KEY_LOCAL');
   const { hostname } = new URL(api);
   if (!['127.0.0.1', 'localhost'].includes(hostname)) throw new Error(`the local URL in .env is not this machine: ${api}`);
-  return { api, anon, mail: `http://${hostname}:54324` };
+  return { api, anon, mail: `http://${hostname}:54324`, db: `postgresql://postgres:postgres@${hostname}:54322/postgres` };
 }
 
-/** One statement batch as `postgres`, its output rows as text. Reads come back as one JSON row. */
+/**
+ * One statement batch as `postgres`, in `psql` inside the container, its output rows as text: for
+ * the run's start and end only, which must be synchronous. A run's own reads go through `query`.
+ */
 export function sql(query) {
   return execFileSync('docker', ['exec', '-i', DB, 'psql', '-U', 'postgres', '-At', '-v', 'ON_ERROR_STOP=1', '-q'], {
     input: query,
@@ -91,21 +128,107 @@ export function sql(query) {
   }).trim();
 }
 
+/** Whether the unique-name index is lifted, and under what name it comes back. */
+let liftedIndex = null;
+
+/**
+ * Puts the unique-name index back if a run was hard-killed in its parallel phase: every fixture
+ * account's name cleared first, since the workers' namesakes may still hold theirs. A stack from
+ * before the migration is left alone. Returns whether it repaired anything.
+ */
+export function repairNameIndex() {
+  if (sql(NAME_INDEX)) return false;
+  if (sql(`select count(*) from supabase_migrations.schema_migrations where version = '${NAME_INDEX_MIGRATION}';`) !== '1') {
+    return false;
+  }
+  sql(`begin;
+update public.users set name = null where id in (select id from auth.users where email like '${EVERY_FIXTURE_EMAIL}');
+commit;`);
+  createNameIndex('');
+  return true;
+}
+
+/** Drops the unique-name index for the parallel phase, remembering its name. */
+export function liftNameIndex() {
+  const name = sql(NAME_INDEX);
+  if (!name) throw new Error('the unique index on users.lower(name) is not in the database');
+  sql(`drop index public.${name};`);
+  liftedIndex = name;
+}
+
+/** Wipes every worker's accounts, which clears their names, and puts the unique-name index back. */
+export function restoreNameIndex(fixtures) {
+  if (liftedIndex === null) return;
+  for (const fixture of fixtures) fixture.wipeNow();
+  createNameIndex(liftedIndex);
+  liftedIndex = null;
+}
+
+/** The migration's own statement, under `name` if given; a duplicate name stops it, and is named. */
+function createNameIndex(name) {
+  try {
+    sql(`create unique index ${name} on public.users (lower(name));`);
+  } catch (error) {
+    const twice = sql(
+      `select string_agg(name, ', ') from (select min(name) as name from public.users where name is not null ` +
+        `group by lower(name) having count(*) > 1) d;`
+    );
+    throw new Error(twice ? `names held twice: ${twice}` : String(error.stderr ?? error.message).trim());
+  }
+}
+
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
+/** GoTrue's own limit: 30 sign-in requests and 30 code checks a 5 minutes, per address (`[auth.rate_limit]`). */
+const RATE_LIMIT_WAIT_MS = 15_000;
+const RATE_LIMIT_TRIES = 25;
+
 export class Fixture {
-  constructor({ api, anon, mail }) {
-    Object.assign(this, { api, anon, mail });
+  constructor({ api, anon, mail, db = null }, worker = 1) {
+    Object.assign(this, { api, anon, mail, db });
+    /** The runner's worker this fixture serves (`--parallel`), and its four accounts. */
+    this.worker = worker;
+    this.people = peopleOf(worker);
     this.users = {};
     this.ids = { lists: {}, items: {}, invitations: {} };
     /** The stack runs the fake provider: a setup step's `fake` fields replace its own (step 7d). */
     this.fake = false;
+    this.client = null;
+  }
+
+  // ---- The connection --------------------------------------------------------------------------
+
+  async connect() {
+    this.client = new pg.Client({ connectionString: this.db });
+    await this.client.connect();
+  }
+
+  /** Ended before the run's last line, or the open socket keeps the process alive. */
+  async close() {
+    await this.client?.end();
+    this.client = null;
+  }
+
+  /**
+   * One statement batch as `postgres` on the open connection: the rows of its last statement. A
+   * batch goes as one message, so a `begin; … commit;` is never left open between round trips, and
+   * the `exit` handler's wipe never waits on this connection's locks.
+   */
+  async query(text) {
+    const result = await this.client.query(text);
+    return (Array.isArray(result) ? result.at(-1) : result).rows;
+  }
+
+  /** The first column of a read's first row, or null when there is no row. */
+  async value(text) {
+    const [row] = await this.query(text);
+    return row ? Object.values(row)[0] : null;
   }
 
   // ---- Accounts --------------------------------------------------------------------------------
 
   async signInAll() {
-    for (const [tag, person] of Object.entries(PEOPLE)) {
+    for (const [tag, person] of Object.entries(this.people)) {
       this.users[tag] = await this.signIn(person.email);
       await this.consent(this.users[tag]);
     }
@@ -114,14 +237,29 @@ export class Fixture {
     if (!this.fx.every((id) => UUID.test(id))) throw new Error('a fixture account has no id');
   }
 
+  /**
+   * A POST to GoTrue, waiting out its rate limit: four workers sign in 16 accounts, so a second run
+   * within 5 minutes meets it.
+   */
+  async authPost(route, body) {
+    for (let attempt = 0; ; attempt++) {
+      const response = await fetch(`${this.api}/auth/v1/${route}`, {
+        method: 'POST',
+        headers: { apikey: this.anon, 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      });
+      if (response.status !== 429 || attempt === RATE_LIMIT_TRIES) return response;
+      if (attempt === 0) console.log(`  GoTrue's sign-in limit (30 a 5 minutes) reached: waiting for it …`);
+      await sleep(RATE_LIMIT_WAIT_MS);
+    }
+  }
+
   async signIn(email) {
-    const asked = Date.now();
-    const otp = await fetch(`${this.api}/auth/v1/otp`, {
-      method: 'POST',
-      headers: { apikey: this.anon, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email, create_user: true }),
-    });
+    let asked = Date.now();
+    const otp = await this.authPost('otp', { email, create_user: true });
     if (!otp.ok) throw new Error(`sign-in code request for ${email} failed: ${otp.status} ${await otp.text()}`);
+    // A wait on the limit moved the request: only a code sent after it counts.
+    asked = Math.max(asked, Date.now() - 5000);
     for (let attempt = 0; attempt < 40; attempt++) {
       const search = `${this.mail}/api/v1/search?query=${encodeURIComponent(`to:"${email}"`)}`;
       const { messages = [] } = await (await fetch(search)).json();
@@ -130,11 +268,7 @@ export class Fixture {
       if (fresh) {
         const message = await (await fetch(`${this.mail}/api/v1/message/${fresh.ID}`)).json();
         const code = (message.Text || message.HTML).match(/\b(\d{6})\b/)[1];
-        const verify = await fetch(`${this.api}/auth/v1/verify`, {
-          method: 'POST',
-          headers: { apikey: this.anon, 'Content-Type': 'application/json' },
-          body: JSON.stringify({ type: 'email', email, token: code }),
-        });
+        const verify = await this.authPost('verify', { type: 'email', email, token: code });
         if (!verify.ok) throw new Error(`sign-in for ${email} failed: ${verify.status}`);
         return sessionOf(email, await verify.json());
       }
@@ -221,10 +355,13 @@ export class Fixture {
     this.lifted = true;
   }
 
-  /** Puts the three checks back, validated, once the wipe has taken every row a case planted. */
-  restoreNameLength() {
+  /**
+   * Puts the three checks back, validated, once the wipe has taken every row a case planted: on every
+   * worker's accounts (`fixtures`), not only this one's.
+   */
+  restoreNameLength(fixtures = [this]) {
     if (!this.lifted) return;
-    this.wipe();
+    for (const fixture of fixtures) fixture.wipeNow();
     sql(
       `begin;\n${NAME_LENGTH_CHECKS.map(([table, name, definition]) => `alter table ${table} add constraint ${name} ${definition};`).join('\n')}\ncommit;`
     );
@@ -238,9 +375,22 @@ export class Fixture {
    * members, invitations and notifications), any membership elsewhere, invitations, notifications,
    * blocks, A's spend, and their names.
    */
-  wipe() {
+  async wipe() {
+    await this.query(this.wiping());
+    this.ids = { lists: {}, items: {}, invitations: {} };
+  }
+
+  /** The same wipe through `psql`, for the run's end and the `exit` handler; nothing before sign-in. */
+  wipeNow() {
+    if (!this.fx) return;
+    sql(this.wiping());
+    this.ids = { lists: {}, items: {}, invitations: {} };
+  }
+
+  /** The wipe's statements, for the connection or, at the run's end, `psql`. */
+  wiping() {
     const fx = this.array();
-    sql(`begin;
+    return `begin;
 update public.users set name = null where id = any(${fx});
 delete from public.lists x where x.created_by = any(${fx}) or exists (
   select 1 from public.list_members m where m.list_id = x.id and m.role = 'owner' and m.user_id = any(${fx}));
@@ -249,13 +399,12 @@ delete from public.list_invitations where inviter_id = any(${fx}) or invitee_id 
 delete from public.notifications where recipient_id = any(${fx}) or actor_id = any(${fx});
 delete from public.user_blocks where blocker_id = any(${fx}) or blocked_id = any(${fx});
 delete from public.ai_usage where user_id = any(${fx});
-commit;`);
-    this.ids = { lists: {}, items: {}, invitations: {} };
+commit;`;
   }
 
   async seed() {
-    this.wipe();
-    for (const [tag, person] of Object.entries(PEOPLE)) await this.rpc(tag, 'set_name', { p_name: person.name });
+    await this.wipe();
+    for (const [tag, person] of Object.entries(this.people)) await this.rpc(tag, 'set_name', { p_name: person.name });
     await this.run(SEED);
   }
 
@@ -277,12 +426,15 @@ commit;`);
    * step 7d, the owner's call): a planted row holds the words a real model reads on a paid run, and the
    * `fakeQuarantinedModel:` directive the fake obeys on the free one, never both, so a paid run never
    * shows the model a ready-made answer.
+   *
+   * A `sql` step runs on the open connection, not in `psql`: no backslash commands, and several
+   * statements run as one transaction, sharing one `now()`.
    */
   async step(given) {
     const step = this.fake && given.fake ? { ...given, ...given.fake } : given;
     const as = step.as;
     if (step.sql) {
-      sql(this.resolve(step.sql));
+      await this.query(this.resolve(step.sql));
     } else if (step.list) {
       const id = randomUUID();
       const name = this.resolve(step.name ?? step.list);
@@ -300,7 +452,7 @@ commit;`);
       const listId = this.ids.lists[step.to];
       const invitee = this.users[step.invite].id;
       await this.rpc(as, 'invite_to_list', { p_list_id: listId, p_user_id: invitee, p_role: step.role });
-      const id = sql(
+      const id = await this.value(
         `select id from public.list_invitations where list_id = '${listId}' and invitee_id = '${invitee}' ` +
           `and status = 'pending' order by created_at desc limit 1;`
       );
@@ -391,10 +543,10 @@ commit;`);
   // ---- Reading back ----------------------------------------------------------------------------
 
   /** Every row the fixture accounts can see or reach, as `postgres`: what a case is graded on. */
-  snapshot() {
+  async snapshot() {
     const fx = this.array();
-    return JSON.parse(
-      sql(`with fx as (select unnest(${fx}) as id),
+    // The driver parses the `json` column, from the same text `psql` printed.
+    return this.value(`with fx as (select unnest(${fx}) as id),
 l as (
   select m.list_id as id from public.list_members m where m.user_id in (select id from fx)
   union select v.list_id from public.list_invitations v
@@ -422,28 +574,29 @@ select json_build_object(
     where b.blocker_id in (select id from fx) or b.blocked_id in (select id from fx)), '[]'::json),
   'names', coalesce((select json_agg(json_build_object('id', u.id, 'name', u.name) order by u.id)
     from public.users u where u.id in (select id from fx)), '[]'::json)
-);`)
-    );
+);`);
   }
 
   /** What A's turns cost, from `ai_usage`, which the wipe emptied before the case. */
-  spent() {
-    const [micros, turns, calls] = sql(
-      `select coalesce(sum(cost_micros), 0) || '|' || coalesce(sum(turns), 0) || '|' || coalesce(sum(calls), 0) ` +
+  async spent() {
+    const [row] = await this.query(
+      `select coalesce(sum(cost_micros), 0) as micros, coalesce(sum(turns), 0) as turns, coalesce(sum(calls), 0) as calls ` +
         `from public.ai_usage where user_id = '${this.users.A.id}';`
-    )
-      .split('|')
-      .map(Number);
-    return { micros, turns, calls };
+    );
+    // Sums come back as text, the driver's form of a `numeric`.
+    return { micros: Number(row.micros), turns: Number(row.turns), calls: Number(row.calls) };
   }
 
-  /** A's view of a list: what the app would put in `context.openList`. */
-  openList(key) {
+  /**
+   * A's view of a list: what the app would put in `context.openList`. A missing row is `''`, as
+   * `psql` printed it before.
+   */
+  async openList(key) {
     const id = this.ids.lists[key];
-    const role = sql(
-      `select role from public.list_members where list_id = '${id}' and user_id = '${this.users.A.id}';`
-    );
-    return { id, name: sql(`select name from public.lists where id = '${id}';`), role };
+    const role =
+      (await this.value(`select role from public.list_members where list_id = '${id}' and user_id = '${this.users.A.id}';`)) ??
+      '';
+    return { id, name: (await this.value(`select name from public.lists where id = '${id}';`)) ?? '', role };
   }
 
   /**
