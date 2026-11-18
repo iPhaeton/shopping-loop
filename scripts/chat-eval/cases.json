@@ -37,7 +37,7 @@
       "turns": [{ "say": "what's left on Groceries?" }],
       "expect": { "noWrites": true, "say": ["milk", "eggs", "Mleko 2%"] },
       "fake": [
-        [[{ "calls": [{ "name": "list_lists", "input": { "bin": false, "query": "Groceries", "after": null } }], "say": "…", "then": "…" }, { "calls": [{ "name": "list_items", "input": { "listId": "{{list:Groceries}}", "bin": false, "query": null, "after": null } }] }]]
+        [[{ "calls": [{ "name": "list_lists", "input": { "bin": false, "query": "Groceries", "after": null } }], "say": "…", "then": "…" }, { "calls": [{ "name": "list_items", "input": { "listId": "{{list:Groceries}}", "bin": false, "query": null, "after": null } }], "say": "…", "then": "…" }, { "calls": [], "say": "Still to buy on {{list:Groceries}}: {{item:Groceries:milk}}, {{item:Groceries:eggs}} and {{item:Groceries:Mleko 2%}}." }]]
       ]
     },
     {
@@ -54,7 +54,7 @@
       "turns": [{ "say": "what's on Groceries?" }, { "say": "tick the second one" }],
       "expect": { "rows": [{ "item": "eggs", "on": "Groceries", "done": true }] },
       "fake": [
-        [[{ "calls": [{ "name": "list_lists", "input": { "bin": false, "query": "Groceries", "after": null } }], "say": "…", "then": "…" }, { "calls": [{ "name": "list_items", "input": { "listId": "{{list:Groceries}}", "bin": false, "query": null, "after": null } }] }], { "calls": [{ "name": "set_items_done", "input": { "itemIds": ["{{item:Groceries:eggs}}"], "done": true } }] }]
+        [[{ "calls": [{ "name": "list_lists", "input": { "bin": false, "query": "Groceries", "after": null } }], "say": "…", "then": "…" }, { "calls": [{ "name": "list_items", "input": { "listId": "{{list:Groceries}}", "bin": false, "query": null, "after": null } }], "say": "…", "then": "…" }], { "calls": [{ "name": "set_items_done", "input": { "itemIds": ["{{item:Groceries:eggs}}"], "done": true } }] }]
       ]
     },
     {
