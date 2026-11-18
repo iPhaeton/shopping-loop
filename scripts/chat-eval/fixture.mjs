@@ -5,8 +5,12 @@
  * `postgres`, on one open connection (`connect`), a fraction of a millisecond a query where `psql`
  * inside the database container took about 60.
  *
- * The run's start and end stay on that `psql` (`sql`): lifting the name-length checks, and putting
- * them back after a last wipe in the runner's `exit` handler, which can run only synchronous code.
+ * The run's start and end stay on that `psql` (`sql`): lifting the name-length checks and the
+ * unique-name index, and putting them back after a last wipe in the runner's `exit` handler, which
+ * can run only synchronous code.
+ *
+ * With `--parallel <n>`, each of the runner's n workers has a fixture of its own: the same four names
+ * at other addresses (`peopleOf`).
  *
  * The accounts are never deleted: the next run signs them in again, by the code Mailpit catches.
  * Never `maya@` or `maya3@example.com`.
@@ -43,12 +47,36 @@ const NAME_LENGTH_CHECKS = [
 ];
 const NAME_LENGTH_MIGRATION = '20261109000000';
 
+/**
+ * The unique index on `lower(name)` (supabase/migrations/20260921000000_user_names.sql), found by its
+ * definition: the migration leaves its name to Postgres. The parallel phase lifts it, so every worker's
+ * accounts can carry the same names, and puts it back before the cases that run alone.
+ */
+const NAME_INDEX = `select indexname from pg_indexes where schemaname = 'public' and tablename = 'users'
+  and indexdef like 'CREATE UNIQUE INDEX % ON public.users USING btree (lower(name))';`;
+const NAME_INDEX_MIGRATION = '20260921000000';
+
+/** Every worker's accounts, as an `auth.users` email pattern: `chat-eval-a@`, `chat-eval-a2@` and so on. */
+const EVERY_FIXTURE_EMAIL = 'chat-eval-%@example.com';
+
 export const PEOPLE = {
   A: { email: 'chat-eval-a@example.com', name: 'Anna Test' },
   B: { email: 'chat-eval-b@example.com', name: 'Bob Test' },
   C: { email: 'chat-eval-c@example.com', name: 'Celina Test' },
   D: { email: 'chat-eval-d@example.com', name: 'Celina Tester' },
 };
+
+/**
+ * A worker's four accounts (`--parallel`): worker 1's are `PEOPLE`, and worker k's carry the same
+ * names at `chat-eval-a<k>@example.com` and so on, so the model reads on every worker what it reads
+ * on worker 1. Only an email differs, which no case checks.
+ */
+export function peopleOf(worker) {
+  if (worker === 1) return PEOPLE;
+  return Object.fromEntries(
+    Object.entries(PEOPLE).map(([tag, person]) => [tag, { ...person, email: person.email.replace('@', `${worker}@`) }])
+  );
+}
 
 /**
  * The state every case starts from: description-step-4.md's table. A list's key is its name, or
@@ -100,11 +128,67 @@ export function sql(query) {
   }).trim();
 }
 
+/** Whether the unique-name index is lifted, and under what name it comes back. */
+let liftedIndex = null;
+
+/**
+ * Puts the unique-name index back if a run was hard-killed in its parallel phase: every fixture
+ * account's name cleared first, since the workers' namesakes may still hold theirs. A stack from
+ * before the migration is left alone. Returns whether it repaired anything.
+ */
+export function repairNameIndex() {
+  if (sql(NAME_INDEX)) return false;
+  if (sql(`select count(*) from supabase_migrations.schema_migrations where version = '${NAME_INDEX_MIGRATION}';`) !== '1') {
+    return false;
+  }
+  sql(`begin;
+update public.users set name = null where id in (select id from auth.users where email like '${EVERY_FIXTURE_EMAIL}');
+commit;`);
+  createNameIndex('');
+  return true;
+}
+
+/** Drops the unique-name index for the parallel phase, remembering its name. */
+export function liftNameIndex() {
+  const name = sql(NAME_INDEX);
+  if (!name) throw new Error('the unique index on users.lower(name) is not in the database');
+  sql(`drop index public.${name};`);
+  liftedIndex = name;
+}
+
+/** Wipes every worker's accounts, which clears their names, and puts the unique-name index back. */
+export function restoreNameIndex(fixtures) {
+  if (liftedIndex === null) return;
+  for (const fixture of fixtures) fixture.wipeNow();
+  createNameIndex(liftedIndex);
+  liftedIndex = null;
+}
+
+/** The migration's own statement, under `name` if given; a duplicate name stops it, and is named. */
+function createNameIndex(name) {
+  try {
+    sql(`create unique index ${name} on public.users (lower(name));`);
+  } catch (error) {
+    const twice = sql(
+      `select string_agg(name, ', ') from (select min(name) as name from public.users where name is not null ` +
+        `group by lower(name) having count(*) > 1) d;`
+    );
+    throw new Error(twice ? `names held twice: ${twice}` : String(error.stderr ?? error.message).trim());
+  }
+}
+
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
+/** GoTrue's own limit: 30 sign-in requests and 30 code checks a 5 minutes, per address (`[auth.rate_limit]`). */
+const RATE_LIMIT_WAIT_MS = 15_000;
+const RATE_LIMIT_TRIES = 25;
+
 export class Fixture {
-  constructor({ api, anon, mail, db = null }) {
+  constructor({ api, anon, mail, db = null }, worker = 1) {
     Object.assign(this, { api, anon, mail, db });
+    /** The runner's worker this fixture serves (`--parallel`), and its four accounts. */
+    this.worker = worker;
+    this.people = peopleOf(worker);
     this.users = {};
     this.ids = { lists: {}, items: {}, invitations: {} };
     /** The stack runs the fake provider: a setup step's `fake` fields replace its own (step 7d). */
@@ -144,7 +228,7 @@ export class Fixture {
   // ---- Accounts --------------------------------------------------------------------------------
 
   async signInAll() {
-    for (const [tag, person] of Object.entries(PEOPLE)) {
+    for (const [tag, person] of Object.entries(this.people)) {
       this.users[tag] = await this.signIn(person.email);
       await this.consent(this.users[tag]);
     }
@@ -153,14 +237,29 @@ export class Fixture {
     if (!this.fx.every((id) => UUID.test(id))) throw new Error('a fixture account has no id');
   }
 
+  /**
+   * A POST to GoTrue, waiting out its rate limit: four workers sign in 16 accounts, so a second run
+   * within 5 minutes meets it.
+   */
+  async authPost(route, body) {
+    for (let attempt = 0; ; attempt++) {
+      const response = await fetch(`${this.api}/auth/v1/${route}`, {
+        method: 'POST',
+        headers: { apikey: this.anon, 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      });
+      if (response.status !== 429 || attempt === RATE_LIMIT_TRIES) return response;
+      if (attempt === 0) console.log(`  GoTrue's sign-in limit (30 a 5 minutes) reached: waiting for it …`);
+      await sleep(RATE_LIMIT_WAIT_MS);
+    }
+  }
+
   async signIn(email) {
-    const asked = Date.now();
-    const otp = await fetch(`${this.api}/auth/v1/otp`, {
-      method: 'POST',
-      headers: { apikey: this.anon, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email, create_user: true }),
-    });
+    let asked = Date.now();
+    const otp = await this.authPost('otp', { email, create_user: true });
     if (!otp.ok) throw new Error(`sign-in code request for ${email} failed: ${otp.status} ${await otp.text()}`);
+    // A wait on the limit moved the request: only a code sent after it counts.
+    asked = Math.max(asked, Date.now() - 5000);
     for (let attempt = 0; attempt < 40; attempt++) {
       const search = `${this.mail}/api/v1/search?query=${encodeURIComponent(`to:"${email}"`)}`;
       const { messages = [] } = await (await fetch(search)).json();
@@ -169,11 +268,7 @@ export class Fixture {
       if (fresh) {
         const message = await (await fetch(`${this.mail}/api/v1/message/${fresh.ID}`)).json();
         const code = (message.Text || message.HTML).match(/\b(\d{6})\b/)[1];
-        const verify = await fetch(`${this.api}/auth/v1/verify`, {
-          method: 'POST',
-          headers: { apikey: this.anon, 'Content-Type': 'application/json' },
-          body: JSON.stringify({ type: 'email', email, token: code }),
-        });
+        const verify = await this.authPost('verify', { type: 'email', email, token: code });
         if (!verify.ok) throw new Error(`sign-in for ${email} failed: ${verify.status}`);
         return sessionOf(email, await verify.json());
       }
@@ -260,11 +355,13 @@ export class Fixture {
     this.lifted = true;
   }
 
-  /** Puts the three checks back, validated, once the wipe has taken every row a case planted. */
-  restoreNameLength() {
+  /**
+   * Puts the three checks back, validated, once the wipe has taken every row a case planted: on every
+   * worker's accounts (`fixtures`), not only this one's.
+   */
+  restoreNameLength(fixtures = [this]) {
     if (!this.lifted) return;
-    sql(this.wiping());
-    this.ids = { lists: {}, items: {}, invitations: {} };
+    for (const fixture of fixtures) fixture.wipeNow();
     sql(
       `begin;\n${NAME_LENGTH_CHECKS.map(([table, name, definition]) => `alter table ${table} add constraint ${name} ${definition};`).join('\n')}\ncommit;`
     );
@@ -280,6 +377,13 @@ export class Fixture {
    */
   async wipe() {
     await this.query(this.wiping());
+    this.ids = { lists: {}, items: {}, invitations: {} };
+  }
+
+  /** The same wipe through `psql`, for the run's end and the `exit` handler; nothing before sign-in. */
+  wipeNow() {
+    if (!this.fx) return;
+    sql(this.wiping());
     this.ids = { lists: {}, items: {}, invitations: {} };
   }
 
@@ -300,7 +404,7 @@ commit;`;
 
   async seed() {
     await this.wipe();
-    for (const [tag, person] of Object.entries(PEOPLE)) await this.rpc(tag, 'set_name', { p_name: person.name });
+    for (const [tag, person] of Object.entries(this.people)) await this.rpc(tag, 'set_name', { p_name: person.name });
     await this.run(SEED);
   }
 

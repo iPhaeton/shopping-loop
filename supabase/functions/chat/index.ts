@@ -2,6 +2,7 @@ import { corsHeaders } from 'npm:@supabase/supabase-js@2.112.4/cors';
 
 import { callerOf, serviceClient } from '../_shared/supabase.ts';
 import { anthropicAdapter } from './adapters/anthropic.ts';
+import { LOCAL_SUPABASE_URL } from './adapters/constants.ts';
 import { fakeAdapter } from './adapters/fake/index.ts';
 import { adapterFor, overrideFor, quarantinedSettings } from './adapters/index.ts';
 import { openaiCompatibleAdapter } from './adapters/openai-compatible.ts';
@@ -117,6 +118,10 @@ async function chat(request: Request): Promise<Response> {
   };
   // Task 39: on the local stack, `CHAT_VERBOSE` prints both models' exchanges to this log.
   const verbose = verboseOn(settings);
+  // On the local stack each of the loop's lines ends with the caller's id, so the eval's parallel runs
+  // (`--parallel`, scripts/chat-eval.mjs) can each read their own tokens from the one shared log.
+  // Staging and production log as before.
+  const local = settings.supabaseUrl === LOCAL_SUPABASE_URL;
   const body = eventStream((emit, signal) =>
     runTurn({
       adapter: verbose ? verboseAdapter(adapter, 'main', (block) => console.log(block)) : adapter,
@@ -136,7 +141,7 @@ async function chat(request: Request): Promise<Response> {
       emit,
       signal,
       now: () => Date.now(),
-      log: (line) => console.log(line),
+      log: (line) => console.log(local ? `${line} user=${user.id}` : line),
     })
   );
   return new Response(body, {

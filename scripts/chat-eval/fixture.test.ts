@@ -1,4 +1,4 @@
-import { Fixture, knownNames } from './fixture.mjs';
+import { Fixture, knownNames, PEOPLE, peopleOf } from './fixture.mjs';
 
 /** A fixture that knows a few ids without signing in or reading the database. */
 function fixtureWith(): Fixture {
@@ -102,6 +102,24 @@ describe('a fixture saved with a stored run (task 41)', () => {
     expect(restored.resolve(value)).toEqual(fixture.resolve(value));
     expect(restored.labels()).toEqual(fixture.labels());
     expect(() => restored.resolve('{{list:Nowhere}}')).toThrow('no list Nowhere in the fixture');
+  });
+});
+
+describe('peopleOf (--parallel)', () => {
+  it("gives worker 1 the fixture's own accounts, and every other worker the same names at its own addresses", () => {
+    expect(peopleOf(1)).toBe(PEOPLE);
+    const third = peopleOf(3);
+    expect(Object.values(third).map((person) => person.name)).toEqual(Object.values(PEOPLE).map((person) => person.name));
+    expect(Object.values(third).map((person) => person.email)).toEqual([
+      'chat-eval-a3@example.com',
+      'chat-eval-b3@example.com',
+      'chat-eval-c3@example.com',
+      'chat-eval-d3@example.com',
+    ]);
+  });
+
+  it('signs a worker in as its own people', () => {
+    expect(new Fixture({ api: null, anon: null, mail: null }, 2).people.A.email).toBe('chat-eval-a2@example.com');
   });
 });
 
