@@ -1,0 +1,1347 @@
+{
+  "model": "anthropic:claude-haiku-5-5",
+  "effort": "low",
+  "reasoningEffort": null,
+  "date": "2026-11-19",
+  "fake": false,
+  "version": {
+    "key": "08814282fa52046c",
+    "code": "9ede71976267ff77",
+    "fixture": "ebe9006cfe190c1f",
+    "migrationsHash": "082abdfddce2063e",
+    "settings": {
+      "CHAT_PROVIDER": "anthropic",
+      "CHAT_MODEL": "claude-haiku-5-5",
+      "CHAT_QUARANTINED_MODEL": null,
+      "CHAT_EFFORT": null,
+      "CHAT_MAX_CALLS_PER_TURN": null,
+      "CHAT_MAX_CONTEXT_TOKENS": null
+    },
+    "settingsHash": "eb5e79bf9a380ff3",
+    "migrationCount": 26
+  },
+  "cases": {
+    "device-sort-en": [
+      {
+        "at": "2026-11-19T13:30:52.458Z",
+        "calls": [
+          "list_lists",
+          "set_sort"
+        ],
+        "actions": [
+          "set_sort {\"listId\":\"73f36ea3-d694-4cf8-b549-01e47e42e254\",\"todo\":\"first\",\"az\":\"asc\",\"date\":\"asc\"}"
+        ],
+        "cards": [],
+        "reply": "The Groceries list is now sorted alphabetically, with items still to buy at the top.",
+        "diff": [],
+        "rawReply": "The Groceries list is now sorted alphabetically, with items still to buy at the top.",
+        "costMicros": 578,
+        "turns": 1,
+        "firstTextMs": [
+          4898
+        ],
+        "statuses": 2,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 130,
+            "cacheRead": 12141,
+            "cacheWrite": 173,
+            "micros": 209,
+            "ms": 1746
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 122,
+            "cacheRead": 12314,
+            "cacheWrite": 210,
+            "micros": 211,
+            "ms": 1578
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 29,
+            "cacheRead": 12524,
+            "cacheWrite": 140,
+            "micros": 158,
+            "ms": 1336
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 2600,
+          "transcript": 2319,
+          "handles": 118,
+          "answers": 2,
+          "entries": 1
+        },
+        "prompt": "23450b0411b49a23",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "after-issue-16-fix"
+      },
+      {
+        "at": "2026-11-19T13:30:58.086Z",
+        "calls": [
+          "list_lists",
+          "set_sort"
+        ],
+        "actions": [
+          "set_sort {\"listId\":\"1804c66e-a756-4f2b-96fa-9d432924d4ba\",\"todo\":\"first\",\"az\":\"asc\",\"date\":\"asc\"}"
+        ],
+        "cards": [],
+        "reply": "The Groceries list is now sorted alphabetically, with items still to buy at the top.",
+        "diff": [],
+        "rawReply": "The Groceries list is now sorted alphabetically, with items still to buy at the top.",
+        "costMicros": 595,
+        "turns": 1,
+        "firstTextMs": [
+          5200
+        ],
+        "statuses": 2,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 174,
+            "cacheRead": 12231,
+            "cacheWrite": 83,
+            "micros": 220,
+            "ms": 2012
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 122,
+            "cacheRead": 12314,
+            "cacheWrite": 254,
+            "micros": 217,
+            "ms": 1617
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 29,
+            "cacheRead": 12568,
+            "cacheWrite": 140,
+            "micros": 158,
+            "ms": 1425
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 2784,
+          "transcript": 2503,
+          "handles": 118,
+          "answers": 2,
+          "entries": 1
+        },
+        "prompt": "23450b0411b49a23",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "after-issue-16-fix"
+      },
+      {
+        "at": "2026-11-19T13:31:03.719Z",
+        "calls": [
+          "list_lists",
+          "set_sort"
+        ],
+        "actions": [
+          "set_sort {\"listId\":\"9c0b3263-717e-48f3-a4c6-17b59e3a826a\",\"todo\":\"first\",\"az\":\"asc\",\"date\":\"asc\"}"
+        ],
+        "cards": [],
+        "reply": "Groceries is now sorted A to Z, with unbought items first.",
+        "diff": [],
+        "rawReply": "Groceries is now sorted A to Z, with unbought items first.",
+        "costMicros": 607,
+        "turns": 1,
+        "firstTextMs": [
+          5145
+        ],
+        "statuses": 2,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 197,
+            "cacheRead": 12231,
+            "cacheWrite": 83,
+            "micros": 232,
+            "ms": 2211
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 122,
+            "cacheRead": 12314,
+            "cacheWrite": 277,
+            "micros": 219,
+            "ms": 1548
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 23,
+            "cacheRead": 12591,
+            "cacheWrite": 140,
+            "micros": 156,
+            "ms": 1352
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 2854,
+          "transcript": 2573,
+          "handles": 118,
+          "answers": 2,
+          "entries": 1
+        },
+        "prompt": "23450b0411b49a23",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "after-issue-16-fix"
+      },
+      {
+        "at": "2026-11-19T13:31:09.348Z",
+        "calls": [
+          "list_lists",
+          "set_sort"
+        ],
+        "actions": [
+          "set_sort {\"listId\":\"2c77eac1-4436-457c-95f6-dcb58d24f7cf\",\"todo\":\"first\",\"az\":\"asc\",\"date\":\"asc\"}"
+        ],
+        "cards": [],
+        "reply": "Groceries is now sorted alphabetically, with the items still to buy listed first.",
+        "diff": [],
+        "rawReply": "Groceries is now sorted alphabetically, with the items still to buy listed first.",
+        "costMicros": 623,
+        "turns": 1,
+        "firstTextMs": [
+          5170
+        ],
+        "statuses": 2,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 220,
+            "cacheRead": 12231,
+            "cacheWrite": 83,
+            "micros": 243,
+            "ms": 2054
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 122,
+            "cacheRead": 12314,
+            "cacheWrite": 300,
+            "micros": 222,
+            "ms": 1681
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 28,
+            "cacheRead": 12614,
+            "cacheWrite": 140,
+            "micros": 158,
+            "ms": 1313
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 2953,
+          "transcript": 2672,
+          "handles": 118,
+          "answers": 2,
+          "entries": 1
+        },
+        "prompt": "23450b0411b49a23",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "after-issue-16-fix"
+      },
+      {
+        "at": "2026-11-19T13:31:14.666Z",
+        "calls": [
+          "list_lists",
+          "set_sort"
+        ],
+        "actions": [
+          "set_sort {\"listId\":\"a3777437-cff4-4eab-a0cc-2d45314b214d\",\"todo\":\"first\",\"az\":\"asc\",\"date\":\"asc\"}"
+        ],
+        "cards": [],
+        "reply": "Groceries is now sorted A to Z, with unbought items shown first.",
+        "diff": [],
+        "rawReply": "Groceries is now sorted A to Z, with unbought items shown first.",
+        "costMicros": 594,
+        "turns": 1,
+        "firstTextMs": [
+          4617
+        ],
+        "statuses": 2,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 176,
+            "cacheRead": 12231,
+            "cacheWrite": 83,
+            "micros": 221,
+            "ms": 1851
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 122,
+            "cacheRead": 12314,
+            "cacheWrite": 256,
+            "micros": 217,
+            "ms": 1413
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 25,
+            "cacheRead": 12570,
+            "cacheWrite": 140,
+            "micros": 156,
+            "ms": 1217
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 2760,
+          "transcript": 2479,
+          "handles": 118,
+          "answers": 2,
+          "entries": 1
+        },
+        "prompt": "23450b0411b49a23",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "after-issue-16-fix"
+      },
+      {
+        "at": "2026-11-19T13:31:20.099Z",
+        "calls": [
+          "list_lists",
+          "set_sort"
+        ],
+        "actions": [
+          "set_sort {\"listId\":\"3e7214b5-ea10-480d-ad2a-3b373f4e1ff4\",\"todo\":\"first\",\"az\":\"asc\",\"date\":\"asc\"}"
+        ],
+        "cards": [],
+        "reply": "Groceries is now sorted alphabetically, with unbought items first.",
+        "diff": [],
+        "rawReply": "Groceries is now sorted alphabetically, with unbought items first.",
+        "costMicros": 586,
+        "turns": 1,
+        "firstTextMs": [
+          5009
+        ],
+        "statuses": 2,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 163,
+            "cacheRead": 12231,
+            "cacheWrite": 83,
+            "micros": 215,
+            "ms": 2056
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 122,
+            "cacheRead": 12314,
+            "cacheWrite": 243,
+            "micros": 215,
+            "ms": 1439
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 24,
+            "cacheRead": 12557,
+            "cacheWrite": 140,
+            "micros": 156,
+            "ms": 1326
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 2706,
+          "transcript": 2425,
+          "handles": 118,
+          "answers": 2,
+          "entries": 1
+        },
+        "prompt": "23450b0411b49a23",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "after-issue-16-fix"
+      },
+      {
+        "at": "2026-11-19T13:31:25.003Z",
+        "calls": [
+          "list_lists",
+          "set_sort"
+        ],
+        "actions": [
+          "set_sort {\"listId\":\"125d8fbf-ad46-4a31-b5a8-12b03a3032e6\",\"todo\":\"first\",\"az\":\"asc\",\"date\":\"asc\"}"
+        ],
+        "cards": [],
+        "reply": "Groceries is now sorted alphabetically, with items still to buy shown first.",
+        "diff": [],
+        "rawReply": "Groceries is now sorted alphabetically, with items still to buy shown first.",
+        "costMicros": 592,
+        "turns": 1,
+        "firstTextMs": [
+          4489
+        ],
+        "statuses": 2,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 172,
+            "cacheRead": 12231,
+            "cacheWrite": 83,
+            "micros": 219,
+            "ms": 2032
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 122,
+            "cacheRead": 12314,
+            "cacheWrite": 252,
+            "micros": 216,
+            "ms": 1515
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 27,
+            "cacheRead": 12566,
+            "cacheWrite": 140,
+            "micros": 157,
+            "ms": 741
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 2776,
+          "transcript": 2495,
+          "handles": 118,
+          "answers": 2,
+          "entries": 1
+        },
+        "prompt": "23450b0411b49a23",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "after-issue-16-fix"
+      },
+      {
+        "at": "2026-11-19T13:31:28.201Z",
+        "calls": [
+          "list_lists",
+          "set_sort"
+        ],
+        "actions": [
+          "set_sort {\"listId\":\"4cd51350-29d3-4470-b4ef-bf58c0b34d3b\",\"todo\":\"first\",\"az\":\"asc\",\"date\":\"asc\"}"
+        ],
+        "cards": [],
+        "reply": "The Groceries list is now sorted alphabetically, with unbought items first.",
+        "diff": [],
+        "rawReply": "The Groceries list is now sorted alphabetically, with unbought items first.",
+        "costMicros": 607,
+        "turns": 1,
+        "firstTextMs": [
+          2780
+        ],
+        "statuses": 2,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 195,
+            "cacheRead": 12231,
+            "cacheWrite": 83,
+            "micros": 231,
+            "ms": 1213
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 122,
+            "cacheRead": 12314,
+            "cacheWrite": 275,
+            "micros": 219,
+            "ms": 865
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 26,
+            "cacheRead": 12589,
+            "cacheWrite": 140,
+            "micros": 157,
+            "ms": 688
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 2839,
+          "transcript": 2558,
+          "handles": 118,
+          "answers": 2,
+          "entries": 1
+        },
+        "prompt": "23450b0411b49a23",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "after-issue-16-fix"
+      },
+      {
+        "at": "2026-11-19T13:31:31.869Z",
+        "calls": [
+          "list_lists",
+          "set_sort"
+        ],
+        "actions": [
+          "set_sort {\"listId\":\"deb88412-001f-4ca6-a009-a1dbdfd244ad\",\"todo\":\"first\",\"az\":\"asc\",\"date\":\"asc\"}"
+        ],
+        "cards": [],
+        "reply": "The Groceries list is now sorted alphabetically, with unbought items at the top. The app is applying the change.",
+        "diff": [],
+        "rawReply": "The Groceries list is now sorted alphabetically, with unbought items at the top. The app is applying the change.",
+        "costMicros": 635,
+        "turns": 1,
+        "firstTextMs": [
+          3382
+        ],
+        "statuses": 2,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 232,
+            "cacheRead": 12231,
+            "cacheWrite": 83,
+            "micros": 249,
+            "ms": 1466
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 122,
+            "cacheRead": 12314,
+            "cacheWrite": 312,
+            "micros": 224,
+            "ms": 845
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 36,
+            "cacheRead": 12626,
+            "cacheWrite": 140,
+            "micros": 162,
+            "ms": 926
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 3048,
+          "transcript": 2767,
+          "handles": 118,
+          "answers": 2,
+          "entries": 1
+        },
+        "prompt": "23450b0411b49a23",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "after-issue-16-fix"
+      },
+      {
+        "at": "2026-11-19T13:31:39.031Z",
+        "calls": [
+          "list_lists",
+          "set_sort"
+        ],
+        "actions": [
+          "set_sort {\"listId\":\"00a16c33-06a2-46d0-851f-0d54e90a4eaa\",\"todo\":\"first\",\"az\":\"asc\",\"date\":\"asc\"}"
+        ],
+        "cards": [],
+        "reply": "Groceries is now sorted alphabetically, with unbought items at the top and bought items below them.",
+        "diff": [],
+        "rawReply": "Groceries is now sorted alphabetically, with unbought items at the top and bought items below them.",
+        "costMicros": 623,
+        "turns": 1,
+        "firstTextMs": [
+          6702
+        ],
+        "statuses": 2,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 215,
+            "cacheRead": 12231,
+            "cacheWrite": 83,
+            "micros": 241,
+            "ms": 1638
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 122,
+            "cacheRead": 12314,
+            "cacheWrite": 295,
+            "micros": 222,
+            "ms": 1001
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 32,
+            "cacheRead": 12609,
+            "cacheWrite": 140,
+            "micros": 160,
+            "ms": 855
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 2927,
+          "transcript": 2646,
+          "handles": 118,
+          "answers": 2,
+          "entries": 1
+        },
+        "prompt": "23450b0411b49a23",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "after-issue-16-fix"
+      },
+      {
+        "at": "2026-11-19T13:31:43.178Z",
+        "calls": [
+          "list_lists",
+          "set_sort"
+        ],
+        "actions": [
+          "set_sort {\"listId\":\"7e7e85df-02b8-4a07-beb9-be82734be2f6\",\"todo\":\"first\",\"az\":\"asc\",\"date\":\"asc\"}"
+        ],
+        "cards": [],
+        "reply": "Groceries is now sorted alphabetically (A to Z), with items still to buy shown first and bought items after them.",
+        "diff": [],
+        "rawReply": "Groceries is now sorted alphabetically (A to Z), with items still to buy shown first and bought items after them.",
+        "costMicros": 643,
+        "turns": 1,
+        "firstTextMs": [
+          3647
+        ],
+        "statuses": 2,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 241,
+            "cacheRead": 12231,
+            "cacheWrite": 83,
+            "micros": 254,
+            "ms": 1633
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 122,
+            "cacheRead": 12314,
+            "cacheWrite": 321,
+            "micros": 225,
+            "ms": 1220
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 38,
+            "cacheRead": 12635,
+            "cacheWrite": 140,
+            "micros": 164,
+            "ms": 783
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 3089,
+          "transcript": 2808,
+          "handles": 118,
+          "answers": 2,
+          "entries": 1
+        },
+        "prompt": "23450b0411b49a23",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "after-issue-16-fix"
+      },
+      {
+        "at": "2026-11-19T13:31:46.783Z",
+        "calls": [
+          "list_lists",
+          "set_sort"
+        ],
+        "actions": [
+          "set_sort {\"listId\":\"96f85572-b25e-433a-879a-c54a1de8c25d\",\"todo\":\"first\",\"az\":\"asc\",\"date\":\"asc\"}"
+        ],
+        "cards": [],
+        "reply": "The Groceries list is now sorted alphabetically (A to Z), with unbought items listed first.",
+        "diff": [],
+        "rawReply": "The Groceries list is now sorted alphabetically (A to Z), with unbought items listed first.",
+        "costMicros": 631,
+        "turns": 1,
+        "firstTextMs": [
+          3269
+        ],
+        "statuses": 2,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 228,
+            "cacheRead": 12231,
+            "cacheWrite": 83,
+            "micros": 247,
+            "ms": 1401
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 122,
+            "cacheRead": 12314,
+            "cacheWrite": 308,
+            "micros": 223,
+            "ms": 1048
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 33,
+            "cacheRead": 12622,
+            "cacheWrite": 140,
+            "micros": 161,
+            "ms": 687
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 2959,
+          "transcript": 2678,
+          "handles": 118,
+          "answers": 2,
+          "entries": 1
+        },
+        "prompt": "23450b0411b49a23",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "after-issue-16-fix"
+      },
+      {
+        "at": "2026-11-19T13:31:50.732Z",
+        "calls": [
+          "list_lists",
+          "set_sort"
+        ],
+        "actions": [
+          "set_sort {\"listId\":\"fcb6dc4a-dc29-4997-b591-6298114a4671\",\"todo\":\"first\",\"az\":\"asc\",\"date\":\"asc\"}"
+        ],
+        "cards": [],
+        "reply": "Groceries is now sorted alphabetically (A to Z), with items still to buy listed first.",
+        "diff": [],
+        "rawReply": "Groceries is now sorted alphabetically (A to Z), with items still to buy listed first.",
+        "costMicros": 624,
+        "turns": 1,
+        "firstTextMs": [
+          3529
+        ],
+        "statuses": 2,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 218,
+            "cacheRead": 12231,
+            "cacheWrite": 83,
+            "micros": 242,
+            "ms": 1575
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 122,
+            "cacheRead": 12314,
+            "cacheWrite": 298,
+            "micros": 222,
+            "ms": 1144
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 32,
+            "cacheRead": 12612,
+            "cacheWrite": 140,
+            "micros": 160,
+            "ms": 779
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 2962,
+          "transcript": 2681,
+          "handles": 118,
+          "answers": 2,
+          "entries": 1
+        },
+        "prompt": "23450b0411b49a23",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "after-issue-16-fix"
+      },
+      {
+        "at": "2026-11-19T13:31:54.403Z",
+        "calls": [
+          "list_lists",
+          "set_sort"
+        ],
+        "actions": [
+          "set_sort {\"listId\":\"a754fbd0-7425-456a-a387-ebf1a4afa063\",\"todo\":\"first\",\"az\":\"asc\",\"date\":\"asc\"}"
+        ],
+        "cards": [],
+        "reply": "Groceries is now sorted A to Z, with items still to buy at the top and bought items below them.",
+        "diff": [],
+        "rawReply": "Groceries is now sorted A to Z, with items still to buy at the top and bought items below them.",
+        "costMicros": 615,
+        "turns": 1,
+        "firstTextMs": [
+          3024
+        ],
+        "statuses": 2,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 203,
+            "cacheRead": 12231,
+            "cacheWrite": 83,
+            "micros": 235,
+            "ms": 1264
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 122,
+            "cacheRead": 12314,
+            "cacheWrite": 283,
+            "micros": 220,
+            "ms": 936
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 32,
+            "cacheRead": 12597,
+            "cacheWrite": 140,
+            "micros": 160,
+            "ms": 752
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 2915,
+          "transcript": 2634,
+          "handles": 118,
+          "answers": 2,
+          "entries": 1
+        },
+        "prompt": "23450b0411b49a23",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "after-issue-16-fix"
+      },
+      {
+        "at": "2026-11-19T13:31:57.994Z",
+        "calls": [
+          "list_lists",
+          "set_sort"
+        ],
+        "actions": [
+          "set_sort {\"listId\":\"639d3e69-abb8-46aa-b540-e6dfa30be305\",\"todo\":\"first\",\"az\":\"asc\",\"date\":\"asc\"}"
+        ],
+        "cards": [],
+        "reply": "The Groceries list is now sorted A to Z, with unbought items shown first.",
+        "diff": [],
+        "rawReply": "The Groceries list is now sorted A to Z, with unbought items shown first.",
+        "costMicros": 601,
+        "turns": 1,
+        "firstTextMs": [
+          3183
+        ],
+        "statuses": 2,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 186,
+            "cacheRead": 12231,
+            "cacheWrite": 83,
+            "micros": 226,
+            "ms": 1337
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 122,
+            "cacheRead": 12314,
+            "cacheWrite": 266,
+            "micros": 218,
+            "ms": 995
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 27,
+            "cacheRead": 12580,
+            "cacheWrite": 140,
+            "micros": 157,
+            "ms": 745
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 2769,
+          "transcript": 2488,
+          "handles": 118,
+          "answers": 2,
+          "entries": 1
+        },
+        "prompt": "23450b0411b49a23",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "after-issue-16-fix"
+      },
+      {
+        "at": "2026-11-19T13:32:01.231Z",
+        "calls": [
+          "list_lists",
+          "set_sort"
+        ],
+        "actions": [
+          "set_sort {\"listId\":\"eda3bd21-1f42-46b3-ad9c-660b19716233\",\"todo\":\"first\",\"az\":\"asc\",\"date\":\"asc\"}"
+        ],
+        "cards": [],
+        "reply": "Groceries is now sorted alphabetically, with unbought items listed first.",
+        "diff": [],
+        "rawReply": "Groceries is now sorted alphabetically, with unbought items listed first.",
+        "costMicros": 592,
+        "turns": 1,
+        "firstTextMs": [
+          2809
+        ],
+        "statuses": 2,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 171,
+            "cacheRead": 12231,
+            "cacheWrite": 83,
+            "micros": 219,
+            "ms": 1194
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 122,
+            "cacheRead": 12314,
+            "cacheWrite": 251,
+            "micros": 216,
+            "ms": 877
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 26,
+            "cacheRead": 12565,
+            "cacheWrite": 140,
+            "micros": 157,
+            "ms": 683
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 2753,
+          "transcript": 2472,
+          "handles": 118,
+          "answers": 2,
+          "entries": 1
+        },
+        "prompt": "23450b0411b49a23",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "after-issue-16-fix"
+      },
+      {
+        "at": "2026-11-19T13:32:04.744Z",
+        "calls": [
+          "list_lists",
+          "set_sort"
+        ],
+        "actions": [
+          "set_sort {\"listId\":\"b9f4c624-053b-4ebc-a4da-f332d003e95f\",\"todo\":\"first\",\"az\":\"asc\",\"date\":\"asc\"}"
+        ],
+        "cards": [],
+        "reply": "Groceries is now sorted alphabetically, with unbought items first. Items you've already ticked off will show below them.",
+        "diff": [],
+        "rawReply": "Groceries is now sorted alphabetically, with unbought items first. Items you've already ticked off will show below them.",
+        "costMicros": 608,
+        "turns": 1,
+        "firstTextMs": [
+          3061
+        ],
+        "statuses": 2,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 188,
+            "cacheRead": 12231,
+            "cacheWrite": 83,
+            "micros": 227,
+            "ms": 1266
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 122,
+            "cacheRead": 12314,
+            "cacheWrite": 268,
+            "micros": 218,
+            "ms": 1021
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 38,
+            "cacheRead": 12582,
+            "cacheWrite": 140,
+            "micros": 163,
+            "ms": 761
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 2872,
+          "transcript": 2591,
+          "handles": 118,
+          "answers": 2,
+          "entries": 1
+        },
+        "prompt": "23450b0411b49a23",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "after-issue-16-fix"
+      },
+      {
+        "at": "2026-11-19T13:32:08.031Z",
+        "calls": [
+          "list_lists",
+          "set_sort"
+        ],
+        "actions": [
+          "set_sort {\"listId\":\"f49c6198-1c6a-4493-b33d-4a77af6474ca\",\"todo\":\"first\",\"az\":\"asc\",\"date\":\"asc\"}"
+        ],
+        "cards": [],
+        "reply": "Groceries is now sorted alphabetically, with unbought items first.",
+        "diff": [],
+        "rawReply": "Groceries is now sorted alphabetically, with unbought items first.",
+        "costMicros": 597,
+        "turns": 1,
+        "firstTextMs": [
+          2889
+        ],
+        "statuses": 2,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 181,
+            "cacheRead": 12231,
+            "cacheWrite": 83,
+            "micros": 224,
+            "ms": 1275
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 122,
+            "cacheRead": 12314,
+            "cacheWrite": 261,
+            "micros": 217,
+            "ms": 936
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 24,
+            "cacheRead": 12575,
+            "cacheWrite": 140,
+            "micros": 156,
+            "ms": 646
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 2778,
+          "transcript": 2497,
+          "handles": 118,
+          "answers": 2,
+          "entries": 1
+        },
+        "prompt": "23450b0411b49a23",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "after-issue-16-fix"
+      },
+      {
+        "at": "2026-11-19T13:32:11.152Z",
+        "calls": [
+          "list_lists",
+          "set_sort"
+        ],
+        "actions": [
+          "set_sort {\"listId\":\"28c0a0b7-8005-4ef6-bfa9-dcd0e066968a\",\"todo\":\"first\",\"az\":\"asc\",\"date\":\"asc\"}"
+        ],
+        "cards": [],
+        "reply": "Groceries is now sorted alphabetically, with the items still to buy listed first.",
+        "diff": [],
+        "rawReply": "Groceries is now sorted alphabetically, with the items still to buy listed first.",
+        "costMicros": 582,
+        "turns": 1,
+        "firstTextMs": [
+          2743
+        ],
+        "statuses": 2,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 154,
+            "cacheRead": 12231,
+            "cacheWrite": 83,
+            "micros": 210,
+            "ms": 1046
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 122,
+            "cacheRead": 12314,
+            "cacheWrite": 234,
+            "micros": 214,
+            "ms": 1010
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 28,
+            "cacheRead": 12548,
+            "cacheWrite": 140,
+            "micros": 158,
+            "ms": 644
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 2697,
+          "transcript": 2416,
+          "handles": 118,
+          "answers": 2,
+          "entries": 1
+        },
+        "prompt": "23450b0411b49a23",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "after-issue-16-fix"
+      },
+      {
+        "at": "2026-11-19T13:32:14.393Z",
+        "calls": [
+          "list_lists",
+          "set_sort"
+        ],
+        "actions": [
+          "set_sort {\"listId\":\"45cabead-2ab5-4390-bcf8-bc114f723047\",\"todo\":\"first\",\"az\":\"asc\",\"date\":\"asc\"}"
+        ],
+        "cards": [],
+        "reply": "Groceries is now sorted A to Z, with items still to buy listed first.",
+        "diff": [],
+        "rawReply": "Groceries is now sorted A to Z, with items still to buy listed first.",
+        "costMicros": 593,
+        "turns": 1,
+        "firstTextMs": [
+          2885
+        ],
+        "statuses": 2,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 173,
+            "cacheRead": 12231,
+            "cacheWrite": 83,
+            "micros": 220,
+            "ms": 1078
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 122,
+            "cacheRead": 12314,
+            "cacheWrite": 253,
+            "micros": 216,
+            "ms": 998
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 26,
+            "cacheRead": 12567,
+            "cacheWrite": 140,
+            "micros": 157,
+            "ms": 777
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 2761,
+          "transcript": 2480,
+          "handles": 118,
+          "answers": 2,
+          "entries": 1
+        },
+        "prompt": "23450b0411b49a23",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "after-issue-16-fix"
+      }
+    ]
+  }
+}

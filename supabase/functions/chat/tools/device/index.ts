@@ -35,6 +35,14 @@ export const setTheme = deviceTool<{ theme: 'day' | 'night' | 'auto' }>({
   },
 });
 
+/**
+ * Sets the lists' sort or one list's item sort on the phone.
+ *
+ * - **`date` is never off** (task 45, issue 16 of `docs/chat-known-issues.md`): the description once said "A null key
+ *   is off", and 17 of 20 eval runs of one sort then tried to turn `date` off, sure a date order would undo A–Z. The
+ *   app compares `todo`, `az`, then `date`, which only breaks ties (`src/state/arrange/types.ts`), and the description
+ *   now says so. The app sends a list's item sort only while that list is open, hence the "asc" fallback.
+ */
 export const setSort = deviceTool<{
   listId: string | null;
   todo: 'first' | 'last' | null;
@@ -48,8 +56,10 @@ export const setSort = deviceTool<{
       "Sets how this phone sorts the lists (`listId` null) or one list's items, as a whole: every key " +
       'at once, starting from the current sort in the context. `todo` puts items still to buy first ' +
       'or last, and applies to items only. `az` sorts by name or title. `date` sorts by when a list ' +
-      "was joined or an item added. A null key is off. Returns { status: 'sent_to_device' }: the app " +
-      'applies it at once.',
+      'was joined or an item added. The keys apply in that order, so `date` only orders rows the keys ' +
+      'before it leave tied, and never undoes them. `todo` and `az` can be null, for off; `date` is ' +
+      'never off. Keep the date order the context shows, or pass "asc" when it shows none for that ' +
+      "list. Returns { status: 'sent_to_device' }: the app applies it at once.",
     inputSchema: {
       type: 'object',
       properties: {
@@ -59,7 +69,7 @@ export const setSort = deviceTool<{
           'first, last, or null for off. Must be null when `listId` is null.'
         ),
         az: orNull({ type: 'string', enum: DIRECTION }, 'asc, desc, or null for off.'),
-        date: { type: 'string', enum: DIRECTION, description: 'asc or desc.' },
+        date: { type: 'string', enum: DIRECTION, description: 'asc or desc; never off.' },
       },
       required: ['listId', 'todo', 'az', 'date'],
       additionalProperties: false,

@@ -1,6 +1,6 @@
 import { HandleMap } from '../handles/HandleMap.ts';
 import { resolve, runTool } from '../index.ts';
-import { openScreen } from './index.ts';
+import { openScreen, setSort } from './index.ts';
 
 const LIST = '0b6f6d3e-6a43-4a8c-9a59-1f1f6f1f6f1f';
 
@@ -57,6 +57,28 @@ describe('open_screen', () => {
     expect(openScreen.spec.description).toMatch(
       /^Call it only when the user asks to see a screen, or says yes when you offer one: it hides the chat\. /
     );
+  });
+});
+
+// Task 45, issue 16: "A null key is off" had the model turn `date` off, sure it would undo A–Z.
+describe('set_sort', () => {
+  it('says date is never off and only breaks ties, and what to pass when the context shows no sort', () => {
+    const { description, inputSchema } = setSort.spec;
+    expect(description).not.toContain('A null key is off');
+    expect(description).toContain(
+      'The keys apply in that order, so `date` only orders rows the keys before it leave tied, and never undoes them.'
+    );
+    expect(description).toContain('`todo` and `az` can be null, for off; `date` is never off.');
+    expect(description).toContain('Keep the date order the context shows, or pass "asc" when it shows none for that list.');
+    expect(inputSchema.properties?.date).toEqual({ type: 'string', enum: ['asc', 'desc'], description: 'asc or desc; never off.' });
+  });
+
+  it('still refuses a date that is off, and sends nothing', async () => {
+    for (const date of [null, 'null']) {
+      const ran = await call('set_sort', { listId: '⟦L1⟧', todo: 'first', az: 'asc', date });
+      expect(ran.result).toEqual(expect.objectContaining({ isError: true, content: expect.objectContaining({ error: 'invalid_input' }) }));
+      expect('action' in ran && ran.action).toBeFalsy();
+    }
   });
 });
 

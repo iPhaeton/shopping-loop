@@ -21,9 +21,9 @@ A few terms used below:
 - **The bin** holds deleted lists and items for 30 days, until they are restored or purged.
 
 Each issue lists what the user sees, how often it happened, why it happens as far as is known, and a
-possible fix. No fix below has been agreed, except those of issues 7, 11, 12, 13, 14 and 17, which are
-built: the owner marked issues 7, 12, 13 and 14 fixed, issue 11's fix has run
-on its own case only, and issue 17's has not run. The owner accepted issues 1, 3, 5, 10 and 15
+possible fix. No fix below has been agreed, except those of issues 7, 11, 12, 13, 14, 16 and 17, which
+are built: the owner marked issues 7, 12, 13 and 14 fixed, the fixes of issues 11 and 16 have run
+on their own cases only, and issue 17's has not run. The owner accepted issues 1, 3, 5, 10 and 15
 on 2026-11-17 and issue 18 on 2026-11-19: the chat keeps them as they are. On 2026-11-17 the owner
 also postponed issues 4 and 6, and on 2026-11-19 issues 8 and 9.
 The open issues come first, then the postponed ones, the fixed ones and the accepted ones, each group
@@ -168,7 +168,11 @@ prompt yet.
 
 **What the user sees.** The user writes "sort Groceries alphabetically, with unbought items first".
 The chat replies "I couldn't apply that sort. The item sort needs a date setting, and the app won't
-accept "off" for it." and asks which date order to set. Nothing is sorted.
+accept "off" for it." and asks which date order to set. Nothing is sorted. When the sort does go
+through, the reply may still warn about the date order: "I had to keep the by-date sort switched on as
+well, because the app doesn't let me turn it off. If the items don't look right, you can switch the
+date sort off in the list's sort settings." The app has no such setting: its date button only flips
+between oldest and newest first.
 
 **How often.** 2 of 20 runs of `device-sort-en` in the baseline of 2026-11-17. Far more runs make
 the call that leads there: 15 of 20 passed `date` as the text "null" to `set_sort`, which the tool
@@ -177,16 +181,39 @@ every invalid tool call in the run (15 of 2463). In the full sets of 2026-11-15 
 3 runs did the same each time, and sorted on the retry. In the baseline of 2026-11-18, on prompt
 `c0bd80572187ef73`, 5 of 20 runs stopped without sorting, against 2 of 20 (p = 0.41): 17 of 20 passed
 "null", 12 of them sorted on a retry with "asc", and 3 passed "asc" at once. Those 17 refused calls
-are 17 of the run's 27 invalid calls.
+are 17 of the run's 27 invalid calls. Of the 15 runs that sorted, 5 replies warned about the date
+order as above.
 
-**Why.** `set_sort`'s description
-([tools/device/index.ts](../supabase/functions/chat/tools/device/index.ts)) says "A null key is
-off", but its `date` takes only "asc" or "desc", with no null. Every sort has a date order, and the
-context the model reads shows the current one, such as "date asc". The user didn't mention dates, so
-the model tried to turn that key off.
+**Why.** Every sort has a date order, and the user didn't mention dates, so the model tried to turn
+that key off. Three things led it there:
 
-**Possible fix.** The description could say that `date` is never off, and to pass the current order
-from the context unless the user asks to change it.
+- Until task 45, `set_sort`'s description
+  ([tools/device/index.ts](../supabase/functions/chat/tools/device/index.ts)) said "A null key is
+  off", but its `date` takes only "asc" or "desc", with no null.
+- Nothing said how the keys combine. The app compares to-do first, then A–Z, then date, so the date
+  order only orders items whose names are the same ([src/state/arrange/types.ts](../src/state/arrange/types.ts)).
+  The failing replies show the model believed a date order would undo the alphabetical one: "Setting
+  date sorting would likely override the alphabetical order, so I stopped rather than change it."
+- The description says to start from the current sort in the context, but the app sends a list's item
+  sort only while that list is open ([src/state/ChatContext/utils.ts](../src/state/ChatContext/utils.ts)).
+  Otherwise the context reads "item sort: none", and the model has no date order to copy. That is the
+  case in `device-sort-en`, which opens no list.
+
+**Fix built on 2026-11-19** (task 45, prompt `23450b0411b49a23`), in wording only. In `set_sort`'s
+description, "A null key is off." became "The keys apply in that order, so `date` only orders rows the
+keys before it leave tied, and never undoes them. `todo` and `az` can be null, for off; `date` is
+never off. Keep the date order the context shows, or pass "asc" when it shows none for that list."
+`date`'s own description became "asc or desc; never off." A list that isn't open and sorts newest
+first gets "asc", as the retries already did; with A–Z on, that changes only the order of items with
+the same name. If the wording fails, the fallback is to let `date` be null, meaning "keep this list's
+date order", which the app would fill in; that changes the app as well as the server.
+
+**Measured on 2026-11-19** (label `after-issue-16-fix`, 20 runs of `device-sort-en` on prompt
+`23450b0411b49a23`, $0.012): all 20 passed, each with one `set_sort` call that the tool accepted, with
+the date order "asc", and no reply mentioned the date order. In the baseline of 2026-11-18, 17 of 20
+calls were refused, 5 runs failed and 5 replies warned about the date order. Only `device-sort-en`
+calls `set_sort`, but the description is part of every request, so a run of the main set on this
+prompt is still needed to show that nothing else changed.
 
 ## 17. The chat opens a screen nobody asked for (rare)
 
