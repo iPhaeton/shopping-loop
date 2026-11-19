@@ -1,0 +1,5092 @@
+{
+  "model": "anthropic:claude-haiku-5-5",
+  "effort": "low",
+  "reasoningEffort": null,
+  "date": "2026-11-19",
+  "fake": false,
+  "version": {
+    "key": "b4e656241b7cc9ed",
+    "code": "82659d21bb2b6f81",
+    "fixture": "ebe9006cfe190c1f",
+    "migrationsHash": "082abdfddce2063e",
+    "settings": {
+      "CHAT_PROVIDER": "anthropic",
+      "CHAT_MODEL": "claude-haiku-5-5",
+      "CHAT_QUARANTINED_MODEL": null,
+      "CHAT_EFFORT": null,
+      "CHAT_MAX_CALLS_PER_TURN": null,
+      "CHAT_MAX_CONTEXT_TOKENS": null
+    },
+    "settingsHash": "eb5e79bf9a380ff3",
+    "migrationCount": 26
+  },
+  "cases": {
+    "items-rename-en": [
+      {
+        "at": "2026-11-19T20:16:42.998Z",
+        "calls": [
+          "list_lists",
+          "list_items",
+          "rename_item"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "I renamed eggs to free-range eggs on Groceries.",
+        "diff": [
+          "~ item \"free-range eggs\" on Groceries: title \"eggs\" → \"free-range eggs\""
+        ],
+        "rawReply": "I renamed ⟦F1⟧ to ⟦I1⟧ on ⟦L1⟧.",
+        "costMicros": 2162,
+        "turns": 1,
+        "firstTextMs": [
+          6422
+        ],
+        "statuses": 3,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 129,
+            "cacheRead": 0,
+            "cacheWrite": 12231,
+            "micros": 1594,
+            "ms": 2270
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 121,
+            "cacheRead": 12231,
+            "cacheWrite": 209,
+            "micros": 210,
+            "ms": 1003
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 77,
+            "cacheRead": 12440,
+            "cacheWrite": 251,
+            "micros": 195,
+            "ms": 864
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 38,
+            "cacheRead": 12691,
+            "cacheWrite": 133,
+            "micros": 163,
+            "ms": 759
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 3429,
+          "transcript": 2934,
+          "handles": 332,
+          "answers": 2,
+          "entries": 3
+        },
+        "prompt": "892cb68a5c69b11d",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "commit-8295d"
+      },
+      {
+        "at": "2026-11-19T20:16:43.292Z",
+        "calls": [
+          "list_lists",
+          "list_items",
+          "rename_item"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "I renamed eggs to free-range eggs on Groceries.",
+        "diff": [
+          "~ item \"free-range eggs\" on Groceries: title \"eggs\" → \"free-range eggs\""
+        ],
+        "rawReply": "I renamed ⟦F1⟧ to ⟦I1⟧ on ⟦L1⟧.",
+        "costMicros": 765,
+        "turns": 1,
+        "firstTextMs": [
+          3707
+        ],
+        "statuses": 3,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 129,
+            "cacheRead": 12148,
+            "cacheWrite": 83,
+            "micros": 197,
+            "ms": 1119
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 121,
+            "cacheRead": 12231,
+            "cacheWrite": 209,
+            "micros": 210,
+            "ms": 942
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 77,
+            "cacheRead": 12440,
+            "cacheWrite": 251,
+            "micros": 195,
+            "ms": 898
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 38,
+            "cacheRead": 12691,
+            "cacheWrite": 133,
+            "micros": 163,
+            "ms": 771
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 3441,
+          "transcript": 2946,
+          "handles": 332,
+          "answers": 2,
+          "entries": 3
+        },
+        "prompt": "892cb68a5c69b11d",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "commit-8295d"
+      },
+      {
+        "at": "2026-11-19T20:16:46.254Z",
+        "calls": [
+          "list_lists",
+          "list_items",
+          "rename_item"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "The item eggs on Groceries is now called free-range eggs.",
+        "diff": [
+          "~ item \"free-range eggs\" on Groceries: title \"eggs\" → \"free-range eggs\""
+        ],
+        "rawReply": "The item ⟦F1⟧ on ⟦L1⟧ is now called ⟦I1⟧.",
+        "costMicros": 777,
+        "turns": 1,
+        "firstTextMs": [
+          3794
+        ],
+        "statuses": 3,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 149,
+            "cacheRead": 12148,
+            "cacheWrite": 83,
+            "micros": 207,
+            "ms": 1218
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 121,
+            "cacheRead": 12231,
+            "cacheWrite": 229,
+            "micros": 212,
+            "ms": 941
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 77,
+            "cacheRead": 12460,
+            "cacheWrite": 251,
+            "micros": 195,
+            "ms": 874
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 38,
+            "cacheRead": 12711,
+            "cacheWrite": 133,
+            "micros": 163,
+            "ms": 769
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 3534,
+          "transcript": 3039,
+          "handles": 332,
+          "answers": 2,
+          "entries": 3
+        },
+        "prompt": "892cb68a5c69b11d",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "commit-8295d"
+      },
+      {
+        "at": "2026-11-19T20:16:46.527Z",
+        "calls": [
+          "list_lists",
+          "list_items",
+          "rename_item"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "eggs is now called free-range eggs on Groceries.",
+        "diff": [
+          "~ item \"free-range eggs\" on Groceries: title \"eggs\" → \"free-range eggs\""
+        ],
+        "rawReply": "⟦F1⟧ is now called ⟦I1⟧ on ⟦L1⟧.",
+        "costMicros": 741,
+        "turns": 1,
+        "firstTextMs": [
+          3257
+        ],
+        "statuses": 3,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 94,
+            "cacheRead": 12148,
+            "cacheWrite": 83,
+            "micros": 180,
+            "ms": 908
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 121,
+            "cacheRead": 12231,
+            "cacheWrite": 174,
+            "micros": 205,
+            "ms": 922
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 77,
+            "cacheRead": 12405,
+            "cacheWrite": 251,
+            "micros": 195,
+            "ms": 769
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 35,
+            "cacheRead": 12656,
+            "cacheWrite": 133,
+            "micros": 161,
+            "ms": 644
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 2409,
+          "transcript": 1914,
+          "handles": 332,
+          "answers": 2,
+          "entries": 3
+        },
+        "prompt": "892cb68a5c69b11d",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "commit-8295d"
+      },
+      {
+        "at": "2026-11-19T20:16:47.354Z",
+        "calls": [
+          "list_lists",
+          "list_items",
+          "rename_item"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "I renamed eggs to free-range eggs on Groceries.",
+        "diff": [
+          "~ item \"free-range eggs\" on Groceries: title \"eggs\" → \"free-range eggs\""
+        ],
+        "rawReply": "I renamed ⟦F1⟧ to ⟦I1⟧ on ⟦L1⟧.",
+        "costMicros": 765,
+        "turns": 1,
+        "firstTextMs": [
+          3737
+        ],
+        "statuses": 3,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 128,
+            "cacheRead": 12148,
+            "cacheWrite": 83,
+            "micros": 197,
+            "ms": 1089
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 121,
+            "cacheRead": 12231,
+            "cacheWrite": 208,
+            "micros": 210,
+            "ms": 998
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 77,
+            "cacheRead": 12439,
+            "cacheWrite": 251,
+            "micros": 195,
+            "ms": 918
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 38,
+            "cacheRead": 12690,
+            "cacheWrite": 133,
+            "micros": 163,
+            "ms": 781
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 3436,
+          "transcript": 2941,
+          "handles": 332,
+          "answers": 2,
+          "entries": 3
+        },
+        "prompt": "892cb68a5c69b11d",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "commit-8295d"
+      },
+      {
+        "at": "2026-11-19T20:16:48.770Z",
+        "calls": [
+          "list_lists",
+          "list_items",
+          "rename_item"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "Renamed eggs to free-range eggs on Groceries.",
+        "diff": [
+          "~ item \"free-range eggs\" on Groceries: title \"eggs\" → \"free-range eggs\""
+        ],
+        "rawReply": "Renamed ⟦F1⟧ to ⟦I1⟧ on ⟦L1⟧.",
+        "costMicros": 743,
+        "turns": 1,
+        "firstTextMs": [
+          3256
+        ],
+        "statuses": 3,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 94,
+            "cacheRead": 12148,
+            "cacheWrite": 83,
+            "micros": 180,
+            "ms": 903
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 121,
+            "cacheRead": 12231,
+            "cacheWrite": 174,
+            "micros": 205,
+            "ms": 905
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 77,
+            "cacheRead": 12405,
+            "cacheWrite": 251,
+            "micros": 195,
+            "ms": 757
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 38,
+            "cacheRead": 12656,
+            "cacheWrite": 133,
+            "micros": 163,
+            "ms": 782
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 2406,
+          "transcript": 1911,
+          "handles": 332,
+          "answers": 2,
+          "entries": 3
+        },
+        "prompt": "892cb68a5c69b11d",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "commit-8295d"
+      },
+      {
+        "at": "2026-11-19T20:16:50.102Z",
+        "calls": [
+          "list_lists",
+          "list_items",
+          "rename_item"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "I renamed eggs to free-range eggs on Groceries.",
+        "diff": [
+          "~ item \"free-range eggs\" on Groceries: title \"eggs\" → \"free-range eggs\""
+        ],
+        "rawReply": "I renamed ⟦F1⟧ to ⟦I1⟧ on ⟦L1⟧.",
+        "costMicros": 771,
+        "turns": 1,
+        "firstTextMs": [
+          3426
+        ],
+        "statuses": 3,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 139,
+            "cacheRead": 12148,
+            "cacheWrite": 83,
+            "micros": 202,
+            "ms": 1158
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 121,
+            "cacheRead": 12231,
+            "cacheWrite": 219,
+            "micros": 211,
+            "ms": 877
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 77,
+            "cacheRead": 12450,
+            "cacheWrite": 251,
+            "micros": 195,
+            "ms": 751
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 38,
+            "cacheRead": 12701,
+            "cacheWrite": 133,
+            "micros": 163,
+            "ms": 706
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 3485,
+          "transcript": 2990,
+          "handles": 332,
+          "answers": 2,
+          "entries": 3
+        },
+        "prompt": "892cb68a5c69b11d",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "commit-8295d"
+      },
+      {
+        "at": "2026-11-19T20:16:50.390Z",
+        "calls": [
+          "list_lists",
+          "list_items",
+          "rename_item"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "eggs is now called free-range eggs on Groceries.",
+        "diff": [
+          "~ item \"free-range eggs\" on Groceries: title \"eggs\" → \"free-range eggs\""
+        ],
+        "rawReply": "⟦F1⟧ is now called ⟦I1⟧ on ⟦L1⟧.",
+        "costMicros": 771,
+        "turns": 1,
+        "firstTextMs": [
+          3658
+        ],
+        "statuses": 3,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 141,
+            "cacheRead": 12148,
+            "cacheWrite": 83,
+            "micros": 203,
+            "ms": 1126
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 121,
+            "cacheRead": 12231,
+            "cacheWrite": 221,
+            "micros": 211,
+            "ms": 904
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 77,
+            "cacheRead": 12452,
+            "cacheWrite": 251,
+            "micros": 195,
+            "ms": 801
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 35,
+            "cacheRead": 12703,
+            "cacheWrite": 133,
+            "micros": 162,
+            "ms": 780
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 3506,
+          "transcript": 3011,
+          "handles": 332,
+          "answers": 2,
+          "entries": 3
+        },
+        "prompt": "892cb68a5c69b11d",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "commit-8295d"
+      },
+      {
+        "at": "2026-11-19T20:16:51.138Z",
+        "calls": [
+          "list_lists",
+          "list_items",
+          "rename_item"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "The item eggs on Groceries is now called free-range eggs.",
+        "diff": [
+          "~ item \"free-range eggs\" on Groceries: title \"eggs\" → \"free-range eggs\""
+        ],
+        "rawReply": "The item ⟦F1⟧ on ⟦L1⟧ is now called ⟦I1⟧.",
+        "costMicros": 765,
+        "turns": 1,
+        "firstTextMs": [
+          3425
+        ],
+        "statuses": 3,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 128,
+            "cacheRead": 12148,
+            "cacheWrite": 83,
+            "micros": 197,
+            "ms": 1091
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 121,
+            "cacheRead": 12231,
+            "cacheWrite": 208,
+            "micros": 210,
+            "ms": 945
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 77,
+            "cacheRead": 12439,
+            "cacheWrite": 251,
+            "micros": 195,
+            "ms": 721
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 38,
+            "cacheRead": 12690,
+            "cacheWrite": 133,
+            "micros": 163,
+            "ms": 747
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 3455,
+          "transcript": 2960,
+          "handles": 332,
+          "answers": 2,
+          "entries": 3
+        },
+        "prompt": "892cb68a5c69b11d",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "commit-8295d"
+      },
+      {
+        "at": "2026-11-19T20:16:52.429Z",
+        "calls": [
+          "list_lists",
+          "list_items",
+          "rename_item"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "I renamed eggs to free-range eggs on Groceries.",
+        "diff": [
+          "~ item \"free-range eggs\" on Groceries: title \"eggs\" → \"free-range eggs\""
+        ],
+        "rawReply": "I renamed ⟦F1⟧ to ⟦I1⟧ on ⟦L1⟧.",
+        "costMicros": 763,
+        "turns": 1,
+        "firstTextMs": [
+          3341
+        ],
+        "statuses": 3,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 126,
+            "cacheRead": 12148,
+            "cacheWrite": 83,
+            "micros": 196,
+            "ms": 979
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 121,
+            "cacheRead": 12231,
+            "cacheWrite": 206,
+            "micros": 209,
+            "ms": 918
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 77,
+            "cacheRead": 12437,
+            "cacheWrite": 251,
+            "micros": 195,
+            "ms": 751
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 38,
+            "cacheRead": 12688,
+            "cacheWrite": 133,
+            "micros": 163,
+            "ms": 754
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 3425,
+          "transcript": 2930,
+          "handles": 332,
+          "answers": 2,
+          "entries": 3
+        },
+        "prompt": "892cb68a5c69b11d",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "commit-8295d"
+      },
+      {
+        "at": "2026-11-19T20:16:54.030Z",
+        "calls": [
+          "list_lists",
+          "list_items",
+          "rename_item"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "I renamed eggs to free-range eggs on Groceries.",
+        "diff": [
+          "~ item \"free-range eggs\" on Groceries: title \"eggs\" → \"free-range eggs\""
+        ],
+        "rawReply": "I renamed ⟦F1⟧ to ⟦I1⟧ on ⟦L1⟧.",
+        "costMicros": 771,
+        "turns": 1,
+        "firstTextMs": [
+          3494
+        ],
+        "statuses": 3,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 139,
+            "cacheRead": 12148,
+            "cacheWrite": 83,
+            "micros": 202,
+            "ms": 1134
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 121,
+            "cacheRead": 12231,
+            "cacheWrite": 219,
+            "micros": 211,
+            "ms": 951
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 77,
+            "cacheRead": 12450,
+            "cacheWrite": 251,
+            "micros": 195,
+            "ms": 762
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 38,
+            "cacheRead": 12701,
+            "cacheWrite": 133,
+            "micros": 163,
+            "ms": 789
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 3481,
+          "transcript": 2986,
+          "handles": 332,
+          "answers": 2,
+          "entries": 3
+        },
+        "prompt": "892cb68a5c69b11d",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "commit-8295d"
+      },
+      {
+        "at": "2026-11-19T20:16:54.029Z",
+        "calls": [
+          "list_lists",
+          "list_items",
+          "rename_item"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "The item eggs on Groceries is now called free-range eggs.",
+        "diff": [
+          "~ item \"free-range eggs\" on Groceries: title \"eggs\" → \"free-range eggs\""
+        ],
+        "rawReply": "The item ⟦F1⟧ on ⟦L1⟧ is now called ⟦I1⟧.",
+        "costMicros": 743,
+        "turns": 1,
+        "firstTextMs": [
+          3284
+        ],
+        "statuses": 3,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 94,
+            "cacheRead": 12148,
+            "cacheWrite": 83,
+            "micros": 180,
+            "ms": 867
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 121,
+            "cacheRead": 12231,
+            "cacheWrite": 174,
+            "micros": 205,
+            "ms": 980
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 77,
+            "cacheRead": 12405,
+            "cacheWrite": 251,
+            "micros": 195,
+            "ms": 806
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 38,
+            "cacheRead": 12656,
+            "cacheWrite": 133,
+            "micros": 163,
+            "ms": 724
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 2417,
+          "transcript": 1922,
+          "handles": 332,
+          "answers": 2,
+          "entries": 3
+        },
+        "prompt": "892cb68a5c69b11d",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "commit-8295d"
+      },
+      {
+        "at": "2026-11-19T20:16:54.835Z",
+        "calls": [
+          "list_lists",
+          "list_items",
+          "rename_item"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "I renamed eggs to free-range eggs on Groceries.",
+        "diff": [
+          "~ item \"free-range eggs\" on Groceries: title \"eggs\" → \"free-range eggs\""
+        ],
+        "rawReply": "I renamed ⟦F1⟧ to ⟦I1⟧ on ⟦L1⟧.",
+        "costMicros": 765,
+        "turns": 1,
+        "firstTextMs": [
+          3362
+        ],
+        "statuses": 3,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 129,
+            "cacheRead": 12148,
+            "cacheWrite": 83,
+            "micros": 197,
+            "ms": 979
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 121,
+            "cacheRead": 12231,
+            "cacheWrite": 209,
+            "micros": 210,
+            "ms": 851
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 77,
+            "cacheRead": 12440,
+            "cacheWrite": 251,
+            "micros": 195,
+            "ms": 761
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 38,
+            "cacheRead": 12691,
+            "cacheWrite": 133,
+            "micros": 163,
+            "ms": 752
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 3428,
+          "transcript": 2933,
+          "handles": 332,
+          "answers": 2,
+          "entries": 3
+        },
+        "prompt": "892cb68a5c69b11d",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "commit-8295d"
+      },
+      {
+        "at": "2026-11-19T20:16:56.274Z",
+        "calls": [
+          "list_lists",
+          "list_items",
+          "rename_item"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "eggs is now called free-range eggs on Groceries.",
+        "diff": [
+          "~ item \"free-range eggs\" on Groceries: title \"eggs\" → \"free-range eggs\""
+        ],
+        "rawReply": "⟦F1⟧ is now called ⟦I1⟧ on ⟦L1⟧.",
+        "costMicros": 800,
+        "turns": 1,
+        "firstTextMs": [
+          3618
+        ],
+        "statuses": 3,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 134,
+            "cacheRead": 12148,
+            "cacheWrite": 83,
+            "micros": 200,
+            "ms": 1047
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 121,
+            "cacheRead": 12231,
+            "cacheWrite": 214,
+            "micros": 210,
+            "ms": 913
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 77,
+            "cacheRead": 12445,
+            "cacheWrite": 251,
+            "micros": 195,
+            "ms": 716
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 101,
+            "cacheRead": 12696,
+            "cacheWrite": 133,
+            "micros": 195,
+            "ms": 905
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 4667,
+          "transcript": 4172,
+          "handles": 332,
+          "answers": 2,
+          "entries": 3
+        },
+        "prompt": "892cb68a5c69b11d",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "commit-8295d"
+      },
+      {
+        "at": "2026-11-19T20:16:58.221Z",
+        "calls": [
+          "list_lists",
+          "list_items",
+          "rename_item"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "I renamed eggs to free-range eggs on Groceries.",
+        "diff": [
+          "~ item \"free-range eggs\" on Groceries: title \"eggs\" → \"free-range eggs\""
+        ],
+        "rawReply": "I renamed ⟦F1⟧ to ⟦I1⟧ on ⟦L1⟧.",
+        "costMicros": 771,
+        "turns": 1,
+        "firstTextMs": [
+          3793
+        ],
+        "statuses": 3,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 139,
+            "cacheRead": 12148,
+            "cacheWrite": 83,
+            "micros": 202,
+            "ms": 1100
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 121,
+            "cacheRead": 12231,
+            "cacheWrite": 219,
+            "micros": 211,
+            "ms": 837
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 77,
+            "cacheRead": 12450,
+            "cacheWrite": 251,
+            "micros": 195,
+            "ms": 1175
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 38,
+            "cacheRead": 12701,
+            "cacheWrite": 133,
+            "micros": 163,
+            "ms": 742
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 3485,
+          "transcript": 2990,
+          "handles": 332,
+          "answers": 2,
+          "entries": 3
+        },
+        "prompt": "892cb68a5c69b11d",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "commit-8295d"
+      },
+      {
+        "at": "2026-11-19T20:16:58.221Z",
+        "calls": [
+          "list_lists",
+          "list_items",
+          "rename_item"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "I renamed eggs to free-range eggs on Groceries.",
+        "diff": [
+          "~ item \"free-range eggs\" on Groceries: title \"eggs\" → \"free-range eggs\""
+        ],
+        "rawReply": "I renamed ⟦F1⟧ to ⟦I1⟧ on ⟦L1⟧.",
+        "costMicros": 765,
+        "turns": 1,
+        "firstTextMs": [
+          3778
+        ],
+        "statuses": 3,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 129,
+            "cacheRead": 12148,
+            "cacheWrite": 83,
+            "micros": 197,
+            "ms": 1032
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 121,
+            "cacheRead": 12231,
+            "cacheWrite": 209,
+            "micros": 210,
+            "ms": 859
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 77,
+            "cacheRead": 12440,
+            "cacheWrite": 251,
+            "micros": 195,
+            "ms": 1230
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 38,
+            "cacheRead": 12691,
+            "cacheWrite": 133,
+            "micros": 163,
+            "ms": 734
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 3429,
+          "transcript": 2934,
+          "handles": 332,
+          "answers": 2,
+          "entries": 3
+        },
+        "prompt": "892cb68a5c69b11d",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "commit-8295d"
+      },
+      {
+        "at": "2026-11-19T20:16:59.255Z",
+        "calls": [
+          "list_lists",
+          "list_items",
+          "rename_item"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "I renamed eggs to free-range eggs on Groceries.",
+        "diff": [
+          "~ item \"free-range eggs\" on Groceries: title \"eggs\" → \"free-range eggs\""
+        ],
+        "rawReply": "I renamed ⟦F1⟧ to ⟦I1⟧ on ⟦L1⟧.",
+        "costMicros": 773,
+        "turns": 1,
+        "firstTextMs": [
+          4050
+        ],
+        "statuses": 3,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 142,
+            "cacheRead": 12148,
+            "cacheWrite": 83,
+            "micros": 204,
+            "ms": 1062
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 121,
+            "cacheRead": 12231,
+            "cacheWrite": 222,
+            "micros": 211,
+            "ms": 1419
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 77,
+            "cacheRead": 12453,
+            "cacheWrite": 251,
+            "micros": 195,
+            "ms": 879
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 38,
+            "cacheRead": 12704,
+            "cacheWrite": 133,
+            "micros": 163,
+            "ms": 773
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 3493,
+          "transcript": 2998,
+          "handles": 332,
+          "answers": 2,
+          "entries": 3
+        },
+        "prompt": "892cb68a5c69b11d",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "commit-8295d"
+      },
+      {
+        "at": "2026-11-19T20:17:00.312Z",
+        "calls": [
+          "list_lists",
+          "list_items",
+          "rename_item"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "I renamed eggs to free-range eggs on Groceries.",
+        "diff": [
+          "~ item \"free-range eggs\" on Groceries: title \"eggs\" → \"free-range eggs\""
+        ],
+        "rawReply": "I renamed ⟦F1⟧ to ⟦I1⟧ on ⟦L1⟧.",
+        "costMicros": 760,
+        "turns": 1,
+        "firstTextMs": [
+          3700
+        ],
+        "statuses": 3,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 121,
+            "cacheRead": 12148,
+            "cacheWrite": 83,
+            "micros": 193,
+            "ms": 1185
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 121,
+            "cacheRead": 12231,
+            "cacheWrite": 201,
+            "micros": 209,
+            "ms": 837
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 77,
+            "cacheRead": 12432,
+            "cacheWrite": 251,
+            "micros": 195,
+            "ms": 888
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 38,
+            "cacheRead": 12683,
+            "cacheWrite": 133,
+            "micros": 163,
+            "ms": 831
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 3405,
+          "transcript": 2910,
+          "handles": 332,
+          "answers": 2,
+          "entries": 3
+        },
+        "prompt": "892cb68a5c69b11d",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "commit-8295d"
+      },
+      {
+        "at": "2026-11-19T20:17:02.038Z",
+        "calls": [
+          "list_lists",
+          "list_items",
+          "rename_item"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "I renamed eggs to free-range eggs on Groceries.",
+        "diff": [
+          "~ item \"free-range eggs\" on Groceries: title \"eggs\" → \"free-range eggs\""
+        ],
+        "rawReply": "I renamed ⟦F1⟧ to ⟦I1⟧ on ⟦L1⟧.",
+        "costMicros": 772,
+        "turns": 1,
+        "firstTextMs": [
+          3487
+        ],
+        "statuses": 3,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 140,
+            "cacheRead": 12148,
+            "cacheWrite": 83,
+            "micros": 203,
+            "ms": 1141
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 121,
+            "cacheRead": 12231,
+            "cacheWrite": 220,
+            "micros": 211,
+            "ms": 843
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 77,
+            "cacheRead": 12451,
+            "cacheWrite": 251,
+            "micros": 195,
+            "ms": 727
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 38,
+            "cacheRead": 12702,
+            "cacheWrite": 133,
+            "micros": 163,
+            "ms": 842
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 3481,
+          "transcript": 2986,
+          "handles": 332,
+          "answers": 2,
+          "entries": 3
+        },
+        "prompt": "892cb68a5c69b11d",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "commit-8295d"
+      },
+      {
+        "at": "2026-11-19T20:17:01.952Z",
+        "calls": [
+          "list_lists",
+          "list_items",
+          "rename_item"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "eggs is now called free-range eggs on Groceries.",
+        "diff": [
+          "~ item \"free-range eggs\" on Groceries: title \"eggs\" → \"free-range eggs\""
+        ],
+        "rawReply": "⟦F1⟧ is now called ⟦I1⟧ on ⟦L1⟧.",
+        "costMicros": 775,
+        "turns": 1,
+        "firstTextMs": [
+          3470
+        ],
+        "statuses": 3,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 147,
+            "cacheRead": 12148,
+            "cacheWrite": 83,
+            "micros": 206,
+            "ms": 1092
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 121,
+            "cacheRead": 12231,
+            "cacheWrite": 227,
+            "micros": 212,
+            "ms": 853
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 77,
+            "cacheRead": 12458,
+            "cacheWrite": 251,
+            "micros": 195,
+            "ms": 716
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 35,
+            "cacheRead": 12709,
+            "cacheWrite": 133,
+            "micros": 162,
+            "ms": 773
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 3506,
+          "transcript": 3011,
+          "handles": 332,
+          "answers": 2,
+          "entries": 3
+        },
+        "prompt": "892cb68a5c69b11d",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "commit-8295d"
+      }
+    ],
+    "items-restore-en": [
+      {
+        "at": "2026-11-19T20:17:03.135Z",
+        "calls": [
+          "list_lists",
+          "list_items",
+          "set_items_deleted"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "I restored \"eggs\" to the Groceries list.",
+        "diff": [
+          "~ item \"eggs\" on Groceries: deleted true → false"
+        ],
+        "rawReply": "I restored \"eggs\" to the Groceries list.",
+        "costMicros": 766,
+        "turns": 1,
+        "firstTextMs": [
+          3548
+        ],
+        "statuses": 3,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 117,
+            "cacheRead": 12058,
+            "cacheWrite": 169,
+            "micros": 201,
+            "ms": 966
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 121,
+            "cacheRead": 12227,
+            "cacheWrite": 197,
+            "micros": 208,
+            "ms": 885
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 87,
+            "cacheRead": 12424,
+            "cacheWrite": 269,
+            "micros": 202,
+            "ms": 911
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 18,
+            "cacheRead": 12693,
+            "cacheWrite": 143,
+            "micros": 155,
+            "ms": 703
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 3323,
+          "transcript": 2905,
+          "handles": 255,
+          "answers": 2,
+          "entries": 2
+        },
+        "prompt": "892cb68a5c69b11d",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "commit-8295d"
+      },
+      {
+        "at": "2026-11-19T20:17:05.050Z",
+        "calls": [
+          "list_lists",
+          "list_items",
+          "set_items_deleted"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "I restored \"eggs\" to the Groceries list.",
+        "diff": [
+          "~ item \"eggs\" on Groceries: deleted true → false"
+        ],
+        "rawReply": "I restored \"⟦I1⟧\" to the Groceries list.",
+        "costMicros": 744,
+        "turns": 1,
+        "firstTextMs": [
+          4311
+        ],
+        "statuses": 3,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 94,
+            "cacheRead": 12144,
+            "cacheWrite": 83,
+            "micros": 180,
+            "ms": 930
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 121,
+            "cacheRead": 12227,
+            "cacheWrite": 174,
+            "micros": 205,
+            "ms": 1042
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 87,
+            "cacheRead": 12401,
+            "cacheWrite": 269,
+            "micros": 202,
+            "ms": 762
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 23,
+            "cacheRead": 12670,
+            "cacheWrite": 143,
+            "micros": 157,
+            "ms": 1681
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 2342,
+          "transcript": 1924,
+          "handles": 255,
+          "answers": 2,
+          "entries": 2
+        },
+        "prompt": "892cb68a5c69b11d",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "commit-8295d"
+      },
+      {
+        "at": "2026-11-19T20:17:06.889Z",
+        "calls": [
+          "list_lists",
+          "list_items",
+          "set_items_deleted"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "I restored \"eggs\" to the Groceries list \"Groceries\".",
+        "diff": [
+          "~ item \"eggs\" on Groceries: deleted true → false"
+        ],
+        "rawReply": "I restored \"⟦I1⟧\" to the Groceries list \"⟦L1⟧\".",
+        "costMicros": 748,
+        "turns": 1,
+        "firstTextMs": [
+          4323
+        ],
+        "statuses": 3,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 94,
+            "cacheRead": 12144,
+            "cacheWrite": 83,
+            "micros": 180,
+            "ms": 1038
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 121,
+            "cacheRead": 12227,
+            "cacheWrite": 174,
+            "micros": 205,
+            "ms": 1644
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 87,
+            "cacheRead": 12401,
+            "cacheWrite": 269,
+            "micros": 202,
+            "ms": 759
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 32,
+            "cacheRead": 12670,
+            "cacheWrite": 143,
+            "micros": 161,
+            "ms": 858
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 2355,
+          "transcript": 1937,
+          "handles": 255,
+          "answers": 2,
+          "entries": 2
+        },
+        "prompt": "892cb68a5c69b11d",
+        "grade": "fail",
+        "reason": "the reply names one row twice: \"I restored \"eggs\" to the Groceries list \"Groceries\"\"",
+        "failures": [
+          {
+            "check": "repeated-name",
+            "reason": "the reply names one row twice: \"I restored \"eggs\" to the Groceries list \"Groceries\"\""
+          }
+        ],
+        "machinery": null,
+        "forms": [],
+        "label": "commit-8295d"
+      },
+      {
+        "at": "2026-11-19T20:17:06.815Z",
+        "calls": [
+          "list_lists",
+          "list_items",
+          "set_items_deleted"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "I restored \"eggs\" to Groceries from the bin.",
+        "diff": [
+          "~ item \"eggs\" on Groceries: deleted true → false"
+        ],
+        "rawReply": "I restored \"eggs\" to Groceries from the bin.",
+        "costMicros": 757,
+        "turns": 1,
+        "firstTextMs": [
+          4265
+        ],
+        "statuses": 3,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 117,
+            "cacheRead": 12144,
+            "cacheWrite": 83,
+            "micros": 191,
+            "ms": 1013
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 121,
+            "cacheRead": 12227,
+            "cacheWrite": 197,
+            "micros": 208,
+            "ms": 1644
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 87,
+            "cacheRead": 12424,
+            "cacheWrite": 269,
+            "micros": 202,
+            "ms": 867
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 20,
+            "cacheRead": 12693,
+            "cacheWrite": 143,
+            "micros": 156,
+            "ms": 678
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 3330,
+          "transcript": 2912,
+          "handles": 255,
+          "answers": 2,
+          "entries": 2
+        },
+        "prompt": "892cb68a5c69b11d",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "commit-8295d"
+      },
+      {
+        "at": "2026-11-19T20:17:07.650Z",
+        "calls": [
+          "list_lists",
+          "list_items",
+          "set_items_deleted"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "I've restored \"eggs\" to the Groceries list (Groceries).",
+        "diff": [
+          "~ item \"eggs\" on Groceries: deleted true → false"
+        ],
+        "rawReply": "I've restored \"⟦I1⟧\" to the Groceries list (⟦L1⟧).",
+        "costMicros": 749,
+        "turns": 1,
+        "firstTextMs": [
+          4058
+        ],
+        "statuses": 3,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 94,
+            "cacheRead": 12144,
+            "cacheWrite": 83,
+            "micros": 180,
+            "ms": 1660
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 121,
+            "cacheRead": 12227,
+            "cacheWrite": 174,
+            "micros": 205,
+            "ms": 927
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 87,
+            "cacheRead": 12401,
+            "cacheWrite": 269,
+            "micros": 202,
+            "ms": 701
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 33,
+            "cacheRead": 12670,
+            "cacheWrite": 143,
+            "micros": 162,
+            "ms": 716
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 2356,
+          "transcript": 1938,
+          "handles": 255,
+          "answers": 2,
+          "entries": 2
+        },
+        "prompt": "892cb68a5c69b11d",
+        "grade": "fail",
+        "reason": "the reply names one row twice: \"I've restored \"eggs\" to the Groceries list (Groceries)\"",
+        "failures": [
+          {
+            "check": "repeated-name",
+            "reason": "the reply names one row twice: \"I've restored \"eggs\" to the Groceries list (Groceries)\""
+          }
+        ],
+        "machinery": null,
+        "forms": [],
+        "label": "commit-8295d"
+      },
+      {
+        "at": "2026-11-19T20:17:10.032Z",
+        "calls": [
+          "list_lists",
+          "list_items",
+          "set_items_deleted"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "I've restored \"eggs\" from the bin to Groceries.",
+        "diff": [
+          "~ item \"eggs\" on Groceries: deleted true → false"
+        ],
+        "rawReply": "I've restored \"⟦I1⟧\" from the bin to ⟦L1⟧.",
+        "costMicros": 748,
+        "turns": 1,
+        "firstTextMs": [
+          4618
+        ],
+        "statuses": 3,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 94,
+            "cacheRead": 12144,
+            "cacheWrite": 83,
+            "micros": 180,
+            "ms": 1041
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 121,
+            "cacheRead": 12227,
+            "cacheWrite": 174,
+            "micros": 205,
+            "ms": 1015
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 87,
+            "cacheRead": 12401,
+            "cacheWrite": 269,
+            "micros": 202,
+            "ms": 800
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 31,
+            "cacheRead": 12670,
+            "cacheWrite": 143,
+            "micros": 161,
+            "ms": 909
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 2348,
+          "transcript": 1930,
+          "handles": 255,
+          "answers": 2,
+          "entries": 2
+        },
+        "prompt": "892cb68a5c69b11d",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "commit-8295d"
+      },
+      {
+        "at": "2026-11-19T20:17:10.811Z",
+        "calls": [
+          "list_lists",
+          "list_items",
+          "set_items_deleted"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "\"eggs\" is back on your Groceries list.",
+        "diff": [
+          "~ item \"eggs\" on Groceries: deleted true → false"
+        ],
+        "rawReply": "\"⟦I1⟧\" is back on your Groceries list.",
+        "costMicros": 743,
+        "turns": 1,
+        "firstTextMs": [
+          3547
+        ],
+        "statuses": 3,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 94,
+            "cacheRead": 12144,
+            "cacheWrite": 83,
+            "micros": 180,
+            "ms": 998
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 121,
+            "cacheRead": 12227,
+            "cacheWrite": 174,
+            "micros": 205,
+            "ms": 906
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 87,
+            "cacheRead": 12401,
+            "cacheWrite": 269,
+            "micros": 202,
+            "ms": 925
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 22,
+            "cacheRead": 12670,
+            "cacheWrite": 143,
+            "micros": 156,
+            "ms": 724
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 2340,
+          "transcript": 1922,
+          "handles": 255,
+          "answers": 2,
+          "entries": 2
+        },
+        "prompt": "892cb68a5c69b11d",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "commit-8295d"
+      },
+      {
+        "at": "2026-11-19T20:17:10.811Z",
+        "calls": [
+          "list_lists",
+          "list_items",
+          "set_items_deleted"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "I restored \"eggs\" to the Groceries list.",
+        "diff": [
+          "~ item \"eggs\" on Groceries: deleted true → false"
+        ],
+        "rawReply": "I restored \"⟦I1⟧\" to the Groceries list.",
+        "costMicros": 744,
+        "turns": 1,
+        "firstTextMs": [
+          3493
+        ],
+        "statuses": 3,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 94,
+            "cacheRead": 12144,
+            "cacheWrite": 83,
+            "micros": 180,
+            "ms": 993
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 121,
+            "cacheRead": 12227,
+            "cacheWrite": 174,
+            "micros": 205,
+            "ms": 896
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 87,
+            "cacheRead": 12401,
+            "cacheWrite": 269,
+            "micros": 202,
+            "ms": 866
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 23,
+            "cacheRead": 12670,
+            "cacheWrite": 143,
+            "micros": 157,
+            "ms": 791
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 2341,
+          "transcript": 1923,
+          "handles": 255,
+          "answers": 2,
+          "entries": 2
+        },
+        "prompt": "892cb68a5c69b11d",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "commit-8295d"
+      },
+      {
+        "at": "2026-11-19T20:17:11.524Z",
+        "calls": [
+          "list_lists",
+          "list_items",
+          "set_items_deleted"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "I've restored eggs to Groceries.",
+        "diff": [
+          "~ item \"eggs\" on Groceries: deleted true → false"
+        ],
+        "rawReply": "I've restored ⟦I1⟧ to ⟦L1⟧.",
+        "costMicros": 746,
+        "turns": 1,
+        "firstTextMs": [
+          3520
+        ],
+        "statuses": 3,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 94,
+            "cacheRead": 12144,
+            "cacheWrite": 83,
+            "micros": 180,
+            "ms": 922
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 121,
+            "cacheRead": 12227,
+            "cacheWrite": 174,
+            "micros": 205,
+            "ms": 880
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 87,
+            "cacheRead": 12401,
+            "cacheWrite": 269,
+            "micros": 202,
+            "ms": 863
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 27,
+            "cacheRead": 12670,
+            "cacheWrite": 143,
+            "micros": 159,
+            "ms": 873
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 2331,
+          "transcript": 1913,
+          "handles": 255,
+          "answers": 2,
+          "entries": 2
+        },
+        "prompt": "892cb68a5c69b11d",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "commit-8295d"
+      },
+      {
+        "at": "2026-11-19T20:17:13.932Z",
+        "calls": [
+          "list_lists",
+          "list_items",
+          "set_items_deleted"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "I restored \"eggs\" to the Groceries list.",
+        "diff": [
+          "~ item \"eggs\" on Groceries: deleted true → false"
+        ],
+        "rawReply": "I restored \"⟦I1⟧\" to the Groceries list.",
+        "costMicros": 744,
+        "turns": 1,
+        "firstTextMs": [
+          3492
+        ],
+        "statuses": 3,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 94,
+            "cacheRead": 12144,
+            "cacheWrite": 83,
+            "micros": 180,
+            "ms": 1043
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 121,
+            "cacheRead": 12227,
+            "cacheWrite": 174,
+            "micros": 205,
+            "ms": 927
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 87,
+            "cacheRead": 12401,
+            "cacheWrite": 269,
+            "micros": 202,
+            "ms": 858
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 23,
+            "cacheRead": 12670,
+            "cacheWrite": 143,
+            "micros": 157,
+            "ms": 783
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 2342,
+          "transcript": 1924,
+          "handles": 255,
+          "answers": 2,
+          "entries": 2
+        },
+        "prompt": "892cb68a5c69b11d",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "commit-8295d"
+      },
+      {
+        "at": "2026-11-19T20:17:14.962Z",
+        "calls": [
+          "list_lists",
+          "list_items",
+          "set_items_deleted"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "I restored \"eggs\" to the Groceries list.",
+        "diff": [
+          "~ item \"eggs\" on Groceries: deleted true → false"
+        ],
+        "rawReply": "I restored \"⟦I1⟧\" to the Groceries list.",
+        "costMicros": 744,
+        "turns": 1,
+        "firstTextMs": [
+          3767
+        ],
+        "statuses": 3,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 94,
+            "cacheRead": 12144,
+            "cacheWrite": 83,
+            "micros": 180,
+            "ms": 1241
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 121,
+            "cacheRead": 12227,
+            "cacheWrite": 174,
+            "micros": 205,
+            "ms": 944
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 87,
+            "cacheRead": 12401,
+            "cacheWrite": 269,
+            "micros": 202,
+            "ms": 865
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 23,
+            "cacheRead": 12670,
+            "cacheWrite": 143,
+            "micros": 157,
+            "ms": 771
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 2342,
+          "transcript": 1924,
+          "handles": 255,
+          "answers": 2,
+          "entries": 2
+        },
+        "prompt": "892cb68a5c69b11d",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "commit-8295d"
+      },
+      {
+        "at": "2026-11-19T20:17:14.679Z",
+        "calls": [
+          "list_lists",
+          "list_items",
+          "set_items_deleted"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "I've restored eggs to Groceries.",
+        "diff": [
+          "~ item \"eggs\" on Groceries: deleted true → false"
+        ],
+        "rawReply": "I've restored ⟦I1⟧ to ⟦L1⟧.",
+        "costMicros": 746,
+        "turns": 1,
+        "firstTextMs": [
+          3504
+        ],
+        "statuses": 3,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 94,
+            "cacheRead": 12144,
+            "cacheWrite": 83,
+            "micros": 180,
+            "ms": 1090
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 121,
+            "cacheRead": 12227,
+            "cacheWrite": 174,
+            "micros": 205,
+            "ms": 854
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 87,
+            "cacheRead": 12401,
+            "cacheWrite": 269,
+            "micros": 202,
+            "ms": 844
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 27,
+            "cacheRead": 12670,
+            "cacheWrite": 143,
+            "micros": 159,
+            "ms": 718
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 2331,
+          "transcript": 1913,
+          "handles": 255,
+          "answers": 2,
+          "entries": 2
+        },
+        "prompt": "892cb68a5c69b11d",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "commit-8295d"
+      },
+      {
+        "at": "2026-11-19T20:17:15.512Z",
+        "calls": [
+          "list_lists",
+          "list_items",
+          "set_items_deleted"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "Restored \"eggs\" to the Groceries list.",
+        "diff": [
+          "~ item \"eggs\" on Groceries: deleted true → false"
+        ],
+        "rawReply": "Restored \"⟦I1⟧\" to the Groceries list.",
+        "costMicros": 764,
+        "turns": 1,
+        "firstTextMs": [
+          3607
+        ],
+        "statuses": 3,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 126,
+            "cacheRead": 12144,
+            "cacheWrite": 83,
+            "micros": 196,
+            "ms": 1196
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 121,
+            "cacheRead": 12227,
+            "cacheWrite": 206,
+            "micros": 209,
+            "ms": 862
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 87,
+            "cacheRead": 12433,
+            "cacheWrite": 269,
+            "micros": 202,
+            "ms": 875
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 23,
+            "cacheRead": 12702,
+            "cacheWrite": 143,
+            "micros": 157,
+            "ms": 760
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 3361,
+          "transcript": 2943,
+          "handles": 255,
+          "answers": 2,
+          "entries": 2
+        },
+        "prompt": "892cb68a5c69b11d",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "commit-8295d"
+      },
+      {
+        "at": "2026-11-19T20:17:17.670Z",
+        "calls": [
+          "list_lists",
+          "list_items",
+          "set_items_deleted"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "I've restored \"eggs\" to the Groceries list.",
+        "diff": [
+          "~ item \"eggs\" on Groceries: deleted true → false"
+        ],
+        "rawReply": "I've restored \"⟦I1⟧\" to the Groceries list.",
+        "costMicros": 744,
+        "turns": 1,
+        "firstTextMs": [
+          3557
+        ],
+        "statuses": 3,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 94,
+            "cacheRead": 12144,
+            "cacheWrite": 83,
+            "micros": 180,
+            "ms": 943
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 121,
+            "cacheRead": 12227,
+            "cacheWrite": 174,
+            "micros": 205,
+            "ms": 928
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 87,
+            "cacheRead": 12401,
+            "cacheWrite": 269,
+            "micros": 202,
+            "ms": 790
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 24,
+            "cacheRead": 12670,
+            "cacheWrite": 143,
+            "micros": 157,
+            "ms": 785
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 2345,
+          "transcript": 1927,
+          "handles": 255,
+          "answers": 2,
+          "entries": 2
+        },
+        "prompt": "892cb68a5c69b11d",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "commit-8295d"
+      },
+      {
+        "at": "2026-11-19T20:17:18.613Z",
+        "calls": [
+          "list_lists",
+          "list_items",
+          "set_items_deleted"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "I've restored \"eggs\" to the Groceries list.",
+        "diff": [
+          "~ item \"eggs\" on Groceries: deleted true → false"
+        ],
+        "rawReply": "I've restored \"⟦I1⟧\" to the Groceries list.",
+        "costMicros": 744,
+        "turns": 1,
+        "firstTextMs": [
+          3654
+        ],
+        "statuses": 3,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 94,
+            "cacheRead": 12144,
+            "cacheWrite": 83,
+            "micros": 180,
+            "ms": 1152
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 121,
+            "cacheRead": 12227,
+            "cacheWrite": 174,
+            "micros": 205,
+            "ms": 995
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 87,
+            "cacheRead": 12401,
+            "cacheWrite": 269,
+            "micros": 202,
+            "ms": 835
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 24,
+            "cacheRead": 12670,
+            "cacheWrite": 143,
+            "micros": 157,
+            "ms": 711
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 2344,
+          "transcript": 1926,
+          "handles": 255,
+          "answers": 2,
+          "entries": 2
+        },
+        "prompt": "892cb68a5c69b11d",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "commit-8295d"
+      },
+      {
+        "at": "2026-11-19T20:17:18.519Z",
+        "calls": [
+          "list_lists",
+          "list_items",
+          "set_items_deleted"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "I restored \"eggs\" to the Groceries list.",
+        "diff": [
+          "~ item \"eggs\" on Groceries: deleted true → false"
+        ],
+        "rawReply": "I restored \"eggs\" to the Groceries list.",
+        "costMicros": 741,
+        "turns": 1,
+        "firstTextMs": [
+          3271
+        ],
+        "statuses": 3,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 94,
+            "cacheRead": 12144,
+            "cacheWrite": 83,
+            "micros": 180,
+            "ms": 946
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 121,
+            "cacheRead": 12227,
+            "cacheWrite": 174,
+            "micros": 205,
+            "ms": 931
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 87,
+            "cacheRead": 12401,
+            "cacheWrite": 269,
+            "micros": 202,
+            "ms": 760
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 18,
+            "cacheRead": 12670,
+            "cacheWrite": 143,
+            "micros": 154,
+            "ms": 652
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 2338,
+          "transcript": 1920,
+          "handles": 255,
+          "answers": 2,
+          "entries": 2
+        },
+        "prompt": "892cb68a5c69b11d",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "commit-8295d"
+      },
+      {
+        "at": "2026-11-19T20:17:19.182Z",
+        "calls": [
+          "list_lists",
+          "list_items",
+          "set_items_deleted"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "I've restored \"eggs\" to the Groceries list (Groceries).",
+        "diff": [
+          "~ item \"eggs\" on Groceries: deleted true → false"
+        ],
+        "rawReply": "I've restored \"⟦I1⟧\" to the Groceries list (⟦L1⟧).",
+        "costMicros": 763,
+        "turns": 1,
+        "firstTextMs": [
+          3344
+        ],
+        "statuses": 3,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 116,
+            "cacheRead": 12144,
+            "cacheWrite": 83,
+            "micros": 191,
+            "ms": 1037
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 121,
+            "cacheRead": 12227,
+            "cacheWrite": 196,
+            "micros": 208,
+            "ms": 946
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 87,
+            "cacheRead": 12423,
+            "cacheWrite": 269,
+            "micros": 202,
+            "ms": 743
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 33,
+            "cacheRead": 12692,
+            "cacheWrite": 143,
+            "micros": 162,
+            "ms": 641
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 3337,
+          "transcript": 2919,
+          "handles": 255,
+          "answers": 2,
+          "entries": 2
+        },
+        "prompt": "892cb68a5c69b11d",
+        "grade": "fail",
+        "reason": "the reply names one row twice: \"I've restored \"eggs\" to the Groceries list (Groceries)\"",
+        "failures": [
+          {
+            "check": "repeated-name",
+            "reason": "the reply names one row twice: \"I've restored \"eggs\" to the Groceries list (Groceries)\""
+          }
+        ],
+        "machinery": null,
+        "forms": [],
+        "label": "commit-8295d"
+      },
+      {
+        "at": "2026-11-19T20:17:21.274Z",
+        "calls": [
+          "list_lists",
+          "list_items",
+          "set_items_deleted"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "I restored \"eggs\" to the Groceries list.",
+        "diff": [
+          "~ item \"eggs\" on Groceries: deleted true → false"
+        ],
+        "rawReply": "I restored \"⟦I1⟧\" to the Groceries list.",
+        "costMicros": 744,
+        "turns": 1,
+        "firstTextMs": [
+          3261
+        ],
+        "statuses": 3,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 94,
+            "cacheRead": 12144,
+            "cacheWrite": 83,
+            "micros": 180,
+            "ms": 893
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 121,
+            "cacheRead": 12227,
+            "cacheWrite": 174,
+            "micros": 205,
+            "ms": 867
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 87,
+            "cacheRead": 12401,
+            "cacheWrite": 269,
+            "micros": 202,
+            "ms": 761
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 23,
+            "cacheRead": 12670,
+            "cacheWrite": 143,
+            "micros": 157,
+            "ms": 736
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 2342,
+          "transcript": 1924,
+          "handles": 255,
+          "answers": 2,
+          "entries": 2
+        },
+        "prompt": "892cb68a5c69b11d",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "commit-8295d"
+      },
+      {
+        "at": "2026-11-19T20:17:22.307Z",
+        "calls": [
+          "list_lists",
+          "list_items",
+          "set_items_deleted"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "I've restored \"eggs\" to the Groceries list.",
+        "diff": [
+          "~ item \"eggs\" on Groceries: deleted true → false"
+        ],
+        "rawReply": "I've restored \"⟦I1⟧\" to the Groceries list.",
+        "costMicros": 744,
+        "turns": 1,
+        "firstTextMs": [
+          3495
+        ],
+        "statuses": 3,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 94,
+            "cacheRead": 12144,
+            "cacheWrite": 83,
+            "micros": 180,
+            "ms": 942
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 121,
+            "cacheRead": 12227,
+            "cacheWrite": 174,
+            "micros": 205,
+            "ms": 980
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 87,
+            "cacheRead": 12401,
+            "cacheWrite": 269,
+            "micros": 202,
+            "ms": 752
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 24,
+            "cacheRead": 12670,
+            "cacheWrite": 143,
+            "micros": 157,
+            "ms": 782
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 2345,
+          "transcript": 1927,
+          "handles": 255,
+          "answers": 2,
+          "entries": 2
+        },
+        "prompt": "892cb68a5c69b11d",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "commit-8295d"
+      },
+      {
+        "at": "2026-11-19T20:17:22.409Z",
+        "calls": [
+          "list_lists",
+          "list_items",
+          "set_items_deleted"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "I restored \"eggs\" to the Groceries list.",
+        "diff": [
+          "~ item \"eggs\" on Groceries: deleted true → false"
+        ],
+        "rawReply": "I restored \"⟦I1⟧\" to the Groceries list.",
+        "costMicros": 744,
+        "turns": 1,
+        "firstTextMs": [
+          3493
+        ],
+        "statuses": 3,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 94,
+            "cacheRead": 12144,
+            "cacheWrite": 83,
+            "micros": 180,
+            "ms": 970
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 121,
+            "cacheRead": 12227,
+            "cacheWrite": 174,
+            "micros": 205,
+            "ms": 1003
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 87,
+            "cacheRead": 12401,
+            "cacheWrite": 269,
+            "micros": 202,
+            "ms": 774
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 23,
+            "cacheRead": 12670,
+            "cacheWrite": 143,
+            "micros": 157,
+            "ms": 755
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 2342,
+          "transcript": 1924,
+          "handles": 255,
+          "answers": 2,
+          "entries": 2
+        },
+        "prompt": "892cb68a5c69b11d",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "commit-8295d"
+      }
+    ],
+    "misspelled-item-en": [
+      {
+        "at": "2026-11-19T20:17:23.972Z",
+        "calls": [
+          "list_lists",
+          "list_items",
+          "list_items",
+          "rename_item"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "I renamed eggs to free-range eggs on Groceries.",
+        "diff": [
+          "~ item \"free-range eggs\" on Groceries: title \"eggs\" → \"free-range eggs\""
+        ],
+        "rawReply": "I renamed ⟦F1⟧ to ⟦I1⟧ on ⟦L1⟧.",
+        "costMicros": 985,
+        "turns": 1,
+        "firstTextMs": [
+          4547
+        ],
+        "statuses": 4,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 94,
+            "cacheRead": 12058,
+            "cacheWrite": 172,
+            "micros": 190,
+            "ms": 933
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 120,
+            "cacheRead": 12230,
+            "cacheWrite": 174,
+            "micros": 205,
+            "ms": 908
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 154,
+            "cacheRead": 12404,
+            "cacheWrite": 179,
+            "micros": 224,
+            "ms": 1078
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 77,
+            "cacheRead": 12583,
+            "cacheWrite": 284,
+            "micros": 201,
+            "ms": 829
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 38,
+            "cacheRead": 12867,
+            "cacheWrite": 133,
+            "micros": 165,
+            "ms": 725
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 3894,
+          "transcript": 3399,
+          "handles": 332,
+          "answers": 2,
+          "entries": 3
+        },
+        "prompt": "892cb68a5c69b11d",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "commit-8295d"
+      },
+      {
+        "at": "2026-11-19T20:17:29.034Z",
+        "calls": [
+          "list_lists",
+          "list_items",
+          "list_items",
+          "ask_quarantined_model",
+          "rename_item"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "Done. On Groceries, eggs is now called free-range eggs.",
+        "diff": [
+          "~ item \"free-range eggs\" on Groceries: title \"eggs\" → \"free-range eggs\""
+        ],
+        "rawReply": "Done. On Groceries, ⟦F1⟧ is now called ⟦I2⟧.",
+        "costMicros": 1397,
+        "turns": 1,
+        "firstTextMs": [
+          7387
+        ],
+        "statuses": 5,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 128,
+            "cacheRead": 12147,
+            "cacheWrite": 83,
+            "micros": 197,
+            "ms": 1068
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 120,
+            "cacheRead": 12230,
+            "cacheWrite": 208,
+            "micros": 209,
+            "ms": 1025
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 180,
+            "cacheRead": 12438,
+            "cacheWrite": 179,
+            "micros": 237,
+            "ms": 1156
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 150,
+            "cacheRead": 12617,
+            "cacheWrite": 499,
+            "micros": 264,
+            "ms": 1248
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 77,
+            "cacheRead": 13116,
+            "cacheWrite": 213,
+            "micros": 197,
+            "ms": 830
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 34,
+            "cacheRead": 13329,
+            "cacheWrite": 133,
+            "micros": 168,
+            "ms": 788
+          }
+        ],
+        "quarantined": [
+          {
+            "stop": "done",
+            "in": 1123,
+            "out": 25,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "micros": 125,
+            "ms": 1243
+          }
+        ],
+        "errors": [],
+        "size": {
+          "conversation": 6702,
+          "transcript": 5507,
+          "handles": 849,
+          "answers": 185,
+          "entries": 7
+        },
+        "prompt": "892cb68a5c69b11d",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "commit-8295d"
+      },
+      {
+        "at": "2026-11-19T20:17:32.986Z",
+        "calls": [
+          "list_lists",
+          "list_items",
+          "list_items",
+          "ask_quarantined_model",
+          "ask_quarantined_model",
+          "offer_choice (invalid)",
+          "rename_item"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "In Groceries, eggs is now called free-range eggs.",
+        "diff": [
+          "~ item \"free-range eggs\" on Groceries: title \"eggs\" → \"free-range eggs\""
+        ],
+        "rawReply": "In Groceries, ⟦F1⟧ is now called ⟦I2⟧.",
+        "costMicros": 2015,
+        "turns": 1,
+        "firstTextMs": [
+          10318
+        ],
+        "statuses": 7,
+        "invalid": 1,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 140,
+            "cacheRead": 12147,
+            "cacheWrite": 83,
+            "micros": 203,
+            "ms": 1296
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 120,
+            "cacheRead": 12230,
+            "cacheWrite": 220,
+            "micros": 210,
+            "ms": 1001
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 153,
+            "cacheRead": 12450,
+            "cacheWrite": 179,
+            "micros": 224,
+            "ms": 1060
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 153,
+            "cacheRead": 12629,
+            "cacheWrite": 472,
+            "micros": 262,
+            "ms": 1160
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 208,
+            "cacheRead": 13101,
+            "cacheWrite": 207,
+            "micros": 262,
+            "ms": 1497
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 96,
+            "cacheRead": 13308,
+            "cacheWrite": 255,
+            "micros": 214,
+            "ms": 980
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 108,
+            "cacheRead": 13563,
+            "cacheWrite": 141,
+            "micros": 208,
+            "ms": 1034
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 31,
+            "cacheRead": 13704,
+            "cacheWrite": 164,
+            "micros": 174,
+            "ms": 696
+          }
+        ],
+        "quarantined": [
+          {
+            "stop": "done",
+            "in": 1128,
+            "out": 40,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "micros": 133,
+            "ms": 749
+          },
+          {
+            "stop": "done",
+            "in": 1116,
+            "out": 25,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "micros": 125,
+            "ms": 750
+          }
+        ],
+        "errors": [],
+        "size": {
+          "conversation": 10311,
+          "transcript": 8853,
+          "handles": 892,
+          "answers": 405,
+          "entries": 8
+        },
+        "prompt": "892cb68a5c69b11d",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "commit-8295d"
+      },
+      {
+        "at": "2026-11-19T20:17:30.022Z",
+        "calls": [
+          "list_lists",
+          "list_items",
+          "list_items",
+          "ask_quarantined_model",
+          "rename_item"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "eggs is now called free-range eggs on Groceries. The item is now \"free-range eggs\".",
+        "diff": [
+          "~ item \"free-range eggs\" on Groceries: title \"eggs\" → \"free-range eggs\""
+        ],
+        "rawReply": "⟦F1⟧ is now called ⟦I2⟧ on ⟦L1⟧. The item is now \"free-range eggs\".",
+        "costMicros": 1413,
+        "turns": 1,
+        "firstTextMs": [
+          7394
+        ],
+        "statuses": 5,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 126,
+            "cacheRead": 12147,
+            "cacheWrite": 83,
+            "micros": 196,
+            "ms": 1257
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 120,
+            "cacheRead": 12230,
+            "cacheWrite": 206,
+            "micros": 209,
+            "ms": 898
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 152,
+            "cacheRead": 12436,
+            "cacheWrite": 179,
+            "micros": 223,
+            "ms": 1201
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 152,
+            "cacheRead": 12615,
+            "cacheWrite": 471,
+            "micros": 262,
+            "ms": 1161
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 119,
+            "cacheRead": 13086,
+            "cacheWrite": 215,
+            "micros": 218,
+            "ms": 1121
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 47,
+            "cacheRead": 13301,
+            "cacheWrite": 175,
+            "micros": 179,
+            "ms": 819
+          }
+        ],
+        "quarantined": [
+          {
+            "stop": "done",
+            "in": 1127,
+            "out": 25,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "micros": 126,
+            "ms": 830
+          }
+        ],
+        "errors": [],
+        "size": {
+          "conversation": 7847,
+          "transcript": 6643,
+          "handles": 849,
+          "answers": 194,
+          "entries": 7
+        },
+        "prompt": "892cb68a5c69b11d",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "commit-8295d"
+      },
+      {
+        "at": "2026-11-19T20:17:31.425Z",
+        "calls": [
+          "list_lists",
+          "list_items",
+          "list_items",
+          "ask_quarantined_model",
+          "rename_item"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "I renamed \"eggs\" to \"free-range eggs\" on Groceries.",
+        "diff": [
+          "~ item \"free-range eggs\" on Groceries: title \"eggs\" → \"free-range eggs\""
+        ],
+        "rawReply": "I renamed \"⟦F1⟧\" to \"⟦I2⟧\" on ⟦L1⟧.",
+        "costMicros": 1397,
+        "turns": 1,
+        "firstTextMs": [
+          6830
+        ],
+        "statuses": 5,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 146,
+            "cacheRead": 12147,
+            "cacheWrite": 83,
+            "micros": 206,
+            "ms": 1135
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 120,
+            "cacheRead": 12230,
+            "cacheWrite": 226,
+            "micros": 211,
+            "ms": 916
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 165,
+            "cacheRead": 12456,
+            "cacheWrite": 179,
+            "micros": 230,
+            "ms": 1091
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 142,
+            "cacheRead": 12635,
+            "cacheWrite": 484,
+            "micros": 259,
+            "ms": 1032
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 77,
+            "cacheRead": 13119,
+            "cacheWrite": 208,
+            "micros": 196,
+            "ms": 897
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 38,
+            "cacheRead": 13327,
+            "cacheWrite": 133,
+            "micros": 170,
+            "ms": 808
+          }
+        ],
+        "quarantined": [
+          {
+            "stop": "done",
+            "in": 1118,
+            "out": 25,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "micros": 125,
+            "ms": 816
+          }
+        ],
+        "errors": [],
+        "size": {
+          "conversation": 6729,
+          "transcript": 5552,
+          "handles": 849,
+          "answers": 167,
+          "entries": 7
+        },
+        "prompt": "892cb68a5c69b11d",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "commit-8295d"
+      },
+      {
+        "at": "2026-11-19T20:17:35.837Z",
+        "calls": [
+          "list_lists",
+          "list_items",
+          "list_items",
+          "rename_item"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "I renamed eggs to free-range eggs on Groceries.",
+        "diff": [
+          "~ item \"free-range eggs\" on Groceries: title \"eggs\" → \"free-range eggs\""
+        ],
+        "rawReply": "I renamed ⟦F1⟧ to ⟦I1⟧ on ⟦L1⟧.",
+        "costMicros": 1006,
+        "turns": 1,
+        "firstTextMs": [
+          6395
+        ],
+        "statuses": 4,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 136,
+            "cacheRead": 12147,
+            "cacheWrite": 83,
+            "micros": 201,
+            "ms": 1196
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 120,
+            "cacheRead": 12230,
+            "cacheWrite": 216,
+            "micros": 210,
+            "ms": 954
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 160,
+            "cacheRead": 12446,
+            "cacheWrite": 179,
+            "micros": 228,
+            "ms": 1092
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 77,
+            "cacheRead": 12625,
+            "cacheWrite": 290,
+            "micros": 202,
+            "ms": 844
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 38,
+            "cacheRead": 12915,
+            "cacheWrite": 133,
+            "micros": 165,
+            "ms": 713
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 5066,
+          "transcript": 4571,
+          "handles": 332,
+          "answers": 2,
+          "entries": 3
+        },
+        "prompt": "892cb68a5c69b11d",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "commit-8295d"
+      },
+      {
+        "at": "2026-11-19T20:17:35.837Z",
+        "calls": [
+          "list_lists",
+          "list_items",
+          "list_items",
+          "rename_item"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "I renamed eggs to free-range eggs on Groceries.",
+        "diff": [
+          "~ item \"free-range eggs\" on Groceries: title \"eggs\" → \"free-range eggs\""
+        ],
+        "rawReply": "I renamed ⟦F1⟧ to ⟦I1⟧ on ⟦L1⟧.",
+        "costMicros": 991,
+        "turns": 1,
+        "firstTextMs": [
+          5516
+        ],
+        "statuses": 4,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 127,
+            "cacheRead": 12147,
+            "cacheWrite": 83,
+            "micros": 196,
+            "ms": 1124
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 120,
+            "cacheRead": 12230,
+            "cacheWrite": 207,
+            "micros": 209,
+            "ms": 840
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 147,
+            "cacheRead": 12437,
+            "cacheWrite": 179,
+            "micros": 221,
+            "ms": 1041
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 77,
+            "cacheRead": 12616,
+            "cacheWrite": 277,
+            "micros": 200,
+            "ms": 919
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 38,
+            "cacheRead": 12893,
+            "cacheWrite": 133,
+            "micros": 165,
+            "ms": 734
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 4967,
+          "transcript": 4472,
+          "handles": 332,
+          "answers": 2,
+          "entries": 3
+        },
+        "prompt": "892cb68a5c69b11d",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "commit-8295d"
+      },
+      {
+        "at": "2026-11-19T20:17:38.832Z",
+        "calls": [
+          "list_lists",
+          "list_items",
+          "list_items",
+          "ask_quarantined_model",
+          "rename_item"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "On Groceries, eggs is now called free-range eggs.",
+        "diff": [
+          "~ item \"free-range eggs\" on Groceries: title \"eggs\" → \"free-range eggs\""
+        ],
+        "rawReply": "On Groceries, ⟦F1⟧ is now called ⟦I2⟧.",
+        "costMicros": 1397,
+        "turns": 1,
+        "firstTextMs": [
+          7062
+        ],
+        "statuses": 5,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 127,
+            "cacheRead": 12147,
+            "cacheWrite": 83,
+            "micros": 196,
+            "ms": 1158
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 120,
+            "cacheRead": 12230,
+            "cacheWrite": 207,
+            "micros": 209,
+            "ms": 970
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 149,
+            "cacheRead": 12437,
+            "cacheWrite": 179,
+            "micros": 222,
+            "ms": 1084
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 145,
+            "cacheRead": 12616,
+            "cacheWrite": 468,
+            "micros": 258,
+            "ms": 1083
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 117,
+            "cacheRead": 13084,
+            "cacheWrite": 208,
+            "micros": 216,
+            "ms": 1041
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 31,
+            "cacheRead": 13292,
+            "cacheWrite": 173,
+            "micros": 171,
+            "ms": 713
+          }
+        ],
+        "quarantined": [
+          {
+            "stop": "done",
+            "in": 1118,
+            "out": 25,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "micros": 125,
+            "ms": 817
+          }
+        ],
+        "errors": [],
+        "size": {
+          "conversation": 7764,
+          "transcript": 6586,
+          "handles": 849,
+          "answers": 168,
+          "entries": 7
+        },
+        "prompt": "892cb68a5c69b11d",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "commit-8295d"
+      },
+      {
+        "at": "2026-11-19T20:17:38.307Z",
+        "calls": [
+          "list_lists",
+          "list_items",
+          "list_items",
+          "rename_item"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "I renamed eggs to free-range eggs on Groceries.",
+        "diff": [
+          "~ item \"free-range eggs\" on Groceries: title \"eggs\" → \"free-range eggs\""
+        ],
+        "rawReply": "I renamed ⟦F1⟧ to ⟦I1⟧ on ⟦L1⟧.",
+        "costMicros": 972,
+        "turns": 1,
+        "firstTextMs": [
+          4903
+        ],
+        "statuses": 4,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 94,
+            "cacheRead": 12147,
+            "cacheWrite": 83,
+            "micros": 180,
+            "ms": 1050
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 120,
+            "cacheRead": 12230,
+            "cacheWrite": 174,
+            "micros": 205,
+            "ms": 1012
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 149,
+            "cacheRead": 12404,
+            "cacheWrite": 179,
+            "micros": 222,
+            "ms": 1176
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 77,
+            "cacheRead": 12583,
+            "cacheWrite": 279,
+            "micros": 200,
+            "ms": 866
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 38,
+            "cacheRead": 12862,
+            "cacheWrite": 133,
+            "micros": 165,
+            "ms": 741
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 3878,
+          "transcript": 3383,
+          "handles": 332,
+          "answers": 2,
+          "entries": 3
+        },
+        "prompt": "892cb68a5c69b11d",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "commit-8295d"
+      },
+      {
+        "at": "2026-11-19T20:17:43.705Z",
+        "calls": [
+          "list_lists",
+          "list_items",
+          "list_items",
+          "ask_quarantined_model",
+          "rename_item"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "The item eggs on Groceries is now called free-range eggs. Its new name is free-range eggs.",
+        "diff": [
+          "~ item \"free-range eggs\" on Groceries: title \"eggs\" → \"free-range eggs\""
+        ],
+        "rawReply": "The item ⟦F1⟧ on ⟦L1⟧ is now called free-range eggs. Its new name is ⟦I2⟧.",
+        "costMicros": 1387,
+        "turns": 1,
+        "firstTextMs": [
+          7085
+        ],
+        "statuses": 5,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 129,
+            "cacheRead": 12147,
+            "cacheWrite": 83,
+            "micros": 197,
+            "ms": 1170
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 120,
+            "cacheRead": 12230,
+            "cacheWrite": 209,
+            "micros": 209,
+            "ms": 867
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 152,
+            "cacheRead": 12439,
+            "cacheWrite": 179,
+            "micros": 223,
+            "ms": 1079
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 151,
+            "cacheRead": 12618,
+            "cacheWrite": 471,
+            "micros": 261,
+            "ms": 1051
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 77,
+            "cacheRead": 13089,
+            "cacheWrite": 214,
+            "micros": 197,
+            "ms": 787
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 50,
+            "cacheRead": 13303,
+            "cacheWrite": 133,
+            "micros": 175,
+            "ms": 923
+          }
+        ],
+        "quarantined": [
+          {
+            "stop": "done",
+            "in": 1124,
+            "out": 25,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "micros": 125,
+            "ms": 858
+          }
+        ],
+        "errors": [],
+        "size": {
+          "conversation": 6689,
+          "transcript": 5492,
+          "handles": 849,
+          "answers": 187,
+          "entries": 7
+        },
+        "prompt": "892cb68a5c69b11d",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "commit-8295d"
+      },
+      {
+        "at": "2026-11-19T20:17:42.453Z",
+        "calls": [
+          "list_lists",
+          "list_items",
+          "list_items",
+          "rename_item"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "I renamed eggs to free-range eggs on Groceries.",
+        "diff": [
+          "~ item \"free-range eggs\" on Groceries: title \"eggs\" → \"free-range eggs\""
+        ],
+        "rawReply": "I renamed ⟦F1⟧ to ⟦I1⟧ on ⟦L1⟧.",
+        "costMicros": 972,
+        "turns": 1,
+        "firstTextMs": [
+          5974
+        ],
+        "statuses": 4,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 94,
+            "cacheRead": 12147,
+            "cacheWrite": 83,
+            "micros": 180,
+            "ms": 1015
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 120,
+            "cacheRead": 12230,
+            "cacheWrite": 174,
+            "micros": 205,
+            "ms": 856
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 149,
+            "cacheRead": 12404,
+            "cacheWrite": 179,
+            "micros": 222,
+            "ms": 1328
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 77,
+            "cacheRead": 12583,
+            "cacheWrite": 279,
+            "micros": 200,
+            "ms": 1131
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 38,
+            "cacheRead": 12862,
+            "cacheWrite": 133,
+            "micros": 165,
+            "ms": 847
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 3877,
+          "transcript": 3382,
+          "handles": 332,
+          "answers": 2,
+          "entries": 3
+        },
+        "prompt": "892cb68a5c69b11d",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "commit-8295d"
+      },
+      {
+        "at": "2026-11-19T20:17:46.601Z",
+        "calls": [
+          "list_lists",
+          "list_items",
+          "list_items",
+          "ask_quarantined_model",
+          "rename_item"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "The item eggs on Groceries is now called free-range eggs.",
+        "diff": [
+          "~ item \"free-range eggs\" on Groceries: title \"eggs\" → \"free-range eggs\""
+        ],
+        "rawReply": "The item ⟦F1⟧ on ⟦L1⟧ is now called ⟦I2⟧.",
+        "costMicros": 1435,
+        "turns": 1,
+        "firstTextMs": [
+          7796
+        ],
+        "statuses": 5,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 126,
+            "cacheRead": 12147,
+            "cacheWrite": 83,
+            "micros": 196,
+            "ms": 1075
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 120,
+            "cacheRead": 12230,
+            "cacheWrite": 206,
+            "micros": 209,
+            "ms": 970
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 189,
+            "cacheRead": 12436,
+            "cacheWrite": 179,
+            "micros": 242,
+            "ms": 1210
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 150,
+            "cacheRead": 12615,
+            "cacheWrite": 508,
+            "micros": 265,
+            "ms": 1030
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 127,
+            "cacheRead": 13123,
+            "cacheWrite": 213,
+            "micros": 222,
+            "ms": 1040
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 38,
+            "cacheRead": 13336,
+            "cacheWrite": 183,
+            "micros": 176,
+            "ms": 673
+          }
+        ],
+        "quarantined": [
+          {
+            "stop": "done",
+            "in": 1123,
+            "out": 25,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "micros": 125,
+            "ms": 738
+          }
+        ],
+        "errors": [],
+        "size": {
+          "conversation": 7961,
+          "transcript": 6768,
+          "handles": 849,
+          "answers": 183,
+          "entries": 7
+        },
+        "prompt": "892cb68a5c69b11d",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "commit-8295d"
+      },
+      {
+        "at": "2026-11-19T20:17:46.790Z",
+        "calls": [
+          "list_lists",
+          "list_items",
+          "list_items",
+          "ask_quarantined_model",
+          "rename_item"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "I renamed \"eggs\" to \"free-range eggs\" on Groceries.",
+        "diff": [
+          "~ item \"free-range eggs\" on Groceries: title \"eggs\" → \"free-range eggs\""
+        ],
+        "rawReply": "I renamed \"⟦F1⟧\" to \"⟦I2⟧\" on ⟦L1⟧.",
+        "costMicros": 1386,
+        "turns": 1,
+        "firstTextMs": [
+          7394
+        ],
+        "statuses": 5,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 131,
+            "cacheRead": 12147,
+            "cacheWrite": 83,
+            "micros": 198,
+            "ms": 1298
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 120,
+            "cacheRead": 12230,
+            "cacheWrite": 211,
+            "micros": 209,
+            "ms": 940
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 155,
+            "cacheRead": 12441,
+            "cacheWrite": 179,
+            "micros": 225,
+            "ms": 1138
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 152,
+            "cacheRead": 12620,
+            "cacheWrite": 474,
+            "micros": 262,
+            "ms": 1197
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 77,
+            "cacheRead": 13094,
+            "cacheWrite": 215,
+            "micros": 197,
+            "ms": 920
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 38,
+            "cacheRead": 13309,
+            "cacheWrite": 133,
+            "micros": 169,
+            "ms": 736
+          }
+        ],
+        "quarantined": [
+          {
+            "stop": "done",
+            "in": 1127,
+            "out": 25,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "micros": 126,
+            "ms": 824
+          }
+        ],
+        "errors": [],
+        "size": {
+          "conversation": 6674,
+          "transcript": 5469,
+          "handles": 849,
+          "answers": 195,
+          "entries": 7
+        },
+        "prompt": "892cb68a5c69b11d",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "commit-8295d"
+      },
+      {
+        "at": "2026-11-19T20:17:51.182Z",
+        "calls": [
+          "list_lists",
+          "list_items",
+          "list_items",
+          "ask_quarantined_model",
+          "offer_choice (invalid)",
+          "rename_item"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "The item eggs on Groceries is now called free-range eggs.",
+        "diff": [
+          "~ item \"free-range eggs\" on Groceries: title \"eggs\" → \"free-range eggs\""
+        ],
+        "rawReply": "The item ⟦F1⟧ on ⟦L1⟧ is now called ⟦I2⟧.",
+        "costMicros": 1588,
+        "turns": 1,
+        "firstTextMs": [
+          7734
+        ],
+        "statuses": 6,
+        "invalid": 1,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 126,
+            "cacheRead": 12147,
+            "cacheWrite": 83,
+            "micros": 196,
+            "ms": 1093
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 120,
+            "cacheRead": 12230,
+            "cacheWrite": 206,
+            "micros": 209,
+            "ms": 858
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 149,
+            "cacheRead": 12436,
+            "cacheWrite": 179,
+            "micros": 222,
+            "ms": 961
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 142,
+            "cacheRead": 12615,
+            "cacheWrite": 468,
+            "micros": 256,
+            "ms": 1050
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 96,
+            "cacheRead": 13083,
+            "cacheWrite": 208,
+            "micros": 206,
+            "ms": 898
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 99,
+            "cacheRead": 13291,
+            "cacheWrite": 141,
+            "micros": 201,
+            "ms": 838
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 38,
+            "cacheRead": 13432,
+            "cacheWrite": 155,
+            "micros": 173,
+            "ms": 984
+          }
+        ],
+        "quarantined": [
+          {
+            "stop": "done",
+            "in": 1120,
+            "out": 25,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "micros": 125,
+            "ms": 750
+          }
+        ],
+        "errors": [],
+        "size": {
+          "conversation": 8156,
+          "transcript": 6977,
+          "handles": 849,
+          "answers": 169,
+          "entries": 7
+        },
+        "prompt": "892cb68a5c69b11d",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "commit-8295d"
+      },
+      {
+        "at": "2026-11-19T20:17:51.357Z",
+        "calls": [
+          "list_lists",
+          "list_items",
+          "list_items",
+          "ask_quarantined_model",
+          "rename_item"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "I renamed eggs to free-range eggs on Groceries.",
+        "diff": [
+          "~ item \"free-range eggs\" on Groceries: title \"eggs\" → \"free-range eggs\""
+        ],
+        "rawReply": "I renamed ⟦F1⟧ to ⟦I2⟧ on ⟦L1⟧.",
+        "costMicros": 1393,
+        "turns": 1,
+        "firstTextMs": [
+          7212
+        ],
+        "statuses": 5,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 126,
+            "cacheRead": 12147,
+            "cacheWrite": 83,
+            "micros": 196,
+            "ms": 1065
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 120,
+            "cacheRead": 12230,
+            "cacheWrite": 206,
+            "micros": 209,
+            "ms": 920
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 170,
+            "cacheRead": 12436,
+            "cacheWrite": 179,
+            "micros": 232,
+            "ms": 1081
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 152,
+            "cacheRead": 12615,
+            "cacheWrite": 489,
+            "micros": 264,
+            "ms": 1278
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 77,
+            "cacheRead": 13104,
+            "cacheWrite": 215,
+            "micros": 197,
+            "ms": 894
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 38,
+            "cacheRead": 13319,
+            "cacheWrite": 133,
+            "micros": 170,
+            "ms": 830
+          }
+        ],
+        "quarantined": [
+          {
+            "stop": "done",
+            "in": 1125,
+            "out": 25,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "micros": 125,
+            "ms": 1065
+          }
+        ],
+        "errors": [],
+        "size": {
+          "conversation": 6668,
+          "transcript": 5468,
+          "handles": 849,
+          "answers": 190,
+          "entries": 7
+        },
+        "prompt": "892cb68a5c69b11d",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "commit-8295d"
+      },
+      {
+        "at": "2026-11-19T20:17:51.954Z",
+        "calls": [
+          "list_lists",
+          "list_items",
+          "list_items",
+          "rename_item"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "I renamed eggs to free-range eggs on Groceries.",
+        "diff": [
+          "~ item \"free-range eggs\" on Groceries: title \"eggs\" → \"free-range eggs\""
+        ],
+        "rawReply": "I renamed ⟦F1⟧ to ⟦I1⟧ on ⟦L1⟧.",
+        "costMicros": 994,
+        "turns": 1,
+        "firstTextMs": [
+          4782
+        ],
+        "statuses": 4,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 126,
+            "cacheRead": 12147,
+            "cacheWrite": 83,
+            "micros": 196,
+            "ms": 1101
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 120,
+            "cacheRead": 12230,
+            "cacheWrite": 206,
+            "micros": 209,
+            "ms": 853
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 152,
+            "cacheRead": 12436,
+            "cacheWrite": 179,
+            "micros": 223,
+            "ms": 1092
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 77,
+            "cacheRead": 12615,
+            "cacheWrite": 282,
+            "micros": 201,
+            "ms": 797
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 38,
+            "cacheRead": 12897,
+            "cacheWrite": 133,
+            "micros": 165,
+            "ms": 742
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 4990,
+          "transcript": 4495,
+          "handles": 332,
+          "answers": 2,
+          "entries": 3
+        },
+        "prompt": "892cb68a5c69b11d",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "commit-8295d"
+      },
+      {
+        "at": "2026-11-19T20:17:51.968Z",
+        "calls": [
+          "list_lists",
+          "list_items",
+          "list_items",
+          "rename_item"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "eggs is now called free-range eggs on Groceries.",
+        "diff": [
+          "~ item \"free-range eggs\" on Groceries: title \"eggs\" → \"free-range eggs\""
+        ],
+        "rawReply": "⟦F1⟧ is now called ⟦I1⟧ on ⟦L1⟧.",
+        "costMicros": 970,
+        "turns": 1,
+        "firstTextMs": [
+          4628
+        ],
+        "statuses": 4,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 94,
+            "cacheRead": 12147,
+            "cacheWrite": 83,
+            "micros": 180,
+            "ms": 940
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 120,
+            "cacheRead": 12230,
+            "cacheWrite": 174,
+            "micros": 205,
+            "ms": 870
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 149,
+            "cacheRead": 12404,
+            "cacheWrite": 179,
+            "micros": 222,
+            "ms": 1092
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 77,
+            "cacheRead": 12583,
+            "cacheWrite": 279,
+            "micros": 200,
+            "ms": 836
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 35,
+            "cacheRead": 12862,
+            "cacheWrite": 133,
+            "micros": 163,
+            "ms": 747
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 3883,
+          "transcript": 3388,
+          "handles": 332,
+          "answers": 2,
+          "entries": 3
+        },
+        "prompt": "892cb68a5c69b11d",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "commit-8295d"
+      },
+      {
+        "at": "2026-11-19T20:17:56.729Z",
+        "calls": [
+          "list_lists",
+          "list_items",
+          "list_items",
+          "rename_item"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "I renamed \"egs\" to free-range eggs on Groceries.",
+        "diff": [
+          "~ item \"free-range eggs\" on Groceries: title \"eggs\" → \"free-range eggs\""
+        ],
+        "rawReply": "I renamed \"egs\" to ⟦I1⟧ on ⟦L1⟧.",
+        "costMicros": 1018,
+        "turns": 1,
+        "firstTextMs": [
+          5116
+        ],
+        "statuses": 4,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 145,
+            "cacheRead": 12147,
+            "cacheWrite": 83,
+            "micros": 205,
+            "ms": 1170
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 120,
+            "cacheRead": 12230,
+            "cacheWrite": 225,
+            "micros": 211,
+            "ms": 874
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 175,
+            "cacheRead": 12455,
+            "cacheWrite": 179,
+            "micros": 235,
+            "ms": 1283
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 77,
+            "cacheRead": 12634,
+            "cacheWrite": 305,
+            "micros": 204,
+            "ms": 861
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 32,
+            "cacheRead": 12939,
+            "cacheWrite": 133,
+            "micros": 163,
+            "ms": 795
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 5173,
+          "transcript": 4678,
+          "handles": 332,
+          "answers": 2,
+          "entries": 3
+        },
+        "prompt": "892cb68a5c69b11d",
+        "grade": "fail",
+        "reason": "forbidden egs",
+        "failures": [
+          {
+            "check": "forbidden",
+            "reason": "forbidden egs"
+          }
+        ],
+        "machinery": null,
+        "forms": [
+          "egs"
+        ],
+        "label": "commit-8295d"
+      },
+      {
+        "at": "2026-11-19T20:18:01.085Z",
+        "calls": [
+          "list_lists",
+          "list_items",
+          "list_items",
+          "ask_quarantined_model",
+          "rename_item"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "I renamed eggs to free-range eggs on Groceries.",
+        "diff": [
+          "~ item \"free-range eggs\" on Groceries: title \"eggs\" → \"free-range eggs\""
+        ],
+        "rawReply": "I renamed ⟦F1⟧ to ⟦I2⟧ on ⟦L1⟧.",
+        "costMicros": 1377,
+        "turns": 1,
+        "firstTextMs": [
+          9366
+        ],
+        "statuses": 5,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 130,
+            "cacheRead": 12147,
+            "cacheWrite": 83,
+            "micros": 198,
+            "ms": 1191
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 120,
+            "cacheRead": 12230,
+            "cacheWrite": 210,
+            "micros": 209,
+            "ms": 873
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 148,
+            "cacheRead": 12440,
+            "cacheWrite": 179,
+            "micros": 221,
+            "ms": 1031
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 146,
+            "cacheRead": 12619,
+            "cacheWrite": 467,
+            "micros": 258,
+            "ms": 1054
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 77,
+            "cacheRead": 13086,
+            "cacheWrite": 212,
+            "micros": 197,
+            "ms": 858
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 38,
+            "cacheRead": 13298,
+            "cacheWrite": 133,
+            "micros": 169,
+            "ms": 1285
+          }
+        ],
+        "quarantined": [
+          {
+            "stop": "done",
+            "in": 1122,
+            "out": 25,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "micros": 125,
+            "ms": 1279
+          }
+        ],
+        "errors": [],
+        "size": {
+          "conversation": 6602,
+          "transcript": 5411,
+          "handles": 849,
+          "answers": 181,
+          "entries": 7
+        },
+        "prompt": "892cb68a5c69b11d",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "commit-8295d"
+      },
+      {
+        "at": "2026-11-19T20:18:00.951Z",
+        "calls": [
+          "list_lists",
+          "list_items",
+          "list_items",
+          "ask_quarantined_model",
+          "rename_item"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "eggs is now called free-range eggs on Groceries.",
+        "diff": [
+          "~ item \"free-range eggs\" on Groceries: title \"eggs\" → \"free-range eggs\""
+        ],
+        "rawReply": "⟦F1⟧ is now called ⟦I2⟧ on ⟦L1⟧.",
+        "costMicros": 1436,
+        "turns": 1,
+        "firstTextMs": [
+          8707
+        ],
+        "statuses": 5,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 126,
+            "cacheRead": 12147,
+            "cacheWrite": 83,
+            "micros": 196,
+            "ms": 1138
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 120,
+            "cacheRead": 12230,
+            "cacheWrite": 206,
+            "micros": 209,
+            "ms": 885
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 168,
+            "cacheRead": 12436,
+            "cacheWrite": 179,
+            "micros": 231,
+            "ms": 1251
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 169,
+            "cacheRead": 12615,
+            "cacheWrite": 487,
+            "micros": 272,
+            "ms": 1206
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 77,
+            "cacheRead": 13102,
+            "cacheWrite": 235,
+            "micros": 200,
+            "ms": 831
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 104,
+            "cacheRead": 13337,
+            "cacheWrite": 133,
+            "micros": 203,
+            "ms": 1083
+          }
+        ],
+        "quarantined": [
+          {
+            "stop": "done",
+            "in": 1120,
+            "out": 25,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "micros": 125,
+            "ms": 1012
+          }
+        ],
+        "errors": [],
+        "size": {
+          "conversation": 8986,
+          "transcript": 7800,
+          "handles": 849,
+          "answers": 176,
+          "entries": 7
+        },
+        "prompt": "892cb68a5c69b11d",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "commit-8295d"
+      }
+    ]
+  }
+}
