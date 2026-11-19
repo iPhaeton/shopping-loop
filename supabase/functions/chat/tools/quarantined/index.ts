@@ -36,6 +36,9 @@ import type { CheckedAnswer, RefusedAnswer, Reread, ShownRow } from './types.ts'
  *   either.
  * - **Every row shown is marked** (design point 4), and so are `A` and the `T`s: what the answer left
  *   out was decided by the same text as what it gave.
+ * - **One thing per call** (task 43, issue 11 of `docs/chat-known-issues.md`): `rows` mixes the rows of
+ *   every part of a question. "Which list is Birthday, and which items name alcohol?" got "no alcohol"
+ *   with Birthday as its row, and the main model, which reads only the rows, offered to bin Birthday.
  *
  * The call goes through the turn's own accounting (`ToolContext.quarantinedModel`, design point 9).
  * **Never log** the rows, the question, the answer or the row texts, except through `CHAT_VERBOSE` on
@@ -58,7 +61,10 @@ export const askQuarantinedModel: Tool<{ question: string; rows: string[] }> = {
       "in the user's language; a handle in it must be one of `rows`. Returns { answer, rows, texts, " +
       'missing }: `answer` holds the handle of the answer, to write in a reply to show the answer to ' +
       'the user. `rows` holds the handles of the rows that answer the question, such as the rows that ' +
-      'match. `texts` is [{ row, text }]: a new text the question asked for, for one row, such as a ' +
+      'match. Ask one thing per call: `rows` gathers the rows for every part of a question, and nothing ' +
+      'says which part a row answers. To check a condition, ask ' +
+      'only the condition and pass only the rows it is about: no rows back means the condition is not ' +
+      'met. `texts` is [{ row, text }]: a new text the question asked for, for one row, such as a ' +
       'corrected or translated title; `text` holds its handle, to pass to a write tool as a title or a ' +
       'name. `missing` holds the rows the user can no longer see.',
     inputSchema: {
