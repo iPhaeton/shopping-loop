@@ -5,7 +5,7 @@ type: constraint
 status: current
 tags: [chat, eval]
 sources: [ai/tasks/41-chat-eval-store/description-step-5.md, ai/tasks/41-chat-eval-store/description-step-4.md, ai/tasks/41-chat-eval-store/description-step-3.md, docs/chat-eval.md, scripts/chat-eval/history.mjs, ai/tasks/41-chat-eval-store/description-step-1.md, ai/tasks/41-chat-eval-store/description-step-2.md, ai/suggestions/chat-eval-comparable-runs.md]
-last_verified: 2026-11-15
+last_verified: 2026-11-19
 verify: grep -q 'export function recordsOn' scripts/chat-eval/report.mjs && grep -q 'recordsOn(' scripts/chat-eval/compare.mjs && grep -q 'export function fisher' scripts/chat-eval/stats.mjs && grep -q 'code = null' scripts/chat-eval/report.mjs && grep -q 'export function codeHashOf' scripts/chat-eval/store.mjs && grep -q 'codeHashOf' scripts/chat-eval/history.mjs && grep -q 'export function reportOf' scripts/chat-eval/report.mjs && grep -q 'export function versionOf' scripts/chat-eval/store.mjs && grep -q 'export function caseHash' scripts/chat-eval/store.mjs && grep -q 'export function regradeMismatch' scripts/chat-eval/store.mjs && grep -q 'export function regradedRecord' scripts/chat-eval/store.mjs && grep -q 'regradedRecord(' scripts/chat-eval/report.mjs
 related: [chat-eval-is-the-owners-paid-run]
 indexed: false
@@ -22,6 +22,15 @@ Task 41 (2026-11-14). The folder and what stayed in the old one are in
   tool calls with arguments as handles, `modelCalls` in `transcript.mjs`) and `answers`. So "tool
   arguments only in the verbose log" holds only for runs from before task 41. About 22 KB a line. A
   Ctrl-C loses at most the run in progress.
+- **Gotcha: a stored run's tool inputs are in `line.calls`, not `line.record.calls`.** `record.calls`
+  holds tool call names only (`["list_lists","list_items","ask_quarantined_model"]`, an " (invalid)"
+  suffix on refused ones); `line.calls` holds one array per model request, each call with its input as
+  handles (`{"name":"list_lists","input":{"bin":false,"query":"Groc","after":null}}`); `line.answers`
+  holds the quarantined model's answers (`handle`, `question`, `text`, `rows`, `texts`). On 2026-11-18
+  an agent read only `record.calls`, wrote that the run keeps no call's input, and it went into issue
+  14 of `docs/chat-known-issues.md` and the handles entry until corrected on 2026-11-19. `recordsOn`
+  (`report.mjs`) returns regraded records (`record` plus `label`), never `line.calls`: a script that
+  needs inputs reads the lines with `readStore` (`store.mjs`, `{ invocation, line }`).
 - **`versionOf`**: `code` (16-hex sha256 of path and content of every non-test `.ts` in
   `supabase/functions/chat` and `_shared`, via `chatFiles(root)`, which the restart check shares),
   `fixture` (hash of `PEOPLE` and `SEED`), `migrations` (applied list from
