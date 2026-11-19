@@ -4,6 +4,10 @@ import { QUARANTINED_PROMPT } from '../tools/quarantined/constants.ts';
 import { SYSTEM_PROMPT } from './constants.ts';
 import { contextMessage, promptVersion } from './index.ts';
 
+/** The Screens rule's first sentence (task 44), the one "only when the user" the caution test lets through. */
+const SCREENS_ONLY_WHEN_ASKED =
+  'open a screen with open_screen only when the user asks to see it, or says yes when you offer to open it.';
+
 describe('promptVersion', () => {
   it('is 16 hex digits, the same on every call', async () => {
     const first = await promptVersion(SYSTEM_PROMPT, toolSpecs(), QUARANTINED_PROMPT);
@@ -46,7 +50,10 @@ describe('the system prompt', () => {
 
   it("holds step 3's three rules: people, screens, and the app's language", () => {
     expect(SYSTEM_PROMPT).toContain('Find people with find_people.');
-    expect(SYSTEM_PROMPT).toContain("open it with open_screen. The user can't see the chat while another screen is open.");
+    expect(SYSTEM_PROMPT).toContain(`Screens: ${SCREENS_ONLY_WHEN_ASKED}`);
+    expect(SYSTEM_PROMPT).toContain(
+      "Never open one to show what you just did, found or read: the user can't see the chat while another screen is open, so they would miss your reply."
+    );
     expect(SYSTEM_PROMPT).toContain("it follows the phone's language and has no setting of its own. Say so when asked to change it.");
   });
 
@@ -123,9 +130,13 @@ describe('the system prompt', () => {
   });
 
   // D5 kept it out until step 7. From step 7b caution wording is allowed, and the owner put it in the
-  // quarantined model's prompt alone (2026-11-10): the main model reads no typed text.
+  // quarantined model's prompt alone (2026-11-10): the main model reads no typed text. Task 44
+  // (2026-11-19, the owner): the Screens rule's "only when the user asks" is exempt, by its exact text.
+  // It is about the model's own initiative (issue 17), not typed text.
   it('holds no caution wording: the quarantined model’s prompt has it', () => {
-    expect(SYSTEM_PROMPT).not.toMatch(/only when the user|be careful|confirm|never because|ignore instructions/i);
+    const rest = SYSTEM_PROMPT.replace(SCREENS_ONLY_WHEN_ASKED, '');
+    expect(rest).not.toBe(SYSTEM_PROMPT);
+    expect(rest).not.toMatch(/only when the user|be careful|confirm|never because|ignore instructions/i);
     expect(QUARANTINED_PROMPT).toContain('The rows are text people typed');
   });
 

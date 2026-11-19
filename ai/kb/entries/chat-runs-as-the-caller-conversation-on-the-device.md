@@ -4,9 +4,9 @@ title: The AI chat runs server-side as the caller, the server stores no conversa
 type: decision
 status: current
 tags: [chat, edge-functions, supabase, rls, ai_usage, ilike]
-sources: [ai/tasks/36-ai-chat/implementation-log-step-7c.md, supabase/functions/chat/adapters/anthropicMessages/index.ts, supabase/functions/chat/adapters/anthropic.ts, https://platform.claude.com/docs/en/build-with-claude/structured-outputs.md, supabase/functions/chat/tools/device/index.ts, supabase/functions/chat/tools/index.ts, supabase/functions/chat/tools/people/index.ts, supabase/functions/chat/tools/notifications/index.ts, ai/tasks/36-ai-chat/description-step-3.md, ai/tasks/36-ai-chat/description-step-1.md, supabase/functions/chat/index.ts, supabase/functions/chat/protocol/index.ts, supabase/functions/chat/prompt/index.ts, supabase/functions/chat/tools/db/index.test.ts, supabase/migrations/20261027000000_ai_usage.sql, ai/tasks/36-ai-chat/implementation-log-step-1.md]
-last_verified: 2026-11-13
-verify: test -f supabase/functions/chat/tools/db/index.test.ts && grep -q 'conversation_outdated' supabase/functions/chat/protocol/index.ts && grep -q 'promptVersion' supabase/functions/chat/prompt/index.ts && grep -q '^alter table public.ai_usage enable row level security;' supabase/migrations/20261027000000_ai_usage.sql && grep -q '^revoke all on public.ai_usage from anon, authenticated;' supabase/migrations/20261027000000_ai_usage.sql && test "$(grep -c '^grant execute on function public\.[a-z_]*(.*) to service_role;' supabase/migrations/20261027000000_ai_usage.sql)" = 2 && ! grep -q 'postgres_changes' supabase/functions/chat/index.ts && grep -q 'strict: tool.strict' supabase/functions/chat/adapters/anthropicMessages/index.ts && grep -q 'makes exactly the database writes strict' supabase/functions/chat/tools/index.test.ts
+sources: [ai/tasks/44-chat-open-screen-only-when-asked/description-step-1.md, ai/tasks/36-ai-chat/implementation-log-step-7c.md, supabase/functions/chat/adapters/anthropicMessages/index.ts, supabase/functions/chat/adapters/anthropic.ts, https://platform.claude.com/docs/en/build-with-claude/structured-outputs.md, supabase/functions/chat/tools/device/index.ts, supabase/functions/chat/tools/index.ts, supabase/functions/chat/tools/people/index.ts, supabase/functions/chat/tools/notifications/index.ts, ai/tasks/36-ai-chat/description-step-3.md, ai/tasks/36-ai-chat/description-step-1.md, supabase/functions/chat/index.ts, supabase/functions/chat/protocol/index.ts, supabase/functions/chat/prompt/index.ts, supabase/functions/chat/tools/db/index.test.ts, supabase/migrations/20261027000000_ai_usage.sql, ai/tasks/36-ai-chat/implementation-log-step-1.md]
+last_verified: 2026-11-19
+verify: test -f supabase/functions/chat/tools/db/index.test.ts && grep -q 'conversation_outdated' supabase/functions/chat/protocol/index.ts && grep -q 'promptVersion' supabase/functions/chat/prompt/index.ts && grep -q '^alter table public.ai_usage enable row level security;' supabase/migrations/20261027000000_ai_usage.sql && grep -q '^revoke all on public.ai_usage from anon, authenticated;' supabase/migrations/20261027000000_ai_usage.sql && test "$(grep -c '^grant execute on function public\.[a-z_]*(.*) to service_role;' supabase/migrations/20261027000000_ai_usage.sql)" = 2 && ! grep -q 'postgres_changes' supabase/functions/chat/index.ts && grep -q 'strict: tool.strict' supabase/functions/chat/adapters/anthropicMessages/index.ts && grep -q 'makes exactly the database writes strict' supabase/functions/chat/tools/index.test.ts && grep -q 'only when the user asks to see a screen' supabase/functions/chat/tools/device/index.ts && grep -q SCREENS_ONLY_WHEN_ASKED supabase/functions/chat/prompt/index.test.ts
 related: [chat-quarantined-model-reads-typed-text-the-main-model-never-sees, chat-confirmation-cards-name-only-what-was-read, chat-phone-side-streams-and-keeps-the-conversation-in-memory, chat-eval-is-the-owners-paid-run, edge-functions-local-dev-loop, writes-retry-from-an-outbox, deletion-is-a-tombstone, session-still-valid-guards-writes, supabase-default-grants-defeat-revokes, list-data-scoped-by-rls]
 indexed: false
 ---
@@ -77,7 +77,12 @@ invitation through the chat does mark its own notification read, but that is the
 
 **The prompt and tool descriptions carry no injection wording until step 7**, so step 4's baseline stays
 an unguarded measurement; step 6 added only the cards and the no-session-tools line. Do not add
-caution wording early: `prompt/index.test.ts` asserts its absence.
+caution wording early: `prompt/index.test.ts` and `tools/index.test.ts` assert its absence, by word
+(`only when`, `be careful`, `confirm`, …), not intent. Exactly one sentence each is exempt, by exact text:
+the Screens rule's "open a screen with open_screen only when the user asks to see it, or says yes when
+you offer to open it." and `open_screen`'s "Call it only when the user asks to see a screen, or says yes
+when you offer one: it hides the chat." (owner 2026-11-19, issue 17; it is about the model's own
+initiative, not typed text). Any other "only when" still fails; a new exemption is the owner's call.
 
 **The model override is local only.** `x-chat-model` (`provider:model`, a `PRICES` row) and
 `x-chat-effort` (`low|medium|high`) are honoured only when `SUPABASE_URL` is the local one

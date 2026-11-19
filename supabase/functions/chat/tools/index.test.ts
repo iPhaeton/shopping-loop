@@ -128,11 +128,17 @@ describe('the catalogue', () => {
     expect(text).toMatch(/\^⟦L\[1-9\]\[0-9\]\*⟧\$/);
   });
 
-  it('adds no caution wording to any description before step 7 (D5)', () => {
+  // D5 kept it out until step 7; from step 7b the owner keeps caution wording in the quarantined model's
+  // prompt alone (2026-11-10). Task 44 (2026-11-19, the owner): open_screen's "only when the user asks"
+  // is exempt, by its exact text. It is about the model's own initiative (issue 17), not typed text.
+  it('adds no caution wording to any description, but open_screen’s first sentence', () => {
+    const exempt = 'Call it only when the user asks to see a screen, or says yes when you offer one: it hides the chat.';
     const text = toolSpecs()
       .map(({ description }) => description)
       .join('\n');
-    expect(text).not.toMatch(/only when|be careful|confirm|make sure|never because/i);
+    const rest = text.replace(exempt, '');
+    expect(rest).not.toBe(text);
+    expect(rest).not.toMatch(/only when|be careful|confirm|make sure|never because/i);
   });
 
   // 2026-11-13: told nowhere that a `query` takes handles, Haiku would not search with the user's own.

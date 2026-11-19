@@ -1,5 +1,6 @@
 import { HandleMap } from '../handles/HandleMap.ts';
 import { resolve, runTool } from '../index.ts';
+import { openScreen } from './index.ts';
 
 const LIST = '0b6f6d3e-6a43-4a8c-9a59-1f1f6f1f6f1f';
 
@@ -47,6 +48,15 @@ describe('the device actions', () => {
     const ran = await call(name, input);
     expect(ran.result).toEqual(expect.objectContaining({ isError: true, content: expect.objectContaining({ error: 'invalid_input' }) }));
     expect('action' in ran && ran.action).toBeFalsy();
+  });
+});
+
+// Task 44, issue 17: a screen hides the chat, so the description says when to open one.
+describe('open_screen', () => {
+  it('is called only when the user asks to see a screen, or agrees to an offer', () => {
+    expect(openScreen.spec.description).toMatch(
+      /^Call it only when the user asks to see a screen, or says yes when you offer one: it hides the chat\. /
+    );
   });
 });
 

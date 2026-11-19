@@ -73,6 +73,13 @@ export const setSort = deviceTool<{
   }
 );
 
+/**
+ * Opens a screen on the phone, which hides the chat and its reply.
+ *
+ * - **Only when asked** (task 44, issue 17 of `docs/chat-known-issues.md`): 5 of about 7,000 stored eval runs opened a
+ *   screen nobody asked for, each to show what the turn had just done, found or read. The description's first sentence
+ *   and the system prompt's Screens rule both say "only".
+ */
 export const openScreen = deviceTool<{
   screen: (typeof SCREENS)[number];
   listId: string | null;
@@ -82,6 +89,7 @@ export const openScreen = deviceTool<{
     name: 'open_screen',
     strict: false,
     description:
+      'Call it only when the user asks to see a screen, or says yes when you offer one: it hides the chat. ' +
       "Opens a screen of the app on this phone: Lists, ListDetail (one list's items), Sharing (one " +
       "list's members and invitations), Account, Notifications or BlockedPeople. Returns { status: " +
       "'sent_to_device' }: the app opens it at once.",
