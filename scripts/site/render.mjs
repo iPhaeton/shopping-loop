@@ -11,7 +11,14 @@ import MarkdownIt from 'markdown-it';
 
 export const SUPPORT = 'support@shopping-loop.com';
 const SITE = 'ShoppingLoop';
+/**
+ * The one address search engines should index the site under. `www.` and `http:` redirect here, but
+ * Google had already indexed the `www.` pages and kept them as the originals until the pages named
+ * their own address.
+ */
 const ORIGIN = 'https://shopping-loop.com';
+/** The not-found page's address: written, but never linked to, indexed or listed in the sitemap. */
+const NOT_FOUND = '/404';
 
 /**
  * The app on the App Store. The home page's badge (`site/free/index.md`) links to the same product
@@ -228,11 +235,55 @@ function homeMeta(lead) {
 }
 
 /**
- * A whole HTML document around a page's body. `path` is the address it is served at, `lead` the
- * page's first paragraph. Every page carries the Smart App Banner: Safari on an iPhone shows a bar
- * above the page that opens the app, or its App Store page if it isn't installed.
+ * Each page's versions in every language, itself included, keyed by address: pages whose addresses
+ * differ only by the language folder (`/terms`, `/pl/terms`) are one page in two languages. A page
+ * with no translation (Support, the home page) is left out, as is the not-found page. `pages` holds
+ * `{ path, lang }` for every page; each group lists English first.
  */
-export function layout({ body, title, lang, path, lead = '' }) {
+export function translationsOf(pages) {
+  const groups = new Map();
+  for (const { path, lang } of pages) {
+    if (path === NOT_FOUND) continue;
+    const key = lang === 'en' ? path : path.slice(lang.length + 1) || '/';
+    groups.set(key, [...(groups.get(key) ?? []), { lang, path }]);
+  }
+  const byPath = new Map();
+  for (const group of groups.values()) {
+    if (group.length < 2) continue;
+    group.sort((a, b) => (a.lang === 'en' ? -1 : b.lang === 'en' ? 1 : a.lang.localeCompare(b.lang)));
+    for (const { path } of group) byPath.set(path, group);
+  }
+  return byPath;
+}
+
+/**
+ * The links that tell search engines which address to index a page under (`canonical`) and, for a
+ * translated page, where its other languages are (`hreflang`, English the default for any other
+ * language). Search engines want full addresses here. The not-found page gets none.
+ */
+function indexLinks(path, translations) {
+  if (path === NOT_FOUND) return '';
+  const links = [`  <link rel="canonical" href="${ORIGIN}${path}">`];
+  if (translations.length > 1) {
+    for (const { lang, path: other } of translations) {
+      links.push(`  <link rel="alternate" hreflang="${lang}" href="${ORIGIN}${other}">`);
+    }
+    const fallback = translations.find(({ lang }) => lang === 'en');
+    if (fallback) links.push(`  <link rel="alternate" hreflang="x-default" href="${ORIGIN}${fallback.path}">`);
+  }
+  return `${links.join('\n')}\n`;
+}
+
+/**
+ * A whole HTML document around a page's body. `path` is the address it is served at, `lead` the
+ * page's first paragraph, `translations` its entry from `translationsOf`. Every page carries the
+ * Smart App Banner: Safari on an iPhone shows a bar above the page that opens the app, or its App
+ * Store page if it isn't installed.
+ *
+ * @param {{ body: string, title: string, lang: string, path: string, lead?: string,
+ *   translations?: { lang: string, path: string }[] }} page
+ */
+export function layout({ body, title, lang, path, lead = '', translations = [] }) {
   const home = path === '/';
   const { main, other } = FOOTER[lang];
   const header = home
@@ -246,7 +297,7 @@ export function layout({ body, title, lang, path, lead = '' }) {
   <meta name="color-scheme" content="light dark">
   <meta name="apple-itunes-app" content="app-id=${APP_STORE_ID}">
 ${home ? homeMeta(lead) : ''}  <title>${home ? SITE : `${escapeHtml(title)} · ${SITE}`}</title>
-  <link rel="icon" type="image/png" href="/favicon.png">
+${indexLinks(path, translations)}  <link rel="icon" type="image/png" href="/favicon.png">
   <link rel="stylesheet" href="/style.css">
 </head>
 <body${home ? ' class="home"' : ''}>
@@ -263,12 +314,25 @@ ${home ? `    <p class="credit">${escapeHtml(APPLE_CREDIT)}</p>\n` : ''}  </foot
 }
 
 /**
+ * The sitemap Search Console reads: the full address of every page in `paths` but the not-found
+ * page's.
+ */
+export function sitemap(paths) {
+  const urls = paths.filter((path) => path !== NOT_FOUND).map((path) => `  <url><loc>${ORIGIN}${path}</loc></url>`);
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${urls.join('\n')}
+</urlset>
+`;
+}
+
+/**
  * What is wrong with the links between pages: each `/path` must be a page the build writes, and each
  * `/path#id` one of that page's heading ids. `pages` holds `{ path, ids, links }` for every page;
  * the not-found page (`/404`) is written but never linked to, so it is no target.
  */
 export function checkLinks(pages) {
-  const byPath = new Map(pages.filter((page) => page.path !== '/404').map((page) => [page.path, page]));
+  const byPath = new Map(pages.filter((page) => page.path !== NOT_FOUND).map((page) => [page.path, page]));
   const problems = [];
   for (const page of pages) {
     for (const href of page.links) {

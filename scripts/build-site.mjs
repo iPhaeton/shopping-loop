@@ -20,7 +20,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 
-import { checkLinks, findTodos, footerLinks, langOf, layout, renderPage, urlPathOf } from './site/render.mjs';
+import { checkLinks, findTodos, footerLinks, langOf, layout, renderPage, sitemap, translationsOf, urlPathOf } from './site/render.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -67,12 +67,17 @@ const pages = sources.map(({ file, markdown }) => {
 const problems = checkLinks(pages);
 if (problems.length) fail('Broken links between pages:', problems);
 
+const translations = translationsOf(pages);
+
 rmSync(OUT, { recursive: true, force: true });
 for (const page of pages) {
   const target = path.join(OUT, page.file.replace(/\.md$/, '.html'));
   mkdirSync(path.dirname(target), { recursive: true });
-  writeFileSync(target, layout({ body: page.html, title: page.title, lang: page.lang, path: page.path, lead: page.lead }));
+  const { html: body, title, lang, path: urlPath, lead } = page;
+  writeFileSync(target, layout({ body, title, lang, path: urlPath, lead, translations: translations.get(urlPath) ?? [] }));
 }
+// Every page's address, for Search Console (submitted there by hand, under Indexing → Sitemaps).
+writeFileSync(path.join(OUT, 'sitemap.xml'), sitemap(pages.map((page) => page.path)));
 // The stylesheet, and Apple's App Store badge exactly as Apple supplies it: the guidelines forbid changing it.
 for (const file of ['style.css', 'app-store-badge.svg']) {
   copyFileSync(path.join(ROOT, 'scripts/site', file), path.join(OUT, file));

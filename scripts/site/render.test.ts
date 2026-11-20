@@ -7,7 +7,9 @@ import {
   langOf,
   layout,
   renderPage,
+  sitemap,
   slug,
+  translationsOf,
   urlPathOf,
 } from './render.mjs';
 
@@ -143,10 +145,56 @@ describe('layout', () => {
   });
 
   it('loads nothing from another domain', () => {
-    const html = layout({ body: '<p>x</p>', title: 'Support', lang: 'en', path: '/support' });
-    expect(html).not.toMatch(/(src|href)="(https?:)?\/\//);
+    // The canonical and hreflang links must be full addresses, so the site's own is the one allowed.
+    const foreign = (html: string) =>
+      [...html.matchAll(/(?:src|href)="((?:https?:)?\/\/[^"]*)"/g)]
+        .map(([, url]) => url)
+        .filter((url) => !url.startsWith('https://shopping-loop.com/'));
+    const terms = layout({
+      body: '<p>x</p>',
+      title: 'Terms',
+      lang: 'en',
+      path: '/terms',
+      translations: [
+        { lang: 'en', path: '/terms' },
+        { lang: 'pl', path: '/pl/terms' },
+      ],
+    });
+    expect(foreign(terms)).toEqual([]);
     const home = layout({ body: '<p>x</p>', title: 'ShoppingLoop', lang: 'en', path: '/', lead: 'Lists.' });
-    expect(home).not.toMatch(/(src|href)="(https?:)?\/\//);
+    expect(foreign(home)).toEqual([]);
+    expect(foreign('<img src="//cdn.example/a.png"><a href="https://shopping-loop.com.evil.example/">')).toEqual([
+      '//cdn.example/a.png',
+      'https://shopping-loop.com.evil.example/',
+    ]);
+  });
+
+  it('names its own address as the one to index, on every page but the not-found page', () => {
+    expect(layout({ body: '<p>x</p>', title: 'ShoppingLoop', lang: 'en', path: '/', lead: 'Lists.' })).toContain(
+      '<link rel="canonical" href="https://shopping-loop.com/">',
+    );
+    expect(layout({ body: '<p>x</p>', title: 'Support', lang: 'en', path: '/support' })).toContain(
+      '<link rel="canonical" href="https://shopping-loop.com/support">',
+    );
+    const notFound = layout({ body: '<p>x</p>', title: 'Page not found', lang: 'en', path: '/404' });
+    expect(notFound).not.toContain('rel="canonical"');
+    expect(notFound).not.toContain('hreflang');
+  });
+
+  it('points a translated page at each of its languages, English the default', () => {
+    const translations = [
+      { lang: 'en', path: '/privacy' },
+      { lang: 'pl', path: '/pl/privacy' },
+    ];
+    const links = [
+      '  <link rel="alternate" hreflang="en" href="https://shopping-loop.com/privacy">',
+      '  <link rel="alternate" hreflang="pl" href="https://shopping-loop.com/pl/privacy">',
+      '  <link rel="alternate" hreflang="x-default" href="https://shopping-loop.com/privacy">',
+    ].join('\n');
+    const polish = layout({ body: '<p>x</p>', title: 'Polityka prywatności', lang: 'pl', path: '/pl/privacy', translations });
+    expect(polish).toContain(`<link rel="canonical" href="https://shopping-loop.com/pl/privacy">\n${links}\n`);
+    expect(layout({ body: '<p>x</p>', title: 'Privacy Policy', lang: 'en', path: '/privacy', translations })).toContain(links);
+    expect(layout({ body: '<p>x</p>', title: 'Support', lang: 'en', path: '/support' })).not.toContain('hreflang');
   });
 
   it("puts Safari's App Store banner on every page", () => {
@@ -170,6 +218,55 @@ describe('layout', () => {
     const home = layout({ body: '<p>x</p>', title: 'ShoppingLoop', lang: 'en', path: '/', lead: 'Lists.' });
     expect(home).toContain(`<p class="credit">${APPLE_CREDIT}</p>`);
     expect(layout({ body: '<p>x</p>', title: 'Terms', lang: 'en', path: '/terms' })).not.toContain('Apple Inc.');
+  });
+});
+
+describe('translationsOf', () => {
+  it('pairs pages that differ only by the language folder, English first, and leaves single pages out', () => {
+    const translations = translationsOf([
+      { path: '/404', lang: 'en' },
+      { path: '/', lang: 'en' },
+      { path: '/pl/privacy', lang: 'pl' },
+      { path: '/pl/terms', lang: 'pl' },
+      { path: '/privacy', lang: 'en' },
+      { path: '/support', lang: 'en' },
+      { path: '/terms', lang: 'en' },
+    ]);
+    const privacy = [
+      { lang: 'en', path: '/privacy' },
+      { lang: 'pl', path: '/pl/privacy' },
+    ];
+    expect([...translations.keys()].sort()).toEqual(['/pl/privacy', '/pl/terms', '/privacy', '/terms']);
+    expect(translations.get('/privacy')).toEqual(privacy);
+    expect(translations.get('/pl/privacy')).toEqual(privacy);
+    expect(translations.get('/pl/terms')).toEqual([
+      { lang: 'en', path: '/terms' },
+      { lang: 'pl', path: '/pl/terms' },
+    ]);
+  });
+
+  it('pairs a translated home page with the home page', () => {
+    const translations = translationsOf([
+      { path: '/', lang: 'en' },
+      { path: '/pl/', lang: 'pl' },
+    ]);
+    expect(translations.get('/pl/')).toEqual([
+      { lang: 'en', path: '/' },
+      { lang: 'pl', path: '/pl/' },
+    ]);
+  });
+});
+
+describe('sitemap', () => {
+  it('lists every page by its full address, but the not-found page', () => {
+    expect(sitemap(['/404', '/', '/pl/terms', '/support'])).toBe(
+      '<?xml version="1.0" encoding="UTF-8"?>\n' +
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
+        '  <url><loc>https://shopping-loop.com/</loc></url>\n' +
+        '  <url><loc>https://shopping-loop.com/pl/terms</loc></url>\n' +
+        '  <url><loc>https://shopping-loop.com/support</loc></url>\n' +
+        '</urlset>\n',
+    );
   });
 });
 
