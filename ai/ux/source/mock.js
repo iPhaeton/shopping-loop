@@ -57,6 +57,11 @@ const ICON = {
   chat: '<path d="M6.5 4.5h11a3 3 0 0 1 3 3v7a3 3 0 0 1-3 3H11l-4.5 3.5v-3.5a3 3 0 0 1-3-3v-7a3 3 0 0 1 3-3z" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
   sparkle: '<path d="M11 3.5c.6 3.9 2.6 5.9 6.5 6.5-3.9.6-5.9 2.6-6.5 6.5-.6-3.9-2.6-5.9-6.5-6.5 3.9-.6 5.9-2.6 6.5-6.5z" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M18 15.5c.2 1.2.8 1.8 2 2-1.2.2-1.8.8-2 2-.2-1.2-.8-1.8-2-2 1.2-.2 1.8-.8 2-2z" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
   stop: '<rect x="7.5" y="7.5" width="9" height="9" rx="2" fill="CURRENT" stroke-width="2" stroke-linejoin="round"/>',
+  // New (task 46 step 1), same style: the composer's Microphone. Step 2 copies it into a MicIcon.
+  mic: '<rect x="9" y="3" width="6" height="11" rx="3" stroke-width="2"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
+  // The Microphone while listening (the owner: the icon changes while listening): a sound wave, five
+  // bars. Step 2 copies it into a WaveIcon.
+  wave: '<path d="M4 10v4M8 6.5v11M12 4v16M16 8v8M20 10.5v3" stroke-width="2" stroke-linecap="round"/>',
 };
 const icon = (name, color, size) =>
   `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="${color}">${ICON[name].replaceAll('CURRENT', color)}</svg>`;
@@ -1047,12 +1052,32 @@ function ChooseCard(e) {
 // line is a pill and more lines a rounded box, growing up to five lines of 17/23 text. The 44 round
 // button sits bottom-right, 3 in: send (`arrowUp`) in `primary`, `primaryDisabled` while the text is
 // blank; Stop (`stop`) in `primary` while a turn runs (`running`).
-function Composer({ text = '', placeholder = 'Ask about your lists', running = false }) {
-  const fill = running || text.trim() ? C.primary : C.primaryDisabled;
+// Task 46 step 1: `mic` adds the Microphone, 44 round, left of send, the row's 8 apart, so the text box
+// narrows by 52: idle, a 1 pt `outline` ring and the glyph 20 in `text`; while a turn runs, that faded to
+// 0.45 (IconButton's `disabled`); `listening`, filled `primary` with the glyph in `onPrimary` (`micLook`
+// 'alt': `error`/`onError`, for comparison only). While listening send is enabled, blank or not, and a
+// blank box shows `Listening…`.
+function Composer({ text = '', placeholder = 'Ask about your lists', running = false, mic = false, listening = false, micLook }) {
+  const fill = running || listening || text.trim() ? C.primary : C.primaryDisabled;
   const button = V({ width: 44, height: 44, borderRadius: 999, backgroundColor: fill, alignItems: 'center', justifyContent: 'center' },
     icon(running ? 'stop' : 'arrowUp', C.onPrimary, 20), 'ib send');
+  const [on, onInk] = micLook === 'alt' ? [C.error, C.onError] : [C.primary, C.onPrimary];
+  const micButton = !mic ? '' : V({ width: 44, height: 44, borderRadius: 999, alignItems: 'center', justifyContent: 'center', border: `1px solid ${listening ? on : C.outline}`, backgroundColor: listening ? on : 'transparent', ...(running ? { opacity: 0.45 } : {}) },
+    listening ? icon('wave', onInk, 20) : icon('mic', C.text, 20), 'ib mic');
+  const shown = text || (listening ? 'Listening…' : placeholder);
   return R({ ...barSurface(), borderRadius: 26, minHeight: 52, alignItems: 'flex-end', gap: 8, paddingLeft: 16, paddingRight: 3, paddingTop: 3, paddingBottom: 3 },
-    V({ flex: '1 1 0', paddingTop: 10.5, paddingBottom: 10.5 }, T({ ...CHAT_TEXT, color: text ? C.text : C.textMuted }, text || placeholder).replace('class="t"', 'class="t composer"')) + button, 'composerbar');
+    V({ flex: '1 1 0', paddingTop: 10.5, paddingBottom: 10.5 }, T({ ...CHAT_TEXT, color: text ? C.text : C.textMuted }, shown).replace('class="t"', 'class="t composer"')) + micButton + button, 'composerbar');
+}
+
+// Task 46 step 1: a voice failure, about the composer, not the conversation: one quiet line just above
+// it (15/21 `landHint`, the conversation's notes' ink), 4 in as the working line, 8 over the pill, left-
+// aligned and wrapping; `settings` puts a filled `sm` `Settings` pill beside it, centred on it: an
+// outline pill's ring (`outline`, made for the sky) vanishes on band 0's land, 1.67:1 by day and 1.01 by
+// night, where the filled one has 8.62 and 4.74. Gone at the next Microphone tap or keystroke (step 2).
+function VoiceNote({ text, settings }) {
+  return R({ alignItems: 'center', gap: 12, marginLeft: 20, marginRight: 20, paddingLeft: 4, marginBottom: 8 },
+    V({ flex: '1 1 0', minWidth: 0 }, quiet(text).replace('class="t"', 'class="t vnote"')) +
+    (settings ? PillButton({ label: 'Settings', variant: 'filled' }) : ''));
 }
 
 // The consent sheet (D9): what turning the assistant on means, before the first message. Its claims are
@@ -1105,7 +1130,9 @@ function ChatScreen(s) {
   const conversation = V({ flex: '1 1 0', overflow: 'hidden' },
     V({ position: 'absolute', top: 0, left: 0, right: 0, paddingLeft: 20, paddingRight: 20, paddingTop: 12, paddingBottom: 12, gap: 12 },
       (s.entries || []).map(ChatEntry).join(''), 'conv'), 'region');
-  const composer = V({ paddingTop: 8, paddingBottom: (s.keyboard ? KB_H : INSET_BOTTOM) + 8 }, Composer(s.composer || {}));
+  // Task 46: the Microphone is absent under the consent sheet (step 2's rule 1), so `chat-consent` is as before.
+  const composer = V({ paddingTop: 8, paddingBottom: (s.keyboard ? KB_H : INSET_BOTTOM) + 8 },
+    (s.voiceNote ? VoiceNote(s.voiceNote) : '') + Composer({ mic: !s.consent, listening: !!s.listening, micLook: s.micLook, ...(s.composer || {}) }));
   return V({ width: W, height: H, overflow: 'hidden', backgroundColor: ground.color },
     header + conversation + composer + (s.keyboard ? Keyboard() : '') + (s.consent ? ConsentSheet() : '') +
     StatusBar() + (s.keyboard ? '' : HomeIndicator()));
@@ -1492,6 +1519,28 @@ Object.assign(SCENES, {
   },
 });
 
+// Task 46 step 1: speaking to the chat. Every chat scene has the Microphone since (none under the
+// consent sheet); these add listening and the voice notes, each after the usual exchange.
+const VOICE = (more) => ({ screen: 'chat', end: true, entries: CHAT_EXCHANGE, ...more });
+const VOICE_NOTE = {
+  denied: "To speak a message, allow the microphone and speech recognition in Settings.",
+  nothing: 'Nothing was heard. Tap the microphone and speak.',
+  offline: 'Speech recognition needs an internet connection.',
+  web: "To speak a message, allow the microphone in your browser's settings for this site.",
+};
+Object.assign(SCENES, {
+  // Listening, before any words: the placeholder says so, and send is enabled.
+  'chat-screen-voice-listening': VOICE({ listening: true }),
+  // Listening after typing: "Add milk and" typed, " two bags of flour" heard, in one box, one ink.
+  'chat-screen-voice-joined': VOICE({ listening: true, composer: { text: 'Add milk and two bags of flour' } }),
+  'chat-screen-voice-denied': VOICE({ voiceNote: { text: VOICE_NOTE.denied, settings: true } }),
+  'chat-screen-voice-nothing': VOICE({ voiceNote: { text: VOICE_NOTE.nothing } }),
+  'chat-screen-voice-failed': VOICE({ voiceNote: { text: VOICE_NOTE.offline } }),
+  // Checks, not mockups: the listening Microphone in red, to compare; the longest note with no pill.
+  'check-chat-voice-listening-alt': VOICE({ listening: true, micLook: 'alt', composer: { text: 'Add milk and two bags of flour' } }),
+  'check-chat-voice-long-note': VOICE({ voiceNote: { text: VOICE_NOTE.web } }),
+});
+
 // ---------- Boot ----------
 (async () => {
   const tokens = await (await fetch('tokens.json')).json();
@@ -1589,6 +1638,9 @@ Object.assign(SCENES, {
     boxes: [...root.querySelectorAll('.rowsbox')].map((b) => ({ rect: rect(b), rows: b.scrollHeight, max: BOX_MAX, scrolls: b.scrollHeight > b.clientHeight })),
     wrapped: [...root.querySelectorAll('.card .wrapname')].map((e) => [e.textContent, Math.round(e.getBoundingClientRect().height / parseFloat(getComputedStyle(e).lineHeight))]),
     choices: [...root.querySelectorAll('.choice .t')].map((e) => lines(e, 22)),
+    // Task 46: the Microphone's rect, and a voice note's lines against its room.
+    mic: box(root.querySelector('.mic')),
+    voiceNote: lines(root.querySelector('.vnote'), 21),
   });
   const m = !q.get('measure') ? undefined : s.screen === 'chat' ? chatM() : ['notifications', 'blocked', 'sharing'].includes(s.screen) ? {
     cards: cardsOf(),

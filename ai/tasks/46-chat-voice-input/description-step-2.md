@@ -17,9 +17,9 @@ event names, which this description quotes from but does not replace; and
 ## What the user sees
 
 Chat's composer holds Microphone and Send. Tapping Microphone the first time, iOS asks for the microphone, then for speech
-recognition. Allowed, the Microphone turns active, the box shows "Listening…", and words appear as the user speaks, after
-anything already typed. Tapping Microphone again stops; the words stay, editable, and the user taps Send. Tapping Send
-while listening stops and sends what was heard. While the assistant answers, Microphone is disabled. A refusal, silence or
+recognition. Allowed, the Microphone fills and its glyph becomes a sound wave, the box shows "Listening…", and words
+appear as the user speaks, after anything already typed. Tapping Microphone again stops; the words stay, editable, and
+the user taps Send. Tapping Send while listening stops and sends what was heard. While the assistant answers, Microphone is disabled. A refusal, silence or
 a failure shows one quiet line above the composer.
 
 ## Install and native configuration
@@ -103,8 +103,10 @@ import it; tests mock it. It exposes, in names the implementer chooses:
 
 Nothing in `ChatProvider`'s protocol, the server, the prompt or `ai_usage` changes (D7). The composer may become a
 sub-component in `src/screens/ChatScreen/` if `index.tsx` grows; state and handlers go in hooks
-(`rule1-state`, `rule3-hook`), helpers in `utils.ts` (Rule 7). Add `MicIcon` from step 1's glyph to
-[src/components/icons/](../../../src/components/icons/).
+(`rule1-state`, `rule3-hook`), helpers in `utils.ts` (Rule 7). Add `MicIcon` and `WaveIcon` (listening) from step 1's
+glyphs to [src/components/icons/](../../../src/components/icons/). The Settings note's button is a filled `sm`
+`PillButton` (step 1: an outline one vanishes on band 0's land). Lower the composer placeholder's "Fits about"
+comment to step 1's figure, since the Microphone narrows the box.
 
 ## Web
 

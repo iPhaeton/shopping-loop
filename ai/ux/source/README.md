@@ -3,7 +3,7 @@
 Draws the PNGs in `ai/ux/primary/` from the app's own tokens, fonts and component geometry: Lists and List detail since
 task 24 step 1, Account and Sign in since task 25 step 1, Apple's sign-in button since task 26 step 1, and Sharing,
 Notifications and Blocked people since task 28 step 2, and the AI chat (Chat, its consent sheet, the floating chat
-button, Account's assistant card) since task 36 step 2. Task 20 step 6's harness for the Sharing mockups was lost, which
+button, Account's assistant card) since task 36 step 2, and the chat's Microphone since task 46 step 1. Task 20 step 6's harness for the Sharing mockups was lost, which
 is why this one lives in the repo; Sharing was ported back from `SharingScreen.tsx` and calibrated (below). The
 `sharing-screen-*` mockups the lost harness drew are not re-rendered from this one. Change a mockup by editing a scene and
 re-rendering, never by hand-editing a PNG.
@@ -31,7 +31,7 @@ ai/ux/source/render.sh <out-dir> <scene>...     # e.g. render.sh /tmp/m lists-sc
 | file | what |
 |---|---|
 | `mock.html` | `@font-face` for Nunito Sans 400/500/600 and Source Serif 4 400; `.v` = React Native's View defaults (flex column, `border-box`, no shrink) |
-| `mock.js` | the components (`Sky`, `ScreenSky`, `Horizon`, `Hillside`, `HorizonFooter`, `Landscape`, `SkyFill`, `Band`, `ListRow`, `ItemRow`, `AddBar`, `PillButton` (sm/md/lg; outline, filled, danger; tone danger; `ellipsis`), `IconButton` (`dot`, `disabled`), `SegmentedPicker` (regular/compact/small; card/surface track), `Card`, `TextField`, `ScreenHeader` (an optional element opposite Back), `ErrorBanner`, toggle, `EmptyState`, search field, sort buttons, coverage line, the Google G, `AppleButton`, `Avatar` (with the unread dot), `Spinner` (iOS's medium `ActivityIndicator`), Sharing's role `Badge` and half-width confirm, `NotificationCard`, `BlockedCard`, status bar, home indicator; task 36: `ChatButton` (the floating chat button), `Keyboard` (iOS's letter keyboard), `Switch` (Toggle's switch alone), `HillEdge`, `ChatEntry`, `Composer`, `ConsentSheet`; step 7c: `ChooseCard`, `RowsBox`), eight screens, `Framed` (Account's frame, shared by Notifications and Blocked people), and `SCENES`. Glyphs in `ICON`, `bell`, `person`, `chat`, `sparkle` (the chat's unpicked alternative), `stop` and `arrowRight` (a rename on a card) among them; a glyph may fill with its own colour through `CURRENT` |
+| `mock.js` | the components (`Sky`, `ScreenSky`, `Horizon`, `Hillside`, `HorizonFooter`, `Landscape`, `SkyFill`, `Band`, `ListRow`, `ItemRow`, `AddBar`, `PillButton` (sm/md/lg; outline, filled, danger; tone danger; `ellipsis`), `IconButton` (`dot`, `disabled`), `SegmentedPicker` (regular/compact/small; card/surface track), `Card`, `TextField`, `ScreenHeader` (an optional element opposite Back), `ErrorBanner`, toggle, `EmptyState`, search field, sort buttons, coverage line, the Google G, `AppleButton`, `Avatar` (with the unread dot), `Spinner` (iOS's medium `ActivityIndicator`), Sharing's role `Badge` and half-width confirm, `NotificationCard`, `BlockedCard`, status bar, home indicator; task 36: `ChatButton` (the floating chat button), `Keyboard` (iOS's letter keyboard), `Switch` (Toggle's switch alone), `HillEdge`, `ChatEntry`, `Composer`, `ConsentSheet`; step 7c: `ChooseCard`, `RowsBox`; task 46: `VoiceNote`), eight screens, `Framed` (Account's frame, shared by Notifications and Blocked people), and `SCENES`. Glyphs in `ICON`, `bell`, `person`, `chat`, `sparkle` (the chat's unpicked alternative), `stop`, `arrowRight` (a rename on a card), `mic` and `wave` (the Microphone at rest and listening, task 46) among them; a glyph may fill with its own colour through `CURRENT` |
 | `tokens.mjs` | writes `tokens.json`: both palettes plus `bandList` = `bandAt(palette, 0..63)` and `landHint` (SharingScreen's hint colour on band 0, by the app's `contrastRatio`) |
 | `render.sh` | the export above |
 | `offsets.py` | calibration: best (dx, dy) per region between a render and a simulator shot |
@@ -47,7 +47,8 @@ the content height. Chat reports the title's glyph extent, `New chat`, the conve
 composer and its line count, the user bubbles, the keyboard, the consent sheet and its lines, every pill, (step 6)
 each card, its names against their room and its note's lines, and (step 7c) each rows box (`boxes`: its rect, its
 rows' height against `BOX_MAX`, whether it scrolls), each text that wraps in full on a card (`wrapped`: text and
-lines), and each choose card row's lines (`choices`). Any scene
+lines), each choose card row's lines (`choices`), and (task 46) the Microphone's rect (`mic`) and a voice note's
+lines against its room (`voiceNote`). Any scene
 with `chat` adds `fab`: the chat button's rect (left, top, right, bottom) and what it covers (pills, round buttons,
 text); Account's adds the assistant sentence's lines. Read the title with `chrome-headless-shell --dump-dom`.
 
@@ -90,7 +91,11 @@ A scene is a plain object, keyed by `screen`:
   indicator drawn as `flashScrollIndicators` shows it. `newName` and `name` wrap in full as the last labelled row, so
   the two columns stay lined up. A title in `CONFIRM_KIND` may be a function of the count of the card's rows.
   `composer`: `{ text,
-  running }` (`running` turns send into Stop). `end` scrolls the conversation alone to its last entry, under the
+  running }` (`running` turns send into Stop and fades the Microphone). Task 46: the composer holds the Microphone
+  left of send on every chat scene but `consent` (it is absent under the sheet); `listening` fills it and swaps its
+  glyph for `wave`, and a blank box then shows `Listening…`; `voiceNote` (`{ text, settings }`) puts a voice failure's
+  quiet line above the composer, `settings` a filled `Settings` pill beside it; `micLook: 'alt'` draws the listening
+  Microphone red, for `check-chat-voice-listening-alt` only. `end` scrolls the conversation alone to its last entry, under the
   pinned header. `keyboard` draws `Keyboard` and collapses the header to its row. `consent` veils the screen in
   `skyTop` and lays the consent sheet over it.
 - An avatar's colour is its id's hash over the first three bands, as in the app; the harness has no ids, so the name
@@ -98,7 +103,9 @@ A scene is a plain object, keyed by `screen`:
   measurements, not mockups: never copy them into `ai/ux/primary/`. Step 7c's are `check-chat-confirm-busy` (every new
   kind's in-flight word, for the pill fits) and `check-chat-long-text` (texts at the 100-character cap, on a choose
   card and on two confirmation cards) and `check-chat-item-lists` (renames and deletes from several lists, a long list
-  name cut, a box scrolling with headings in it).
+  name cut, a box scrolling with headings in it). Task 46's are `check-chat-voice-listening-alt` (the listening
+  Microphone in red, the owner's rejected alternative) and `check-chat-voice-long-note` (the longest voice note with no
+  pill, for the fit at 375).
 
 Phone sizes, for `measure` (`w h inset insetBottom`): 17e 390 844 47 34 (the canvas); 18 Pro 402 874 62 34 (inset
 measured off task 24 step 3's shots, and again off task 20 step 6's: Back's top at 75 pt); 13 mini 375 812 50 34; SE 375
