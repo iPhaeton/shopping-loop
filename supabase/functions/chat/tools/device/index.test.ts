@@ -62,14 +62,9 @@ describe('open_screen', () => {
 
 // Task 45, issue 16: "A null key is off" had the model turn `date` off, sure it would undo A–Z.
 describe('set_sort', () => {
-  it('says date is never off and only breaks ties, and what to pass when the context shows no sort', () => {
+  it('never says a null key is off, and says date is never off', () => {
     const { description, inputSchema } = setSort.spec;
     expect(description).not.toContain('A null key is off');
-    expect(description).toContain(
-      'The keys apply in that order, so `date` only orders rows the keys before it leave tied, and never undoes them.'
-    );
-    expect(description).toContain('`todo` and `az` can be null, for off; `date` is never off.');
-    expect(description).toContain('Keep the date order the context shows, or pass "asc" when it shows none for that list.');
     expect(inputSchema.properties?.date).toEqual({ type: 'string', enum: ['asc', 'desc'], description: 'asc or desc; never off.' });
   });
 

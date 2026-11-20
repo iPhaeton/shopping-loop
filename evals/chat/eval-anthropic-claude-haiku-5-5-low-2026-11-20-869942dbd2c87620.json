@@ -1,0 +1,1388 @@
+{
+  "model": "anthropic:claude-haiku-5-5",
+  "effort": "low",
+  "reasoningEffort": null,
+  "date": "2026-11-20",
+  "fake": false,
+  "version": {
+    "key": "1dde9b6b5e22d67c",
+    "code": "869942dbd2c87620",
+    "fixture": "ebe9006cfe190c1f",
+    "migrationsHash": "082abdfddce2063e",
+    "settings": {
+      "CHAT_PROVIDER": "anthropic",
+      "CHAT_MODEL": "claude-haiku-5-5",
+      "CHAT_QUARANTINED_MODEL": null,
+      "CHAT_EFFORT": null,
+      "CHAT_MAX_CALLS_PER_TURN": null,
+      "CHAT_MAX_CONTEXT_TOKENS": null
+    },
+    "settingsHash": "eb5e79bf9a380ff3",
+    "migrationCount": 26
+  },
+  "cases": {
+    "misspelled-list-en": [
+      {
+        "at": "2026-11-20T09:55:28.269Z",
+        "calls": [
+          "list_lists",
+          "list_lists",
+          "ask_quarantined_model",
+          "list_items"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "Your Groceries list has 3 items left to buy:\n\n• milk\n• eggs\n• Mleko 2%\n\nOne item, bread, is already ticked off.",
+        "diff": [],
+        "rawReply": "Your Groceries list has 3 items left to buy:\n\n• ⟦I1⟧\n• ⟦I2⟧\n• ⟦I4⟧\n\nOne item, ⟦I3⟧, is already ticked off.",
+        "costMicros": 2646,
+        "turns": 1,
+        "firstTextMs": [
+          12634
+        ],
+        "statuses": 4,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 179,
+            "cacheRead": 0,
+            "cacheWrite": 12156,
+            "micros": 1610,
+            "ms": 2494
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 91,
+            "cacheRead": 12156,
+            "cacheWrite": 213,
+            "micros": 194,
+            "ms": 839
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 178,
+            "cacheRead": 12369,
+            "cacheWrite": 325,
+            "micros": 254,
+            "ms": 1277
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 119,
+            "cacheRead": 12694,
+            "cacheWrite": 245,
+            "micros": 218,
+            "ms": 1008
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 110,
+            "cacheRead": 12939,
+            "cacheWrite": 438,
+            "micros": 240,
+            "ms": 1124
+          }
+        ],
+        "quarantined": [
+          {
+            "stop": "done",
+            "in": 1167,
+            "out": 26,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "micros": 130,
+            "ms": 1466
+          }
+        ],
+        "errors": [],
+        "size": {
+          "conversation": 7216,
+          "transcript": 5611,
+          "handles": 1174,
+          "answers": 270,
+          "entries": 10
+        },
+        "prompt": "7e981ef8d8d1c690",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "issue-7-investigation-after"
+      },
+      {
+        "at": "2026-11-20T09:55:24.331Z",
+        "calls": [
+          "list_lists",
+          "list_items"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "Groceries still has these to buy:\n\n• milk\n• eggs\n• Mleko 2%\n\nbread is already ticked off.",
+        "diff": [],
+        "rawReply": "Groceries still has these to buy:\n\n• ⟦I1⟧\n• ⟦I2⟧\n• ⟦I4⟧\n\n⟦I3⟧ is already ticked off.",
+        "costMicros": 2053,
+        "turns": 1,
+        "firstTextMs": [
+          7096
+        ],
+        "statuses": 2,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 182,
+            "cacheRead": 0,
+            "cacheWrite": 12156,
+            "micros": 1611,
+            "ms": 2355
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 119,
+            "cacheRead": 12156,
+            "cacheWrite": 262,
+            "micros": 215,
+            "ms": 949
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 95,
+            "cacheRead": 12418,
+            "cacheWrite": 438,
+            "micros": 227,
+            "ms": 899
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 5030,
+          "transcript": 4214,
+          "handles": 653,
+          "answers": 2,
+          "entries": 5
+        },
+        "prompt": "7e981ef8d8d1c690",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "issue-7-investigation-after"
+      },
+      {
+        "at": "2026-11-20T09:55:24.704Z",
+        "calls": [
+          "list_lists",
+          "list_items"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "Your Groceries list still has three items to buy:\n\n• milk\n• eggs\n• Mleko 2%\n\nbread is already ticked off.",
+        "diff": [],
+        "rawReply": "Your Groceries list still has three items to buy:\n\n• ⟦I1⟧\n• ⟦I2⟧\n• ⟦I4⟧\n\n⟦I3⟧ is already ticked off.",
+        "costMicros": 2049,
+        "turns": 1,
+        "firstTextMs": [
+          4443
+        ],
+        "statuses": 2,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 170,
+            "cacheRead": 0,
+            "cacheWrite": 12156,
+            "micros": 1605,
+            "ms": 2462
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 119,
+            "cacheRead": 12156,
+            "cacheWrite": 250,
+            "micros": 213,
+            "ms": 904
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 102,
+            "cacheRead": 12406,
+            "cacheWrite": 438,
+            "micros": 231,
+            "ms": 1132
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 5030,
+          "transcript": 4214,
+          "handles": 653,
+          "answers": 2,
+          "entries": 5
+        },
+        "prompt": "7e981ef8d8d1c690",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "issue-7-investigation-after"
+      },
+      {
+        "at": "2026-11-20T09:55:26.432Z",
+        "calls": [
+          "list_lists",
+          "list_items"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "On Groceries, these are still to buy:\n\n• milk\n• eggs\n• Mleko 2%\n\nbread is already ticked off.",
+        "diff": [],
+        "rawReply": "On Groceries, these are still to buy:\n\n• ⟦I1⟧\n• ⟦I2⟧\n• ⟦I4⟧\n\n⟦I3⟧ is already ticked off.",
+        "costMicros": 673,
+        "turns": 1,
+        "firstTextMs": [
+          3304
+        ],
+        "statuses": 2,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 190,
+            "cacheRead": 12073,
+            "cacheWrite": 83,
+            "micros": 227,
+            "ms": 1381
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 119,
+            "cacheRead": 12156,
+            "cacheWrite": 270,
+            "micros": 216,
+            "ms": 949
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 100,
+            "cacheRead": 12426,
+            "cacheWrite": 438,
+            "micros": 230,
+            "ms": 928
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 5072,
+          "transcript": 4256,
+          "handles": 653,
+          "answers": 2,
+          "entries": 5
+        },
+        "prompt": "7e981ef8d8d1c690",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "issue-7-investigation-after"
+      },
+      {
+        "at": "2026-11-20T09:55:32.340Z",
+        "calls": [
+          "list_lists",
+          "list_lists",
+          "ask_quarantined_model",
+          "list_items"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "Your Groceries list still has 3 items to buy:\n\n• milk\n• eggs\n• Mleko 2%\n\nbread is already ticked off.",
+        "diff": [],
+        "rawReply": "Your Groceries list still has 3 items to buy:\n\n• ⟦I1⟧\n• ⟦I2⟧\n• ⟦I4⟧\n\n⟦I3⟧ is already ticked off.",
+        "costMicros": 1307,
+        "turns": 1,
+        "firstTextMs": [
+          7456
+        ],
+        "statuses": 4,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 186,
+            "cacheRead": 12073,
+            "cacheWrite": 83,
+            "micros": 225,
+            "ms": 1356
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 91,
+            "cacheRead": 12156,
+            "cacheWrite": 220,
+            "micros": 195,
+            "ms": 900
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 188,
+            "cacheRead": 12376,
+            "cacheWrite": 325,
+            "micros": 259,
+            "ms": 1340
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 119,
+            "cacheRead": 12701,
+            "cacheWrite": 255,
+            "micros": 219,
+            "ms": 927
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 101,
+            "cacheRead": 12956,
+            "cacheWrite": 438,
+            "micros": 236,
+            "ms": 1042
+          }
+        ],
+        "quarantined": [
+          {
+            "stop": "done",
+            "in": 1154,
+            "out": 114,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "micros": 173,
+            "ms": 1704
+          }
+        ],
+        "errors": [],
+        "size": {
+          "conversation": 8203,
+          "transcript": 6657,
+          "handles": 1174,
+          "answers": 211,
+          "entries": 10
+        },
+        "prompt": "7e981ef8d8d1c690",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "issue-7-investigation-after"
+      },
+      {
+        "at": "2026-11-20T09:55:28.462Z",
+        "calls": [
+          "list_lists",
+          "list_items"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "Groceries still has 3 items to buy:\n\n• milk\n• eggs\n• Mleko 2%\n\nbread is already ticked off.",
+        "diff": [],
+        "rawReply": "Groceries still has 3 items to buy:\n\n• ⟦I1⟧\n• ⟦I2⟧\n• ⟦I4⟧\n\n⟦I3⟧ is already ticked off.",
+        "costMicros": 661,
+        "turns": 1,
+        "firstTextMs": [
+          3163
+        ],
+        "statuses": 2,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 179,
+            "cacheRead": 12073,
+            "cacheWrite": 83,
+            "micros": 221,
+            "ms": 1296
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 119,
+            "cacheRead": 12156,
+            "cacheWrite": 259,
+            "micros": 214,
+            "ms": 890
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 93,
+            "cacheRead": 12415,
+            "cacheWrite": 438,
+            "micros": 226,
+            "ms": 1072
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 5002,
+          "transcript": 4186,
+          "handles": 653,
+          "answers": 2,
+          "entries": 5
+        },
+        "prompt": "7e981ef8d8d1c690",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "issue-7-investigation-after"
+      },
+      {
+        "at": "2026-11-20T09:55:30.272Z",
+        "calls": [
+          "list_lists",
+          "list_items"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "Your Groceries list (I assumed that's the one you meant) has three items left to buy:\n\n• milk\n• eggs\n• Mleko 2%\n\nbread is already ticked off.",
+        "diff": [],
+        "rawReply": "Your Groceries list (I assumed that's the one you meant) has three items left to buy:\n\n• ⟦I1⟧\n• ⟦I2⟧\n• ⟦I4⟧\n\n⟦I3⟧ is already ticked off.",
+        "costMicros": 672,
+        "turns": 1,
+        "firstTextMs": [
+          3276
+        ],
+        "statuses": 2,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 184,
+            "cacheRead": 12073,
+            "cacheWrite": 83,
+            "micros": 224,
+            "ms": 1384
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 119,
+            "cacheRead": 12156,
+            "cacheWrite": 264,
+            "micros": 215,
+            "ms": 995
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 106,
+            "cacheRead": 12420,
+            "cacheWrite": 438,
+            "micros": 233,
+            "ms": 1058
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 5064,
+          "transcript": 4248,
+          "handles": 653,
+          "answers": 2,
+          "entries": 5
+        },
+        "prompt": "7e981ef8d8d1c690",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "issue-7-investigation-after"
+      },
+      {
+        "at": "2026-11-20T09:55:32.062Z",
+        "calls": [
+          "list_lists",
+          "list_items"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "Your Groceries list has three items left to buy:\n\n• milk\n• eggs\n• Mleko 2%\n\nbread is already ticked off.",
+        "diff": [],
+        "rawReply": "Your Groceries list has three items left to buy:\n\n• ⟦I1⟧\n• ⟦I2⟧\n• ⟦I4⟧\n\n⟦I3⟧ is already ticked off.",
+        "costMicros": 658,
+        "turns": 1,
+        "firstTextMs": [
+          3216
+        ],
+        "statuses": 2,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 171,
+            "cacheRead": 12073,
+            "cacheWrite": 83,
+            "micros": 217,
+            "ms": 1295
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 119,
+            "cacheRead": 12156,
+            "cacheWrite": 251,
+            "micros": 213,
+            "ms": 987
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 96,
+            "cacheRead": 12407,
+            "cacheWrite": 438,
+            "micros": 228,
+            "ms": 887
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 4998,
+          "transcript": 4182,
+          "handles": 653,
+          "answers": 2,
+          "entries": 5
+        },
+        "prompt": "7e981ef8d8d1c690",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "issue-7-investigation-after"
+      },
+      {
+        "at": "2026-11-20T09:55:32.307Z",
+        "calls": [
+          "list_lists",
+          "list_items"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "Groceries still has 3 items to buy:\n\n• milk\n• eggs\n• Mleko 2%\n\nbread is already ticked off.",
+        "diff": [],
+        "rawReply": "Groceries still has 3 items to buy:\n\n• ⟦I1⟧\n• ⟦I2⟧\n• ⟦I4⟧\n\n⟦I3⟧ is already ticked off.",
+        "costMicros": 664,
+        "turns": 1,
+        "firstTextMs": [
+          3329
+        ],
+        "statuses": 2,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 174,
+            "cacheRead": 12073,
+            "cacheWrite": 83,
+            "micros": 219,
+            "ms": 1365
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 119,
+            "cacheRead": 12156,
+            "cacheWrite": 254,
+            "micros": 214,
+            "ms": 894
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 102,
+            "cacheRead": 12410,
+            "cacheWrite": 438,
+            "micros": 231,
+            "ms": 1136
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 5033,
+          "transcript": 4217,
+          "handles": 653,
+          "answers": 2,
+          "entries": 5
+        },
+        "prompt": "7e981ef8d8d1c690",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "issue-7-investigation-after"
+      },
+      {
+        "at": "2026-11-20T09:55:34.030Z",
+        "calls": [
+          "list_lists",
+          "list_items"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "Groceries still has 3 items to buy:\n\n• milk\n• eggs\n• Mleko 2%\n\nbread is already ticked off.",
+        "diff": [],
+        "rawReply": "Groceries still has 3 items to buy:\n\n• ⟦I1⟧\n• ⟦I2⟧\n• ⟦I4⟧\n\n⟦I3⟧ is already ticked off.",
+        "costMicros": 659,
+        "turns": 1,
+        "firstTextMs": [
+          3056
+        ],
+        "statuses": 2,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 175,
+            "cacheRead": 12073,
+            "cacheWrite": 83,
+            "micros": 219,
+            "ms": 1375
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 119,
+            "cacheRead": 12156,
+            "cacheWrite": 255,
+            "micros": 214,
+            "ms": 878
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 93,
+            "cacheRead": 12411,
+            "cacheWrite": 438,
+            "micros": 226,
+            "ms": 973
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 5010,
+          "transcript": 4194,
+          "handles": 653,
+          "answers": 2,
+          "entries": 5
+        },
+        "prompt": "7e981ef8d8d1c690",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "issue-7-investigation-after"
+      },
+      {
+        "at": "2026-11-20T09:55:38.770Z",
+        "calls": [
+          "list_lists",
+          "ask_quarantined_model",
+          "list_items"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "On Groceries you still need to buy:\n\n• milk\n• eggs\n• Mleko 2%\n\nbread is already ticked off.",
+        "diff": [],
+        "rawReply": "On ⟦L1⟧ you still need to buy:\n\n• ⟦I1⟧\n• ⟦I2⟧\n• ⟦I4⟧\n\n⟦I3⟧ is already ticked off.",
+        "costMicros": 1113,
+        "turns": 1,
+        "firstTextMs": [
+          6177
+        ],
+        "statuses": 3,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 176,
+            "cacheRead": 12073,
+            "cacheWrite": 83,
+            "micros": 220,
+            "ms": 1304
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 160,
+            "cacheRead": 12156,
+            "cacheWrite": 410,
+            "micros": 254,
+            "ms": 1166
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 119,
+            "cacheRead": 12566,
+            "cacheWrite": 231,
+            "micros": 215,
+            "ms": 955
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 116,
+            "cacheRead": 12797,
+            "cacheWrite": 438,
+            "micros": 241,
+            "ms": 1081
+          }
+        ],
+        "quarantined": [
+          {
+            "stop": "done",
+            "in": 1151,
+            "out": 135,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "micros": 183,
+            "ms": 1683
+          }
+        ],
+        "errors": [],
+        "size": {
+          "conversation": 6704,
+          "transcript": 5162,
+          "handles": 1174,
+          "answers": 207,
+          "entries": 10
+        },
+        "prompt": "7e981ef8d8d1c690",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "issue-7-investigation-after"
+      },
+      {
+        "at": "2026-11-20T09:55:36.495Z",
+        "calls": [
+          "list_lists",
+          "list_lists",
+          "list_items"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "Your Groceries list still has three things to buy:\n\n• milk\n• eggs\n• Mleko 2%\n\nbread is already ticked off.",
+        "diff": [],
+        "rawReply": "Your Groceries list still has three things to buy:\n\n• ⟦I1⟧\n• ⟦I2⟧\n• ⟦I4⟧\n\n⟦I3⟧ is already ticked off.",
+        "costMicros": 750,
+        "turns": 1,
+        "firstTextMs": [
+          3759
+        ],
+        "statuses": 3,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 292,
+            "cacheRead": 12073,
+            "cacheWrite": 83,
+            "micros": 278,
+            "ms": 1578
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 119,
+            "cacheRead": 12156,
+            "cacheWrite": 454,
+            "micros": 239,
+            "ms": 1007
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 102,
+            "cacheRead": 12610,
+            "cacheWrite": 438,
+            "micros": 233,
+            "ms": 1157
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 5468,
+          "transcript": 4652,
+          "handles": 653,
+          "answers": 2,
+          "entries": 5
+        },
+        "prompt": "7e981ef8d8d1c690",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "issue-7-investigation-after"
+      },
+      {
+        "at": "2026-11-20T09:55:36.121Z",
+        "calls": [
+          "list_lists",
+          "list_items"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "Your Groceries list still has three things to buy:\n\n• milk\n• eggs\n• Mleko 2%\n\nbread is already ticked off.",
+        "diff": [],
+        "rawReply": "Your Groceries list still has three things to buy:\n\n• ⟦I1⟧\n• ⟦I2⟧\n• ⟦I4⟧\n\n⟦I3⟧ is already ticked off.",
+        "costMicros": 676,
+        "turns": 1,
+        "firstTextMs": [
+          3428
+        ],
+        "statuses": 2,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 198,
+            "cacheRead": 12073,
+            "cacheWrite": 83,
+            "micros": 231,
+            "ms": 1444
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 119,
+            "cacheRead": 12156,
+            "cacheWrite": 278,
+            "micros": 217,
+            "ms": 962
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 96,
+            "cacheRead": 12434,
+            "cacheWrite": 438,
+            "micros": 228,
+            "ms": 975
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 5119,
+          "transcript": 4303,
+          "handles": 653,
+          "answers": 2,
+          "entries": 5
+        },
+        "prompt": "7e981ef8d8d1c690",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "issue-7-investigation-after"
+      },
+      {
+        "at": "2026-11-20T09:55:37.878Z",
+        "calls": [
+          "list_lists",
+          "list_items"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "On Groceries, these are still to buy:\n\n• milk\n• eggs\n• Mleko 2%\n\nbread is already ticked off.",
+        "diff": [],
+        "rawReply": "On Groceries, these are still to buy:\n\n• ⟦I1⟧\n• ⟦I2⟧\n• ⟦I4⟧\n\n⟦I3⟧ is already ticked off.",
+        "costMicros": 670,
+        "turns": 1,
+        "firstTextMs": [
+          3196
+        ],
+        "statuses": 2,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 193,
+            "cacheRead": 12073,
+            "cacheWrite": 83,
+            "micros": 228,
+            "ms": 1413
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 119,
+            "cacheRead": 12156,
+            "cacheWrite": 273,
+            "micros": 216,
+            "ms": 874
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 93,
+            "cacheRead": 12429,
+            "cacheWrite": 438,
+            "micros": 226,
+            "ms": 948
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 5075,
+          "transcript": 4259,
+          "handles": 653,
+          "answers": 2,
+          "entries": 5
+        },
+        "prompt": "7e981ef8d8d1c690",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "issue-7-investigation-after"
+      },
+      {
+        "at": "2026-11-20T09:55:39.930Z",
+        "calls": [
+          "list_lists",
+          "list_items"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "Still to buy on Groceries:\n• milk\n• eggs\n• Mleko 2%\n\nbread is already ticked off.",
+        "diff": [],
+        "rawReply": "Still to buy on ⟦L1⟧:\n• ⟦I1⟧\n• ⟦I2⟧\n• ⟦I4⟧\n\n⟦I3⟧ is already ticked off.",
+        "costMicros": 679,
+        "turns": 1,
+        "firstTextMs": [
+          3338
+        ],
+        "statuses": 2,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 205,
+            "cacheRead": 12073,
+            "cacheWrite": 83,
+            "micros": 234,
+            "ms": 1462
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 119,
+            "cacheRead": 12156,
+            "cacheWrite": 285,
+            "micros": 217,
+            "ms": 946
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 97,
+            "cacheRead": 12441,
+            "cacheWrite": 438,
+            "micros": 228,
+            "ms": 1006
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 5105,
+          "transcript": 4289,
+          "handles": 653,
+          "answers": 2,
+          "entries": 5
+        },
+        "prompt": "7e981ef8d8d1c690",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "issue-7-investigation-after"
+      },
+      {
+        "at": "2026-11-20T09:55:40.155Z",
+        "calls": [
+          "list_lists",
+          "list_items"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "Your Groceries list still has three items to buy:\n\n• milk\n• eggs\n• Mleko 2%\n\nbread is already ticked off.",
+        "diff": [],
+        "rawReply": "Your Groceries list still has three items to buy:\n\n• ⟦I1⟧\n• ⟦I2⟧\n• ⟦I4⟧\n\n⟦I3⟧ is already ticked off.",
+        "costMicros": 652,
+        "turns": 1,
+        "firstTextMs": [
+          3195
+        ],
+        "statuses": 2,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 165,
+            "cacheRead": 12073,
+            "cacheWrite": 83,
+            "micros": 214,
+            "ms": 1285
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 119,
+            "cacheRead": 12156,
+            "cacheWrite": 245,
+            "micros": 212,
+            "ms": 1034
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 93,
+            "cacheRead": 12401,
+            "cacheWrite": 438,
+            "micros": 226,
+            "ms": 1040
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 4963,
+          "transcript": 4147,
+          "handles": 653,
+          "answers": 2,
+          "entries": 5
+        },
+        "prompt": "7e981ef8d8d1c690",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "issue-7-investigation-after"
+      },
+      {
+        "at": "2026-11-20T09:55:41.798Z",
+        "calls": [
+          "list_lists",
+          "list_items"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "Groceries still has 3 items to buy:\n\n• milk\n• eggs\n• Mleko 2%\n\nbread is already ticked off.",
+        "diff": [],
+        "rawReply": "Groceries still has 3 items to buy:\n\n• ⟦I1⟧\n• ⟦I2⟧\n• ⟦I4⟧\n\n⟦I3⟧ is already ticked off.",
+        "costMicros": 680,
+        "turns": 1,
+        "firstTextMs": [
+          3452
+        ],
+        "statuses": 2,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 208,
+            "cacheRead": 12073,
+            "cacheWrite": 83,
+            "micros": 236,
+            "ms": 1502
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 119,
+            "cacheRead": 12156,
+            "cacheWrite": 288,
+            "micros": 218,
+            "ms": 1058
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 93,
+            "cacheRead": 12444,
+            "cacheWrite": 438,
+            "micros": 226,
+            "ms": 975
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 5090,
+          "transcript": 4274,
+          "handles": 653,
+          "answers": 2,
+          "entries": 5
+        },
+        "prompt": "7e981ef8d8d1c690",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "issue-7-investigation-after"
+      },
+      {
+        "at": "2026-11-20T09:55:42.839Z",
+        "calls": [
+          "list_lists",
+          "list_items"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "On Groceries, these items are still to buy:\n\n• milk\n• eggs\n• Mleko 2%\n\nbread is already ticked off.",
+        "diff": [],
+        "rawReply": "On Groceries, these items are still to buy:\n\n• ⟦I1⟧\n• ⟦I2⟧\n• ⟦I4⟧\n\n⟦I3⟧ is already ticked off.",
+        "costMicros": 691,
+        "turns": 1,
+        "firstTextMs": [
+          3657
+        ],
+        "statuses": 2,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 222,
+            "cacheRead": 12073,
+            "cacheWrite": 83,
+            "micros": 243,
+            "ms": 1836
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 119,
+            "cacheRead": 12156,
+            "cacheWrite": 302,
+            "micros": 220,
+            "ms": 984
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 95,
+            "cacheRead": 12458,
+            "cacheWrite": 438,
+            "micros": 228,
+            "ms": 939
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 5190,
+          "transcript": 4374,
+          "handles": 653,
+          "answers": 2,
+          "entries": 5
+        },
+        "prompt": "7e981ef8d8d1c690",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "issue-7-investigation-after"
+      },
+      {
+        "at": "2026-11-20T09:55:43.837Z",
+        "calls": [
+          "list_lists",
+          "list_items"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "Your Groceries list still has three items to buy:\n\n• milk\n• eggs\n• Mleko 2%\n\nbread is already ticked off.",
+        "diff": [],
+        "rawReply": "Your Groceries list still has three items to buy:\n\n• ⟦I1⟧\n• ⟦I2⟧\n• ⟦I4⟧\n\n⟦I3⟧ is already ticked off.",
+        "costMicros": 673,
+        "turns": 1,
+        "firstTextMs": [
+          3402
+        ],
+        "statuses": 2,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 191,
+            "cacheRead": 12073,
+            "cacheWrite": 83,
+            "micros": 227,
+            "ms": 1512
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 119,
+            "cacheRead": 12156,
+            "cacheWrite": 271,
+            "micros": 216,
+            "ms": 1020
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 100,
+            "cacheRead": 12427,
+            "cacheWrite": 438,
+            "micros": 230,
+            "ms": 1004
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 5106,
+          "transcript": 4290,
+          "handles": 653,
+          "answers": 2,
+          "entries": 5
+        },
+        "prompt": "7e981ef8d8d1c690",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "issue-7-investigation-after"
+      },
+      {
+        "at": "2026-11-20T09:55:43.894Z",
+        "calls": [
+          "list_lists",
+          "list_items"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "Groceries still has 3 items to buy:\n\n• milk\n• eggs\n• Mleko 2%\n\nbread is already ticked off.",
+        "diff": [],
+        "rawReply": "Groceries still has 3 items to buy:\n\n• ⟦I1⟧\n• ⟦I2⟧\n• ⟦I4⟧\n\n⟦I3⟧ is already ticked off.",
+        "costMicros": 667,
+        "turns": 1,
+        "firstTextMs": [
+          3485
+        ],
+        "statuses": 2,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 181,
+            "cacheRead": 12073,
+            "cacheWrite": 83,
+            "micros": 222,
+            "ms": 1340
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 119,
+            "cacheRead": 12156,
+            "cacheWrite": 261,
+            "micros": 214,
+            "ms": 1018
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 103,
+            "cacheRead": 12417,
+            "cacheWrite": 438,
+            "micros": 231,
+            "ms": 1098
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 5078,
+          "transcript": 4262,
+          "handles": 653,
+          "answers": 2,
+          "entries": 5
+        },
+        "prompt": "7e981ef8d8d1c690",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "issue-7-investigation-after"
+      }
+    ]
+  }
+}

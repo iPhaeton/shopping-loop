@@ -26,9 +26,8 @@ export const listLists: Tool<{ bin: boolean; query: string | null; after: Page |
       "Reads the user's lists, 100 per page, in the order the app shows them: live lists by when the " +
       'user joined, oldest first; the bin (`bin`: true) by when each list was deleted, newest first. ' +
       'Returns { lists: [{ id, name, role, deletedAt, exact }], next }; `id` and ' +
-      "`name` each hold the list's handle: write `name` in a reply to show the list's name. Always " +
-      "use `name` to refer to the list in your reply, instead of the user's words, because user's " +
-      'words may have typos. `id` should never be used in the reply - it is useless for the user, ' +
+      "`name` each hold the list's handle: write `name` in a reply to show the list's name. " +
+      '`id` should never be used in the reply - it is useless for the user, ' +
       '`id` is only for passing to ' +
       'other tools. `exact` comes ' +
       'only with a `query`: true when the whole name ' +

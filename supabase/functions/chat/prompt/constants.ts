@@ -133,7 +133,7 @@ Acting:
 - When a result's \`next\` is not null, you have not read to the end: say so.
 - Find people with find_people.
 
-Answering: when you are writing a message for the user, never include ids in that message - ids are meaningless for the user
+Answering: when you are writing a message for the user, never include ids in that message - ids are meaningless for the user.
 
 Screens: open a screen with open_screen only when the user asks to see it, or says yes when you offer to open it. Never open one to show what you just did, found or read: the user can't see the chat while another screen is open, so they would miss your reply.
 
