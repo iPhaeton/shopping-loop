@@ -61,6 +61,7 @@ This is the main lever for strangers finding the app through search.
 | US · `grocery list` | 1080, 1507, 4756, 8051, 10243, 10438, 28884, 54013, 81467, 86172 |
 | CZ · `nákupní seznam` | 5, 8, 28, 31, 34, 100, 107, 124, 3942, 11780 |
 | SK · `nákupný zoznam` | 0, 3, 7, 9, 20, 26, 64, 65, 80, 1199 |
+| PL · `lista zakupów` (2026-11-21) | 5, 6, 7, 65, 139, 188, 211, 275, 1425, 27067 |
 
 - In smaller storefronts, apps with 0–30 ratings sit in the top 10. In the US, none has fewer than
   1,000.
@@ -68,6 +69,54 @@ This is the main lever for strangers finding the app through search.
   Today it has none outside English and Polish.
 - Ranking also depends on ratings and downloads, so a first-page position is plausible, not
   promised.
+- Poland, which already has a Polish listing, shows that limit. ShoppingLoop was 76th for
+  `lista zakupów` on 2026-11-14. On 2026-11-21 it was not among the 182 results, despite 1 Polish
+  rating. Do this step together with 1 and 3.
+
+**Which languages first:** Spanish (Mexico), Portuguese (Portugal) and Czech, then Slovak.
+
+iTunes Search API, each storefront's main term, 2026-11-21. ShoppingLoop is in none of these
+result lists.
+
+| listing language | storefront · search | top-10 apps with ≤ 30 ratings | most-rated app in the top 10 |
+|---|---|---|---|
+| **Spanish (Mexico)** | MX · `lista de compras` | 5 | 4,569 |
+| **Portuguese (Portugal)** | PT · `lista de compras` | 5 | 4,681 |
+| **Czech** | CZ · `nákupní seznam` | 4 | 11,836 |
+| Slovak | SK · `nákupný zoznam` | 7 | 1,202 |
+| Finnish | FI · `ostoslista` | 6 | 16,605 |
+| Slovenian | SI · `nakupovalni seznam` | 5 | 52,474 |
+| Hungarian | HU · `bevásárlólista` | 4 | 3,981 |
+| Norwegian | NO · `handleliste` | 4 | 99,791 |
+| Croatian | HR · `popis za kupovinu` | 9, but only 69 apps match | 488 |
+| Spanish (Spain) | ES · `lista de la compra` | 3 | 19,636 |
+| Swedish | SE · `inköpslista` | 2 | 85,783 |
+| Ukrainian | UA · `список покупок` | 2 | 3,929 |
+| Russian | RU · `список покупок` | 2 | 30,431 |
+| German | DE · `einkaufsliste` | 1 | 162,639 |
+| French | FR · `liste de courses` | 1 | 43,090 |
+| Italian | IT · `lista della spesa` | 1 | 30,675 |
+
+- **Spanish (Mexico):** the largest storefront (~130M people) with a weak top 10.
+  - Apple's localization table also lists Spanish (Mexico) as an additional language of the US
+    storefront.
+  - ASO practitioners say its keywords count in US search; Apple's page doesn't say so.
+  - The app's `es` catalog has no Spain-only "vosotros" forms.
+- **Portuguese (Portugal):** ~10M people, three top-10 apps with 1 rating each. It matches the
+  binary's `pt-PT`. Brazil needs a Portuguese (Brazil) listing and a catalog the app doesn't have.
+- **Czech:** ~11M people, the largest Central European option.
+- **Slovak:** the weakest top 10 of all, but ~5.4M people. Take it instead of Czech if reaching the
+  first 10 matters more than reach.
+- **Not offered:** Belarusian, Bulgarian and Serbian are not App Store listing languages.
+  - Apple's table shows the Belarus and Bulgaria storefronts in English (U.K.) only, and Serbia's
+    in English (U.K.) and Croatian.
+  - Source: Apple's
+    [App Store localizations](https://developer.apple.com/help/app-store-connect/reference/app-store-localizations)
+    page, read 2026-11-21.
+- **Before committing:** these counts measure competition, not how many people search. Apple Ads
+  shows a search popularity score per keyword and storefront; the owner checks it (sign-in needed).
+- **Method:** `search?term=<term>&country=<cc>&entity=software&limit=200&lang=<xx_yy>`, first 10
+  results. With `limit=10` the API can return fewer than 10.
 
 **Per language**, in App Store Connect:
 - **App Information:** Name (30 characters) and Subtitle (30).
@@ -81,8 +130,8 @@ This is the main lever for strangers finding the app through search.
   `lang=<xx_yy>`, read competitors' names, and check the rank afterwards.
 - **Wording:** take terms from the app's own catalog (`src/locales/<lang>/messages.po`) where
   they apply, as the Polish listing did.
-- **Which languages:** App Store Connect may not offer every binary language as a listing
-  language (Belarusian, for example). Check its language menu.
+- **Which languages:** see "Which languages first" above. App Store Connect's language menu is
+  the final word.
 - **Mirror.** Add each language's text to `app-store-listing.md`.
 
 **When.**
