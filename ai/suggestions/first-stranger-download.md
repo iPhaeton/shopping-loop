@@ -113,8 +113,17 @@ result lists.
   - Source: Apple's
     [App Store localizations](https://developer.apple.com/help/app-store-connect/reference/app-store-localizations)
     page, read 2026-11-21.
-- **Before committing:** these counts measure competition, not how many people search. Apple Ads
-  shows a search popularity score per keyword and storefront; the owner checks it (sign-in needed).
+- **Search volume is unknown.** These counts measure competition, not how many people search.
+  Apple Ads' keyword popularity (Advanced → new campaign → Add Keywords, 1–5 dots) was checked on
+  2026-11-22 and cannot rank these storefronts:
+  - Mexico: `lista de compras`, `lista del súper`, `lista de supermercado` 1; `grocery list` 3;
+    `whatsapp` 5.
+  - Portugal (a new campaign): `lista de compras` 1; `grocery list` and `shopping list` 3;
+    `pingo doce` and `mbway` 2.
+  - But `oxxo`, a Mexico-only chain, also scored 2 in Portugal. So a low score does not reflect the
+    chosen storefront, and Czechia and Slovakia were not checked.
+  - The choice therefore rests on competition and population. After 1.0.2, App Store Connect →
+    Analytics (App Store Search impressions and downloads per territory) is the real test.
 - **Method:** `search?term=<term>&country=<cc>&entity=software&limit=200&lang=<xx_yy>`, first 10
   results. With `limit=10` the API can return fewer than 10.
 
