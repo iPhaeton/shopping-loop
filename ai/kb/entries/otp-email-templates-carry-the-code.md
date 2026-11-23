@@ -1,11 +1,11 @@
 ---
 id: otp-email-templates-carry-the-code
-title: OTP's code email is one generated template, in the account's saved locale, wired to both the confirmation and magic_link slots — under autoconfirm a new address gets magic_link too; never hand-edit it or its subjects, and the code must stay the first six-digit run
+title: OTP's code email is one generated template, in the account's saved locale, wired to both the confirmation and magic_link slots — under autoconfirm a new address gets magic_link too; never hand-edit it, its subjects or the invitation's generated module, a language is complete per email, and the code must stay the first six-digit run
 type: gotcha
 status: current
 tags: [supabase, auth, email, otp, maestro, i18n]
-sources: [ai/tasks/2/implementation-log-step-2.md, ai/tasks/5-supabase-cloud/implementation-log-step-1.md, ai/tasks/6-custom-smtp/implementation-log-step-1.md, ai/tasks/6-custom-smtp/implementation-log-step-2.md, ai/tasks/27-sign-in-email/implementation-log-step-1.md, supabase/config.toml, ai/tasks/29-languages/implementation-log-step-6.md, 1b1ded3, scripts/build-email.mjs]
-last_verified: 2026-10-14
+sources: [ai/tasks/2/implementation-log-step-2.md, ai/tasks/5-supabase-cloud/implementation-log-step-1.md, ai/tasks/6-custom-smtp/implementation-log-step-1.md, ai/tasks/6-custom-smtp/implementation-log-step-2.md, ai/tasks/27-sign-in-email/implementation-log-step-1.md, supabase/config.toml, ai/tasks/29-languages/implementation-log-step-6.md, 1b1ded3, scripts/build-email.mjs, ai/tasks/47-invite-by-email/implementation-log-step-3.md]
+last_verified: 2026-11-23
 verify: test "$(grep -c '^content_path = "./supabase/templates/otp-code.html"' supabase/config.toml)" = 2 && awk '/\*\/ -}}/{f=1;next} f' supabase/templates/otp-code.html | grep -q '{{ .Token }}' && ! grep -q '<!--' supabase/templates/otp-code.html && grep -qx '{{ $l := or .Data.locale "en" -}}' supabase/templates/otp-code.html && test "$(grep -c "^subject = '{{ \$l := or .Data.locale \"en\" }}.*{{ else }}Your ShoppingLoop sign-in code{{ end }}'$" supabase/config.toml)" = 2 && node scripts/build-email.mjs --check >/dev/null
 related: [cloud-auth-mail-goes-through-resend, supabase-local-stack, supabase-config-push-sends-the-whole-root, scope-boundaries, maestro-drives-the-native-ui, shoppingloop-is-the-visible-name-only, email-language-is-the-saved-account-locale]
 indexed: false
@@ -25,11 +25,23 @@ to do with a link; it needs the six-digit `{{ .Token }}`. So
 `scripts/build-email.mjs` writes them from the email catalog (`supabase/templates/locales`, declared
 in `supabase/templates/otp-code.messages.ts`, with each message's `context` naming its block).
 Change a message or the generator, then run `node scripts/build-email.mjs`; `npm run i18n:check`
-runs it with `--check` and fails while either is stale. Every text is a choice on `.Data.locale`
+runs it with `--check` and fails while any output is stale. Every text is a choice on `.Data.locale`
 (`{{ $l := or .Data.locale "en" -}}`, then one `if eq $l "…"` per language, English as the `else`).
-A locale with **any** untranslated message is left out whole, so its email stays English
-throughout. Subjects are TOML literal strings (`'…'`), so no translation may contain `'`. Which
+Subjects are TOML literal strings (`'…'`), so no translation may contain `'`. Which
 locale an account has saved is [email-language-is-the-saved-account-locale](email-language-is-the-saved-account-locale.md).
+
+**The catalog carries two emails, and completeness is judged per email.** The invitation's
+`invite-*` messages (`supabase/templates/invite-email.messages.ts`) share it, and the generator
+writes a third output, `supabase/functions/_shared/inviteEmail/` — `index.ts`, `constants.ts` and
+`types.ts`, split as the coding rules split any module — also never edited by hand, also covered by
+`--check`. A language with any of the sign-in email's own messages
+untranslated gets that email in English throughout; it joins `INVITE_LOCALES` only when its ten
+`invite-*` messages and the shared `footer` are all translated. So an untranslated invitation never
+sends a sign-in email back to English. The invitation is rendered by the `invite-by-email` function,
+not GoTrue: no Go template, multipart HTML and text, `{name}`/`{email}`/`{optOutUrl}` filled in one
+pass, in the inviter's saved locale when `isInviteLocale` accepts it and English otherwise. Both
+emails share `scripts/email/render.mjs`'s `frame`; the six-digit, Go-comment and TOML-apostrophe
+rules below are the sign-in email's alone.
 
 **Confirmed on GoTrue v2.196.0:** subjects are rendered as templates; `.Data` is the user's metadata
 in both `magic_link` and `confirmation`; a missing, empty, null, unknown or `pseudo` locale gives
@@ -65,8 +77,8 @@ looks for the token only after the comment closes, and fails on any `<!--`.
 yield the wrong code — no current address does. For the same reason the template uses no all-digit
 hex colours (`#1c1c1e`, not `#111111`), and a translation must not put a six-digit number before it.
 
-**The email is HTML only** — one `text/html` quoted-printable part, no `text/plain`, no multipart.
-That is what GoTrue sends for a single template; it was not worked around.
+**The sign-in email is HTML only** — one `text/html` quoted-printable part, no `text/plain`, no
+multipart. That is what GoTrue sends for a single template; it was not worked around.
 
 **Both slots stay at the root of `config.toml`, and that is how they reach production.** Unset keys
 under `[remotes.production]` inherit from the root, so a `config push` carries both overrides and

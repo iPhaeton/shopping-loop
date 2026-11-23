@@ -21,19 +21,22 @@ export type UserSuggestionRow = { user_id: string; name: string };
  * An open invitation to a list, as an owner of it sees one on Sharing. Suppressed ones are included
  * on purpose: an invitee who blocked the inviter stays *Invited* on this side until the invitation
  * expires (D2), so nothing here tells a block apart from a person who has not answered yet.
+ *
+ * **Two kinds** (task 47). `person` is an invitation by name. `address` is one sent to an email
+ * address, whether it waits for an account to be created with it or already reached an existing
+ * one: either way the owner sees only the address they typed, never whose account it is (D2), until
+ * the invitee answers. `withdrawInvitation` takes either kind's id.
  */
-export type PendingInvitation = {
-  invitationId: string;
-  userId: string;
-  name: string;
-  role: Role;
-  createdAt: string;
-};
+export type PendingInvitation =
+  | { kind: 'person'; invitationId: string; userId: string; name: string; role: Role; createdAt: string }
+  | { kind: 'address'; invitationId: string; email: string; role: Role; createdAt: string };
 
+/** `email` is set exactly for an address invitation, and then `user_id` and `name` are null. */
 export type PendingInvitationRow = {
   invitation_id: string;
-  user_id: string;
-  name: string;
+  user_id: string | null;
+  name: string | null;
   role: Role;
   created_at: string;
+  email: string | null;
 };

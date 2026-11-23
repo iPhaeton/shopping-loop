@@ -1,0 +1,5 @@
+1. over-the-air updates
+2. New category
+3. Ratings
+4. Add languages
+5. ai/suggestions/first-stranger-download.md

@@ -2,11 +2,13 @@ import { useLingui } from '@lingui/react/macro';
 import { Pressable, Text } from 'react-native';
 
 import { Avatar } from '../../Avatar';
+import { useStyles as useParentStyles } from '../styles';
 import { useStyles } from './styles';
 import type { Props } from './types';
 
-export function Suggestion({ user, index, disabled, onSelect }: Props) {
+export function Suggestion({ user, divided, disabled, onSelect }: Props) {
   const styles = useStyles();
+  const parentStyles = useParentStyles();
   const { t } = useLingui();
   const name = user.name;
   return (
@@ -19,14 +21,14 @@ export function Suggestion({ user, index, disabled, onSelect }: Props) {
       })}
       accessibilityState={{ disabled }}
       disabled={disabled}
-      onPress={() => onSelect(user)}
+      onPress={() => onSelect({ kind: 'person', ...user })}
       style={({ pressed }) => [
         styles.suggestion,
-        index > 0 && styles.suggestionDivider,
-        pressed && styles.pressed,
+        divided && styles.suggestionDivider,
+        pressed && parentStyles.pressed,
       ]}>
       <Avatar id={user.userId} name={name} size={30} />
-      <Text style={styles.suggestionText} numberOfLines={1}>
+      <Text style={[parentStyles.suggestionText, styles.name]} numberOfLines={1}>
         {name}
       </Text>
     </Pressable>

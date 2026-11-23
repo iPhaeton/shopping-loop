@@ -1,6 +1,13 @@
 import { plural, t } from '@lingui/core/macro';
 
-import { LIMIT_CODES, MAX_ITEMS, MAX_LISTS, MAX_OWNED_LISTS } from '../limits/constants';
+import {
+  EMAIL_INVITES_CODE,
+  LIMIT_CODES,
+  MAX_EMAIL_INVITES_PER_DAY,
+  MAX_ITEMS,
+  MAX_LISTS,
+  MAX_OWNED_LISTS,
+} from '../limits/constants';
 import type { ServerFailure } from './types';
 
 /**
@@ -65,6 +72,12 @@ export const DATABASE: Record<string, Record<string, () => string>> = {
         comment:
           "A refusal from the server when another account already uses this name, under the name field on Set name and Account. The English is the database's own words, lowercase with no full stop: write a natural sentence, capitalised and punctuated as your language's UI would be.",
         message: 'that name is taken',
+      }),
+    'that is not an email address': () =>
+      t({
+        comment:
+          "A refusal from the server on the Sharing screen: what was typed to invite someone by email is not an email address. Rarely shown; the app checks the address first. The English is the database's own words, lowercase with no full stop: write a natural sentence, capitalised and punctuated as your language's UI would be.",
+        message: 'that is not an email address',
       }),
     'they already have this list': () =>
       t({
@@ -169,6 +182,17 @@ export const DATABASE: Record<string, Record<string, () => string>> = {
       });
     },
   },
+  // Task 47's cap on inviting by email, about the owner holding the phone.
+  [EMAIL_INVITES_CODE]: {
+    'you can invite 10 people by email a day': () => {
+      const max = MAX_EMAIL_INVITES_PER_DAY;
+      return t({
+        comment:
+          "A refusal from the server on the Sharing screen: the person has invited the most email addresses allowed in one day (# is that limit, 10). \"people\" are the people invited by their email address. The English is the database's own words, lowercase with no full stop: write a natural sentence, capitalised and punctuated as your language's UI would be.",
+        message: plural(max, { other: 'you can invite # people by email a day' }),
+      });
+    },
+  },
   P0002: {
     'that account no longer exists': () =>
       t({
@@ -221,9 +245,10 @@ export const DATABASE_MESSAGES: readonly ServerFailure[] = Object.entries(DATABA
 );
 
 /**
- * The Edge Functions' answers, by code: `FAILURES` in `supabase/functions/_shared/apple/constants.ts`, and
- * `unauthorized` in `_shared/supabase.ts`. Their English is those files' messages exactly. A revoked
- * session's `42501` there is the database's words, and `NOT_DISPLAYED`'s.
+ * The Edge Functions' answers, by code: `FAILURES` in `supabase/functions/_shared/apple/constants.ts`
+ * and in `invite-by-email/constants.ts`, and `unauthorized` in `_shared/supabase.ts`. Their English is
+ * those files' messages exactly. A revoked session's `42501` there is the database's words, and
+ * `NOT_DISPLAYED`'s; a refusal `invite-by-email` passes back from the database is the database's.
  */
 export const EDGE_FUNCTIONS: Record<string, () => string> = {
   invalid_request: () =>
@@ -256,6 +281,12 @@ export const EDGE_FUNCTIONS: Record<string, () => string> = {
       comment:
         '"Sign in with Apple" is Apple\'s feature: use the name Apple uses in this language. An error from the server: it is missing its Apple settings.',
       message: "Sign in with Apple isn't set up on the server.",
+    }),
+  invalid_invitation: () =>
+    t({
+      comment:
+        'An error from the server on the Sharing screen, when inviting someone by email address: the invitation reached the server incomplete. Rarely shown.',
+      message: "That invitation couldn't be sent. Try again.",
     }),
   unauthorized: () =>
     t({

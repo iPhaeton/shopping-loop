@@ -9,11 +9,11 @@ import { IconButton } from '../../../components/IconButton';
 import { ago } from '../../../lib/ago';
 import { withdrawInvitation } from '../../../lib/membersApi';
 import { useTheme } from '../../../state/ThemeContext/useTheme';
-import { roleBadge } from '../utils';
+import { invitedAge, roleBadge, withdrawLabel } from '../utils';
 import { useStyles as useParentStyles } from '../styles';
-import { useStyles } from './styles';
 import type { Props } from './types';
 
+/** An invitation by name: as task 28 drew it. */
 export function InvitationCard({
   invitation,
   now,
@@ -22,7 +22,6 @@ export function InvitationCard({
   confirmingWithdrawId,
   setConfirmingWithdrawId,
 }: Props) {
-  const styles = useStyles();
   const parentStyles = useParentStyles();
   const { t } = useLingui();
   const { colors } = useTheme();
@@ -35,17 +34,11 @@ export function InvitationCard({
     <Card style={parentStyles.member}>
       <View style={parentStyles.memberRow}>
         <Avatar id={invitation.userId} name={invitation.name} />
-        <View style={styles.invitedText}>
-          <Text style={styles.invitedName} numberOfLines={1}>
+        <View style={parentStyles.invitedText}>
+          <Text style={parentStyles.invitedName} numberOfLines={1}>
             {invitation.name}
           </Text>
-          <Text style={styles.invitedAge}>
-            {t({
-              comment:
-                'Under the name of someone invited to a list. {age} is how long ago, a whole phrase such as "5 min ago" or "just now". Avoid a participle that shows the gender of the person invited: their gender is unknown. Keep it to about 14 characters before the age: it sits beside a role badge.',
-              message: `Invited ${age}`,
-            })}
-          </Text>
+          <Text style={parentStyles.invitedAge}>{invitedAge(age)}</Text>
         </View>
         <View style={parentStyles.badge}>
           <Text style={parentStyles.badgeText}>{roleBadge(invitation.role)}</Text>
@@ -77,14 +70,7 @@ export function InvitationCard({
               "VoiceOver only: the button that confirms withdrawing an invitation. {name} is a person's name as they typed it: never inflect it. Their gender is unknown, so avoid a gendered past tense. Phrase it so the name needs no ending.",
             message: `Confirm withdraw ${name}'s invitation`,
           })}
-          visibleLabel={
-            pending
-              ? t({ comment: 'The Withdraw button while the withdrawal is being sent. Fits about 12 characters.', message: 'Withdrawing…' })
-              : t({
-                  comment: 'Button (verb) in a confirm: withdraws the invitation. Fits about 12 characters, half of a row.',
-                  message: 'Withdraw',
-                })
-          }
+          visibleLabel={withdrawLabel(pending)}
           pending={pending}
           onConfirm={() => {
             // Cleared either way, as a removal's confirm is.

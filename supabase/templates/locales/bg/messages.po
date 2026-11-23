@@ -7,11 +7,53 @@ msgstr ""
 "X-Generator: @lingui/cli\n"
 "Language: bg\n"
 
+#. The invitation email's subject line, as an inbox lists it. Plain text. {name} is the inviter's name as they typed it: never inflect it, and their gender is unknown.
+#: supabase/templates/invite-email.messages.ts
+msgctxt "invite-subject"
+msgid "{name} invited you to a shopping list on ShoppingLoop"
+msgstr "{name} ви покани в списък за пазаруване в ShoppingLoop"
+
+#. The invitation email's first sentence. {name} is the inviter's name as they typed it: never inflect it, and their gender is unknown.
+#: supabase/templates/invite-email.messages.ts
+msgctxt "invite-intro"
+msgid "{name} wants to share a shopping list with you on ShoppingLoop."
+msgstr "{name} иска да сподели с вас списък за пазаруване в ShoppingLoop."
+
+#. Small print above the last line. <0>…</0> is a link that stops invitation emails to this address: keep the tags.
+#: supabase/templates/invite-email.messages.ts
+msgctxt "invite-opt-out"
+msgid "Don't want invitation emails? <0>Stop them for this address</0>."
+msgstr "Не искате имейли с покани? <0>Спрете ги за този адрес</0>."
+
+#. Plain text shown in a browser after the email's opt-out link is opened: no more invitation emails will go to this address.
+#: supabase/templates/invite-email.messages.ts
+msgctxt "invite-opt-out-done"
+msgid "Done. ShoppingLoop won't send invitation emails to this address again."
+msgstr "Готово. ShoppingLoop няма повече да изпраща имейли с покани на този адрес."
+
+#. A button that opens the App Store page of the app. Fits about 20 characters.
+#: supabase/templates/invite-email.messages.ts
+msgctxt "invite-button"
+msgid "Get ShoppingLoop"
+msgstr "Вземете ShoppingLoop"
+
 #. For someone who did not ask for a code: nothing happens unless the code is entered in the app.
 #: supabase/templates/otp-code.messages.ts
 msgctxt "safety"
 msgid "If you didn't ask for it, you can ignore this email. No one can sign in without the code."
 msgstr "Ако не сте поискали код, можете да пренебрегнете този имейл. Никой не може да влезе без кода."
+
+#. For someone who does not know the inviter: nothing happens unless they answer. {name} is the inviter's name as they typed it: never inflect it, and their gender is unknown.
+#: supabase/templates/invite-email.messages.ts
+msgctxt "invite-safety"
+msgid "If you don't know {name}, you can ignore this email."
+msgstr "Ако не познавате {name}, можете да пренебрегнете този имейл."
+
+#. "Sign in with Apple" and "Share My Email" are Apple's: use the names Apple uses in this language. Choosing Hide My Email gives the app a different address, so the invitation would not reach the account.
+#: supabase/templates/invite-email.messages.ts
+msgctxt "invite-apple"
+msgid "If you use Sign in with Apple, choose Share My Email, or the invitation won't find you."
+msgstr "Ако използвате „Вход с Apple“, изберете „Споделяне на имейла ми“, иначе поканата няма да ви намери."
 
 #. Below the code. The code works for one hour: write the time in words.
 #: supabase/templates/otp-code.messages.ts
@@ -25,11 +67,29 @@ msgctxt "footer"
 msgid "This email was sent by ShoppingLoop. Questions? Write to <0>{address}</0>."
 msgstr "Този имейл е изпратен от ShoppingLoop. Имате въпроси? Пишете на <0>{address}</0>."
 
+#. Plain text shown in a browser when the email's opt-out link is broken or incomplete: open it again from the email, the whole link.
+#: supabase/templates/invite-email.messages.ts
+msgctxt "invite-opt-out-invalid"
+msgid "This link doesn't work. Open it again from the email, whole."
+msgstr "Тази връзка не работи. Отворете я отново от имейла – цялата."
+
+#. How to answer the invitation: install the app and sign in with the invited address. {email} is the invited address, inserted as typed. The invitation expires after 30 days.
+#: supabase/templates/invite-email.messages.ts
+msgctxt "invite-how"
+msgid "To answer, get the app and sign in with {email}. The invitation waits there for 30 days."
+msgstr "За да отговорите, изтеглете приложението и влезте с {email}. Поканата ще ви чака там 30 дни."
+
 #. The email's first sentence. {email} is the address the code was asked for, inserted as typed. The six-digit code follows on a line of its own.
 #: supabase/templates/otp-code.messages.ts
 msgctxt "intro"
 msgid "We got a request to sign in to ShoppingLoop with {email}. Enter this code in the app:"
 msgstr "Получихме заявка за вход в ShoppingLoop с адреса {email}. Въведете този код в приложението:"
+
+#. The invitation email's heading, at the top of the email.
+#: supabase/templates/invite-email.messages.ts
+msgctxt "invite-heading"
+msgid "You're invited to a shopping list"
+msgstr "Поканени сте в списък за пазаруване"
 
 #. The sign-in code email's heading, at the top of the email. In English it is the subject's text.
 #: supabase/templates/otp-code.messages.ts

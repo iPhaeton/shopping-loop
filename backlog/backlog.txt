@@ -24,3 +24,4 @@
 (23. Filter out already invited users in the share list)
 24. Lazy load deleted lists and items
 25. Show author for items in a list
+26. Ask for ratings in the app

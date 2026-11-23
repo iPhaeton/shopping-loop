@@ -1,5 +1,5 @@
 import { themedStyles } from '../../../state/ThemeContext/themedStyles';
-import { fonts, spacing } from '../../../theme';
+import { spacing } from '../../../theme';
 
 export const useStyles = themedStyles((colors) => ({
   suggestion: {
@@ -13,13 +13,7 @@ export const useStyles = themedStyles((colors) => ({
     borderTopWidth: 1,
     borderTopColor: colors.divider,
   },
-  pressed: {
-    opacity: 0.6,
-  },
-  suggestionText: {
+  name: {
     flex: 1,
-    fontFamily: fonts.sans,
-    fontSize: 17,
-    color: colors.text,
   },
 }));

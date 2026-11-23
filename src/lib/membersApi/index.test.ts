@@ -1,6 +1,7 @@
 import {
   fetchInvitations,
   fetchMembers,
+  inviteByEmail,
   inviteToList,
   leaveList,
   removeMember,
@@ -12,9 +13,12 @@ import { supabase } from '../supabase';
 
 /**
  * `src/lib/supabase.ts` is mocked at the module boundary, the same seam `listsApi.test.ts` mocks —
- * these four are RPCs, so there is no builder to fake, only `supabase.rpc` itself.
+ * these are RPCs, so there is no builder to fake, only `supabase.rpc` itself, and `inviteByEmail`
+ * invokes an Edge Function.
  */
-jest.mock('../supabase', () => ({ supabase: { from: jest.fn(), rpc: jest.fn() } }));
+jest.mock('../supabase', () => ({
+  supabase: { from: jest.fn(), rpc: jest.fn(), functions: { invoke: jest.fn() } },
+}));
 
 type Response = { data: unknown; error: { message: string; code?: string } | null; status?: number };
 
@@ -136,7 +140,29 @@ describe('the membership calls', () => {
 
     expect(await fetchInvitations('l1')).toEqual({
       invitations: [
-        { invitationId: 'inv1', userId: 'u3', name: 'Carol', role: 'reader', createdAt: '2026-10-09T08:00:00+00:00' },
+        { kind: 'person', invitationId: 'inv1', userId: 'u3', name: 'Carol', role: 'reader', createdAt: '2026-10-09T08:00:00+00:00' },
+      ],
+      error: null,
+    });
+  });
+
+  /**
+   * Task 47: a row with `email` set is an invitation by address — claimable later, or already at an
+   * existing account. Its `user_id` and `name` come back null (D2), and only the address is kept.
+   */
+  it('maps an invitation by name and one by address, each to its own kind', async () => {
+    respondToRpcWith({
+      data: [
+        { invitation_id: 'inv1', user_id: 'u3', name: 'Carol', role: 'reader', created_at: '2026-10-09T08:00:00+00:00', email: null },
+        { invitation_id: 'inv2', user_id: null, name: null, role: 'writer', created_at: '2026-10-10T08:00:00+00:00', email: 'anna.kowalska@gmail.com' },
+      ],
+      error: null,
+    });
+
+    expect(await fetchInvitations('l1')).toEqual({
+      invitations: [
+        { kind: 'person', invitationId: 'inv1', userId: 'u3', name: 'Carol', role: 'reader', createdAt: '2026-10-09T08:00:00+00:00' },
+        { kind: 'address', invitationId: 'inv2', email: 'anna.kowalska@gmail.com', role: 'writer', createdAt: '2026-10-10T08:00:00+00:00' },
       ],
       error: null,
     });
@@ -232,6 +258,104 @@ describe('the membership calls', () => {
 
     expect(await inviteToList('l1', 'u2', 'reader')).toMatchObject({
       sessionRevoked: true,
+    });
+  });
+});
+
+/**
+ * Task 47: inviting an address goes through the `invite-by-email` Edge Function, never the RPC
+ * directly, so the email can go after the answer. Its failures are read as `deleteAccountWithApple`'s
+ * are, by the shared `functionResult`.
+ */
+describe('inviteByEmail', () => {
+  const invoke = jest.mocked(supabase.functions.invoke);
+
+  /** What functions-js returns for each kind of failure, as `profileApi.test.ts` fakes it. */
+  function failedWith(name: string, context?: { status: number; body: unknown }) {
+    const error = Object.assign(new Error(`${name} message`), {
+      name,
+      context: context && { status: context.status, json: async () => context.body },
+    });
+    invoke.mockResolvedValue({ data: null, error } as never);
+  }
+
+  it('sends the list, the address and the role, and reads success with no daily cap', async () => {
+    invoke.mockResolvedValue({ data: { dailyCapReached: false }, error: null } as never);
+
+    expect(await inviteByEmail('l1', 'anna@example.com', 'writer')).toEqual({
+      error: null,
+      verdict: 'ok',
+      dailyCapReached: false,
+    });
+    expect(invoke.mock.calls).toEqual([
+      ['invite-by-email', { body: { listId: 'l1', email: 'anna@example.com', role: 'writer' } }],
+    ]);
+  });
+
+  it('reads dailyCapReached from the answer', async () => {
+    invoke.mockResolvedValue({ data: { dailyCapReached: true }, error: null } as never);
+
+    expect(await inviteByEmail('l1', 'anna@example.com', 'reader')).toEqual({
+      error: null,
+      verdict: 'ok',
+      dailyCapReached: true,
+    });
+  });
+
+  it('reads an answer without dailyCapReached as false', async () => {
+    invoke.mockResolvedValue({ data: {}, error: null } as never);
+    expect(await inviteByEmail('l1', 'anna@example.com', 'reader')).toMatchObject({ dailyCapReached: false });
+
+    invoke.mockResolvedValue({ data: null, error: null } as never);
+    expect(await inviteByEmail('l1', 'anna@example.com', 'reader')).toMatchObject({ dailyCapReached: false });
+  });
+
+  it("keeps a refusal's code and the database's words, as a permanent failure", async () => {
+    failedWith('FunctionsHttpError', {
+      status: 400,
+      body: { code: '22023', message: 'they have already been invited' },
+    });
+
+    expect(await inviteByEmail('l1', 'anna@example.com', 'writer')).toEqual({
+      error: 'they have already been invited',
+      verdict: 'permanent',
+      sessionRevoked: false,
+      dailyCapReached: false,
+    });
+  });
+
+  it("shows the inviter's daily cap in the database's words", async () => {
+    failedWith('FunctionsHttpError', {
+      status: 400,
+      body: { code: 'IE001', message: 'you can invite 10 people by email a day' },
+    });
+
+    expect(await inviteByEmail('l1', 'anna@example.com', 'writer')).toEqual({
+      error: 'you can invite 10 people by email a day',
+      verdict: 'permanent',
+      sessionRevoked: false,
+      dailyCapReached: false,
+    });
+  });
+
+  it('flags a revoked session', async () => {
+    failedWith('FunctionsHttpError', {
+      status: 403,
+      body: { code: '42501', message: 'this device has been signed out' },
+    });
+
+    expect(await inviteByEmail('l1', 'anna@example.com', 'writer')).toMatchObject({
+      sessionRevoked: true,
+      dailyCapReached: false,
+    });
+  });
+
+  it('reads a request that never got an answer as retryable', async () => {
+    failedWith('FunctionsFetchError');
+
+    expect(await inviteByEmail('l1', 'anna@example.com', 'writer')).toMatchObject({
+      verdict: 'retryable',
+      dailyCapReached: false,
     });
   });
 });

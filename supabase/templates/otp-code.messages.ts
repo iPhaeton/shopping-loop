@@ -2,7 +2,8 @@ import { msg } from '@lingui/core/macro';
 
 /**
  * The sign-in code email's text, one message per block of `otp-code.html`. These messages have a
- * catalog of their own (`lingui.config.ts`), so the app's bundle never carries them.
+ * catalog of their own (`lingui.config.ts`), so the app's bundle never carries them. The invitation
+ * email's messages (`invite-email.messages.ts`) share it, and its last line is this `footer`.
  *
  * Nothing imports this module. `npm run i18n:extract` reads it, `scripts/translate.mjs` translates
  * the catalog, and `scripts/build-email.mjs` writes `otp-code.html` and `config.toml`'s two subjects

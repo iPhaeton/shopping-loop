@@ -1,9 +1,10 @@
 import { useLingui } from '@lingui/react/macro';
 import { useCallback, useEffect, useState } from 'react';
 
+import type { InviteTarget } from '../../components/UserAutocomplete/types';
 import type { Result } from '../../lib/listsApi/types';
-import { fetchInvitations, fetchMembers, inviteToList } from '../../lib/membersApi';
-import type { Member, PendingInvitation, UserSuggestion } from '../../lib/membersApi/types';
+import { fetchInvitations, fetchMembers, inviteByEmail, inviteToList } from '../../lib/membersApi';
+import type { Member, PendingInvitation } from '../../lib/membersApi/types';
 import type { SharingScreenProps } from '../../navigation/types';
 import { useLists } from '../../state/ListsContext/useLists';
 import { canManageList } from '../../state/roles';
@@ -23,7 +24,9 @@ export function useSharingScreen({ navigation, route }: SharingScreenProps) {
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
   const [query, setQuery] = useState('');
-  const [selected, setSelected] = useState<UserSuggestion | null>(null);
+  const [selected, setSelected] = useState<InviteTarget | null>(null);
+  // The daily-cap note (task 47, D2): a flag, so its sentence is in the language of the render.
+  const [capNote, setCapNote] = useState(false);
   const [inviteRole, setInviteRole] = useState<Role>('writer');
   const [confirmingLeave, setConfirmingLeave] = useState(false);
   const [confirmingRemoveUserId, setConfirmingRemoveUserId] = useState<string | null>(null);
@@ -77,6 +80,7 @@ export function useSharingScreen({ navigation, route }: SharingScreenProps) {
   async function run(call: () => Promise<Result>): Promise<boolean> {
     setPending(true);
     setError(null);
+    setCapNote(false);
 
     const { error: failure, verdict, sessionRevoked } = await call();
 
@@ -118,15 +122,26 @@ export function useSharingScreen({ navigation, route }: SharingScreenProps) {
   // When `Invited …` is measured from. The ages move on at the next read, not by the minute.
   const now = Date.now();
 
-  // A refusal — they are already a member, or already invited — is shown in the database's words,
-  // through `run`.
+  // A refusal — they are already a member, or already invited, or the owner's daily cap on
+  // addresses — is shown in the database's words, through `run`.
   function invite() {
     if (!selected) return;
+    const target = selected;
     void run(async () => {
-      const result = await inviteToList(listId, selected.userId, inviteRole);
+      if (target.kind === 'person') {
+        const result = await inviteToList(listId, target.userId, inviteRole);
+        if (!result.error) {
+          setQuery('');
+          setSelected(null);
+        }
+        return result;
+      }
+
+      const result = await inviteByEmail(listId, target.email, inviteRole);
       if (!result.error) {
         setQuery('');
         setSelected(null);
+        setCapNote(result.dailyCapReached);
       }
       return result;
     });
@@ -137,9 +152,9 @@ export function useSharingScreen({ navigation, route }: SharingScreenProps) {
     setSelected(null);
   }
 
-  function selectUser(user: UserSuggestion) {
-    setSelected(user);
-    setQuery(user.name);
+  function selectTarget(target: InviteTarget) {
+    setSelected(target);
+    setQuery(target.kind === 'person' ? target.name : target.email);
   }
 
   return {
@@ -149,6 +164,7 @@ export function useSharingScreen({ navigation, route }: SharingScreenProps) {
     members,
     invitations,
     error,
+    capNote,
     pending,
     query,
     selected,
@@ -169,6 +185,6 @@ export function useSharingScreen({ navigation, route }: SharingScreenProps) {
     now,
     invite,
     changeQuery,
-    selectUser,
+    selectTarget,
   };
 }

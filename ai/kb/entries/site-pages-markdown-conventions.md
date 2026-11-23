@@ -44,6 +44,8 @@ check, for whoever edits these pages after a task.
   `assets/icon/favicon.png`, already rounded and transparent at the corners. The header image gets
   its rounding from `.app-icon`'s `border-radius: 22.37%`, the iOS home-screen curve. The build
   copies all three from `assets/icon/` ([app-icon-pngs-are-rendered-by-hand](app-icon-pngs-are-rendered-by-hand.md)).
+  The link-preview picture is the opposite case on purpose: `og-image.png` is a copy of the square,
+  full-bleed `icon-light.png`, as the App Store shows the icon.
 
 **The app links into the site, by a hand-written map.** Account's Privacy Policy, Terms of Use and
 Support links get their addresses from `siteUrl` in

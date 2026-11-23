@@ -1,6 +1,6 @@
 # Terms of Use
 
-ShoppingLoop · Last updated: 18.10.2026
+ShoppingLoop · Last updated: 9.11.2026
 
 Polska wersja: [Regulamin](/pl/terms)
 
@@ -51,7 +51,7 @@ These terms cover the account and sync service the app connects to.
 
 ## 4. Your account
 
-- You must be at least 16 years old to create an account.
+- You must be at least 13 years old to create an account.
 - You sign in with a one-time code sent to your email, or with Google or Apple. Keep your email
   and those accounts secure. Never give your sign-in code to anyone. We will never ask for it.
 - You choose a display name after your first sign-in. It must have at least 3 characters and must
