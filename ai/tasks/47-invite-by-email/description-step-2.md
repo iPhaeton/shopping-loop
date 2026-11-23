@@ -40,6 +40,10 @@ harness's 18 Pro frame. Extend the existing Sharing scenes. Do not fork the scre
    that names the address.
 5. **The inviter cap's refusal** (`IE001`, D3): where Sharing shows a refused invite today, with the
    English "You can invite 10 people by email a day."
+6. **The daily-cap note** (D2's exception, request 6). It shows after a *successful* address
+   invitation while the overall cap holds, for example: "ShoppingLoop can't send more invitation
+   emails today. The invitation is saved, so let them know yourself."
+   - It is information, not a refusal: the invitation is on *Invited* below it.
 
 **Not drawn:** the email itself, which step 3 builds on the sign-in email's frame; and the invitee's
 Notifications screen, which a claimed invitation leaves unchanged.
@@ -51,6 +55,8 @@ Notifications screen, which a claimed invitation leaves unchanged.
 - The avatar stand-in. The user picks one.
 - The hint's wording, colour (`landHint`) and spacing under its row.
 - That the role badge and `×` keep their places whatever the address's length.
+- The daily-cap note: its wording; how it looks unlike a refusal; where it sits; and when it goes,
+  for example at the next invite or on leaving the screen.
 
 ## Done when
 

@@ -19,7 +19,10 @@ string and accessibility label from its log. **Local stack only**, as in step 3.
     `FunctionsHttpError` apart by name, reads the `{ code, message }` body, keeps the status, and
     treats status 0 as retryable. Keep that behaviour unchanged, including the no-runtime-import rule
     of [supabase-client-module-boundary](../../kb/entries/supabase-client-module-boundary.md).
-  - `204` is success. A revoked session must come back with `sessionRevoked` set, as it does for
+  - Success is `200` with `{ dailyCapReached }`. Return it beside the `Result`, for example as
+    `Promise<Result & { dailyCapReached: boolean }>`. It is false on any failure, and false when the
+    body lacks it.
+  - A revoked session must come back with `sessionRevoked` set, as it does for
     `deleteAccountWithApple`.
   - Like every invitation write, it is synchronous and never queued
     ([writes-retry-from-an-outbox](../../kb/entries/writes-retry-from-an-outbox.md)).
@@ -57,6 +60,8 @@ string and accessibility label from its log. **Local stack only**, as in step 3.
   - Success, refusals and a revoked session go through the same path `inviteToList`'s do: the
     field clears, `serverMessage` shows the refusal, and a revoked session redirects.
   - `IE001` shows its message where refusals show today.
+  - **`dailyCapReached`** shows step 2's daily-cap note after the success, as drawn. The invitation
+    is still on *Invited*.
 - ***Invited:***
   - an `address` row draws step 2's design: the address, wrapped as settled, with the avatar
     stand-in, the role badge, `Invited {age}` and `×`;
@@ -86,7 +91,7 @@ Remember that RNTL 14 needs `await` on `render` and `fireEvent`.
 
 - `isEmailAddress`: step 1's accepted and refused cases.
 - `inviteByEmail`:
-  - `204` is success;
+  - `200` is success, with `dailyCapReached` read from the body, and false when absent;
   - a 4xx keeps its `code` and the server's words;
   - 403 `42501` with the session message sets `sessionRevoked`;
   - a failed fetch is status 0, retryable;
@@ -99,6 +104,7 @@ Remember that RNTL 14 needs `await` on `render` and `fireEvent`.
 - `SharingScreen`:
   - inviting an address calls `inviteByEmail` with the role, and clears the field;
   - `IE001` shows the cap message;
+  - `dailyCapReached` shows the daily-cap note, and without it there is none;
   - a revoked session redirects;
   - an address row shows the address and no name;
   - the hint shows at 3 days and not at 2;
@@ -123,6 +129,8 @@ Remember that RNTL 14 needs `await` on `render` and `fireEvent`.
   5. O withdraws an address invitation, and the row goes on every owner's screen.
   6. Set an address invitation's `created_at` back 3 days with `psql`: the hint shows.
   7. The 11th address that day shows the cap message.
+  8. Seed 30 `emailed` log rows with `psql`. Inviting a fresh address and an existing account's
+     address both show the daily-cap note, and Mailpit gets nothing.
 - **Looks.** [phone-is-the-product](../../kb/entries/phone-is-the-product.md) signs looks off on the
   iOS simulator. In tasks 29 and 32 the user had them checked on web at 390×844 instead, so **ask
   the user which** before booting the simulator. Shoot only the changed states, in Day and Night,
@@ -130,7 +138,8 @@ Remember that RNTL 14 needs `await` on `render` and `fireEvent`.
   - the address row in the suggestions;
   - *Invited* with an address row, a long address and the hint;
   - the withdraw confirm;
-  - the cap refusal.
+  - the cap refusal;
+  - the daily-cap note.
 - `npm test`, `npm run typecheck`, `npm run i18n:check` pass. `npm run kb:audit` passes, or each
   failure is named.
 
@@ -142,7 +151,7 @@ Write `implementation-log-step-4.md`, ending in **KB candidates**. Then run `/li
 
 | entry | change |
 |---|---|
-| scope-boundaries | **In:** inviting an email address (task 47, D1–D10): an account that has it gets an ordinary invitation, in-app only; otherwise `email_invitations` holds it, and an account created with that exact address claims it; one email, in the inviter's language, from `invite.`; the three caps; an opt-out; the address shown on *Invited*, never the name. **Still out:** the suggestion's Options 1, 3 and 4 (a "Send app link" share sheet, Supabase's built-in invite, invite links); claim codes; address normalisation beyond lowercase; telling the inviter whether an email went. Replace the entry's "inviting someone with no account (`list_invites`)… out" and its "database limits" paragraph |
+| scope-boundaries | **In:** inviting an email address (task 47, D1–D10): an account that has it gets an ordinary invitation, in-app only; otherwise `email_invitations` holds it, and an account created with that exact address claims it; one email, in the inviter's language, from `invite.`; the three caps, with the overall one announced on Sharing; an opt-out; the address shown on *Invited*, never the name. **Still out:** the suggestion's Options 1, 3 and 4 (a "Send app link" share sheet, Supabase's built-in invite, invite links); claim codes; address normalisation beyond lowercase; telling the inviter whether an email went, beyond the overall cap. Replace the entry's "inviting someone with no account (`list_invites`)… out" and its "database limits" paragraph |
 | supabase-client-module-boundary | one shared decoder for Edge Function failures, used by `deleteAccountWithApple` and `inviteByEmail` |
 | session-revoked-write-redirects | `inviteByEmail` is one more synchronous caller, through `SharingScreen`'s existing check |
 | writes-retry-from-an-outbox | invitations by address stay out of the outbox |

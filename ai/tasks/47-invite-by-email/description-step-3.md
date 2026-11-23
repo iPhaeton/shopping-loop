@@ -9,7 +9,8 @@ no `config push`. Step 5 does all of that.
 ## Overview
 
 - `invite-by-email`: the app calls it instead of the RPC (step 4). It runs `invite_by_email` as the
-  caller, answers the app, and then, only if the RPC said so, sends one email.
+  caller, answers the app, and then, only if the log row the RPC wrote says `emailed`, sends one
+  email. The RPC never returns that decision itself (step 1, request 7).
 - `invite-email-opt-out`: the email's opt-out link and its one-click `List-Unsubscribe` both reach
   it. It records the address's hash in `email_opt_outs` (D8).
 - The email's text is a catalog like the sign-in email's. A generator writes it into a TypeScript
@@ -89,12 +90,17 @@ function needs no `[functions.…]` block. It is built like
 2. `supabase.rpc('invite_by_email', …)` with the **caller's** client. A refusal is answered with
    the RPC's HTTP status, `code` and `message` unchanged, as `delete-account` does. A revoked
    session's `42501` must still reach the app as `sessionRevoked`.
-3. On success, **answer `204` with no body at once, whatever `send` says** (D2). Send in the
-   background: `EdgeRuntime.waitUntil(…)`.
-   - The answer's status, body and timing never depend on whether an email goes.
+3. On success, **answer `200` with `{ "dailyCapReached": <the RPC's daily_cap_reached> }` at once**
+   (D2). Everything after that runs in the background: `EdgeRuntime.waitUntil(…)`.
+   - The answer's status, body and timing never depend on whether an email goes, or on whether the
+     address has an account. `dailyCapReached` depends only on the overall count.
    - Check `waitUntil` works on the local runtime. If it does not, stop and ask; do not send before
      answering.
-4. If `send` is true, send:
+4. In the background, read `emailed` from `invitation_email_log` where `id` = the RPC's `log_id`,
+   with `serviceClient()`. The RPC returns no `send`, because anyone signed in can call it directly
+   (step 1, request 7). If the read fails or finds no row, log it with the first 8 hex characters
+   of the hash and send nothing.
+5. If `emailed` is true, send:
    - **Language:** `user.user_metadata.locale` if the generated module ships it, else English (D5).
    - **Opt-out URL:** `${INVITE_LINK_BASE ?? SUPABASE_URL}/functions/v1/invite-email-opt-out?a=<address_hash>&s=<sig>&l=<locale>`.
      `sig` is base64url HMAC-SHA256 of `address_hash`, keyed by `INVITE_OPT_OUT_SECRET` (WebCrypto).
@@ -129,7 +135,7 @@ the call carries no token.
   PostgREST as `\x…` hex: check that.
 - Update `serviceClient`'s comment in
   [_shared/supabase.ts](../../../supabase/functions/_shared/supabase.ts): it is no longer for
-  `apple_tokens` only.
+  `apple_tokens` only. `invite-by-email` reads `invitation_email_log` with it too.
 - Answer 200, `text/plain; charset=utf-8`, with `invite-opt-out-done` in `l`, falling back to
   English. No HTML, and no CORS: it is a navigation, not a fetch.
 
@@ -157,16 +163,17 @@ the function as the app will. Record each case.
 
 | case | expected |
 |---|---|
-| invite `new1@example.test` | `204`, empty body. One email in Mailpit: From `no-reply@invite.shopping-loop.com`, subject with the inviter's name, both parts, the App Store link, both `List-Unsubscribe` headers |
-| the opt-out link, opened in a browser | the `done` line as plain text; the hash in `email_opt_outs`; a second invitation to that address is `204` with no email |
+| invite `new1@example.test` | `200` `{"dailyCapReached":false}`. One email in Mailpit: From `no-reply@invite.shopping-loop.com`, subject with the inviter's name, both parts, the App Store link, both `List-Unsubscribe` headers |
+| the opt-out link, opened in a browser | the `done` line as plain text; the hash in `email_opt_outs`; a second invitation to that address is `200` with no email |
 | the one-click POST, and a tampered `s` | the same as the link; 400 with the `invalid` line |
-| an existing account's address | `204`, empty body, no email: status, body and timing match the case above (D2) |
+| an existing account's address | `200` `{"dailyCapReached":false}`, no email: status, body and timing match the case above (D2) |
 | an inviter named `<b>Ann & "Co"</b>`, 60 characters | escaped in HTML, truncated with `…` in subject and body, no tag rendered |
 | the inviter's `locale` set to `pl`, and to `xx` | English for both until step 4's translation; the sign-in email for `pl` is unchanged |
 | the 11th address in 24 hours | the RPC's status with `IE001` and its message |
-| a per-address or overall cap reached | `204`, no email |
+| the per-address cap reached | `200` `{"dailyCapReached":false}`, no email |
+| the overall cap reached (30 seeded `emailed` log rows) | `200` `{"dailyCapReached":true}` for a fresh address and an existing account's alike, no email |
 | a revoked session | 403 `42501` `this device has been signed out` |
-| `MAILPIT_URL` unset, no key | `204`, a warning in the runtime log, nothing sent |
+| `MAILPIT_URL` unset, no key | `200`, a warning in the runtime log, nothing sent |
 | CORS | the function's own headers, tested by bypassing Kong as the KB entry describes |
 
 Also:
@@ -183,4 +190,4 @@ Write `implementation-log-step-3.md`, ending in **KB candidates**. Then run `/li
 |---|---|
 | edge-functions-local-dev-loop | two more functions; the first with `verify_jwt = false` reached from email; literal local values in `[edge_runtime.secrets]`; Mailpit as the local transport; `EdgeRuntime.waitUntil`; the service role now also for `email_opt_outs`; whether `config push` carries the local secrets |
 | otp-email-templates-carry-the-code, or a new entry | the email catalog carries two emails; completeness is per email; the invitation email is rendered in a function from a generated module, not by GoTrue |
-| new candidate | `invite-by-email` always answers `204` and sends in the background, so nothing tells an inviter whether mail went (D2); it never logs an address |
+| new candidate | `invite-by-email` gives the same answer whatever it sends, and sends in the background. The one thing it reports is `dailyCapReached`, which depends only on the overall count (D2). It never logs an address |

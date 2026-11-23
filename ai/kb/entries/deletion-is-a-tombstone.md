@@ -4,10 +4,10 @@ title: Deleting stamps `deleted_at` and leaves the row — the bin's first page 
 type: decision
 status: current
 tags: [supabase, postgres, persistence, state, deletion, ui]
-sources: [ai/tasks/9-deletion/implementation-log-step-1.md, ai/tasks/11-pagination/implementation-log-step-1.md, ai/tasks/11-pagination/implementation-log-step-2.md, ai/tasks/14-account-screen/implementation-log-step-1.md, ai/tasks/23-list-limits/implementation-log-step-1.md, ai/tasks/23-list-limits/implementation-log-step-2.md, ai/tasks/24-search-and-sort/description-step-2.md, ai/tasks/24-search-and-sort/implementation-log-step-2.md, ai/tasks/24-search-and-sort/implementation-log-step-3.md, ai/suggestions/deletion.md, supabase/migrations/20260910000000_deletion.sql, supabase/migrations/20260910000001_purge_schedule.sql, ai/tasks/25-account-deletion/implementation-log-step-2.md, src/state/listsReducer.ts, src/lib/listsApi.ts, src/state/usePaging.ts, ai/tasks/28-invitations/implementation-log-step-1.md, 47965d5, supabase/migrations/20261008000000_invitations.sql, supabase/migrations/20261008000001_purge_notifications_schedule.sql, ai/tasks/30-sign-in-history-retention/implementation-log-step-1.md]
-last_verified: 2026-10-18
-verify: grep -q 'return liveItems(list).filter' src/state/listsReducer.ts && grep -q 'liveLists(lists)' src/screens/ListsScreen.tsx && grep -q 'liveItems(list)' src/screens/ListDetailScreen.tsx && grep -q 'binLists(lists)' src/screens/ListsScreen.tsx && grep -q 'binItems(list)' src/screens/ListDetailScreen.tsx && grep -q 'binned > 0 || showDeleted' src/screens/ListsScreen.tsx && grep -q 'inBin > 0 || showDeleted' src/screens/ListDetailScreen.tsx && grep -q 'loaded && !showDeleted && arranged && list.nextLive !== null' src/screens/ListDetailScreen.tsx && grep -q "const shownQuery = binned ? '' : query;" src/screens/ListDetailScreen.tsx && ! grep -qE 'bin:items|live:items' src/lib/listsApi.ts && grep -q "fetchItems(listId, 'live', null)" src/state/usePaging.ts && grep -q "fetchItems(listId, 'bin', null)" src/state/usePaging.ts && test "$(grep -rl 'function public.my_memberships' supabase/migrations)" = supabase/migrations/20260907000000_list_sharing.sql && ! grep -A8 'function public.my_memberships' supabase/migrations/20260907000000_list_sharing.sql | grep -q deleted_at && test "$(grep -c 'deleted_at <= cutoff' supabase/migrations/20260910000000_deletion.sql)" = 2 && ! grep -q 'cron.schedule' supabase/migrations/20260910000000_deletion.sql && grep -q "cron.schedule('purge-deleted'" supabase/migrations/20260910000001_purge_schedule.sql && test "$(grep -c 'where created_at <= cutoff' supabase/migrations/20261008000000_invitations.sql)" = 2 && ! grep -q 'cron.schedule' supabase/migrations/20261008000000_invitations.sql && grep -q "cron.schedule('purge-notifications', '35 3 \* \* \*'" supabase/migrations/20261008000001_purge_notifications_schedule.sql
-related: [sign-in-history-purged-at-12-months, keyset-paging-in-the-order-shown, writes-can-land-on-a-tombstone, list-data-scoped-by-rls, read-rooted-at-list-members, list-cache-holds-acknowledged-rows, server-stamps-done-at, realtime-is-a-nudge-to-a-per-user-inbox, scope-boundaries, supabase-local-stack, limit-checks-pass-an-applied-resend, delete-account-locks-then-removes-sole-owned-lists]
+sources: [ai/tasks/9-deletion/implementation-log-step-1.md, ai/tasks/11-pagination/implementation-log-step-1.md, ai/tasks/11-pagination/implementation-log-step-2.md, ai/tasks/14-account-screen/implementation-log-step-1.md, ai/tasks/23-list-limits/implementation-log-step-1.md, ai/tasks/23-list-limits/implementation-log-step-2.md, ai/tasks/24-search-and-sort/description-step-2.md, ai/tasks/24-search-and-sort/implementation-log-step-2.md, ai/tasks/24-search-and-sort/implementation-log-step-3.md, ai/suggestions/deletion.md, supabase/migrations/20260910000000_deletion.sql, supabase/migrations/20260910000001_purge_schedule.sql, ai/tasks/25-account-deletion/implementation-log-step-2.md, src/state/listsReducer.ts, src/lib/listsApi.ts, src/state/usePaging.ts, ai/tasks/28-invitations/implementation-log-step-1.md, 47965d5, supabase/migrations/20261008000000_invitations.sql, supabase/migrations/20261008000001_purge_notifications_schedule.sql, ai/tasks/30-sign-in-history-retention/implementation-log-step-1.md, ai/tasks/47-invite-by-email/implementation-log-step-1.md, supabase/migrations/20261122000000_invite_by_email.sql, supabase/migrations/20261122000001_purge_email_invitations_schedule.sql]
+last_verified: 2026-11-23
+verify: grep -q 'return liveItems(list).filter' src/state/listsReducer.ts && grep -q 'liveLists(lists)' src/screens/ListsScreen.tsx && grep -q 'liveItems(list)' src/screens/ListDetailScreen.tsx && grep -q 'binLists(lists)' src/screens/ListsScreen.tsx && grep -q 'binItems(list)' src/screens/ListDetailScreen.tsx && grep -q 'binned > 0 || showDeleted' src/screens/ListsScreen.tsx && grep -q 'inBin > 0 || showDeleted' src/screens/ListDetailScreen.tsx && grep -q 'loaded && !showDeleted && arranged && list.nextLive !== null' src/screens/ListDetailScreen.tsx && grep -q "const shownQuery = binned ? '' : query;" src/screens/ListDetailScreen.tsx && ! grep -qE 'bin:items|live:items' src/lib/listsApi.ts && grep -q "fetchItems(listId, 'live', null)" src/state/usePaging.ts && grep -q "fetchItems(listId, 'bin', null)" src/state/usePaging.ts && test "$(grep -rl 'function public.my_memberships' supabase/migrations)" = supabase/migrations/20260907000000_list_sharing.sql && ! grep -A8 'function public.my_memberships' supabase/migrations/20260907000000_list_sharing.sql | grep -q deleted_at && test "$(grep -c 'deleted_at <= cutoff' supabase/migrations/20260910000000_deletion.sql)" = 2 && ! grep -q 'cron.schedule' supabase/migrations/20260910000000_deletion.sql && grep -q "cron.schedule('purge-deleted'" supabase/migrations/20260910000001_purge_schedule.sql && test "$(grep -c 'where created_at <= cutoff' supabase/migrations/20261008000000_invitations.sql)" = 2 && ! grep -q 'cron.schedule' supabase/migrations/20261008000000_invitations.sql && grep -q "cron.schedule('purge-notifications', '35 3 \* \* \*'" supabase/migrations/20261008000001_purge_notifications_schedule.sql && test "$(grep -c 'where created_at <= now() - p_' supabase/migrations/20261122000000_invite_by_email.sql)" = 2 && ! grep -q 'cron.schedule' supabase/migrations/20261122000000_invite_by_email.sql && grep -q "cron.schedule('purge-email-invitations', '50 3 \* \* \*'" supabase/migrations/20261122000001_purge_email_invitations_schedule.sql && ! sed -n '/^create function public.purge_email_invitations/,/^\$\$;/p' supabase/migrations/20261122000000_invite_by_email.sql | grep -q email_opt_outs && test -z "$(grep -rhoE "cron.schedule\('[a-z-]+', '[0-9]+ [0-9]+ " supabase/migrations | sed "s/.*, '//" | sort | uniq -d)"
+related: [sign-in-history-purged-at-12-months, email-invitation-claim-runs-inside-sign-up, keyset-paging-in-the-order-shown, writes-can-land-on-a-tombstone, list-data-scoped-by-rls, read-rooted-at-list-members, list-cache-holds-acknowledged-rows, server-stamps-done-at, realtime-is-a-nudge-to-a-per-user-inbox, scope-boundaries, supabase-local-stack, limit-checks-pass-an-applied-resend, delete-account-locks-then-removes-sole-owned-lists]
 ---
 
 **Deleting deletes nothing.** `lists` and `items` each grew a `deleted_at
@@ -18,15 +18,15 @@ run nightly as `postgres` on tombstones older than 30 days
 which hard-deletes every list a departing account solely owns, binned or not
 ([delete-account-locks-then-removes-sole-owned-lists](delete-account-locks-then-removes-sole-owned-lists.md)) — never a
 user's delete of a list or item. Invitations and notifications are never tombstoned; a second
-nightly job hard-deletes them by age (below), and a third prunes GoTrue's sign-in history, which is
+nightly job hard-deletes them by age, a fourth address invitations and the email cap log (below),
+and a third prunes GoTrue's sign-in history, which is
 not list data and outlives account deletion ([sign-in-history-purged-at-12-months](sign-in-history-purged-at-12-months.md)).
 
-The choice was the user's: a write to a deleted thing matches a row that is *visibly* deleted rather
-than being indistinguishable from a refusal ([writes-can-land-on-a-tombstone](writes-can-land-on-a-tombstone.md));
-sharing survives, since nothing cascades, so a restore is a real restore; and a reversible delete
-needs no confirmation modal, which sidesteps `Alert.alert` being a **no-op under react-native-web**
-(measured). An irreversible action confirms with an inline `Cancel`/confirm row instead — Account's
-"Sign out of all devices" is the shape to copy.
+The user's choice: a write to a deleted thing hits a *visibly* deleted row, not a refusal
+([writes-can-land-on-a-tombstone](writes-can-land-on-a-tombstone.md)); a restore is a real restore;
+and a reversible delete needs no modal — `Alert.alert` is a **no-op under react-native-web**
+(measured). An irreversible action confirms with an inline `Cancel`/confirm row, as Account's
+"Sign out of all devices" does.
 
 **No policy changed, and that is the fact worth carrying.** A tombstone is still a row, a member has
 to *see* it to restore it, and the client decides what to render. The read policies still say
@@ -36,17 +36,14 @@ all ([list-data-scoped-by-rls](list-data-scoped-by-rls.md),
 `my_memberships()` is the tempting shortcut and would make the bin unreachable** — the read policies
 share that function. The `verify:` command asserts it stays clean.
 
-**Nothing client-side may write `deleted_at`, and no new revoke was needed.** `revoke update on
-public.items from anon, authenticated` (step 3) and `grant update (name) on public.lists` (step 7)
-mean `authenticated` holds no UPDATE privilege that a new column could land in —
-`has_column_privilege` is false for it on both tables, measured after adding it. A new column on
-either table is un-writable by construction, so the RPCs are forced rather than merely preferred
+**Nothing client-side may write `deleted_at`, and no new revoke was needed:** `authenticated` holds
+no UPDATE privilege on `items` and only `update (name)` on `lists`, so a new column on either is
+un-writable by construction (`has_column_privilege` false, measured) and the RPCs are forced
 ([supabase-default-grants-defeat-revokes](supabase-default-grants-defeat-revokes.md)).
 
 **Whoever may delete a thing may restore it.** `set_item_deleted` takes `role >= 'writer'`,
 `set_list_deleted` takes `role = 'owner'`, each one predicate applied to both directions rather than a
-`case` on the boolean — an earlier draft let a writer put an item beyond their own reach with one tap.
-Both take a boolean rather than being a verb, so the value is absolute: a retry is harmless and the
+`case` on the boolean. Both take a boolean rather than being a verb, so the value is absolute: a retry is harmless and the
 outbox coalesces delete/restore/delete into one request, exactly as it does a toggle
 ([writes-retry-from-an-outbox](writes-retry-from-an-outbox.md)). Both `raise 42501` when they change
 nothing; neither returns an outcome, because a delete cannot itself land on a deleted target. A
@@ -81,15 +78,12 @@ visible to every member. So the switch is instant and works offline. The consequ
 `ShowDeletedToggle` renders while the bin has rows **or while it is checked**. An empty bin hides it
 as noise, but restoring the bin's last row must leave the only way back, above `The bin is empty`.
 
-**The purge is part of the feature, not a follow-up.** A shopping list is the worst case for soft
-delete — items are added and cleared weekly, and every dead row ships on the read path. Three things
-about it are easy to break:
+**The purge is part of the feature, not a follow-up** — every dead row ships on the read path. Three
+things about it are easy to break:
 
-- **`deleted_at <= cutoff`, not `<`.** `now()` is frozen for the whole transaction, so a tombstone
-  stamped in it and a cutoff of `now() - interval '0 seconds'` are the same instant: with `<` the
+- **`deleted_at <= cutoff`, not `<`.** `now()` is frozen per transaction, so with `<` the
   zero-interval call that proves the function works is a silent no-op.
-- **The interval is a parameter** so a test need not wait a month, and the function returns counts.
-  The item count **excludes** rows carried off by a list's cascade.
+- **The interval is a parameter**, and the returned item count **excludes** a list's cascade.
 - **The `cron.schedule` half is a separate migration file on purpose.** A migration is one
   transaction, so a refused `create extension pg_cron` would roll the whole feature back; split, it
   costs the schedule only. The price: an **unapplied** migration wedges every later `db push`, and
@@ -98,23 +92,29 @@ about it are easy to break:
 The job is `purge-deleted` at **03:30 GMT** (`cron.timezone` is GMT, measured), running as
 `postgres`, which owns the function — so it is revoked from `anon` *and* `authenticated` and the
 schedule still works. Re-scheduling a job *name* upserts, so `db reset` accumulates no duplicates.
-`keep_last_owner`'s cascade exemption lets it through, measured; its members' nudges are harmless.
+`keep_last_owner`'s cascade exemption lets it through, measured.
 
 **The second nightly hard delete is `purge_notifications(interval default 30 days)`**, job
 `purge-notifications` at **03:35 GMT** ([the migration](../../../supabase/migrations/20261008000000_invitations.sql),
 its schedule split off the same way). It deletes invitations, then notifications, with
 `created_at <=` the cutoff — answered or not, read or not; a pending invitation simply expires. Same
-`<=`, counts that exclude the cascade, `postgres`-only grant; each delete is a sequential scan,
-bounded by the 30 days. `delete_account` needs no change for these tables: its `auth.users` delete
+`<=`, counts that exclude the cascade, `postgres`-only grant. `delete_account` needs no change for these tables: its `auth.users` delete
 cascades to every invitation, notification and block of the departing account, either side (S16).
 
-**What it does not solve.** Restoring a list does **not** restore its items — the two tombstones are
-independent, which is correct and confusing enough to have earned a line of copy on the binned-list
-screen. Each bin's first page is fetched even while hidden — **bounded**, not minimised, on purpose:
-the switch reads it to decide whether to render, and it keeps the bin readable offline.
+**The fourth is `purge_email_invitations`, job `purge-email-invitations` at 03:50 GMT**
+([invite_by_email.sql](../../../supabase/migrations/20261122000000_invite_by_email.sql), schedule
+split off likewise): address invitations at 30 days, the email cap log at 7 — the longest window a
+cap reads — by the same `<=`, which takes the exact boundary. Opt-outs are never purged. A claimed
+address invitation keeps its original `created_at`, so `purge_notifications` ends it on the same day.
+`delete_account` cascades away the account's address invitations; its log rows stay, `inviter_id`
+null, until the purge. 03:40 is `purge-sign-in-history` and 03:45 `purge-ai-usage`, on the AI-chat
+branches only — keep every purge on its own minute, whichever branch lands first.
+
+**What it does not solve.** Restoring a list does **not** restore its items (independent
+tombstones). Each bin's first page is fetched even while hidden: the switch reads it, offline too.
 **No purge has been seen to run on cloud** — `create extension pg_cron` is the one statement that
 may be refused ([supabase-local-stack](supabase-local-stack.md)), and a failure is silent and slow:
 read `cron.job_run_details` after deploying and again a week later.
 
 The `verify:` asserts what a refactor would quietly undo: the live/bin helpers, bin mode's guards,
-both streams on open, a tombstone-free `my_memberships()`, `<=` in both list purges, both schedules split.
+both streams on open, a tombstone-free `my_memberships()`, `<=` in the purges, schedules split, no shared minute.

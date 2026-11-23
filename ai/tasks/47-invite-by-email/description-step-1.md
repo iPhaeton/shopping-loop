@@ -14,20 +14,27 @@ User requests (2026-11-21 and 2026-11-22), verbatim, in order. This whole task c
    - b. sender: "Separate invite. subdomain", `no-reply@invite.shopping-loop.com`;
    - c. language: "The inviter's language";
    - d. an address that already has an account: "In-app notification only".
+6. "Yes", given after these descriptions were first written. It answered whether to add a note
+   when the overall daily email cap is reached: while that cap holds, Sharing says so after every
+   address invitation, whether or not the address has an account. It amended D2 and D3.
+7. "Return a log id (Recommended)", given before step 1 was built. `invite_by_email` is granted to
+   `authenticated`, so it can be called directly at `/rest/v1/rpc/invite_by_email`. Returning
+   `send` would tell such a caller whether an address has an account, against D2. It returns
+   `log_id` instead, and step 3's function reads the log row's `emailed` with the service role.
 
 The design is Option 2 of [ai/suggestions/invite-by-email.md](../../suggestions/invite-by-email.md).
 It is background, not scope. **Where it differs from these descriptions, these descriptions win.**
 
 ## Decisions — settled, not open
 
-D1–D5 come from the requests. D6–D10 are the suggestion's recommendations, and the user did not
-confirm them one by one.
+D1–D5 come from the requests, and D2's exception comes from request 6. D6–D10 are the suggestion's
+recommendations, and the user did not confirm them one by one.
 
 | # | decision |
 |---|---|
 | D1 | **An owner may invite an email address.** If an account has that address, the result is an ordinary task 28 invitation, in-app only, **with no email** (request 5d). If none does, the invitation waits in `email_invitations`. It becomes an ordinary invitation when an account with that exact address is created. Nobody joins without accepting (task 28's D1 holds). |
-| D2 | **The inviter can never tell whether an address has an account, or whether an email went out.** The *Invited* row shows the typed address in every case, until the invitee answers. Every reason for no email looks the same to the inviter: an existing account, a cap, an opt-out, a failed send. |
-| D3 | **Caps** (request 5a), each over a rolling window: **10 addresses per inviter in any 24 hours**, refused with `IE001`. **3 invitation emails per address in any 7 days** and **30 invitation emails overall in any 24 hours**: past either, the invitation is saved with no email. Concurrent overshoot is accepted, as with task 23's limits. |
+| D2 | **The inviter can never tell whether an address has an account, or whether an email went out.** The *Invited* row shows the typed address in every case, until the invitee answers. Every reason for no email looks the same to the inviter: an existing account, the per-address cap, an opt-out, a failed send. **The one exception is the overall daily cap** (request 6). While it holds, Sharing says so after every address invitation, whether or not the address has an account. It depends only on the overall count, so it tells the inviter nothing about the address. A failed send stays silent: the function has already answered by then, and only addresses with no account are ever sent to. |
+| D3 | **Caps** (request 5a), each over a rolling window: **10 addresses per inviter in any 24 hours**, refused with `IE001`. **3 invitation emails per address in any 7 days** and **30 invitation emails overall in any 24 hours**: past either, the invitation is saved with no email, and past the overall one the inviter is told (D2). Concurrent overshoot is accepted, as with task 23's limits. |
 | D4 | **The email comes from `no-reply@invite.shopping-loop.com`** (request 5b): a new Resend domain with its own API key, restricted to that domain. The owner sets both up (step 5). |
 | D5 | **The email is in the inviter's saved language**, `user_metadata.locale` (request 5c). It falls back to English when the locale is unset, unknown or not yet translated. |
 | D6 | **The email carries the inviter's name, truncated to 40 characters, and never the list's name.** It names the address to sign in with, and tells Sign in with Apple users to choose Share My Email. Its link is the App Store's, `https://apps.apple.com/app/id6818991409`. |
@@ -113,11 +120,12 @@ alter table public.list_invitations add column invited_email text;
 
 -- One row per successful invite_by_email call, for D3's three caps. No address, only its hash.
 -- `on delete set null`, so deleting an account does not lower the per-address or overall counts.
+-- `id` is what invite_by_email returns, so it is random: a sequence would count every invitation.
 create table public.invitation_email_log (
-  id bigint generated always as identity primary key,
+  id uuid primary key default gen_random_uuid(),
   inviter_id uuid references auth.users on delete set null,
   email_hash bytea not null,
-  emailed boolean not null,         -- whether invite_by_email told the function to send
+  emailed boolean not null,         -- whether the function is to send; read only by the service role
   created_at timestamptz not null default now()
 );
 create index on public.invitation_email_log (inviter_id, created_at);
@@ -130,8 +138,9 @@ create table public.email_opt_outs (
   created_at timestamptz not null default now()
 );
 
--- invite_by_email's existing-account lookup and self check, against 1M local users.
-create index on public.users (lower(email));
+-- No new index on public.users: the unique index on (lower(email)) from
+-- 20260907000000_list_sharing.sql already serves the lookup and the self check, and its uniqueness
+-- means one address names at most one account. (First written as a new index; step 1 found it.)
 ```
 
 RLS is on for all three new tables, and every grant is revoked from `anon` and `authenticated`, as
@@ -159,9 +168,16 @@ order are unchanged.
 
 ### `invite_by_email(p_list_id uuid, p_email text, p_role public.list_role)` — write, guarded
 
-Returns `table (send boolean, address text, address_hash text, inviter_name text)`, one row.
-`address_hash` is hex, and `inviter_name` is the caller's `public.users.name`. Granted to
-`authenticated`. In order:
+Returns `table (log_id uuid, daily_cap_reached boolean, address text, address_hash text, inviter_name text)`,
+one row:
+- `log_id` is the id of the log row written at step 11. **It never returns `send`** (request 7): a
+  direct call would learn from it whether the address has an account. Step 3's function reads
+  `emailed` from that row with the service role;
+- `daily_cap_reached` is D2's exception;
+- `address_hash` is hex;
+- `inviter_name` is the caller's `public.users.name`.
+
+Granted to `authenticated`. In order:
 
 1. `session_still_valid()`, or `42501` `this device has been signed out`.
 2. The caller owns the list, or `42501` `only an owner can invite people to this list`.
@@ -171,21 +187,23 @@ Returns `table (send boolean, address text, address_hash text, inviter_name text
    `you already have this list`.
 6. **Inviter cap:** with 10 or more log rows for the caller in the last 24 hours, raise `IE001`
    `you can invite 10 people by email a day`. **No log row and no invitation is written.**
-7. Look the account up: `public.users` where `lower(email) = address`.
-8. **The address has an account** (D1, request 5d):
+7. **Overall cap (D2, D3):** `daily_cap_reached` is true when 30 or more `emailed` log rows exist
+   in the last 24 hours. Compute it **here, before the account lookup, for both branches**, so its
+   value never depends on whether the address has an account.
+8. Look the account up: `public.users` where `lower(email) = address`.
+9. **The address has an account** (D1, request 5d):
    - if it is a member, `22023` `they already have this list`;
    - otherwise `create_invitation(…, address, now())`. Null means `22023`
      `they have already been invited`;
    - `send := false`.
-9. **No account has it:**
-   - insert into `email_invitations` with `on conflict (list_id, email) do nothing`. Nothing
-     inserted means `22023` `they have already been invited`;
-   - `send` is true only if all three hold: the hash is not in `email_opt_outs`; fewer than 3
-     `emailed` log rows carry this hash in the last 7 days; fewer than 30 `emailed` log rows exist
-     in the last 24 hours.
-10. Insert the log row (caller, hash, `send`), then return.
+10. **No account has it:**
+    - insert into `email_invitations` with `on conflict (list_id, email) do nothing`. Nothing
+      inserted means `22023` `they have already been invited`;
+    - `send` is true only if all three hold: the hash is not in `email_opt_outs`; fewer than 3
+      `emailed` log rows carry this hash in the last 7 days; `daily_cap_reached` is false.
+11. Insert the log row (caller, hash, `emailed` = `send`), then return its id as `log_id`.
 
-The refusals at 6, 8 and 9 never depend on whether the address has an account, except
+The refusals at 6, 9 and 10 never depend on whether the address has an account, except
 `they already have this list`. That one tells the owner only what their co-members' emails, which
 `list_members_of` returns, already tell them. A probe through
 `they have already been invited` is D10a.
@@ -203,16 +221,27 @@ security definer
 set search_path = ''
 as $$
 declare
+  locked uuid[];
   invitation record;
 begin
   if new.email is null then return null; end if;
 
+  -- The list, then its rows, in id order, as delete_account locks them.
+  select array_agg(l.id) into locked from (
+    select l.id from public.lists l
+     where l.id in (select e.list_id from public.email_invitations e where e.email = lower(new.email))
+     order by l.id
+     for no key update
+  ) l;
+
+  -- Claim only what this delete removed: a row withdrawn meanwhile is not claimed.
   for invitation in
-    select * from public.email_invitations e where e.email = lower(new.email) order by e.created_at
+    delete from public.email_invitations e
+     where e.email = lower(new.email) and e.list_id = any(locked)
+    returning e.*
   loop
     perform public.create_invitation(invitation.list_id, invitation.inviter_id, new.id,
                                      invitation.role, invitation.email, invitation.created_at);
-    delete from public.email_invitations where id = invitation.id;
   end loop;
   return null;
 -- A claim must never fail a sign-up: this runs inside GoTrue's insert of the account. On any error
@@ -239,6 +268,13 @@ create trigger on_auth_user_created_claim_invitations
   claimed. `my_notifications`' `available` is then false, as for any such invitation.
 - An address change does not claim. The app offers no way to change an address, so `update of email`
   is left out.
+- **The lock order is the invitations migration's rule, the list and then its rows.** Selecting,
+  claiming and then deleting, as first written, has two faults. Racing a withdraw, it claims an
+  invitation that O has just withdrawn. Racing the inviter's `delete_account`, it deadlocks when the
+  address was invited both to a shared list and to one the inviter owns alone. Claiming the first
+  takes `for key share` on the inviter's `auth.users` row. The second then waits for the sole list,
+  which `delete_account` is deleting, and `delete_account` waits for that `auth.users` row. Step 1
+  reproduced it: `40P01`, and the account deletion failed.
 
 ### `withdraw_invitation(p_invitation_id uuid)` — replaced
 
@@ -269,8 +305,9 @@ returns `table (invitations_purged bigint, log_rows_purged bigint)`.
 - It deletes `email_invitations` and `invitation_email_log` rows older than their interval, using
   `<=` for the reason `purge_notifications` gives.
 - Execute is revoked from `public, anon, authenticated`.
-- The second file schedules it as `purge-email-invitations` at `40 3 * * *`, five minutes after
-  `purge-notifications`.
+- The second file schedules it as `purge-email-invitations` at `50 3 * * *`, ten minutes after
+  `purge-sign-in-history` (03:40). 03:45 is `purge-ai-usage` on the AI-chat branches, so no two
+  purges share a minute.
 - Claimed invitations need nothing new: `purge_notifications` takes them at their original
   `created_at`.
 
@@ -291,18 +328,19 @@ account. Each row is a case to show, with what was seen.
 
 | case | expected |
 |---|---|
-| O invites I's address, in upper case | a `list_invitations` row with `invited_email` set; I's notification; `send` false; `pending_invitations_of` for O and P shows it with `user_id` and `name` null and the address; one log row, `emailed` false |
-| I blocks O, then O invites I's address | suppressed, no notification, `send` false; still listed for O |
-| O invites `new@example.test` | an `email_invitations` row; `send` true; `address_hash` = the hex SHA-256 of the lowercased address; one log row, `emailed` true; a `list/changed` broadcast to L's members |
+| O invites I's address, in upper case | a `list_invitations` row with `invited_email` set; I's notification; the `log_id` row's `emailed` false; `pending_invitations_of` for O and P shows it with `user_id` and `name` null and the address; one log row, `emailed` false |
+| I blocks O, then O invites I's address | suppressed, no notification, `emailed` false; still listed for O |
+| O invites `new@example.test` | an `email_invitations` row; the `log_id` row's `emailed` true; `address_hash` = the hex SHA-256 of the lowercased address; one log row, `emailed` true; a `list/changed` broadcast to L's members |
 | the same address again, to the same list | `22023` `they have already been invited`; no new log row |
 | a member's address | `22023` `they already have this list` |
 | O's own address, mixed case | `22023` `you already have this list` |
 | `a@b`, `no-at-sign`, 255 characters | `22023` `that is not an email address` |
 | X invites; O invites to a binned list | `42501`; `P0002` |
 | O's 11th address within 24 hours | `IE001`; nothing written, the log included |
-| a 4th invitation to one address within 7 days, across lists and inviters | saved, `send` false |
-| 30 `emailed` log rows in the last 24 hours | the next one is saved, `send` false |
-| the address's hash in `email_opt_outs` | saved, `send` false |
+| a 4th invitation to one address within 7 days, across lists and inviters | saved, `emailed` false |
+| 30 `emailed` log rows in the last 24 hours | the next invitation is saved with `emailed` false and `daily_cap_reached` true, **for a fresh address and for an existing account's alike**. With 29 rows, `daily_cap_reached` is false for both |
+| the address's hash in `email_opt_outs` | saved, `emailed` false |
+| **a direct call** (request 7): O invites I's address and a fresh one, both lower case, no cap reached | both answers have the same columns, a uuid `log_id` and `daily_cap_reached` false; nothing in either says which address has an account |
 | **the claim**: request a code for `new@example.test` through GoTrue (`POST /auth/v1/otp`) | an account exists before any code is verified; its `list_invitations` row has `invited_email` set and the original `created_at`; its notification has the same date; the `email_invitations` row is gone; after sign-in, `my_notifications` shows the invitation and `accept_invitation` makes a member, and O gets `invitation_accepted` |
 | the claim, with the address invited in mixed case and requested in another case | claimed |
 | the claim, the list binned or O demoted first | claimed; `available` false |
@@ -323,7 +361,7 @@ account. Each row is a case to show, with what was seen.
 - two `invite_by_email` calls for the same list and address at once: one invites and one refuses.
 
 **Plan.** `explain (analyze, buffers)` the account lookup (`lower(email) = …`) against the 1M local
-users: it must use the new index. Also the claim's `email_invitations` lookup and the three cap
+users: it must use the existing unique index on `lower(email)`. Also the claim's `email_invitations` lookup and the three cap
 counts, each with a few thousand seeded log rows. Delete the seed afterwards.
 
 **Through `/rest/v1/rpc/invite_by_email`** with a real access token: record the HTTP status of a
@@ -335,7 +373,10 @@ them through unchanged.
 - `npm run kb:audit` is **expected to fail on `session-still-valid-guards-writes`**: its `verify:`
   counts eighteen guarded RPCs, and `invite_by_email` makes nineteen. The fact changed and the
   check is not broken. This step's deposit updates it. Investigate any other failure.
-- `npm test` and `npm run typecheck` pass unchanged.
+- `npm run typecheck` passes. `npm test` passes except the drift test in `serverMessages.test.ts`,
+  which reads the migrations and **fails on exactly this step's two new pairs**: `22023` `that is not
+  an email address` and `IE001` `you can invite 10 people by email a day`. Step 4 maps them and
+  makes it pass. Do not list them as never shown to quiet it: they are shown.
 - The shipped app still invites by name, lists *Invited* and withdraws on the local stack.
 
 ## After this step
@@ -351,6 +392,6 @@ them through unchanged.
 | session-still-valid-guards-writes | `invite_by_email` is guarded, nineteen in all. `withdraw_invitation` was replaced and is still guarded. Update the list and the `verify:` |
 | realtime-is-a-nudge-to-a-per-user-inbox | `notify_list_members` on a fifth table, `email_invitations` |
 | list-data-scoped-by-rls | three more RPC-only tables with no policy and no client grant; `email_opt_outs` is reached by the service role only |
-| deletion-is-a-tombstone | a fourth nightly hard delete, `purge_email_invitations` (03:40): address invitations at 30 days, the cap log at 7; opt-outs are never purged |
+| deletion-is-a-tombstone | a fourth nightly hard delete, `purge_email_invitations` (03:50): address invitations at 30 days, the cap log at 7; opt-outs are never purged |
 | new candidate | the claim fires at **code request**, inside GoTrue's insert, so it swallows its own errors and a sign-up never fails on it; it matches `lower(email)` exactly; whether GoTrue lowercases, as the log found |
 | scope-boundaries | nothing yet; step 4 brings the scope change |

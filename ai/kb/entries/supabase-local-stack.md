@@ -4,10 +4,10 @@ title: Three Supabase environments — a local Docker stack whose code lands in 
 type: environment
 status: current
 tags: [supabase, auth, environment, verification, docker, cloud]
-sources: [ai/tasks/2/implementation-log-step-2.md, ai/tasks/3/implementation-log-step-1.md, ai/tasks/5-supabase-cloud/implementation-log-step-1.md, ai/tasks/6-custom-smtp/implementation-log-step-1.md, ai/tasks/6-custom-smtp/implementation-log-step-2.md, ai/tasks/7-list-sharing/implementation-log-step-1.md, ai/tasks/8-realtime/implementation-log-step-1.md, ai/tasks/9-deletion/implementation-log-step-1.md, README.md, .env.example, ai/tasks/13-google-sign-in/implementation-log-step-1.md, ai/tasks/13-google-sign-in/implementation-log-step-2.md, ai/tasks/20-ux/implementation-log-step-1.md, ai/tasks/22-sticky-headers/implementation-log-step-1.md, ai/tasks/20-ux/implementation-log-step-5.md, ai/tasks/24-search-and-sort/implementation-log-step-2.md, ai/tasks/24-search-and-sort/implementation-log-step-3.md, a572bd3, ai/tasks/27-sign-in-email/implementation-log-step-1.md, ai/tasks/28-invitations/implementation-log-step-1.md, 47965d5, ai/tasks/28-invitations/implementation-log-step-3.md, 5ab9b85, ai/tasks/29-languages/implementation-log-step-3.md, 2c0d4df, ai/tasks/29-languages/implementation-log-step-6.md, 1b1ded3, ai/tasks/35-testflight-staging/implementation-log-step-1.md]
-last_verified: 2026-10-23
-verify: grep -q '^EXPO_PUBLIC_SUPABASE_URL_LOCAL=http://127.0.0.1:54321$' .env.example && grep -q '^EXPO_PUBLIC_SUPABASE_URL_CLOUD=https://gvosanjceygakbubjfkv.supabase.co$' .env.example && grep -q '^EXPO_PUBLIC_SUPABASE_ANON_KEY_CLOUD=$' .env.example && ! grep -q 'squnmieznquwjqchhxrc.supabase.co' .env.example && test "$(awk '/^\[/{s=$0} /^project_id = "squnmieznquwjqchhxrc"$/{print s}' supabase/config.toml)" = '[remotes.production]' && test "$(awk '/^\[/{s=$0} /^project_id = "gvosanjceygakbubjfkv"$/{print s}' supabase/config.toml)" = '[remotes.staging]' && grep -qx gvosanjceygakbubjfkv supabase/.temp/project-ref && grep -qE '^\[local_smtp\]' supabase/config.toml && grep -qE '^port = 54324' supabase/config.toml && grep -q 'is already defined and IS NOT overwritten' node_modules/@expo/env/build/index.js && grep -qF "mode !== 'test' && \`.env.local\`, \`.env.\${mode}\`, \`.env\`" node_modules/@expo/env/build/index.js && test "$(awk '/^\[/{s=$0} /^max_frequency = "1s"$/{print s}' supabase/config.toml)" = '[auth.email]'
-related: [edge-functions-local-dev-loop, trigram-index-needs-three-characters, cloud-auth-mail-goes-through-resend, phone-is-the-product, maestro-drives-the-native-ui, otp-email-templates-carry-the-code, supabase-target-picked-at-runtime, supabase-config-push-sends-the-whole-root, supabase-client-module-boundary, native-build-toolchain, list-data-scoped-by-rls, select-policy-gates-update-and-delete, supabase-default-grants-defeat-revokes, realtime-is-a-nudge-to-a-per-user-inbox, deletion-is-a-tombstone, supabase-load-ceilings]
+sources: [ai/tasks/2/implementation-log-step-2.md, ai/tasks/3/implementation-log-step-1.md, ai/tasks/5-supabase-cloud/implementation-log-step-1.md, ai/tasks/6-custom-smtp/implementation-log-step-1.md, ai/tasks/6-custom-smtp/implementation-log-step-2.md, ai/tasks/7-list-sharing/implementation-log-step-1.md, ai/tasks/8-realtime/implementation-log-step-1.md, ai/tasks/9-deletion/implementation-log-step-1.md, README.md, .env.example, ai/tasks/13-google-sign-in/implementation-log-step-1.md, ai/tasks/13-google-sign-in/implementation-log-step-2.md, ai/tasks/20-ux/implementation-log-step-1.md, ai/tasks/22-sticky-headers/implementation-log-step-1.md, ai/tasks/20-ux/implementation-log-step-5.md, ai/tasks/24-search-and-sort/implementation-log-step-2.md, ai/tasks/24-search-and-sort/implementation-log-step-3.md, a572bd3, ai/tasks/27-sign-in-email/implementation-log-step-1.md, ai/tasks/28-invitations/implementation-log-step-1.md, 47965d5, ai/tasks/28-invitations/implementation-log-step-3.md, 5ab9b85, ai/tasks/29-languages/implementation-log-step-3.md, 2c0d4df, ai/tasks/29-languages/implementation-log-step-6.md, 1b1ded3, ai/tasks/35-testflight-staging/implementation-log-step-1.md, ai/tasks/47-invite-by-email/implementation-log-step-1.md]
+last_verified: 2026-11-23
+verify: grep -q '^EXPO_PUBLIC_SUPABASE_URL_LOCAL=http://127.0.0.1:54321$' .env.example && grep -q '^EXPO_PUBLIC_SUPABASE_URL_CLOUD=https://gvosanjceygakbubjfkv.supabase.co$' .env.example && grep -q '^EXPO_PUBLIC_SUPABASE_ANON_KEY_CLOUD=$' .env.example && ! grep -q 'squnmieznquwjqchhxrc.supabase.co' .env.example && test "$(awk '/^\[/{s=$0} /^project_id = "squnmieznquwjqchhxrc"$/{print s}' supabase/config.toml)" = '[remotes.production]' && test "$(awk '/^\[/{s=$0} /^project_id = "gvosanjceygakbubjfkv"$/{print s}' supabase/config.toml)" = '[remotes.staging]' && grep -qx gvosanjceygakbubjfkv supabase/.temp/project-ref && grep -qE '^\[local_smtp\]' supabase/config.toml && grep -qE '^port = 54324' supabase/config.toml && grep -q 'is already defined and IS NOT overwritten' node_modules/@expo/env/build/index.js && grep -qF "mode !== 'test' && \`.env.local\`, \`.env.\${mode}\`, \`.env\`" node_modules/@expo/env/build/index.js && test "$(awk '/^\[/{s=$0} /^max_frequency = "1s"$/{print s}' supabase/config.toml)" = '[auth.email]' && ! ls supabase/migrations | grep -qE '^(20261027000000|20261027000001|20261109000000)_'
+related: [edge-functions-local-dev-loop, trigram-index-needs-three-characters, cloud-auth-mail-goes-through-resend, phone-is-the-product, maestro-drives-the-native-ui, otp-email-templates-carry-the-code, supabase-target-picked-at-runtime, supabase-config-push-sends-the-whole-root, supabase-client-module-boundary, native-build-toolchain, list-data-scoped-by-rls, select-policy-gates-update-and-delete, supabase-default-grants-defeat-revokes, realtime-is-a-nudge-to-a-per-user-inbox, deletion-is-a-tombstone, supabase-load-ceilings, agent-shell-has-a-bare-path]
 ---
 
 | | where | what reaches it |
@@ -43,8 +43,7 @@ one — a script sending several must pause between them.
 **Each cloud schema lags whenever a step adds a migration, and reads back from the CLI:**
 `npx supabase migration list` and `db dump [-s <schema>]`, with `--linked` (staging) or
 `--project-ref` (`db dump` shows objects the role does not own, e.g. a `realtime.messages` policy
-under `-s realtime`). Ask rather than assume — `verify:` asserts none of it. `pg_cron` is confirmed only on this Docker stack, so the purge
-schedule is its own migration ([deletion-is-a-tombstone](deletion-is-a-tombstone.md)); **an
+under `-s realtime`). Ask rather than assume. `pg_cron` is confirmed only on this Docker stack, so the purge schedule is its own migration ([deletion-is-a-tombstone](deletion-is-a-tombstone.md)); **an
 unapplied migration wedges every later `db push`** (it retries from the earliest unapplied file) —
 `npx supabase migration repair --status applied <timestamp>` is the way out.
 Cloud *auth config* has no read-back at all, and config is a separate push with different rules —
@@ -62,20 +61,21 @@ enter `src/` or `.env.example`. `.env` also holds the un-prefixed Sign in with A
 bundle sees: `npx supabase start` hands it to the Edge Functions
 ([edge-functions-local-dev-loop](edge-functions-local-dev-loop.md)).
 
-Three things bite here:
-
 - Metro substitutes `process.env.EXPO_PUBLIC_*` by **literal text match**, so a computed
   `process.env[name]` arrives `undefined` and every variable is spelled out in full. To prove what a
   bundle received, fetch it and grep rather than trusting the shell —
   `curl -s 'http://localhost:8081/index.bundle?platform=ios&dev=true' | grep -o '"EXPO_PUBLIC_SUPABASE_TARGET": { enumerable: true, value: "[a-z]*"'`
   (`platform=web` for the browser).
-- The dev server must be **restarted** after editing `.env` — sometimes with `--clear` — because the
-  values are inlined at build time.
+- **Restart** the dev server after editing `.env` (sometimes `--clear`): values are inlined at build.
 - **Which value wins is measured, not read off the code:** on SDK 57, **shell > `.env.local` >
   `.env`** (`@expo/env` never overwrites a set key). It has flipped once; read the bundle.
 
 **A new migration: `npx supabase migration up --local`** applies only what is pending and keeps
-every row, the load-test users below included. **An edited `supabase/config.toml` or a rewritten
+every row — **but refuses with `LegacyMigrationMissingLocalError`** while the local database holds
+the AI-chat branches' `20261027000000`, `20261027000001` and `20261109000000`, which `main` lacks.
+Then run the file through psql in one transaction and insert its `supabase_migrations.schema_migrations`
+row (`version`, `name`, `statements = '{}'`); leave the chat rows, so those branches still migrate,
+and never `migration repair` them. **An edited `supabase/config.toml` or a rewritten
 email: `npx supabase stop && npx supabase start`** — auth rereads neither while up; every row stays.
 `otp-code.html` and both `subject` lines are **generated** by `scripts/build-email.mjs` from the
 email catalog (`supabase/templates/locales`) — never edit them by hand. The file is bind-mounted into
@@ -83,18 +83,17 @@ kong singly and fetched by GoTrue over HTTP; a save that replaces it leaves the 
 until another `stop && start`, so check what is served:
 `docker exec supabase_kong_shopping-list cat /home/kong/templates/email/magic_link.html`.
 **Only an edited migration needs `db reset`**, since `start` applies nothing to running containers,
-and it **wipes every row** — `auth` included, so a tab holding an older session then fails its next
-refresh with a 400 on `/auth/v1/token`; clear the site's storage or sign in again:
+and it **wipes every row**, `auth` included — an open tab's next refresh 400s; sign in again:
 
 ```bash
 npx supabase stop && npx supabase start && npx supabase db reset
 ```
 
-**The local stack may hold 1,000,000 load-test users** — `supabase/scripts/seed-1m-users.sql`,
-emails `%@loadtest.invalid`. With them, `search_users_by_name` takes ~3.5 s cold (245 ms warm), and under build load it hit the
-authenticated role's 8 s `statement_timeout` (HTTP 500, `57014`). Their names also sort ahead of
-seeded ones: "Jor" answers `Aaliyah Jordan 107351`… before `seed.mjs`'s Jordan. Count them before a
-sharing test; the script's own cleanup line or a `db reset` removes them. With them, **look an
+**On 2026-11-23 the local stack held 44 users; the 1,000,000 load-test users are gone** — but
+`supabase/scripts/seed-1m-users.sql` (emails `%@loadtest.invalid`) brings them back, so count first.
+With them, `search_users_by_name` takes ~3.5 s cold and once hit the 8 s `statement_timeout` (500,
+`57014`), and their names sort ahead of seeded ones ("Jor" → `Aaliyah Jordan 107351`…); the
+script's cleanup line or a `db reset` removes them. With them, **look an
 account up by `public.users`' `lower(email)`, never `auth.users.email`** (a seq scan), and never
 delete with `or … in (select … from auth.users where email like …)` — it runs for minutes; join
 with `delete … using auth.users` instead.
@@ -107,14 +106,15 @@ mockups' set; `maya@`'s lists are load-test `Seed list 43xx`). Paging: `t23lists
 which blocks the Metro bundle too ([writes-retry-from-an-outbox](writes-retry-from-an-outbox.md)).
 **To test row-level security without a browser, switch role inside a psql transaction.**
 `set local role authenticated; set local request.jwt.claims = '{"sub":"<user-uuid>","role":"authenticated"}';`
-makes `auth.uid()` that person, so a whole role matrix can be scripted against real policies (mint
-accounts via `/auth/v1/admin/users` with the service-role key). Assert the **row count** — RLS
+makes `auth.uid()` that person, so a whole role matrix can be scripted against real policies. Mint
+accounts with the service-role key, past `email_sent = 2/h`: `POST /auth/v1/admin/users`, then
+`/auth/v1/admin/generate_link` type `magiclink`, then `POST /auth/v1/verify` with its `email_otp`. Assert the **row count** — RLS
 refuses an UPDATE/DELETE by matching zero rows ([select-policy-gates-update-and-delete](select-policy-gates-update-and-delete.md))
 — and read `pg_proc.proacl`/`information_schema.column_privileges`, never trust a `revoke` ([supabase-default-grants-defeat-revokes](supabase-default-grants-defeat-revokes.md)).
 
 **A definer function's inner plans: `auto_explain`, preloaded locally** (`load` is refused). Set its
 `log_nested_statements`, `log_analyze`, `log_buffers` `on` and `log_level` `notice` in psql; call it.
 
-**Verify flows that touch Supabase in the browser**, with `psql` on 54322 as the check on what
-landed; looks are signed off on the simulator ([phone-is-the-product](phone-is-the-product.md)). No
+**Verify flows that touch Supabase in the browser**, with `/opt/homebrew/bin/psql` on 54322 (or
+`docker exec -i supabase_db_shopping-list psql -U postgres`; [agent-shell-has-a-bare-path](agent-shell-has-a-bare-path.md)) as the check on what landed; looks are signed off on the simulator ([phone-is-the-product](phone-is-the-product.md)). No
 device has signed in against production ([otp-email-templates-carry-the-code](otp-email-templates-carry-the-code.md)).

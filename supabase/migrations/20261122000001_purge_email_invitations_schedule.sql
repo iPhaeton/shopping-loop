@@ -1,0 +1,12 @@
+-- The nightly job that calls `public.purge_email_invitations()` (task 47, D7).
+--
+-- Its own file for the reason 20260910000001_purge_schedule.sql gives: a migration is applied as one
+-- transaction, and a statement the target refuses rolls back only its own file. Kept apart, a refused
+-- schedule costs the schedule and nothing else, and the purge can still be run by hand. Remember the
+-- price that file names too: an unapplied migration wedges every later `db push`.
+--
+-- 03:50 GMT, ten minutes after `purge-sign-in-history`. 03:45 is taken on the AI-chat branches by
+-- `purge-ai-usage`, so no two purges share a minute whichever lands.
+-- Scheduling an existing job name upserts it, so this is safe to re-run. The job runs as `postgres`,
+-- which owns the function, so taking every client grant away cost it nothing.
+select cron.schedule('purge-email-invitations', '50 3 * * *', $$select public.purge_email_invitations()$$);

@@ -5,7 +5,7 @@ type: convention
 status: current
 tags: [site, privacy, terms, support, markdown]
 sources: [ai/tasks/31-website/implementation-log-step-1.md, ai/tasks/32-in-app-links/implementation-log-step-1.md]
-last_verified: 2026-10-20
+last_verified: 2026-11-23
 verify: ! grep -qE '^\*\*[^*]+\?\*\*[[:space:]]*$' site/free/*.md site/free/pl/*.md && awk 'FNR==1{p=""} /^(Legal basis|Podstawa prawna|Email|E-mail):/ && p!="" {bad=1} {p=$0} END{exit bad}' site/free/*.md site/free/pl/*.md && test ! -e site/free/pl/support.md && grep -q "'Pomoc (po angielsku)'" scripts/site/render.mjs && ! awk '/^h1 \+ p \{/,/\}/' scripts/site/style.css | grep -q 'color' && grep -qF '<link rel="icon" type="image/png" href="/favicon.png">' scripts/site/render.mjs && ! grep -qE 'rel="icon"[^>]*svg' scripts/site/render.mjs && grep -A3 '^\.app-icon {' scripts/site/style.css | grep -q 'border-radius' && test "$(find site/free -mindepth 1 -type d)" = site/free/pl && test -e site/free/pl/privacy.md && test -e site/free/pl/terms.md && test -e site/free/privacy.md && test -e site/free/terms.md && test -e site/free/support.md && grep -qF "return locale === 'pl' && page !== 'support' ? " src/lib/siteLinks.ts && grep -qF '/pl/${page}` : `${SITE}/${page}`;' src/lib/siteLinks.ts && grep -q "export type SitePage = 'privacy' | 'terms' | 'support';" src/lib/siteLinks.ts && ! grep -q expo-web-browser package.json
 related: [support-address-and-mail-domains, app-icon-pngs-are-rendered-by-hand, scope-boundaries]
 ---
@@ -44,6 +44,8 @@ check, for whoever edits these pages after a task.
   `assets/icon/favicon.png`, already rounded and transparent at the corners. The header image gets
   its rounding from `.app-icon`'s `border-radius: 22.37%`, the iOS home-screen curve. The build
   copies all three from `assets/icon/` ([app-icon-pngs-are-rendered-by-hand](app-icon-pngs-are-rendered-by-hand.md)).
+  The link-preview picture is the opposite case on purpose: `og-image.png` is a copy of the square,
+  full-bleed `icon-light.png`, as the App Store shows the icon.
 
 **The app links into the site, by a hand-written map.** Account's Privacy Policy, Terms of Use and
 Support links get their addresses from `siteUrl` in
