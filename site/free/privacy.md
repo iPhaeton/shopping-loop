@@ -1,6 +1,6 @@
 # Privacy Policy
 
-ShoppingLoop · Last updated: 9.11.2026
+ShoppingLoop · Last updated: [[TODO: publication date]]
 
 Polska wersja: [Polityka prywatności](/pl/privacy)
 
@@ -54,6 +54,21 @@ and whether you have read them, and the people you have blocked.
 
 Legal basis: Art. 6(1)(b) GDPR.
 
+**Invitations by email address.** A list's owner can invite someone by typing their email address.
+We store the address they typed, who invited, the list and the role. We use them to deliver the
+invitation that owner asked for, and so that the address's owner finds the invitation waiting when
+they sign up with that address. We send at most one email per invitation, and never to an address
+that already has an account: that person sees the invitation in the app instead. Each email has a
+link that stops invitation emails to that address. Invitations to it are still saved, but no more
+emails are sent. We keep that opt-out as a one-way hash of the address, not the address itself, and
+never delete it, so that it keeps working. To keep invitation emails within their limits, we also
+keep a hash of each invited address and who invited it, for 7 days.
+
+Legal basis: Art. 6(1)(b) GDPR for the owner who invites. For the person invited, our and that
+owner's legitimate interest in delivering the invitation the owner chose to send (Art. 6(1)(f)
+GDPR). For opt-outs and the limit records, our legitimate interest in preventing unwanted email
+(Art. 6(1)(f) GDPR).
+
 **An Apple sign-in token, if you sign in with Apple.** We keep the token Apple issues so that,
 when you delete your account, we can tell Apple to remove ShoppingLoop's access to your Apple ID.
 
@@ -96,13 +111,16 @@ it does this on the device.
   and sees your display name only.
 - **When you are invited to a list**, its owners see your display name, the role you were
   invited with, and that the invitation is pending. The person who invited you is told whether
-  you accepted or declined. If you block them, they are told only that you declined.
+  you accepted or declined. If you block them, they are told only that you declined. If you were
+  invited by your email address, they see that address instead of your display name.
+- **When you invite someone by email address**, the email we send them shows your display name. It
+  never shows the list's name.
 - **People on a list with you** see the list's contents and everyone's display name, email
   address and role.
 - **Service providers** that process data for us under data processing agreements:
   - **Supabase**: the database, sign-in and live sync. Your account and lists are stored in
     Ireland (EU).
-  - **Resend**: sends sign-in code emails and our replies to support email.
+  - **Resend**: sends sign-in code emails, invitation emails and our replies to support email.
   - **Cloudflare**: hosts this website and forwards email sent to support@shopping-loop.com.
 - **Independent controllers**, which use your data under their own privacy policies:
   - **Apple**: the App Store and Sign in with Apple, if you use it.
@@ -135,6 +153,12 @@ will send you a copy.
   30 days after you delete them.
 - **Invitations and notifications:** erased 30 days after they were sent, whether or not anyone
   answered. An invitation nobody answers expires then.
+- **Invitations by email address:** erased 30 days after they were sent. If the address's owner
+  signs up before then, the invitation becomes an ordinary one, which also ends 30 days after it
+  was first sent.
+- **Records that keep invitation emails within their limits:** 7 days.
+- **Opt-outs from invitation emails:** kept for good, as a hash of the address, so that the opt-out
+  keeps working.
 - **Blocks:** until you unblock the person or delete your account.
 - **When you delete your account:** your account, email address, display name and sessions are
   deleted at once, along with every invitation and notification you sent or received and every
@@ -143,15 +167,17 @@ will send you a copy.
   added to other people's lists stay in those lists, because they belong to the list, not to you.
   If you signed in with Apple, we revoke the Apple token first, then delete it. The records listed
   below keep their own periods and aren't deleted with your account: the sign-in history,
-  technical logs, email records, backups and support email.
+  technical logs, the limit records for invitation emails (no longer linked to your account), email
+  records, backups and support email.
 - **Sign-in sessions:** until you sign out on that device, sign out of all devices, or delete your
   account.
 - **Sign-in history:** 12 months. Each record is erased 12 months after it's made. It isn't
   deleted when you delete your account: records of your past sign-ins, with your email address and
   IP addresses, stay until they're 12 months old.
 - **Technical logs:** up to 7 days, at Supabase.
-- **Records of emails we send:** Resend keeps each email it sends for us, including sign-in codes
-  and our replies to support, with its recipient and whether it was delivered, for 30 days.
+- **Records of emails we send:** Resend keeps each email it sends for us, including sign-in codes,
+  invitation emails and our replies to support, with its recipient and whether it was delivered,
+  for 30 days.
 - **Records of email sent to support:** Cloudflare keeps the sender, the recipient, the time and
   whether each message was forwarded, for 30 days.
 - **Backups:** up to 7 days.

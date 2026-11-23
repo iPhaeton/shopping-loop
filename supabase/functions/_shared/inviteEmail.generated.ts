@@ -49,6 +49,8 @@ const TEMPLATES: Record<InviteLocale, Templates> = {
 
       <p style="margin: 0 0 8px; font-size: 13px; line-height: 1.5; color: #6e6e73;">Don't want invitation emails? <a href="{optOutUrl}" style="color: #6e6e73;">Stop them for this address</a>.</p>
 
+      <p style="margin: 0 0 8px; font-size: 13px; line-height: 1.5; color: #6e6e73;"><a href="https://shopping-loop.com/privacy" style="color: #6e6e73;">Privacy Policy</a></p>
+
       <p style="margin: 0; font-size: 13px; line-height: 1.5; color: #6e6e73;">This email was sent by ShoppingLoop. Questions? Write to <a href="mailto:support@shopping-loop.com" style="color: #6e6e73; white-space: nowrap;">support@shopping-loop.com</a>.</p>
     </div>
   </body>
@@ -69,6 +71,9 @@ If you don't know {name}, you can ignore this email.
 
 Don't want invitation emails? Stop them for this address.
 {optOutUrl}
+
+Privacy Policy
+https://shopping-loop.com/privacy
 
 This email was sent by ShoppingLoop. Questions? Write to support@shopping-loop.com.
 `,
@@ -102,6 +107,8 @@ This email was sent by ShoppingLoop. Questions? Write to support@shopping-loop.c
 
       <p style="margin: 0 0 8px; font-size: 13px; line-height: 1.5; color: #6e6e73;">Du möchtest keine Einladungs-E-Mails erhalten? <a href="{optOutUrl}" style="color: #6e6e73;">Für diese Adresse abbestellen</a>.</p>
 
+      <p style="margin: 0 0 8px; font-size: 13px; line-height: 1.5; color: #6e6e73;"><a href="https://shopping-loop.com/privacy" style="color: #6e6e73;">Datenschutzerklärung</a></p>
+
       <p style="margin: 0; font-size: 13px; line-height: 1.5; color: #6e6e73;">Diese E-Mail wurde von ShoppingLoop gesendet. Fragen? Schreib an <a href="mailto:support@shopping-loop.com" style="color: #6e6e73; white-space: nowrap;">support@shopping-loop.com</a>.</p>
     </div>
   </body>
@@ -122,6 +129,9 @@ Wenn dir {name} nicht bekannt ist, kannst du diese E-Mail ignorieren.
 
 Du möchtest keine Einladungs-E-Mails erhalten? Für diese Adresse abbestellen.
 {optOutUrl}
+
+Datenschutzerklärung
+https://shopping-loop.com/privacy
 
 Diese E-Mail wurde von ShoppingLoop gesendet. Fragen? Schreib an support@shopping-loop.com.
 `,
@@ -155,6 +165,8 @@ Diese E-Mail wurde von ShoppingLoop gesendet. Fragen? Schreib an support@shoppin
 
       <p style="margin: 0 0 8px; font-size: 13px; line-height: 1.5; color: #6e6e73;">Vous ne souhaitez pas recevoir d’e-mails d’invitation ? <a href="{optOutUrl}" style="color: #6e6e73;">Désactivez-les pour cette adresse</a>.</p>
 
+      <p style="margin: 0 0 8px; font-size: 13px; line-height: 1.5; color: #6e6e73;"><a href="https://shopping-loop.com/privacy" style="color: #6e6e73;">Politique de confidentialité</a></p>
+
       <p style="margin: 0; font-size: 13px; line-height: 1.5; color: #6e6e73;">Cet e-mail vous a été envoyé par ShoppingLoop. Des questions ? Écrivez à <a href="mailto:support@shopping-loop.com" style="color: #6e6e73; white-space: nowrap;">support@shopping-loop.com</a>.</p>
     </div>
   </body>
@@ -175,6 +187,9 @@ Si vous ne connaissez pas {name}, vous pouvez ignorer cet e-mail.
 
 Vous ne souhaitez pas recevoir d’e-mails d’invitation ? Désactivez-les pour cette adresse.
 {optOutUrl}
+
+Politique de confidentialité
+https://shopping-loop.com/privacy
 
 Cet e-mail vous a été envoyé par ShoppingLoop. Des questions ? Écrivez à support@shopping-loop.com.
 `,
@@ -208,6 +223,8 @@ Cet e-mail vous a été envoyé par ShoppingLoop. Des questions ? Écrivez à su
 
       <p style="margin: 0 0 8px; font-size: 13px; line-height: 1.5; color: #6e6e73;">¿No quieres recibir correos de invitación? <a href="{optOutUrl}" style="color: #6e6e73;">Desactívalos para esta dirección</a>.</p>
 
+      <p style="margin: 0 0 8px; font-size: 13px; line-height: 1.5; color: #6e6e73;"><a href="https://shopping-loop.com/privacy" style="color: #6e6e73;">Política de privacidad</a></p>
+
       <p style="margin: 0; font-size: 13px; line-height: 1.5; color: #6e6e73;">ShoppingLoop te ha enviado este correo. ¿Tienes alguna pregunta? Escribe a <a href="mailto:support@shopping-loop.com" style="color: #6e6e73; white-space: nowrap;">support@shopping-loop.com</a>.</p>
     </div>
   </body>
@@ -228,6 +245,9 @@ Si no conoces a {name}, puedes ignorar este correo.
 
 ¿No quieres recibir correos de invitación? Desactívalos para esta dirección.
 {optOutUrl}
+
+Política de privacidad
+https://shopping-loop.com/privacy
 
 ShoppingLoop te ha enviado este correo. ¿Tienes alguna pregunta? Escribe a support@shopping-loop.com.
 `,
@@ -261,6 +281,8 @@ ShoppingLoop te ha enviado este correo. ¿Tienes alguna pregunta? Escribe a supp
 
       <p style="margin: 0 0 8px; font-size: 13px; line-height: 1.5; color: #6e6e73;">Non vuoi ricevere email di invito? <a href="{optOutUrl}" style="color: #6e6e73;">Disattivale per questo indirizzo</a>.</p>
 
+      <p style="margin: 0 0 8px; font-size: 13px; line-height: 1.5; color: #6e6e73;"><a href="https://shopping-loop.com/privacy" style="color: #6e6e73;">Informativa sulla privacy</a></p>
+
       <p style="margin: 0; font-size: 13px; line-height: 1.5; color: #6e6e73;">Questa email è stata inviata da ShoppingLoop. Domande? Scrivi a <a href="mailto:support@shopping-loop.com" style="color: #6e6e73; white-space: nowrap;">support@shopping-loop.com</a>.</p>
     </div>
   </body>
@@ -281,6 +303,9 @@ Se non conosci {name}, puoi ignorare questa email.
 
 Non vuoi ricevere email di invito? Disattivale per questo indirizzo.
 {optOutUrl}
+
+Informativa sulla privacy
+https://shopping-loop.com/privacy
 
 Questa email è stata inviata da ShoppingLoop. Domande? Scrivi a support@shopping-loop.com.
 `,
@@ -314,6 +339,8 @@ Questa email è stata inviata da ShoppingLoop. Domande? Scrivi a support@shoppin
 
       <p style="margin: 0 0 8px; font-size: 13px; line-height: 1.5; color: #6e6e73;">Não quer receber e-mails de convite? <a href="{optOutUrl}" style="color: #6e6e73;">Desative-os para este endereço</a>.</p>
 
+      <p style="margin: 0 0 8px; font-size: 13px; line-height: 1.5; color: #6e6e73;"><a href="https://shopping-loop.com/privacy" style="color: #6e6e73;">Política de Privacidade</a></p>
+
       <p style="margin: 0; font-size: 13px; line-height: 1.5; color: #6e6e73;">Este e-mail foi enviado pela ShoppingLoop. Tem dúvidas? Escreva para <a href="mailto:support@shopping-loop.com" style="color: #6e6e73; white-space: nowrap;">support@shopping-loop.com</a>.</p>
     </div>
   </body>
@@ -334,6 +361,9 @@ Se não conhece {name}, pode ignorar este e-mail.
 
 Não quer receber e-mails de convite? Desative-os para este endereço.
 {optOutUrl}
+
+Política de Privacidade
+https://shopping-loop.com/privacy
 
 Este e-mail foi enviado pela ShoppingLoop. Tem dúvidas? Escreva para support@shopping-loop.com.
 `,
@@ -367,6 +397,8 @@ Este e-mail foi enviado pela ShoppingLoop. Tem dúvidas? Escreva para support@sh
 
       <p style="margin: 0 0 8px; font-size: 13px; line-height: 1.5; color: #6e6e73;">Vill du inte få inbjudningar via e-post? <a href="{optOutUrl}" style="color: #6e6e73;">Stoppa dem för den här adressen</a>.</p>
 
+      <p style="margin: 0 0 8px; font-size: 13px; line-height: 1.5; color: #6e6e73;"><a href="https://shopping-loop.com/privacy" style="color: #6e6e73;">Integritetspolicy</a></p>
+
       <p style="margin: 0; font-size: 13px; line-height: 1.5; color: #6e6e73;">Det här mejlet skickades av ShoppingLoop. Frågor? Skriv till <a href="mailto:support@shopping-loop.com" style="color: #6e6e73; white-space: nowrap;">support@shopping-loop.com</a>.</p>
     </div>
   </body>
@@ -387,6 +419,9 @@ Om du inte känner {name} kan du ignorera det här e-postmeddelandet.
 
 Vill du inte få inbjudningar via e-post? Stoppa dem för den här adressen.
 {optOutUrl}
+
+Integritetspolicy
+https://shopping-loop.com/privacy
 
 Det här mejlet skickades av ShoppingLoop. Frågor? Skriv till support@shopping-loop.com.
 `,
@@ -420,6 +455,8 @@ Det här mejlet skickades av ShoppingLoop. Frågor? Skriv till support@shopping-
 
       <p style="margin: 0 0 8px; font-size: 13px; line-height: 1.5; color: #6e6e73;">Vil du ikke få invitasjoner på e-post? <a href="{optOutUrl}" style="color: #6e6e73;">Stopp dem for denne adressen</a>.</p>
 
+      <p style="margin: 0 0 8px; font-size: 13px; line-height: 1.5; color: #6e6e73;"><a href="https://shopping-loop.com/privacy" style="color: #6e6e73;">Personvernerklæring</a></p>
+
       <p style="margin: 0; font-size: 13px; line-height: 1.5; color: #6e6e73;">Denne e-posten ble sendt av ShoppingLoop. Spørsmål? Skriv til <a href="mailto:support@shopping-loop.com" style="color: #6e6e73; white-space: nowrap;">support@shopping-loop.com</a>.</p>
     </div>
   </body>
@@ -440,6 +477,9 @@ Hvis du ikke kjenner {name}, kan du se bort fra denne e-posten.
 
 Vil du ikke få invitasjoner på e-post? Stopp dem for denne adressen.
 {optOutUrl}
+
+Personvernerklæring
+https://shopping-loop.com/privacy
 
 Denne e-posten ble sendt av ShoppingLoop. Spørsmål? Skriv til support@shopping-loop.com.
 `,
@@ -473,6 +513,8 @@ Denne e-posten ble sendt av ShoppingLoop. Spørsmål? Skriv til support@shopping
 
       <p style="margin: 0 0 8px; font-size: 13px; line-height: 1.5; color: #6e6e73;">Etkö halua kutsusähköposteja? <a href="{optOutUrl}" style="color: #6e6e73;">Lopeta niiden lähettäminen tähän osoitteeseen</a>.</p>
 
+      <p style="margin: 0 0 8px; font-size: 13px; line-height: 1.5; color: #6e6e73;"><a href="https://shopping-loop.com/privacy" style="color: #6e6e73;">Tietosuojakäytäntö</a></p>
+
       <p style="margin: 0; font-size: 13px; line-height: 1.5; color: #6e6e73;">Tämän sähköpostin lähetti ShoppingLoop. Kysyttävää? Kirjoita osoitteeseen <a href="mailto:support@shopping-loop.com" style="color: #6e6e73; white-space: nowrap;">support@shopping-loop.com</a>.</p>
     </div>
   </body>
@@ -493,6 +535,9 @@ Jos {name} ei ole sinulle tuttu, voit jättää tämän sähköpostin huomiotta.
 
 Etkö halua kutsusähköposteja? Lopeta niiden lähettäminen tähän osoitteeseen.
 {optOutUrl}
+
+Tietosuojakäytäntö
+https://shopping-loop.com/privacy
 
 Tämän sähköpostin lähetti ShoppingLoop. Kysyttävää? Kirjoita osoitteeseen support@shopping-loop.com.
 `,
@@ -526,6 +571,8 @@ Tämän sähköpostin lähetti ShoppingLoop. Kysyttävää? Kirjoita osoitteesee
 
       <p style="margin: 0 0 8px; font-size: 13px; line-height: 1.5; color: #6e6e73;">Nie chcesz otrzymywać e-maili z zaproszeniami? <a href="{optOutUrl}" style="color: #6e6e73;">Wyłącz je dla tego adresu</a>.</p>
 
+      <p style="margin: 0 0 8px; font-size: 13px; line-height: 1.5; color: #6e6e73;"><a href="https://shopping-loop.com/pl/privacy" style="color: #6e6e73;">Polityka prywatności</a></p>
+
       <p style="margin: 0; font-size: 13px; line-height: 1.5; color: #6e6e73;">Ten e-mail został wysłany przez ShoppingLoop. Masz pytania? Napisz na adres <a href="mailto:support@shopping-loop.com" style="color: #6e6e73; white-space: nowrap;">support@shopping-loop.com</a>.</p>
     </div>
   </body>
@@ -546,6 +593,9 @@ Jeśli nie wiesz, kim jest {name}, możesz zignorować tę wiadomość.
 
 Nie chcesz otrzymywać e-maili z zaproszeniami? Wyłącz je dla tego adresu.
 {optOutUrl}
+
+Polityka prywatności
+https://shopping-loop.com/pl/privacy
 
 Ten e-mail został wysłany przez ShoppingLoop. Masz pytania? Napisz na adres support@shopping-loop.com.
 `,
@@ -579,6 +629,8 @@ Ten e-mail został wysłany przez ShoppingLoop. Masz pytania? Napisz na adres su
 
       <p style="margin: 0 0 8px; font-size: 13px; line-height: 1.5; color: #6e6e73;">Nechcete dostávat e-maily s pozvánkami? <a href="{optOutUrl}" style="color: #6e6e73;">Vypněte je pro tuto adresu</a>.</p>
 
+      <p style="margin: 0 0 8px; font-size: 13px; line-height: 1.5; color: #6e6e73;"><a href="https://shopping-loop.com/privacy" style="color: #6e6e73;">Zásady ochrany soukromí</a></p>
+
       <p style="margin: 0; font-size: 13px; line-height: 1.5; color: #6e6e73;">Tento e-mail vám poslala aplikace ShoppingLoop. Máte dotazy? Napište na <a href="mailto:support@shopping-loop.com" style="color: #6e6e73; white-space: nowrap;">support@shopping-loop.com</a>.</p>
     </div>
   </body>
@@ -599,6 +651,9 @@ Pokud nevíte, kdo je {name}, můžete tento e-mail ignorovat.
 
 Nechcete dostávat e-maily s pozvánkami? Vypněte je pro tuto adresu.
 {optOutUrl}
+
+Zásady ochrany soukromí
+https://shopping-loop.com/privacy
 
 Tento e-mail vám poslala aplikace ShoppingLoop. Máte dotazy? Napište na support@shopping-loop.com.
 `,
@@ -632,6 +687,8 @@ Tento e-mail vám poslala aplikace ShoppingLoop. Máte dotazy? Napište na suppo
 
       <p style="margin: 0 0 8px; font-size: 13px; line-height: 1.5; color: #6e6e73;">Nechcete dostávať e-maily s pozvánkami? <a href="{optOutUrl}" style="color: #6e6e73;">Vypnite ich pre túto adresu</a>.</p>
 
+      <p style="margin: 0 0 8px; font-size: 13px; line-height: 1.5; color: #6e6e73;"><a href="https://shopping-loop.com/privacy" style="color: #6e6e73;">Zásady ochrany súkromia</a></p>
+
       <p style="margin: 0; font-size: 13px; line-height: 1.5; color: #6e6e73;">Tento e-mail vám poslala aplikácia ShoppingLoop. Máte otázky? Napíšte na <a href="mailto:support@shopping-loop.com" style="color: #6e6e73; white-space: nowrap;">support@shopping-loop.com</a>.</p>
     </div>
   </body>
@@ -652,6 +709,9 @@ Ak vám meno {name} nič nehovorí, môžete tento e-mail ignorovať.
 
 Nechcete dostávať e-maily s pozvánkami? Vypnite ich pre túto adresu.
 {optOutUrl}
+
+Zásady ochrany súkromia
+https://shopping-loop.com/privacy
 
 Tento e-mail vám poslala aplikácia ShoppingLoop. Máte otázky? Napíšte na support@shopping-loop.com.
 `,
@@ -685,6 +745,8 @@ Tento e-mail vám poslala aplikácia ShoppingLoop. Máte otázky? Napíšte na s
 
       <p style="margin: 0 0 8px; font-size: 13px; line-height: 1.5; color: #6e6e73;">Ne želite prejemati e-poštnih povabil? <a href="{optOutUrl}" style="color: #6e6e73;">Ustavite jih za ta naslov</a>.</p>
 
+      <p style="margin: 0 0 8px; font-size: 13px; line-height: 1.5; color: #6e6e73;"><a href="https://shopping-loop.com/privacy" style="color: #6e6e73;">Pravilnik o zasebnosti</a></p>
+
       <p style="margin: 0; font-size: 13px; line-height: 1.5; color: #6e6e73;">To e-poštno sporočilo vam je poslal ShoppingLoop. Imate vprašanja? Pišite na <a href="mailto:support@shopping-loop.com" style="color: #6e6e73; white-space: nowrap;">support@shopping-loop.com</a>.</p>
     </div>
   </body>
@@ -705,6 +767,9 @@ https://apps.apple.com/app/id6818991409
 
 Ne želite prejemati e-poštnih povabil? Ustavite jih za ta naslov.
 {optOutUrl}
+
+Pravilnik o zasebnosti
+https://shopping-loop.com/privacy
 
 To e-poštno sporočilo vam je poslal ShoppingLoop. Imate vprašanja? Pišite na support@shopping-loop.com.
 `,
@@ -738,6 +803,8 @@ To e-poštno sporočilo vam je poslal ShoppingLoop. Imate vprašanja? Pišite na
 
       <p style="margin: 0 0 8px; font-size: 13px; line-height: 1.5; color: #6e6e73;">Ne želite primati e-poruke s pozivnicama? <a href="{optOutUrl}" style="color: #6e6e73;">Zaustavite ih za ovu adresu</a>.</p>
 
+      <p style="margin: 0 0 8px; font-size: 13px; line-height: 1.5; color: #6e6e73;"><a href="https://shopping-loop.com/privacy" style="color: #6e6e73;">Pravila o privatnosti</a></p>
+
       <p style="margin: 0; font-size: 13px; line-height: 1.5; color: #6e6e73;">Ovu e-poruku poslao je ShoppingLoop. Imate pitanja? Pišite na <a href="mailto:support@shopping-loop.com" style="color: #6e6e73; white-space: nowrap;">support@shopping-loop.com</a>.</p>
     </div>
   </body>
@@ -758,6 +825,9 @@ Ako ne znate tko je {name}, ovu e-poruku možete zanemariti.
 
 Ne želite primati e-poruke s pozivnicama? Zaustavite ih za ovu adresu.
 {optOutUrl}
+
+Pravila o privatnosti
+https://shopping-loop.com/privacy
 
 Ovu e-poruku poslao je ShoppingLoop. Imate pitanja? Pišite na support@shopping-loop.com.
 `,
@@ -791,6 +861,8 @@ Ovu e-poruku poslao je ShoppingLoop. Imate pitanja? Pišite na support@shopping-
 
       <p style="margin: 0 0 8px; font-size: 13px; line-height: 1.5; color: #6e6e73;">Nem szeretnél meghívási e-maileket? <a href="{optOutUrl}" style="color: #6e6e73;">Kapcsold ki őket erre a címre</a>.</p>
 
+      <p style="margin: 0 0 8px; font-size: 13px; line-height: 1.5; color: #6e6e73;"><a href="https://shopping-loop.com/privacy" style="color: #6e6e73;">Adatvédelmi irányelvek</a></p>
+
       <p style="margin: 0; font-size: 13px; line-height: 1.5; color: #6e6e73;">Ezt az e-mailt a ShoppingLoop küldte. Kérdésed van? Írj nekünk: <a href="mailto:support@shopping-loop.com" style="color: #6e6e73; white-space: nowrap;">support@shopping-loop.com</a>.</p>
     </div>
   </body>
@@ -811,6 +883,9 @@ Ha {name} nem ismerős számodra, nyugodtan figyelmen kívül hagyhatod ezt az e
 
 Nem szeretnél meghívási e-maileket? Kapcsold ki őket erre a címre.
 {optOutUrl}
+
+Adatvédelmi irányelvek
+https://shopping-loop.com/privacy
 
 Ezt az e-mailt a ShoppingLoop küldte. Kérdésed van? Írj nekünk: support@shopping-loop.com.
 `,
@@ -844,6 +919,8 @@ Ezt az e-mailt a ShoppingLoop küldte. Kérdésed van? Írj nekünk: support@sho
 
       <p style="margin: 0 0 8px; font-size: 13px; line-height: 1.5; color: #6e6e73;">Не желите да примате позивнице имејлом? <a href="{optOutUrl}" style="color: #6e6e73;">Искључите их за ову адресу</a>.</p>
 
+      <p style="margin: 0 0 8px; font-size: 13px; line-height: 1.5; color: #6e6e73;"><a href="https://shopping-loop.com/privacy" style="color: #6e6e73;">Политика приватности</a></p>
+
       <p style="margin: 0; font-size: 13px; line-height: 1.5; color: #6e6e73;">Овај имејл је послала апликација ShoppingLoop. Имате питања? Пишите на <a href="mailto:support@shopping-loop.com" style="color: #6e6e73; white-space: nowrap;">support@shopping-loop.com</a>.</p>
     </div>
   </body>
@@ -864,6 +941,9 @@ https://apps.apple.com/app/id6818991409
 
 Не желите да примате позивнице имејлом? Искључите их за ову адресу.
 {optOutUrl}
+
+Политика приватности
+https://shopping-loop.com/privacy
 
 Овај имејл је послала апликација ShoppingLoop. Имате питања? Пишите на support@shopping-loop.com.
 `,
@@ -897,6 +977,8 @@ https://apps.apple.com/app/id6818991409
 
       <p style="margin: 0 0 8px; font-size: 13px; line-height: 1.5; color: #6e6e73;">Ne želite da primate pozivnice imejlom? <a href="{optOutUrl}" style="color: #6e6e73;">Isključite ih za ovu adresu</a>.</p>
 
+      <p style="margin: 0 0 8px; font-size: 13px; line-height: 1.5; color: #6e6e73;"><a href="https://shopping-loop.com/privacy" style="color: #6e6e73;">Politika privatnosti</a></p>
+
       <p style="margin: 0; font-size: 13px; line-height: 1.5; color: #6e6e73;">Ovaj imejl je poslala aplikacija ShoppingLoop. Imate pitanja? Pišite na <a href="mailto:support@shopping-loop.com" style="color: #6e6e73; white-space: nowrap;">support@shopping-loop.com</a>.</p>
     </div>
   </body>
@@ -917,6 +999,9 @@ Ako ne znate ko je {name}, možete da zanemarite ovaj imejl.
 
 Ne želite da primate pozivnice imejlom? Isključite ih za ovu adresu.
 {optOutUrl}
+
+Politika privatnosti
+https://shopping-loop.com/privacy
 
 Ovaj imejl je poslala aplikacija ShoppingLoop. Imate pitanja? Pišite na support@shopping-loop.com.
 `,
@@ -950,6 +1035,8 @@ Ovaj imejl je poslala aplikacija ShoppingLoop. Imate pitanja? Pišite na support
 
       <p style="margin: 0 0 8px; font-size: 13px; line-height: 1.5; color: #6e6e73;">Не хочаце атрымліваць лісты з запрашэннямі? <a href="{optOutUrl}" style="color: #6e6e73;">Адключыце іх для гэтага адраса</a>.</p>
 
+      <p style="margin: 0 0 8px; font-size: 13px; line-height: 1.5; color: #6e6e73;"><a href="https://shopping-loop.com/privacy" style="color: #6e6e73;">Палітыка прыватнасці</a></p>
+
       <p style="margin: 0; font-size: 13px; line-height: 1.5; color: #6e6e73;">Гэты ліст адправіў ShoppingLoop. Ёсць пытанні? Пішыце на <a href="mailto:support@shopping-loop.com" style="color: #6e6e73; white-space: nowrap;">support@shopping-loop.com</a>.</p>
     </div>
   </body>
@@ -970,6 +1057,9 @@ https://apps.apple.com/app/id6818991409
 
 Не хочаце атрымліваць лісты з запрашэннямі? Адключыце іх для гэтага адраса.
 {optOutUrl}
+
+Палітыка прыватнасці
+https://shopping-loop.com/privacy
 
 Гэты ліст адправіў ShoppingLoop. Ёсць пытанні? Пішыце на support@shopping-loop.com.
 `,
@@ -1003,6 +1093,8 @@ https://apps.apple.com/app/id6818991409
 
       <p style="margin: 0 0 8px; font-size: 13px; line-height: 1.5; color: #6e6e73;">Не хотите получать письма с приглашениями? <a href="{optOutUrl}" style="color: #6e6e73;">Отключите их для этого адреса</a>.</p>
 
+      <p style="margin: 0 0 8px; font-size: 13px; line-height: 1.5; color: #6e6e73;"><a href="https://shopping-loop.com/privacy" style="color: #6e6e73;">Политика конфиденциальности</a></p>
+
       <p style="margin: 0; font-size: 13px; line-height: 1.5; color: #6e6e73;">Это письмо отправлено ShoppingLoop. Есть вопросы? Напишите на <a href="mailto:support@shopping-loop.com" style="color: #6e6e73; white-space: nowrap;">support@shopping-loop.com</a>.</p>
     </div>
   </body>
@@ -1023,6 +1115,9 @@ https://apps.apple.com/app/id6818991409
 
 Не хотите получать письма с приглашениями? Отключите их для этого адреса.
 {optOutUrl}
+
+Политика конфиденциальности
+https://shopping-loop.com/privacy
 
 Это письмо отправлено ShoppingLoop. Есть вопросы? Напишите на support@shopping-loop.com.
 `,
@@ -1056,6 +1151,8 @@ https://apps.apple.com/app/id6818991409
 
       <p style="margin: 0 0 8px; font-size: 13px; line-height: 1.5; color: #6e6e73;">Не хочете отримувати листи із запрошеннями? <a href="{optOutUrl}" style="color: #6e6e73;">Вимкніть їх для цієї адреси</a>.</p>
 
+      <p style="margin: 0 0 8px; font-size: 13px; line-height: 1.5; color: #6e6e73;"><a href="https://shopping-loop.com/privacy" style="color: #6e6e73;">Політика конфіденційності</a></p>
+
       <p style="margin: 0; font-size: 13px; line-height: 1.5; color: #6e6e73;">Цей лист надіслав ShoppingLoop. Маєте запитання? Напишіть на <a href="mailto:support@shopping-loop.com" style="color: #6e6e73; white-space: nowrap;">support@shopping-loop.com</a>.</p>
     </div>
   </body>
@@ -1076,6 +1173,9 @@ https://apps.apple.com/app/id6818991409
 
 Не хочете отримувати листи із запрошеннями? Вимкніть їх для цієї адреси.
 {optOutUrl}
+
+Політика конфіденційності
+https://shopping-loop.com/privacy
 
 Цей лист надіслав ShoppingLoop. Маєте запитання? Напишіть на support@shopping-loop.com.
 `,
@@ -1109,6 +1209,8 @@ https://apps.apple.com/app/id6818991409
 
       <p style="margin: 0 0 8px; font-size: 13px; line-height: 1.5; color: #6e6e73;">Не искате имейли с покани? <a href="{optOutUrl}" style="color: #6e6e73;">Спрете ги за този адрес</a>.</p>
 
+      <p style="margin: 0 0 8px; font-size: 13px; line-height: 1.5; color: #6e6e73;"><a href="https://shopping-loop.com/privacy" style="color: #6e6e73;">Политика за поверителност</a></p>
+
       <p style="margin: 0; font-size: 13px; line-height: 1.5; color: #6e6e73;">Този имейл е изпратен от ShoppingLoop. Имате въпроси? Пишете на <a href="mailto:support@shopping-loop.com" style="color: #6e6e73; white-space: nowrap;">support@shopping-loop.com</a>.</p>
     </div>
   </body>
@@ -1129,6 +1231,9 @@ https://apps.apple.com/app/id6818991409
 
 Не искате имейли с покани? Спрете ги за този адрес.
 {optOutUrl}
+
+Политика за поверителност
+https://shopping-loop.com/privacy
 
 Този имейл е изпратен от ShoppingLoop. Имате въпроси? Пишете на support@shopping-loop.com.
 `,

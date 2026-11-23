@@ -10,10 +10,13 @@ import {
   choice,
   escapeHtml,
   inviteTemplates,
+  privacyUrl,
   replaceSubjects,
   toInviteText,
   toTemplate,
 } from './render.mjs';
+import { LOCALES } from '../../src/i18n/locales';
+import { siteUrl } from '../../src/lib/siteLinks';
 
 /**
  * What `scripts/build-email.mjs` writes from the email's catalog. GoTrue renders it with Go
@@ -178,6 +181,7 @@ describe('the invitation email', () => {
     'invite-button': 'Get ShoppingLoop',
     'invite-safety': "If you don't know {name}, you can ignore this email.",
     'invite-opt-out': "Don't want invitation emails? <0>Stop them for this address</0>.",
+    'invite-privacy': 'Privacy Policy',
     'invite-opt-out-done': "Done. ShoppingLoop won't send invitation emails to this address again.",
     'invite-opt-out-invalid': "This link doesn't work. Open it again from the email, whole.",
     footer: 'This email was sent by ShoppingLoop. Questions? Write to <0>{address}</0>.',
@@ -222,6 +226,12 @@ describe('the invitation email', () => {
     expect(t.html).toMatch(/<hr [^>]*>\n\n {6}<p style="margin: 0 0 8px; font-size: 13px;[^"]*">Don't want/);
     expect(t.text).toContain(`Get ShoppingLoop\n${APP_STORE_URL}\n`);
     expect(t.text).toContain('Stop them for this address.\n{optOutUrl}\n');
+    // The Privacy Policy is the line under the opt-out, its whole text a link.
+    expect(t.html).toMatch(
+      /Stop them for this address<\/a>\.<\/p>\n\s*<p style="margin: 0 0 8px;[^"]*"><a href="https:\/\/shopping-loop\.com\/privacy" style="color: #6e6e73;">Privacy Policy<\/a><\/p>\n\s*<p style="margin: 0;[^"]*">This email was sent/
+    );
+    expect(t.text).toContain('\n{optOutUrl}\n\nPrivacy Policy\nhttps://shopping-loop.com/privacy\n\nThis email was sent');
+    expect(inviteTemplates('pl', english).html).toContain('<a href="https://shopping-loop.com/pl/privacy"');
     expect(t.text).not.toMatch(/<[a-z/]/);
     expect(t.optOutDone).toBe("Done. ShoppingLoop won't send invitation emails to this address again.");
   });
@@ -237,6 +247,11 @@ describe('the invitation email', () => {
     expect(module).toContain('DE {name} invited you');
     const partial = Object.fromEntries(Object.entries(english).filter(([block]) => block !== 'invite-how'));
     expect(() => inviteTemplates('fr', partial)).toThrow('fr: the invitation lacks invite-how');
-    expect(INVITE_BLOCKS).toHaveLength(10);
+    expect(INVITE_BLOCKS).toHaveLength(11);
+  });
+
+  it("links each language's Privacy Policy where the app's Account screen does", () => {
+    for (const locale of LOCALES) expect(privacyUrl(locale)).toBe(siteUrl('privacy', locale));
+    expect(privacyUrl('xx')).toBe(siteUrl('privacy', 'xx'));
   });
 });

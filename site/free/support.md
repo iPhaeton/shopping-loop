@@ -20,21 +20,35 @@ it.
 
 ### How do I share a list?
 
-Open the list, tap **Share list**, and search for the person by their display name. Choose what
-they can do, then tap **Invite**:
+Open the list, tap **Share list**, and search for the person by their display name. If they aren't
+on ShoppingLoop yet, type their email address instead: we email them the invitation, and it waits
+for them when they sign up with that address. Choose what they can do, then tap **Invite**:
 
 - **Reader** can view the list.
 - **Writer** can also add, check off and change items.
 - **Owner** can also rename and delete the list and decide who is on it.
 
 They join the list once they accept. You'll see their answer under **Notifications**. Only a
-list's owners can invite people.
+list's owners can invite people, and each of them can invite up to 10 email addresses a day.
 
 ### Where are my invitations?
 
 Tap the bell on the Lists screen to open **Notifications**. Accept or decline each invitation
 there. ShoppingLoop sends no push notifications, so check the bell. An invitation
 nobody answers expires after 30 days.
+
+### Someone invited me by email. What now?
+
+Get ShoppingLoop from the [App Store](https://apps.apple.com/app/id6818991409) and sign in with
+the address the email was sent to. The invitation waits for you under **Notifications**, where you
+accept or decline it. It expires 30 days after it was sent.
+
+- **Sign in with Apple:** choose **Share My Email**. With Hide My Email, the app gets a different
+  address, and the invitation won't find you.
+- **Already on ShoppingLoop under another address?** Ask the person who invited you to invite your
+  display name instead.
+- **Don't want these emails?** The link at the bottom of the email stops invitation emails to that
+  address. Invitations to it are still saved, but no more emails are sent.
 
 ### Someone keeps inviting me.
 

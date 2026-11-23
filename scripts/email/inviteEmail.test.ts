@@ -1,3 +1,4 @@
+import { siteUrl } from '../../src/lib/siteLinks';
 import { INVITE_LOCALES, optOutAnswer, renderInviteEmail } from '../../supabase/functions/_shared/inviteEmail.generated';
 
 /**
@@ -66,6 +67,16 @@ describe('renderInviteEmail', () => {
       expect(html).toContain(`<html lang="${locale}">`);
       expect(subject).not.toBe(english.subject);
       expect(subject).toContain('Maya');
+    }
+  });
+
+  it("links the Privacy Policy in every language, to that language's page, in both parts", () => {
+    expect(render().html).toContain('<a href="https://shopping-loop.com/privacy" style="color: #6e6e73;">Privacy Policy</a>');
+    for (const locale of INVITE_LOCALES) {
+      const { html, text } = render({ locale });
+      const url = siteUrl('privacy', locale);
+      expect(html).toContain(`<a href="${url}" style="color: #6e6e73;">`);
+      expect(text).toContain(`\n${url}\n`);
     }
   });
 });

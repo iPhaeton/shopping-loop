@@ -199,12 +199,22 @@ export const INVITE_BLOCKS = [
   'invite-button',
   'invite-safety',
   'invite-opt-out',
+  'invite-privacy',
   'invite-opt-out-done',
   'invite-opt-out-invalid',
 ];
 
 /** D6: the button's link, the App Store page. */
 export const APP_STORE_URL = 'https://apps.apple.com/app/id6818991409';
+
+/**
+ * The site's Privacy Policy in the email's language: Polish has a page of its own, every other
+ * language gets the English one. The same map as the app's `siteUrl` (`src/lib/siteLinks.ts`), which
+ * `render.test.ts` holds this to for every language.
+ */
+export function privacyUrl(locale) {
+  return locale === 'pl' ? 'https://shopping-loop.com/pl/privacy' : 'https://shopping-loop.com/privacy';
+}
 
 /** The placeholder each block may carry, filled at send time; `footer`'s `{address}` is the support address. */
 const INVITE_ARGUMENTS = {
@@ -253,6 +263,9 @@ export function toInviteText(message, { block, html }) {
 const button = (text) =>
   `<p style="margin: 0 0 16px;"><a href="${APP_STORE_URL}" style="display: inline-block; padding: 12px 20px; border-radius: 8px; background-color: #1c1c1e; color: #ffffff; font-size: 16px; font-weight: bold; line-height: 1.5; text-decoration: none;">${text}</a></p>`;
 
+/** The Privacy Policy line: its whole text a link, grey like the opt-out's. */
+const privacyLink = (locale, text) => `<a href="${privacyUrl(locale)}" style="color: #6e6e73;">${text}</a>`;
+
 /** One language's templates: `messages` maps every block of `INVITE_BLOCKS`, and `footer`, to its text. */
 export function inviteTemplates(locale, messages) {
   const missing = [...INVITE_BLOCKS, 'footer'].filter((block) => typeof messages[block] !== 'string' || messages[block] === '');
@@ -271,7 +284,7 @@ export function inviteTemplates(locale, messages) {
         button(at('invite-button', true)),
         paragraph(at('invite-safety', true)),
       ],
-      smallPrint: [at('invite-opt-out', true), at('footer', true)],
+      smallPrint: [at('invite-opt-out', true), privacyLink(locale, at('invite-privacy', true)), at('footer', true)],
     }),
     // The plain-text part, for deliverability: the same blocks, a blank line apart, each link's URL on
     // a line of its own under its text.
@@ -283,6 +296,7 @@ export function inviteTemplates(locale, messages) {
       `${at('invite-button', false)}\n${APP_STORE_URL}`,
       at('invite-safety', false),
       `${at('invite-opt-out', false)}\n{optOutUrl}`,
+      `${at('invite-privacy', false)}\n${privacyUrl(locale)}`,
       at('footer', false),
     ].join('\n\n')}\n`,
     optOutDone: at('invite-opt-out-done', false),
