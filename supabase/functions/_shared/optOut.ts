@@ -4,8 +4,9 @@
  * returns it), never the address, and a signature over that hash, so nobody can opt out an address
  * from its hash alone.
  *
- * The signature is HMAC-SHA256 over the hex hash's UTF-8 bytes, keyed by `INVITE_OPT_OUT_SECRET`,
- * in base64url without padding. Changing the secret breaks every link already sent.
+ * The signature is HMAC-SHA256 over the hex hash's UTF-8 bytes, keyed by `INVITE_OPT_OUT_SECRET` on
+ * cloud (`inviteSettings.ts`), in base64url without padding. Changing the secret breaks every link
+ * already sent.
  */
 
 const encoder = new TextEncoder();
@@ -35,9 +36,8 @@ export async function signatureMatches(addressHash: string, given: string, secre
 }
 
 /**
- * The link, under `base`: `INVITE_LINK_BASE` where a browser cannot open `SUPABASE_URL` (locally,
- * where it is the Docker network's address), else `SUPABASE_URL`. `l` is the email's language, which
- * the opt-out answers in.
+ * The link, under `base`: `inviteSettings().linkBase`, an address a browser can open (`SUPABASE_URL`
+ * on cloud, the stack's API locally). `l` is the email's language, which the opt-out answers in.
  */
 export function optOutUrl({
   base,

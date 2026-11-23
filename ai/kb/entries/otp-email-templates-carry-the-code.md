@@ -4,7 +4,7 @@ title: OTP's code email is one generated template, in the account's saved locale
 type: gotcha
 status: current
 tags: [supabase, auth, email, otp, maestro, i18n]
-sources: [ai/tasks/2/implementation-log-step-2.md, ai/tasks/5-supabase-cloud/implementation-log-step-1.md, ai/tasks/6-custom-smtp/implementation-log-step-1.md, ai/tasks/6-custom-smtp/implementation-log-step-2.md, ai/tasks/27-sign-in-email/implementation-log-step-1.md, supabase/config.toml, ai/tasks/29-languages/implementation-log-step-6.md, 1b1ded3, scripts/build-email.mjs, ai/tasks/47-invite-by-email/implementation-log-step-3.md]
+sources: [ai/tasks/2/implementation-log-step-2.md, ai/tasks/5-supabase-cloud/implementation-log-step-1.md, ai/tasks/6-custom-smtp/implementation-log-step-1.md, ai/tasks/6-custom-smtp/implementation-log-step-2.md, ai/tasks/27-sign-in-email/implementation-log-step-1.md, supabase/config.toml, ai/tasks/29-languages/implementation-log-step-6.md, 1b1ded3, scripts/build-email.mjs, ai/tasks/47-invite-by-email/implementation-log-step-3.md, ai/tasks/47-invite-by-email/implementation-log-step-5.md]
 last_verified: 2026-11-23
 verify: test "$(grep -c '^content_path = "./supabase/templates/otp-code.html"' supabase/config.toml)" = 2 && awk '/\*\/ -}}/{f=1;next} f' supabase/templates/otp-code.html | grep -q '{{ .Token }}' && ! grep -q '<!--' supabase/templates/otp-code.html && grep -qx '{{ $l := or .Data.locale "en" -}}' supabase/templates/otp-code.html && test "$(grep -c "^subject = '{{ \$l := or .Data.locale \"en\" }}.*{{ else }}Your ShoppingLoop sign-in code{{ end }}'$" supabase/config.toml)" = 2 && node scripts/build-email.mjs --check >/dev/null
 related: [cloud-auth-mail-goes-through-resend, supabase-local-stack, supabase-config-push-sends-the-whole-root, scope-boundaries, maestro-drives-the-native-ui, shoppingloop-is-the-visible-name-only, email-language-is-the-saved-account-locale]
@@ -34,8 +34,11 @@ locale an account has saved is [email-language-is-the-saved-account-locale](emai
 `invite-*` messages (`supabase/templates/invite-email.messages.ts`) share it, and the generator
 writes a third output, `supabase/functions/_shared/inviteEmail.generated.ts` — also never edited by
 hand, also covered by `--check`. A language with any of the sign-in email's own messages
-untranslated gets that email in English throughout; it joins `INVITE_LOCALES` only when its ten
-`invite-*` messages and the shared `footer` are all translated. So an untranslated invitation never
+untranslated gets that email in English throughout; it joins `INVITE_LOCALES` only when its eleven
+`invite-*` messages and the shared `footer` are all translated. (The eleventh, `invite-privacy`, is
+small print between the opt-out and the footer linking the Privacy Policy — the email informs a
+non-user, GDPR Art. 14 — through `privacyUrl`, which must match the app's `siteUrl`;
+[site-pages-markdown-conventions](site-pages-markdown-conventions.md).) So an untranslated invitation never
 sends a sign-in email back to English. The invitation is rendered by the `invite-by-email` function,
 not GoTrue: no Go template, multipart HTML and text, `{name}`/`{email}`/`{optOutUrl}` filled in one
 pass, in the inviter's saved locale when `isInviteLocale` accepts it and English otherwise. Both

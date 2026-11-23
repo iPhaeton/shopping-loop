@@ -1,4 +1,5 @@
 import { optOutAnswer } from '../_shared/inviteEmail.generated.ts';
+import { inviteSettings } from '../_shared/inviteSettings.ts';
 import { signatureMatches } from '../_shared/optOut.ts';
 import { serviceClient } from '../_shared/supabase.ts';
 
@@ -32,7 +33,7 @@ Deno.serve(async (request) => {
       headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' },
     });
 
-  const secret = Deno.env.get('INVITE_OPT_OUT_SECRET');
+  const secret = inviteSettings().optOutSecret;
   if (!secret) {
     console.error('invite-email-opt-out: INVITE_OPT_OUT_SECRET unset, no link can be checked');
     return answer(500, 'invalid');
