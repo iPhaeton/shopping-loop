@@ -1,27 +1,30 @@
 ---
 id: invite-by-email-hides-its-send-decision
-title: invite_by_email never returns whether it will email — the decision sits in invitation_email_log, read only by the service role, under a random log_id
+title: Neither invite_by_email nor the invite-by-email function reveals whether it emails — the RPC writes the decision to invitation_email_log under a random log_id, and the function answers only dailyCapReached and sends in the background
 type: decision
 status: current
 indexed: false
-tags: [supabase, postgres, invitations, privacy, email]
-sources: [ai/tasks/47-invite-by-email/implementation-log-step-1.md, supabase/migrations/20261122000000_invite_by_email.sql]
+tags: [supabase, postgres, invitations, privacy, email, edge-functions]
+sources: [ai/tasks/47-invite-by-email/implementation-log-step-1.md, supabase/migrations/20261122000000_invite_by_email.sql, ai/tasks/47-invite-by-email/implementation-log-step-3.md, supabase/functions/invite-by-email/index.ts]
 last_verified: 2026-11-23
-verify: F=supabase/migrations/20261122000000_invite_by_email.sql && B="$(sed -n '/^create function public.invite_by_email(/,/^\$\$;/p' $F)" && echo "$B" | grep -q '^returns table (log_id uuid, daily_cap_reached boolean, address text, address_hash text, inviter_name text)$' && echo "$B" | grep -A1 '^  return query$' | grep -q '^    select logged, capped, normalised, encode(hash, ' && ! echo "$B" | grep -A2 '^  return query$' | grep -qw send && sed -n '/^create table public.invitation_email_log/,/^);/p' $F | grep -q '^  id uuid primary key default gen_random_uuid(),$' && grep -q '^grant execute on function public.invite_by_email(uuid, text, public.list_role) to authenticated;' $F
-related: [list-data-scoped-by-rls, email-invitation-claim-runs-inside-sign-up, session-still-valid-guards-writes]
+verify: F=supabase/migrations/20261122000000_invite_by_email.sql && B="$(sed -n '/^create function public.invite_by_email(/,/^\$\$;/p' $F)" && echo "$B" | grep -q '^returns table (log_id uuid, daily_cap_reached boolean, address text, address_hash text, inviter_name text)$' && echo "$B" | grep -A1 '^  return query$' | grep -q '^    select logged, capped, normalised, encode(hash, ' && ! echo "$B" | grep -A2 '^  return query$' | grep -qw send && sed -n '/^create table public.invitation_email_log/,/^);/p' $F | grep -q '^  id uuid primary key default gen_random_uuid(),$' && grep -q '^grant execute on function public.invite_by_email(uuid, text, public.list_role) to authenticated;' $F && G=supabase/functions/invite-by-email/index.ts && grep -q '^  EdgeRuntime.waitUntil($' $G && grep -q '^    sendIfEmailed({$' $G && ! grep -q 'await sendIfEmailed' $G && test "$(grep -c 'Response.json({ dailyCapReached' $G)" = 1 && grep -q '^  return Response.json({ dailyCapReached: row.daily_cap_reached === true });$' $G
+related: [list-data-scoped-by-rls, email-invitation-claim-runs-inside-sign-up, session-still-valid-guards-writes, invite-opt-out-link-is-signed]
 ---
 
-**`invite_by_email` never returns its send decision** (task 47's D2: an inviter can never tell
-whether an address has an account, or whether an email went out)
-([invite_by_email.sql](../../../supabase/migrations/20261122000000_invite_by_email.sql)). It is
-granted to `authenticated`, so anyone signed in can call `/rest/v1/rpc/invite_by_email` directly
-and read whatever it returns — the app is not the only reader.
+**Nothing an inviter can call tells them whether an email goes out** (task 47's D2: an inviter can
+never tell whether an address has an account, or whether an email went out). That holds at both
+layers: the `invite_by_email` RPC
+([invite_by_email.sql](../../../supabase/migrations/20261122000000_invite_by_email.sql)) and the
+`invite-by-email` Edge Function the app calls instead
+([index.ts](../../../supabase/functions/invite-by-email/index.ts)). The RPC is granted to
+`authenticated`, so anyone signed in can call `/rest/v1/rpc/invite_by_email` directly and read
+whatever it returns — the app is not the only reader.
 
 **Why the boolean cannot be returned.** For a fresh address with no cap reached, `send` is false
 exactly when an account has the address (that branch makes an in-app invitation and no email). A
 returned `send` would be an account-existence oracle.
 
-**So the answer has one shape for every address:** `log_id, daily_cap_reached, address,
+**So the RPC's answer has one shape for every address:** `log_id, daily_cap_reached, address,
 address_hash, inviter_name` — measured over REST for both a fresh and an existing address. `address`
 and its hash are the caller's own input, normalised; `inviter_name` is their own name.
 `daily_cap_reached` is computed before the account lookup, from the overall count alone, so it does
@@ -30,8 +33,21 @@ not depend on the address either.
 **The decision lives in `invitation_email_log.emailed`**, an RPC-only table only the service role
 reads ([list-data-scoped-by-rls](list-data-scoped-by-rls.md)), in the row `log_id` names. That id
 is `uuid default gen_random_uuid()`, not an identity, so it counts nothing — a sequential id would
-leak how many invitations went out. Step 3's Edge Function is to read `emailed` by `log_id` with the
-service client and send nothing if that read fails.
+leak how many invitations went out.
 
-**What to do:** never add the decision, or anything derived from the account lookup, to the return
-row or to a refusal; keep `log_id` random. A new consumer reads `emailed` with the service role.
+**The function answers the same whatever it sends, and sends in the background.** Before answering
+it runs `callerOf` and the RPC only, then hands every success to
+`EdgeRuntime.waitUntil(sendIfEmailed(…))` and returns `200 { dailyCapReached }` — so even the start
+of the `emailed` read happens after the answer is settled. `sendIfEmailed` reads `emailed` by
+`log_id` with the service client and sends nothing if that read fails. Every reason for no email —
+an account, a cap, an opt-out, no transport, no `INVITE_OPT_OUT_SECRET`
+([invite-opt-out-link-is-signed](invite-opt-out-link-is-signed.md)), a failed send — is silent to the
+caller. Logs name an address only by `hash8` (the first 8 hex characters of its hash); a failed
+send logs the transport's status and up to 500 characters of its body with the address replaced,
+case-insensitively, by `<address>`. Timing was measured: medians 54 vs 59 ms with overlapping middle
+halves, and the RPC alone shows no gap.
+
+**What to do:** never add the decision, or anything derived from the account lookup, to the RPC's
+return row, the function's answer, or a refusal; keep `log_id` random; never `await` the send
+before answering. A new consumer reads `emailed` with the service role. Never log an address in
+full.

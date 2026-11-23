@@ -1,6 +1,8 @@
 /**
- * The sign-in code email as Go templates, built from its catalog (`supabase/templates/locales`).
- * Pure: `scripts/build-email.mjs` reads the files and writes what these return.
+ * Both emails, built from their catalog (`supabase/templates/locales`): the sign-in code email as Go
+ * templates, and, at the end of this file, the invitation email as a TypeScript module. They share
+ * `frame`, task 27's document. Pure: `scripts/build-email.mjs` reads the files and writes what these
+ * return.
  *
  * GoTrue renders the email before anyone is signed in. The only per-user data it hands the template is
  * `.Data`, the user's `user_metadata`, where the app saves `locale`. So each piece of text is a
@@ -91,41 +93,58 @@ const RATIONALE = `{{/*
   A Go template comment, so it renders to nothing: an HTML comment went out in every email.
 */ -}}`;
 
+/** Each element's indent inside the container, which `choice` needs to lay its branches out. */
+const INDENT = '      ';
+const P = 'margin: 0 0 16px; font-size: 16px; line-height: 1.5;';
+const SMALL = 'font-size: 13px; line-height: 1.5; color: #6e6e73;';
+
+export const heading = (text) => `<h2 style="margin: 0 0 16px; font-size: 22px; line-height: 1.3;">${text}</h2>`;
+export const paragraph = (text) => `<p style="${P}">${text}</p>`;
+
+/**
+ * The document both emails share, task 27's: system fonts, dark grey on white, 480 px wide, and small
+ * grey print under a rule. `blocks` are the elements above the rule, `smallPrint` the paragraphs under
+ * it, the last with no margin below. Elements are a blank line apart, each on its own line.
+ */
+export function frame({ lang, title, blocks, smallPrint }) {
+  const small = smallPrint.map((text, i) => `<p style="margin: ${i === smallPrint.length - 1 ? '0' : '0 0 8px'}; ${SMALL}">${text}</p>`);
+  const rule = '<hr style="margin: 24px 0 16px; border: 0; border-top: 1px solid #e5e5ea;">';
+  return `<!doctype html>
+<html lang="${lang}">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>${title}</title>
+  </head>
+  <body style="margin: 0; padding: 0; background-color: #ffffff; color: #1c1c1e; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;">
+    <div style="max-width: 480px; margin: 0 auto; padding: 24px 16px;">
+${[...blocks, rule, ...small].map((element) => `${INDENT}${element}`).join('\n\n')}
+    </div>
+  </body>
+</html>
+`;
+}
+
 /**
  * `otp-code.html`. `texts` maps each block to `{ english, branches }`, already in template form.
  * The document is task 27's, line for line, with each text replaced by its choice.
  */
 export function buildTemplate(texts, langBranches) {
-  const at = (block, indent) => choice(texts[block].branches, texts[block].english, indent);
-  const p = 'margin: 0 0 16px; font-size: 16px; line-height: 1.5;';
+  const at = (block, indent = INDENT) => choice(texts[block].branches, texts[block].english, indent);
   return `${RATIONALE}
 {{ $l := or .Data.locale "en" -}}
-<!doctype html>
-<html lang="${choice(langBranches, 'en', '')}">
-  <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>${at('subject', '    ')}</title>
-  </head>
-  <body style="margin: 0; padding: 0; background-color: #ffffff; color: #1c1c1e; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;">
-    <div style="max-width: 480px; margin: 0 auto; padding: 24px 16px;">
-      <h2 style="margin: 0 0 16px; font-size: 22px; line-height: 1.3;">${at('heading', '      ')}</h2>
-
-      <p style="${p}">${at('intro', '      ')}</p>
-
-      <p style="margin: 0 0 16px; font-size: 32px; font-weight: bold; letter-spacing: 6px;">{{ .Token }}</p>
-
-      <p style="${p}">${at('expiry', '      ')}</p>
-
-      <p style="${p}">${at('safety', '      ')}</p>
-
-      <hr style="margin: 24px 0 16px; border: 0; border-top: 1px solid #e5e5ea;">
-
-      <p style="margin: 0; font-size: 13px; line-height: 1.5; color: #6e6e73;">${at('footer', '      ')}</p>
-    </div>
-  </body>
-</html>
-`;
+${frame({
+  lang: choice(langBranches, 'en', ''),
+  title: at('subject', '    '),
+  blocks: [
+    heading(at('heading')),
+    paragraph(at('intro')),
+    '<p style="margin: 0 0 16px; font-size: 32px; font-weight: bold; letter-spacing: 6px;">{{ .Token }}</p>',
+    paragraph(at('expiry')),
+    paragraph(at('safety')),
+  ],
+  smallPrint: [at('footer')],
+})}`;
 }
 
 /**
@@ -162,4 +181,212 @@ export function replaceSubjects(toml, subjectLine) {
     throw new Error(`Expected one subject line in each of ${SUBJECT_SECTIONS.join(' and ')}, found ${replaced}.`);
   }
   return lines.join('\n');
+}
+
+// ── The invitation email (task 47) ──────────────────────────────────────────────────────────────
+//
+// Sent by the `invite-by-email` Edge Function, not by GoTrue, so it is no Go template: the generator
+// writes each language's subject, HTML and plain text into a TypeScript module the functions import,
+// with `{name}`, `{email}` and `{optOutUrl}` left for `renderInviteEmail` to fill at send time.
+
+/** The invitation's messages, by `context`. Its last line is the sign-in email's `footer`. */
+export const INVITE_BLOCKS = [
+  'invite-subject',
+  'invite-heading',
+  'invite-intro',
+  'invite-how',
+  'invite-apple',
+  'invite-button',
+  'invite-safety',
+  'invite-opt-out',
+  'invite-opt-out-done',
+  'invite-opt-out-invalid',
+];
+
+/** D6: the button's link, the App Store page. */
+export const APP_STORE_URL = 'https://apps.apple.com/app/id6818991409';
+
+/** The placeholder each block may carry, filled at send time; `footer`'s `{address}` is the support address. */
+const INVITE_ARGUMENTS = {
+  'invite-subject': 'name',
+  'invite-intro': 'name',
+  'invite-safety': 'name',
+  'invite-how': 'email',
+  footer: 'address',
+};
+/** The blocks whose `<0>…</0>` is a link, and what it links to in HTML. */
+const INVITE_LINKS = {
+  'invite-opt-out': '<a href="{optOutUrl}" style="color: #6e6e73;">',
+  footer: LINK_OPEN,
+};
+const PLACEHOLDERS = /\{(?:name|email|optOutUrl)\}/g;
+
+/**
+ * One invitation message as the generated module holds it. In HTML (`html: true`) static text is
+ * escaped and `<0>…</0>` becomes its block's link; in plain text the tags are dropped, the link's
+ * text stays, and the caller puts the URL on a line of its own. `{name}` and `{email}` stay as
+ * placeholders, in the blocks that carry them, and `{address}` becomes the support address. Any other
+ * argument or tag, or a brace in the text itself, throws: `renderInviteEmail` fills placeholders by
+ * their braces.
+ */
+export function toInviteText(message, { block, html }) {
+  let out = '';
+  for (const token of parse(message)) {
+    if (token.type === 'content') {
+      if (/[{}]/.test(token.value)) throw new Error(`A brace in the text would read as a placeholder: ${message}`);
+      for (const part of token.value.split(TAG)) {
+        if (part === '') continue;
+        if (!TAG.test(part)) out += html ? escapeHtml(part) : part;
+        else if (!INVITE_LINKS[block] || !['<0>', '</0>'].includes(part)) throw new Error(`Unknown tag ${part} in: ${message}`);
+        else if (html) out += part === '<0>' ? INVITE_LINKS[block] : '</a>';
+      }
+    } else if (token.type === 'argument' && INVITE_ARGUMENTS[block] === token.arg) {
+      out += token.arg === 'address' ? ADDRESS : `{${token.arg}}`;
+    } else {
+      throw new Error(`Unexpected ${token.type === 'argument' ? `{${token.arg}}` : token.type} in ${block}: ${message}`);
+    }
+  }
+  return out;
+}
+
+/** The button: a link styled as one, in the email's own dark grey. */
+const button = (text) =>
+  `<p style="margin: 0 0 16px;"><a href="${APP_STORE_URL}" style="display: inline-block; padding: 12px 20px; border-radius: 8px; background-color: #1c1c1e; color: #ffffff; font-size: 16px; font-weight: bold; line-height: 1.5; text-decoration: none;">${text}</a></p>`;
+
+/** One language's templates: `messages` maps every block of `INVITE_BLOCKS`, and `footer`, to its text. */
+export function inviteTemplates(locale, messages) {
+  const missing = [...INVITE_BLOCKS, 'footer'].filter((block) => typeof messages[block] !== 'string' || messages[block] === '');
+  if (missing.length) throw new Error(`${locale}: the invitation lacks ${missing.join(', ')}`);
+  const at = (block, html) => toInviteText(messages[block], { block, html });
+  const templates = {
+    subject: at('invite-subject', false),
+    html: frame({
+      lang: locale,
+      title: at('invite-subject', true),
+      blocks: [
+        heading(at('invite-heading', true)),
+        paragraph(at('invite-intro', true)),
+        paragraph(at('invite-how', true)),
+        paragraph(at('invite-apple', true)),
+        button(at('invite-button', true)),
+        paragraph(at('invite-safety', true)),
+      ],
+      smallPrint: [at('invite-opt-out', true), at('footer', true)],
+    }),
+    // The plain-text part, for deliverability: the same blocks, a blank line apart, each link's URL on
+    // a line of its own under its text.
+    text: `${[
+      at('invite-heading', false),
+      at('invite-intro', false),
+      at('invite-how', false),
+      at('invite-apple', false),
+      `${at('invite-button', false)}\n${APP_STORE_URL}`,
+      at('invite-safety', false),
+      `${at('invite-opt-out', false)}\n{optOutUrl}`,
+      at('footer', false),
+    ].join('\n\n')}\n`,
+    optOutDone: at('invite-opt-out-done', false),
+    optOutInvalid: at('invite-opt-out-invalid', false),
+  };
+  for (const [key, value] of Object.entries(templates)) {
+    if (/[{}]/.test(value.replace(PLACEHOLDERS, ''))) throw new Error(`${locale} ${key}: a brace outside a placeholder`);
+  }
+  return templates;
+}
+
+/** `text` as a TypeScript template literal, so the generated HTML reads as HTML in a diff. */
+function literal(text) {
+  return `\`${text.replace(/\\/g, '\\\\').replace(/`/g, '\\`').replace(/\$\{/g, '\\${')}\``;
+}
+
+/**
+ * `supabase/functions/_shared/inviteEmail.generated.ts`. `languages` is `[locale, messages]`, English
+ * first, then every language whose invitation is fully translated, in `LOCALES` order.
+ */
+export function buildInviteModule(languages) {
+  const entries = languages.map(([locale, messages]) => {
+    const t = inviteTemplates(locale, messages);
+    const fields = Object.entries(t).map(([key, value]) => `    ${key}: ${literal(value)},`);
+    return `  '${locale}': {\n${fields.join('\n')}\n  },`;
+  });
+  return `/**
+ * Generated by scripts/build-email.mjs from the email catalog, supabase/templates/locales, whose
+ * invite-* messages supabase/templates/invite-email.messages.ts declares. Never edit it by hand:
+ * change a message, or scripts/email/render.mjs, then run node scripts/build-email.mjs.
+ * npm run i18n:check fails while this file is stale.
+ *
+ * The invitation email that invite-by-email sends, and invite-email-opt-out's two plain-text answers.
+ * A language is here only when every invite-* message and the footer are translated: any other locale
+ * gets English (D5). Each template leaves {name}, {email} and {optOutUrl} to fill, and holds no other
+ * brace. No imports and no Deno, so Jest and tsc load it too (scripts/email/inviteEmail.test.ts).
+ */
+
+export const INVITE_LOCALES = [${languages.map(([locale]) => `'${locale}'`).join(', ')}] as const;
+export type InviteLocale = (typeof INVITE_LOCALES)[number];
+
+interface Templates {
+  subject: string;
+  html: string;
+  text: string;
+  optOutDone: string;
+  optOutInvalid: string;
+}
+
+const TEMPLATES: Record<InviteLocale, Templates> = {
+${entries.join('\n')}
+};
+
+export function isInviteLocale(value: unknown): value is InviteLocale {
+  return typeof value === 'string' && (INVITE_LOCALES as readonly string[]).includes(value);
+}
+
+/** D6: the inviter's name is cut to this many code points, then \`…\`. */
+const NAME_LIMIT = 40;
+
+/** Control characters out, so nothing typed can break a header line or the layout. */
+const clean = (value: string) => value.replace(/\\p{Cc}/gu, '');
+
+function truncate(name: string): string {
+  const points = Array.from(name);
+  return points.length > NAME_LIMIT ? \`\${points.slice(0, NAME_LIMIT).join('')}…\` : name;
+}
+
+const escapeHtml = (value: string) =>
+  value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+type Values = Record<'name' | 'email' | 'optOutUrl', string>;
+
+/** One pass, so a value that itself reads like a placeholder is never filled again. */
+const fill = (template: string, values: Values) =>
+  template.replace(/\\{(name|email|optOutUrl)\\}/g, (_, key: keyof Values) => values[key]);
+
+/**
+ * The invitation in \`locale\`, or in English when that language is not here. \`name\` is the
+ * inviter's as saved, \`email\` the invited address, \`optOutUrl\` the signed opt-out link. Both
+ * user-typed values lose their control characters everywhere, the name is cut to 40 code points, and
+ * in the HTML all three are escaped.
+ */
+export function renderInviteEmail({
+  locale,
+  name,
+  email,
+  optOutUrl,
+}: {
+  locale: string | null | undefined;
+  name: string;
+  email: string;
+  optOutUrl: string;
+}): { subject: string; html: string; text: string } {
+  const t = TEMPLATES[isInviteLocale(locale) ? locale : 'en'];
+  const plain: Values = { name: truncate(clean(name)), email: clean(email), optOutUrl: clean(optOutUrl) };
+  const html: Values = { name: escapeHtml(plain.name), email: escapeHtml(plain.email), optOutUrl: escapeHtml(plain.optOutUrl) };
+  return { subject: fill(t.subject, plain), html: fill(t.html, html), text: fill(t.text, plain) };
+}
+
+/** invite-email-opt-out's answer, plain text, in \`locale\` or English. */
+export function optOutAnswer(locale: string | null | undefined, outcome: 'done' | 'invalid'): string {
+  const t = TEMPLATES[isInviteLocale(locale) ? locale : 'en'];
+  return outcome === 'done' ? t.optOutDone : t.optOutInvalid;
+}
+`;
 }

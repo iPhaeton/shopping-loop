@@ -25,9 +25,11 @@ export async function callerOf(
 }
 
 /**
- * The service role, which bypasses RLS: for `public.apple_tokens` only, which grants nothing to
- * `anon` or `authenticated`. Everything else runs as the caller. The edge runtime injects
- * `SUPABASE_SERVICE_ROLE_KEY` (CLI 2.116.0, and on hosted projects).
+ * The service role, which bypasses RLS, for the tables that grant nothing to `anon` or
+ * `authenticated`: `public.apple_tokens` (the Apple functions), `public.invitation_email_log`, whose
+ * `emailed` `invite-by-email` reads, and `public.email_opt_outs`, which `invite-email-opt-out` writes.
+ * Everything else runs as the caller. The edge runtime injects `SUPABASE_SERVICE_ROLE_KEY` (CLI
+ * 2.116.0, and on hosted projects).
  */
 export function serviceClient(): SupabaseClient {
   return createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, {

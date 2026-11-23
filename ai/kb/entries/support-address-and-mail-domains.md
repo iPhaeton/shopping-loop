@@ -1,13 +1,13 @@
 ---
 id: support-address-and-mail-domains
-title: support@shopping-loop.com is the one public contact address — Cloudflare routes it to the owner's Gmail, which replies through Resend; the root, `mail.` and `inbox.` domains each have one mail role
+title: support@shopping-loop.com is the one public contact address — Cloudflare routes it to the owner's Gmail, which replies through Resend; the root, `mail.`, `invite.` and `inbox.` domains each have one mail role
 type: environment
 status: current
 tags: [email, support, contact, dns, cloudflare, resend, gmail, release]
-sources: [ai/tasks/32-in-app-links/implementation-log-step-1.md]
-last_verified: 2026-10-19
-verify: ! grep -rq 'mailto:' src && grep -q 'support@shopping-loop.com' site/free/support.md
-related: [cloud-auth-mail-goes-through-resend, otp-email-templates-carry-the-code, site-pages-markdown-conventions]
+sources: [ai/tasks/32-in-app-links/implementation-log-step-1.md, ai/tasks/47-invite-by-email/implementation-log-step-3.md]
+last_verified: 2026-11-23
+verify: ! grep -rq 'mailto:' src && grep -q 'support@shopping-loop.com' site/free/support.md && grep -q "address: 'no-reply@invite.shopping-loop.com'" supabase/functions/invite-by-email/index.ts
+related: [cloud-auth-mail-goes-through-resend, otp-email-templates-carry-the-code, site-pages-markdown-conventions, edge-functions-local-dev-loop]
 ---
 
 **`support@shopping-loop.com` is the project's one public contact address.** Anything a user,
@@ -17,7 +17,7 @@ shopping-loop.com's Support page, Privacy Policy (the GDPR controller contact) a
 footer of the sign-in code email (a `mailto:` in `supabase/templates/otp-code.html`). **The app
 itself shows no address and has no `mailto:`** — by the owner's choice (task 32), Account's `Support`
 link opens the site's Support page ([src/lib/siteLinks.ts](../../../src/lib/siteLinks.ts)), which
-carries the address. Never use `no-reply@mail.shopping-loop.com` (send-only), any
+carries the address. Never use `no-reply@mail.shopping-loop.com` or `no-reply@invite.shopping-loop.com` (send-only), any
 `@inbox.shopping-loop.com` address (no human reads it), or the owner's personal address.
 
 The owner set this up on 2026-10-04..06 entirely in dashboards — Cloudflare, Resend, Gmail — so
@@ -34,6 +34,7 @@ The domain was registered at Cloudflare on 2026-09-17, and Cloudflare hosts its 
 |---|---|---|
 | `shopping-loop.com` (root) | support, in and out | MX `route1/2/3.mx.cloudflare.net` (Cloudflare Email Routing); TXT SPF `v=spf1 include:_spf.mx.cloudflare.net ~all`; DKIM `cf2024-1._domainkey` (Cloudflare) and `resend._domainkey` (Resend); `send.shopping-loop.com` MX + SPF (Resend's return path); `_dmarc` `v=DMARC1; p=none;` |
 | `mail.shopping-loop.com` | send-only: Supabase auth codes from `no-reply@` | see [cloud-auth-mail-goes-through-resend](cloud-auth-mail-goes-through-resend.md) |
+| `invite.shopping-loop.com` | send-only: invitation emails from `"ShoppingLoop" <no-reply@invite.shopping-loop.com>` (`FROM` in `supabase/functions/invite-by-email/index.ts`), sent by that function through Resend's **API**, not GoTrue's SMTP, with its own key `RESEND_INVITE_API_KEY` restricted to this domain | not recorded: the domain's Resend verification and any cloud send are **unverified** — only a local send into Mailpit is |
 | `inbox.shopping-loop.com` | Resend receiving; **nothing uses it** | MX `inbound-smtp.eu-west-1.amazonaws.com` |
 
 `inbox.` was considered for support and rejected. Mail sent there shows up only in Resend's

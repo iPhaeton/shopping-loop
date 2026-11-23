@@ -10,12 +10,12 @@
  * Flags (written, but listed in the run report):
  *   4. it is identical to the English, which has words to translate;
  *   5. it is longer than a translator comment's "about N characters".
- * The sign-in code email's catalog (`email: true`) is also rejected for:
+ * The emails' catalog (`email: true`: the sign-in code email and the invitation) is also rejected for:
  *   6. two opening braces: the email is a Go template, and `{{` would open an action in it;
  *   7. a run of six digits: Maestro and the seed script read the code as the first six-digit run in
  *      the email's text;
- *   8. an ASCII apostrophe in the subject: `config.toml` holds the subject as a TOML literal string,
- *      which cannot contain one.
+ *   8. an ASCII apostrophe in the sign-in email's subject (context `subject`): `config.toml` holds it
+ *      as a TOML literal string, which cannot contain one. The invitation's subject is not in TOML.
  */
 
 import { parse } from '@messageformat/parser';

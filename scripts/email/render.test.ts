@@ -1,7 +1,19 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { buildSubject, buildTemplate, choice, escapeHtml, replaceSubjects, toTemplate } from './render.mjs';
+import {
+  APP_STORE_URL,
+  INVITE_BLOCKS,
+  buildInviteModule,
+  buildSubject,
+  buildTemplate,
+  choice,
+  escapeHtml,
+  inviteTemplates,
+  replaceSubjects,
+  toInviteText,
+  toTemplate,
+} from './render.mjs';
 
 /**
  * What `scripts/build-email.mjs` writes from the email's catalog. GoTrue renders it with Go
@@ -153,5 +165,78 @@ describe('the subject', () => {
     expect(changed.map((i) => after[i])).toEqual(["subject = 'X'", "subject = 'X'"]);
     expect(changed.map((i) => before[i - 1])).toEqual(['[auth.email.template.confirmation]', '[auth.email.template.magic_link]']);
     expect(() => replaceSubjects('[auth.email.template.magic_link]\nsubject = "a"\n', "subject = 'X'")).toThrow(/found 1/);
+  });
+});
+
+describe('the invitation email', () => {
+  const english: Record<string, string> = {
+    'invite-subject': '{name} invited you to a shopping list on ShoppingLoop',
+    'invite-heading': "You're invited to a shopping list",
+    'invite-intro': '{name} wants to share a shopping list with you on ShoppingLoop.',
+    'invite-how': 'To answer, get the app and sign in with {email}. The invitation waits there for 30 days.',
+    'invite-apple': "If you use Sign in with Apple, choose Share My Email, or the invitation won't find you.",
+    'invite-button': 'Get ShoppingLoop',
+    'invite-safety': "If you don't know {name}, you can ignore this email.",
+    'invite-opt-out': "Don't want invitation emails? <0>Stop them for this address</0>.",
+    'invite-opt-out-done': "Done. ShoppingLoop won't send invitation emails to this address again.",
+    'invite-opt-out-invalid': "This link doesn't work. Open it again from the email, whole.",
+    footer: 'This email was sent by ShoppingLoop. Questions? Write to <0>{address}</0>.',
+  };
+
+  it('keeps {name} and {email} as placeholders, in the blocks that carry them, and escapes only HTML', () => {
+    expect(toInviteText('{name} & co <x>', { block: 'invite-subject', html: false })).toBe('{name} & co <x>');
+    expect(toInviteText('{name} & co', { block: 'invite-intro', html: true })).toBe('{name} &amp; co');
+    expect(toInviteText('Sign in with {email}.', { block: 'invite-how', html: true })).toBe('Sign in with {email}.');
+  });
+
+  it('turns each <0> into its own link in HTML, and keeps only the text in plain text', () => {
+    expect(toInviteText(english['invite-opt-out'], { block: 'invite-opt-out', html: true })).toBe(
+      'Don\'t want invitation emails? <a href="{optOutUrl}" style="color: #6e6e73;">Stop them for this address</a>.'
+    );
+    expect(toInviteText(english['invite-opt-out'], { block: 'invite-opt-out', html: false })).toBe(
+      "Don't want invitation emails? Stop them for this address."
+    );
+    expect(toInviteText(english.footer, { block: 'footer', html: true })).toContain(
+      '<a href="mailto:support@shopping-loop.com" style="color: #6e6e73; white-space: nowrap;">support@shopping-loop.com</a>.'
+    );
+    expect(toInviteText(english.footer, { block: 'footer', html: false })).toBe(
+      'This email was sent by ShoppingLoop. Questions? Write to support@shopping-loop.com.'
+    );
+  });
+
+  it('refuses a placeholder its block does not carry, a tag it has no link for, and a literal brace', () => {
+    expect(() => toInviteText('Hi {email}', { block: 'invite-intro', html: true })).toThrow(/Unexpected \{email\} in invite-intro/);
+    expect(() => toInviteText('Hi {name}', { block: 'invite-heading', html: false })).toThrow(/Unexpected \{name\}/);
+    expect(() => toInviteText('Tap <0>here</0>', { block: 'invite-button', html: true })).toThrow(/Unknown tag <0>/);
+    expect(() => toInviteText('Stop <1>them</1>', { block: 'invite-opt-out', html: true })).toThrow(/Unknown tag <1>/);
+    expect(() => toInviteText("Code '{'here'}'", { block: 'invite-heading', html: true })).toThrow(/A brace/);
+  });
+
+  it('lays the HTML out in the sign-in email\'s frame, with a plain-text part from the same blocks', () => {
+    const t = inviteTemplates('en', english);
+    expect(t.subject).toBe('{name} invited you to a shopping list on ShoppingLoop');
+    expect(t.html).toContain('<html lang="en">');
+    expect(t.html).toContain('<title>{name} invited you to a shopping list on ShoppingLoop</title>');
+    expect(t.html).toContain(`<a href="${APP_STORE_URL}" style="display: inline-block;`);
+    expect(t.html).toContain('<div style="max-width: 480px; margin: 0 auto; padding: 24px 16px;">');
+    expect(t.html).toMatch(/<hr [^>]*>\n\n {6}<p style="margin: 0 0 8px; font-size: 13px;[^"]*">Don't want/);
+    expect(t.text).toContain(`Get ShoppingLoop\n${APP_STORE_URL}\n`);
+    expect(t.text).toContain('Stop them for this address.\n{optOutUrl}\n');
+    expect(t.text).not.toMatch(/<[a-z/]/);
+    expect(t.optOutDone).toBe("Done. ShoppingLoop won't send invitation emails to this address again.");
+  });
+
+  it('writes one entry per language given, English first, and refuses a language missing a block', () => {
+    const german = Object.fromEntries(Object.entries(english).map(([block, text]) => [block, `DE ${text}`]));
+    const module = buildInviteModule([
+      ['en', english],
+      ['de', german],
+    ]);
+    expect(module).toContain("export const INVITE_LOCALES = ['en', 'de'] as const;");
+    expect(module).toContain('<html lang="de">');
+    expect(module).toContain('DE {name} invited you');
+    const partial = Object.fromEntries(Object.entries(english).filter(([block]) => block !== 'invite-how'));
+    expect(() => inviteTemplates('fr', partial)).toThrow('fr: the invitation lacks invite-how');
+    expect(INVITE_BLOCKS).toHaveLength(10);
   });
 });

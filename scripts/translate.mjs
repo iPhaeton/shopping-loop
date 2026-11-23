@@ -2,7 +2,7 @@
 /**
  * Translates the catalogs (D12): sends every message a catalog is missing to the Claude API, checks
  * what comes back, and writes it into that catalog's `msgstr`. There are two catalogs, the app's
- * (`src/locales`) and the sign-in code email's (`supabase/templates/locales`), and every mode runs
+ * (`src/locales`) and the emails' (`supabase/templates/locales`: sign-in code and invitation), and every mode runs
  * over both unless `--catalog` names one. Only what is missing is ever sent — an
  * empty `msgstr`, which is how `lingui extract` leaves a new or changed English message — so every run
  * after the first costs only the messages changed since. `sr-Latn` is never sent: it is regenerated
@@ -57,8 +57,8 @@ const GLOSSARY = path.join(ROOT, 'src/locales/glossary.json');
 
 /**
  * Each catalog: where its `.po` files live, which rules its requests carry (`prompts.mjs`), and
- * where its review is written. The email's messages are few and its rules differ: it is a Go
- * template whose code is read as the first six-digit run (`icu.mjs`).
+ * where its review is written. The emails' messages are few and their rules differ: the sign-in email
+ * is a Go template whose code is read as the first six-digit run (`icu.mjs`).
  */
 const CATALOGS = {
   app: { dir: 'src/locales', kind: 'app', review: 'ai/tasks/29-languages/translation-review' },

@@ -417,11 +417,29 @@ deno_version = 2
 # reach Apple.
 APPLE_SIGN_IN_KEY_ID = "env(APPLE_SIGN_IN_KEY_ID)"
 APPLE_SIGN_IN_PRIVATE_KEY = "env(APPLE_SIGN_IN_PRIVATE_KEY)"
+# The invitation email (task 47 step 3), sent by `invite-by-email` into the local Mailpit. Literal
+# values, not env(): none is secret locally, so `.env` stays untouched. None of them reaches cloud:
+# neither `config push` nor `functions deploy` sends this table (CLI 2.116.0's source), and cloud's
+# `RESEND_INVITE_API_KEY` and `INVITE_OPT_OUT_SECRET` are set by the owner with `supabase secrets
+# set` (`.env.example`).
+# Mailpit's HTTP send API, by its container's name on the stack's Docker network (the host's 54324).
+MAILPIT_URL = "http://supabase_inbucket_shopping-list:8025"
+# The opt-out link's base. Inside the edge runtime `SUPABASE_URL` is `http://kong:8000`, which a
+# browser cannot open. Cloud leaves it unset, and the link uses `SUPABASE_URL`.
+INVITE_LINK_BASE = "http://127.0.0.1:54321"
+# Signs the opt-out link (`_shared/optOut.ts`). Any fixed value; changing it breaks links already sent.
+INVITE_OPT_OUT_SECRET = "local-invite-opt-out-not-secret"
 
 # The caller has no session: the Apple sign-in it recovers from just failed. Why that is safe is in
 # the function's own comment. `delete-account` and `store-apple-token` keep the default,
 # `verify_jwt = true`.
 [functions.reset-apple-sign-in]
+verify_jwt = false
+
+# The invitation email's opt-out link and one-click `List-Unsubscribe` reach this function. The
+# recipient has no account, so the call carries no token: the link's signature is the check (the
+# function's own comment). `invite-by-email` keeps the default, `verify_jwt = true`.
+[functions.invite-email-opt-out]
 verify_jwt = false
 
 [analytics]

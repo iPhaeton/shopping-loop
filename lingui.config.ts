@@ -25,12 +25,16 @@ export default defineConfig({
       include: ['<rootDir>/src', '<rootDir>/App.tsx'],
       exclude: ['<rootDir>/src/locales/**', '**/*.test.ts', '**/*.test.tsx'],
     },
-    // The sign-in code email's text. It is a catalog of its own, and outside the app's `include`, so
-    // the bundle never carries it. `scripts/build-email.mjs` reads its `.po` files, so its compiled
-    // `messages.ts` go unused and are gitignored.
+    // The emails' text: the sign-in code email's, and the invitation email's (`invite-*`, task 47),
+    // which shares the sign-in email's footer. It is a catalog of its own, and outside the app's
+    // `include`, so the bundle never carries it. `scripts/build-email.mjs` reads its `.po` files, so
+    // its compiled `messages.ts` go unused and are gitignored.
     {
       path: '<rootDir>/supabase/templates/locales/{locale}/messages',
-      include: ['<rootDir>/supabase/templates/otp-code.messages.ts'],
+      include: [
+        '<rootDir>/supabase/templates/otp-code.messages.ts',
+        '<rootDir>/supabase/templates/invite-email.messages.ts',
+      ],
     },
   ],
   // Origins without line numbers, and messages in English alphabetical order: a diff of a catalog

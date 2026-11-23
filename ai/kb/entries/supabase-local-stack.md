@@ -4,10 +4,10 @@ title: Three Supabase environments — a local Docker stack whose code lands in 
 type: environment
 status: current
 tags: [supabase, auth, environment, verification, docker, cloud]
-sources: [ai/tasks/2/implementation-log-step-2.md, ai/tasks/3/implementation-log-step-1.md, ai/tasks/5-supabase-cloud/implementation-log-step-1.md, ai/tasks/6-custom-smtp/implementation-log-step-1.md, ai/tasks/6-custom-smtp/implementation-log-step-2.md, ai/tasks/7-list-sharing/implementation-log-step-1.md, ai/tasks/8-realtime/implementation-log-step-1.md, ai/tasks/9-deletion/implementation-log-step-1.md, README.md, .env.example, ai/tasks/13-google-sign-in/implementation-log-step-1.md, ai/tasks/13-google-sign-in/implementation-log-step-2.md, ai/tasks/20-ux/implementation-log-step-1.md, ai/tasks/22-sticky-headers/implementation-log-step-1.md, ai/tasks/20-ux/implementation-log-step-5.md, ai/tasks/24-search-and-sort/implementation-log-step-2.md, ai/tasks/24-search-and-sort/implementation-log-step-3.md, a572bd3, ai/tasks/27-sign-in-email/implementation-log-step-1.md, ai/tasks/28-invitations/implementation-log-step-1.md, 47965d5, ai/tasks/28-invitations/implementation-log-step-3.md, 5ab9b85, ai/tasks/29-languages/implementation-log-step-3.md, 2c0d4df, ai/tasks/29-languages/implementation-log-step-6.md, 1b1ded3, ai/tasks/35-testflight-staging/implementation-log-step-1.md, ai/tasks/47-invite-by-email/implementation-log-step-1.md]
+sources: [ai/tasks/2/implementation-log-step-2.md, ai/tasks/3/implementation-log-step-1.md, ai/tasks/5-supabase-cloud/implementation-log-step-1.md, ai/tasks/6-custom-smtp/implementation-log-step-1.md, ai/tasks/6-custom-smtp/implementation-log-step-2.md, ai/tasks/7-list-sharing/implementation-log-step-1.md, ai/tasks/8-realtime/implementation-log-step-1.md, ai/tasks/9-deletion/implementation-log-step-1.md, README.md, .env.example, ai/tasks/13-google-sign-in/implementation-log-step-1.md, ai/tasks/13-google-sign-in/implementation-log-step-2.md, ai/tasks/20-ux/implementation-log-step-1.md, ai/tasks/22-sticky-headers/implementation-log-step-1.md, ai/tasks/20-ux/implementation-log-step-5.md, ai/tasks/24-search-and-sort/implementation-log-step-2.md, ai/tasks/24-search-and-sort/implementation-log-step-3.md, a572bd3, ai/tasks/27-sign-in-email/implementation-log-step-1.md, ai/tasks/28-invitations/implementation-log-step-1.md, 47965d5, ai/tasks/28-invitations/implementation-log-step-3.md, 5ab9b85, ai/tasks/29-languages/implementation-log-step-3.md, 2c0d4df, ai/tasks/29-languages/implementation-log-step-6.md, 1b1ded3, ai/tasks/35-testflight-staging/implementation-log-step-1.md, ai/tasks/47-invite-by-email/implementation-log-step-1.md, ai/tasks/47-invite-by-email/implementation-log-step-3.md]
 last_verified: 2026-11-23
 verify: grep -q '^EXPO_PUBLIC_SUPABASE_URL_LOCAL=http://127.0.0.1:54321$' .env.example && grep -q '^EXPO_PUBLIC_SUPABASE_URL_CLOUD=https://gvosanjceygakbubjfkv.supabase.co$' .env.example && grep -q '^EXPO_PUBLIC_SUPABASE_ANON_KEY_CLOUD=$' .env.example && ! grep -q 'squnmieznquwjqchhxrc.supabase.co' .env.example && test "$(awk '/^\[/{s=$0} /^project_id = "squnmieznquwjqchhxrc"$/{print s}' supabase/config.toml)" = '[remotes.production]' && test "$(awk '/^\[/{s=$0} /^project_id = "gvosanjceygakbubjfkv"$/{print s}' supabase/config.toml)" = '[remotes.staging]' && grep -qx gvosanjceygakbubjfkv supabase/.temp/project-ref && grep -qE '^\[local_smtp\]' supabase/config.toml && grep -qE '^port = 54324' supabase/config.toml && grep -q 'is already defined and IS NOT overwritten' node_modules/@expo/env/build/index.js && grep -qF "mode !== 'test' && \`.env.local\`, \`.env.\${mode}\`, \`.env\`" node_modules/@expo/env/build/index.js && test "$(awk '/^\[/{s=$0} /^max_frequency = "1s"$/{print s}' supabase/config.toml)" = '[auth.email]' && ! ls supabase/migrations | grep -qE '^(20261027000000|20261027000001|20261109000000)_'
-related: [edge-functions-local-dev-loop, trigram-index-needs-three-characters, cloud-auth-mail-goes-through-resend, phone-is-the-product, maestro-drives-the-native-ui, otp-email-templates-carry-the-code, supabase-target-picked-at-runtime, supabase-config-push-sends-the-whole-root, supabase-client-module-boundary, native-build-toolchain, list-data-scoped-by-rls, select-policy-gates-update-and-delete, supabase-default-grants-defeat-revokes, realtime-is-a-nudge-to-a-per-user-inbox, deletion-is-a-tombstone, supabase-load-ceilings, agent-shell-has-a-bare-path]
+related: [edge-functions-local-dev-loop, trigram-index-needs-three-characters, cloud-auth-mail-goes-through-resend, phone-is-the-product, maestro-drives-the-native-ui, otp-email-templates-carry-the-code, supabase-target-picked-at-runtime, supabase-config-push-sends-the-whole-root, supabase-client-module-boundary, native-build-toolchain, list-data-scoped-by-rls, select-policy-gates-update-and-delete, supabase-default-grants-defeat-revokes, realtime-is-a-nudge-to-a-per-user-inbox, deletion-is-a-tombstone, supabase-load-ceilings, agent-shell-has-a-bare-path, invite-opt-out-link-is-signed]
 ---
 
 | | where | what reaches it |
@@ -28,7 +28,7 @@ to production** — every bare command after it would reach production.
 |---|---|
 | API / GoTrue | http://127.0.0.1:54321 |
 | Postgres | `postgresql://postgres:postgres@127.0.0.1:54322/postgres` |
-| Mailpit (all outbound mail) | http://127.0.0.1:54324 |
+| Mailpit (all outbound mail; emptied by every `stop`) | http://127.0.0.1:54324 |
 
 Start Docker Desktop, then `npx supabase start` — always `npx`: the CLI is a devDependency.
 **If `docker ps` answers 500, Docker Desktop came up half-started** (backend alive, VM unreachable):
@@ -67,8 +67,7 @@ bundle sees: `npx supabase start` hands it to the Edge Functions
   `curl -s 'http://localhost:8081/index.bundle?platform=ios&dev=true' | grep -o '"EXPO_PUBLIC_SUPABASE_TARGET": { enumerable: true, value: "[a-z]*"'`
   (`platform=web` for the browser).
 - **Restart** the dev server after editing `.env` (sometimes `--clear`): values are inlined at build.
-- **Which value wins is measured, not read off the code:** on SDK 57, **shell > `.env.local` >
-  `.env`** (`@expo/env` never overwrites a set key). It has flipped once; read the bundle.
+- **Which wins, measured on SDK 57: shell > `.env.local` > `.env`** (`@expo/env` never overwrites a set key).
 
 **A new migration: `npx supabase migration up --local`** applies only what is pending and keeps
 every row — **but refuses with `LegacyMigrationMissingLocalError`** while the local database holds
@@ -76,7 +75,8 @@ the AI-chat branches' `20261027000000`, `20261027000001` and `20261109000000`, w
 Then run the file through psql in one transaction and insert its `supabase_migrations.schema_migrations`
 row (`version`, `name`, `statements = '{}'`); leave the chat rows, so those branches still migrate,
 and never `migration repair` them. **An edited `supabase/config.toml` or a rewritten
-email: `npx supabase stop && npx supabase start`** — auth rereads neither while up; every row stays.
+email: `npx supabase stop && npx supabase start`** — auth rereads neither while up. Every database
+row stays, **but Mailpit empties**: its store is in its container's `/tmp` (`/api/v1/info`).
 `otp-code.html` and both `subject` lines are **generated** by `scripts/build-email.mjs` from the
 email catalog (`supabase/templates/locales`) — never edit them by hand. The file is bind-mounted into
 kong singly and fetched by GoTrue over HTTP; a save that replaces it leaves the mount on the old copy
@@ -93,10 +93,10 @@ npx supabase stop && npx supabase start && npx supabase db reset
 `supabase/scripts/seed-1m-users.sql` (emails `%@loadtest.invalid`) brings them back, so count first.
 With them, `search_users_by_name` takes ~3.5 s cold and once hit the 8 s `statement_timeout` (500,
 `57014`), and their names sort ahead of seeded ones ("Jor" → `Aaliyah Jordan 107351`…); the
-script's cleanup line or a `db reset` removes them. With them, **look an
-account up by `public.users`' `lower(email)`, never `auth.users.email`** (a seq scan), and never
-delete with `or … in (select … from auth.users where email like …)` — it runs for minutes; join
-with `delete … using auth.users` instead.
+script's cleanup line or a `db reset` removes them. With them, **look an account up by
+`public.users`' `lower(email)`, never `auth.users.email`** (a seq scan), and never delete with
+`or … in (select … from auth.users where email like …)` — it runs for minutes; join with
+`delete … using auth.users` instead.
 
 **Other local data, as of 2026-10-03 — check first.** **Screenshots use `maya3@example.com`** (the
 mockups' set; `maya@`'s lists are load-test `Seed list 43xx`). Paging: `t23lists` has 403 lists,
