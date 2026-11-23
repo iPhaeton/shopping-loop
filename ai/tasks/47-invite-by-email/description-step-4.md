@@ -4,7 +4,9 @@ The user's requests and decisions D1–D10 are in [description-step-1.md](descri
 Read that first.
 
 **This step needs steps 2 and 3.** Build to step 2's signed-off images, and take every visible
-string and accessibility label from its log. **Local stack only**, as in step 3.
+string and accessibility label from its log and from the address cue's,
+[implementation-log-step-2-address-cue.md](implementation-log-step-2-address-cue.md) (signed off
+after step 2: the bar's placeholder and the no-match line; its strings win where the two differ). **Local stack only**, as in step 3.
 
 ## API — `src/lib/`
 
@@ -50,6 +52,17 @@ string and accessibility label from its log. **Local stack only**, as in step 3.
   with today's `UserSuggestion`.
 - The row's role and accessibility label are step 2's
   ([queries-go-through-a11y-labels](../../kb/entries/queries-go-through-a11y-labels.md)).
+- **The row shows the address lowercased**, and selects it so. The field keeps
+  `autoCapitalize="words"` for names, so iOS types `Anna.kowalska@…`; the database lowercases
+  anyway (step 1).
+- **The address cue** (its log has the exact strings, style and measures):
+  - the placeholder becomes `Name or email`, and the field's accessibility label too, in place of
+    the shared `Name` message;
+  - **the no-match line**: the card holds only that text when the name search answered `[]` for the
+    current trimmed query, the query is 3+ characters (`MIN_QUERY_LENGTH`) and has no `@`, and
+    nothing is selected. Never while the debounce or the search is pending, never on a failed search
+    (`users: null`), and never for an address (the address row shows instead). Plain text, not
+    pressable, with no role.
 
 ## `SharingScreen`
 
@@ -100,7 +113,10 @@ Remember that RNTL 14 needs `await` on `render` and `fireEvent`.
 - `UserAutocomplete`:
   - an address query shows the address row first, beside name matches;
   - a non-address query shows none;
-  - choosing it selects the address.
+  - choosing it selects the address, lowercased;
+  - the field's placeholder and label are `Name or email`;
+  - an empty answer shows the no-match line verbatim; a failed search, a pending one, a query of 2
+    characters and a query holding `@` show none; a non-empty answer shows rows, not the line.
 - `SharingScreen`:
   - inviting an address calls `inviteByEmail` with the role, and clears the field;
   - `IE001` shows the cap message;
@@ -135,6 +151,7 @@ Remember that RNTL 14 needs `await` on `render` and `fireEvent`.
   iOS simulator. In tasks 29 and 32 the user had them checked on web at 390×844 instead, so **ask
   the user which** before booting the simulator. Shoot only the changed states, in Day and Night,
   and compare them with step 2's images:
+  - the empty bar's placeholder, and the no-match line;
   - the address row in the suggestions;
   - *Invited* with an address row, a long address and the hint;
   - the withdraw confirm;

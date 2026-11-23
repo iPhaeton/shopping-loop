@@ -4,9 +4,9 @@ title: The product is the phone app — web is where flows are tested, never wha
 type: constraint
 status: current
 tags: [product, verification, web, ios, android, design]
-sources: [ai/tasks/20-ux/description-step-1.md, ai/tasks/20-ux/implementation-log-step-1.md, ai/tasks/20-ux/implementation-log-step-3.md, ai/tasks/20-ux/implementation-log-step-4.md, ai/tasks/20-ux/implementation-log-step-5.md, ai/tasks/20-ux/description-step-6.md, ai/tasks/20-ux/implementation-log-step-6.md, ai/tasks/21-expo-sdk-57/implementation-log-step-1.md, ai/tasks/24-search-and-sort/implementation-log-step-1.md, ai/tasks/24-search-and-sort/implementation-log-step-3.md, ai/tasks/25-account-deletion/implementation-log-step-1.md, ai/tasks/26-apple-sign-in/implementation-log-step-1.md, ai/tasks/26-apple-sign-in/implementation-log-step-2.md, b4cafe0, b15d384, d58a9cf, 962533c, a7416fd, 3ccf224, ai/tasks/28-invitations/implementation-log-step-2.md, ai/tasks/28-invitations/implementation-log-step-4.md, d82484d, 0508f98, ai/tasks/29-languages/implementation-log-step-2.md, ai/tasks/29-languages/implementation-log-step-3.md, ai/tasks/29-languages/implementation-log-step-5.md, ai/tasks/29-languages/implementation-log-step-6.md, d151e7f, ai/tasks/32-in-app-links/implementation-log-step-1.md]
-last_verified: 2026-10-19
-verify: ! grep -q accessibilityState node_modules/react-native-web/dist/modules/createDOMProps/index.js && ! grep -qE 'accessibilityValue([^A-Za-z]|$)' node_modules/react-native-web/dist/modules/createDOMProps/index.js && grep -q "Platform.OS === 'web'" src/state/ThemeContext.tsx && ! grep -rq 'linking={' src --include='*.tsx' && grep -q 'stopColor={colors.bandRim} stopOpacity={0.2}' src/components/Band.tsx && grep -q 'stopColor={colors.bandRim} stopOpacity={0.2}' src/components/Horizon.tsx && grep -q 'color & 0x00ffffff | alpha << 24' node_modules/react-native-svg/lib/module/lib/extract/extractGradient.js && grep -q 'bandAt(colors, index)' src/components/ItemRow.tsx && grep -q "from '../../../src/theme.ts'" ai/ux/source/tokens.mjs
+sources: [ai/tasks/20-ux/description-step-1.md, ai/tasks/20-ux/implementation-log-step-1.md, ai/tasks/20-ux/implementation-log-step-3.md, ai/tasks/20-ux/implementation-log-step-4.md, ai/tasks/20-ux/implementation-log-step-5.md, ai/tasks/20-ux/description-step-6.md, ai/tasks/20-ux/implementation-log-step-6.md, ai/tasks/21-expo-sdk-57/implementation-log-step-1.md, ai/tasks/24-search-and-sort/implementation-log-step-1.md, ai/tasks/24-search-and-sort/implementation-log-step-3.md, ai/tasks/25-account-deletion/implementation-log-step-1.md, ai/tasks/26-apple-sign-in/implementation-log-step-1.md, ai/tasks/26-apple-sign-in/implementation-log-step-2.md, b4cafe0, b15d384, d58a9cf, 962533c, a7416fd, 3ccf224, ai/tasks/28-invitations/implementation-log-step-2.md, ai/tasks/28-invitations/implementation-log-step-4.md, d82484d, 0508f98, ai/tasks/29-languages/implementation-log-step-2.md, ai/tasks/29-languages/implementation-log-step-3.md, ai/tasks/29-languages/implementation-log-step-5.md, ai/tasks/29-languages/implementation-log-step-6.md, d151e7f, ai/tasks/32-in-app-links/implementation-log-step-1.md, ai/tasks/47-invite-by-email/implementation-log-step-2.md, ai/tasks/47-invite-by-email/implementation-log-step-2-address-cue.md]
+last_verified: 2026-11-23
+verify: ! grep -q accessibilityState node_modules/react-native-web/dist/modules/createDOMProps/index.js && ! grep -qE 'accessibilityValue([^A-Za-z]|$)' node_modules/react-native-web/dist/modules/createDOMProps/index.js && grep -q "Platform.OS === 'web'" src/state/ThemeContext.tsx && ! grep -rq 'linking={' src --include='*.tsx' && grep -q 'stopColor={colors.bandRim} stopOpacity={0.2}' src/components/Band.tsx && grep -q 'stopColor={colors.bandRim} stopOpacity={0.2}' src/components/Horizon.tsx && grep -q 'color & 0x00ffffff | alpha << 24' node_modules/react-native-svg/lib/module/lib/extract/extractGradient.js && grep -q 'bandAt(colors, index)' src/components/ItemRow.tsx && grep -q "from '../../../src/theme.ts'" ai/ux/source/tokens.mjs && awk '/function public.pending_invitations_of/{p=1} p&&/order by/{l=$0; p=0} END{print l}' supabase/migrations/*.sql | grep -Eiq '^ *order by [a-z]+\.created_at( asc)?,' && grep -q "^const INVITE_PLACEHOLDER = 'Name or email';" ai/ux/source/mock.js
 related: [maestro-drives-the-native-ui, list-headers-are-pinned-and-opaque, native-build-toolchain, theme-reaches-native-surfaces, supabase-local-stack, queries-go-through-a11y-labels, scope-boundaries, absolute-decoration-needs-pointer-events-on-its-wrapper, flatlist-footer-absent-when-list-is-empty, svg-percent-size-frozen-on-ios, screens-take-navigation-props, search-fold-fallbacks-ship, languages-are-checked-on-web]
 ---
 
@@ -31,14 +31,12 @@ checked on the `Pixel_10` emulator, and task 25 rules it out for every step ("on
 The prepared simulator, Maestro's too, is the **iPhone 18 Pro**: 1206×2622 @3x (402×874 pt), not
 the mockups' 390×844 pt, so compare by measure: a shot sits **~15.3 pt lower throughout**, and with
 that offset taken out relative geometry matches to ≤ 0.4 pt. The **iPhone 18 Pro Max** has never
-been run, by the user's decision. Screenshots under `ai/tasks/*/screenshots/` come from the
-simulator. **Shoot only the screens a step changed** — the user's standing rule, not
-`shoot-all.sh`'s full tours. How to reach each screen: [maestro-drives-the-native-ui](maestro-drives-the-native-ui.md).
-**Tasks 29 and 32 are the exceptions; the rule stands.** Both were checked **on web only**, in
-Chromium at the iPhone 13's 390×844, by the user's say, and are **unverified on any phone**: task
-29's languages (override, 2026-10-14; owed: [languages-are-checked-on-web](languages-are-checked-on-web.md)),
-and task 32's site links at Account's foot ("Do not test on simulator", 2026-10-19) — their look
-against the mockup, a tap opening Safari, `pl` opening `/pl/privacy`, and the hit slop on a real touch.
+been run, by the user's decision. Task screenshots come from the simulator. **Shoot only the
+screens a step changed**, never `shoot-all.sh`'s full tours: [maestro-drives-the-native-ui](maestro-drives-the-native-ui.md).
+**Tasks 29 and 32 are the exceptions; the rule stands.** Both were checked **on web only** at
+390×844, by the user's say, and are **unverified on any phone**: task 29's languages (owed:
+[languages-are-checked-on-web](languages-are-checked-on-web.md)), and task 32's site links at
+Account's foot — their look, a tap opening Safari, `pl` opening `/pl/privacy`, the hit slop on a touch.
 
 **Android is behind** — the user skipped it from task 20 step 5 on (the `expo-blur` build filled
 the disk; the installed dev client predates it, [native-build-toolchain](native-build-toolchain.md)).
@@ -48,13 +46,13 @@ the window shrinks), Sharing's pinned header, `KeyboardAvoidingView` (no `behavi
 taps on suggestion rows below the header's edge (iOS reaches them only through Fabric's
 overflow-aware hit test), and task 24's search and sort screens — the user stopped the check.
 **Task 28 is not signed off on the phone at all**: Account's Blocked people card, Notifications'
-Block and its confirm, and Blocked people (spinner, empty) were checked on web only, and step 3's
-screens are unshot.
+Block and its confirm, and Blocked people were checked on web only; step 3's screens are unshot.
 
 **The design is the mockups in `ai/ux/primary/`** — each screen, some in several states, day and
 moonlit, compared by measure against the simulator. Where a description's prose about looks and
 its images differ, the images win; its constraints and done-when still govern. Task 28's withdraw
-confirm has no image, by the user's call.
+confirm has no name-row image, by the user's call; `sharing-screen-invited-email-confirm*` draws
+it on an address row.
 
 **Stale records — keep them untouched, never build to what they get wrong:**
 
@@ -73,6 +71,10 @@ confirm has no image, by the user's call.
   confirm, offline, the relay sentence) stay valid. **The resting Account is
   `account-screen-links-quiet-horizon*` scrolled to its end** (the site links under the last card,
   since task 32), with `account-screen-blocked*` still current as its top half.
+- `sharing-screen-invited*` stays current for name rows but draws *Invited* **newest first**; the
+  app, `pending_invitations_of` and task 47's address scenes list it oldest first (`created_at`).
+- It and the header stems keep the old placeholder `Start typing a name`; the design's is **`Name or
+  email`** since task 47's address cue (`INVITE_PLACEHOLDER` in `mock.js`), the app's from step 4.
 
 **Sign in differs by platform.** `sign-in-screen-apple*` is the current iOS Sign in;
 `sign-in-screen-quiet-horizon*` stays current for Android, which has no Apple button, and
@@ -83,10 +85,9 @@ confirm has no image, by the user's call.
 palettes are the real ones, and it is calibrated against simulator shots. Change a mockup by
 editing its scene and re-rendering, never by editing a PNG, and never overwrite one the user has
 not asked to change. It renders the set's 390×844 pt @3x, not the 18 Pro's size, and draws seven
-screens: Lists, List detail, Account, Sign in, Notifications, Blocked people, and Sharing — ported
-back and calibrated to task 20 step 6's 18 Pro shots within 0.33 pt. Another screen has to be
-ported into it first. Apple's button is native: Apple draws its inside, so only its frame is
-design, and the harness's `AppleButton` (`APPLE_INSIDE`) is calibrated to the 18 Pro's, within 0.3 pt.
+screens — Lists, List detail, Account, Sign in, Notifications, Blocked people, Sharing — calibrated
+to the 18 Pro within 0.33 pt; another screen is ported in first. Apple draws its native button's
+inside, so only the frame is design; `AppleButton` (`APPLE_INSIDE`) matches the 18 Pro's within 0.3 pt.
 
 **Task screenshots are records of their day, like the logs, not the current design.** The user
 can hand-tune a look after the shots are taken. **The band rim on Lists is the known case: faint on
@@ -112,8 +113,7 @@ the bright edge from those shots.** The rim's brightness is `stopOpacity={0.2}` 
   `aria-valuetext` in the DOM) — the same family as the missing checked state. The sort buttons' and
   the magnifier's values (`SortButtons`, `IconButton`'s `value`) exist on native and in RNTL only.
   The `verify:` fails the day RNW maps the prop.
-- The page is blank white before the theme gate opens, even at Night.
-- The browser's own blue focus ring.
+- The page is blank white before the theme gate opens, even at Night; the browser's blue focus ring.
 
 **Driving the browser DOM catches real bugs RNTL cannot see**: [absolute-decoration-needs-pointer-events-on-its-wrapper](absolute-decoration-needs-pointer-events-on-its-wrapper.md),
 [flatlist-footer-absent-when-list-is-empty](flatlist-footer-absent-when-list-is-empty.md), and
