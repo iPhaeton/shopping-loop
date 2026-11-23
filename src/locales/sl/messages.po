@@ -137,6 +137,11 @@ msgstr "{max, plural, one {Ta seznam že ima # artikel.} two {Ta seznam že ima 
 msgid "{max, plural, other {This list is full: # items at most.}}"
 msgstr "{max, plural, one {Ta seznam je poln: največ # artikel.} two {Ta seznam je poln: največ # artikla.} few {Ta seznam je poln: največ # artikli.} other {Ta seznam je poln: največ # artiklov.}}"
 
+#. A refusal from the server on the Sharing screen: the person has invited the most email addresses allowed in one day (# is that limit, 10). "people" are the people invited by their email address. The English is the database's own words, lowercase with no full stop: write a natural sentence, capitalised and punctuated as your language's UI would be.
+#: src/lib/serverMessages.ts
+msgid "{max, plural, other {you can invite # people by email a day}}"
+msgstr "{max, plural, one {Na dan lahko po e-pošti povabite največ # osebo.} two {Na dan lahko po e-pošti povabite največ # osebi.} few {Na dan lahko po e-pošti povabite največ # osebe.} other {Na dan lahko po e-pošti povabite največ # oseb.}}"
+
 #. Shown when the person owns the most lists allowed (# is that limit, 100).
 #: src/lib/limits.ts
 msgid "{max, plural, other {You own # lists. Delete one or hand one over to make room.}}"
@@ -452,6 +457,11 @@ msgstr "Potrdi odjavo iz vseh naprav"
 msgid "Confirm withdraw {name}'s invitation"
 msgstr "Potrdi umik povabila za {name}"
 
+#. VoiceOver only: the button that confirms withdrawing an invitation sent to an email address. {email} is the address exactly as typed, lowercased: never translate, inflect or change it.
+#: src/screens/SharingScreen.tsx
+msgid "Confirm withdraw the invitation to {email}"
+msgstr "Potrdi preklic povabila za {email}"
+
 #. Button under the name field: saves the name and goes on into the app. A full-width button.
 #: src/screens/SetNameScreen.tsx
 msgid "Continue"
@@ -605,6 +615,11 @@ msgstr "Tukaj so prikazana povabila k skupnim seznamom."
 msgid "Invite"
 msgstr "Povabi"
 
+#. VoiceOver only: the suggestion under the invite field that invites an email address; tapping picks it. {email} is the address exactly as typed, lowercased: never translate, inflect or change it.
+#: src/components/UserAutocomplete.tsx
+msgid "Invite {email} by email"
+msgstr "Povabi {email} po e-pošti"
+
 #. VoiceOver only: a suggested person under the invite field; tapping picks them. {name} is a person's name as they typed it: never inflect it. Their gender is unknown.
 #: src/components/UserAutocomplete.tsx
 msgid "Invite {name}"
@@ -625,12 +640,17 @@ msgstr "Povabi kot bralca"
 msgid "Invite as writer"
 msgstr "Povabi kot urednika"
 
+#. Above an email address in the suggestions under the invite field on Sharing: tapping invites that address. Fits about 35 characters.
+#: src/components/UserAutocomplete.tsx
+msgid "Invite by email"
+msgstr "Povabi po e-pošti"
+
 #. Heading (adjective, plural) over the people invited to a list who have not answered yet.
 #: src/screens/SharingScreen.tsx
 msgid "Invited"
 msgstr "Povabljeni"
 
-#. Under the name of someone invited to a list. {age} is how long ago, a whole phrase such as "5 min ago" or "just now". Avoid a participle that shows the gender of the person invited: their gender is unknown. Keep it to about 14 characters before the age: it sits beside a role badge.
+#. Under the name or the email address of someone invited to a list. {age} is how long ago, a whole phrase such as "5 min ago" or "just now". Avoid a participle that shows the gender of the person invited: their gender is unknown. Keep it to about 14 characters before the age: it sits beside a role badge.
 #: src/screens/SharingScreen.tsx
 msgid "Invited {age}"
 msgstr "Povabilo poslano {age}"
@@ -741,11 +761,14 @@ msgstr "Seznami"
 
 #. A person's name: the label of a field or a value on screen.
 #. A person's name: the label of a field or a value on screen.
-#. A person's name: the label of a field or a value on screen.
-#: src/components/UserAutocomplete.tsx
 #: src/screens/AccountScreen.tsx
 msgid "Name"
 msgstr "Ime"
+
+#. Placeholder of the field on the Sharing screen where an owner looks up someone to invite, by their name or their email address; also what VoiceOver calls the field. Fits about 22 characters (20 in Cyrillic) beside the Invite button.
+#: src/components/UserAutocomplete.tsx
+msgid "Name or email"
+msgstr "Ime ali e-pošta"
 
 #. Under the title before the person has any list. "Groceries" is an example name for a shopping list.
 #: src/screens/ListsScreen.tsx
@@ -812,6 +835,11 @@ msgstr "Ni zadetkov za „{query}“"
 msgid "No notifications yet"
 msgstr "Še ni obvestil"
 
+#. In the suggestions under the invite field on Sharing, when a search by name found nobody. ShoppingLoop is the app's name: never translate it. "they" is one person whose gender is unknown: avoid gendered forms.
+#: src/components/UserAutocomplete.tsx
+msgid "No one found. If they're not on ShoppingLoop yet, type their email address."
+msgstr "Ni najdenih oseb. Če oseba še ne uporablja aplikacije ShoppingLoop, vnesite njen e-poštni naslov."
+
 #. Under the title of an empty list, for someone who can only read it.
 #: src/screens/ListDetailScreen.tsx
 msgid "Nobody has added anything yet."
@@ -826,6 +854,11 @@ msgstr "Nimate dovoljenja za dodajanje na ta seznam."
 #: src/lib/serverMessages.ts
 msgid "not allowed to change this item"
 msgstr "Nimate dovoljenja za spreminjanje tega artikla."
+
+#. Under an invitation sent to an email address that nobody has answered for 3 days or more on the Sharing screen: the person may have signed up with a different address, and can then be found by their name in the invite field. "they" is one person whose gender is unknown: avoid gendered forms.
+#: src/screens/SharingScreen.tsx
+msgid "Not joined yet? If they signed up with another address, find them by name."
+msgstr "Povabilo še ni sprejeto? Če se je oseba prijavila z drugim naslovom, jo poiščite po imenu."
 
 #. Shown in place of the account's name while it has none yet.
 #: src/screens/AccountScreen.tsx
@@ -1125,6 +1158,11 @@ msgstr "Deljeno z vami · samo ogled"
 msgid "Sharing"
 msgstr "Skupna raba"
 
+#. A note on the Sharing screen after inviting someone by email address, while the app has sent as many invitation emails as it may today: the invitation is saved, but no email goes. ShoppingLoop is the app's name: never translate it. "them" is one person whose gender is unknown: avoid gendered forms.
+#: src/screens/SharingScreen.tsx
+msgid "ShoppingLoop can't send more invitation emails today. The invitation is saved, so let them know yourself."
+msgstr "ShoppingLoop danes ne more poslati več e-poštnih povabil. Povabilo je shranjeno, zato osebo obvestite sami."
+
 #. A switch that shows only the deleted lists or items (the bin) instead of the live ones. Its label sits beside it on the screen. Fits about 17 characters (14 in Cyrillic): a drawing of the sun and birds sits to its right.
 #. A switch that shows only the deleted lists or items (the bin) instead of the live ones. Its label sits beside it on the screen. Fits about 17 characters (14 in Cyrillic): a drawing of the sun and birds sits to its right.
 #: src/components/ShowDeletedToggle.tsx
@@ -1190,11 +1228,6 @@ msgstr "Razvrsti po imenu"
 msgid "Sort by to do"
 msgstr "Razvrsti po neopravljenih"
 
-#. Placeholder of the field on the Sharing screen where an owner looks up someone to invite. Fits about 22 characters (20 in Cyrillic) beside the Invite button.
-#: src/components/UserAutocomplete.tsx
-msgid "Start typing a name"
-msgstr "Začnite vnašati ime"
-
 #. Link at the foot of the Account screen: opens the help page on ShoppingLoop's website, with answers to common questions and the support email address. A short word.
 #: src/screens/AccountScreen.tsx
 msgid "Support"
@@ -1219,6 +1252,16 @@ msgstr "Ta Apple ID ni tisti, s katerim se prijavljate v ta račun."
 #: src/lib/listsApi.ts
 msgid "That change is no longer valid."
 msgstr "Ta sprememba ni več veljavna."
+
+#. An error from the server on the Sharing screen, when inviting someone by email address: the invitation reached the server incomplete. Rarely shown.
+#: src/lib/serverMessages.ts
+msgid "That invitation couldn't be sent. Try again."
+msgstr "Povabila ni bilo mogoče poslati. Poskusite znova."
+
+#. A refusal from the server on the Sharing screen: what was typed to invite someone by email is not an email address. Rarely shown; the app checks the address first. The English is the database's own words, lowercase with no full stop: write a natural sentence, capitalised and punctuated as your language's UI would be.
+#: src/lib/serverMessages.ts
+msgid "that is not an email address"
+msgstr "To ni e-poštni naslov."
 
 #. A change made earlier is waiting: the item it was made to has since been deleted (put in the bin).
 #: src/components/BlockedBanner.tsx
@@ -1246,6 +1289,11 @@ msgstr "Ta oseba ni na tem seznamu."
 #: src/screens/ListsScreen.tsx
 msgid "The bin is empty"
 msgstr "Koš je prazen"
+
+#. The confirm before withdrawing an invitation sent to an email address. {email} is the address exactly as typed, lowercased: never translate, inflect or change it.
+#: src/screens/SharingScreen.tsx
+msgid "The invitation to {email} will be withdrawn."
+msgstr "Povabilo za {email} bo preklicano."
 
 #. A refusal from the server on the Sharing screen: the person being invited is already a member of the list. "they" is one person whose gender is unknown: avoid gendered forms. The English is the database's own words, lowercase with no full stop: write a natural sentence, capitalised and punctuated as your language's UI would be.
 #: src/lib/serverMessages.ts
@@ -1386,6 +1434,11 @@ msgstr "Umakni"
 #: src/screens/SharingScreen.tsx
 msgid "Withdraw {name}'s invitation"
 msgstr "Umakni povabilo za {name}"
+
+#. VoiceOver only: the × button on an invitation sent to an email address, which withdraws it. {email} is the address exactly as typed, lowercased: never translate, inflect or change it.
+#: src/screens/SharingScreen.tsx
+msgid "Withdraw the invitation to {email}"
+msgstr "Prekliči povabilo za {email}"
 
 #. The Withdraw button while the withdrawal is being sent. Fits about 12 characters.
 #: src/screens/SharingScreen.tsx

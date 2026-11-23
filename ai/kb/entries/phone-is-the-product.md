@@ -4,7 +4,7 @@ title: The product is the phone app — web is where flows are tested, never wha
 type: constraint
 status: current
 tags: [product, verification, web, ios, android, design]
-sources: [ai/tasks/20-ux/description-step-1.md, ai/tasks/20-ux/implementation-log-step-1.md, ai/tasks/20-ux/implementation-log-step-3.md, ai/tasks/20-ux/implementation-log-step-4.md, ai/tasks/20-ux/implementation-log-step-5.md, ai/tasks/20-ux/description-step-6.md, ai/tasks/20-ux/implementation-log-step-6.md, ai/tasks/21-expo-sdk-57/implementation-log-step-1.md, ai/tasks/24-search-and-sort/implementation-log-step-1.md, ai/tasks/24-search-and-sort/implementation-log-step-3.md, ai/tasks/25-account-deletion/implementation-log-step-1.md, ai/tasks/26-apple-sign-in/implementation-log-step-1.md, ai/tasks/26-apple-sign-in/implementation-log-step-2.md, b4cafe0, b15d384, d58a9cf, 962533c, a7416fd, 3ccf224, ai/tasks/28-invitations/implementation-log-step-2.md, ai/tasks/28-invitations/implementation-log-step-4.md, d82484d, 0508f98, ai/tasks/29-languages/implementation-log-step-2.md, ai/tasks/29-languages/implementation-log-step-3.md, ai/tasks/29-languages/implementation-log-step-5.md, ai/tasks/29-languages/implementation-log-step-6.md, d151e7f, ai/tasks/32-in-app-links/implementation-log-step-1.md, ai/tasks/47-invite-by-email/implementation-log-step-2.md, ai/tasks/47-invite-by-email/implementation-log-step-2-address-cue.md]
+sources: [ai/tasks/20-ux/description-step-1.md, ai/tasks/20-ux/implementation-log-step-1.md, ai/tasks/20-ux/implementation-log-step-3.md, ai/tasks/20-ux/implementation-log-step-4.md, ai/tasks/20-ux/implementation-log-step-5.md, ai/tasks/20-ux/description-step-6.md, ai/tasks/20-ux/implementation-log-step-6.md, ai/tasks/21-expo-sdk-57/implementation-log-step-1.md, ai/tasks/24-search-and-sort/implementation-log-step-1.md, ai/tasks/24-search-and-sort/implementation-log-step-3.md, ai/tasks/25-account-deletion/implementation-log-step-1.md, ai/tasks/26-apple-sign-in/implementation-log-step-1.md, ai/tasks/26-apple-sign-in/implementation-log-step-2.md, b4cafe0, b15d384, d58a9cf, 962533c, a7416fd, 3ccf224, ai/tasks/28-invitations/implementation-log-step-2.md, ai/tasks/28-invitations/implementation-log-step-4.md, d82484d, 0508f98, ai/tasks/29-languages/implementation-log-step-2.md, ai/tasks/29-languages/implementation-log-step-3.md, ai/tasks/29-languages/implementation-log-step-5.md, ai/tasks/29-languages/implementation-log-step-6.md, d151e7f, ai/tasks/32-in-app-links/implementation-log-step-1.md, ai/tasks/47-invite-by-email/implementation-log-step-2.md, ai/tasks/47-invite-by-email/implementation-log-step-2-address-cue.md, ai/tasks/47-invite-by-email/implementation-log-step-4.md]
 last_verified: 2026-11-23
 verify: ! grep -q accessibilityState node_modules/react-native-web/dist/modules/createDOMProps/index.js && ! grep -qE 'accessibilityValue([^A-Za-z]|$)' node_modules/react-native-web/dist/modules/createDOMProps/index.js && grep -q "Platform.OS === 'web'" src/state/ThemeContext.tsx && ! grep -rq 'linking={' src --include='*.tsx' && grep -q 'stopColor={colors.bandRim} stopOpacity={0.2}' src/components/Band.tsx && grep -q 'stopColor={colors.bandRim} stopOpacity={0.2}' src/components/Horizon.tsx && grep -q 'color & 0x00ffffff | alpha << 24' node_modules/react-native-svg/lib/module/lib/extract/extractGradient.js && grep -q 'bandAt(colors, index)' src/components/ItemRow.tsx && grep -q "from '../../../src/theme.ts'" ai/ux/source/tokens.mjs && awk '/function public.pending_invitations_of/{p=1} p&&/order by/{l=$0; p=0} END{print l}' supabase/migrations/*.sql | grep -Eiq '^ *order by [a-z]+\.created_at( asc)?,' && grep -q "^const INVITE_PLACEHOLDER = 'Name or email';" ai/ux/source/mock.js
 related: [maestro-drives-the-native-ui, list-headers-are-pinned-and-opaque, native-build-toolchain, theme-reaches-native-surfaces, supabase-local-stack, queries-go-through-a11y-labels, scope-boundaries, absolute-decoration-needs-pointer-events-on-its-wrapper, flatlist-footer-absent-when-list-is-empty, svg-percent-size-frozen-on-ios, screens-take-navigation-props, search-fold-fallbacks-ship, languages-are-checked-on-web]
@@ -33,10 +33,12 @@ the mockups' 390×844 pt, so compare by measure: a shot sits **~15.3 pt lower th
 that offset taken out relative geometry matches to ≤ 0.4 pt. The **iPhone 18 Pro Max** has never
 been run, by the user's decision. Task screenshots come from the simulator. **Shoot only the
 screens a step changed**, never `shoot-all.sh`'s full tours: [maestro-drives-the-native-ui](maestro-drives-the-native-ui.md).
-**Tasks 29 and 32 are the exceptions; the rule stands.** Both were checked **on web only** at
-390×844, by the user's say, and are **unverified on any phone**: task 29's languages (owed:
-[languages-are-checked-on-web](languages-are-checked-on-web.md)), and task 32's site links at
-Account's foot — their look, a tap opening Safari, `pl` opening `/pl/privacy`, the hit slop on a touch.
+**Tasks 29, 32 and 47 are the exceptions; the rule stands.** Each was checked **on web only** at
+390×844, by the user's say, and is **unverified on any phone**: task 29's languages (owed:
+[languages-are-checked-on-web](languages-are-checked-on-web.md)); task 32's site links at
+Account's foot — their look, a tap opening Safari, `pl` opening `/pl/privacy`, the hit slop on a
+touch; and task 47 step 4's Sharing states, Day and Night — the address row, the no-match line, the
+placeholder, *Invited* address rows with the hint, the address withdraw confirm, the IE001 refusal, the daily-cap note.
 
 **Android is behind** — the user skipped it from task 20 step 5 on (the `expo-blur` build filled
 the disk; the installed dev client predates it, [native-build-toolchain](native-build-toolchain.md)).
@@ -91,10 +93,8 @@ inside, so only the frame is design; `AppleButton` (`APPLE_INSIDE`) matches the 
 
 **Task screenshots are records of their day, like the logs, not the current design.** The user
 can hand-tune a look after the shots are taken. **The band rim on Lists is the known case: faint on
-purpose.** Task 20 step 3's `screenshots/step-3/lists-*` show a bright white top edge; the user made
-it fainter by hand in `d58a9cf`, and task 21 wrongly read that as an SDK 57 regression. Adjacent rows
-never share a colour (`src/state/bands.ts`), so the rim need not separate them. **Do not "restore"
-the bright edge from those shots.** The rim's brightness is `stopOpacity={0.2}` → `0` in `Band.tsx` and in
+purpose.** Task 20 step 3's `lists-*` shots show a bright edge the user dimmed by hand in `d58a9cf`;
+adjacent rows never share a colour (`src/state/bands.ts`). **Do not "restore" it from those shots.** The rim's brightness is `stopOpacity={0.2}` → `0` in `Band.tsx` and in
 `Horizon.tsx` (the first band). On native, react-native-svg replaces a stop colour's own alpha with
 `stopOpacity`, so the `bandRim` token's alpha (0.22 Day, 0.1 Night) changes nothing there. The
 `verify:` pins the 0.2, so a deliberate change to the rim should update this paragraph too.

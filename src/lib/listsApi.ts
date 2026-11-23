@@ -445,6 +445,35 @@ export function resultFor(error: Failure, status: number): Result {
 }
 
 /**
+ * What `supabase.functions.invoke` hands back when a call fails — structural, since only
+ * `supabase.ts` may import supabase-js's error classes at runtime.
+ */
+export type FunctionFailure = { name: string; message: string; context?: unknown };
+
+/**
+ * `resultFor` for an Edge Function's failure, shared by `deleteAccountWithApple` and `inviteByEmail`.
+ *
+ * The functions' own failures are 4xx with the sentence to show, so they are `permanent`, and
+ * `serverMessage` shows that sentence from the catalog by its `code`; an RPC's status and words that
+ * a function passes back arrive unchanged, so a revoked session still sets `sessionRevoked`. A
+ * request that never got an answer is status 0, so `retryable`, the same as an offline RPC.
+ */
+export async function functionResult(error: FunctionFailure): Promise<Result> {
+  // Told apart by name, since only `supabase.ts` may import supabase-js's classes at runtime. Only an
+  // HTTP error carries the function's answer, as a `Response`; a fetch or relay error has none.
+  if (error.name !== 'FunctionsHttpError') return resultFor({ message: error.message }, 0);
+  const response = error.context as Response;
+  const body = await response.json().catch(() => ({}));
+  return resultFor(
+    {
+      message: typeof body.message === 'string' ? body.message : error.message,
+      code: typeof body.code === 'string' ? body.code : null,
+    },
+    response.status
+  );
+}
+
+/**
  * `resultFor` for the seven writes that go through the outbox, which differ from the rest in two ways:
  * they can report an outcome, and their failures reach a red banner minutes or days after the tap
  * that caused them.

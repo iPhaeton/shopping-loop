@@ -137,6 +137,11 @@ msgstr "{max, plural, one {У гэтым спісе ўжо # пазіцыя.} fe
 msgid "{max, plural, other {This list is full: # items at most.}}"
 msgstr "{max, plural, one {Гэты спіс поўны: не больш за # пазіцыю.} few {Гэты спіс поўны: не больш за # пазіцыі.} many {Гэты спіс поўны: не больш за # пазіцый.} other {Гэты спіс поўны: не больш за # пазіцыі.}}"
 
+#. A refusal from the server on the Sharing screen: the person has invited the most email addresses allowed in one day (# is that limit, 10). "people" are the people invited by their email address. The English is the database's own words, lowercase with no full stop: write a natural sentence, capitalised and punctuated as your language's UI would be.
+#: src/lib/serverMessages.ts
+msgid "{max, plural, other {you can invite # people by email a day}}"
+msgstr "{max, plural, one {Па электроннай пошце можна запрасіць не больш за # чалавека ў дзень.} few {Па электроннай пошце можна запрасіць не больш за # чалавекі ў дзень.} many {Па электроннай пошце можна запрасіць не больш за # чалавек ў дзень.} other {Па электроннай пошце можна запрасіць не больш за # чалавека ў дзень.}}"
+
 #. Shown when the person owns the most lists allowed (# is that limit, 100).
 #: src/lib/limits.ts
 msgid "{max, plural, other {You own # lists. Delete one or hand one over to make room.}}"
@@ -452,6 +457,11 @@ msgstr "Пацвердзіць выхад на ўсіх прыладах"
 msgid "Confirm withdraw {name}'s invitation"
 msgstr "Пацвердзіць адкліканне запрашэння для {name}"
 
+#. VoiceOver only: the button that confirms withdrawing an invitation sent to an email address. {email} is the address exactly as typed, lowercased: never translate, inflect or change it.
+#: src/screens/SharingScreen.tsx
+msgid "Confirm withdraw the invitation to {email}"
+msgstr "Пацвердзіць адкліканне запрашэння для {email}"
+
 #. Button under the name field: saves the name and goes on into the app. A full-width button.
 #: src/screens/SetNameScreen.tsx
 msgid "Continue"
@@ -605,6 +615,11 @@ msgstr "Тут з’яўляюцца запрашэнні ў агульныя с
 msgid "Invite"
 msgstr "Запрасіць"
 
+#. VoiceOver only: the suggestion under the invite field that invites an email address; tapping picks it. {email} is the address exactly as typed, lowercased: never translate, inflect or change it.
+#: src/components/UserAutocomplete.tsx
+msgid "Invite {email} by email"
+msgstr "Запрасіць {email} па электроннай пошце"
+
 #. VoiceOver only: a suggested person under the invite field; tapping picks them. {name} is a person's name as they typed it: never inflect it. Their gender is unknown.
 #: src/components/UserAutocomplete.tsx
 msgid "Invite {name}"
@@ -625,12 +640,17 @@ msgstr "Запрасіць як чытача"
 msgid "Invite as writer"
 msgstr "Запрасіць як рэдактара"
 
+#. Above an email address in the suggestions under the invite field on Sharing: tapping invites that address. Fits about 35 characters.
+#: src/components/UserAutocomplete.tsx
+msgid "Invite by email"
+msgstr "Запрасіць па электроннай пошце"
+
 #. Heading (adjective, plural) over the people invited to a list who have not answered yet.
 #: src/screens/SharingScreen.tsx
 msgid "Invited"
 msgstr "Запрошаныя"
 
-#. Under the name of someone invited to a list. {age} is how long ago, a whole phrase such as "5 min ago" or "just now". Avoid a participle that shows the gender of the person invited: their gender is unknown. Keep it to about 14 characters before the age: it sits beside a role badge.
+#. Under the name or the email address of someone invited to a list. {age} is how long ago, a whole phrase such as "5 min ago" or "just now". Avoid a participle that shows the gender of the person invited: their gender is unknown. Keep it to about 14 characters before the age: it sits beside a role badge.
 #: src/screens/SharingScreen.tsx
 msgid "Invited {age}"
 msgstr "Запрашэнне: {age}"
@@ -741,11 +761,14 @@ msgstr "Мае спісы"
 
 #. A person's name: the label of a field or a value on screen.
 #. A person's name: the label of a field or a value on screen.
-#. A person's name: the label of a field or a value on screen.
-#: src/components/UserAutocomplete.tsx
 #: src/screens/AccountScreen.tsx
 msgid "Name"
 msgstr "Імя"
+
+#. Placeholder of the field on the Sharing screen where an owner looks up someone to invite, by their name or their email address; also what VoiceOver calls the field. Fits about 22 characters (20 in Cyrillic) beside the Invite button.
+#: src/components/UserAutocomplete.tsx
+msgid "Name or email"
+msgstr "Імя або эл. пошта"
 
 #. Under the title before the person has any list. "Groceries" is an example name for a shopping list.
 #: src/screens/ListsScreen.tsx
@@ -812,6 +835,11 @@ msgstr "Няма супадзенняў для «{query}»"
 msgid "No notifications yet"
 msgstr "Апавяшчэнняў пакуль няма"
 
+#. In the suggestions under the invite field on Sharing, when a search by name found nobody. ShoppingLoop is the app's name: never translate it. "they" is one person whose gender is unknown: avoid gendered forms.
+#: src/components/UserAutocomplete.tsx
+msgid "No one found. If they're not on ShoppingLoop yet, type their email address."
+msgstr "Нікога не знойдзена. Калі гэтага чалавека яшчэ няма ў ShoppingLoop, увядзіце адрас электроннай пошты."
+
 #. Under the title of an empty list, for someone who can only read it.
 #: src/screens/ListDetailScreen.tsx
 msgid "Nobody has added anything yet."
@@ -826,6 +854,11 @@ msgstr "Няма дазволу дадаваць у гэты спіс."
 #: src/lib/serverMessages.ts
 msgid "not allowed to change this item"
 msgstr "Няма дазволу змяняць гэту пазіцыю."
+
+#. Under an invitation sent to an email address that nobody has answered for 3 days or more on the Sharing screen: the person may have signed up with a different address, and can then be found by their name in the invite field. "they" is one person whose gender is unknown: avoid gendered forms.
+#: src/screens/SharingScreen.tsx
+msgid "Not joined yet? If they signed up with another address, find them by name."
+msgstr "Запрашэнне яшчэ не прынята? Калі для рэгістрацыі выкарыстаны іншы адрас, знайдзіце карыстальніка па імені."
 
 #. Shown in place of the account's name while it has none yet.
 #: src/screens/AccountScreen.tsx
@@ -1125,6 +1158,11 @@ msgstr "З вамі падзяліліся · толькі прагляд"
 msgid "Sharing"
 msgstr "Агульны доступ"
 
+#. A note on the Sharing screen after inviting someone by email address, while the app has sent as many invitation emails as it may today: the invitation is saved, but no email goes. ShoppingLoop is the app's name: never translate it. "them" is one person whose gender is unknown: avoid gendered forms.
+#: src/screens/SharingScreen.tsx
+msgid "ShoppingLoop can't send more invitation emails today. The invitation is saved, so let them know yourself."
+msgstr "ShoppingLoop не можа сёння адправіць больш запрашэнняў па электроннай пошце. Запрашэнне захавана, таму паведаміце пра яго самі."
+
 #. A switch that shows only the deleted lists or items (the bin) instead of the live ones. Its label sits beside it on the screen. Fits about 17 characters (14 in Cyrillic): a drawing of the sun and birds sits to its right.
 #. A switch that shows only the deleted lists or items (the bin) instead of the live ones. Its label sits beside it on the screen. Fits about 17 characters (14 in Cyrillic): a drawing of the sun and birds sits to its right.
 #: src/components/ShowDeletedToggle.tsx
@@ -1190,11 +1228,6 @@ msgstr "Сартаваць па назве"
 msgid "Sort by to do"
 msgstr "Сартаваць па выкананні"
 
-#. Placeholder of the field on the Sharing screen where an owner looks up someone to invite. Fits about 22 characters (20 in Cyrillic) beside the Invite button.
-#: src/components/UserAutocomplete.tsx
-msgid "Start typing a name"
-msgstr "Пачніце ўводзіць імя"
-
 #. Link at the foot of the Account screen: opens the help page on ShoppingLoop's website, with answers to common questions and the support email address. A short word.
 #: src/screens/AccountScreen.tsx
 msgid "Support"
@@ -1219,6 +1252,16 @@ msgstr "Гэты ўліковы запіс выкарыстоўвае іншы A
 #: src/lib/listsApi.ts
 msgid "That change is no longer valid."
 msgstr "Гэта змена больш не дзейнічае."
+
+#. An error from the server on the Sharing screen, when inviting someone by email address: the invitation reached the server incomplete. Rarely shown.
+#: src/lib/serverMessages.ts
+msgid "That invitation couldn't be sent. Try again."
+msgstr "Не ўдалося адправіць гэтае запрашэнне. Паспрабуйце яшчэ раз."
+
+#. A refusal from the server on the Sharing screen: what was typed to invite someone by email is not an email address. Rarely shown; the app checks the address first. The English is the database's own words, lowercase with no full stop: write a natural sentence, capitalised and punctuated as your language's UI would be.
+#: src/lib/serverMessages.ts
+msgid "that is not an email address"
+msgstr "Гэта не адрас электроннай пошты."
 
 #. A change made earlier is waiting: the item it was made to has since been deleted (put in the bin).
 #: src/components/BlockedBanner.tsx
@@ -1246,6 +1289,11 @@ msgstr "Гэты чалавек не ўдзельнік гэтага спіса.
 #: src/screens/ListsScreen.tsx
 msgid "The bin is empty"
 msgstr "Кошык пусты"
+
+#. The confirm before withdrawing an invitation sent to an email address. {email} is the address exactly as typed, lowercased: never translate, inflect or change it.
+#: src/screens/SharingScreen.tsx
+msgid "The invitation to {email} will be withdrawn."
+msgstr "Запрашэнне для {email} будзе адклікана."
 
 #. A refusal from the server on the Sharing screen: the person being invited is already a member of the list. "they" is one person whose gender is unknown: avoid gendered forms. The English is the database's own words, lowercase with no full stop: write a natural sentence, capitalised and punctuated as your language's UI would be.
 #: src/lib/serverMessages.ts
@@ -1386,6 +1434,11 @@ msgstr "Адклікаць"
 #: src/screens/SharingScreen.tsx
 msgid "Withdraw {name}'s invitation"
 msgstr "Адклікаць запрашэнне для {name}"
+
+#. VoiceOver only: the × button on an invitation sent to an email address, which withdraws it. {email} is the address exactly as typed, lowercased: never translate, inflect or change it.
+#: src/screens/SharingScreen.tsx
+msgid "Withdraw the invitation to {email}"
+msgstr "Адклікаць запрашэнне для {email}"
 
 #. The Withdraw button while the withdrawal is being sent. Fits about 12 characters.
 #: src/screens/SharingScreen.tsx

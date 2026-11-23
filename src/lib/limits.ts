@@ -24,6 +24,16 @@ export const LIMIT_CODES = {
 } as const;
 
 /**
+ * How many addresses one owner may invite by email in any 24 hours, and the SQLSTATE past it —
+ * mirrored from `invite_by_email` (`supabase/migrations/20261122000000_invite_by_email.sql`, task 47,
+ * D3), kept equal by hand as the list limits are. Not one of `LIMIT_CODES`: those are the list limits,
+ * which a queued write can meet; this one only Sharing meets, synchronously, where it arrives as a 400
+ * and is `permanent` by its status alone.
+ */
+export const MAX_EMAIL_INVITES_PER_DAY = 10;
+export const EMAIL_INVITES_CODE = 'IE001';
+
+/**
  * What the person holding the phone reads — on the Lists screen before the tap, in the red banner
  * when a queued write is refused, and on Notifications when accepting an invitation would take them
  * past a limit (`acceptInvitation` rephrases the refusal). The database's own words are about

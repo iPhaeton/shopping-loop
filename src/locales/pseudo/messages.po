@@ -137,6 +137,11 @@ msgstr ""
 msgid "{max, plural, other {This list is full: # items at most.}}"
 msgstr ""
 
+#. A refusal from the server on the Sharing screen: the person has invited the most email addresses allowed in one day (# is that limit, 10). "people" are the people invited by their email address. The English is the database's own words, lowercase with no full stop: write a natural sentence, capitalised and punctuated as your language's UI would be.
+#: src/lib/serverMessages.ts
+msgid "{max, plural, other {you can invite # people by email a day}}"
+msgstr ""
+
 #. Shown when the person owns the most lists allowed (# is that limit, 100).
 #: src/lib/limits.ts
 msgid "{max, plural, other {You own # lists. Delete one or hand one over to make room.}}"
@@ -452,6 +457,11 @@ msgstr ""
 msgid "Confirm withdraw {name}'s invitation"
 msgstr ""
 
+#. VoiceOver only: the button that confirms withdrawing an invitation sent to an email address. {email} is the address exactly as typed, lowercased: never translate, inflect or change it.
+#: src/screens/SharingScreen.tsx
+msgid "Confirm withdraw the invitation to {email}"
+msgstr ""
+
 #. Button under the name field: saves the name and goes on into the app. A full-width button.
 #: src/screens/SetNameScreen.tsx
 msgid "Continue"
@@ -605,6 +615,11 @@ msgstr ""
 msgid "Invite"
 msgstr ""
 
+#. VoiceOver only: the suggestion under the invite field that invites an email address; tapping picks it. {email} is the address exactly as typed, lowercased: never translate, inflect or change it.
+#: src/components/UserAutocomplete.tsx
+msgid "Invite {email} by email"
+msgstr ""
+
 #. VoiceOver only: a suggested person under the invite field; tapping picks them. {name} is a person's name as they typed it: never inflect it. Their gender is unknown.
 #: src/components/UserAutocomplete.tsx
 msgid "Invite {name}"
@@ -625,12 +640,17 @@ msgstr ""
 msgid "Invite as writer"
 msgstr ""
 
+#. Above an email address in the suggestions under the invite field on Sharing: tapping invites that address. Fits about 35 characters.
+#: src/components/UserAutocomplete.tsx
+msgid "Invite by email"
+msgstr ""
+
 #. Heading (adjective, plural) over the people invited to a list who have not answered yet.
 #: src/screens/SharingScreen.tsx
 msgid "Invited"
 msgstr ""
 
-#. Under the name of someone invited to a list. {age} is how long ago, a whole phrase such as "5 min ago" or "just now". Avoid a participle that shows the gender of the person invited: their gender is unknown. Keep it to about 14 characters before the age: it sits beside a role badge.
+#. Under the name or the email address of someone invited to a list. {age} is how long ago, a whole phrase such as "5 min ago" or "just now". Avoid a participle that shows the gender of the person invited: their gender is unknown. Keep it to about 14 characters before the age: it sits beside a role badge.
 #: src/screens/SharingScreen.tsx
 msgid "Invited {age}"
 msgstr ""
@@ -741,10 +761,13 @@ msgstr ""
 
 #. A person's name: the label of a field or a value on screen.
 #. A person's name: the label of a field or a value on screen.
-#. A person's name: the label of a field or a value on screen.
-#: src/components/UserAutocomplete.tsx
 #: src/screens/AccountScreen.tsx
 msgid "Name"
+msgstr ""
+
+#. Placeholder of the field on the Sharing screen where an owner looks up someone to invite, by their name or their email address; also what VoiceOver calls the field. Fits about 22 characters (20 in Cyrillic) beside the Invite button.
+#: src/components/UserAutocomplete.tsx
+msgid "Name or email"
 msgstr ""
 
 #. Under the title before the person has any list. "Groceries" is an example name for a shopping list.
@@ -812,6 +835,11 @@ msgstr ""
 msgid "No notifications yet"
 msgstr ""
 
+#. In the suggestions under the invite field on Sharing, when a search by name found nobody. ShoppingLoop is the app's name: never translate it. "they" is one person whose gender is unknown: avoid gendered forms.
+#: src/components/UserAutocomplete.tsx
+msgid "No one found. If they're not on ShoppingLoop yet, type their email address."
+msgstr ""
+
 #. Under the title of an empty list, for someone who can only read it.
 #: src/screens/ListDetailScreen.tsx
 msgid "Nobody has added anything yet."
@@ -825,6 +853,11 @@ msgstr ""
 #. A refusal from the server: the person may not change this item any more. Rarely shown; the app usually says this in its own words. The English is the database's own words, lowercase with no full stop: write a natural sentence, capitalised and punctuated as your language's UI would be.
 #: src/lib/serverMessages.ts
 msgid "not allowed to change this item"
+msgstr ""
+
+#. Under an invitation sent to an email address that nobody has answered for 3 days or more on the Sharing screen: the person may have signed up with a different address, and can then be found by their name in the invite field. "they" is one person whose gender is unknown: avoid gendered forms.
+#: src/screens/SharingScreen.tsx
+msgid "Not joined yet? If they signed up with another address, find them by name."
 msgstr ""
 
 #. Shown in place of the account's name while it has none yet.
@@ -1125,6 +1158,11 @@ msgstr ""
 msgid "Sharing"
 msgstr ""
 
+#. A note on the Sharing screen after inviting someone by email address, while the app has sent as many invitation emails as it may today: the invitation is saved, but no email goes. ShoppingLoop is the app's name: never translate it. "them" is one person whose gender is unknown: avoid gendered forms.
+#: src/screens/SharingScreen.tsx
+msgid "ShoppingLoop can't send more invitation emails today. The invitation is saved, so let them know yourself."
+msgstr ""
+
 #. A switch that shows only the deleted lists or items (the bin) instead of the live ones. Its label sits beside it on the screen. Fits about 17 characters (14 in Cyrillic): a drawing of the sun and birds sits to its right.
 #. A switch that shows only the deleted lists or items (the bin) instead of the live ones. Its label sits beside it on the screen. Fits about 17 characters (14 in Cyrillic): a drawing of the sun and birds sits to its right.
 #: src/components/ShowDeletedToggle.tsx
@@ -1190,11 +1228,6 @@ msgstr ""
 msgid "Sort by to do"
 msgstr ""
 
-#. Placeholder of the field on the Sharing screen where an owner looks up someone to invite. Fits about 22 characters (20 in Cyrillic) beside the Invite button.
-#: src/components/UserAutocomplete.tsx
-msgid "Start typing a name"
-msgstr ""
-
 #. Link at the foot of the Account screen: opens the help page on ShoppingLoop's website, with answers to common questions and the support email address. A short word.
 #: src/screens/AccountScreen.tsx
 msgid "Support"
@@ -1218,6 +1251,16 @@ msgstr ""
 #. A change made earlier, refused when it reached the server.
 #: src/lib/listsApi.ts
 msgid "That change is no longer valid."
+msgstr ""
+
+#. An error from the server on the Sharing screen, when inviting someone by email address: the invitation reached the server incomplete. Rarely shown.
+#: src/lib/serverMessages.ts
+msgid "That invitation couldn't be sent. Try again."
+msgstr ""
+
+#. A refusal from the server on the Sharing screen: what was typed to invite someone by email is not an email address. Rarely shown; the app checks the address first. The English is the database's own words, lowercase with no full stop: write a natural sentence, capitalised and punctuated as your language's UI would be.
+#: src/lib/serverMessages.ts
+msgid "that is not an email address"
 msgstr ""
 
 #. A change made earlier is waiting: the item it was made to has since been deleted (put in the bin).
@@ -1245,6 +1288,11 @@ msgstr ""
 #: src/screens/ListDetailScreen.tsx
 #: src/screens/ListsScreen.tsx
 msgid "The bin is empty"
+msgstr ""
+
+#. The confirm before withdrawing an invitation sent to an email address. {email} is the address exactly as typed, lowercased: never translate, inflect or change it.
+#: src/screens/SharingScreen.tsx
+msgid "The invitation to {email} will be withdrawn."
 msgstr ""
 
 #. A refusal from the server on the Sharing screen: the person being invited is already a member of the list. "they" is one person whose gender is unknown: avoid gendered forms. The English is the database's own words, lowercase with no full stop: write a natural sentence, capitalised and punctuated as your language's UI would be.
@@ -1385,6 +1433,11 @@ msgstr ""
 #. VoiceOver only: the × button on an invitation, which withdraws it. {name} is a person's name as they typed it: never inflect it. Their gender is unknown, so avoid a gendered past tense. Phrase it so the name needs no ending, e.g. "Withdraw the invitation for {name}".
 #: src/screens/SharingScreen.tsx
 msgid "Withdraw {name}'s invitation"
+msgstr ""
+
+#. VoiceOver only: the × button on an invitation sent to an email address, which withdraws it. {email} is the address exactly as typed, lowercased: never translate, inflect or change it.
+#: src/screens/SharingScreen.tsx
+msgid "Withdraw the invitation to {email}"
 msgstr ""
 
 #. The Withdraw button while the withdrawal is being sent. Fits about 12 characters.

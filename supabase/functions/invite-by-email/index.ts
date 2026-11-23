@@ -26,6 +26,15 @@ import { callerOf, serviceClient } from '../_shared/supabase.ts';
 /** The edge runtime's: keeps the worker alive for a promise after the answer has gone. */
 declare const EdgeRuntime: { waitUntil(promise: Promise<unknown>): void };
 
+/**
+ * This function's own refusal, in the app's words: `EDGE_FUNCTIONS` in `src/lib/serverMessages.ts`
+ * maps the code, and its drift test reads this block. Every other refusal is the RPC's, passed back.
+ * Its own code, not `apple.ts`'s `invalid_request`, which the app shows as Apple's sentence.
+ */
+const FAILURES = {
+  invalid_invitation: { status: 400, message: "That invitation couldn't be sent. Try again." },
+} as const;
+
 const FROM = { name: 'ShoppingLoop', address: 'no-reply@invite.shopping-loop.com' };
 const SEND_TIMEOUT_MS = 10_000;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -46,7 +55,8 @@ async function invite(request: Request): Promise<Response> {
 
   const body = await readBody(request);
   if (!body) {
-    return Response.json({ code: 'invalid_request', message: 'listId, email and role are required' }, { status: 400 });
+    const { status, message } = FAILURES.invalid_invitation;
+    return Response.json({ code: 'invalid_invitation', message }, { status });
   }
 
   const { data, error, status } = await supabase.rpc('invite_by_email', {
@@ -59,6 +69,8 @@ async function invite(request: Request): Promise<Response> {
   if (error) return Response.json({ code: error.code, message: error.message }, { status });
 
   const row = Array.isArray(data) ? data[0] : null;
+  // A 500, which the app reads as retryable and answers with its own connection sentence, so these
+  // words are never shown and need no mapping.
   if (!row) return Response.json({ code: 'unexpected', message: 'invite_by_email returned no row' }, { status: 500 });
 
   const saved = user.user_metadata?.locale;

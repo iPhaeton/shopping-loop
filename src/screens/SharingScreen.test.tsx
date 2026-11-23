@@ -6,6 +6,7 @@ import { fetchLists } from '../lib/listsApi';
 import {
   fetchInvitations,
   fetchMembers,
+  inviteByEmail,
   inviteToList,
   leaveList,
   removeMember,
@@ -51,6 +52,7 @@ jest.mock('../lib/membersApi', () => ({
   fetchInvitations: jest.fn(),
   searchUsers: jest.fn(),
   inviteToList: jest.fn(async () => ({ error: null, verdict: 'ok' })),
+  inviteByEmail: jest.fn(async () => ({ error: null, verdict: 'ok', dailyCapReached: false })),
   withdrawInvitation: jest.fn(async () => ({ error: null, verdict: 'ok' })),
   setMemberRole: jest.fn(async () => ({ error: null, verdict: 'ok' })),
   removeMember: jest.fn(async () => ({ error: null, verdict: 'ok' })),
@@ -132,6 +134,7 @@ beforeEach(async () => {
   await AsyncStorage.clear();
 
   jest.mocked(inviteToList).mockResolvedValue({ error: null, verdict: 'ok' });
+  jest.mocked(inviteByEmail).mockResolvedValue({ error: null, verdict: 'ok', dailyCapReached: false });
   jest.mocked(withdrawInvitation).mockResolvedValue({ error: null, verdict: 'ok' });
   jest.mocked(fetchInvitations).mockResolvedValue({ invitations: [], error: null });
   jest.mocked(setMemberRole).mockResolvedValue({ error: null, verdict: 'ok' });
@@ -172,6 +175,9 @@ async function renderScreen(role: Role = 'owner') {
   await screen.findByText('bob@example.com');
 }
 
+/** The invite field's VoiceOver name (task 47's address cue). */
+const FIELD = 'Name or email';
+
 /**
  * Types a name, advances `UserAutocomplete`'s 300ms debounce, and taps the suggestion that comes
  * back — now the only way to reach a `selected` state, since typed text alone is no longer enough to
@@ -179,7 +185,7 @@ async function renderScreen(role: Role = 'owner') {
  */
 async function pickSuggestion(user: UserSuggestion) {
   jest.mocked(searchUsers).mockResolvedValue({ users: [user], error: null });
-  await fireEvent.changeText(screen.getByLabelText('Name'), user.name);
+  await fireEvent.changeText(screen.getByLabelText(FIELD), user.name);
   await act(async () => {
     jest.advanceTimersByTime(300);
   });
@@ -354,7 +360,7 @@ describe('an owner', () => {
     expect(screen.getByLabelText('Invite')).toBeDisabled();
     expect(screen.queryByLabelText('Invite as writer')).not.toBeOnTheScreen();
 
-    await fireEvent.changeText(screen.getByLabelText('Name'), 'Car');
+    await fireEvent.changeText(screen.getByLabelText(FIELD), 'Car');
     expect(screen.queryByLabelText('Invite as writer')).not.toBeOnTheScreen();
 
     await pickSuggestion({ userId: 'u3', name: 'Carol' });
@@ -362,7 +368,7 @@ describe('an owner', () => {
     expect(screen.getByLabelText('Invite')).not.toBeDisabled();
 
     // Editing the name drops the pick, and the role goes with it.
-    await fireEvent.changeText(screen.getByLabelText('Name'), 'Caro');
+    await fireEvent.changeText(screen.getByLabelText(FIELD), 'Caro');
     expect(screen.queryByLabelText('Invite as writer')).not.toBeOnTheScreen();
     expect(screen.getByLabelText('Invite')).toBeDisabled();
   });
@@ -373,7 +379,7 @@ describe('an owner', () => {
 
     await pickSuggestion({ userId: 'u3', name: 'Carol' });
     await fireEvent.press(screen.getByLabelText('Invite as owner'));
-    await fireEvent.changeText(screen.getByLabelText('Name'), '');
+    await fireEvent.changeText(screen.getByLabelText(FIELD), '');
     await pickSuggestion({ userId: 'u3', name: 'Carol' });
 
     expect(screen.getByLabelText('Invite as owner')).toBeChecked();
@@ -382,7 +388,7 @@ describe('an owner', () => {
   it('will not invite without picking a suggestion', async () => {
     await renderScreen();
 
-    await fireEvent.changeText(screen.getByLabelText('Name'), 'Carol');
+    await fireEvent.changeText(screen.getByLabelText(FIELD), 'Carol');
     expect(screen.getByLabelText('Invite')).toBeDisabled();
 
     await fireEvent.press(screen.getByLabelText('Invite'));
@@ -396,7 +402,7 @@ describe('an owner', () => {
     await pickSuggestion({ userId: 'u3', name: 'Carol' });
     await fireEvent.press(screen.getByLabelText('Invite'));
 
-    expect(screen.getByLabelText('Name')).toHaveDisplayValue('');
+    expect(screen.getByLabelText(FIELD)).toHaveDisplayValue('');
   });
 
   it('changes somebody else role', async () => {
@@ -492,6 +498,7 @@ describe('an owner', () => {
 /** Carol, invited as a reader two days before `NOW`. */
 const NOW = Date.parse('2026-10-09T12:00:00Z');
 const CAROL: PendingInvitation = {
+  kind: 'person',
   invitationId: 'inv1',
   userId: 'u3',
   name: 'Carol',
@@ -642,7 +649,7 @@ it('renders the database refusal for a suggestion whose account is gone', async 
 
   expect(await screen.findByText('that account no longer exists')).toBeOnTheScreen();
   // The name stays in the field, since `run()` never clears it on failure.
-  expect(screen.getByLabelText('Name')).toHaveDisplayValue('Carol');
+  expect(screen.getByLabelText(FIELD)).toHaveDisplayValue('Carol');
 });
 
 /**
@@ -865,4 +872,175 @@ it('re-reads the roster on a nudge naming no particular list', async () => {
   await act(async () => nudge());
 
   expect(fetchMembers).toHaveBeenCalledTimes(2);
+});
+
+// --- Inviting an email address (task 47) --------------------------------------------------------
+
+const ANNA = 'anna.kowalska@gmail.com';
+const CAP_NOTE =
+  "ShoppingLoop can't send more invitation emails today. The invitation is saved, so let them know yourself.";
+const HINT = 'Not joined yet? If they signed up with another address, find them by name.';
+const DAY = 24 * 60 * 60 * 1000;
+
+/** An open invitation to `email`, sent `age` ms before `NOW`. */
+function addressInvitation(email: string, age: number, role: Role = 'writer'): PendingInvitation {
+  return { kind: 'address', invitationId: `inv-${email}`, email, role, createdAt: new Date(NOW - age).toISOString() };
+}
+
+/** Types an address and picks the row offering it, which shows as soon as the address is whole. */
+async function pickAddress(typed: string) {
+  await fireEvent.changeText(screen.getByLabelText(FIELD), typed);
+  await fireEvent.press(screen.getByLabelText(`Invite ${typed.trim().toLowerCase()} by email`));
+}
+
+describe('inviting an email address', () => {
+  beforeEach(() => {
+    jest.useFakeTimers({ now: NOW });
+  });
+
+  it('invites the address picked, lowercased, with the role picked, and clears the field', async () => {
+    await renderScreen();
+
+    await pickAddress('Anna.Kowalska@gmail.com');
+    expect(screen.getByLabelText(FIELD)).toHaveDisplayValue(ANNA);
+    await fireEvent.press(screen.getByLabelText('Invite as reader'));
+    await fireEvent.press(screen.getByLabelText('Invite'));
+
+    expect(inviteByEmail).toHaveBeenCalledWith('l1', ANNA, 'reader');
+    expect(inviteToList).not.toHaveBeenCalled();
+    expect(screen.getByLabelText(FIELD)).toHaveDisplayValue('');
+    expect(screen.queryByLabelText('Invite as reader')).not.toBeOnTheScreen();
+    expect(fetchInvitations).toHaveBeenCalledTimes(2);
+  });
+
+  it("shows the inviter's daily cap where refusals show, and keeps the pick made", async () => {
+    jest.mocked(inviteByEmail).mockResolvedValue({
+      error: 'you can invite 10 people by email a day',
+      verdict: 'permanent',
+      sessionRevoked: false,
+      dailyCapReached: false,
+    });
+
+    await renderScreen();
+    await pickAddress(ANNA);
+    await fireEvent.press(screen.getByLabelText('Invite'));
+
+    expect(await screen.findByText('you can invite 10 people by email a day')).toBeOnTheScreen();
+    expect(screen.getByLabelText(FIELD)).toHaveDisplayValue(ANNA);
+    expect(screen.getByLabelText('Invite as writer')).toBeChecked();
+    expect(screen.getByLabelText('Invite')).not.toBeDisabled();
+  });
+
+  it('says no invitation email can go today when the overall daily cap holds', async () => {
+    jest.mocked(inviteByEmail).mockResolvedValue({ error: null, verdict: 'ok', dailyCapReached: true });
+    jest.mocked(fetchInvitations).mockResolvedValue({ invitations: [addressInvitation(ANNA, 0)], error: null });
+
+    await renderScreen();
+    jest.mocked(fetchInvitations).mockResolvedValue({ invitations: [], error: null });
+    await pickAddress(ANNA);
+    jest.mocked(fetchInvitations).mockResolvedValue({ invitations: [addressInvitation(ANNA, 0)], error: null });
+    await fireEvent.press(screen.getByLabelText('Invite'));
+
+    expect(await screen.findByText(CAP_NOTE)).toBeOnTheScreen();
+    // The invitation is saved, and shows under Invited.
+    expect(screen.getByText('Invited just now')).toBeOnTheScreen();
+    expect(screen.getByLabelText(FIELD)).toHaveDisplayValue('');
+  });
+
+  it('says nothing about the cap while it does not hold', async () => {
+    await renderScreen();
+    await pickAddress(ANNA);
+    await fireEvent.press(screen.getByLabelText('Invite'));
+    await act(async () => {});
+
+    expect(inviteByEmail).toHaveBeenCalled();
+    expect(screen.queryByText(CAP_NOTE)).not.toBeOnTheScreen();
+  });
+
+  it('drops the note at the next write on the screen', async () => {
+    jest.mocked(inviteByEmail).mockResolvedValue({ error: null, verdict: 'ok', dailyCapReached: true });
+
+    await renderScreen();
+    await pickAddress(ANNA);
+    await fireEvent.press(screen.getByLabelText('Invite'));
+    expect(await screen.findByText(CAP_NOTE)).toBeOnTheScreen();
+
+    await fireEvent.press(screen.getByLabelText('Set bob@example.com to writer'));
+    await act(async () => {});
+
+    expect(screen.queryByText(CAP_NOTE)).not.toBeOnTheScreen();
+  });
+
+  it('signs out this device instead of showing a refusal for a revoked session', async () => {
+    jest.mocked(inviteByEmail).mockResolvedValue({
+      error: 'this device has been signed out',
+      verdict: 'permanent',
+      sessionRevoked: true,
+      dailyCapReached: false,
+    });
+
+    await renderScreen();
+    await pickAddress(ANNA);
+    await fireEvent.press(screen.getByLabelText('Invite'));
+
+    await act(async () => {});
+    expect(auth.signOut).toHaveBeenCalledWith({ scope: 'local' });
+    expect(screen.queryByText('this device has been signed out')).not.toBeOnTheScreen();
+  });
+
+  it('shows an address invitation by its address, never a name', async () => {
+    jest.mocked(fetchInvitations).mockResolvedValue({ invitations: [addressInvitation(ANNA, DAY)], error: null });
+
+    await renderScreen();
+
+    expect(await screen.findByText(ANNA)).toBeOnTheScreen();
+    expect(screen.getByText('Invited 1 d ago')).toBeOnTheScreen();
+    expect(screen.getByText('writer')).toBeOnTheScreen();
+    expect(screen.getByLabelText(`Withdraw the invitation to ${ANNA}`)).toBeOnTheScreen();
+    expect(screen.queryByLabelText(/'s invitation$/)).not.toBeOnTheScreen();
+  });
+
+  it('suggests looking the person up by name under an address invitation 3 days old, not 2', async () => {
+    jest.mocked(fetchInvitations).mockResolvedValue({
+      invitations: [addressInvitation('old@example.com', 3 * DAY), addressInvitation('new@example.com', 3 * DAY - 1)],
+      error: null,
+    });
+
+    await renderScreen();
+    await screen.findByText('old@example.com');
+
+    expect(screen.getByText('Invited 3 d ago')).toBeOnTheScreen();
+    expect(screen.getByText('Invited 2 d ago')).toBeOnTheScreen();
+    expect(screen.getAllByText(HINT)).toHaveLength(1);
+  });
+
+  it('never puts the hint under an invitation by name, however old', async () => {
+    jest.mocked(fetchInvitations).mockResolvedValue({
+      invitations: [{ ...CAROL, createdAt: new Date(NOW - 10 * DAY).toISOString() }],
+      error: null,
+    });
+
+    await renderScreen();
+    await screen.findByText('Carol');
+
+    expect(screen.queryByText(HINT)).not.toBeOnTheScreen();
+  });
+
+  it('withdraws an address invitation, after a confirm naming the address', async () => {
+    jest.mocked(fetchInvitations).mockResolvedValue({ invitations: [addressInvitation(ANNA, DAY)], error: null });
+
+    await renderScreen();
+    await screen.findByText(ANNA);
+
+    await fireEvent.press(screen.getByLabelText(`Withdraw the invitation to ${ANNA}`));
+    expect(withdrawInvitation).not.toHaveBeenCalled();
+    expect(screen.getByText(`The invitation to ${ANNA} will be withdrawn.`)).toBeOnTheScreen();
+    expect(screen.queryByLabelText(`Withdraw the invitation to ${ANNA}`)).not.toBeOnTheScreen();
+
+    jest.mocked(fetchInvitations).mockResolvedValue({ invitations: [], error: null });
+    await fireEvent.press(screen.getByLabelText(`Confirm withdraw the invitation to ${ANNA}`));
+
+    expect(withdrawInvitation).toHaveBeenCalledWith(`inv-${ANNA}`);
+    expect(screen.queryByText(ANNA)).not.toBeOnTheScreen();
+  });
 });

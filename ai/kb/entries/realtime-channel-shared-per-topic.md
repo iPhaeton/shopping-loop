@@ -4,8 +4,8 @@ title: A second subscribeToChanges call for the same user shares, and can tear d
 type: gotcha
 status: current
 tags: [supabase, realtime, state, notifications]
-sources: [ai/tasks/19-remove-oneself/implementation-log-step-2.md, ai/tasks/19-remove-oneself/implementation-log-step-3.md, ai/tasks/28-invitations/implementation-log-step-3.md, 5ab9b85, src/lib/listsChannel.ts, src/state/ListsContext.tsx, src/state/NotificationsContext.tsx, src/screens/SharingScreen.tsx, src/screens/NotificationsScreen.tsx]
-last_verified: 2026-10-14
+sources: [ai/tasks/19-remove-oneself/implementation-log-step-2.md, ai/tasks/19-remove-oneself/implementation-log-step-3.md, ai/tasks/28-invitations/implementation-log-step-3.md, 5ab9b85, src/lib/listsChannel.ts, src/state/ListsContext.tsx, src/state/NotificationsContext.tsx, src/screens/SharingScreen.tsx, src/screens/NotificationsScreen.tsx, ai/tasks/47-invite-by-email/implementation-log-step-4.md]
+last_verified: 2026-11-23
 verify: test "$(grep -rn 'subscribeToChanges(userId' src --include='*.ts' --include='*.tsx' | grep -v '\.test\.' | wc -l | tr -d ' ')" = 1 && grep -q 'return subscribeToChanges(userId, onNudge, onResubscribe, onNotifications);' src/state/ListsContext.tsx && grep -q 'lastNudge: { listId: string | undefined } | null;' src/state/ListsContext.tsx && grep -q 'lastNotificationsNudge: object | null;' src/state/ListsContext.tsx && grep -q 'const onNotifications = () => setLastNotificationsNudge({});' src/state/ListsContext.tsx && grep -q 'const { lists, userId, refresh, lastNudge } = useLists();' src/screens/SharingScreen.tsx && grep -q 'const { lastNotificationsNudge } = useLists();' src/state/NotificationsContext.tsx && grep -q 'lastNotificationsNudge } = useLists();' src/screens/NotificationsScreen.tsx && ! grep -rq 'subscribeToChanges' src/screens src/state/NotificationsContext.tsx --exclude='*.test.tsx'
 related: [realtime-is-a-nudge-to-a-per-user-inbox, writes-retry-from-an-outbox, queries-go-through-a11y-labels]
 indexed: false

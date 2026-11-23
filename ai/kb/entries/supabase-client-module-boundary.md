@@ -4,9 +4,9 @@ title: src/lib/supabase.ts is the only runtime importer of supabase-js, and the 
 type: convention
 status: current
 tags: [supabase, auth, testing, architecture]
-sources: [ai/tasks/2/implementation-log-step-2.md, ai/tasks/3/implementation-log-step-1.md, ai/tasks/5-supabase-cloud/implementation-log-step-1.md, ai/tasks/7-list-sharing/implementation-log-step-1.md, ai/tasks/7-list-sharing/implementation-log-step-2.md, ai/tasks/8-realtime/implementation-log-step-1.md, ai/tasks/11-pagination/implementation-log-step-1.md, ai/tasks/13-google-sign-in/implementation-log-step-2.md, ai/tasks/17-user-names/implementation-log-step-1.md, ai/tasks/18-share-by-name/implementation-log-step-1.md, ai/tasks/19-remove-oneself/implementation-log-step-1.md, ai/tasks/20-ux/implementation-log-step-1.md, ai/tasks/20-ux/implementation-log-step-3.md, ai/tasks/23-list-limits/implementation-log-step-2.md, ai/tasks/24-search-and-sort/implementation-log-step-2.md, ai/tasks/24-search-and-sort/implementation-log-step-3.md, ai/tasks/26-apple-sign-in/implementation-log-step-3.md, 9421c3c, src/lib/supabase.ts, src/lib/limits.ts, src/state/SessionContext.test.tsx, src/lib/listsApi.test.ts, src/lib/listsChannel.ts, src/lib/membersApi.ts, src/lib/profileApi.ts, ai/tasks/35-testflight-staging/implementation-log-step-2.md]
-last_verified: 2026-10-23
-verify: test -z "$(grep -rn "from '@supabase/supabase-js'" src --include='*.ts' --include='*.tsx' | grep -v '^src/lib/supabase.ts:' | grep -v 'import type')" && for f in $(grep -rl '<ListsProvider' src --include='*.test.tsx'); do grep -q "jest.mock('../lib/listsChannel'" "$f" || exit 1; done && for f in src/state/SessionContext.test.tsx src/screens/AccountScreen.test.tsx src/screens/SharingScreen.test.tsx src/screens/SetNameScreen.test.tsx; do grep -q "jest.mock('../lib/profileApi'" "$f" || exit 1; done && grep -q "import { supabase } from './supabase';" src/lib/profileApi.ts && grep -q "error.name !== 'FunctionsHttpError'" src/lib/profileApi.ts && grep -q "from '../lib/membersApi'" src/components/UserAutocomplete.tsx && for f in $(ls src/components/*.ts src/components/*.tsx | grep -v 'UserAutocomplete' | grep -v '\.test\.'); do ! grep -q "from '../lib/" "$f" || exit 1; done && grep -q "import { listLimitSentence } from '../lib/limits';" src/screens/ListsScreen.tsx && ! grep -qE "from '\./(listsApi|supabase)'" src/lib/limits.ts src/lib/serverMessages.ts && test -z "$(grep -H "from '../lib/listsApi'" src/screens/*.tsx | grep -v '\.test\.tsx:' | grep -v ':import type ')"
+sources: [ai/tasks/2/implementation-log-step-2.md, ai/tasks/3/implementation-log-step-1.md, ai/tasks/5-supabase-cloud/implementation-log-step-1.md, ai/tasks/7-list-sharing/implementation-log-step-1.md, ai/tasks/7-list-sharing/implementation-log-step-2.md, ai/tasks/8-realtime/implementation-log-step-1.md, ai/tasks/11-pagination/implementation-log-step-1.md, ai/tasks/13-google-sign-in/implementation-log-step-2.md, ai/tasks/17-user-names/implementation-log-step-1.md, ai/tasks/18-share-by-name/implementation-log-step-1.md, ai/tasks/19-remove-oneself/implementation-log-step-1.md, ai/tasks/20-ux/implementation-log-step-1.md, ai/tasks/20-ux/implementation-log-step-3.md, ai/tasks/23-list-limits/implementation-log-step-2.md, ai/tasks/24-search-and-sort/implementation-log-step-2.md, ai/tasks/24-search-and-sort/implementation-log-step-3.md, ai/tasks/26-apple-sign-in/implementation-log-step-3.md, 9421c3c, src/lib/supabase.ts, src/lib/limits.ts, src/state/SessionContext.test.tsx, src/lib/listsApi.test.ts, src/lib/listsChannel.ts, src/lib/membersApi.ts, src/lib/profileApi.ts, ai/tasks/35-testflight-staging/implementation-log-step-2.md, ai/tasks/47-invite-by-email/implementation-log-step-4.md, src/lib/emailAddress.ts]
+last_verified: 2026-11-23
+verify: test -z "$(grep -rn "from '@supabase/supabase-js'" src --include='*.ts' --include='*.tsx' | grep -v '^src/lib/supabase.ts:' | grep -v 'import type')" && for f in $(grep -rl '<ListsProvider' src --include='*.test.tsx'); do grep -q "jest.mock('../lib/listsChannel'" "$f" || exit 1; done && for f in src/state/SessionContext.test.tsx src/screens/AccountScreen.test.tsx src/screens/SharingScreen.test.tsx src/screens/SetNameScreen.test.tsx; do grep -q "jest.mock('../lib/profileApi'" "$f" || exit 1; done && grep -q "import { supabase } from './supabase';" src/lib/profileApi.ts && grep -q "error.name !== 'FunctionsHttpError'" src/lib/listsApi.ts && ! grep -q 'FunctionsHttpError' src/lib/profileApi.ts src/lib/membersApi.ts && grep -q 'return functionResult(error);' src/lib/profileApi.ts && grep -q 'await functionResult(error)' src/lib/membersApi.ts && grep -q "from '../lib/membersApi'" src/components/UserAutocomplete.tsx && grep -q "import { isEmailAddress } from '../lib/emailAddress';" src/components/UserAutocomplete.tsx && ! grep -q 'isEmailAddress' src/lib/membersApi.ts && ! grep -q '^import' src/lib/emailAddress.ts && for f in $(ls src/components/*.ts src/components/*.tsx | grep -v 'UserAutocomplete' | grep -v '\.test\.'); do ! grep -q "from '../lib/" "$f" || exit 1; done && grep -q "import { listLimitSentence } from '../lib/limits';" src/screens/ListsScreen.tsx && ! grep -qE "from '\./(listsApi|supabase)'" src/lib/limits.ts src/lib/serverMessages.ts && test -z "$(grep -H "from '../lib/listsApi'" src/screens/*.tsx | grep -v '\.test\.tsx:' | grep -v ':import type ')"
 related: [user-metadata-writes-are-serialized, server-messages-recognised-on-the-phone, writes-retry-from-an-outbox, supabase-local-stack, supabase-target-picked-at-runtime, realtime-is-a-nudge-to-a-per-user-inbox, rntl-14-api-changes, component-suite-earned-by-owned-logic]
 ---
 
@@ -31,11 +31,10 @@ faking PostgREST's chained builder (`.from().select().order()`) is far more work
 [writes-retry-from-an-outbox](writes-retry-from-an-outbox.md).
 
 **The sharing/roster functions are a second query module, and it is not a duplicate seam.**
-[src/lib/membersApi.ts](../../../src/lib/membersApi.ts) imports `supabase` from here directly and
-`resultFor`/`type Result` from `listsApi.ts` rather than redefining them, so it is built *on top of*
-`listsApi.ts`, which keeps the list/item functions and the shared result-classification helpers.
-`notificationsApi.ts` (task 28) takes `resultFor` from `listsApi.ts` the same way. A suite rendering a screen that touches both mocks `../lib/listsApi` and `../lib/membersApi` as two
-separate `jest.mock(...)` calls, never one file standing in for the other.
+[src/lib/membersApi.ts](../../../src/lib/membersApi.ts) imports `supabase` from here and the shared
+result helpers (`resultFor`, `functionResult`, `type Result`) from `listsApi.ts`, as `notificationsApi.ts`
+does. A suite rendering a screen that touches both mocks `../lib/listsApi` and `../lib/membersApi` as
+two separate `jest.mock(...)` calls, never one file standing in for the other.
 
 **[src/lib/listsChannel.ts](../../../src/lib/listsChannel.ts) sits at the seam too, and is not a
 query module.** It holds `subscribeToChanges`, the client side of the realtime socket
@@ -62,7 +61,7 @@ goes in that screen's `useState`, calling the query module directly.
 calls `membersApi.searchUsers` itself rather than taking suggestions as a prop, because the effect
 (timer, in-flight-response race) is the component's own state, with nothing for a parent to hold.
 Read "screens and providers import the query module" as "whatever owns the state that triggers the
-call does" — a presentational component (`ItemRow`, `ListRow`, `RolePicker`, all of task 20's) takes
+call does" — a presentational component (`ItemRow`, `ListRow`, `RolePicker`, `Notice`, `AddressStand`) takes
 its data as props, reads only the theme from context (and, for `Card`, `Backdrop`'s blur target),
 and imports nothing from `lib/`. The `verify:` holds every file in `src/components/` but
 `UserAutocomplete` to that, so `App.tsx` makes `StagingMarker`'s `onStaging()` call for it.
@@ -81,21 +80,20 @@ deliberately: no two suites share builder helpers. A module cannot be tested thr
 `membersApi.ts`. `SessionContext` calls `fetchProfile` on every sign-in, live or restored, to
 resolve the name gate — so **every suite that renders `SessionProvider` and lets a session go
 non-null must `jest.mock('../lib/profileApi', () => ({ fetchProfile: jest.fn(), setName: jest.fn() }))`**,
-the same consequence `listsChannel.ts` forces on `ListsProvider` suites. `SignInScreen.test.tsx`
-skips it only because none of its cases ever emit a non-null session to the listener.
+the same consequence `listsChannel.ts` forces on `ListsProvider` suites.
 
-**An error class is told apart by `error.name`, never `instanceof`.** `deleteAccountWithApple` calls
-`supabase.functions.invoke`, and only a `FunctionsHttpError` carries the function's answer (a
-`Response` in `error.context`). Importing that class would be a runtime import of supabase-js
-outside `supabase.ts`, so it checks `error.name !== 'FunctionsHttpError'` instead. Do the same for
-any supabase-js error class a query module needs to recognise.
+**An error class is told apart by `error.name`, never `instanceof`.** Every Edge Function failure is
+decoded by one helper, `functionResult` in `listsApi.ts` beside `resultFor`, which
+`deleteAccountWithApple` and `membersApi`'s `inviteByEmail` call. Only a `FunctionsHttpError` carries
+the function's answer (a `Response` in `error.context`), and importing that class would be a runtime
+import of supabase-js outside `supabase.ts`, so `functionResult` checks `error.name !==
+'FunctionsHttpError'`. A new `functions.invoke` goes through it; recognise any other class by name too.
 
 **Not every module beside it is a seam to mock, though.** `src/lib/outbox.ts` and `listCache.ts`
 run for real in the list suites, against AsyncStorage's own jest mock — faking them would fake away
 the thing under test. Mock the module that owns a *network* call; let the ones that own disk run.
 
-**`sessionStorage` is exported by name**, not passed inline, because it is the seam a biometric unlock
-would replace ([persistence-isolated-to-provider](persistence-isolated-to-provider.md), superseded).
+**`sessionStorage` is exported by name**, not inline: it is the seam a biometric unlock would replace ([persistence-isolated-to-provider](persistence-isolated-to-provider.md), superseded).
 
 **Configuration that needs *testing* moves out, one module down.** `pickTarget()` — which Supabase
 URL and key to use — cannot be tested inside `supabase.ts`, because a suite importing that file
@@ -111,8 +109,10 @@ the factory's copy, and a test asserting it would assert the mock against itself
 [src/lib/limits.ts](../../../src/lib/limits.ts), which imports neither; `humanize`, `ListsScreen` and
 Notifications read them there. [src/lib/serverMessages.ts](../../../src/lib/serverMessages.ts) — which
 every query module, both sign-in modules and `SessionContext` call to show a server error in the active
-language — and `searchCopy.ts` are the same kind of module. The `verify:` keeps screens to type imports
-from `listsApi` and `limits.ts` and `serverMessages.ts` free of both modules.
+language — and `searchCopy.ts` are the same kind of module, as is `isEmailAddress`'s own
+[src/lib/emailAddress.ts](../../../src/lib/emailAddress.ts), not `membersApi.ts`, whose factory mock in
+the `UserAutocomplete` suites would drop it. The `verify:` keeps screens to type imports from
+`listsApi`, `limits.ts` and `serverMessages.ts` free of both modules, and `emailAddress.ts` import-free.
 
 **What to do:** need Supabase anywhere new in `src/`? Import from `../lib/supabase`, and put anything
 that needs configuring — storage, realtime, a service client — in that file, not at the call site.

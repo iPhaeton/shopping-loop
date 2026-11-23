@@ -5,9 +5,9 @@ type: decision
 status: current
 indexed: false
 tags: [supabase, postgres, invitations, privacy, email, edge-functions]
-sources: [ai/tasks/47-invite-by-email/implementation-log-step-1.md, supabase/migrations/20261122000000_invite_by_email.sql, ai/tasks/47-invite-by-email/implementation-log-step-3.md, supabase/functions/invite-by-email/index.ts]
+sources: [ai/tasks/47-invite-by-email/implementation-log-step-1.md, supabase/migrations/20261122000000_invite_by_email.sql, ai/tasks/47-invite-by-email/implementation-log-step-3.md, supabase/functions/invite-by-email/index.ts, ai/tasks/47-invite-by-email/implementation-log-step-4.md, src/screens/SharingScreen.tsx, src/lib/membersApi.ts]
 last_verified: 2026-11-23
-verify: F=supabase/migrations/20261122000000_invite_by_email.sql && B="$(sed -n '/^create function public.invite_by_email(/,/^\$\$;/p' $F)" && echo "$B" | grep -q '^returns table (log_id uuid, daily_cap_reached boolean, address text, address_hash text, inviter_name text)$' && echo "$B" | grep -A1 '^  return query$' | grep -q '^    select logged, capped, normalised, encode(hash, ' && ! echo "$B" | grep -A2 '^  return query$' | grep -qw send && sed -n '/^create table public.invitation_email_log/,/^);/p' $F | grep -q '^  id uuid primary key default gen_random_uuid(),$' && grep -q '^grant execute on function public.invite_by_email(uuid, text, public.list_role) to authenticated;' $F && G=supabase/functions/invite-by-email/index.ts && grep -q '^  EdgeRuntime.waitUntil($' $G && grep -q '^    sendIfEmailed({$' $G && ! grep -q 'await sendIfEmailed' $G && test "$(grep -c 'Response.json({ dailyCapReached' $G)" = 1 && grep -q '^  return Response.json({ dailyCapReached: row.daily_cap_reached === true });$' $G
+verify: F=supabase/migrations/20261122000000_invite_by_email.sql && B="$(sed -n '/^create function public.invite_by_email(/,/^\$\$;/p' $F)" && echo "$B" | grep -q '^returns table (log_id uuid, daily_cap_reached boolean, address text, address_hash text, inviter_name text)$' && echo "$B" | grep -A1 '^  return query$' | grep -q '^    select logged, capped, normalised, encode(hash, ' && ! echo "$B" | grep -A2 '^  return query$' | grep -qw send && sed -n '/^create table public.invitation_email_log/,/^);/p' $F | grep -q '^  id uuid primary key default gen_random_uuid(),$' && grep -q '^grant execute on function public.invite_by_email(uuid, text, public.list_role) to authenticated;' $F && G=supabase/functions/invite-by-email/index.ts && grep -q '^  EdgeRuntime.waitUntil($' $G && grep -q '^    sendIfEmailed({$' $G && ! grep -q 'await sendIfEmailed' $G && test "$(grep -c 'Response.json({ dailyCapReached' $G)" = 1 && grep -q '^  return Response.json({ dailyCapReached: row.daily_cap_reached === true });$' $G && grep -q 'dailyCapReached: answer?.dailyCapReached === true' src/lib/membersApi.ts && grep -q 'setCapNote(result.dailyCapReached);' src/screens/SharingScreen.tsx
 related: [list-data-scoped-by-rls, email-invitation-claim-runs-inside-sign-up, session-still-valid-guards-writes, invite-opt-out-link-is-signed]
 ---
 
@@ -45,9 +45,17 @@ an account, a cap, an opt-out, no transport, no `INVITE_OPT_OUT_SECRET`
 caller. Logs name an address only by `hash8` (the first 8 hex characters of its hash); a failed
 send logs the transport's status and up to 500 characters of its body with the address replaced,
 case-insensitively, by `<address>`. Timing was measured: medians 54 vs 59 ms with overlapping middle
-halves, and the RPC alone shows no gap.
+halves, and the RPC alone shows no gap. Its one refusal of its own, a malformed body, is
+`invalid_invitation` (400, `FAILURES`), decided before the RPC runs; every other refusal is the RPC's.
+
+**The app half: Sharing shows the same row and the same answer for an address with or without an
+account.** `inviteByEmail` (`src/lib/membersApi.ts`) passes on only `dailyCapReached`, and
+`SharingScreen` surfaces only that, as the note where a refusal would show. *Invited* shows the
+address, lowercased as typed, never the name of an account that has it. Seen end to end in step 4's
+cases 4 and 8: an address whose account is named `T47 Capped` showed as `t47s3c@example.test`, and
+Mailpit had nothing for it.
 
 **What to do:** never add the decision, or anything derived from the account lookup, to the RPC's
-return row, the function's answer, or a refusal; keep `log_id` random; never `await` the send
+return row, the function's answer, a refusal, or what Sharing shows; keep `log_id` random; never `await` the send
 before answering. A new consumer reads `emailed` with the service role. Never log an address in
 full.

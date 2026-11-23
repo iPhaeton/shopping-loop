@@ -11,31 +11,31 @@ msgstr ""
 #: supabase/templates/invite-email.messages.ts
 msgctxt "invite-subject"
 msgid "{name} invited you to a shopping list on ShoppingLoop"
-msgstr ""
+msgstr "{name} meghívott egy bevásárlólistára a ShoppingLoopban"
 
 #. The invitation email's first sentence. {name} is the inviter's name as they typed it: never inflect it, and their gender is unknown.
 #: supabase/templates/invite-email.messages.ts
 msgctxt "invite-intro"
 msgid "{name} wants to share a shopping list with you on ShoppingLoop."
-msgstr ""
+msgstr "{name} meg szeretne osztani veled egy bevásárlólistát a ShoppingLoopban."
 
 #. Small print above the last line. <0>…</0> is a link that stops invitation emails to this address: keep the tags.
 #: supabase/templates/invite-email.messages.ts
 msgctxt "invite-opt-out"
 msgid "Don't want invitation emails? <0>Stop them for this address</0>."
-msgstr ""
+msgstr "Nem szeretnél meghívási e-maileket? <0>Kapcsold ki őket erre a címre</0>."
 
 #. Plain text shown in a browser after the email's opt-out link is opened: no more invitation emails will go to this address.
 #: supabase/templates/invite-email.messages.ts
 msgctxt "invite-opt-out-done"
 msgid "Done. ShoppingLoop won't send invitation emails to this address again."
-msgstr ""
+msgstr "Kész. A ShoppingLoop többé nem küld meghívási e-maileket erre a címre."
 
 #. A button that opens the App Store page of the app. Fits about 20 characters.
 #: supabase/templates/invite-email.messages.ts
 msgctxt "invite-button"
 msgid "Get ShoppingLoop"
-msgstr ""
+msgstr "ShoppingLoop letöltése"
 
 #. For someone who did not ask for a code: nothing happens unless the code is entered in the app.
 #: supabase/templates/otp-code.messages.ts
@@ -47,13 +47,13 @@ msgstr "Ha nem te kérted, nyugodtan figyelmen kívül hagyhatod ezt az e-mailt.
 #: supabase/templates/invite-email.messages.ts
 msgctxt "invite-safety"
 msgid "If you don't know {name}, you can ignore this email."
-msgstr ""
+msgstr "Ha {name} nem ismerős számodra, nyugodtan figyelmen kívül hagyhatod ezt az e-mailt."
 
 #. "Sign in with Apple" and "Share My Email" are Apple's: use the names Apple uses in this language. Choosing Hide My Email gives the app a different address, so the invitation would not reach the account.
 #: supabase/templates/invite-email.messages.ts
 msgctxt "invite-apple"
 msgid "If you use Sign in with Apple, choose Share My Email, or the invitation won't find you."
-msgstr ""
+msgstr "Ha a „Bejelentkezés az Apple-lel” funkciót használod, válaszd az „E-mail-címem megosztása” lehetőséget, különben a meghívás nem talál meg."
 
 #. Below the code. The code works for one hour: write the time in words.
 #: supabase/templates/otp-code.messages.ts
@@ -71,13 +71,13 @@ msgstr "Ezt az e-mailt a ShoppingLoop küldte. Kérdésed van? Írj nekünk: <0>
 #: supabase/templates/invite-email.messages.ts
 msgctxt "invite-opt-out-invalid"
 msgid "This link doesn't work. Open it again from the email, whole."
-msgstr ""
+msgstr "Ez a hivatkozás nem működik. Nyisd meg újra az e-mailből, a teljes hivatkozást."
 
 #. How to answer the invitation: install the app and sign in with the invited address. {email} is the invited address, inserted as typed. The invitation expires after 30 days.
 #: supabase/templates/invite-email.messages.ts
 msgctxt "invite-how"
 msgid "To answer, get the app and sign in with {email}. The invitation waits there for 30 days."
-msgstr ""
+msgstr "A válaszhoz töltsd le az alkalmazást, és jelentkezz be ezzel a címmel: {email}. A meghívás 30 napig vár ott rád."
 
 #. The email's first sentence. {email} is the address the code was asked for, inserted as typed. The six-digit code follows on a line of its own.
 #: supabase/templates/otp-code.messages.ts
@@ -89,7 +89,7 @@ msgstr "Bejelentkezési kérést kaptunk a ShoppingLoop alkalmazáshoz ezzel az 
 #: supabase/templates/invite-email.messages.ts
 msgctxt "invite-heading"
 msgid "You're invited to a shopping list"
-msgstr ""
+msgstr "Meghívtak egy bevásárlólistára"
 
 #. The sign-in code email's heading, at the top of the email. In English it is the subject's text.
 #: supabase/templates/otp-code.messages.ts

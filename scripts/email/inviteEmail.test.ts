@@ -55,10 +55,18 @@ describe('renderInviteEmail', () => {
     expect(render({ name: '{email}' }).subject).toBe('{email} invited you to a shopping list on ShoppingLoop');
   });
 
-  it('sends English for a language not translated, an unknown one, or none', () => {
+  // Which languages are translated changes with each translation run, so neither case names one:
+  // `pl` stood for "not translated" until task 47 step 4 translated the invitation.
+  it('sends a translated language in that language, and English for any other or none', () => {
     const english = render();
-    for (const locale of ['pl', 'xx', null, undefined, 'pseudo']) expect(render({ locale })).toEqual(english);
+    for (const locale of ['xx', null, undefined, 'pseudo']) expect(render({ locale })).toEqual(english);
     expect(INVITE_LOCALES[0]).toBe('en');
+    for (const locale of INVITE_LOCALES.filter((l) => l !== 'en')) {
+      const { subject, html } = render({ locale });
+      expect(html).toContain(`<html lang="${locale}">`);
+      expect(subject).not.toBe(english.subject);
+      expect(subject).toContain('Maya');
+    }
   });
 });
 

@@ -1,5 +1,5 @@
 import type { Role } from '../state/types';
-import { resultFor, type Result } from './listsApi';
+import { functionResult, resultFor, type Result } from './listsApi';
 import { serverMessage } from './serverMessages';
 import { supabase } from './supabase';
 
@@ -75,21 +75,24 @@ export async function searchUsers(
  * An open invitation to a list, as an owner of it sees one on Sharing. Suppressed ones are included
  * on purpose: an invitee who blocked the inviter stays *Invited* on this side until the invitation
  * expires (D2), so nothing here tells a block apart from a person who has not answered yet.
+ *
+ * **Two kinds** (task 47). `person` is an invitation by name. `address` is one sent to an email
+ * address, whether it waits for an account to be created with it or already reached an existing
+ * one: either way the owner sees only the address they typed, never whose account it is (D2), until
+ * the invitee answers. `withdrawInvitation` takes either kind's id.
  */
-export type PendingInvitation = {
-  invitationId: string;
-  userId: string;
-  name: string;
-  role: Role;
-  createdAt: string;
-};
+export type PendingInvitation =
+  | { kind: 'person'; invitationId: string; userId: string; name: string; role: Role; createdAt: string }
+  | { kind: 'address'; invitationId: string; email: string; role: Role; createdAt: string };
 
+/** `email` is set exactly for an address invitation, and then `user_id` and `name` are null. */
 type PendingInvitationRow = {
   invitation_id: string;
-  user_id: string;
-  name: string;
+  user_id: string | null;
+  name: string | null;
   role: Role;
   created_at: string;
+  email: string | null;
 };
 
 /** A list's open invitations, oldest first — empty for anyone who is not an owner of it. */
@@ -116,6 +119,33 @@ export async function inviteToList(listId: string, userId: string, role: Role): 
     p_role: role,
   });
   return resultFor(error, status);
+}
+
+/**
+ * Invites an email address to a list with `role`, through the `invite-by-email` Edge Function, which
+ * runs `invite_by_email` as the caller and sends the invitation email, if one goes, after it has
+ * answered. An account with the address gets an ordinary invitation, in-app only; otherwise the
+ * invitation waits for an account to be created with it (task 47, D1).
+ *
+ * **The answer never says whether an email went, or whether the address has an account** (D2). The
+ * one thing it does say is `dailyCapReached`: the overall daily email cap holds, so no invitation
+ * email goes today to anyone, and Sharing says so. It is false on any failure.
+ *
+ * Synchronous and never queued, like every invitation write: the owner is still on Sharing. Its
+ * refusals are the RPC's, passed back unchanged, and read by `functionResult`, as
+ * `deleteAccountWithApple`'s are; a revoked session sets `sessionRevoked`.
+ */
+export async function inviteByEmail(
+  listId: string,
+  email: string,
+  role: Role
+): Promise<Result & { dailyCapReached: boolean }> {
+  const { data, error } = await supabase.functions.invoke('invite-by-email', {
+    body: { listId, email, role },
+  });
+  if (error) return { ...(await functionResult(error)), dailyCapReached: false };
+  const answer = data as { dailyCapReached?: unknown } | null;
+  return { ...resultFor(null, 200), dailyCapReached: answer?.dailyCapReached === true };
 }
 
 /** Any owner of the list may withdraw an open invitation, not only whoever sent it. */
@@ -158,11 +188,7 @@ function toSuggestion(row: UserSuggestionRow): UserSuggestion {
 }
 
 function toInvitation(row: PendingInvitationRow): PendingInvitation {
-  return {
-    invitationId: row.invitation_id,
-    userId: row.user_id,
-    name: row.name,
-    role: row.role,
-    createdAt: row.created_at,
-  };
+  const common = { invitationId: row.invitation_id, role: row.role, createdAt: row.created_at };
+  if (row.email !== null && row.email !== undefined) return { kind: 'address', email: row.email, ...common };
+  return { kind: 'person', userId: row.user_id ?? '', name: row.name ?? '', ...common };
 }
