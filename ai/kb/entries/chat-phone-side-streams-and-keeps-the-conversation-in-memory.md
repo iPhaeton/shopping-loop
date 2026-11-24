@@ -4,10 +4,10 @@ title: The chat on the phone streams through expo/fetch in chatApi.ts, keeps the
 type: decision
 status: current
 tags: [chat, expo, sse, state, web]
-sources: [ai/tasks/36-ai-chat/implementation-log-step-5.md, ai/tasks/36-ai-chat/description-step-5.md, src/lib/chatApi/index.ts, src/lib/sse/index.ts, src/state/ChatContext/index.tsx, supabase/functions/chat/sse/index.ts, supabase/functions/chat/loop/index.ts]
-last_verified: 2026-11-12
+sources: [ai/tasks/36-ai-chat/implementation-log-step-8.md, ai/tasks/36-ai-chat/implementation-log-step-5.md, ai/tasks/36-ai-chat/description-step-5.md, src/lib/chatApi/index.ts, src/lib/sse/index.ts, src/state/ChatContext/index.tsx, supabase/functions/chat/sse/index.ts, supabase/functions/chat/loop/index.ts]
+last_verified: 2026-11-24
 verify: grep -q 'streamChat' src/lib/chatApi/index.ts && grep -q "from 'expo/fetch'" src/lib/chatApi/index.ts && grep -q 'export const SUPABASE_URL' src/lib/supabase.ts && grep -q 'signal.aborted' supabase/functions/chat/loop/index.ts && ! grep -q 'useReducer(' src/state/ChatContext/index.tsx && ! grep -qE "from '.*/lib/" src/components/ChatButton/index.tsx src/components/ConsentSheet/index.tsx
-related: [chat-confirmation-cards-name-only-what-was-read, chat-runs-as-the-caller-conversation-on-the-device, screens-take-navigation-props, session-revoked-write-redirects, component-suite-earned-by-owned-logic, supabase-client-module-boundary]
+related: [anthropic-is-the-chats-processor, chat-confirmation-cards-name-only-what-was-read, chat-runs-as-the-caller-conversation-on-the-device, screens-take-navigation-props, session-revoked-write-redirects, component-suite-earned-by-owned-logic, supabase-client-module-boundary]
 indexed: false
 ---
 
@@ -47,4 +47,4 @@ restore) in a web-only `useLayoutEffect`.
 
 **A full chat.** `conversation_full` arriving inside the stream before `done` (step 7c) dims the chat and offers New chat, as the 413 refusal does, but leaves cards still waiting answerable: the server lets a card tap through on a full chat (owner, 2026-11-09).
 
-**Consent is versioned in the app only.** `CONSENT_VERSION` (`src/state/ChatContext/constants.ts`) is 2 since step 7c, when the sheet's wording began naming email addresses and saying names go only when the assistant must read them (owner, 2026-11-12); accounts that agreed to version 1 are asked again. The server still accepts any version from 1 (`admit`, `loop/index.ts`) and the eval fixture still writes 1. Step 8 matches the privacy page to the consent line word for word; reword the sheet and bump the version together.
+**Consent is versioned in the app only.** `CONSENT_VERSION` (`src/state/ChatContext/constants.ts`) is 3 since task 36 step 8 (owner, 2026-11-24), when "to Anthropic, in the USA" became "to Anthropic, a US company" because the model runs on global inference ([anthropic-is-the-chats-processor](anthropic-is-the-chats-processor.md)). Version 2 was step 7c's, when the wording began naming email addresses and saying names go only when the assistant must read them (owner, 2026-11-12). Accounts that agreed to an older version are asked again. The server still accepts any version from 1 (`admit`, `loop/index.ts`) and the eval fixture still writes 1. The privacy pages repeat the consent line word for word; reword the sheet, the pages and the version together.

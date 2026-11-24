@@ -29,9 +29,17 @@ with. With an account, you can:
   address, as a Reader (can view), a Writer (can also change items) or an Owner (can also rename
   and delete the list and decide who is on it);
 - keep working without an internet connection. Your changes are saved on the device and sent
-  when the connection returns.
+  when the connection returns;
+- if you turn it on, ask the AI assistant to do these things for you, in your own words.
 
 The app is available in 20 languages and follows your device's language.
+
+**The AI assistant.** The assistant is an AI and is provided as is: its answers can be wrong, and
+it can misunderstand what you ask. It acts with your account's permissions, so it can do only what
+you could do yourself in the app. Before some changes, it shows what it will do and waits for you
+to confirm. You are responsible for what you confirm and for what you ask it to do, so check its
+work. It has a daily limit, which resets at midnight UTC. What it sends, and to whom, is in the
+[Privacy Policy](/privacy#what-we-collect-and-why).
 
 **Limits.** You can own up to 100 lists, be on up to 1,000 lists in total, and keep up to 1,000
 items in a list. Lists and items in the bin don't count toward these limits. You can invite up to

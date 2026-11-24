@@ -27,9 +27,18 @@ udostępniasz. Mając konto, możesz:
   albo dowolną osobę, wpisując jej adres e-mail, w roli czytelnika (może przeglądać), edytora (może też zmieniać pozycje) lub właściciela (może
   też zmienić nazwę listy, usunąć ją i decydować, kto ma do niej dostęp);
 - korzystać z aplikacji bez internetu. Zmiany są zapisywane na urządzeniu i wysyłane po
-  przywróceniu połączenia.
+  przywróceniu połączenia;
+- jeśli go włączysz, prosić asystenta AI własnymi słowami, aby zrobił te rzeczy za Ciebie.
 
 Aplikacja jest dostępna w 20 językach i używa języka ustawionego na urządzeniu.
+
+**Asystent AI.** Asystent to sztuczna inteligencja udostępniana w stanie, w jakim jest: jego
+odpowiedzi mogą być błędne, a Twoją prośbę może zrozumieć źle. Działa z uprawnieniami Twojego
+konta, więc może zrobić tylko to, co możesz zrobić samodzielnie w aplikacji. Przed niektórymi
+zmianami pokazuje, co zrobi, i czeka na Twoje potwierdzenie. Odpowiadasz za to, co potwierdzasz,
+i za to, o co go prosisz, więc sprawdzaj jego pracę. Asystent ma dzienny limit, który odnawia się
+o północy UTC. Co wysyła i do kogo, opisuje
+[Polityka prywatności](/pl/privacy#jakie-dane-zbieramy-i-po-co).
 
 **Limity.** Możesz być właścicielem maksymalnie 100 list, być członkiem łącznie maksymalnie
 1000 list i mieć maksymalnie 1000 pozycji na jednej liście. Listy i pozycje w koszu nie wliczają

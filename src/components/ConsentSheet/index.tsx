@@ -40,7 +40,7 @@ export function ConsentSheet({ pending, error, onTurnOn, onNotNow, onPrivacyPoli
       comment:
         'The AI assistant consent sheet: what leaves the phone and where it goes. Anthropic is a company name: never translate it. Keep every item the sentence lists; the privacy policy says the same.',
       message:
-        "It always sends your messages to Anthropic, in the USA. It also sends list names, item titles, and people's names and email addresses, including what other members typed, but only when it must read them to answer you.",
+        "It always sends your messages to Anthropic, a US company. It also sends list names, item titles, and people's names and email addresses, including what other members typed, but only when it must read them to answer you.",
     }),
     t({
       comment: 'The AI assistant consent sheet: each account may use the assistant only so much per day.',

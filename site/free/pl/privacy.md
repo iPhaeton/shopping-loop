@@ -71,6 +71,41 @@ doręczenie wysłanego przez niego zaproszenia (art. 6 ust. 1 lit. f RODO). Wobe
 i zapisów limitów nasz prawnie uzasadniony interes, czyli zapobieganie niechcianym e-mailom
 (art. 6 ust. 1 lit. f RODO).
 
+**Co wysyłasz do asystenta AI, jeśli go włączysz.** Asystent odpowiada na pytania o Twoje listy
+i wprowadza zmiany, o które prosisz. Jest wyłączony, dopóki go nie włączysz. Zawsze wysyła Twoje
+wiadomości do Anthropic, amerykańskiej firmy. Wysyła też nazwy list, nazwy pozycji oraz imiona
+i adresy e-mail osób, w tym to, co wpisali inni członkowie, ale tylko wtedy, gdy musi je
+przeczytać, aby Ci odpowiedzieć.
+Z każdą wiadomością aplikacja wysyła też dotychczasową rozmowę, aktualny czas i Twoją strefę
+czasową, język aplikacji, otwarty ekran, Twoją rolę na otwartej liście oraz ustawienia motywu
+i sortowania. Model, który z Tobą rozmawia, widzi w miejsce nazw symbole zastępcze. Drugi model,
+który nie może niczego zmienić, czyta nazwy tylko wtedy, gdy zależy od nich odpowiedź.
+
+**Dane innych osób w asystencie.** To, co asystent czyta dla Ciebie, może obejmować pozycje
+wpisane przez innych członków wspólnej listy oraz imiona i adresy e-mail innych osób. Są one
+wysyłane tylko wtedy, gdy wymaga ich Twoje pytanie do asystenta.
+
+Nie przechowujemy żadnej rozmowy. Zostaje na Twoim urządzeniu, jak opisujemy w części „Dane
+przechowywane na Twoim urządzeniu”.
+
+Podstawa prawna: wobec Twoich danych Twoja zgoda, którą wyrażasz w aplikacji i możesz w każdej
+chwili wycofać na ekranie Konto (art. 6 ust. 1 lit. a RODO). Wobec danych innych osób wysłanych na
+Twoją prośbę nasz i Twój prawnie uzasadniony interes, czyli udostępnienie funkcji, z której
+korzystasz (art. 6 ust. 1 lit. f RODO).
+
+**Twój wybór dotyczący asystenta.** Przy Twoim koncie zapisujemy, czy asystent jest włączony,
+a jeśli tak, to wersję jego opisu, na którą wyrażono zgodę, i datę jej wyrażenia.
+
+Podstawa prawna: nasz obowiązek prawny, czyli możliwość wykazania wyrażenia zgody (art. 6 ust. 1
+lit. c i art. 7 ust. 1 RODO).
+
+**Licznik użycia asystenta.** Dla każdego konta i dnia liczymy wiadomości wysłane do asystenta,
+wywołania modelu, ilość przetworzonego tekstu (w tokenach) i jego koszt. Licznik nie zawiera treści
+wiadomości. Używamy go, aby pilnować dziennego limitu asystenta.
+
+Podstawa prawna: nasz prawnie uzasadniony interes, czyli utrzymanie kosztów usługi w granicach
+(art. 6 ust. 1 lit. f RODO).
+
 **Token logowania Apple, jeśli logujesz się przez Apple.** Przechowujemy token wydany przez Apple,
 aby przy usuwaniu Twojego konta poprosić Apple o odebranie ShoppingLoop dostępu do Twojego
 Apple ID.
@@ -83,7 +118,8 @@ ze wszystkich urządzeń naraz.
 
 **Historia logowania.** Nasz system logowania zapisuje każde założenie konta, prośbę o kod
 logowania, zalogowanie, wylogowanie i połączenie konta Google lub Apple, każdą zmianę danych
-zapisanych przy koncie (na przykład języka aplikacji), a także każde odnowienie logowania przez
+zapisanych przy koncie (na przykład języka aplikacji albo tego, czy asystent AI jest włączony),
+a także każde odnowienie logowania przez
 aplikację, co dzieje się mniej więcej raz na godzinę, gdy z niej korzystasz. Każdy wpis zawiera
 Twój adres e-mail, adres IP i czas. Może też zawierać imię i nazwisko przekazane przez Google lub
 Apple, a przy połączeniu konta także Twój identyfikator konta w Google lub Apple. Używamy jej do
@@ -123,7 +159,9 @@ porę dnia na podstawie strefy czasowej urządzenia i robi to na samym urządzen
 - **Gdy zapraszasz kogoś na adres e-mail**, wysyłany do tej osoby e-mail pokazuje Twoją nazwę
   wyświetlaną. Nigdy nie pokazuje nazwy listy.
 - **Osoby na wspólnej liście** widzą jej zawartość oraz nazwę wyświetlaną, adres e-mail i rolę
-  każdego jej członka.
+  każdego jej członka. Jeśli któraś z nich korzysta z asystenta AI, to, co asystent dla niej
+  czyta, może obejmować dodane przez Ciebie pozycje, Twoją nazwę wyświetlaną i Twój adres e-mail,
+  i trafia do Anthropic.
 - **Podmioty przetwarzające**, które przetwarzają dane w naszym imieniu na podstawie umów
   powierzenia:
   - **Supabase**: baza danych, logowanie i synchronizacja na żywo. Twoje konto i listy są
@@ -132,6 +170,8 @@ porę dnia na podstawie strefy czasowej urządzenia i robi to na samym urządzen
     wiadomości do pomocy technicznej.
   - **Cloudflare**: utrzymuje tę stronę i przekazuje pocztę wysłaną na
     support@shopping-loop.com.
+  - **Anthropic**: uruchamia modele asystenta AI, jeśli korzystasz z niego Ty albo ktoś z Twojej
+    listy. Anthropic nie używa tych danych do trenowania swoich modeli.
 - **Odrębni administratorzy**, którzy przetwarzają Twoje dane na podstawie własnych polityk
   prywatności:
   - **Apple**: App Store oraz logowanie przez Apple, jeśli z niego korzystasz.
@@ -141,8 +181,10 @@ porę dnia na podstawie strefy czasowej urządzenia i robi to na samym urządzen
 
 ## Przekazywanie danych poza Europejski Obszar Gospodarczy
 
-Resend, Cloudflare i Google to firmy amerykańskie. Supabase również, ale Twoje konto i listy
-przechowuje w UE. Nie wszystkie państwa spoza Europejskiego Obszaru Gospodarczego (EOG) chronią
+Resend, Cloudflare, Google i Anthropic to firmy amerykańskie. Supabase również, ale Twoje konto
+i listy przechowuje w UE. Anthropic przechowuje to, co wysyła asystent AI, w USA, a jego modele
+mogą działać także w innych państwach, tam, gdzie Anthropic ma moce obliczeniowe. Nie wszystkie
+państwa spoza Europejskiego Obszaru Gospodarczego (EOG) chronią
 dane osobowe tak skutecznie jak prawo UE, dlatego RODO pozwala przekazywać tam dane tylko
 z dodatkowym zabezpieczeniem. Korzystamy z jednego z dwóch:
 
@@ -153,6 +195,8 @@ z dodatkowym zabezpieczeniem. Korzystamy z jednego z dwóch:
   Europejską, w których dostawca zobowiązuje się chronić Twoje dane zgodnie ze standardami UE.
   Są częścią umów powierzenia przetwarzania danych zawartych z naszymi dostawcami. Ich treść jest
   opublikowana w [EUR-Lex](https://eur-lex.europa.eu/legal-content/PL/TXT/?uri=CELEX:32021D0914).
+  Anthropic nie ma certyfikacji w ramach Data Privacy Framework, dlatego w jego przypadku
+  korzystamy z tych klauzul.
 
 Jeśli chcesz zobaczyć zabezpieczenie dotyczące konkretnego dostawcy, napisz na
 support@shopping-loop.com, a prześlemy Ci jego kopię.
@@ -171,15 +215,24 @@ support@shopping-loop.com, a prześlemy Ci jego kopię.
 - **Rezygnacje z e-maili z zaproszeniami:** bezterminowo, jako skrót adresu, aby rezygnacja nadal
   działała.
 - **Blokady:** do czasu odblokowania danej osoby albo usunięcia konta.
+- **Rozmowy z asystentem AI:** nie przechowujemy ich.
+- **Twój wybór dotyczący asystenta:** do wyłączenia asystenta albo usunięcia konta.
+- **Licznik użycia asystenta:** 90 dni. Licznik z każdego dnia jest kasowany 90 dni później.
+- **To, co asystent wysłał do Anthropic:** Anthropic usuwa to w ciągu 30 dni. Jeśli
+  automatyczne systemy Anthropic oznaczą wiadomość jako naruszającą jego zasady korzystania,
+  Anthropic może ją przechowywać do 2 lat, a jej oceny bezpieczeństwa do 7 lat. Może też
+  przechowywać dane dłużej, gdy wymaga tego prawo.
 - **Po usunięciu konta:** Twoje konto, adres e-mail, nazwa wyświetlana i sesje są usuwane od razu,
-  razem z każdym wysłanym lub otrzymanym przez Ciebie zaproszeniem i powiadomieniem oraz każdą
-  Twoją blokadą. Usuwana jest też każda lista, której jesteś jedynym właścicielem, także wspólna, więc
-  tracą ją również pozostali członkowie. Listy, które mają innego właściciela, zostają u niego.
-  Pozycje dodane przez Ciebie do cudzych list zostają na tych listach, bo należą do listy, a nie do
-  Ciebie. Przy koncie logowanym przez Apple najpierw unieważniamy token Apple, a potem go usuwamy.
-  Wymienione poniżej zapisy mają własne okresy przechowywania i nie są usuwane razem z kontem:
-  historia logowania, logi techniczne, zapisy limitów e-maili z zaproszeniami (już niepowiązane
-  z Twoim kontem), zapisy e-maili, kopie zapasowe i korespondencja z pomocą techniczną.
+  razem z każdym wysłanym lub otrzymanym przez Ciebie zaproszeniem i powiadomieniem, każdą Twoją
+  blokadą, Twoim wyborem dotyczącym asystenta AI i jego licznikiem użycia. Usuwana jest też każda
+  lista, której jesteś jedynym właścicielem, także wspólna, więc tracą ją również pozostali
+  członkowie. Listy, które mają innego właściciela, zostają u niego. Pozycje dodane przez Ciebie do
+  cudzych list zostają na tych listach, bo należą do listy, a nie do Ciebie. Przy koncie logowanym
+  przez Apple najpierw unieważniamy token Apple, a potem go usuwamy. Wymienione poniżej zapisy mają
+  własne okresy przechowywania i nie są usuwane razem z kontem: historia logowania, logi
+  techniczne, zapisy limitów e-maili z zaproszeniami (już niepowiązane z Twoim kontem), zapisy
+  e-maili, kopie zapasowe i korespondencja z pomocą techniczną. To, co asystent AI wysłał do
+  Anthropic, również ma okres przechowywania Anthropic, podany wyżej.
 - **Sesje logowania:** do wylogowania na danym urządzeniu, wylogowania ze wszystkich urządzeń albo
   usunięcia konta.
 - **Historia logowania:** 12 miesięcy. Każdy wpis jest trwale usuwany 12 miesięcy po zapisaniu.
@@ -205,6 +258,10 @@ list, zmiany jeszcze niewysłane, nazwę wyświetlaną oraz ustawienia sortowani
 - **Usunięcie konta** usuwa wszystkie te dane.
 - **Usunięcie aplikacji** również je usuwa.
 
+Rozmowa z asystentem AI jest przechowywana tylko w pamięci aplikacji, dopóki aplikacja jest
+otwarta, i nigdy nie jest zapisywana w pamięci urządzenia. Znika, gdy zamkniesz aplikację,
+wylogujesz się, zaczniesz nowy czat albo wyłączysz asystenta.
+
 ## Twoje prawa
 
 Masz prawo do:
@@ -215,6 +272,10 @@ Masz prawo do:
 - **usunięcia** danych. W aplikacji wybierz Konto → Usuń konto albo napisz do nas;
 - **ograniczenia** przetwarzania;
 - **sprzeciwu** wobec przetwarzania opartego na naszym prawnie uzasadnionym interesie;
+- **wycofania zgody** tam, gdzie się na niej opieramy, czyli obecnie przy asystencie AI: wyłącz go
+  na ekranie Konto. Od tej chwili nic więcej nie jest wysyłane. Nie da się cofnąć tego, co już
+  wysłano: Anthropic usuwa to tak, jak opisujemy w części „Jak długo przechowujemy dane”.
+  Wycofanie zgody nie wpływa na zgodność z prawem tego, co zrobiono wcześniej;
 - **przenoszenia danych**, czyli otrzymania przekazanych nam danych w popularnym formacie
   nadającym się do odczytu maszynowego;
 - **wniesienia skargi do organu nadzorczego**: w Polsce do Prezesa Urzędu Ochrony Danych
@@ -230,9 +291,24 @@ na których jesteś, ale nie adresy e-mail innych członków. Odpowiadamy w cią
 Nie podejmujemy wobec Ciebie decyzji opartych wyłącznie na zautomatyzowanym przetwarzaniu i nie
 stosujemy profilowania.
 
+## Asystent AI
+
+- **Asystent to sztuczna inteligencja**, a nie człowiek. Jego odpowiedzi i działania mogą być
+  błędne, więc sprawdzaj, co robi.
+- **Robi tylko to, co możesz zrobić samodzielnie.** Działa z uprawnieniami Twojego konta: nie
+  widzi list, na których Cię nie ma, i nie zrobi niczego, na co nie pozwala Twoja rola na liście.
+- **Najpierw pyta**, zanim zrobi coś, co dotyczy innych osób, na przykład zaprosi kogoś, zmieni
+  czyjąś rolę albo usunie członka listy. Pyta też przed zmianą opartą na nazwach lub tekście
+  przeczytanym przez drugi model, bo tekst wpisany przez inne osoby mógłby próbować nim kierować.
+  Pokazuje, co zrobi, i robi to dopiero po Twoim potwierdzeniu.
+- **Ma dzienny limit**, który odnawia się o północy UTC.
+- Anthropic nie używa tego, co wysyła asystent, do trenowania swoich modeli.
+
 ## Dzieci
 
-ShoppingLoop nie jest przeznaczony dla dzieci poniżej 13 lat. Jeśli Twoje dziecko poniżej 13 lat
+ShoppingLoop nie jest przeznaczony dla dzieci poniżej 13 lat. Ta sama granica wieku dotyczy
+asystenta AI. Jeśli masz mniej niż 16 lat, zapytaj rodzica lub opiekuna, zanim włączysz asystenta.
+Jeśli Twoje dziecko poniżej 13 lat
 ma konto, najszybciej usuniesz je w aplikacji na jego urządzeniu: Konto → Usuń konto. Możesz też do nas
 napisać. Konto usuwamy tylko wtedy, gdy żądanie zostanie potwierdzone z adresu e-mail przypisanego
 do konta, bo usunięcie konta usuwa też każdą listę, której to konto jest jedynym właścicielem, dla

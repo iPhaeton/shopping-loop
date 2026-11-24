@@ -69,6 +69,39 @@ owner's legitimate interest in delivering the invitation the owner chose to send
 GDPR). For opt-outs and the limit records, our legitimate interest in preventing unwanted email
 (Art. 6(1)(f) GDPR).
 
+**What you send to the AI assistant, if you turn it on.** The assistant answers questions about
+your lists and makes changes you ask for. It is off until you turn it on. It always sends your
+messages to Anthropic, a US company. It also sends list names, item titles, and people's names and
+email addresses, including what other members typed, but only when it must read them to answer
+you.
+With each message, the app also sends the conversation so far, the time and your time zone, the
+app's language, which screen is open, your role on the list you have open, and your theme and sort
+settings. The model that talks to you sees placeholders in place of names and titles. A second
+model, which can't change anything, reads them only when the answer depends on them.
+
+**Other people's data in the assistant.** What the assistant reads for you can include items that
+other members typed on a list you share, and other people's names and email addresses. It is sent
+only because you asked the assistant something that needs it.
+
+We keep no conversation. It stays on your device, as described under "Data stored on your device".
+
+Legal basis: for your own data, your consent, which you give in the app and can withdraw at any
+time on the Account screen (Art. 6(1)(a) GDPR). For other people's data sent because you asked,
+our and your legitimate interest in providing the feature you used (Art. 6(1)(f) GDPR).
+
+**Your choice about the assistant.** We keep with your account whether you turned the assistant
+on, which version of its explanation you agreed to, and when.
+
+Legal basis: our legal obligation to be able to show that you consented (Art. 6(1)(c) and
+Art. 7(1) GDPR).
+
+**The assistant's usage counter.** For each account and day, we count the messages you sent to the
+assistant, the calls it made to the model, the amount of text processed (in tokens) and what it
+cost. It holds no message text. We use it to enforce the assistant's daily limit.
+
+Legal basis: our legitimate interest in keeping the service's costs within bounds (Art. 6(1)(f)
+GDPR).
+
 **An Apple sign-in token, if you sign in with Apple.** We keep the token Apple issues so that,
 when you delete your account, we can tell Apple to remove ShoppingLoop's access to your Apple ID.
 
@@ -80,7 +113,8 @@ once.
 
 **Sign-in history.** Our sign-in system keeps a record each time you sign up, ask for a sign-in
 code, sign in, sign out or connect a Google or Apple account, each time the details stored with
-your account change (such as the app's language), and each time the app renews your sign-in, which
+your account change (such as the app's language, or turning the AI assistant on or off), and each
+time the app renews your sign-in, which
 happens about once an hour while you use it. Each record holds your email address, your IP address
 and the time. It may also hold the name Google or Apple gave us and, for a connected account, your
 account ID at Google or Apple. We use it to look into suspicious sign-ins and misuse of accounts.
@@ -116,12 +150,15 @@ it does this on the device.
 - **When you invite someone by email address**, the email we send them shows your display name. It
   never shows the list's name.
 - **People on a list with you** see the list's contents and everyone's display name, email
-  address and role.
+  address and role. If one of them uses the AI assistant, what it reads for them can include the
+  items you added, your display name and your email address, and goes to Anthropic.
 - **Service providers** that process data for us under data processing agreements:
   - **Supabase**: the database, sign-in and live sync. Your account and lists are stored in
     Ireland (EU).
   - **Resend**: sends sign-in code emails, invitation emails and our replies to support email.
   - **Cloudflare**: hosts this website and forwards email sent to support@shopping-loop.com.
+  - **Anthropic**: runs the AI assistant's models, if you or someone on your list uses it.
+    Anthropic doesn't use this data to train its models.
 - **Independent controllers**, which use your data under their own privacy policies:
   - **Apple**: the App Store and Sign in with Apple, if you use it.
   - **Google**: Sign in with Google, if you use it, and Gmail, where email sent to
@@ -130,8 +167,10 @@ it does this on the device.
 
 ## Transfers outside the European Economic Area
 
-Resend, Cloudflare and Google are US companies. Supabase is too, but it stores your account and
-lists in the EU. Not every country outside the European Economic Area (EEA) protects personal data
+Resend, Cloudflare, Google and Anthropic are US companies. Supabase is too, but it stores your
+account and lists in the EU. Anthropic stores what the AI assistant sends in the USA, and its
+models may run in other countries too, wherever Anthropic has capacity. Not every country outside
+the European Economic Area (EEA) protects personal data
 as strongly as EU law does, so the GDPR allows data to go there only with an extra safeguard. We
 rely on one of two:
 
@@ -141,7 +180,8 @@ rely on one of two:
 - **Standard Contractual Clauses.** These are model contract terms written by the European
   Commission, in which a provider promises to protect your data to EU standards. They are built
   into our providers' data processing agreements. The text is published on
-  [EUR-Lex](https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32021D0914).
+  [EUR-Lex](https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32021D0914). Anthropic
+  isn't certified under the Data Privacy Framework, so for Anthropic we rely on these.
 
 To see the safeguard that covers a particular provider, write to support@shopping-loop.com and we
 will send you a copy.
@@ -160,15 +200,23 @@ will send you a copy.
 - **Opt-outs from invitation emails:** kept for good, as a hash of the address, so that the opt-out
   keeps working.
 - **Blocks:** until you unblock the person or delete your account.
+- **Your conversations with the AI assistant:** we don't keep them.
+- **Your choice about the assistant:** until you turn the assistant off or delete your account.
+- **The assistant's usage counter:** 90 days. Each day's count is erased 90 days later.
+- **What the assistant sent to Anthropic:** Anthropic deletes it within 30 days. If Anthropic's
+  automated systems flag a message as breaking its usage policy, Anthropic may keep it for up to
+  2 years, and its safety scores for up to 7 years. It may also keep data longer when the law
+  requires it.
 - **When you delete your account:** your account, email address, display name and sessions are
-  deleted at once, along with every invitation and notification you sent or received and every
-  block you made. Every list you are the only owner of is also deleted, including shared ones, so
-  their other members lose them too. Lists with another owner stay with that owner. Items you
-  added to other people's lists stay in those lists, because they belong to the list, not to you.
-  If you signed in with Apple, we revoke the Apple token first, then delete it. The records listed
-  below keep their own periods and aren't deleted with your account: the sign-in history,
-  technical logs, the limit records for invitation emails (no longer linked to your account), email
-  records, backups and support email.
+  deleted at once, along with every invitation and notification you sent or received, every
+  block you made, your choice about the AI assistant and its usage counter. Every list you are
+  the only owner of is also deleted, including shared ones, so their other members lose them too.
+  Lists with another owner stay with that owner. Items you added to other people's lists stay in
+  those lists, because they belong to the list, not to you. If you signed in with Apple, we revoke
+  the Apple token first, then delete it. The records listed below keep their own periods and
+  aren't deleted with your account: the sign-in history, technical logs, the limit records for
+  invitation emails (no longer linked to your account), email records, backups and support email.
+  What the AI assistant sent to Anthropic also keeps Anthropic's period, given above.
 - **Sign-in sessions:** until you sign out on that device, sign out of all devices, or delete your
   account.
 - **Sign-in history:** 12 months. Each record is erased 12 months after it's made. It isn't
@@ -195,6 +243,10 @@ and theme settings.
 - **Deleting your account** removes all of it.
 - **Deleting the app** removes all of it too.
 
+Your conversation with the AI assistant is kept only in the app's memory while the app is open,
+and is never written to your device's storage. It is gone when you close the app, sign out, start
+a new chat or turn the assistant off.
+
 ## Your rights
 
 You have the right to:
@@ -205,6 +257,10 @@ You have the right to:
 - **erase** it. In the app, go to Account → Delete account, or write to us;
 - **restrict** how we use it;
 - **object** to uses based on our legitimate interest;
+- **withdraw your consent** where we rely on it, which today means the AI assistant: turn it off on
+  the Account screen. From then on, nothing more is sent. It can't recall what was already sent:
+  Anthropic deletes that as described under "How long we keep data". Withdrawing doesn't make
+  unlawful what was done before;
 - **data portability**: to receive the data you gave us in a common, machine-readable format;
 - **complain to a supervisory authority**: in Poland, the President of the Personal Data
   Protection Office (Prezes Urzędu Ochrony Danych Osobowych, ul. Stawki 2, 00-193 Warszawa,
@@ -218,9 +274,23 @@ email addresses. We answer within one month.
 
 We make no decisions about you by automated means alone, and we don't profile you.
 
+## The AI assistant
+
+- **It is an AI**, not a person. Its answers and actions can be wrong, so check what it does.
+- **It acts only as you could yourself.** It works with your account's permissions: it can't see
+  lists you aren't on, or do anything your role on a list doesn't allow.
+- **It asks you first** before anything that reaches other people, such as inviting someone,
+  changing someone's role or removing a member. It also asks before a change that rests on names
+  or text the second model read, since text other people typed could try to steer it. It shows
+  what it will do, and does it only when you confirm.
+- **It has a daily limit**, which resets at midnight UTC.
+- Anthropic doesn't use what the assistant sends to train its models.
+
 ## Children
 
-ShoppingLoop is not meant for children under 13. If your child under 13 has an account, the
+ShoppingLoop is not meant for children under 13. The same age limit applies to the AI assistant.
+If you are under 16, ask a parent or guardian before you turn on the assistant. If your child
+under 13 has an account, the
 quickest way to remove it is in the app on their device: Account → Delete account. You can also
 write to us. We delete an account only when the request is confirmed from the account's email
 address, because deleting an account also deletes every list it alone owns, for everyone on that

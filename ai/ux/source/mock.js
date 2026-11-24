@@ -1185,7 +1185,7 @@ function VoiceNote({ text, settings }) {
 const CONSENT_TITLE = 'Turn on the AI assistant?';
 const CONSENT_LINES = [
   'The assistant is an AI. It can make mistakes, so check what it does.',
-  "It always sends your messages to Anthropic, in the USA. It also sends list names, item titles, and people's names and email addresses, including what other members typed, but only when it must read them to answer you.",
+  "It always sends your messages to Anthropic, a US company. It also sends list names, item titles, and people's names and email addresses, including what other members typed, but only when it must read them to answer you.",
   "There's a daily limit on how much you can use it.",
   'You can turn it off any time in Account.',
 ];

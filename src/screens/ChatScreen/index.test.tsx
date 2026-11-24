@@ -221,7 +221,7 @@ describe('consent', () => {
     // Step 7c's wording: messages always, names and addresses only when the assistant must read them.
     expect(
       screen.getByText(
-        "It always sends your messages to Anthropic, in the USA. It also sends list names, item titles, and people's names and email addresses, including what other members typed, but only when it must read them to answer you."
+        "It always sends your messages to Anthropic, a US company. It also sends list names, item titles, and people's names and email addresses, including what other members typed, but only when it must read them to answer you."
       )
     ).toBeOnTheScreen();
     expect(screen.getByRole('link', { name: 'Privacy Policy' })).toBeOnTheScreen();

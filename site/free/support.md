@@ -84,6 +84,44 @@ owner first.
 
 Yes. Your changes are saved on the phone and sent as soon as you're back online.
 
+### What is the AI assistant, and what can it do?
+
+The assistant is an AI inside ShoppingLoop. Tell it what you want in your own words, and it does
+most of what you can do by tapping: finding, adding, checking off, renaming and deleting items,
+creating and renaming lists, inviting people and answering invitations, and changing the theme and
+sorting. It can't change your display name, sign you out or delete your account: do those under
+**Account**. To start, tap the chat button on any screen and turn the assistant on. Its answers
+can be wrong, so check what it does.
+
+### What does it send, and to whom?
+
+It always sends your messages to Anthropic, which runs its AI models. It also sends list names,
+item titles, and people's names and email addresses, including what other members typed, but only
+when it must read them to answer you. We keep no conversation: it stays in the app's memory and is
+gone when you close the app. The [Privacy Policy](/privacy#what-we-collect-and-why) has the
+details, including how long Anthropic keeps what it receives.
+
+### How do I turn the assistant off?
+
+Tap **Account**, then the **AI assistant** switch. Turning it off clears the chat, and nothing more
+is sent. To use it again, turn it back on and agree again.
+
+### Why did the assistant stop answering today?
+
+Each account can use the assistant only so much per day. When you reach the limit, the assistant
+tells you when it will work again: the limit resets at midnight UTC, and the app shows that time in
+your own time zone. If it asks you to start a new chat instead, tap **New chat**. A chat that has
+grown very long, or one started before an update, can't go on.
+
+### The assistant did something I didn't want. How do I undo it?
+
+- **Deleted lists or items** are in the bin. Turn on **Show deleted** and restore them, or ask the
+  assistant to restore them. They stay there for 30 days.
+- **Anything else:** ask the assistant to undo it, or change it back yourself.
+- **Changes that reach other people,** such as inviting someone, changing someone's role or
+  removing a member, never happen on the assistant's word alone. It shows what it will do and
+  waits for you to confirm.
+
 ## Report a problem or illegal content
 
 To report abuse or illegal content, write to support@shopping-loop.com. The

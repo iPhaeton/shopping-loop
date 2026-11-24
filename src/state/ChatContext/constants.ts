@@ -4,9 +4,11 @@ export const OUTBOX_WAIT_MS = 5000;
 /**
  * The consent this app asks for (D9). A new wording is a new version, asked again: version 2 is task
  * 36 step 7c's, which names email addresses and says names are sent only when the assistant must read
- * them (the owner, 2026-11-12). The server takes any version from 1, so only this app asks again.
+ * them (the owner, 2026-11-12). Version 3 is step 8's: "to Anthropic, a US company" in place of "in
+ * the USA", since the model may run in other countries (`inference_geo` is left at `global`; the
+ * owner, 2026-11-24). The server takes any version from 1, so only this app asks again.
  */
-export const CONSENT_VERSION = 2;
+export const CONSENT_VERSION = 3;
 
 /**
  * The tools that change nothing: the reads, the quarantined model's question (step 7b) and the

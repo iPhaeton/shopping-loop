@@ -5,9 +5,9 @@ type: convention
 status: current
 tags: [site, privacy, terms, support, markdown]
 sources: [ai/tasks/31-website/implementation-log-step-1.md, ai/tasks/32-in-app-links/implementation-log-step-1.md, ai/tasks/47-invite-by-email/implementation-log-step-5.md]
-last_verified: 2026-11-23
+last_verified: 2026-11-24
 verify: ! grep -qE '^\*\*[^*]+\?\*\*[[:space:]]*$' site/free/*.md site/free/pl/*.md && awk 'FNR==1{p=""} /^(Legal basis|Podstawa prawna|Email|E-mail):/ && p!="" {bad=1} {p=$0} END{exit bad}' site/free/*.md site/free/pl/*.md && test ! -e site/free/pl/support.md && grep -q "'Pomoc (po angielsku)'" scripts/site/render.mjs && ! awk '/^h1 \+ p \{/,/\}/' scripts/site/style.css | grep -q 'color' && grep -qF '<link rel="icon" type="image/png" href="/favicon.png">' scripts/site/render.mjs && ! grep -qE 'rel="icon"[^>]*svg' scripts/site/render.mjs && grep -A3 '^\.app-icon {' scripts/site/style.css | grep -q 'border-radius' && test "$(find site/free -mindepth 1 -type d)" = site/free/pl && test -e site/free/pl/privacy.md && test -e site/free/pl/terms.md && test -e site/free/privacy.md && test -e site/free/terms.md && test -e site/free/support.md && grep -qF "return locale === 'pl' && page !== 'support' ? " src/lib/siteLinks/index.ts && grep -qF '/pl/${page}` : `${SITE}/${page}`;' src/lib/siteLinks/index.ts && grep -q "export type SitePage = 'privacy' | 'terms' | 'support';" src/lib/siteLinks/types.ts && ! grep -q expo-web-browser package.json && grep -q "for (const locale of LOCALES) expect(privacyUrl(locale)).toBe(siteUrl('privacy', locale));" scripts/email/render.test.ts
-related: [support-address-and-mail-domains, app-icon-pngs-are-rendered-by-hand, scope-boundaries]
+related: [anthropic-is-the-chats-processor, support-address-and-mail-domains, app-icon-pngs-are-rendered-by-hand, scope-boundaries]
 ---
 
 The website (privacy, terms, support, a home page and a 404) is the markdown under
