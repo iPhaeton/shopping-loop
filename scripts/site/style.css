@@ -158,3 +158,20 @@ footer p {
 .home h1 + p {
   font-size: 1.15rem;
 }
+
+/*
+ * Apple's App Store badge, the black one Apple prefers: its grey rim carries it on the night
+ * background too. Apple asks for at least 40px of height on screen and clear space of a quarter of
+ * the height around it.
+ */
+img[src="/app-store-badge.svg"] {
+  display: block;
+  width: auto;
+  height: 48px;
+  margin: 16px 0 6px;
+}
+
+/* Apple's trademark credit line, under the home page's footer links. */
+footer .credit {
+  font-size: 0.8rem;
+}

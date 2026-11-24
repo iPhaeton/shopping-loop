@@ -1,4 +1,17 @@
-import { checkLinks, findTodos, footerLinks, langOf, layout, renderPage, slug, urlPathOf } from './render.mjs';
+import {
+  APP_STORE_ID,
+  APPLE_CREDIT,
+  checkLinks,
+  findTodos,
+  footerLinks,
+  langOf,
+  layout,
+  renderPage,
+  sitemap,
+  slug,
+  translationsOf,
+  urlPathOf,
+} from './render.mjs';
 
 /**
  * What `scripts/build-site.mjs` writes to shopping-loop.com. The pages link to each other's headings
@@ -74,6 +87,19 @@ describe('renderPage', () => {
     expect(links).toEqual(['/terms#6-reporting-illegal-content', '/pl/privacy#dane-na-urz%C4%85dzeniu']);
   });
 
+  it('takes the lead from the first paragraph, as plain text', () => {
+    expect(renderPage('# ShoppingLoop\n\nLists you **share**.\n\n- An item\n\nMore.\n').lead).toBe('Lists you share.');
+    expect(renderPage('# Only a heading\n').lead).toBe('');
+  });
+
+  it('renders an image link, as the home page writes its App Store badge', () => {
+    const { html, links } = renderPage('[![Download on the App Store](/app-store-badge.svg)](https://apps.apple.com/app/id6818991409)\n');
+    expect(html).toBe(
+      '<p><a href="https://apps.apple.com/app/id6818991409"><img src="/app-store-badge.svg" alt="Download on the App Store"></a></p>\n',
+    );
+    expect(links).toEqual([]);
+  });
+
   it('marks placeholders only in a draft', () => {
     const markdown = 'Last updated: [[TODO: publication date]]\n';
     expect(renderPage(markdown).html).not.toContain('<mark>');
@@ -119,8 +145,128 @@ describe('layout', () => {
   });
 
   it('loads nothing from another domain', () => {
-    const html = layout({ body: '<p>x</p>', title: 'Support', lang: 'en', path: '/support' });
-    expect(html).not.toMatch(/(src|href)="(https?:)?\/\//);
+    // The canonical and hreflang links must be full addresses, so the site's own is the one allowed.
+    const foreign = (html: string) =>
+      [...html.matchAll(/(?:src|href)="((?:https?:)?\/\/[^"]*)"/g)]
+        .map(([, url]) => url)
+        .filter((url) => !url.startsWith('https://shopping-loop.com/'));
+    const terms = layout({
+      body: '<p>x</p>',
+      title: 'Terms',
+      lang: 'en',
+      path: '/terms',
+      translations: [
+        { lang: 'en', path: '/terms' },
+        { lang: 'pl', path: '/pl/terms' },
+      ],
+    });
+    expect(foreign(terms)).toEqual([]);
+    const home = layout({ body: '<p>x</p>', title: 'ShoppingLoop', lang: 'en', path: '/', lead: 'Lists.' });
+    expect(foreign(home)).toEqual([]);
+    expect(foreign('<img src="//cdn.example/a.png"><a href="https://shopping-loop.com.evil.example/">')).toEqual([
+      '//cdn.example/a.png',
+      'https://shopping-loop.com.evil.example/',
+    ]);
+  });
+
+  it('names its own address as the one to index, on every page but the not-found page', () => {
+    expect(layout({ body: '<p>x</p>', title: 'ShoppingLoop', lang: 'en', path: '/', lead: 'Lists.' })).toContain(
+      '<link rel="canonical" href="https://shopping-loop.com/">',
+    );
+    expect(layout({ body: '<p>x</p>', title: 'Support', lang: 'en', path: '/support' })).toContain(
+      '<link rel="canonical" href="https://shopping-loop.com/support">',
+    );
+    const notFound = layout({ body: '<p>x</p>', title: 'Page not found', lang: 'en', path: '/404' });
+    expect(notFound).not.toContain('rel="canonical"');
+    expect(notFound).not.toContain('hreflang');
+  });
+
+  it('points a translated page at each of its languages, English the default', () => {
+    const translations = [
+      { lang: 'en', path: '/privacy' },
+      { lang: 'pl', path: '/pl/privacy' },
+    ];
+    const links = [
+      '  <link rel="alternate" hreflang="en" href="https://shopping-loop.com/privacy">',
+      '  <link rel="alternate" hreflang="pl" href="https://shopping-loop.com/pl/privacy">',
+      '  <link rel="alternate" hreflang="x-default" href="https://shopping-loop.com/privacy">',
+    ].join('\n');
+    const polish = layout({ body: '<p>x</p>', title: 'Polityka prywatności', lang: 'pl', path: '/pl/privacy', translations });
+    expect(polish).toContain(`<link rel="canonical" href="https://shopping-loop.com/pl/privacy">\n${links}\n`);
+    expect(layout({ body: '<p>x</p>', title: 'Privacy Policy', lang: 'en', path: '/privacy', translations })).toContain(links);
+    expect(layout({ body: '<p>x</p>', title: 'Support', lang: 'en', path: '/support' })).not.toContain('hreflang');
+  });
+
+  it("puts Safari's App Store banner on every page", () => {
+    for (const path of ['/', '/support', '/pl/privacy']) {
+      const html = layout({ body: '<p>x</p>', title: 'x', lang: path.startsWith('/pl') ? 'pl' : 'en', path, lead: 'Lists.' });
+      expect(html).toContain(`<meta name="apple-itunes-app" content="app-id=${APP_STORE_ID}">`);
+    }
+  });
+
+  it('describes the home page alone, from its lead, for search and link previews', () => {
+    const home = layout({ body: '<p>x</p>', title: 'ShoppingLoop', lang: 'en', path: '/', lead: 'Lists you "share" & sync.' });
+    expect(home).toContain('<meta name="description" content="Lists you &quot;share&quot; &amp; sync.">');
+    expect(home).toContain('<meta property="og:description" content="Lists you &quot;share&quot; &amp; sync.">');
+    expect(home).toContain('<meta property="og:image" content="https://shopping-loop.com/og-image.png">');
+    const support = layout({ body: '<p>x</p>', title: 'Support', lang: 'en', path: '/support', lead: 'Help.' });
+    expect(support).not.toContain('name="description"');
+    expect(support).not.toContain('og:');
+  });
+
+  it("credits Apple's trademarks once, on the home page that shows the badge", () => {
+    const home = layout({ body: '<p>x</p>', title: 'ShoppingLoop', lang: 'en', path: '/', lead: 'Lists.' });
+    expect(home).toContain(`<p class="credit">${APPLE_CREDIT}</p>`);
+    expect(layout({ body: '<p>x</p>', title: 'Terms', lang: 'en', path: '/terms' })).not.toContain('Apple Inc.');
+  });
+});
+
+describe('translationsOf', () => {
+  it('pairs pages that differ only by the language folder, English first, and leaves single pages out', () => {
+    const translations = translationsOf([
+      { path: '/404', lang: 'en' },
+      { path: '/', lang: 'en' },
+      { path: '/pl/privacy', lang: 'pl' },
+      { path: '/pl/terms', lang: 'pl' },
+      { path: '/privacy', lang: 'en' },
+      { path: '/support', lang: 'en' },
+      { path: '/terms', lang: 'en' },
+    ]);
+    const privacy = [
+      { lang: 'en', path: '/privacy' },
+      { lang: 'pl', path: '/pl/privacy' },
+    ];
+    expect([...translations.keys()].sort()).toEqual(['/pl/privacy', '/pl/terms', '/privacy', '/terms']);
+    expect(translations.get('/privacy')).toEqual(privacy);
+    expect(translations.get('/pl/privacy')).toEqual(privacy);
+    expect(translations.get('/pl/terms')).toEqual([
+      { lang: 'en', path: '/terms' },
+      { lang: 'pl', path: '/pl/terms' },
+    ]);
+  });
+
+  it('pairs a translated home page with the home page', () => {
+    const translations = translationsOf([
+      { path: '/', lang: 'en' },
+      { path: '/pl/', lang: 'pl' },
+    ]);
+    expect(translations.get('/pl/')).toEqual([
+      { lang: 'en', path: '/' },
+      { lang: 'pl', path: '/pl/' },
+    ]);
+  });
+});
+
+describe('sitemap', () => {
+  it('lists every page by its full address, but the not-found page', () => {
+    expect(sitemap(['/404', '/', '/pl/terms', '/support'])).toBe(
+      '<?xml version="1.0" encoding="UTF-8"?>\n' +
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
+        '  <url><loc>https://shopping-loop.com/</loc></url>\n' +
+        '  <url><loc>https://shopping-loop.com/pl/terms</loc></url>\n' +
+        '  <url><loc>https://shopping-loop.com/support</loc></url>\n' +
+        '</urlset>\n',
+    );
   });
 });
 

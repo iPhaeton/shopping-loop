@@ -15,7 +15,7 @@ import { serverMessage } from '../serverMessages';
 import { SESSION_REVOKED_MESSAGE } from '../serverMessages/constants';
 import { supabase } from '../supabase';
 import { ITEM_COLUMNS, LIST_PAGE_SIZE, MAX_ROWS, MEMBERSHIP_COLUMNS, PAGE_SIZE } from './constants';
-import type { Failure, ItemRow, MembershipRow, Result, Verdict } from './types';
+import type { Failure, FunctionFailure, ItemRow, MembershipRow, Result, Verdict } from './types';
 
 /**
  * Every read and write of list data, and the only place that knows the database's column names —
@@ -375,6 +375,29 @@ export function resultFor(error: Failure, status: number): Result {
     // The raw text, never `error` above: a translated message would not match.
     sessionRevoked: error.code === '42501' && error.message === SESSION_REVOKED_MESSAGE,
   };
+}
+
+/**
+ * `resultFor` for an Edge Function's failure, shared by `deleteAccountWithApple` and `inviteByEmail`.
+ *
+ * The functions' own failures are 4xx with the sentence to show, so they are `permanent`, and
+ * `serverMessage` shows that sentence from the catalog by its `code`; an RPC's status and words that
+ * a function passes back arrive unchanged, so a revoked session still sets `sessionRevoked`. A
+ * request that never got an answer is status 0, so `retryable`, the same as an offline RPC.
+ */
+export async function functionResult(error: FunctionFailure): Promise<Result> {
+  // Told apart by name, since only `supabase.ts` may import supabase-js's classes at runtime. Only an
+  // HTTP error carries the function's answer, as a `Response`; a fetch or relay error has none.
+  if (error.name !== 'FunctionsHttpError') return resultFor({ message: error.message }, 0);
+  const response = error.context as Response;
+  const body = await response.json().catch(() => ({}));
+  return resultFor(
+    {
+      message: typeof body.message === 'string' ? body.message : error.message,
+      code: typeof body.code === 'string' ? body.code : null,
+    },
+    response.status
+  );
 }
 
 /**

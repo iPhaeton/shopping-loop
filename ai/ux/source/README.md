@@ -1,10 +1,11 @@
 # Mockup harness
 
 Draws the PNGs in `ai/ux/primary/` from the app's own tokens, fonts and component geometry: Lists and List detail since
-task 24 step 1, Account and Sign in since task 25 step 1, Apple's sign-in button since task 26 step 1, and Sharing,
-Notifications and Blocked people since task 28 step 2, and the AI chat (Chat, its consent sheet, the floating chat
-button, Account's assistant card) since task 36 step 2, and the chat's Microphone since task 46 step 1. Task 20 step 6's harness for the Sharing mockups was lost, which
-is why this one lives in the repo; Sharing was ported back from `SharingScreen.tsx` and calibrated (below). The
+task 24 step 1, Account and Sign in since task 25 step 1, Apple's sign-in button since task 26 step 1, Sharing,
+Notifications and Blocked people since task 28 step 2, the AI chat (Chat, its consent sheet, the floating chat button,
+Account's assistant card) since task 36 step 2, the chat's Microphone since task 46 step 1, and Sharing's invitations
+by email address since task 47 step 2. Task 20 step 6's harness for the Sharing mockups was lost, which is why this one
+lives in the repo; Sharing was ported back from `SharingScreen.tsx` and calibrated (below). The
 `sharing-screen-*` mockups the lost harness drew are not re-rendered from this one. Change a mockup by editing a scene and
 re-rendering, never by hand-editing a PNG.
 
@@ -31,7 +32,7 @@ ai/ux/source/render.sh <out-dir> <scene>...     # e.g. render.sh /tmp/m lists-sc
 | file | what |
 |---|---|
 | `mock.html` | `@font-face` for Nunito Sans 400/500/600 and Source Serif 4 400; `.v` = React Native's View defaults (flex column, `border-box`, no shrink) |
-| `mock.js` | the components (`Sky`, `ScreenSky`, `Horizon`, `Hillside`, `HorizonFooter`, `Landscape`, `SkyFill`, `Band`, `ListRow`, `ItemRow`, `AddBar`, `PillButton` (sm/md/lg; outline, filled, danger; tone danger; `ellipsis`), `IconButton` (`dot`, `disabled`), `SegmentedPicker` (regular/compact/small; card/surface track), `Card`, `TextField`, `ScreenHeader` (an optional element opposite Back), `ErrorBanner`, toggle, `EmptyState`, search field, sort buttons, coverage line, the Google G, `AppleButton`, `Avatar` (with the unread dot), `Spinner` (iOS's medium `ActivityIndicator`), Sharing's role `Badge` and half-width confirm, `NotificationCard`, `BlockedCard`, status bar, home indicator; task 36: `ChatButton` (the floating chat button), `Keyboard` (iOS's letter keyboard), `Switch` (Toggle's switch alone), `HillEdge`, `ChatEntry`, `Composer`, `ConsentSheet`; step 7c: `ChooseCard`, `RowsBox`; task 46: `VoiceNote`), eight screens, `Framed` (Account's frame, shared by Notifications and Blocked people), and `SCENES`. Glyphs in `ICON`, `bell`, `person`, `chat`, `sparkle` (the chat's unpicked alternative), `stop`, `arrowRight` (a rename on a card), `mic` and `wave` (the Microphone at rest and listening, task 46) among them; a glyph may fill with its own colour through `CURRENT` |
+| `mock.js` | the components (`Sky`, `ScreenSky`, `Horizon`, `Hillside`, `HorizonFooter`, `Landscape`, `SkyFill`, `Band`, `ListRow`, `ItemRow`, `AddBar`, `PillButton` (sm/md/lg; outline, filled, danger; tone danger; `ellipsis`), `IconButton` (`dot`, `disabled`), `SegmentedPicker` (regular/compact/small; card/surface track), `Card`, `TextField`, `ScreenHeader` (an optional element opposite Back), `ErrorBanner`, toggle, `EmptyState`, search field, sort buttons, coverage line, the Google G, `AppleButton`, `Avatar` (with the unread dot), `AddressStand` (an invited address's stand-in: the envelope on the address's hashed band, task 47), `Spinner` (iOS's medium `ActivityIndicator`), Sharing's role `Badge` and half-width confirm, `Notice` (`ErrorBanner`'s frame without the error colour, task 47), `NotificationCard`, `BlockedCard`, status bar, home indicator; task 36: `ChatButton` (the floating chat button), `Keyboard` (iOS's letter keyboard), `Switch` (Toggle's switch alone), `HillEdge`, `ChatEntry`, `Composer`, `ConsentSheet`; step 7c: `ChooseCard`, `RowsBox`; task 46: `VoiceNote`), eight screens, `Framed` (Account's frame, shared by Notifications and Blocked people), and `SCENES`. Glyphs in `ICON`, `bell`, `person`, `chat`, `sparkle` (the chat's unpicked alternative), `stop`, `arrowRight` (a rename on a card), `mic` and `wave` (the Microphone at rest and listening, task 46) and `envelope` (task 47) among them; a glyph may fill with its own colour through `CURRENT`. `AddBar` draws a `value` on one line, its end showing when it is too long, as a focused field scrolls to the caret |
 | `tokens.mjs` | writes `tokens.json`: both palettes plus `bandList` = `bandAt(palette, 0..63)` and `landHint` (SharingScreen's hint colour on band 0, by the app's `contrastRatio`) |
 | `render.sh` | the export above |
 | `offsets.py` | calibration: best (dx, dy) per region between a render and a simulator shot |
@@ -43,14 +44,17 @@ sentence with its line count, every pill's label width against its room, Apple's
 hidden-email sentence (each with its line count and widest line against its room), each site link (rect and
 left–right) and HorizonFooter's rect, the content height, the scroll, and the safe area's bottom. Notifications,
 Blocked people and Sharing report each card, each notification sentence and blocked name with its line count, the confirm, the section headings, every pill's label against its room, the spinner and
-the content height. Chat reports the title's glyph extent, `New chat`, the conversation's region and height, the
-composer and its line count, the user bubbles, the keyboard, the consent sheet and its lines, every pill, (step 6)
-each card, its names against their room and its note's lines, and (step 7c) each rows box (`boxes`: its rect, its
-rows' height against `BOX_MAX`, whether it scrolls), each text that wraps in full on a card (`wrapped`: text and
-lines), each choose card row's lines (`choices`), and (task 46) the Microphone's rect (`mic`) and a voice note's
-lines against its room (`voiceNote`). Any scene
-with `chat` adds `fab`: the chat button's rect (left, top, right, bottom) and what it covers (pills, round buttons,
-text); Account's adds the assistant sentence's lines. Read the title with `chrome-headless-shell --dump-dom`.
+the content height; Sharing also each address (`addresses`: lines, widest line against its room), the hints under address
+rows, the pinned banner or note, the suggestion card, and each invited card's badge and × as [from the card's right, from
+its top] (`controls`); since the address cue, the no-match line (`noMatch`: lines, widest line against its room) and the
+empty bar's placeholder (`placeholder`: width against its room). Chat reports the title's glyph extent, `New chat`, the
+conversation's region and height, the composer and its line count, the user bubbles, the keyboard, the consent sheet and
+its lines, every pill, (step 6) each card, its names against their room and its note's lines, (step 7c) each rows box
+(`boxes`: its rect, its rows' height against `BOX_MAX`, whether it scrolls), each text that wraps in full on a card
+(`wrapped`: text and lines) and each choose card row's lines (`choices`), and (task 46) the Microphone's rect (`mic`)
+and a voice note's lines against its room (`voiceNote`). Any scene with `chat` adds `fab`: the chat button's rect (left,
+top, right, bottom) and what it covers (pills, round buttons, text); Account's adds the assistant sentence's lines. Read
+the title with `chrome-headless-shell --dump-dom`.
 
 A scene is a plain object, keyed by `screen`:
 
@@ -73,7 +77,15 @@ A scene is a plain object, keyed by `screen`:
   its loaded page. No items: the empty state.
 - `blocked`: `people` (`{ name }`), `more`, `end`.
 - `sharing`: `manageable` (an owner's view, the default), `button` (the bar's: `Share` before task 28, `Invite` after),
-  `members` (`{ name, role, you, band }`), `invited` (`{ name, role, age, band }`, the Invited section).
+  `members` (`{ name, role, you, band }`), `invited` (`{ name, role, age, band }`, the Invited section). Task 47: `query`
+  (the bar's text); `suggestions`, `UserAutocomplete`'s card under the bar (`{ email }` the address row, first; `{ name }`
+  a person); `selected` (`{ role }`: `Invite` live and the invite role picker in `Hillside`); `error` (a refusal) or
+  `note` (the daily-cap note), pinned above the header as the app pins its banner; `end` (scrolled to the end) or
+  `scrollTo` (until that heading rests 11 under the hill), the header staying while the body slides under it. An
+  `invited` entry with `email` instead of `name` is an address row; `hint` puts the 3-day hint under its card, and
+  `confirm` opens its withdraw confirm. The address cue (task 47, after step 2): `placeholder`, the bar's (`Name or
+  email` in every task 47 scene, through `SHARING`; the default stays `Start typing a name`, so older scenes re-render
+  unchanged); `noMatch`, the card holding only the no-match line, as a name search that found nobody leaves it.
 - `chat` on `lists`, `detail`, `sharing`, `account`, `notifications` and `blocked` (task 36): the floating chat button,
   `true` with the bubble, `'alt'` with the sparkle (`check-chat-glyph-alt`). Off by default, so every older scene
   renders as before. Account's `assistant` (`'on'`/`'off'`) adds the assistant's card after Appearance.
@@ -157,5 +169,7 @@ measured off task 24 step 3's shots, and again off task 20 step 6's: Back's top 
 - Desktop Chrome's `--headless=new --screenshot` hangs after the first shot and leaves processes behind. Use the
   headless shell, one process per shot.
 - macOS has no `timeout`; a script that calls it silently does nothing.
+- A syntax error in `mock.js` leaves the page blank: `render.sh` still prints the PNG paths, then exits 1 with no fit report.
+  Run `node --check ai/ux/source/mock.js` first.
 - The style serializer appends `px` to numbers except `opacity`, `flex`, `zIndex` and `fontWeight` (`UNITLESS`). Add any
   new unitless property there.

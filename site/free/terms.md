@@ -1,6 +1,6 @@
 # Terms of Use
 
-ShoppingLoop · Last updated: 18.10.2026
+ShoppingLoop · Last updated: [[TODO: publication date]]
 
 Polska wersja: [Regulamin](/pl/terms)
 
@@ -25,16 +25,17 @@ with. With an account, you can:
 
 - create lists, and add, check off, rename and delete items;
 - restore deleted lists and items from the bin for 30 days, after which they are erased;
-- invite other ShoppingLoop users to a list by their display name, as a Reader (can view), a
-  Writer (can also change items) or an Owner (can also rename and delete the list and decide who
-  is on it);
+- invite other ShoppingLoop users to a list by their display name, or anyone by their email
+  address, as a Reader (can view), a Writer (can also change items) or an Owner (can also rename
+  and delete the list and decide who is on it);
 - keep working without an internet connection. Your changes are saved on the device and sent
   when the connection returns.
 
 The app is available in 20 languages and follows your device's language.
 
 **Limits.** You can own up to 100 lists, be on up to 1,000 lists in total, and keep up to 1,000
-items in a list. Lists and items in the bin don't count toward these limits.
+items in a list. Lists and items in the bin don't count toward these limits. You can invite up to
+10 email addresses a day.
 
 **Price.** The service is free. There is nothing to buy in the app, and it shows no ads. If we
 ever add optional paid features, we will first change these terms as section 11 describes.
@@ -51,7 +52,7 @@ These terms cover the account and sync service the app connects to.
 
 ## 4. Your account
 
-- You must be at least 16 years old to create an account.
+- You must be at least 13 years old to create an account.
 - You sign in with a one-time code sent to your email, or with Google or Apple. Keep your email
   and those accounts secure. Never give your sign-in code to anyone. We will never ask for it.
 - You choose a display name after your first sign-in. It must have at least 3 characters and must

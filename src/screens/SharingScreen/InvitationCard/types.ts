@@ -2,7 +2,7 @@ import type { Result } from '../../../lib/listsApi/types';
 import type { PendingInvitation } from '../../../lib/membersApi/types';
 
 export type Props = {
-  invitation: PendingInvitation;
+  invitation: Extract<PendingInvitation, { kind: 'person' }>;
   /** When `Invited …` is measured from: the screen's, so it moves on at the next read. */
   now: number;
   pending: boolean;

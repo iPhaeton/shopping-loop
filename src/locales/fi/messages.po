@@ -192,6 +192,11 @@ msgstr "{max, plural, one {Tällä listalla on jo # tuote.} other {Tällä lista
 msgid "{max, plural, other {This list is full: # items at most.}}"
 msgstr "{max, plural, one {Tämä lista on täynnä: enintään # tuote.} other {Tämä lista on täynnä: enintään # tuotetta.}}"
 
+#. A refusal from the server on the Sharing screen: the person has invited the most email addresses allowed in one day (# is that limit, 10). "people" are the people invited by their email address. The English is the database's own words, lowercase with no full stop: write a natural sentence, capitalised and punctuated as your language's UI would be.
+#: src/lib/serverMessages/constants.ts
+msgid "{max, plural, other {you can invite # people by email a day}}"
+msgstr "{max, plural, one {Voit kutsua sähköpostitse enintään # henkilön päivässä.} other {Voit kutsua sähköpostitse enintään # henkilöä päivässä.}}"
+
 #. Shown when the person owns the most lists allowed (# is that limit, 100).
 #: src/lib/limits/index.ts
 msgid "{max, plural, other {You own # lists. Delete one or hand one over to make room.}}"
@@ -606,6 +611,11 @@ msgstr "Vahvista uloskirjautuminen kaikilta laitteilta"
 msgid "Confirm withdraw {name}'s invitation"
 msgstr "Vahvista käyttäjän {name} kutsun peruminen"
 
+#. VoiceOver only: the button that confirms withdrawing an invitation sent to an email address. {email} is the address exactly as typed, lowercased: never translate, inflect or change it.
+#: src/screens/SharingScreen/AddressInvitationCard/index.tsx
+msgid "Confirm withdraw the invitation to {email}"
+msgstr "Vahvista osoitteeseen {email} lähetetyn kutsun peruminen"
+
 #. Button under the name field: saves the name and goes on into the app. A full-width button.
 #: src/screens/SetNameScreen/index.tsx
 msgid "Continue"
@@ -837,6 +847,11 @@ msgstr "Kutsut jaettuihin listoihin näkyvät täällä."
 msgid "Invite"
 msgstr "Kutsu"
 
+#. VoiceOver only: the suggestion under the invite field that invites an email address; tapping picks it. {email} is the address exactly as typed, lowercased: never translate, inflect or change it.
+#: src/components/UserAutocomplete/AddressSuggestion/index.tsx
+msgid "Invite {email} by email"
+msgstr "Kutsu osoite {email} sähköpostitse"
+
 #. VoiceOver only: a suggested person under the invite field; tapping picks them. {name} is a person's name as they typed it: never inflect it. Their gender is unknown.
 #: src/components/UserAutocomplete/Suggestion/index.tsx
 msgid "Invite {name}"
@@ -862,6 +877,11 @@ msgstr "Kutsu lukijaksi"
 msgid "Invite as writer"
 msgstr "Kutsu muokkaajaksi"
 
+#. Above an email address in the suggestions under the invite field on Sharing: tapping invites that address. Fits about 35 characters.
+#: src/components/UserAutocomplete/AddressSuggestion/index.tsx
+msgid "Invite by email"
+msgstr "Kutsu sähköpostitse"
+
 #. Heading of an AI assistant confirmation card: the assistant asks to invite a person to a list. Nothing happens until the user taps.
 #: src/components/ConfirmCard/utils.ts
 msgid "Invite to a list"
@@ -872,8 +892,8 @@ msgstr ""
 msgid "Invited"
 msgstr "Kutsutut"
 
-#. Under the name of someone invited to a list. {age} is how long ago, a whole phrase such as "5 min ago" or "just now". Avoid a participle that shows the gender of the person invited: their gender is unknown. Keep it to about 14 characters before the age: it sits beside a role badge.
-#: src/screens/SharingScreen/InvitationCard/index.tsx
+#. Under the name or the email address of someone invited to a list. {age} is how long ago, a whole phrase such as "5 min ago" or "just now". Avoid a participle that shows the gender of the person invited: their gender is unknown. Keep it to about 14 characters before the age: it sits beside a role badge.
+#: src/screens/SharingScreen/utils.ts
 msgid "Invited {age}"
 msgstr "Kutsuttu {age}"
 
@@ -1064,8 +1084,6 @@ msgstr "Omat listat"
 
 #. A person's name: the label of a field or a value on screen.
 #. A person's name: the label of a field or a value on screen.
-#. A person's name: the label of a field or a value on screen.
-#: src/components/UserAutocomplete/index.tsx
 #: src/screens/AccountScreen/index.tsx
 msgid "Name"
 msgstr "Nimi"
@@ -1075,6 +1093,11 @@ msgstr "Nimi"
 msgctxt "list"
 msgid "Name"
 msgstr ""
+
+#. Placeholder of the field on the Sharing screen where an owner looks up someone to invite, by their name or their email address; also what VoiceOver calls the field. Fits about 22 characters (20 in Cyrillic) beside the Invite button.
+#: src/components/UserAutocomplete/index.tsx
+msgid "Name or email"
+msgstr "Nimi tai sähköposti"
 
 #. Under the title before the person has any list. "Groceries" is an example name for a shopping list.
 #: src/screens/ListsScreen/index.tsx
@@ -1158,6 +1181,11 @@ msgstr "Ei osumia haulle ”{query}”"
 msgid "No notifications yet"
 msgstr "Ei vielä ilmoituksia"
 
+#. In the suggestions under the invite field on Sharing, when a search by name found nobody. ShoppingLoop is the app's name: never translate it. "they" is one person whose gender is unknown: avoid gendered forms.
+#: src/components/UserAutocomplete/index.tsx
+msgid "No one found. If they're not on ShoppingLoop yet, type their email address."
+msgstr "Ketään ei löytynyt. Jos henkilö ei ole vielä ShoppingLoop-käyttäjä, kirjoita hänen sähköpostiosoitteensa."
+
 #. Under the title of an empty list, for someone who can only read it.
 #: src/screens/ListDetailScreen/index.tsx
 msgid "Nobody has added anything yet."
@@ -1182,6 +1210,11 @@ msgstr ""
 #: src/components/CardOutcome/index.tsx
 msgid "Not done: {reason}"
 msgstr ""
+
+#. Under an invitation sent to an email address that nobody has answered for 3 days or more on the Sharing screen: the person may have signed up with a different address, and can then be found by their name in the invite field. "they" is one person whose gender is unknown: avoid gendered forms.
+#: src/screens/SharingScreen/AddressInvitationCard/index.tsx
+msgid "Not joined yet? If they signed up with another address, find them by name."
+msgstr "Ei vielä liittynyt? Jos henkilö rekisteröityi toisella osoitteella, etsi hänet nimellä."
 
 #. Button on the AI assistant consent sheet: leaves the assistant off. Fits about 26 characters (22 in Cyrillic): full width.
 #: src/components/ConsentSheet/index.tsx
@@ -1589,6 +1622,11 @@ msgstr "Jaettu kanssasi · vain luku"
 msgid "Sharing"
 msgstr "Jakaminen"
 
+#. A note on the Sharing screen after inviting someone by email address, while the app has sent as many invitation emails as it may today: the invitation is saved, but no email goes. ShoppingLoop is the app's name: never translate it. "them" is one person whose gender is unknown: avoid gendered forms.
+#: src/screens/SharingScreen/index.tsx
+msgid "ShoppingLoop can't send more invitation emails today. The invitation is saved, so let them know yourself."
+msgstr "ShoppingLoop ei voi lähettää tänään enempää kutsusähköposteja. Kutsu on tallennettu, joten kerro siitä henkilölle itse."
+
 #. A switch that shows only the deleted lists or items (the bin) instead of the live ones. Its label sits beside it on the screen. Fits about 17 characters (14 in Cyrillic): a drawing of the sun and birds sits to its right.
 #. A switch that shows only the deleted lists or items (the bin) instead of the live ones. Its label sits beside it on the screen. Fits about 17 characters (14 in Cyrillic): a drawing of the sun and birds sits to its right.
 #: src/components/ShowDeletedToggle/index.tsx
@@ -1659,11 +1697,6 @@ msgstr "Lajittele nimen mukaan"
 msgid "Sort by to do"
 msgstr "Lajittele tilan mukaan"
 
-#. Placeholder of the field on the Sharing screen where an owner looks up someone to invite. Fits about 22 characters (20 in Cyrillic) beside the Invite button.
-#: src/components/UserAutocomplete/index.tsx
-msgid "Start typing a name"
-msgstr "Ala kirjoittaa nimeä"
-
 #. VoiceOver only: the Cancel button of an AI assistant card that would take the user off a list. {list} is a list's name as typed: never inflect it.
 #: src/components/ConfirmCard/utils.ts
 msgid "Stay on {list}"
@@ -1712,6 +1745,16 @@ msgstr "Tämä Apple ID ei ole se, jolla tähän tiliin kirjaudutaan."
 #: src/lib/listsApi/index.ts
 msgid "That change is no longer valid."
 msgstr "Muutos ei ole enää voimassa."
+
+#. An error from the server on the Sharing screen, when inviting someone by email address: the invitation reached the server incomplete. Rarely shown.
+#: src/lib/serverMessages/constants.ts
+msgid "That invitation couldn't be sent. Try again."
+msgstr "Kutsua ei voitu lähettää. Yritä uudelleen."
+
+#. A refusal from the server on the Sharing screen: what was typed to invite someone by email is not an email address. Rarely shown; the app checks the address first. The English is the database's own words, lowercase with no full stop: write a natural sentence, capitalised and punctuated as your language's UI would be.
+#: src/lib/serverMessages/constants.ts
+msgid "that is not an email address"
+msgstr "Tämä ei ole sähköpostiosoite."
 
 #. A change made earlier is waiting: the item it was made to has since been deleted (put in the bin).
 #: src/components/BlockedBanner/index.tsx
@@ -1784,6 +1827,11 @@ msgstr ""
 #: src/components/ConfirmCard/utils.ts
 msgid "The invitation is declined, and you won't see invitations from them. Unblock them any time under Blocked people."
 msgstr ""
+
+#. The confirm before withdrawing an invitation sent to an email address. {email} is the address exactly as typed, lowercased: never translate, inflect or change it.
+#: src/screens/SharingScreen/AddressInvitationCard/index.tsx
+msgid "The invitation to {email} will be withdrawn."
+msgstr "Osoitteeseen {email} lähetetty kutsu perutaan."
 
 #. A note in the AI assistant chat: the assistant changed the theme. {theme} is the theme's name as the Appearance picker shows it (Day, Night or Auto). Say what happened without a subject: never a form that gives the app or the assistant a gender.
 #: src/state/chatNotes.ts
@@ -1981,7 +2029,7 @@ msgstr ""
 #. Button (verb) in a confirm: withdraws the invitation. Fits about 12 characters, half of a row.
 #. Button (verb) on an AI assistant confirmation card: withdraws the invitation. Fits about 12 characters (11 in Cyrillic), half of a row.
 #: src/components/ConfirmCard/utils.ts
-#: src/screens/SharingScreen/InvitationCard/index.tsx
+#: src/screens/SharingScreen/utils.ts
 msgid "Withdraw"
 msgstr "Peru kutsu"
 
@@ -2000,10 +2048,15 @@ msgstr ""
 msgid "Withdraw the invitation for {person}"
 msgstr ""
 
+#. VoiceOver only: the × button on an invitation sent to an email address, which withdraws it. {email} is the address exactly as typed, lowercased: never translate, inflect or change it.
+#: src/screens/SharingScreen/AddressInvitationCard/index.tsx
+msgid "Withdraw the invitation to {email}"
+msgstr "Peru osoitteeseen {email} lähetetty kutsu"
+
 #. The Withdraw button of an AI assistant confirmation card once tapped, while the withdrawal is on its way. Fits about 12 characters (11 in Cyrillic).
 #. The Withdraw button while the withdrawal is being sent. Fits about 12 characters.
 #: src/components/ConfirmCard/utils.ts
-#: src/screens/SharingScreen/InvitationCard/index.tsx
+#: src/screens/SharingScreen/utils.ts
 msgid "Withdrawing…"
 msgstr "Perutaan…"
 

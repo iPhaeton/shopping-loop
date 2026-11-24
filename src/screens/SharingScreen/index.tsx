@@ -16,6 +16,7 @@ import { ErrorBanner } from '../../components/ErrorBanner';
 import { Hillside } from '../../components/Hillside';
 import { ChevronIcon } from '../../components/icons';
 import { IconButton } from '../../components/IconButton';
+import { Notice } from '../../components/Notice';
 import { RolePicker } from '../../components/RolePicker';
 import { HEADER_GAP } from '../../components/ScreenHeader/constants';
 import { SkyFill } from '../../components/SkyFill';
@@ -25,6 +26,7 @@ import type { SharingScreenProps } from '../../navigation/types';
 import { bandAt, contrastRatio } from '../../state/bands';
 import { useTheme } from '../../state/ThemeContext/useTheme';
 import { spacing } from '../../theme';
+import { AddressInvitationCard } from './AddressInvitationCard';
 import { InvitationCard } from './InvitationCard';
 import { MemberCard } from './MemberCard';
 import { useStyles } from './styles';
@@ -45,6 +47,11 @@ import { inviteAs } from './utils';
  * **Inviting adds nobody** (task 28, D1). The person shows under Invited until they accept — then
  * the roster — or decline, or an owner withdraws, or it expires; a nudge on this list re-reads both.
  *
+ * **An email address can be invited too** (task 47), through `inviteByEmail`. Its row on Invited
+ * shows the address as typed, never whose account it is (D2), whether the address has an account or
+ * not. The one thing the answer tells is that no invitation email can go today (`dailyCapReached`),
+ * and the screen says so in a note where a refusal would show, until the next write or leaving.
+ *
  * **Laid out as List detail is:** a header pinned over the roster — Back, the title, an owner's
  * invite bar, and the `Hillside` whose hill the roster's land starts from — so inviting is always
  * in reach, however long the roster, and the cards slide up under the hill.
@@ -61,6 +68,7 @@ export function SharingScreen({ navigation, route }: SharingScreenProps) {
     members,
     invitations,
     error,
+    capNote,
     pending,
     query,
     selected,
@@ -81,7 +89,7 @@ export function SharingScreen({ navigation, route }: SharingScreenProps) {
     now,
     invite,
     changeQuery,
-    selectUser,
+    selectTarget,
   } = useSharingScreen({ navigation, route });
 
   // The land the roster lies on: band 0, the colour of the hill the header ends in, so a card
@@ -105,6 +113,8 @@ export function SharingScreen({ navigation, route }: SharingScreenProps) {
     setConfirmingRemoveUserId,
   };
   const invitationCard = { now, pending, run, confirmingWithdrawId, setConfirmingWithdrawId };
+  // An address's card also holds D9's hint, which lies on the land.
+  const addressCard = { ...invitationCard, hintColor };
 
   // Pinned, and opaque top to bottom, as List detail's header is and for the same reasons
   // (ai/kb/entries/list-headers-are-pinned-and-opaque.md): `SkyFill` behind the padded block,
@@ -121,7 +131,7 @@ export function SharingScreen({ navigation, route }: SharingScreenProps) {
       {/* Raised over `Hillside`, its later sibling: the invite suggestions hang out of this block
           and over the strip. */}
       <View
-        style={[styles.top, { paddingTop: (error ? 0 : insets.top) + HEADER_GAP }]}
+        style={[styles.top, { paddingTop: (error || capNote ? 0 : insets.top) + HEADER_GAP }]}
         onLayout={({ nativeEvent: { layout } }) => {
           if (layout.height !== skyHeight) setSkyHeight(layout.height);
         }}>
@@ -153,7 +163,7 @@ export function SharingScreen({ navigation, route }: SharingScreenProps) {
             <UserAutocomplete
               value={query}
               onChangeText={changeQuery}
-              onSelect={selectUser}
+              onSelect={selectTarget}
               selected={selected}
               canInvite={canInvite}
               onInvite={invite}
@@ -186,9 +196,20 @@ export function SharingScreen({ navigation, route }: SharingScreenProps) {
 
   return (
     <View style={[styles.screen, { backgroundColor: ground.color }]}>
-      {error ? (
+      {error || capNote ? (
         <View style={[styles.pinned, { paddingTop: insets.top }]}>
-          <ErrorBanner message={error} />
+          {error ? (
+            <ErrorBanner message={error} />
+          ) : (
+            <Notice
+              message={t({
+                comment:
+                  'A note on the Sharing screen after inviting someone by email address, while the app has sent as many invitation emails as it may today: the invitation is saved, but no email goes. ShoppingLoop is the app\'s name: never translate it. "them" is one person whose gender is unknown: avoid gendered forms.',
+                message:
+                  "ShoppingLoop can't send more invitation emails today. The invitation is saved, so let them know yourself.",
+              })}
+            />
+          )}
         </View>
       ) : null}
 
@@ -257,9 +278,13 @@ export function SharingScreen({ navigation, route }: SharingScreenProps) {
                     </Trans>
                   </Text>
                   <View style={styles.members}>
-                    {invitations.map((invitation) => (
-                      <InvitationCard key={invitation.invitationId} invitation={invitation} {...invitationCard} />
-                    ))}
+                    {invitations.map((invitation) =>
+                      invitation.kind === 'address' ? (
+                        <AddressInvitationCard key={invitation.invitationId} invitation={invitation} {...addressCard} />
+                      ) : (
+                        <InvitationCard key={invitation.invitationId} invitation={invitation} {...invitationCard} />
+                      )
+                    )}
                   </View>
                 </>
               ) : null}

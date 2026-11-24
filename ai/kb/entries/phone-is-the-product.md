@@ -4,9 +4,9 @@ title: The product is the phone app — web is where flows are tested, never wha
 type: constraint
 status: current
 tags: [product, verification, web, ios, android, design]
-sources: [ai/tasks/20-ux/description-step-1.md, ai/tasks/20-ux/implementation-log-step-1.md, ai/tasks/20-ux/implementation-log-step-3.md, ai/tasks/20-ux/implementation-log-step-4.md, ai/tasks/20-ux/implementation-log-step-5.md, ai/tasks/20-ux/description-step-6.md, ai/tasks/20-ux/implementation-log-step-6.md, ai/tasks/21-expo-sdk-57/implementation-log-step-1.md, ai/tasks/24-search-and-sort/implementation-log-step-1.md, ai/tasks/24-search-and-sort/implementation-log-step-3.md, ai/tasks/25-account-deletion/implementation-log-step-1.md, ai/tasks/26-apple-sign-in/implementation-log-step-1.md, ai/tasks/26-apple-sign-in/implementation-log-step-2.md, b4cafe0, b15d384, d58a9cf, 962533c, a7416fd, 3ccf224, ai/tasks/28-invitations/implementation-log-step-2.md, ai/tasks/28-invitations/implementation-log-step-4.md, d82484d, 0508f98, ai/tasks/29-languages/implementation-log-step-2.md, ai/tasks/29-languages/implementation-log-step-3.md, ai/tasks/29-languages/implementation-log-step-5.md, ai/tasks/29-languages/implementation-log-step-6.md, d151e7f, ai/tasks/32-in-app-links/implementation-log-step-1.md, ai/tasks/36-ai-chat/implementation-log-step-2.md]
+sources: [ai/tasks/20-ux/description-step-1.md, ai/tasks/20-ux/implementation-log-step-1.md, ai/tasks/20-ux/implementation-log-step-3.md, ai/tasks/20-ux/implementation-log-step-4.md, ai/tasks/20-ux/implementation-log-step-5.md, ai/tasks/20-ux/description-step-6.md, ai/tasks/20-ux/implementation-log-step-6.md, ai/tasks/21-expo-sdk-57/implementation-log-step-1.md, ai/tasks/24-search-and-sort/implementation-log-step-1.md, ai/tasks/24-search-and-sort/implementation-log-step-3.md, ai/tasks/25-account-deletion/implementation-log-step-1.md, ai/tasks/26-apple-sign-in/implementation-log-step-1.md, ai/tasks/26-apple-sign-in/implementation-log-step-2.md, b4cafe0, b15d384, d58a9cf, 962533c, a7416fd, 3ccf224, ai/tasks/28-invitations/implementation-log-step-2.md, ai/tasks/28-invitations/implementation-log-step-4.md, d82484d, 0508f98, ai/tasks/29-languages/implementation-log-step-2.md, ai/tasks/29-languages/implementation-log-step-3.md, ai/tasks/29-languages/implementation-log-step-5.md, ai/tasks/29-languages/implementation-log-step-6.md, d151e7f, ai/tasks/32-in-app-links/implementation-log-step-1.md, ai/tasks/36-ai-chat/implementation-log-step-2.md, ai/tasks/47-invite-by-email/implementation-log-step-2.md, ai/tasks/47-invite-by-email/implementation-log-step-2-address-cue.md, ai/tasks/47-invite-by-email/implementation-log-step-4.md]
 last_verified: 2026-11-12
-verify: ! grep -q accessibilityState node_modules/react-native-web/dist/modules/createDOMProps/index.js && ! grep -qE 'accessibilityValue([^A-Za-z]|$)' node_modules/react-native-web/dist/modules/createDOMProps/index.js && grep -q "Platform.OS === 'web'" src/state/ThemeContext/index.tsx && ! grep -rq 'linking={' src --include='*.tsx' && grep -q 'stopColor={colors.bandRim} stopOpacity={0.2}' src/components/Band/index.tsx && grep -q 'stopColor={colors.bandRim} stopOpacity={0.2}' src/components/Horizon/index.tsx && grep -q 'color & 0x00ffffff | alpha << 24' node_modules/react-native-svg/lib/module/lib/extract/extractGradient.js && grep -q 'bandAt(colors, index)' src/components/ItemRow/index.tsx && grep -q "from '../../../src/theme/index.ts'" ai/ux/source/tokens.mjs
+verify: ! grep -q accessibilityState node_modules/react-native-web/dist/modules/createDOMProps/index.js && ! grep -qE 'accessibilityValue([^A-Za-z]|$)' node_modules/react-native-web/dist/modules/createDOMProps/index.js && grep -q "Platform.OS === 'web'" src/state/ThemeContext/index.tsx && ! grep -rq 'linking={' src --include='*.tsx' && grep -q 'stopColor={colors.bandRim} stopOpacity={0.2}' src/components/Band/index.tsx && grep -q 'stopColor={colors.bandRim} stopOpacity={0.2}' src/components/Horizon/index.tsx && grep -q 'color & 0x00ffffff | alpha << 24' node_modules/react-native-svg/lib/module/lib/extract/extractGradient.js && grep -q 'bandAt(colors, index)' src/components/ItemRow/index.tsx && grep -q "from '../../../src/theme/index.ts'" ai/ux/source/tokens.mjs && awk '/function public.pending_invitations_of/{p=1} p&&/order by/{l=$0; p=0} END{print l}' supabase/migrations/*.sql | grep -Eiq '^ *order by [a-z]+\.created_at( asc)?,' && grep -q "^const INVITE_PLACEHOLDER = 'Name or email';" ai/ux/source/mock.js
 related: [maestro-drives-the-native-ui, list-headers-are-pinned-and-opaque, native-build-toolchain, theme-reaches-native-surfaces, supabase-local-stack, queries-go-through-a11y-labels, scope-boundaries, absolute-decoration-needs-pointer-events-on-its-wrapper, flatlist-footer-absent-when-list-is-empty, svg-percent-size-frozen-on-ios, screens-take-navigation-props, search-fold-fallbacks-ship, languages-are-checked-on-web]
 ---
 
@@ -31,14 +31,14 @@ checked on the `Pixel_10` emulator, and task 25 rules it out for every step ("on
 The prepared simulator, Maestro's too, is the **iPhone 18 Pro**: 1206×2622 @3x (402×874 pt), not
 the mockups' 390×844 pt, so compare by measure: a shot sits **~15.3 pt lower throughout**, and with
 that offset taken out relative geometry matches to ≤ 0.4 pt. The **iPhone 18 Pro Max** has never
-been run, by the user's decision. Screenshots under `ai/tasks/*/screenshots/` come from the
-simulator. **Shoot only the screens a step changed** — the user's standing rule, not
-`shoot-all.sh`'s full tours. How to reach each screen: [maestro-drives-the-native-ui](maestro-drives-the-native-ui.md).
-**Tasks 29 and 32 are the exceptions; the rule stands.** Both were checked **on web only**, in
-Chromium at the iPhone 13's 390×844, by the user's say, and are **unverified on any phone**: task
-29's languages (override, 2026-10-14; owed: [languages-are-checked-on-web](languages-are-checked-on-web.md)),
-and task 32's site links at Account's foot ("Do not test on simulator", 2026-10-19) — their look
-against the mockup, a tap opening Safari, `pl` opening `/pl/privacy`, and the hit slop on a real touch.
+been run, by the user's decision. Task screenshots come from the simulator. **Shoot only the
+screens a step changed**, never `shoot-all.sh`'s full tours: [maestro-drives-the-native-ui](maestro-drives-the-native-ui.md).
+**Tasks 29, 32 and 47 are the exceptions; the rule stands.** Each was checked **on web only** at
+390×844, by the user's say, and is **unverified on any phone**: task 29's languages (owed:
+[languages-are-checked-on-web](languages-are-checked-on-web.md)); task 32's site links at
+Account's foot — their look, a tap opening Safari, `pl` opening `/pl/privacy`, the hit slop on a
+touch; and task 47 step 4's Sharing states, Day and Night — the address row, the no-match line, the
+placeholder, *Invited* address rows with the hint, the address withdraw confirm, the IE001 refusal, the daily-cap note.
 
 **Android is behind** — the user skipped it from task 20 step 5 on (the `expo-blur` build filled
 the disk; the installed dev client predates it, [native-build-toolchain](native-build-toolchain.md)).
@@ -47,13 +47,14 @@ Android 12+'s circular mask, hardware back from Account and Sharing, `useKeyboar
 the window shrinks), Sharing's pinned header, `KeyboardAvoidingView` (no `behavior` on Android) and
 taps on suggestion rows below the header's edge (iOS reaches them only through Fabric's
 overflow-aware hit test), and task 24's search and sort screens — the user stopped the check.
-**Task 28 is not signed off on the phone at all**: its Account card, Notifications' Block and
-confirm and Blocked people were checked on web only, and step 3's screens are unshot.
+**Task 28 is not signed off on the phone at all**: Account's Blocked people card, Notifications'
+Block and its confirm, and Blocked people were checked on web only; step 3's screens are unshot.
 
 **The design is the mockups in `ai/ux/primary/`** — each screen, some in several states, day and
 moonlit, compared by measure against the simulator. Where a description's prose about looks and
 its images differ, the images win; its constraints and done-when still govern. Task 28's withdraw
-confirm has no image, by the user's call.
+confirm has no name-row image, by the user's call; `sharing-screen-invited-email-confirm*` draws
+it on an address row.
 
 **Stale records — keep them untouched, never build to what they get wrong:**
 
@@ -71,6 +72,10 @@ confirm has no image, by the user's call.
   confirm, offline, the relay sentence) stay valid. **The resting Account is
   `account-screen-links-quiet-horizon*` scrolled to its end** (the site links under the last card,
   since task 32), with `account-screen-blocked*` still current as its top half.
+- `sharing-screen-invited*` stays current for name rows but draws *Invited* **newest first**; the
+  app, `pending_invitations_of` and task 47's address scenes list it oldest first (`created_at`).
+- It and the header stems keep the old placeholder `Start typing a name`; the design's is **`Name or
+  email`** since task 47's address cue (`INVITE_PLACEHOLDER` in `mock.js`), the app's from step 4.
 
 - **Superseded by the user on 2026-10-28, for the floating chat button only:** the six signed-in
   screens' older stems lack it, valid otherwise. Current: `*-chat-quiet-horizon*`, `account-screen-assistant*`,
@@ -86,16 +91,14 @@ confirm has no image, by the user's call.
 palettes are the real ones, and it is calibrated against simulator shots. Change a mockup by
 editing its scene and re-rendering, never by editing a PNG, and never overwrite one the user has
 not asked to change. It renders the set's 390×844 pt @3x, not the 18 Pro's size, and draws eight
-screens: Lists, List detail, Account, Sign in, Notifications, Blocked people, Sharing, and Chat — ported
-back and calibrated to task 20 step 6's 18 Pro shots within 0.33 pt. Apple's button is native: Apple draws its inside, so only its frame is
-design, and the harness's `AppleButton` (`APPLE_INSIDE`) is calibrated to the 18 Pro's, within 0.3 pt.
+screens — Lists, List detail, Account, Sign in, Notifications, Blocked people, Sharing and Chat —
+calibrated to the 18 Pro within 0.33 pt; another screen is ported in first. Apple draws its native button's
+inside, so only the frame is design; `AppleButton` (`APPLE_INSIDE`) matches the 18 Pro's within 0.3 pt.
 
 **Task screenshots are records of their day, like the logs, not the current design.** The user
 can hand-tune a look after the shots are taken. **The band rim on Lists is the known case: faint on
-purpose.** Task 20 step 3's `screenshots/step-3/lists-*` show a bright white top edge; the user made
-it fainter by hand in `d58a9cf`, and task 21 wrongly read that as an SDK 57 regression. Adjacent rows
-never share a colour (`src/state/bands/index.ts`), so the rim need not separate them. **Do not "restore"
-the bright edge from those shots.** The rim's brightness is `stopOpacity={0.2}` → `0` in `Band.tsx` and in
+purpose.** Task 20 step 3's `lists-*` shots show a bright edge the user dimmed by hand in `d58a9cf`;
+adjacent rows never share a colour (`src/state/bands/index.ts`). **Do not "restore" it from those shots.** The rim's brightness is `stopOpacity={0.2}` → `0` in `Band.tsx` and in
 `Horizon.tsx` (the first band). On native, react-native-svg replaces a stop colour's own alpha with
 `stopOpacity`, so the `bandRim` token's alpha (0.22 Day, 0.1 Night) changes nothing there. The
 `verify:` pins the 0.2, so a deliberate change to the rim should update this paragraph too.

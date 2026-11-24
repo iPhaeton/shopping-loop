@@ -55,14 +55,28 @@ function raisedByTheDatabase(): ServerFailure[] {
   return [...pairs.values()];
 }
 
-/** `FAILURES` in the Apple half, and the session refusals in `_shared/supabase.ts`. */
-function answeredByTheEdgeFunctions(): { mapped: ServerFailure[]; revoked: ServerFailure[] } {
-  const shared = join(ROOT, 'supabase', 'functions', '_shared');
-  const apple = readFileSync(join(shared, 'apple/constants.ts'), 'utf8');
-  const failures = apple.slice(apple.indexOf('const FAILURES = {'), apple.indexOf('} as const;'));
-  const mapped = [...failures.matchAll(/(\w+):\s*\{\s*status:\s*\d+,\s*message:\s*("(?:[^"\\]|\\.)*")/g)].map(
+/** A function file's `FAILURES` block: each code, and the message it answers with. */
+function failuresIn(file: string): ServerFailure[] {
+  const text = readFileSync(file, 'utf8');
+  const start = text.indexOf('const FAILURES = {');
+  if (start < 0) throw new Error(`${file} has no FAILURES block`);
+  const failures = text.slice(start, text.indexOf('} as const;', start));
+  return [...failures.matchAll(/(\w+):\s*\{\s*status:\s*\d+,\s*message:\s*("(?:[^"\\]|\\.)*")/g)].map(
     ([, code, message]) => ({ code, message: JSON.parse(message) as string })
   );
+}
+
+/**
+ * `FAILURES` in the Apple half and in `invite-by-email`, each in its `constants.ts`, and the session
+ * refusals in `_shared/supabase.ts`.
+ */
+function answeredByTheEdgeFunctions(): { mapped: ServerFailure[]; revoked: ServerFailure[] } {
+  const functions = join(ROOT, 'supabase', 'functions');
+  const shared = join(functions, '_shared');
+  const mapped = [
+    ...failuresIn(join(shared, 'apple', 'constants.ts')),
+    ...failuresIn(join(functions, 'invite-by-email', 'constants.ts')),
+  ];
 
   const supabase = readFileSync(join(shared, 'supabase.ts'), 'utf8');
   const unauthorized = /code: error\?\.code \?\? '(\w+)', message: error\?\.message \?\? '([^']+)'/.exec(supabase);
@@ -103,6 +117,15 @@ describe('the database', () => {
     for (const failure of DATABASE_MESSAGES) expect(recognise(failure)).toBe(failure.message);
   });
 
+  it("shows task 47's two refusals in the database's own English, the cap's number put back", () => {
+    expect(serverMessage({ code: '22023', message: 'that is not an email address' })).toBe(
+      'that is not an email address'
+    );
+    expect(serverMessage({ code: 'IE001', message: 'you can invite 10 people by email a day' })).toBe(
+      'you can invite 10 people by email a day'
+    );
+  });
+
   it('never translates what is not shown', () => {
     for (const failure of notDisplayed) {
       expect(recognise(failure)).toBeNull();
@@ -120,7 +143,8 @@ describe('the Edge Functions', () => {
   const { mapped, revoked } = answeredByTheEdgeFunctions();
 
   it("has every code they answer with mapped, in the functions' own English", () => {
-    expect(mapped.length).toBeGreaterThanOrEqual(7);
+    expect(mapped.length).toBeGreaterThanOrEqual(8);
+    expect(mapped.map(({ code }) => code)).toContain('invalid_invitation');
     expect(mapped.map(({ code }) => code).sort()).toEqual([...EDGE_FUNCTION_CODES].sort());
     for (const failure of mapped) expect(recognise(failure)).toBe(failure.message);
   });

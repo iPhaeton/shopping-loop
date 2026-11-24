@@ -1,4 +1,4 @@
-import { resultFor } from '../listsApi';
+import { functionResult, resultFor } from '../listsApi';
 import type { Result } from '../listsApi/types';
 import { serverMessage } from '../serverMessages';
 import { supabase } from '../supabase';
@@ -46,26 +46,12 @@ export async function deleteAccount(): Promise<Result> {
  * `delete_account()` with this caller's token. Apple requires the revoke. No body: the tokens are
  * already on the server.
  *
- * Its failures come back in the shape `resultFor` reads: the function's own are 4xx with the
- * sentence to show, so they are `permanent`, and `serverMessage` shows that sentence from the
- * catalog by its `code`; the RPC's status and words are passed back unchanged,
- * so a revoked session still sets `sessionRevoked`. A request that never got an answer is status 0,
- * so `retryable`, the same as an offline RPC.
+ * Its failures are read by `functionResult` (`listsApi`), which `inviteByEmail` shares: the
+ * function's own are `permanent` with their sentence, the RPC's are passed back unchanged — a revoked
+ * session still sets `sessionRevoked` — and no answer at all is `retryable`.
  */
 export async function deleteAccountWithApple(): Promise<Result> {
   const { error } = await supabase.functions.invoke('delete-account');
   if (!error) return resultFor(null, 204);
-
-  // Told apart by name, since only `supabase.ts` may import supabase-js's classes at runtime. Only an
-  // HTTP error carries the function's answer, as a `Response`; a fetch or relay error has none.
-  if (error.name !== 'FunctionsHttpError') return resultFor({ message: error.message }, 0);
-  const response = error.context as Response;
-  const body = await response.json().catch(() => ({}));
-  return resultFor(
-    {
-      message: typeof body.message === 'string' ? body.message : error.message,
-      code: typeof body.code === 'string' ? body.code : null,
-    },
-    response.status
-  );
+  return functionResult(error);
 }

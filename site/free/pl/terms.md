@@ -1,6 +1,6 @@
 # Regulamin
 
-ShoppingLoop · Ostatnia aktualizacja: 18.10.2026
+ShoppingLoop · Ostatnia aktualizacja: [[TODO: data publikacji]]
 
 English version: [Terms of Use](/terms)
 
@@ -24,7 +24,7 @@ udostępniasz. Mając konto, możesz:
 - tworzyć listy oraz dodawać, odhaczać, zmieniać i usuwać pozycje;
 - przez 30 dni przywracać usunięte listy i pozycje z kosza, po czym są one trwale kasowane;
 - zapraszać do listy innych użytkowników ShoppingLoop, wyszukując ich po nazwie wyświetlanej,
-  w roli czytelnika (może przeglądać), edytora (może też zmieniać pozycje) lub właściciela (może
+  albo dowolną osobę, wpisując jej adres e-mail, w roli czytelnika (może przeglądać), edytora (może też zmieniać pozycje) lub właściciela (może
   też zmienić nazwę listy, usunąć ją i decydować, kto ma do niej dostęp);
 - korzystać z aplikacji bez internetu. Zmiany są zapisywane na urządzeniu i wysyłane po
   przywróceniu połączenia.
@@ -33,7 +33,7 @@ Aplikacja jest dostępna w 20 językach i używa języka ustawionego na urządze
 
 **Limity.** Możesz być właścicielem maksymalnie 100 list, być członkiem łącznie maksymalnie
 1000 list i mieć maksymalnie 1000 pozycji na jednej liście. Listy i pozycje w koszu nie wliczają
-się do tych limitów.
+się do tych limitów. Dziennie możesz zaprosić maksymalnie 10 adresów e-mail.
 
 **Cena.** Usługa jest bezpłatna. W aplikacji nie można niczego kupić i nie ma w niej reklam. Jeśli
 kiedyś dodamy opcjonalne płatne funkcje, najpierw zmienimy regulamin w sposób opisany w punkcie 11.
@@ -51,7 +51,7 @@ Ten regulamin dotyczy usługi konta i synchronizacji, z którą łączy się apl
 
 ## 4. Konto
 
-- Konto może założyć osoba, która ukończyła 16 lat.
+- Konto może założyć osoba, która ukończyła 13 lat.
 - Logujesz się jednorazowym kodem wysłanym na Twój adres e-mail albo przez Google lub Apple.
   Dbaj o bezpieczeństwo swojej skrzynki e-mail i tych kont. Nigdy nikomu nie podawaj kodu
   logowania. My nigdy o niego nie poprosimy.

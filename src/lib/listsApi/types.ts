@@ -36,6 +36,12 @@ export type WriteOutcome = 'applied' | 'target_deleted';
 /** Structural, so this module stays the only one importing anything from supabase-js. */
 export type Failure = { message: string; code?: string | null } | null;
 
+/**
+ * What `supabase.functions.invoke` hands back when a call fails — structural, since only
+ * `supabase.ts` may import supabase-js's error classes at runtime.
+ */
+export type FunctionFailure = { name: string; message: string; context?: unknown };
+
 export type ItemRow = {
   id: string;
   title: string;

@@ -8,6 +8,7 @@ export { ChevronIcon } from './ChevronIcon';
 export { CloseIcon } from './CloseIcon';
 export { CloudIcon } from './CloudIcon';
 export { CloudPuff } from './CloudPuff';
+export { EnvelopeIcon } from './EnvelopeIcon';
 export { GoogleIcon } from './GoogleIcon';
 export { PencilIcon } from './PencilIcon';
 export { PersonIcon } from './PersonIcon';

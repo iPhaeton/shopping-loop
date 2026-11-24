@@ -1,12 +1,18 @@
 import type { UserSuggestion } from '../../lib/membersApi/types';
 
+/**
+ * Whom `Invite` goes to: a person a name search found, or an email address typed whole (task 47).
+ * The address is trimmed and lowercased, as the database keeps it.
+ */
+export type InviteTarget = ({ kind: 'person' } & UserSuggestion) | { kind: 'address'; email: string };
+
 export type Props = {
   value: string;
   onChangeText: (text: string) => void;
-  onSelect: (user: UserSuggestion) => void;
+  onSelect: (target: InviteTarget) => void;
   /** What the parent currently holds selected — gates the search and hides the suggestion list once
    * something is picked, without this component duplicating state the parent already owns. */
-  selected: UserSuggestion | null;
+  selected: InviteTarget | null;
   /** Whether `Invite` is live — the parent's call: somebody picked, and nothing in flight. */
   canInvite: boolean;
   onInvite: () => void;

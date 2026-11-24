@@ -1,5 +1,5 @@
 import type { Role } from '../../state/types';
-import { resultFor } from '../listsApi';
+import { functionResult, resultFor } from '../listsApi';
 import type { Result } from '../listsApi/types';
 import { serverMessage } from '../serverMessages';
 import { supabase } from '../supabase';
@@ -89,6 +89,33 @@ export async function inviteToList(listId: string, userId: string, role: Role): 
   return resultFor(error, status);
 }
 
+/**
+ * Invites an email address to a list with `role`, through the `invite-by-email` Edge Function, which
+ * runs `invite_by_email` as the caller and sends the invitation email, if one goes, after it has
+ * answered. An account with the address gets an ordinary invitation, in-app only; otherwise the
+ * invitation waits for an account to be created with it (task 47, D1).
+ *
+ * **The answer never says whether an email went, or whether the address has an account** (D2). The
+ * one thing it does say is `dailyCapReached`: the overall daily email cap holds, so no invitation
+ * email goes today to anyone, and Sharing says so. It is false on any failure.
+ *
+ * Synchronous and never queued, like every invitation write: the owner is still on Sharing. Its
+ * refusals are the RPC's, passed back unchanged, and read by `functionResult`, as
+ * `deleteAccountWithApple`'s are; a revoked session sets `sessionRevoked`.
+ */
+export async function inviteByEmail(
+  listId: string,
+  email: string,
+  role: Role
+): Promise<Result & { dailyCapReached: boolean }> {
+  const { data, error } = await supabase.functions.invoke('invite-by-email', {
+    body: { listId, email, role },
+  });
+  if (error) return { ...(await functionResult(error)), dailyCapReached: false };
+  const answer = data as { dailyCapReached?: unknown } | null;
+  return { ...resultFor(null, 200), dailyCapReached: answer?.dailyCapReached === true };
+}
+
 /** Any owner of the list may withdraw an open invitation, not only whoever sent it. */
 export async function withdrawInvitation(invitationId: string): Promise<Result> {
   const { error, status } = await supabase.rpc('withdraw_invitation', {
@@ -129,11 +156,7 @@ function toSuggestion(row: UserSuggestionRow): UserSuggestion {
 }
 
 function toInvitation(row: PendingInvitationRow): PendingInvitation {
-  return {
-    invitationId: row.invitation_id,
-    userId: row.user_id,
-    name: row.name,
-    role: row.role,
-    createdAt: row.created_at,
-  };
+  const common = { invitationId: row.invitation_id, role: row.role, createdAt: row.created_at };
+  if (row.email !== null && row.email !== undefined) return { kind: 'address', email: row.email, ...common };
+  return { kind: 'person', userId: row.user_id ?? '', name: row.name ?? '', ...common };
 }

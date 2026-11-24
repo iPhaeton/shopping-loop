@@ -62,6 +62,8 @@ const ICON = {
   // The Microphone while listening (the owner: the icon changes while listening): a sound wave, five
   // bars. Step 2 copies it into a WaveIcon.
   wave: '<path d="M4 10v4M8 6.5v11M12 4v16M16 8v8M20 10.5v3" stroke-width="2" stroke-linecap="round"/>',
+  // New (task 47): the envelope, the stand-in for an invited address's avatar. Same style.
+  envelope: '<rect x="3.5" y="5.5" width="17" height="13" rx="2" stroke-width="2" stroke-linejoin="round"/><path d="M4.5 7.5l7.5 6 7.5-6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
 };
 const icon = (name, color, size) =>
   `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="${color}">${ICON[name].replaceAll('CURRENT', color)}</svg>`;
@@ -144,10 +146,17 @@ function AppleButton({ buttonType = 'CONTINUE', buttonStyle = 'BLACK', cornerRad
 
 // ---------- AddBar (52 pill: input + filled button, 20 inset) ----------
 const barSurface = () => ({ marginLeft: 20, marginRight: 20, borderRadius: 999, border: `1px solid ${C.surfaceOutline}`, backgroundColor: C.surface, boxShadow: `0px 3px 16px ${C.barShadow}` });
+// New (task 47): a `value` stays on one line. One too long for the field shows its end, as a focused
+// field scrolls to the caret; one that fits starts at the left (its auto margin takes the free room,
+// and with none left `flex-end` puts the overflow off the left edge).
 function AddBar({ placeholder, value = '', button, disabled }) {
+  const text = value
+    ? R({ flex: 1, height: '100%', alignItems: 'center', justifyContent: 'flex-end', overflow: 'hidden' },
+      T({ marginRight: 'auto', fontFamily: fontOf.sans, fontSize: 17, color: C.text, whiteSpace: 'nowrap' }, value))
+    : R({ flex: 1, height: '100%', alignItems: 'center' }, T({ fontFamily: fontOf.sans, fontSize: 17, color: C.textMuted }, placeholder));
   return R(
     { ...barSurface(), height: 52, alignItems: 'center', gap: 8, paddingLeft: 16, paddingRight: 4 },
-    R({ flex: 1, height: '100%', alignItems: 'center' }, T({ fontFamily: fontOf.sans, fontSize: 17, color: value ? C.text : C.textMuted }, value || placeholder)) +
+    text +
       R({ height: 40, paddingLeft: 16, paddingRight: 16, borderRadius: 999, backgroundColor: disabled ? C.primaryDisabled : C.primary, alignItems: 'center', justifyContent: 'center' },
         T({ fontFamily: fontOf.sansSemiBold, fontSize: 17, color: C.onPrimary }, button))
   );
@@ -370,6 +379,16 @@ function Avatar({ name, id: key = name, band: pinned, size = 36, dot = false }) 
     T({ fontFamily: fontOf.sansMedium, fontSize: size === 36 ? 15 : 13, color: b.ink }, name.trim().charAt(0).toUpperCase()) + d);
 }
 
+// New (task 47): what stands in for the avatar of an invited address, which has no person behind it
+// that the inviter may know of (D2): the envelope glyph (18 in 36, 15 in 30) on the address's own band,
+// hashed as `Avatar` hashes an id. The user picked it over the address's first letter, which reads as
+// a person's initial.
+function AddressStand({ email, size = 36 }) {
+  const b = band(avatarHash(email) % AVATAR_BANDS);
+  return V({ width: size, height: size, borderRadius: 999, alignItems: 'center', justifyContent: 'center', backgroundColor: b.color },
+    icon('envelope', b.ink, size === 36 ? 18 : 15));
+}
+
 // ---------- New (task 28): ActivityIndicator, iOS's medium spinner ----------
 // 20 pt, eight round spokes fading round the dial, as UIActivityIndicatorView draws it at rest.
 function Spinner(color) {
@@ -473,6 +492,12 @@ function Card(style, html) {
 function ErrorBanner(message, style = {}) {
   return V({ marginLeft: 20, marginRight: 20, marginTop: 16, paddingLeft: 16, paddingRight: 16, paddingTop: 12, paddingBottom: 12, borderRadius: 20, border: `1px solid ${C.error}`, backgroundColor: C.bannerSurface, ...style },
     T({ fontFamily: fontOf.sans, fontSize: 15, color: C.error }, message));
+}
+// New (task 47): information, not a refusal — ErrorBanner's frame, with the error colour taken out:
+// a `surfaceOutline` ring and `text`, as Sign in's notice sets its own on `bannerSurface`.
+function Notice(message, style = {}) {
+  return V({ marginLeft: 20, marginRight: 20, marginTop: 16, paddingLeft: 16, paddingRight: 16, paddingTop: 12, paddingBottom: 12, borderRadius: 20, border: `1px solid ${C.surfaceOutline}`, backgroundColor: C.bannerSurface, ...style },
+    T({ fontFamily: fontOf.sans, fontSize: 15, color: C.text }, message));
 }
 
 // TextField: the 52 pill every form uses, 20 in, 17 sans; placeholder in `textMuted`.
@@ -736,9 +761,10 @@ function SignInScreen(s) {
 const ROLE_ARTICLE = { reader: 'a reader', writer: 'a writer', owner: 'an owner' };
 const NextPage = () => V({ alignItems: 'center', paddingTop: 12, paddingBottom: 12 }, Spinner(C.text));
 // Sharing's confirm: the sentence (15/21 `textSecondary`), then Cancel and the danger pill, half each, 11 apart.
-function HalfConfirm(sentence, yes) {
+// `anywhere` (task 47): a sentence holding an address breaks inside it when it must, as the address does.
+function HalfConfirm(sentence, yes, anywhere = false) {
   return V({ marginTop: 10 },
-    T({ fontFamily: fontOf.sans, fontSize: 15, lineHeight: '21px', color: C.textSecondary }, sentence).replace('class="t"', 'class="t confirm"') +
+    T({ fontFamily: fontOf.sans, fontSize: 15, lineHeight: '21px', color: C.textSecondary, ...(anywhere ? { overflowWrap: 'anywhere' } : {}) }, sentence).replace('class="t"', 'class="t confirm"') +
     R({ gap: 11, marginTop: 10 }, PillButton({ label: 'Cancel', size: 'md', style: { flex: '1 1 0' } }) + PillButton({ label: yes, variant: 'danger', size: 'md', style: { flex: '1 1 0' } })));
 }
 
@@ -811,10 +837,24 @@ function BlockedPeopleScreen(s) {
 // cards, in `textSecondary` where that passes AA on band 0, else band 0's ink (tokens.mjs `landHint`).
 // Scene: `manageable` (an owner's view, default), `button` (the bar's, `Share` before task 28),
 // `members` ({ name, role, you, band }), `invited` ({ name, role, age, band }) — the Invited section.
+// New (task 47): `query`, the bar's text; `suggestions`, UserAutocomplete's card — `{ email }` the address
+// row, `{ name }` a person; `selected` ({ role }), a pick made: `Invite` live and the role picker in
+// Hillside; `error` (a refusal) or `note` (the daily-cap note), pinned above the header as the app pins
+// its banner; `end` (scrolled to the end) or `scrollTo` (until that heading rests under the hill), the
+// header staying. An `invited` entry with `email` is an address row: `hint` puts D9's hint under it,
+// `confirm` opens its withdraw confirm. Task 47 follow-up (the address cue): `placeholder`, the bar's
+// (`INVITE_PLACEHOLDER` in every task 47 scene, through SHARING; older scenes keep `Start typing a name`); `noMatch`, the card holding
+// NO_MATCH alone, as a name search of 3+ characters with no `@` that found nobody leaves it.
 const cap = (t) => t.charAt(0).toUpperCase() + t.slice(1);
 // The read-only role: a 28 pill in the `outline` ring, 15 sans, the node's `owner` capitalised.
 const Badge = (role) => R({ height: 28, paddingLeft: 13, paddingRight: 13, borderRadius: 999, border: `1px solid ${C.outline}`, alignItems: 'center', justifyContent: 'center' },
   T({ fontFamily: fontOf.sans, fontSize: 15, color: C.text, whiteSpace: 'nowrap' }, cap(role)));
+// D9: under an address row 3 or more days old.
+const INVITE_HINT = 'Not joined yet? If they signed up with another address, find them by name.';
+// The address cue (task 47 follow-up): the bar says an address is welcome, and an empty name search
+// says what to do next.
+const INVITE_PLACEHOLDER = 'Name or email';
+const NO_MATCH = "No one found. If they're not on ShoppingLoop yet, type their email address.";
 function SharingScreen(s) {
   const ground = band(0);
   const manageable = s.manageable !== false;
@@ -823,11 +863,42 @@ function SharingScreen(s) {
   const soleOwner = owners.length === 1 && owners[0].you;
   const headerRow = R({ height: 36, alignItems: 'center', paddingLeft: 20, paddingRight: 20 }, IconButton({ outline: C.outline, glyph: icon('chevronLeft', C.text, 18) }));
   const title = T({ marginTop: 10, paddingLeft: 20, paddingRight: 20, fontFamily: fontOf.serif, fontSize: 40, lineHeight: '52px', top: -1.33, color: C.text, whiteSpace: 'nowrap' }, 'Sharing');
-  const bar = manageable ? V({ marginTop: 14 }, AddBar({ placeholder: 'Start typing a name', button: s.button || 'Share', disabled: true })) : '';
+  // New (task 47): UserAutocomplete's card, hanging 6 under the bar in its 20 margins, with a deeper
+  // shadow than a resting card's: 44 rows padded 15, a 30 avatar 12 from the name, a `divider` hairline
+  // between rows. The address row comes first: `Invite by email` (14/19 `textSecondary`) over the
+  // address (17, breaking between characters when it must, never cut), padded 8, at least 44 tall.
+  const suggestionRow = (u, i) => {
+    const divider = i > 0 ? { borderTop: `1px solid ${C.divider}` } : {};
+    return u.email
+      ? R({ minHeight: 44, paddingTop: 8, paddingBottom: 8, paddingLeft: 15, paddingRight: 15, gap: 12, alignItems: 'center', ...divider },
+        AddressStand({ email: u.email, size: 30 }) +
+        V({ flex: '1 1 0' },
+          T({ fontFamily: fontOf.sans, fontSize: 14, lineHeight: '19px', color: C.textSecondary }, 'Invite by email') +
+          T({ fontFamily: fontOf.sans, fontSize: 17, color: C.text, overflowWrap: 'anywhere' }, u.email).replace('class="t"', 'class="t addr"')))
+      : R({ height: 44, paddingLeft: 15, paddingRight: 15, gap: 12, alignItems: 'center', ...divider },
+        Avatar({ name: u.name, size: 30 }) +
+        T({ flex: '1 1 0', fontFamily: fontOf.sans, fontSize: 17, color: C.text, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }, u.name));
+  };
+  // NO_MATCH: plain text, not a row to tap — 15/20 `text`, padded 12 and 15, so one line is a row's 44.
+  // Not `textSecondary`: on the SE by night the moon glows through the card under its end (3.99 there).
+  const noMatch = T({ paddingTop: 12, paddingBottom: 12, paddingLeft: 15, paddingRight: 15, fontFamily: fontOf.sans, fontSize: 15, lineHeight: '20px', color: C.text }, NO_MATCH).replace('class="t"', 'class="t nomatch"');
+  const cardBody = s.noMatch ? noMatch : s.suggestions && s.suggestions.length ? s.suggestions.map(suggestionRow).join('') : '';
+  const suggestions = cardBody
+    ? Card({ position: 'absolute', top: 52 + 6, left: 20, right: 20, boxShadow: `0px 8px 28px ${C.barShadow}` }, cardBody).replace('class="v card"', 'class="v card suggestions"')
+    : '';
+  const bar = manageable ? V({ marginTop: 14 }, AddBar({ placeholder: s.placeholder || 'Start typing a name', value: s.query, button: s.button || 'Share', disabled: !s.selected }) + suggestions) : '';
+  // A refusal or the note pins itself above the list, taking the safe-area inset (`pinned`), and the
+  // header keeps only HEADER_GAP over Back.
+  const banner = s.error ? ErrorBanner(s.error) : s.note ? Notice(s.note) : '';
   // Raised over Hillside (`top`'s zIndex 1), so the bar's shadow falls on the strip below it.
-  const block = V({ paddingTop: INSET + 13, zIndex: 1 },
-    V({ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }, '<div class="skyfill"></div>') + headerRow + title + bar);
-  const header = V({ backgroundColor: C.skyHorizon }, block + Hillside({ ground: ground.color }));
+  const block = V({ paddingTop: (banner ? 0 : INSET) + 13, zIndex: 1 },
+    V({ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }, '<div class="skyfill"></div>') + headerRow + title + bar, 'top');
+  // The role, once somebody (or an address) is picked: `invitePicker`, level with List detail's toggle.
+  const picker = s.selected
+    ? V({ marginLeft: 20, marginTop: 1, width: 204 }, SegmentedPicker({ options: ['Reader', 'Writer', 'Owner'], checked: cap(s.selected.role || 'writer'), size: 'small', track: 'surface' }))
+    : '';
+  // Scrolled (`end`), the pinned header stays on top and the body slides up under its hill.
+  const header = V({ backgroundColor: C.skyHorizon, ...(s.end || s.scrollTo ? { zIndex: 2 } : {}) }, block + Hillside({ ground: ground.color, children: picker }), 'header');
 
   const nameText = (t) => T({ flex: '1 1 0', fontFamily: fontOf.sans, fontSize: 17, color: C.text, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }, t);
   const card = (html) => Card({ paddingLeft: 14, paddingRight: 14, paddingTop: 13, paddingBottom: 13 }, html);
@@ -844,10 +915,31 @@ function SharingScreen(s) {
   // New (task 28): an owner's Invited section — the avatar, the name over `Invited 2 d ago` (14/19
   // `textSecondary`), the role badge, and the withdraw button: CloseIcon on `controlFill`, as Remove's
   // trash is.
-  const invitedCard = (p) => card(R({ alignItems: 'center', gap: 13 },
+  const nameCard = (p) => card(R({ alignItems: 'center', gap: 13 },
     Avatar({ name: p.name, band: p.band }) +
     V({ flex: '1 1 0' }, T({ fontFamily: fontOf.sans, fontSize: 17, color: C.text, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }, p.name) + T({ fontFamily: fontOf.sans, fontSize: 14, lineHeight: '19px', color: C.textSecondary }, `Invited ${p.age}`).replace('class="t"', 'class="t meta"')) +
-    Badge(p.role) + IconButton({ fill: C.controlFill, glyph: icon('close', C.text, 16) })));
+    Badge(p.role).replace('class="v row ', 'class="v row badge ') + IconButton({ fill: C.controlFill, glyph: icon('close', C.text, 16) }).replace('class="v "', 'class="v withdraw"')));
+  // New (task 47): an address row. The address runs the full width beside the stand-in, breaking
+  // between characters when it must and never cut, as Account's address does, over a line holding
+  // `Invited …`, the badge and ×: a common address stays on one line, and the badge and × keep their
+  // distance from the card's right edge on that line, whatever the address's length. The stand-in is
+  // centred on both. (The user picked this over a name row's layout, where the address had ~137 pt
+  // between the stand-in and the badge.) The hint (D9) sits 6 under its card, on the land in
+  // `landHint`, and the next card 14 under it, so it reads as the row's.
+  const hintUnder = T({ marginTop: 6, paddingLeft: 4, paddingRight: 4, fontFamily: fontOf.sans, fontSize: 15.5, lineHeight: '22px', color: C.landHint }, INVITE_HINT).replace('class="t"', 'class="t hint"');
+  const addressRow = (p) => R({ alignItems: 'center', gap: 13 },
+    AddressStand({ email: p.email }) +
+    V({ flex: '1 1 0' },
+      T({ fontFamily: fontOf.sans, fontSize: 17, color: C.text, overflowWrap: 'anywhere' }, p.email).replace('class="t"', 'class="t addr"') +
+      R({ alignItems: 'center', gap: 13 },
+        T({ flex: '1 1 0', fontFamily: fontOf.sans, fontSize: 14, lineHeight: '19px', color: C.textSecondary }, `Invited ${p.age}`).replace('class="t"', 'class="t meta"') +
+        V({}, Badge(p.role), 'badge') +
+        (p.confirm ? '' : V({}, IconButton({ fill: C.controlFill, glyph: icon('close', C.text, 16) }), 'withdraw')))));
+  const addressCard = (p) => {
+    const html = card(addressRow(p) + (p.confirm ? HalfConfirm(`The invitation to ${p.email} will be withdrawn.`, 'Withdraw', true) : ''));
+    return p.hint ? V({ marginBottom: 4 }, html + hintUnder) : html;
+  };
+  const invitedCard = (p) => (p.email ? addressCard(p) : nameCard(p));
   const heading = (t, marginTop) => T({ marginTop, fontFamily: fontOf.serif, fontSize: 24, lineHeight: '32px', color: C.text }, t).replace('class="t"', 'class="t heading"');
   const hint = (t) => T({ marginTop: 10, paddingLeft: 4, paddingRight: 4, fontFamily: fontOf.sans, fontSize: 15.5, lineHeight: '22px', color: C.landHint }, t);
   const invited = manageable && s.invited && s.invited.length
@@ -858,9 +950,13 @@ function SharingScreen(s) {
     V({ marginTop: 10, gap: 10 }, members.map(memberCard).join('')) +
     (manageable && soleOwner ? hint('A list must keep at least one owner.') : '') +
     (manageable ? '' : hint('Only an owner can change who has access.')) +
-    invited);
+    invited, 'sharebody');
+  const pinned = banner ? V({ paddingTop: INSET, paddingBottom: 8, backgroundColor: C.skyTop }, banner, 'pinned') : '';
+  // With the banner pinned, the status bar's strip shows the header sky's top slice (`statusBarSky`);
+  // the boot fills it once the header block is measured.
+  const strip = banner ? V({ position: 'absolute', top: 0, left: 0, right: 0, height: INSET, overflow: 'hidden', zIndex: 4 }, '<div class="skyfill-strip"></div>') : '';
   return V({ width: W, height: H, overflow: 'hidden', backgroundColor: ground.color },
-    V({ paddingBottom: INSET_BOTTOM + 24 }, header + body) + ChatButton(s) + StatusBar() + HomeIndicator());
+    pinned + V({ paddingBottom: INSET_BOTTOM + 24 }, header + body, 'scrollcol') + ChatButton(s) + strip + StatusBar() + HomeIndicator());
 }
 
 // ---------- New (task 36): ChatScreen ----------
@@ -1196,7 +1292,18 @@ const OLDER_NOTIFICATIONS = [
   N('declined', 'Alex', 'Garden centre', { age: '23 d ago' }),
   N('invite', 'Sam', 'Old groceries', { role: 'writer', age: '27 d ago', state: 'unavailable' }),
 ];
-const MANY_BLOCKED = ['Riley', 'Casey', 'Morgan', 'Taylor', 'Jamie', 'Quinn', 'Avery', LONG_NAME, 'Drew', 'Robin'].map((name) => ({ name }));
+// Task 47. An address as typed, lowercase as the database keeps it, and one past 40 characters.
+const ANNA = 'anna.kowalska@gmail.com';
+const LONG_ADDRESS = 'aleksandra.wisniewska-kowalczyk@outlook.com';
+const SHARING = { screen: 'sharing', button: 'Invite', placeholder: INVITE_PLACEHOLDER, members: [{ name: 'Maya', role: 'owner', you: true }, { name: 'Sam', role: 'writer' }], invited: [{ name: 'Priya', role: 'reader', age: '5 h ago' }, { name: 'Jordan', role: 'writer', age: '2 d ago' }] };
+const EMAIL_INVITED = [
+  { email: LONG_ADDRESS, role: 'writer', age: '4 d ago', hint: true },
+  { name: 'Jordan', role: 'writer', age: '2 d ago' },
+  { email: ANNA, role: 'reader', age: '1 d ago' },
+  { name: 'Priya', role: 'reader', age: '5 h ago' },
+];
+const CAP_NOTE = "ShoppingLoop can't send more invitation emails today. The invitation is saved, so let them know yourself.";
+const MANY_BLOCKED =['Riley', 'Casey', 'Morgan', 'Taylor', 'Jamie', 'Quinn', 'Avery', LONG_NAME, 'Drew', 'Robin'].map((name) => ({ name }));
 
 const SCENES = {
   // Calibration: the app as task 20 step 5 shot it on the 17e.
@@ -1334,6 +1441,23 @@ const SCENES = {
     members: [{ name: 'Maya', role: 'owner', you: true }, { name: 'Sam', role: 'writer' }],
     invited: [{ name: 'Priya', role: 'reader', age: '5 h ago' }, { name: 'Jordan', role: 'writer', age: '2 d ago' }],
   },
+
+  // Task 47: inviting by email address, on `sharing-screen-invited`'s owner view.
+  'sharing-screen-invite-email': { ...SHARING, query: ANNA, suggestions: [{ email: ANNA }] },
+  // A layout check: the name search matches `%query%`, so a whole address meets a name only inside one.
+  'sharing-screen-invite-email-names': { ...SHARING, query: ANNA, suggestions: [{ email: ANNA }, { name: 'Anna Kowalska' }, { name: 'Anna Nowak' }] },
+  'sharing-screen-invite-email-long': { ...SHARING, query: LONG_ADDRESS, suggestions: [{ email: LONG_ADDRESS }] },
+  // Invited, oldest first as `pending_invitations_of` orders it, scrolled to its end: the long address
+  // 4 days old with the hint (D9), and `anna…` a day old without it.
+  'sharing-screen-invited-email': { ...SHARING, invited: EMAIL_INVITED, scrollTo: 'Invited' },
+  'sharing-screen-invited-email-confirm': { ...SHARING, invited: EMAIL_INVITED.map((p) => (p.email === ANNA ? { ...p, confirm: true } : p)), scrollTo: 'Invited' },
+  // The inviter's cap (`IE001`, D3), refused where Sharing shows a refusal; the pick stays made.
+  'sharing-screen-invite-email-limit': { ...SHARING, query: ANNA, selected: { role: 'writer' }, error: 'You can invite 10 people by email a day.' },
+  // The daily-cap note after a successful address invitation; the invitation is on Invited below it.
+  'sharing-screen-invite-email-cap-note': { ...SHARING, note: CAP_NOTE, invited: [{ name: 'Jordan', role: 'writer', age: '2 d ago' }, { name: 'Priya', role: 'reader', age: '5 h ago' }, { email: ANNA, role: 'writer', age: 'just now' }], end: true },
+  // The address cue (follow-up): the resting bar's placeholder, and a name search that found nobody.
+  'sharing-screen-invite-email-placeholder': { ...SHARING },
+  'sharing-screen-invite-email-no-match': { ...SHARING, query: 'Anna Kowalska', noMatch: true },
 
   // Calibration: Sharing as task 20 step 6 shot it on the 18 Pro (render at w=402 h=874 inset=62).
   'calib-sharing': {
@@ -1553,6 +1677,10 @@ Object.assign(SCENES, {
     const box = holder.parentElement.getBoundingClientRect();
     holder.outerHTML = SkyFill(Math.round(box.height));
   }
+  // Sharing's status-bar strip, under a pinned banner: the header block's sky, from its top.
+  for (const holder of root.querySelectorAll('.skyfill-strip')) {
+    holder.outerHTML = SkyFill(Math.round(root.querySelector('.top').getBoundingClientRect().height));
+  }
   document.body.style.width = px(W);
   shadeHomeIndicator(root);
   await document.fonts.ready;
@@ -1565,6 +1693,14 @@ Object.assign(SCENES, {
     // Chat scrolls its conversation alone, under the pinned header, down to the last entry.
     const region = root.querySelector('.region'), conv = root.querySelector('.conv');
     conv.style.top = px(Math.min(0, region.clientHeight - conv.offsetHeight));
+  } else if ((s.end || s.scrollTo) && s.screen === 'sharing') {
+    // Sharing scrolled — to its end, or until a heading (`scrollTo`) sits under the hill where `People
+    // with access` rests (11 below it): the body moves up under the pinned header, which stays.
+    const heading = s.scrollTo && [...root.querySelectorAll('.heading')].find((e) => e.textContent === s.scrollTo);
+    const over = heading
+      ? heading.getBoundingClientRect().top - (root.querySelector('.header').getBoundingClientRect().bottom + 11)
+      : root.querySelector('.scrollcol').getBoundingClientRect().bottom - H;
+    if (over > 0) { root.querySelector('.sharebody').style.top = px(-over); shadeHomeIndicator(root); }
   } else if (s.end) {
     const content = root.querySelector('.content');
     content.style.top = px(-(content.getBoundingClientRect().height - H));
@@ -1651,6 +1787,20 @@ Object.assign(SCENES, {
     pills: pillFit.map(([f, need, room]) => [f, +need.toFixed(1), +room.toFixed(1)]),
     spinner: rect(root.querySelector('.spinner')),
     content: root.querySelector('.content') ? +root.querySelector('.content').getBoundingClientRect().height.toFixed(1) : null,
+    // Task 47: each address's lines and widest line against its room; the hints; the pinned banner or
+    // note; the suggestion card; and each invited card's badge and × as [from the card's right, from its top].
+    addresses: [...root.querySelectorAll('.addr')].map((e) => ({ text: e.textContent, ...lines(e, 23.19) })),
+    hints: [...root.querySelectorAll('.hint')].map((e) => ({ rect: rect(e), lines: Math.round(e.getBoundingClientRect().height / 22) })),
+    pinned: rect(root.querySelector('.pinned')),
+    suggestions: rect(root.querySelector('.suggestions')),
+    // The address cue: the no-match line's lines, and the placeholder's width against its room.
+    noMatch: (() => { const e = root.querySelector('.nomatch'); if (!e) return null; const r = document.createRange(); r.selectNodeContents(e); return { rect: rect(e), lines: Math.round((e.getBoundingClientRect().height - 24) / 20), need: +r.getBoundingClientRect().width.toFixed(1), room: e.clientWidth - 30 }; })(),
+    placeholder: (() => { const e = s.screen === 'sharing' && [...root.querySelectorAll('.t')].find((t) => t.textContent === (s.placeholder || 'Start typing a name')); return e ? [e.textContent, +e.scrollWidth.toFixed(1), e.parentElement.clientWidth] : null; })(),
+    controls: [...root.querySelectorAll('.card')].filter((c) => c.querySelector('.badge')).map((c) => {
+      const r = c.getBoundingClientRect();
+      const at = (e) => (e ? [+(r.right - e.getBoundingClientRect().right).toFixed(2), +(e.getBoundingClientRect().top - r.top).toFixed(2)] : null);
+      return { card: rect(c), badge: at(c.querySelector('.badge')), close: at(c.querySelector('.withdraw')) };
+    }),
   } : framed ? {
     cards: [...root.querySelectorAll('.card')].map(rect),
     confirms: [...root.querySelectorAll('.confirm')].map((e) => ({ rect: rect(e), lines: Math.round(e.getBoundingClientRect().height / 21) })),

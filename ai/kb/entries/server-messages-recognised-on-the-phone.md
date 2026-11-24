@@ -4,9 +4,9 @@ title: Server error text is translated on the phone by recognising it in serverM
 type: decision
 status: current
 tags: [i18n, lingui, errors, supabase, auth]
-sources: [ai/tasks/29-languages/implementation-log-step-3.md, 2c0d4df, src/lib/serverMessages/index.ts, src/lib/serverMessages/index.test.ts]
+sources: [ai/tasks/29-languages/implementation-log-step-3.md, 2c0d4df, src/lib/serverMessages/index.ts, src/lib/serverMessages/index.test.ts, ai/tasks/47-invite-by-email/implementation-log-step-4.md, src/lib/limits/constants.ts, supabase/functions/invite-by-email/index.ts, supabase/functions/invite-by-email/constants.ts]
 last_verified: 2026-11-06
-verify: grep -q 'return recognise(failure) ?? failure.message;' src/lib/serverMessages/index.ts && grep -q "^export const SESSION_REVOKED_MESSAGE = 'this device has been signed out';" src/lib/serverMessages/constants.ts && grep -q 'has every message it raises either mapped or listed as never shown, and nothing else' src/lib/serverMessages/index.test.ts && grep -q "has every code they answer with mapped" src/lib/serverMessages/index.test.ts && grep -q "import { SESSION_REVOKED_MESSAGE } from '../serverMessages/constants';" src/lib/listsApi/index.ts && grep -q "import { serverMessage } from '../serverMessages';" src/lib/listsApi/index.ts && grep -q 'serverMessage(error)' src/state/SessionContext/index.tsx
+verify: grep -q 'return recognise(failure) ?? failure.message;' src/lib/serverMessages/index.ts && grep -q "^export const SESSION_REVOKED_MESSAGE = 'this device has been signed out';" src/lib/serverMessages/constants.ts && grep -q 'has every message it raises either mapped or listed as never shown, and nothing else' src/lib/serverMessages/index.test.ts && grep -q "has every code they answer with mapped" src/lib/serverMessages/index.test.ts && grep -q "import { SESSION_REVOKED_MESSAGE } from '../serverMessages/constants';" src/lib/listsApi/index.ts && grep -q "import { serverMessage } from '../serverMessages';" src/lib/listsApi/index.ts && grep -q 'serverMessage(error)' src/state/SessionContext/index.tsx && grep -q "failuresIn(join(shared, 'apple', 'constants.ts'))" src/lib/serverMessages/index.test.ts && grep -q "failuresIn(join(functions, 'invite-by-email', 'constants.ts'))" src/lib/serverMessages/index.test.ts && grep -q 'invalid_invitation: { status: 400' supabase/functions/invite-by-email/constants.ts && ! grep -q "'invalid_request'" supabase/functions/invite-by-email/*.ts && grep -q "^export const EMAIL_INVITES_CODE = 'IE001';" src/lib/limits/constants.ts && ! sed -n '/^export const LIMIT_CODES/,/as const/p' src/lib/limits/constants.ts | grep -q 'IE001' && grep -q '\[EMAIL_INVITES_CODE\]: {' src/lib/serverMessages/constants.ts && grep -q "'that is not an email address': () =>" src/lib/serverMessages/constants.ts
 related: [session-revoked-write-redirects, session-still-valid-guards-writes]
 indexed: false
 ---
@@ -17,7 +17,9 @@ catalog's text for the active language:
 
 - **The database** by SQLSTATE **plus exact text.** Every permission refusal is `42501`, so the code
   alone says nothing; the text is what tells the refusals apart.
-- **An Edge Function** by its `code` alone. Each code has one message, written in this repo.
+- **An Edge Function** by its `code` alone. Each code has one message, written in this repo, so a
+  code belongs to one function: `invite-by-email` refuses a bad body with its own `invalid_invitation`,
+  because `apple.ts`'s `invalid_request` would show Apple's sentence. Never reuse another's code.
 - **GoTrue** by its `code`, plus the text's shape where the text carries a number (the seconds left
   before another code may be requested, which becomes a plural) or where one code covers unrelated
   texts.
@@ -30,9 +32,19 @@ stays English, as it arrived (D11)**, never a generic fallback. Every `error.mes
 message come from `limits.ts`, so the English output equals the raw text exactly, `1,000` included.
 Only GoTrue's seconds are read from its text, because that number exists nowhere else.
 
+**A mapped database message's English is the database's own words**, lowercase and unpunctuated
+(`you can invite 10 people by email a day`, `that is not an email address`), because the drift test
+requires `recognise(failure) === failure.message`; the catalog comment tells translators to write a
+proper sentence. Task 47's daily cap `IE001` sits in `limits.ts` beside `LIMIT_CODES`, **not in it**
+(`EMAIL_INVITES_CODE`, `MAX_EMAIL_INVITES_PER_DAY`): `LIMIT_CODES` are the list limits a queued
+write can meet, so `isLimitCode` and `humanize` are unchanged; Sharing meets the cap synchronously,
+as a 400, `permanent` by its status alone.
+
 **A reworded or new `raise`, or a new Edge Function `FAILURES` code, fails
-`serverMessages.test.ts`.** Its drift test reads the migrations and the functions and needs every
-pair either mapped or listed in `NOT_DISPLAYED`, which holds what is raised but never shown.
+`serverMessages.test.ts`.** Its drift test reads the migrations and, through `failuresIn`, the
+`FAILURES` block of `_shared/apple.ts` and of `invite-by-email/index.ts` — a new function's block must
+be added there — and needs every pair either mapped or listed in `NOT_DISPLAYED`, which holds what is
+raised but never shown.
 `SESSION_REVOKED_MESSAGE` lives here and is in `NOT_DISPLAYED`: `resultFor` compares the **raw**
 text with it before anything is translated, because a translated message would never match
 ([session-revoked-write-redirects](session-revoked-write-redirects.md)). The fix for a red test is to

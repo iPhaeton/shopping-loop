@@ -25,11 +25,13 @@ export async function callerOf(
 }
 
 /**
- * The service role, which bypasses RLS: for the two service-only tables only, which grant nothing to
- * `anon` or `authenticated` — `public.apple_tokens`, and `public.ai_usage` through its functions
- * `record_ai_usage` and `ai_usage_today` (the `chat` function's quota). Everything else runs as the
- * caller: every tool `chat` gives the model included. The edge runtime injects
- * `SUPABASE_SERVICE_ROLE_KEY` (CLI 2.116.0, and on hosted projects).
+ * The service role, which bypasses RLS, for the tables that grant nothing to `anon` or
+ * `authenticated`: `public.apple_tokens` (the Apple functions), `public.ai_usage` through its
+ * functions `record_ai_usage` and `ai_usage_today` (the `chat` function's quota),
+ * `public.invitation_email_log`, whose `emailed` `invite-by-email` reads, and `public.email_opt_outs`,
+ * which `invite-email-opt-out` writes. Everything else runs as the caller: every tool `chat` gives the
+ * model included. The edge runtime injects `SUPABASE_SERVICE_ROLE_KEY` (CLI 2.116.0, and on hosted
+ * projects).
  */
 export function serviceClient(): SupabaseClient {
   return createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, {
