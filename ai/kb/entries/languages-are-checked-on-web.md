@@ -5,7 +5,7 @@ type: environment
 status: current
 tags: [i18n, web, playwright, verification, ios, maestro]
 sources: [ai/tasks/29-languages/implementation-log-step-1.md, ai/tasks/29-languages/implementation-log-step-2.md, ai/tasks/29-languages/implementation-log-step-5.md, 3a8145b, e80388c, d151e7f]
-last_verified: 2026-11-06
+last_verified: 2026-11-24
 indexed: false
 verify: grep -q "if (Platform.OS === 'web') exposeDevLocaleSwitch(apply);" src/i18n/index.ts && grep -q '^if (__DEV__) {' src/i18n/index.ts && grep -q 'openLink: shopping-list://dev/locale/' .maestro/flows/set-locale.yaml && ! grep -rq adjustsFontSizeToFit node_modules/react-native-web/dist
 related: [phone-is-the-product, lingui-message-conventions, maestro-drives-the-native-ui]
@@ -34,7 +34,10 @@ entry is what that check needs, and what it could not see.
 ## What web cannot show
 
 - **react-native-web has no `adjustsFontSizeToFit`.** `numberOfLines={1}` renders as
-  `text-overflow: ellipsis`. So a fix that scales the font would be invisible on web.
+  `text-overflow: ellipsis`. So a fix that scales the font would be invisible on web. It drops
+  `minimumFontScale` too (it forwards only a whitelist of `Text` props): the chat card's `fit`
+  buttons (`ConfirmCard`) still show `…` on web, which is not a bug. Their shrink is unverified on a
+  phone until the owner's step 10 TestFlight.
 - **Tight labels:** some translations fit on web with less than one letter to spare. Check those
   first on a real phone. The list is in
   [step 5's log](../../../ai/tasks/29-languages/implementation-log-step-5.md), § Pseudo-only and

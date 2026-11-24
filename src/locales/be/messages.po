@@ -25,47 +25,47 @@ msgstr "{cooldown, plural, one {Адправіць код зноў праз # с
 #. VoiceOver only: the button that confirms adding # items on an AI assistant card. {list} is a list's name as typed: never inflect it.
 #: src/components/ConfirmCard/utils.ts
 msgid "{count, plural, one {Add an item to {list}} other {Add # items to {list}}}"
-msgstr ""
+msgstr "{count, plural, one {Дадаць # пазіцыю ў спіс {list}} few {Дадаць # пазіцыі ў спіс {list}} many {Дадаць # пазіцый у спіс {list}} other {Дадаць # пазіцыі ў спіс {list}}}"
 
 #. Heading of an AI assistant confirmation card: the assistant asks to add # items to a list. Nothing happens until the user taps.
 #: src/components/ConfirmCard/utils.ts
 msgid "{count, plural, one {Add an item} other {Add # items}}"
-msgstr ""
+msgstr "{count, plural, one {Дадаць # пазіцыю} few {Дадаць # пазіцыі} many {Дадаць # пазіцый} other {Дадаць # пазіцыі}}"
 
 #. Heading of an AI assistant confirmation card: the assistant asks to delete # items. Deleted items go to their list's deleted items and can be restored, as the app's own Delete does. Nothing happens until the user taps.
 #: src/components/ConfirmCard/utils.ts
 msgid "{count, plural, one {Delete an item} other {Delete # items}}"
-msgstr ""
+msgstr "{count, plural, one {Выдаліць # пазіцыю} few {Выдаліць # пазіцыі} many {Выдаліць # пазіцый} other {Выдаліць # пазіцыі}}"
 
 #. VoiceOver only: the button that confirms deleting # items on an AI assistant card.
 #: src/components/ConfirmCard/utils.ts
 msgid "{count, plural, one {Delete the item} other {Delete the # items}}"
-msgstr ""
+msgstr "{count, plural, one {Выдаліць # пазіцыю} few {Выдаліць # пазіцыі} many {Выдаліць # пазіцый} other {Выдаліць # пазіцыі}}"
 
 #. VoiceOver only: the Cancel button of an AI assistant card that would add # items.
 #: src/components/ConfirmCard/utils.ts
 msgid "{count, plural, one {Don't add the item} other {Don't add the items}}"
-msgstr ""
+msgstr "{count, plural, one {Не дадаваць # пазіцыю} few {Не дадаваць # пазіцыі} many {Не дадаваць # пазіцый} other {Не дадаваць # пазіцыі}}"
 
 #. VoiceOver only: the Cancel button of an AI assistant card that would rename # items: they keep the names they have.
 #: src/components/ConfirmCard/utils.ts
 msgid "{count, plural, one {Keep the current name} other {Keep the current names}}"
-msgstr ""
+msgstr "{count, plural, one {Не перайменоўваць # пазіцыю} few {Не перайменоўваць # пазіцыі} many {Не перайменоўваць # пазіцый} other {Не перайменоўваць # пазіцыі}}"
 
 #. VoiceOver only: the Cancel button of an AI assistant card that would delete # items.
 #: src/components/ConfirmCard/utils.ts
 msgid "{count, plural, one {Keep the item} other {Keep the # items}}"
-msgstr ""
+msgstr "{count, plural, one {Не выдаляць # пазіцыю} few {Не выдаляць # пазіцыі} many {Не выдаляць # пазіцый} other {Не выдаляць # пазіцыі}}"
 
 #. Heading of an AI assistant confirmation card: the assistant asks to rename # items. Nothing happens until the user taps.
 #: src/components/ConfirmCard/utils.ts
 msgid "{count, plural, one {Rename an item} other {Rename # items}}"
-msgstr ""
+msgstr "{count, plural, one {Перайменаваць # пазіцыю} few {Перайменаваць # пазіцыі} many {Перайменаваць # пазіцый} other {Перайменаваць # пазіцыі}}"
 
 #. VoiceOver only: the button that confirms renaming # items on an AI assistant card.
 #: src/components/ConfirmCard/utils.ts
 msgid "{count, plural, one {Rename the item} other {Rename the # items}}"
-msgstr ""
+msgstr "{count, plural, one {Перайменаваць # пазіцыю} few {Перайменаваць # пазіцыі} many {Перайменаваць # пазіцый} other {Перайменаваць # пазіцыі}}"
 
 #. Title when a search of a list's items loaded so far finds nothing; the rest are still to load. # is how many were searched.
 #: src/lib/searchCopy/index.ts
@@ -160,12 +160,12 @@ msgstr "{hours, plural, one {# гадз. таму} few {# гадз. таму} ma
 #. A note in the AI assistant chat: the assistant changed how one list's items are sorted. {list} is the list's name as the person typed it: never inflect it. {order} is the label of the sort button now lit, as the list's screen shows it (e.g. A–Z, To Do First). Say what happened without a subject.
 #: src/state/chatNotes.ts
 msgid "{list} sorted {order}"
-msgstr ""
+msgstr "{list}: сартаванне {order}"
 
 #. A note in the AI assistant chat: the assistant sorted one list's items by date only. {list} is the list's name as the person typed it: never inflect it. Say what happened without a subject.
 #: src/state/chatNotes.ts
 msgid "{list} sorted by date"
-msgstr ""
+msgstr "{list}: сартаванне па даце"
 
 #. VoiceOver only: a list someone else shared with this person. {listName} is the list's name as typed: never inflect it.
 #: src/components/ListRow/index.tsx
@@ -270,7 +270,7 @@ msgstr "{seconds, plural, one {З меркаванняў бяспекі паўт
 #. On an AI assistant confirmation card once confirmed: the action happened for only some of its items, {done} of # (the card listed # items). Say it without a subject.
 #: src/components/CardOutcome/index.tsx
 msgid "{total, plural, other {Done for {done} of #}}"
-msgstr ""
+msgstr "{total, plural, one {Выканана для {done} з #} few {Выканана для {done} з #} many {Выканана для {done} з #} other {Выканана для {done} з #}}"
 
 #. Under the search field when the rest of the lists could not load (offline). {loaded} is how many were searched; # is the approximate total.
 #: src/lib/searchCopy/index.ts
@@ -331,7 +331,7 @@ msgstr "Прыняць"
 #. Heading of an AI assistant confirmation card: the assistant asks to accept an invitation to a list. Nothing happens until the user taps.
 #: src/components/ConfirmCard/utils.ts
 msgid "Accept an invitation"
-msgstr ""
+msgstr "Прыняць запрашэнне"
 
 #. VoiceOver only: the Accept button on an invitation. {listName} is the list's name as typed: never inflect it.
 #: src/screens/NotificationsScreen/NotificationCard/index.tsx
@@ -341,7 +341,7 @@ msgstr "Прыняць запрашэнне ў спіс «{listName}»"
 #. VoiceOver only: the button that confirms accepting an invitation on an AI assistant card. {list} is a list's name and {person} the name of the person who sent the invitation, as typed: never inflect either. The person's gender is unknown.
 #: src/components/ConfirmCard/utils.ts
 msgid "Accept the invitation to {list} from {person}"
-msgstr ""
+msgstr "Прыняць запрашэнне ў спіс {list}, адпраўнік: {person}"
 
 #. The Accept button of an AI assistant confirmation card once tapped, while accepting is on its way. Fits about 12 characters (11 in Cyrillic).
 #. The Accept button while the answer is being sent. Fits about 12 characters.
@@ -376,7 +376,7 @@ msgstr "Дадаць пазіцыю"
 #. An example request to the AI assistant, on a new chat: tapping it puts it in the box to edit and send. Fits about 30 characters (26 in Cyrillic): one pill wide. A request a person would type; it names no list and no person.
 #: src/screens/ChatScreen/Intro/index.tsx
 msgid "Add milk and eggs to my list"
-msgstr ""
+msgstr "Дадай малако і яйкі ў спіс"
 
 #. Under the title of an empty list, for someone who can add to it.
 #: src/screens/ListDetailScreen/index.tsx
@@ -386,17 +386,17 @@ msgstr "Дадайце першую пазіцыю вышэй."
 #. The Add button of an AI assistant confirmation card once tapped, while the items are on their way. Fits about 12 characters (11 in Cyrillic).
 #: src/components/ConfirmCard/utils.ts
 msgid "Adding…"
-msgstr ""
+msgstr "Дадаванне…"
 
 #. The AI assistant's name: the Chat screen's title, the label of the round button that opens it, and the label of its switch on Account. Fits about 16 characters (14 in Cyrillic): set large as the title, and small between Back and New chat while typing. It must say plainly this is an AI, never a person's name.
 #: src/components/assistantName.ts
 msgid "AI assistant"
-msgstr ""
+msgstr "ШІ-памочнік"
 
 #. VoiceOver only: the hint on a row of an AI assistant choose card, saying what a tap does.
 #: src/components/ChooseCard/index.tsx
 msgid "Answers the assistant with this one"
-msgstr ""
+msgstr "Адказвае памочніку гэтым варыянтам"
 
 #. Label (noun) of the picker that chooses the light theme, the dark theme, or Auto.
 #: src/screens/AccountScreen/index.tsx
@@ -441,7 +441,7 @@ msgstr "як уладальнік"
 #. Placeholder of the box the message to the AI assistant is typed in. Fits about 24 characters on one line.
 #: src/screens/ChatScreen/Composer/index.tsx
 msgid "Ask about your lists"
-msgstr ""
+msgstr "Спытайце пра свае спісы"
 
 #. Appearance picker option: switches between the light and dark themes at sunrise and sunset. Fits about 8 characters, one of three equal segments.
 #. Appearance picker option: switches between the light and dark themes at sunrise and sunset. Fits about 8 characters, one of three equal segments.
@@ -476,12 +476,12 @@ msgstr "Заблакіраваць {name}"
 #. VoiceOver only: the button that confirms a block on an AI assistant card. {person} is a person's name as they typed it: never inflect it. Their gender is unknown.
 #: src/components/ConfirmCard/utils.ts
 msgid "Block {person}"
-msgstr ""
+msgstr "Заблакіраваць: {person}"
 
 #. Heading of an AI assistant confirmation card: the assistant asks to decline an invitation and block the person who sent it. Nothing happens until the user taps.
 #: src/components/ConfirmCard/utils.ts
 msgid "Block a person"
-msgstr ""
+msgstr "Заблакіраваць чалавека"
 
 #. The Blocked people screen: its title, and the buttons that open it from Account and Notifications. Fits about 15 characters (13 in Cyrillic): the screen's title is set large.
 #. The Blocked people screen: its title, and the buttons that open it from Account and Notifications. Fits about 15 characters (13 in Cyrillic): the screen's title is set large.
@@ -539,27 +539,27 @@ msgstr "Скасаваць рэдагаванне імя"
 #. On an AI assistant confirmation card: the user said no, or wrote something else instead, so nothing happened. Say it without a subject.
 #: src/components/CardOutcome/index.tsx
 msgid "Cancelled"
-msgstr ""
+msgstr "Скасавана"
 
 #. Heading of an AI assistant confirmation card: the assistant asks to change a member's role on a list. Nothing happens until the user taps.
 #: src/components/ConfirmCard/utils.ts
 msgid "Change a role"
-msgstr ""
+msgstr "Змяніць ролю"
 
 #. Button (verb) on an AI assistant confirmation card: changes the role. Fits about 12 characters (11 in Cyrillic), half of a row.
 #: src/components/ConfirmCard/utils.ts
 msgid "Change role"
-msgstr ""
+msgstr "Змяніць ролю"
 
 #. VoiceOver only: the button that confirms a role change on an AI assistant card. {person} is a person's name and {list} a list's name, as typed: never inflect either. The person's gender is unknown.
 #: src/components/ConfirmCard/utils.ts
 msgid "Change the role of {person} on {list}"
-msgstr ""
+msgstr "Змяніць ролю ў спісе {list}: {person}"
 
 #. The Change role button of an AI assistant confirmation card once tapped, while the change is on its way. Fits about 12 characters (11 in Cyrillic).
 #: src/components/ConfirmCard/utils.ts
 msgid "Changing…"
-msgstr ""
+msgstr "Змяненне…"
 
 #. Under the title when a search finds nothing.
 #: src/lib/searchCopy/index.ts
@@ -651,17 +651,17 @@ msgstr "Стварыць"
 #. Heading of an AI assistant confirmation card: the assistant asks to create a new list. Nothing happens until the user taps.
 #: src/components/ConfirmCard/utils.ts
 msgid "Create a list"
-msgstr ""
+msgstr "Стварыць спіс"
 
 #. VoiceOver only: the button that confirms creating a list on an AI assistant card. {name} is the new list's name as the assistant wrote it: never inflect it.
 #: src/components/ConfirmCard/utils.ts
 msgid "Create the list {name}"
-msgstr ""
+msgstr "Стварыць спіс {name}"
 
 #. The Create button of an AI assistant confirmation card once tapped, while the new list is on its way. Fits about 12 characters (11 in Cyrillic).
 #: src/components/ConfirmCard/utils.ts
 msgid "Creating…"
-msgstr ""
+msgstr "Стварэнне…"
 
 #. Sort button (noun): sorts by the date each list or item was added, its arrow showing the direction. Fits about 8 characters beside the arrow.
 #: src/components/SortButtons/SortButton/utils.ts
@@ -708,7 +708,7 @@ msgstr "Адхіленне…"
 #. Button (verb) on an AI assistant confirmation card: deletes the items or the list, which can be restored from the deleted ones. Fits about 12 characters (11 in Cyrillic), half of a row.
 #: src/components/ConfirmCard/utils.ts
 msgid "Delete"
-msgstr ""
+msgstr "Выдаліць"
 
 #. VoiceOver only: the bin button on an item, which deletes it. {itemName} is an item's name as the person typed it: never inflect it.
 #: src/components/ItemRow/index.tsx
@@ -718,7 +718,7 @@ msgstr "Выдаліць «{itemName}»"
 #. VoiceOver only: the button that confirms deleting a list on an AI assistant card. {list} is a list's name as typed: never inflect it.
 #: src/components/ConfirmCard/utils.ts
 msgid "Delete {list}"
-msgstr ""
+msgstr "Выдаліць спіс {list}"
 
 #. VoiceOver only: the bin button on a list, which deletes it. {listName} is the list's name as typed: never inflect it.
 #: src/components/ListRow/index.tsx
@@ -728,7 +728,7 @@ msgstr "Выдаліць «{listName}»"
 #. Heading of an AI assistant confirmation card: the assistant asks to delete a list. A deleted list goes to the deleted lists and can be restored, as the app's own Delete does. Nothing happens until the user taps.
 #: src/components/ConfirmCard/utils.ts
 msgid "Delete a list"
-msgstr ""
+msgstr "Выдаліць спіс"
 
 #. Button: starts deleting the account (a confirm follows). A full-width button.
 #: src/screens/AccountScreen/index.tsx
@@ -770,37 +770,37 @@ msgstr "Адкінуць маю змену"
 #. VoiceOver only: the Cancel button of an AI assistant card that would accept an invitation. {list} is a list's name as typed: never inflect it.
 #: src/components/ConfirmCard/utils.ts
 msgid "Don't accept the invitation to {list}"
-msgstr ""
+msgstr "Не прымаць запрашэнне ў спіс {list}"
 
 #. VoiceOver only: the Cancel button of a block's AI assistant card. {person} is a person's name as they typed it: never inflect it. Their gender is unknown.
 #: src/components/ConfirmCard/utils.ts
 msgid "Don't block {person}"
-msgstr ""
+msgstr "Не блакіраваць: {person}"
 
 #. VoiceOver only: the Cancel button of an AI assistant card that would create a list.
 #: src/components/ConfirmCard/utils.ts
 msgid "Don't create the list"
-msgstr ""
+msgstr "Не ствараць спіс"
 
 #. VoiceOver only: the Cancel button of an invitation's AI assistant card. {person} is a person's name as they typed it: never inflect it. Their gender is unknown.
 #: src/components/ConfirmCard/utils.ts
 msgid "Don't invite {person}"
-msgstr ""
+msgstr "Не запрашаць: {person}"
 
 #. VoiceOver only: the Cancel button of an AI assistant choose card: none of the rows is picked.
 #: src/components/ChooseCard/index.tsx
 msgid "Don't pick any"
-msgstr ""
+msgstr "Нічога не выбіраць"
 
 #. VoiceOver only: the Cancel button of an unblock's AI assistant card. {person} is a person's name as they typed it: never inflect it. Their gender is unknown; avoid an adjective such as 'blocked', which shows it in some languages.
 #: src/components/ConfirmCard/utils.ts
 msgid "Don't unblock {person}"
-msgstr ""
+msgstr "Не разблакіраваць: {person}"
 
 #. On an AI assistant confirmation card once confirmed: the action happened. Say it without a subject.
 #: src/components/CardOutcome/index.tsx
 msgid "Done"
-msgstr ""
+msgstr "Выканана"
 
 #. Button (verb) beside the name: opens it for editing. Fits about 8 characters.
 #: src/screens/AccountScreen/index.tsx
@@ -833,7 +833,7 @@ msgstr "Вярніцеся і выберыце спіс на экране спі
 #. The first card of a new AI assistant chat: what it is and what it can do. It says it is an AI and can be wrong; never give it a name or a gender.
 #: src/screens/ChatScreen/Intro/index.tsx
 msgid "I'm an AI assistant for your lists. I can add, tick off and remove items, make and share lists, and change settings, all from a message. I can get things wrong, so check what I've done."
-msgstr ""
+msgstr "Я — ШІ-памочнік для вашых спісаў. Я магу дадаваць, адзначаць і выдаляць пазіцыі, ствараць спісы і дзяліцца імі, а таксама змяняць налады — усё праз паведамленне. Я магу памыляцца, таму правярайце вынікі маёй працы."
 
 #. Under the title when there are no notifications.
 #: src/screens/NotificationsScreen/index.tsx
@@ -860,7 +860,7 @@ msgstr "Запрасіць {name}"
 #. VoiceOver only: the button that confirms an invitation on an AI assistant card. {person} is a person's name and {list} a list's name, as typed: never inflect either. The person's gender is unknown.
 #: src/components/ConfirmCard/utils.ts
 msgid "Invite {person} to {list}"
-msgstr ""
+msgstr "Запрасіць у спіс {list}: {person}"
 
 #. VoiceOver only: the Owner option of the role a new person is invited with.
 #: src/screens/SharingScreen/utils.ts
@@ -885,7 +885,7 @@ msgstr "Запрасіць па электроннай пошце"
 #. Heading of an AI assistant confirmation card: the assistant asks to invite a person to a list. Nothing happens until the user taps.
 #: src/components/ConfirmCard/utils.ts
 msgid "Invite to a list"
-msgstr ""
+msgstr "Запрасіць у спіс"
 
 #. Heading (adjective, plural) over the people invited to a list who have not answered yet.
 #: src/screens/SharingScreen/index.tsx
@@ -900,12 +900,12 @@ msgstr "Запрашэнне: {age}"
 #. The Invite button of an AI assistant confirmation card once tapped, while the invitation is on its way. Fits about 12 characters (11 in Cyrillic).
 #: src/components/ConfirmCard/utils.ts
 msgid "Inviting…"
-msgstr ""
+msgstr "Запрашэнне…"
 
 #. The AI assistant consent sheet: what leaves the phone and where it goes. Anthropic is a company name: never translate it. Keep every item the sentence lists; the privacy policy says the same.
 #: src/components/ConsentSheet/index.tsx
 msgid "It always sends your messages to Anthropic, a US company. It also sends list names, item titles, and people's names and email addresses, including what other members typed, but only when it must read them to answer you."
-msgstr ""
+msgstr "Памочнік заўсёды адпраўляе вашы паведамленні амерыканскай кампаніі Anthropic. Таксама ён адпраўляе назвы спісаў, назвы пазіцый, імёны людзей і адрасы электроннай пошты, у тым ліку тое, што ўвялі іншыя ўдзельнікі, але толькі калі яму трэба іх прачытаць, каб адказаць вам."
 
 #. Placeholder of the field that renames an item on a shopping list.
 #: src/components/ItemRow/index.tsx
@@ -920,42 +920,42 @@ msgstr "толькі што"
 #. VoiceOver only: the Cancel button of an AI assistant card that would delete a list. {list} is a list's name as typed: never inflect it.
 #: src/components/ConfirmCard/utils.ts
 msgid "Keep {list}"
-msgstr ""
+msgstr "Не выдаляць спіс {list}"
 
 #. VoiceOver only: the Cancel button of a removal's AI assistant card. {person} is a person's name and {list} a list's name, as typed: never inflect either. The person's gender is unknown.
 #: src/components/ConfirmCard/utils.ts
 msgid "Keep {person} on {list}"
-msgstr ""
+msgstr "Не выдаляць са спіса {list}: {person}"
 
 #. VoiceOver only: the Cancel button of a withdrawal's AI assistant card. {person} is the invited person's name as they typed it: never inflect it; phrase it so the name needs no ending. Their gender is unknown.
 #: src/components/ConfirmCard/utils.ts
 msgid "Keep the invitation for {person}"
-msgstr ""
+msgstr "Не адклікаць запрашэнне: {person}"
 
 #. VoiceOver only: the Cancel button of an AI assistant card that would rename a list. {list} is the list's name now, as typed: never inflect it.
 #: src/components/ConfirmCard/utils.ts
 msgid "Keep the name {list}"
-msgstr ""
+msgstr "Не перайменоўваць спіс {list}"
 
 #. VoiceOver only: the Cancel button of a role change's AI assistant card. {person} is a person's name as they typed it: never inflect it. Their gender is unknown.
 #: src/components/ConfirmCard/utils.ts
 msgid "Keep the role of {person}"
-msgstr ""
+msgstr "Не змяняць ролю: {person}"
 
 #. Button (verb) on an AI assistant confirmation card: the user leaves the list. Fits about 12 characters (11 in Cyrillic), half of a row.
 #: src/components/ConfirmCard/utils.ts
 msgid "Leave"
-msgstr ""
+msgstr "Выйсці"
 
 #. VoiceOver only: the button that confirms leaving a list on an AI assistant card. {list} is a list's name as typed: never inflect it.
 #: src/components/ConfirmCard/utils.ts
 msgid "Leave {list}"
-msgstr ""
+msgstr "Выйсці са спіса {list}"
 
 #. Heading of an AI assistant confirmation card: the assistant asks to take the user off a list. Nothing happens until the user taps.
 #: src/components/ConfirmCard/utils.ts
 msgid "Leave a list"
-msgstr ""
+msgstr "Выйсці са спіса"
 
 #. Button: leaves the list, for a member who is not an owner. Fits about 12 characters in its confirm, half of a row.
 #: src/screens/SharingScreen/MemberCard/index.tsx
@@ -991,17 +991,17 @@ msgstr "Спіс не знойдзены"
 #. Placeholder of the AI assistant's message box while the phone listens to the user speak. Fits about 24 characters on one line.
 #: src/screens/ChatScreen/Composer/index.tsx
 msgid "Listening…"
-msgstr ""
+msgstr "Слухаю…"
 
 #. A note in the AI assistant chat: the assistant changed how the My Lists screen sorts. {order} is the label of the sort button now lit, as that screen shows it (e.g. A–Z, Z–A). Say what happened without a subject.
 #: src/state/chatNotes.ts
 msgid "Lists sorted {order}"
-msgstr ""
+msgstr "Спісы: сартаванне {order}"
 
 #. A note in the AI assistant chat: the assistant sorted the My Lists screen by date only. Say what happened without a subject.
 #: src/state/chatNotes.ts
 msgid "Lists sorted by date"
-msgstr ""
+msgstr "Спісы: сартаванне па даце"
 
 #. VoiceOver only: a spinner while the blocked people load.
 #: src/screens/BlockedPeopleScreen/index.tsx
@@ -1056,12 +1056,12 @@ msgstr "Загрузка вашых спісаў"
 #. A line with a spinner in the AI assistant chat, while the assistant reads the lists or other data. VoiceOver reads it once.
 #: src/state/chatNotes.ts
 msgid "Looking things up…"
-msgstr ""
+msgstr "Пошук інфармацыі…"
 
 #. A line with a spinner in the AI assistant chat, while the assistant changes something. VoiceOver reads it once.
 #: src/state/chatNotes.ts
 msgid "Making changes…"
-msgstr ""
+msgstr "Унясенне змяненняў…"
 
 #. VoiceOver only: the hint on an unticked item, saying what a tap does.
 #: src/components/ItemRow/index.tsx
@@ -1076,7 +1076,7 @@ msgstr "Пазначае пазіцыю як нявыкананую"
 #. VoiceOver only: the box the message to the AI assistant is typed in.
 #: src/screens/ChatScreen/Composer/index.tsx
 msgid "Message the assistant"
-msgstr ""
+msgstr "Паведамленне памочніку"
 
 #. Title (heading) of the app's main screen, which shows every list of the person's. Set large beside three round buttons: fits about 10 characters (9 in Cyrillic), so a plain 'Lists' is fine where 'My Lists' runs longer.
 #. Title (heading) of the app's main screen, which shows every list of the person's. Set large beside three round buttons: fits about 10 characters (9 in Cyrillic), so a plain 'Lists' is fine where 'My Lists' runs longer.
@@ -1097,7 +1097,7 @@ msgstr "Імя"
 #: src/components/ConfirmCard/index.tsx
 msgctxt "list"
 msgid "Name"
-msgstr ""
+msgstr "Назва"
 
 #. Placeholder of the field on the Sharing screen where an owner looks up someone to invite, by their name or their email address; also what VoiceOver calls the field. Fits about 22 characters (20 in Cyrillic) beside the Invite button.
 #: src/components/UserAutocomplete/index.tsx
@@ -1112,7 +1112,7 @@ msgstr "Назавіце свой першы спіс вышэй — напры�
 #. Button in the AI assistant chat: starts a new, empty conversation. Fits about 12 characters (10 in Cyrillic): beside Back and the small title while typing.
 #: src/screens/ChatScreen/index.tsx
 msgid "New chat"
-msgstr ""
+msgstr "Новы чат"
 
 #. VoiceOver only: the round + button that shows the field for adding an item.
 #: src/screens/ListDetailScreen/index.tsx
@@ -1132,12 +1132,12 @@ msgstr "Назва новага спіса"
 #. A row label on an AI assistant confirmation card, before the new name a list would take.
 #: src/components/ConfirmCard/index.tsx
 msgid "New name"
-msgstr ""
+msgstr "Новая назва"
 
 #. A row label on an AI assistant confirmation card, before the role a member's role changes to.
 #: src/components/ConfirmCard/index.tsx
 msgid "New role"
-msgstr ""
+msgstr "Новая роля"
 
 #. VoiceOver only: a sort order in force, by date added.
 #: src/lib/searchCopy/index.ts
@@ -1209,12 +1209,12 @@ msgstr "Няма дазволу змяняць гэту пазіцыю."
 #. On an AI assistant confirmation card once confirmed: the action didn't happen. Say it without a subject.
 #: src/components/CardOutcome/index.tsx
 msgid "Not done"
-msgstr ""
+msgstr "Не выканана"
 
 #. On an AI assistant confirmation card once confirmed: the action didn't happen, and why. {reason} is the server's explanation, already in the user's language.
 #: src/components/CardOutcome/index.tsx
 msgid "Not done: {reason}"
-msgstr ""
+msgstr "Не выканана: {reason}"
 
 #. Under an invitation sent to an email address that nobody has answered for 3 days or more on the Sharing screen: the person may have signed up with a different address, and can then be found by their name in the invite field. "they" is one person whose gender is unknown: avoid gendered forms.
 #: src/screens/SharingScreen/AddressInvitationCard/index.tsx
@@ -1224,7 +1224,7 @@ msgstr "Запрашэнне яшчэ не прынята? Калі для рэ�
 #. Button on the AI assistant consent sheet: leaves the assistant off. Fits about 26 characters (22 in Cyrillic): full width.
 #: src/components/ConsentSheet/index.tsx
 msgid "Not now"
-msgstr ""
+msgstr "Не цяпер"
 
 #. Shown in place of the account's name while it has none yet.
 #: src/screens/AccountScreen/index.tsx
@@ -1246,7 +1246,7 @@ msgstr "У гэтым спісе нічога няма"
 #. The phone listened but heard no words. One line holds about 45 characters; two lines are fine.
 #: src/screens/ChatScreen/utils.ts
 msgid "Nothing was heard. Tap the microphone and speak."
-msgstr ""
+msgstr "Нічога не пачута. Націсніце на мікрафон і гаварыце."
 
 #. The Notifications screen: its title, and the label of the bell button that opens it.
 #. The Notifications screen: its title, and the label of the bell button that opens it.
@@ -1268,7 +1268,7 @@ msgstr "Выключана"
 #: src/screens/AccountScreen/AssistantCard/index.tsx
 msgctxt "setting"
 msgid "Off"
-msgstr ""
+msgstr "Выкл."
 
 #. VoiceOver only: a sort order in force, by date added.
 #: src/lib/searchCopy/index.ts
@@ -1284,7 +1284,7 @@ msgstr "Спачатку старыя"
 #: src/screens/AccountScreen/AssistantCard/index.tsx
 msgctxt "setting"
 msgid "On"
-msgstr ""
+msgstr "Укл."
 
 #. A refusal from the server on the Sharing screen, when someone who is no longer an owner changes a member's role. The English is the database's own words, lowercase with no full stop: write a natural sentence, capitalised and punctuated as your language's UI would be.
 #: src/lib/serverMessages/constants.ts
@@ -1334,32 +1334,32 @@ msgstr "Адкрыць «{listName}»"
 #. A note in the AI assistant chat: the assistant opened a list's screen. {list} is the list's name as the person typed it: never inflect it. Say what happened without a subject.
 #: src/state/chatNotes.ts
 msgid "Opened {list}"
-msgstr ""
+msgstr "Адкрыты спіс {list}"
 
 #. A note in the AI assistant chat: the assistant opened a page of ShoppingLoop's website in the browser. {page} is the link's name as Account shows it (Privacy Policy, Terms of Use, Support). Say what happened without a subject.
 #: src/state/chatNotes.ts
 msgid "Opened {page}"
-msgstr ""
+msgstr "Адкрыта: {page}"
 
 #. A note in the AI assistant chat: the assistant opened a screen of the app. {screen} is that screen's title as the app shows it (My Lists, Account, Notifications, Blocked people). Say what happened without a subject.
 #: src/state/chatNotes.ts
 msgid "Opened {screen}"
-msgstr ""
+msgstr "Адкрыта: {screen}"
 
 #. A note in the AI assistant chat: the assistant opened the deleted items (the bin) of a list. {list} is the list's name as the person typed it: never inflect it. Say what happened without a subject.
 #: src/state/chatNotes.ts
 msgid "Opened deleted items in {list}"
-msgstr ""
+msgstr "Адкрыты выдаленыя пазіцыі ў спісе {list}"
 
 #. A note in the AI assistant chat: the assistant opened the deleted lists (the bin) on the My Lists screen. Say what happened without a subject.
 #: src/state/chatNotes.ts
 msgid "Opened deleted lists"
-msgstr ""
+msgstr "Адкрыты выдаленыя спісы"
 
 #. A note in the AI assistant chat: the assistant opened the Sharing screen (who has access to a list) for a list. {list} is the list's name as the person typed it: never inflect it. Say what happened without a subject.
 #: src/state/chatNotes.ts
 msgid "Opened Sharing for {list}"
-msgstr ""
+msgstr "Адкрыта «Абагульванне» для спіса {list}"
 
 #. Unique: no two accounts can have the same name.
 #: src/screens/SetNameScreen/index.tsx
@@ -1398,7 +1398,7 @@ msgstr "Тут з’яўляюцца людзі, якіх вы заблакір�
 #. A row label on an AI assistant confirmation card, before the name of the person the action is about.
 #: src/components/ConfirmCard/index.tsx
 msgid "Person"
-msgstr ""
+msgstr "Чалавек"
 
 #. Title of the screen where a new account chooses the name other people see. Not a list's name.
 #: src/screens/SetNameScreen/index.tsx
@@ -1458,12 +1458,12 @@ msgstr "Выдаліць удзельніка {name}"
 #. VoiceOver only: the button that confirms removing a person on an AI assistant card. {person} is a person's name and {list} a list's name, as typed: never inflect either. The person's gender is unknown.
 #: src/components/ConfirmCard/utils.ts
 msgid "Remove {person} from {list}"
-msgstr ""
+msgstr "Выдаліць са спіса {list}: {person}"
 
 #. Heading of an AI assistant confirmation card: the assistant asks to remove a person from a list. Nothing happens until the user taps.
 #: src/components/ConfirmCard/utils.ts
 msgid "Remove from a list"
-msgstr ""
+msgstr "Выдаліць са спіса"
 
 #. The Remove button of an AI assistant confirmation card once tapped, while the removal is on its way. Fits about 12 characters (11 in Cyrillic).
 #. The Remove button while the removal is being sent. Fits about 12 characters.
@@ -1487,12 +1487,12 @@ msgstr "Перайменаваць «{itemName}»"
 #. VoiceOver only: the button that confirms renaming a list on an AI assistant card. {list} is the list's name now and {name} its new name, as typed: never inflect either.
 #: src/components/ConfirmCard/utils.ts
 msgid "Rename {list} to {name}"
-msgstr ""
+msgstr "Перайменаваць спіс {list}; новая назва: {name}"
 
 #. Heading of an AI assistant confirmation card: the assistant asks to rename a list. Nothing happens until the user taps.
 #: src/components/ConfirmCard/utils.ts
 msgid "Rename a list"
-msgstr ""
+msgstr "Перайменаваць спіс"
 
 #. VoiceOver only: the Rename button in a list's header.
 #: src/screens/ListDetailScreen/index.tsx
@@ -1502,7 +1502,7 @@ msgstr "Перайменаваць спіс"
 #. The Rename button of an AI assistant confirmation card once tapped, while the new names are on their way. Fits about 12 characters (11 in Cyrillic).
 #: src/components/ConfirmCard/utils.ts
 msgid "Renaming…"
-msgstr ""
+msgstr "Змяненне…"
 
 #. A link under the code field: emails a new code.
 #: src/screens/SignInScreen/index.tsx
@@ -1529,7 +1529,7 @@ msgstr "Аднавіць і захаваць маю змену"
 #. A row label on an AI assistant confirmation card, before the role a person is invited with.
 #: src/components/ConfirmCard/index.tsx
 msgid "Role"
-msgstr ""
+msgstr "Роля"
 
 #. Button beside a name being edited: saves the new name. Fits about 10 characters.
 #. Button beside a name being edited: saves the new name. Fits about 10 characters.
@@ -1571,7 +1571,7 @@ msgstr "Пошук: {query}"
 #. VoiceOver only: the round button that sends the message to the AI assistant.
 #: src/screens/ChatScreen/Composer/index.tsx
 msgid "Send"
-msgstr ""
+msgstr "Адправіць"
 
 #. Button: emails a sign-in code to the address typed. A full-width button.
 #: src/screens/SignInScreen/index.tsx
@@ -1596,7 +1596,7 @@ msgstr "{name}: зрабіць рэдактарам"
 #. Button beside the note: opens the app's page in the phone's Settings app. Use the name the Settings app has in this language. Fits about 14 characters (12 in Cyrillic).
 #: src/screens/ChatScreen/Composer/index.tsx
 msgid "Settings"
-msgstr ""
+msgstr "Налады"
 
 #. Button (verb): shares something through the system share sheet, or opens who a list is shared with. Fits about 9 characters (8 in Cyrillic): in a list's header it shares the row with Rename and two round buttons, the two words together about 19 characters (16 in Cyrillic).
 #. Button (verb): shares something through the system share sheet, or opens who a list is shared with. Fits about 9 characters (8 in Cyrillic): in a list's header it shares the row with Rename and two round buttons, the two words together about 19 characters (16 in Cyrillic).
@@ -1608,7 +1608,7 @@ msgstr "Дзяліцца"
 #. An example request to the AI assistant, on a new chat: tapping it puts it in the box to edit and send. Fits about 30 characters (26 in Cyrillic): one pill wide. A request a person would type; it names no list and no person.
 #: src/screens/ChatScreen/Intro/index.tsx
 msgid "Share a list with a friend"
-msgstr ""
+msgstr "Падзяліся спісам з сябрам"
 
 #. VoiceOver only: the Share button beside the email address, which opens the system share sheet.
 #: src/screens/AccountScreen/index.tsx
@@ -1695,12 +1695,12 @@ msgstr "Шасцізначны код"
 #. A note in the AI assistant chat: some changes made on this phone haven't reached the server yet, so the assistant answers without them.
 #: src/state/chatNotes.ts
 msgid "Some changes on this phone aren't saved yet. The assistant can't see them."
-msgstr ""
+msgstr "Некаторыя змяненні на гэтым тэлефоне яшчэ не захаваны. Памочнік іх не бачыць."
 
 #. Any other failure while the phone listened. One line holds about 45 characters; two lines are fine.
 #: src/screens/ChatScreen/utils.ts
 msgid "Something went wrong while listening. Try again."
-msgstr ""
+msgstr "Падчас праслухоўвання нешта пайшло не так. Паспрабуйце яшчэ раз."
 
 #. VoiceOver only: the sort button that sorts by when each was added.
 #: src/components/SortButtons/SortButton/utils.ts
@@ -1720,42 +1720,42 @@ msgstr "Сартаваць па выкананні"
 #. VoiceOver only: the round microphone button beside Send in the AI assistant chat. Tapping it starts listening, and what the user says is written into the message box.
 #: src/screens/ChatScreen/Composer/index.tsx
 msgid "Speak a message"
-msgstr ""
+msgstr "Прадыктаваць паведамленне"
 
 #. The phone can't recognise speech in the app's language; the microphone button disappears. One line holds about 45 characters; two lines are fine.
 #: src/screens/ChatScreen/utils.ts
 msgid "Speech recognition isn't available in this language."
-msgstr ""
+msgstr "Распазнаванне маўлення недаступнае для гэтай мовы."
 
 #. The phone's speech recognition is turned off or unavailable. One line holds about 45 characters; two lines are fine.
 #: src/screens/ChatScreen/utils.ts
 msgid "Speech recognition isn't available right now."
-msgstr ""
+msgstr "Распазнаванне маўлення зараз недаступнае."
 
 #. The phone's speech recognition could not reach its server. One line holds about 45 characters; two lines are fine.
 #: src/screens/ChatScreen/utils.ts
 msgid "Speech recognition needs an internet connection."
-msgstr ""
+msgstr "Для распазнавання маўлення патрэбна злучэнне з інтэрнэтам."
 
 #. VoiceOver only: the Cancel button of an AI assistant card that would take the user off a list. {list} is a list's name as typed: never inflect it.
 #: src/components/ConfirmCard/utils.ts
 msgid "Stay on {list}"
-msgstr ""
+msgstr "Застацца ў спісе {list}"
 
 #. VoiceOver only: the round button that stops the AI assistant while it answers.
 #: src/screens/ChatScreen/Composer/index.tsx
 msgid "Stop"
-msgstr ""
+msgstr "Спыніць"
 
 #. VoiceOver only: the same button while it listens. Tapping it stops listening; the words stay in the message box.
 #: src/screens/ChatScreen/Composer/index.tsx
 msgid "Stop listening"
-msgstr ""
+msgstr "Спыніць праслухоўванне"
 
 #. A note in the AI assistant chat after the person pressed Stop: what the assistant had already changed stays changed.
 #: src/state/chatNotes.ts
 msgid "Stopped. Changes made so far are kept."
-msgstr ""
+msgstr "Спынена. Ужо зробленыя змяненні захаваны."
 
 #. Link at the foot of the Account screen: opens the help page on ShoppingLoop's website, with answers to common questions and the support email address. A short word.
 #. Link at the foot of the Account screen: opens the help page on ShoppingLoop's website, with answers to common questions and the support email address. A short word.
@@ -1767,7 +1767,7 @@ msgstr "Падтрымка"
 #. An example request to the AI assistant, on a new chat: tapping it puts it in the box to edit and send. Fits about 30 characters (26 in Cyrillic): one pill wide. A request a person would type; it names no list and no person.
 #: src/screens/ChatScreen/Intro/index.tsx
 msgid "Switch to the night theme"
-msgstr ""
+msgstr "Уключы начную тэму"
 
 #. Link at the foot of the Account screen: opens ShoppingLoop's Terms of Use on its website. Use this document's usual name in this language. The links wrap onto another line when they don't fit.
 #. Link at the foot of the Account screen: opens ShoppingLoop's Terms of Use on its website. Use this document's usual name in this language. The links wrap onto another line when they don't fit.
@@ -1824,37 +1824,37 @@ msgstr "Гэты чалавек не ўдзельнік гэтага спіса.
 #. A notice in the AI assistant chat: answering the message took more steps than one turn allows.
 #: src/lib/serverMessages/constants.ts
 msgid "That took too many steps. Try asking in smaller parts."
-msgstr ""
+msgstr "Для гэтага спатрэбілася зашмат крокаў. Паспрабуйце разбіць запыт на часткі."
 
 #. A notice in the AI assistant chat: the AI declined to answer the message.
 #: src/lib/serverMessages/constants.ts
 msgid "The assistant can't help with that."
-msgstr ""
+msgstr "Памочнік не можа з гэтым дапамагчы."
 
 #. An error in the AI assistant chat: the server could not read what this version of the app sent.
 #: src/lib/serverMessages/constants.ts
 msgid "The assistant couldn't read that request. Update the app and try again."
-msgstr ""
+msgstr "Памочніку не ўдалося прачытаць запыт. Абнавіце праграму і паспрабуйце яшчэ раз."
 
 #. A notice in the AI assistant chat, above a New chat button: the assistant changed on the server, so this conversation cannot go on.
 #: src/lib/serverMessages/constants.ts
 msgid "The assistant has been updated. Start a new chat."
-msgstr ""
+msgstr "Памочніка абнавілі. Пачніце новы чат."
 
 #. The AI assistant consent sheet, first line: what the assistant is. It must say plainly it is an AI and can be wrong.
 #: src/components/ConsentSheet/index.tsx
 msgid "The assistant is an AI. It can make mistakes, so check what it does."
-msgstr ""
+msgstr "Памочнік — гэта ШІ, і ён можа памыляцца, таму правярайце вынікі яго дзеянняў."
 
 #. An error in the AI assistant chat: the AI service could not be reached or is overloaded.
 #: src/lib/serverMessages/constants.ts
 msgid "The assistant isn't available right now. Try again in a minute."
-msgstr ""
+msgstr "Памочнік зараз недаступны. Паспрабуйце праз хвіліну."
 
 #. An error in the AI assistant chat: the server is missing its settings for the assistant.
 #: src/lib/serverMessages/constants.ts
 msgid "The assistant isn't set up on the server."
-msgstr ""
+msgstr "Памочнік не наладжаны на серверы."
 
 #. Title when the bin (the deleted lists or items) is empty.
 #. Title when the bin (the deleted lists or items) is empty.
@@ -1866,12 +1866,12 @@ msgstr "Кошык пусты"
 #. A note in the AI assistant chat when the connection was lost before the answer finished: what the assistant had already changed stays changed.
 #: src/state/chatNotes.ts
 msgid "The connection dropped. Changes made so far are kept."
-msgstr ""
+msgstr "Злучэнне перарвалася. Ужо зробленыя змяненні захаваны."
 
 #. On an AI assistant card that blocks a person: what it does. "them" is that one person, whose gender is unknown: avoid gendered forms; use a present tense, a passive or a label form. 'Blocked people' is the name of that screen: use its translation.
 #: src/components/ConfirmCard/utils.ts
 msgid "The invitation is declined, and you won't see invitations from them. Unblock them any time under Blocked people."
-msgstr ""
+msgstr "Запрашэнне адхіляецца, і вы больш не будзеце бачыць запрашэнні ад гэтага чалавека. Разблакіраваць можна ў любы час у раздзеле «Блакіроўкі»."
 
 #. The confirm before withdrawing an invitation sent to an email address. {email} is the address exactly as typed, lowercased: never translate, inflect or change it.
 #: src/screens/SharingScreen/AddressInvitationCard/index.tsx
@@ -1881,17 +1881,17 @@ msgstr "Запрашэнне для {email} будзе адклікана."
 #. Another app, a call or Siri took the microphone. One line holds about 45 characters; two lines are fine.
 #: src/screens/ChatScreen/utils.ts
 msgid "The microphone is busy. Try again in a moment."
-msgstr ""
+msgstr "Мікрафон заняты. Паспрабуйце крыху пазней."
 
 #. A note in the AI assistant chat: the assistant changed the theme. {theme} is the theme's name as the Appearance picker shows it (Day, Night or Auto). Say what happened without a subject: never a form that gives the app or the assistant a gender.
 #: src/state/chatNotes.ts
 msgid "Theme set to {theme}"
-msgstr ""
+msgstr "Тэма: {theme}"
 
 #. The AI assistant consent sheet: each account may use the assistant only so much per day.
 #: src/components/ConsentSheet/index.tsx
 msgid "There's a daily limit on how much you can use it."
-msgstr ""
+msgstr "Карыстацца памочнікам можна толькі ў межах дзённага ліміту."
 
 #. A refusal from the server on the Sharing screen: the person being invited is already a member of the list. "they" is one person whose gender is unknown: avoid gendered forms. The English is the database's own words, lowercase with no full stop: write a natural sentence, capitalised and punctuated as your language's UI would be.
 #: src/lib/serverMessages/constants.ts
@@ -1916,12 +1916,12 @@ msgstr "Гэты адрас хавае вашу сапраўдную элект�
 #. On an AI assistant card that removes a person from a list: what it costs. "they" is that one person, whose gender is unknown: avoid gendered forms.
 #: src/components/ConfirmCard/utils.ts
 msgid "This can't be undone: they'd need a new invitation to come back."
-msgstr ""
+msgstr "Гэта нельга адрабіць: каб вярнуцца, спатрэбіцца новае запрашэнне."
 
 #. A notice in the AI assistant chat, above a New chat button: the conversation has grown too long to go on.
 #: src/lib/serverMessages/constants.ts
 msgid "This chat is long. Start a new one."
-msgstr ""
+msgstr "Гэты чат занадта доўгі. Пачніце новы."
 
 #. A refusal from the server on the Notifications or Sharing screen: the invitation was already answered or withdrawn. The English is the database's own words, lowercase with no full stop: write a natural sentence, capitalised and punctuated as your language's UI would be.
 #: src/lib/serverMessages/constants.ts
@@ -1990,22 +1990,22 @@ msgstr "Выкананыя"
 #. Shown above the AI assistant's message box after the user refused iOS's microphone or speech recognition permission. 'Speech recognition' and 'Settings' are what iOS calls the permission and its Settings app in this language. Keep it under about 100 characters: three lines beside the Settings button.
 #: src/screens/ChatScreen/utils.ts
 msgid "To speak a message, allow the microphone and speech recognition in Settings."
-msgstr ""
+msgstr "Каб дыктаваць паведамленні, дазвольце доступ да мікрафона і распазнавання маўлення ў Наладах."
 
 #. Shown above the AI assistant's message box after the user refused Android's microphone permission, which Android won't ask for again. 'Settings' is what Android calls its Settings app in this language. Keep it under about 100 characters: three lines beside the Settings button.
 #: src/screens/ChatScreen/utils.ts
 msgid "To speak a message, allow the microphone in Settings."
-msgstr ""
+msgstr "Каб дыктаваць паведамленні, дазвольце доступ да мікрафона ў Наладах."
 
 #. Web only: the browser won't ask again, and the app can't open its settings. Keep it under about 90 characters: two lines.
 #: src/screens/ChatScreen/utils.ts
 msgid "To speak a message, allow the microphone in your browser's settings for this site."
-msgstr ""
+msgstr "Каб дыктаваць паведамленні, дазвольце мікрафон у наладах браўзера для гэтага сайта."
 
 #. Shown above the AI assistant's message box after the user refused the microphone; tapping the microphone asks again. One line holds about 45 characters.
 #: src/screens/ChatScreen/utils.ts
 msgid "To speak a message, allow the microphone."
-msgstr ""
+msgstr "Каб дыктаваць, дазвольце доступ да мікрафона."
 
 #. Under the code field on the sign-in screen: the six-digit code typed was wrong, or too old. The English is the server's own words, with no full stop: write it as your language's UI would.
 #: src/lib/serverMessages/index.ts
@@ -2020,22 +2020,22 @@ msgstr "Паўтарыць"
 #. A small heading on a new AI assistant chat, above example requests to tap.
 #: src/screens/ChatScreen/Intro/index.tsx
 msgid "Try asking"
-msgstr ""
+msgstr "Паспрабуйце спытаць"
 
 #. Button on the AI assistant consent sheet: agrees and turns the assistant on. Fits about 26 characters (22 in Cyrillic): full width.
 #: src/components/ConsentSheet/index.tsx
 msgid "Turn on"
-msgstr ""
+msgstr "Уключыць"
 
 #. Title of the sheet that asks before the AI assistant is turned on. Two lines at most.
 #: src/components/ConsentSheet/index.tsx
 msgid "Turn on the AI assistant?"
-msgstr ""
+msgstr "Уключыць ШІ-памочніка?"
 
 #. An error in the AI assistant chat: the assistant is turned off for this account, so it must be turned on before a message can be sent.
 #: src/lib/serverMessages/constants.ts
 msgid "Turn on the assistant first."
-msgstr ""
+msgstr "Спачатку ўключыце памочніка."
 
 #. Under the email field on the sign-in screen: what was typed is not an email address.
 #: src/lib/serverMessages/index.ts
@@ -2057,12 +2057,12 @@ msgstr "Разблакіраваць {name}"
 #. VoiceOver only: the button that confirms an unblock on an AI assistant card. {person} is a person's name as they typed it: never inflect it. Their gender is unknown.
 #: src/components/ConfirmCard/utils.ts
 msgid "Unblock {person}"
-msgstr ""
+msgstr "Разблакіраваць: {person}"
 
 #. Heading of an AI assistant confirmation card: the assistant asks to unblock a person the user blocked. Nothing happens until the user taps.
 #: src/components/ConfirmCard/utils.ts
 msgid "Unblock a person"
-msgstr ""
+msgstr "Разблакіраваць чалавека"
 
 #. The Unblock button of an AI assistant confirmation card once tapped, while the unblock is on its way. Fits about 12 characters (11 in Cyrillic).
 #. The Unblock button while the unblock is being sent. Fits about 12 characters.
@@ -2094,7 +2094,7 @@ msgstr "Мы адправім вам шасцізначны код па элек
 #. An example request to the AI assistant, on a new chat: tapping it puts it in the box to edit and send. Fits about 30 characters (26 in Cyrillic): one pill wide. A request a person would type; it names no list and no person.
 #: src/screens/ChatScreen/Intro/index.tsx
 msgid "What's still left to buy?"
-msgstr ""
+msgstr "Што яшчэ трэба купіць?"
 
 #. Button (verb) in a confirm: withdraws the invitation. Fits about 12 characters, half of a row.
 #. Button (verb) on an AI assistant confirmation card: withdraws the invitation. Fits about 12 characters (11 in Cyrillic), half of a row.
@@ -2111,12 +2111,12 @@ msgstr "Адклікаць запрашэнне для {name}"
 #. Heading of an AI assistant confirmation card: the assistant asks to withdraw an invitation to a list that has not been answered. Nothing happens until the user taps.
 #: src/components/ConfirmCard/utils.ts
 msgid "Withdraw an invitation"
-msgstr ""
+msgstr "Адклікаць запрашэнне"
 
 #. VoiceOver only: the button that confirms withdrawing an invitation on an AI assistant card. {person} is the invited person's name as they typed it: never inflect it; phrase it so the name needs no ending. Their gender is unknown.
 #: src/components/ConfirmCard/utils.ts
 msgid "Withdraw the invitation for {person}"
-msgstr ""
+msgstr "Адклікаць запрашэнне: {person}"
 
 #. VoiceOver only: the × button on an invitation sent to an email address, which withdraws it. {email} is the address exactly as typed, lowercased: never translate, inflect or change it.
 #: src/screens/SharingScreen/AddressInvitationCard/index.tsx
@@ -2172,17 +2172,17 @@ msgstr "Вы не ўдзельнік гэтага спіса."
 #. On an AI assistant card that deletes a list: how to get it back. 'Show deleted' is the switch, and 'Lists' the name of the screen: use their translations.
 #: src/components/ConfirmCard/utils.ts
 msgid "You can restore it: turn on Show deleted on Lists."
-msgstr ""
+msgstr "Яго можна аднавіць: уключыце «Выдаленыя» на экране «Мае спісы»."
 
 #. On an AI assistant card that deletes items: how to get them back. 'Show deleted' is the switch on a list: use its translation.
 #: src/components/ConfirmCard/utils.ts
 msgid "You can restore them: turn on Show deleted on their list."
-msgstr ""
+msgstr "Іх можна аднавіць: уключыце «Выдаленыя» ў іх спісе."
 
 #. The AI assistant consent sheet, last line. "Account" is the name of the Account screen.
 #: src/components/ConsentSheet/index.tsx
 msgid "You can turn it off any time in Account."
-msgstr ""
+msgstr "Выключыць памочніка можна ў любы час у раздзеле «Уліковы запіс»."
 
 #. Shown when someone who can only read a list tries to change it.
 #. Shown when someone who can only read a list tries to change it.
@@ -2210,7 +2210,7 @@ msgstr "Каб адказаць на запрашэнне, патрэбна зл
 #. Shown when turning the AI assistant on or off failed for lack of a connection.
 #: src/state/ChatContext/utils.ts
 msgid "You need a connection to change this setting."
-msgstr ""
+msgstr "Каб змяніць гэту наладу, патрэбна злучэнне з інтэрнэтам."
 
 #. Shown when a change to who has access failed for lack of a connection.
 #: src/screens/SharingScreen/useSharingScreen.ts
@@ -2260,7 +2260,7 @@ msgstr "Выкананы выхад на іншай прыладзе."
 #. On an AI assistant card that takes the user off a list: what it costs. Address the user; their gender is unknown.
 #: src/components/ConfirmCard/utils.ts
 msgid "You'd need a new invitation to come back."
-msgstr ""
+msgstr "Каб вярнуцца, вам спатрэбіцца новае запрашэнне."
 
 #. The confirm before leaving a list, or removing yourself from it: what it costs.
 #: src/screens/SharingScreen/MemberCard/index.tsx
@@ -2270,17 +2270,17 @@ msgstr "Вы страціце доступ да гэтага спіса, пак�
 #. On an AI assistant card that unblocks a person: what changes. 'their' is that one person, whose gender is unknown: avoid gendered forms.
 #: src/components/ConfirmCard/utils.ts
 msgid "You'll see their invitations again, including any still waiting."
-msgstr ""
+msgstr "Вы зноў будзеце бачыць запрашэнні ад гэтага чалавека, у тым ліку тыя, што яшчэ чакаюць адказу."
 
 #. An error in the AI assistant chat: the phone couldn't reach the server, so the message, which is back in the box to type in, wasn't sent.
 #: src/state/chatNotes.ts
 msgid "You're offline. Your message wasn't sent."
-msgstr ""
+msgstr "Няма злучэння. Ваша паведамленне не адпраўлена."
 
 #. A notice in the AI assistant chat: this account has used its daily allowance of the assistant. {time} is a clock time in the phone's own format (e.g. 01:00 or 1:00 AM): when the allowance starts again, at midnight UTC.
 #: src/lib/serverMessages/constants.ts
 msgid "You've used today's assistant allowance. It resets at {time}."
-msgstr ""
+msgstr "Вы выкарысталі сённяшні ліміт памочніка. Ліміт абновіцца а {time}."
 
 #. Placeholder of the email field: an example address. Localize it if your language has a usual example, keeping it a valid address.
 #: src/screens/SignInScreen/index.tsx
@@ -2295,7 +2295,7 @@ msgstr "Ваш уліковы запіс выдалены."
 #. Under the AI assistant switch on Account: where messages go, and what turning it off does. Anthropic is a company name: never translate it.
 #: src/screens/AccountScreen/AssistantCard/index.tsx
 msgid "Your messages go to Anthropic. So do list names, item titles, people's names and email addresses, when the assistant must read them to answer. Turning it off clears the chat."
-msgstr ""
+msgstr "Вашы паведамленні адпраўляюцца ў Anthropic. Таксама адпраўляюцца назвы спісаў, назвы пазіцый, імёны людзей і адрасы электроннай пошты, калі памочніку трэба іх прачытаць, каб адказаць. Пры выключэнні чат ачышчаецца."
 
 #. Placeholder and label of the field holding the name other people see for this account.
 #. Placeholder and label of the field holding the name other people see for this account.

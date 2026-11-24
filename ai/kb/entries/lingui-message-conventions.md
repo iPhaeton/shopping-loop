@@ -5,7 +5,7 @@ type: convention
 status: current
 tags: [i18n, lingui, ui, copy]
 sources: [ai/tasks/37-coding-rules/implementation-log-step-6.md, ai/tasks/29-languages/implementation-log-step-1.md, ai/tasks/29-languages/implementation-log-step-2.md, ai/tasks/29-languages/implementation-log-step-4.md, ai/tasks/29-languages/implementation-log-step-5.md, 3a8145b, e80388c, 7a05a9d, d151e7f]
-last_verified: 2026-11-06
+last_verified: 2026-11-24
 verify: ! grep -rq --exclude-dir=locales 't(plural' src App.tsx && ! grep -rqE --exclude-dir=locales "import \{[^}]*\bplural\b[^}]*\} from '@lingui/react/macro'" src App.tsx && ! grep -q 'defaultComponent=' App.tsx && grep -q 'useLingui();' src/state/ThemeContext/index.tsx && grep -q 'useLingui();' src/navigation/RootNavigator/index.tsx && grep -q 'useLingui();' src/components/SortButtons/SortButton/index.tsx && grep -q "context: 'short'" src/components/RolePicker/index.tsx
 related: [translation-workflow, server-messages-recognised-on-the-phone, queries-go-through-a11y-labels, languages-are-checked-on-web]
 ---
@@ -62,6 +62,8 @@ description of what the control does.
 - **A message on a tight control says how much fits**: "Fits about N characters (M in Cyrillic)",
   measured from the control's px room with the real fonts. The model obeys it. When a translation
   overflows, try a shorter translation first. Change the layout only after that fails.
+  One owner exception (2026-11-24): the chat confirmation card's two buttons shrink an overflowing
+  label (`PillButton`'s opt-in `fit`, floor `FIT_MIN_SCALE` 0.8), so no `--force` for those.
 - **A comment edit needs only `npm run i18n:extract`.** The `msgid` is unchanged, so existing
   translations stay. They are not re-checked against the new comment, though: `--force` the ones
   that the old comment misled ([translation-workflow](translation-workflow.md)).

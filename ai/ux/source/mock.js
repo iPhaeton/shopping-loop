@@ -108,9 +108,13 @@ function ChatButton(s) {
 // filled and danger NS600 at 16 (17 on lg). `style` is layout only — flex, margins, the sides of
 // Account's `snug`/`rest` confirm pills. `icon` is drawn before the label, 12 apart. `ellipsis`: a label
 // that may hold a person's name, which has no length cap, ends in `…` as PillButton's `numberOfLines={1}`
-// cuts it on iOS; the boot reports it under `ellipsized`, not `clipped`.
+// cuts it on iOS; the boot reports it under `ellipsized`, not `clipped`. `fit` (task 36 step 9): a label
+// too long for its pill shrinks until it fits, to no less than `FIT_MIN` of its size, as
+// `adjustsFontSizeToFit` with `minimumFontScale` does on the phone; the boot does it, and reports it under
+// `shrunk`. Still too long at the floor, it ends in `…`.
 const PILL_H = { sm: 36, md: 46, lg: 52 };
-function PillButton({ label, variant = 'outline', tone = 'default', size = 'sm', disabled = false, icon: glyph = '', ellipsis = false, style = {} }) {
+const FIT_MIN = 0.8;
+function PillButton({ label, variant = 'outline', tone = 'default', size = 'sm', disabled = false, icon: glyph = '', ellipsis = false, fit = false, style = {} }) {
   const filled = variant === 'filled', danger = variant === 'danger';
   const fill = filled ? (disabled ? C.primaryDisabled : C.primary) : danger ? C.error : 'transparent';
   const ring = filled || danger ? fill : C.outline;
@@ -123,7 +127,7 @@ function PillButton({ label, variant = 'outline', tone = 'default', size = 'sm',
   if (disabled && !filled) pill.opacity = 0.45;
   const cut = ellipsis ? { minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis' } : {};
   return R({ ...pill, ...style },
-    glyph + T({ fontFamily: font, fontSize, color: ink, whiteSpace: 'nowrap', ...cut }, label).replace('class="t"', `class="t ptxt${ellipsis ? ' ellip' : ''}"`), 'pill');
+    glyph + T({ fontFamily: font, fontSize, color: ink, whiteSpace: 'nowrap', ...cut }, label).replace('class="t"', `class="t ptxt${ellipsis ? ' ellip' : ''}${fit ? ' fit' : ''}"`), 'pill');
 }
 
 // ---------- New: AppleAuthenticationButton (expo-apple-authentication) ----------
@@ -1056,8 +1060,11 @@ const bullet = (text) => R({ gap: 8 }, T({ ...CARD_VALUE, color: C.textSecondary
 const pair = ([from, to]) => V({},
   T({ fontFamily: fontOf.sans, fontSize: 15, lineHeight: '21px', color: C.textSecondary }, from).replace('class="t"', 'class="t wrapname"') +
   R({ gap: 6, marginTop: 1 }, V({ marginTop: 3 }, icon('arrowRight', C.textSecondary, 16)) + V({ flex: '1 1 0', minWidth: 0 }, wrapped(to))));
+// `words` (task 36 step 9, check scenes only): another language's text for the card, `{ title, yes, busy,
+// cancel, note, labels }`, `labels` keyed by the English row label. Both buttons `fit`, as the app's do.
 function ConfirmCard(e) {
-  const k = CONFIRM_KIND[e.type];
+  const k = { ...CONFIRM_KIND[e.type], ...(e.words || {}) };
+  const word = (label) => (e.words && e.words.labels && e.words.labels[label]) || label;
   const second = { fontFamily: fontOf.sans, fontSize: 15, lineHeight: '21px', color: C.textSecondary };
   // A value cut to one line (step 6: a person's or a list's name), or (step 7c) a text the call will
   // write, wrapping in full. A wrapping row comes last, so the two columns stay lined up.
@@ -1071,7 +1078,7 @@ function ConfirmCard(e) {
   // Two columns side by side, so the values line up after the widest label in any language.
   const table = rows.length
     ? R({ marginTop: 8, gap: 12 },
-      V({ gap: 4 }, rows.map(([label]) => T({ ...second, lineHeight: '22px', whiteSpace: 'nowrap' }, label)).join('')) +
+      V({ gap: 4 }, rows.map(([label]) => T({ ...second, lineHeight: '22px', whiteSpace: 'nowrap' }, word(label))).join('')) +
       V({ flex: '1 1 0', minWidth: 0, gap: 4 }, rows.map(([, value, wraps]) => wraps
         ? wrapped(value)
         : T({ fontFamily: fontOf.sans, fontSize: 16, lineHeight: '22px', color: C.text, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }, value).replace('class="t"', 'class="t cardname"')).join('')))
@@ -1102,8 +1109,8 @@ function ConfirmCard(e) {
   const actions = outcome
     ? V({ marginTop: 12 }, outcome())
     : R({ gap: 11, marginTop: 14 },
-      PillButton({ label: 'Cancel', size: 'md', disabled: busy, style: half }) +
-      PillButton({ label: state === 'confirming' ? k.busy : k.yes, variant: k.danger ? 'danger' : 'filled', size: 'md', disabled: busy, style: half }));
+      PillButton({ label: k.cancel || 'Cancel', size: 'md', disabled: busy, fit: true, style: half }) +
+      PillButton({ label: state === 'confirming' ? k.busy : k.yes, variant: k.danger ? 'danger' : 'filled', size: 'md', disabled: busy, fit: true, style: half }));
   return Card({ paddingLeft: 16, paddingRight: 16, paddingTop: 14, paddingBottom: 16 },
     T({ fontFamily: fontOf.sansSemiBold, fontSize: 16, lineHeight: '22px', color: C.text }, title) + table + box + note + actions);
 }
@@ -1665,6 +1672,30 @@ Object.assign(SCENES, {
   'check-chat-voice-long-note': VOICE({ voiceNote: { text: VOICE_NOTE.web } }),
 });
 
+// Task 36 step 9: checks, not mockups. The confirm labels that clip at 16 in a translation, shrunk to fit
+// (`fit`): Russian's Unblock at rest and on its way beside a Remove that fits, then the three widest
+// in-flight words (Serbian, Spanish, Norwegian). The rest of each card is in its language too; the
+// screen around it stays English.
+const RU_UNBLOCK = { title: 'Разблокировать пользователя', yes: 'Разблокировать', busy: 'Разблокировка…', cancel: 'Отменить', note: 'Вы снова будете видеть приглашения от этого пользователя, включая ожидающие.', labels: { Person: 'Пользователь' } };
+Object.assign(SCENES, {
+  'check-chat-confirm-fit-ru': {
+    screen: 'chat',
+    entries: [
+      CONFIRM('unblock', { person: 'Celina Test', words: RU_UNBLOCK }),
+      CONFIRM('unblock', { person: 'Celina Test', state: 'confirming', words: RU_UNBLOCK }),
+      CONFIRM('remove_member', { person: 'Bob Test', list: 'Groceries', words: { title: 'Удалить из списка', yes: 'Удалить', cancel: 'Отменить', note: 'Это действие нельзя отменить: чтобы вернуться, потребуется новое приглашение.', labels: { Person: 'Пользователь', List: 'Список' } } }),
+    ],
+  },
+  'check-chat-confirm-fit-worst': {
+    screen: 'chat',
+    entries: [
+      CONFIRM('rename_item', { list: 'Groceries', pairs: [['kefirr', 'Kefir']], state: 'confirming', words: { title: () => 'Преименуј 1 ставку', busy: 'Преименовање…', cancel: 'Откажи', labels: { List: 'Листа' } } }),
+      CONFIRM('unblock', { person: 'Celina Test', state: 'confirming', words: { title: 'Desbloquear a una persona', busy: 'Desbloqueando…', cancel: 'Cancelar', note: 'Volverás a ver sus invitaciones, incluidas las pendientes.', labels: { Person: 'Persona' } } }),
+      CONFIRM('withdraw_invitation', { person: 'Celina Test', list: 'Groceries', state: 'confirming', words: { title: 'Trekk tilbake en invitasjon', busy: 'Trekker tilbake …', cancel: 'Avbryt', labels: { List: 'Liste' } } }),
+    ],
+  },
+});
+
 // ---------- Boot ----------
 (async () => {
   const tokens = await (await fetch('tokens.json')).json();
@@ -1684,6 +1715,20 @@ Object.assign(SCENES, {
   document.body.style.width = px(W);
   shadeHomeIndicator(root);
   await document.fonts.ready;
+  // A `fit` label too long for its pill shrinks until it fits, down to `FIT_MIN` (text widens in step
+  // with its size), as `adjustsFontSizeToFit` does on the phone.
+  const shrunk = [];
+  for (const t of root.querySelectorAll('.ptxt.fit')) {
+    const p = t.closest('.pill'), cs = getComputedStyle(p);
+    const room = p.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+    if (t.scrollWidth <= room + 0.5) continue;
+    const scale = Math.max(FIT_MIN, Math.floor((room / t.scrollWidth) * 1000) / 1000);
+    t.style.fontSize = px(+(parseFloat(getComputedStyle(t).fontSize) * scale).toFixed(2));
+    shrunk.push(`${t.textContent} ${Math.round(scale * 100)}%`);
+    // Still too long at the floor: cut with `…`, as `numberOfLines={1}` does. Only then, since clipping
+    // the box would also trim a tall glyph's top on a label that fits.
+    if (t.scrollWidth > room + 0.5) Object.assign(t.style, { minWidth: '0', overflow: 'hidden', textOverflow: 'ellipsis' });
+  }
   if (s.reveal) {
     const cards = root.querySelectorAll('.card');
     const over = cards[cards.length - 1].getBoundingClientRect().bottom - (H - INSET_BOTTOM);
@@ -1830,5 +1875,5 @@ Object.assign(SCENES, {
     // Account's assistant card: its sentence's lines against its room.
     if (s.assistant) m.assistantNote = lines(root.querySelector('.anote'), 21);
   }
-  document.title = JSON.stringify({ ready: true, clipped, ellipsized, segs: fit, m });
+  document.title = JSON.stringify({ ready: true, clipped, ellipsized, shrunk, segs: fit, m });
 })();

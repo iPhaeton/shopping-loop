@@ -41,7 +41,7 @@ it('puts the locale, its tone and the IDs in the user turn', () => {
 it('asks for the glossary terms D8 names, under a fixed schema', () => {
   expect(TERMS.map(([term]) => term)).toEqual([
     'list', 'item', 'bin', 'owner', 'writer', 'reader', 'invitation', 'notification', 'block',
-    'Day', 'Night', 'Auto', 'sign in', 'code',
+    'Day', 'Night', 'Auto', 'sign in', 'code', 'assistant', 'AI',
   ]);
   expect(JSON.stringify(SCHEMAS.translations)).toBe(
     '{"type":"object","properties":{"translations":{"type":"array","items":{"type":"object","properties":{"id":{"type":"string"},"translation":{"type":"string"}},"required":["id","translation"],"additionalProperties":false}}},"required":["translations"],"additionalProperties":false}'

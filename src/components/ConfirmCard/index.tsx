@@ -24,6 +24,8 @@ import { boxOf, copyOf, onlyList, roleName } from './utils';
  * - **Once tapped**, both buttons are disabled, the confirm saying what it is doing, until the server
  *   answers every card of the message; then the outcome line takes their place — done, cancelled, or
  *   not done with the database's reason — whatever the model says next.
+ * - **A label too long for its half shrinks** to fit, as far as `PillButton`'s floor, before it is cut
+ *   (step 9): the translations of `Unblock`, `Renaming…`, `Unblocking…` and their kind outgrew it.
  *
  * **Step 7c** draws step 7b's eight kinds, which wait only when a mark says the quarantined model may
  * have steered them, to step 7c's images. All eight confirm `filled`: the UI asks nothing before any of
@@ -106,6 +108,7 @@ export function ConfirmCard({ card, decision, outcome, busy, onDecide }: Props) 
             disabled={answered || busy}
             onPress={() => onDecide('cancel')}
             style={styles.half}
+            fit
           />
           <PillButton
             label={copy.yesLabel}
@@ -115,6 +118,7 @@ export function ConfirmCard({ card, decision, outcome, busy, onDecide }: Props) 
             disabled={answered || busy}
             onPress={() => onDecide('confirm')}
             style={styles.half}
+            fit
           />
         </View>
       )}

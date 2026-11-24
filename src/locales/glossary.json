@@ -16,7 +16,9 @@
       "Night": "Nacht",
       "Auto": "Auto",
       "sign in": "anmelden",
-      "code": "Code"
+      "code": "Code",
+      "assistant": "Assistent",
+      "AI": "KI"
     }
   },
   "fr": {
@@ -36,7 +38,9 @@
       "Night": "Nuit",
       "Auto": "Auto",
       "sign in": "se connecter",
-      "code": "code"
+      "code": "code",
+      "assistant": "assistant",
+      "AI": "IA"
     }
   },
   "es": {
@@ -56,7 +60,9 @@
       "Night": "Noche",
       "Auto": "Automático",
       "sign in": "iniciar sesión",
-      "code": "código"
+      "code": "código",
+      "assistant": "asistente",
+      "AI": "IA"
     }
   },
   "it": {
@@ -76,7 +82,9 @@
       "Night": "Notte",
       "Auto": "Automatico",
       "sign in": "accedere (Accedi)",
-      "code": "codice"
+      "code": "codice",
+      "assistant": "assistente",
+      "AI": "IA"
     }
   },
   "pt-PT": {
@@ -96,7 +104,9 @@
       "Night": "Noite",
       "Auto": "Auto",
       "sign in": "iniciar sessão",
-      "code": "código"
+      "code": "código",
+      "assistant": "assistente",
+      "AI": "IA"
     }
   },
   "sv": {
@@ -116,7 +126,9 @@
       "Night": "Natt",
       "Auto": "Auto",
       "sign in": "logga in",
-      "code": "kod"
+      "code": "kod",
+      "assistant": "assistent",
+      "AI": "AI"
     }
   },
   "nb": {
@@ -136,7 +148,9 @@
       "Night": "Natt",
       "Auto": "Auto",
       "sign in": "logge på",
-      "code": "kode"
+      "code": "kode",
+      "assistant": "assistent",
+      "AI": "KI"
     }
   },
   "fi": {
@@ -156,7 +170,9 @@
       "Night": "Yö",
       "Auto": "Automaatti",
       "sign in": "kirjautua sisään",
-      "code": "koodi"
+      "code": "koodi",
+      "assistant": "avustaja",
+      "AI": "tekoäly"
     }
   },
   "pl": {
@@ -176,7 +192,9 @@
       "Night": "Noc",
       "Auto": "Auto",
       "sign in": "zalogować się",
-      "code": "kod"
+      "code": "kod",
+      "assistant": "asystent",
+      "AI": "AI"
     }
   },
   "cs": {
@@ -196,7 +214,9 @@
       "Night": "Noc",
       "Auto": "Auto",
       "sign in": "přihlásit se",
-      "code": "kód"
+      "code": "kód",
+      "assistant": "asistent",
+      "AI": "AI"
     }
   },
   "sk": {
@@ -216,7 +236,9 @@
       "Night": "Noc",
       "Auto": "Auto",
       "sign in": "prihlásiť sa",
-      "code": "kód"
+      "code": "kód",
+      "assistant": "asistent",
+      "AI": "AI"
     }
   },
   "sl": {
@@ -236,7 +258,9 @@
       "Night": "Noč",
       "Auto": "Samodejno",
       "sign in": "prijaviti se (zaslon: Prijava)",
-      "code": "koda"
+      "code": "koda",
+      "assistant": "pomočnik",
+      "AI": "UI"
     }
   },
   "hr": {
@@ -256,7 +280,9 @@
       "Night": "Noć",
       "Auto": "Auto",
       "sign in": "prijaviti se (zaslon: Prijava)",
-      "code": "kôd"
+      "code": "kôd",
+      "assistant": "asistent",
+      "AI": "UI"
     }
   },
   "hu": {
@@ -276,7 +302,9 @@
       "Night": "Éjszaka",
       "Auto": "Auto",
       "sign in": "bejelentkezés",
-      "code": "kód"
+      "code": "kód",
+      "assistant": "asszisztens",
+      "AI": "MI"
     }
   },
   "sr-Cyrl": {
@@ -296,7 +324,9 @@
       "Night": "Ноћ",
       "Auto": "Ауто",
       "sign in": "пријавити се (екран: Пријава)",
-      "code": "код"
+      "code": "код",
+      "assistant": "асистент",
+      "AI": "ВИ"
     }
   },
   "be": {
@@ -316,7 +346,9 @@
       "Night": "Ноч",
       "Auto": "Аўта",
       "sign in": "увайсці",
-      "code": "код"
+      "code": "код",
+      "assistant": "памочнік",
+      "AI": "ШІ"
     }
   },
   "ru": {
@@ -336,7 +368,9 @@
       "Night": "Ночь",
       "Auto": "Авто",
       "sign in": "войти (экран: Вход)",
-      "code": "код"
+      "code": "код",
+      "assistant": "ассистент",
+      "AI": "ИИ"
     }
   },
   "uk": {
@@ -356,7 +390,9 @@
       "Night": "Ніч",
       "Auto": "Авто",
       "sign in": "увійти",
-      "code": "код"
+      "code": "код",
+      "assistant": "асистент",
+      "AI": "ШІ"
     }
   },
   "bg": {
@@ -376,7 +412,9 @@
       "Night": "Нощ",
       "Auto": "Авто",
       "sign in": "вход",
-      "code": "код"
+      "code": "код",
+      "assistant": "асистент",
+      "AI": "ИИ"
     }
   }
 }

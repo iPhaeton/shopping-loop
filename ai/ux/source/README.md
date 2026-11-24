@@ -21,6 +21,9 @@ ai/ux/source/render.sh <out-dir> <scene>...     # e.g. render.sh /tmp/m lists-sc
 - The script prints, per scene, `"clipped":[…]`: sort-button faces and pill labels that would not fit. It should be empty.
   Then `"ellipsized":[…]`: labels cut to `…` on purpose (`PillButton`'s `ellipsis`, for a label holding a person's
   name, which has no length cap), as `numberOfLines={1}` cuts them on iOS.
+  Then `"shrunk":[…]`: `fit` labels (a confirmation card's two buttons, task 36 step 9) too long at their size, each with
+  the scale it shrank to, never below `FIT_MIN` (0.8), as `adjustsFontSizeToFit` shrinks them on the phone. The English
+  ones never shrink.
 - Needs Node ≥ 23.6 (type stripping), `python3`, and Playwright's `chrome-headless-shell`
   (`npx playwright install chromium-headless-shell`, or set `CHROME`). Env: `W H INSET INSET_BOTTOM` (390 844 47 34),
   `PORT` (8765). The SE needs `INSET_BOTTOM=0`.
@@ -32,7 +35,7 @@ ai/ux/source/render.sh <out-dir> <scene>...     # e.g. render.sh /tmp/m lists-sc
 | file | what |
 |---|---|
 | `mock.html` | `@font-face` for Nunito Sans 400/500/600 and Source Serif 4 400; `.v` = React Native's View defaults (flex column, `border-box`, no shrink) |
-| `mock.js` | the components (`Sky`, `ScreenSky`, `Horizon`, `Hillside`, `HorizonFooter`, `Landscape`, `SkyFill`, `Band`, `ListRow`, `ItemRow`, `AddBar`, `PillButton` (sm/md/lg; outline, filled, danger; tone danger; `ellipsis`), `IconButton` (`dot`, `disabled`), `SegmentedPicker` (regular/compact/small; card/surface track), `Card`, `TextField`, `ScreenHeader` (an optional element opposite Back), `ErrorBanner`, toggle, `EmptyState`, search field, sort buttons, coverage line, the Google G, `AppleButton`, `Avatar` (with the unread dot), `AddressStand` (an invited address's stand-in: the envelope on the address's hashed band, task 47), `Spinner` (iOS's medium `ActivityIndicator`), Sharing's role `Badge` and half-width confirm, `Notice` (`ErrorBanner`'s frame without the error colour, task 47), `NotificationCard`, `BlockedCard`, status bar, home indicator; task 36: `ChatButton` (the floating chat button), `Keyboard` (iOS's letter keyboard), `Switch` (Toggle's switch alone), `HillEdge`, `ChatEntry`, `Composer`, `ConsentSheet`; step 7c: `ChooseCard`, `RowsBox`; task 46: `VoiceNote`), eight screens, `Framed` (Account's frame, shared by Notifications and Blocked people), and `SCENES`. Glyphs in `ICON`, `bell`, `person`, `chat`, `sparkle` (the chat's unpicked alternative), `stop`, `arrowRight` (a rename on a card), `mic` and `wave` (the Microphone at rest and listening, task 46) and `envelope` (task 47) among them; a glyph may fill with its own colour through `CURRENT`. `AddBar` draws a `value` on one line, its end showing when it is too long, as a focused field scrolls to the caret |
+| `mock.js` | the components (`Sky`, `ScreenSky`, `Horizon`, `Hillside`, `HorizonFooter`, `Landscape`, `SkyFill`, `Band`, `ListRow`, `ItemRow`, `AddBar`, `PillButton` (sm/md/lg; outline, filled, danger; tone danger; `ellipsis`; `fit`), `IconButton` (`dot`, `disabled`), `SegmentedPicker` (regular/compact/small; card/surface track), `Card`, `TextField`, `ScreenHeader` (an optional element opposite Back), `ErrorBanner`, toggle, `EmptyState`, search field, sort buttons, coverage line, the Google G, `AppleButton`, `Avatar` (with the unread dot), `AddressStand` (an invited address's stand-in: the envelope on the address's hashed band, task 47), `Spinner` (iOS's medium `ActivityIndicator`), Sharing's role `Badge` and half-width confirm, `Notice` (`ErrorBanner`'s frame without the error colour, task 47), `NotificationCard`, `BlockedCard`, status bar, home indicator; task 36: `ChatButton` (the floating chat button), `Keyboard` (iOS's letter keyboard), `Switch` (Toggle's switch alone), `HillEdge`, `ChatEntry`, `Composer`, `ConsentSheet`; step 7c: `ChooseCard`, `RowsBox`; task 46: `VoiceNote`), eight screens, `Framed` (Account's frame, shared by Notifications and Blocked people), and `SCENES`. Glyphs in `ICON`, `bell`, `person`, `chat`, `sparkle` (the chat's unpicked alternative), `stop`, `arrowRight` (a rename on a card), `mic` and `wave` (the Microphone at rest and listening, task 46) and `envelope` (task 47) among them; a glyph may fill with its own colour through `CURRENT`. `AddBar` draws a `value` on one line, its end showing when it is too long, as a focused field scrolls to the caret |
 | `tokens.mjs` | writes `tokens.json`: both palettes plus `bandList` = `bandAt(palette, 0..63)` and `landHint` (SharingScreen's hint colour on band 0, by the app's `contrastRatio`) |
 | `render.sh` | the export above |
 | `offsets.py` | calibration: best (dx, dy) per region between a render and a simulator shot |
@@ -95,7 +98,8 @@ A scene is a plain object, keyed by `screen`:
   `confirming`, `cancelling`, `done`, `cancelled` or `failed` with `reason`; names cut to one line with `…`, reported
   under `measure`'s `cardNames` as `[text, need, room]`), and `choose` (step 7c: `{ question, rows, state, picked }` —
   `rows` are names, each a button that wraps; `state` `waiting`, `picking`, `picked` or `cancelled`; `picked` the
-  tapped row's index); `dim` fades one. Step 7c's eight `card` types add `items` (titles a delete bins), `texts`
+  tapped row's index); `dim` fades one. `words` (task 36 step 9, check scenes only) gives a card another language's text: `{ title, yes, busy, cancel, note,
+  labels }`, `labels` keyed by the English row label. Step 7c's eight `card` types add `items` (titles a delete bins), `texts`
   (titles an add writes), `pairs` (`[current, new]` per rename), `newName` (rename_list) and `name` (create_list).
   A card that names items names their list too: one list is the labelled `list` row; items from several lists come
   as `lists` (`[[list, rows], …]`, rows titles or pairs) and each list's name, one line cut with `…`, heads its rows
@@ -115,7 +119,9 @@ A scene is a plain object, keyed by `screen`:
   measurements, not mockups: never copy them into `ai/ux/primary/`. Step 7c's are `check-chat-confirm-busy` (every new
   kind's in-flight word, for the pill fits) and `check-chat-long-text` (texts at the 100-character cap, on a choose
   card and on two confirmation cards) and `check-chat-item-lists` (renames and deletes from several lists, a long list
-  name cut, a box scrolling with headings in it). Task 46's are `check-chat-voice-listening-alt` (the listening
+  name cut, a box scrolling with headings in it). Task 36 step 9's are `check-chat-confirm-fit-ru` (Russian's Unblock at rest and on its way, shrunk, beside a Remove
+  that fits) and `check-chat-confirm-fit-worst` (the widest in-flight words: Serbian's Renaming, Spanish's Unblocking,
+  Norwegian's Withdrawing). Task 46's are `check-chat-voice-listening-alt` (the listening
   Microphone in red, the owner's rejected alternative) and `check-chat-voice-long-note` (the longest voice note with no
   pill, for the fit at 375).
 

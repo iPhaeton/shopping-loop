@@ -9,6 +9,12 @@ export type Props = {
   tone?: 'default' | 'danger';
   size?: 'sm' | 'md' | 'lg';
   disabled?: boolean;
+  /**
+   * The label shrinks, down to `FIT_MIN_SCALE` of its size, rather than be cut — only when it would not
+   * fit, so a label that fits keeps the mockups' size. For a button whose width is fixed and whose
+   * label a translation may outgrow: the confirmation card's halves. The phone only: web keeps the `…`.
+   */
+  fit?: boolean;
   /** Drawn before the text — the G on `Continue with Google`. */
   icon?: ReactNode;
   /** Layout only — `flex`, margins, alignment. */

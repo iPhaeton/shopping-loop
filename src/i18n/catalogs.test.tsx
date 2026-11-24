@@ -4,14 +4,21 @@ import { I18nProvider } from '@lingui/react';
 import { act, render, screen, waitFor } from '@testing-library/react-native';
 import type { ReactNode } from 'react';
 
+import type { ChatCard, ChatCardKind } from '../lib/chatApi/types';
 import { fetchLists } from '../lib/listsApi';
 import { fetchNotifications, fetchUnreadCount } from '../lib/notificationsApi';
 import type { Notification } from '../lib/notificationsApi/types';
 import { fetchProfile } from '../lib/profileApi';
+import { chatMessage } from '../lib/serverMessages';
 import { supabase } from '../lib/supabase';
-import type { ListsScreenProps, NotificationsScreenProps } from '../navigation/types';
+import type { ChatScreenProps, ListsScreenProps, NotificationsScreenProps } from '../navigation/types';
+import { ChatScreen } from '../screens/ChatScreen';
+import { voiceNoteText } from '../screens/ChatScreen/utils';
 import { ListsScreen } from '../screens/ListsScreen';
 import { NotificationsScreen } from '../screens/NotificationsScreen';
+import { useChat } from '../state/ChatContext/useChat';
+import type { ChatEntry } from '../state/ChatContext/types';
+import { listSortedNote, listsSortedNote, openedNote, openedPageNote, themeNote, unsavedNote } from '../state/chatNotes';
 import { ListsProvider } from '../state/ListsContext';
 import { NotificationsProvider } from '../state/NotificationsContext';
 import { SessionProvider } from '../state/SessionContext';
@@ -22,12 +29,15 @@ import type { AppLocale } from './locales/types';
 
 /**
  * Every shipped catalog renders: Lists and Notifications, the two screens with the most plurals and
- * names, in each of the 21 catalogs. A translation Lingui cannot compile is shown as its raw ICU
- * source rather than thrown, so the check is that no `{` or `plural,` reaches the screen — in text or
- * in what VoiceOver reads. Rows cover each role, the three kinds of notification, and ages in
- * minutes, hours and days, so the plurals render.
+ * names, and Chat, with every kind of card the assistant draws, in each of the 21 catalogs. A
+ * translation Lingui cannot compile is shown as its raw ICU source rather than thrown, so the check
+ * is that no `{` or `plural,` reaches the screen — in text or in what VoiceOver reads. Rows cover each
+ * role, the three kinds of notification, and ages in minutes, hours and days; cards cover one and
+ * several items, so the plurals render.
  *
- * The mocks are the two screens' own suites', with one provider tree for both, as `App.tsx` has it.
+ * The mocks are the three screens' own suites', with one provider tree for Lists and Notifications,
+ * as `App.tsx` has it. Chat reads only `useChat`, stubbed as its own suite does; a note's text is
+ * made when the note is added, so the chat's notes are made here, in the catalog under test.
  */
 jest.mock('../lib/listsApi', () => ({
   fetchLists: jest.fn(),
@@ -59,6 +69,7 @@ jest.mock('../lib/supabase', () => ({
 jest.mock('../lib/googleSignIn', () => ({ signInWithGoogle: jest.fn() }));
 jest.mock('../lib/appleSignIn', () => ({ signInWithApple: jest.fn() }));
 jest.mock('../lib/profileApi', () => ({ fetchProfile: jest.fn(), setName: jest.fn() }));
+jest.mock('../state/ChatContext/useChat', () => ({ useChat: jest.fn() }));
 
 const auth = supabase.auth as unknown as { getSession: jest.Mock; onAuthStateChange: jest.Mock };
 
@@ -79,6 +90,83 @@ const NOTIFICATIONS: Notification[] = [
   { ...common, id: 'n4', kind: 'invitation_accepted', createdAt: before(60), listId: 'l1', actorName: 'Sam' },
   { ...common, id: 'n5', kind: 'invitation_declined', createdAt: before(3 * 24 * 60), listId: 'l2', listName: 'Camping trip', readAt: before(1) },
 ];
+
+const BBQ = { id: 'l1', name: 'Weekend BBQ' };
+const MAYA = { id: 'p1', name: 'Maya' };
+const onBbq = (name: string, n: number) => ({ id: `i${n}`, name, list: BBQ });
+const THREE = [onBbq('Charcoal', 1), onBbq('Corn', 2), onBbq('Buns', 3)];
+
+const card = (kind: ChatCardKind, more: Partial<ChatCard> = {}, rest: Partial<ChatEntry> = {}): ChatEntry => ({
+  id: 0,
+  kind: 'card',
+  text: '',
+  card: { id: `c-${kind}`, kind, list: BBQ, person: MAYA, role: null, items: null, texts: null, question: null, rows: null, ...more },
+  ...rest,
+});
+
+/**
+ * Every kind of card, plurals at one and at three, a role, an answered card saying what it is doing,
+ * a batch partly done, and a choose card; then the notes and notices the conversation adds, made in
+ * the catalog under test, each with its placeholders filled.
+ */
+function chatEntries(): ChatEntry[] {
+  const cards = [
+    card('invite', { role: 'reader' }),
+    card('set_role', { role: 'owner' }),
+    card('remove_member'),
+    card('leave_list', { person: null }),
+    card('withdraw_invitation', {}, { decision: 'confirm' }),
+    card('block', { list: null }),
+    card('delete_items', { list: null, person: null, items: THREE }),
+    card('delete_items', { list: null, person: null, items: [onBbq('Charcoal', 1)] }, {
+      decision: 'confirm',
+      outcome: { status: 'partly_applied', code: null, message: null, counts: { done: 2, total: 3 } },
+    }),
+    card('delete_list', { person: null }),
+    card('accept'),
+    card('unblock', { list: null }),
+    card('add_items', { person: null, texts: ['Charcoal', 'Corn', 'Buns'] }),
+    card('add_items', { person: null, texts: ['Charcoal'] }),
+    card('rename_item', { list: null, person: null, items: THREE, texts: ['Coal', 'Maize', 'Rolls'] }),
+    card('rename_item', { list: null, person: null, items: [onBbq('Charcoal', 1)], texts: ['Coal'] }),
+    card('rename_list', { person: null, texts: ['Garden party'] }),
+    card('create_list', { list: null, person: null, texts: ['Garden party'] }),
+    card('choose', { list: null, person: null, question: 'Which list?', rows: [BBQ, { id: 'l2', name: 'Weekend BBQ 2' }] }),
+  ];
+  const notes = [
+    themeNote('night'),
+    listsSortedNote({ az: 'asc', date: 'desc' }),
+    listSortedNote(BBQ.name, { todo: 'first', az: null, date: 'asc' }),
+    openedNote('ListDetail', BBQ.name, true),
+    openedNote('Sharing', BBQ.name, false),
+    openedNote('BlockedPeople', null, false),
+    openedPageNote('privacy'),
+    unsavedNote(),
+  ].map((text): ChatEntry => ({ id: 0, kind: 'note', text: text ?? '' }));
+  const notices = [
+    chatMessage('over_quota', { resetsAt: '01:00' }),
+    chatMessage('conversation_full', { resetsAt: '' }),
+    voiceNoteText({ kind: 'refused', forGood: true }),
+  ].map((text): ChatEntry => ({ id: 0, kind: 'notice', text: text ?? '' }));
+  return [...cards, ...notes, ...notices].map((entry, index) => ({ ...entry, id: index + 1 }));
+}
+
+const chat = (entries: ChatEntry[], consented: boolean): ReturnType<typeof useChat> => ({
+  entries,
+  phase: 'awaiting',
+  working: null,
+  usage: null,
+  draft: '',
+  setDraft: jest.fn(),
+  consented,
+  consentAsked: false,
+  send: jest.fn(),
+  decide: jest.fn(),
+  stop: jest.fn(),
+  newChat: jest.fn(),
+  turnOn: jest.fn(),
+  turnOff: jest.fn(),
+});
 
 const catalog = (locale: AppLocale) => (require(`../locales/${locale}/messages`) as { messages: Messages }).messages;
 
@@ -130,9 +218,10 @@ function shownText(node: Node | Node[] | null, found: string[] = []): string[] {
   return found;
 }
 
-function expectNoSource() {
+/** `shown` is a text the screen must draw, so an empty render can't pass. */
+function expectNoSource(shown = 'Weekend BBQ') {
   const text = shownText(screen.toJSON() as Node | Node[] | null);
-  expect(text.join('\n')).toContain('Weekend BBQ');
+  expect(text.join('\n')).toContain(shown);
   for (const line of text) {
     expect(line).not.toContain('{');
     expect(line).not.toContain('plural,');
@@ -168,5 +257,28 @@ describe.each(LOCALES)('%s', (locale) => {
     await waitFor(() => expect(screen.getAllByText(/Weekend BBQ/).length).toBeGreaterThan(0));
     await act(async () => {});
     expectNoSource();
+  });
+
+  it('renders Chat, with every kind of card and note', async () => {
+    jest.mocked(useChat).mockReturnValue(chat(chatEntries(), true));
+    const navigation = { goBack: jest.fn(), navigate: jest.fn() };
+    await render(
+      <I18nProvider i18n={i18n}>
+        <ChatScreen {...({ navigation, route: { params: undefined } } as unknown as ChatScreenProps)} />
+      </I18nProvider>
+    );
+    expect(screen.getAllByText('Garden party').length).toBeGreaterThan(0);
+    expectNoSource();
+  });
+
+  it('renders a new Chat under its consent sheet', async () => {
+    jest.mocked(useChat).mockReturnValue(chat([], false));
+    const navigation = { goBack: jest.fn(), navigate: jest.fn() };
+    await render(
+      <I18nProvider i18n={i18n}>
+        <ChatScreen {...({ navigation, route: { params: undefined } } as unknown as ChatScreenProps)} />
+      </I18nProvider>
+    );
+    expectNoSource('Anthropic');
   });
 });

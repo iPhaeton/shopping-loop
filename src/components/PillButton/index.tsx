@@ -1,5 +1,6 @@
 import { Pressable, Text } from 'react-native';
 
+import { FIT_MIN_SCALE } from './constants';
 import { useStyles } from './styles';
 import type { Props } from './types';
 
@@ -17,6 +18,9 @@ import type { Props } from './types';
  * List detail's `Rename`/`Share` read `Rename list`/`Share list`); by default they are the same. A
  * label that stays put while the visible text changes — `Saving…`, `Removing…` — is the same
  * mechanism.
+ *
+ * A label is one line, cut with `…`; with `fit` it first shrinks, as far as `FIT_MIN_SCALE` (task 36
+ * step 9: the confirmation card's labels outgrew their half row in several languages).
  */
 export function PillButton({
   label,
@@ -25,6 +29,7 @@ export function PillButton({
   tone = 'default',
   size = 'sm',
   disabled = false,
+  fit = false,
   icon,
   style,
   onPress,
@@ -54,6 +59,8 @@ export function PillButton({
       {icon}
       <Text
         numberOfLines={1}
+        adjustsFontSizeToFit={fit}
+        minimumFontScale={fit ? FIT_MIN_SCALE : undefined}
         style={[
           styles.text,
           size !== 'sm' && styles.textTall,

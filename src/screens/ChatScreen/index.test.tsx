@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import { act, fireEvent, render, screen, within } from '@testing-library/react-native';
 import { AccessibilityInfo, AppState, Keyboard, Linking, Platform } from 'react-native';
 
 import {
@@ -647,6 +647,16 @@ describe('confirmation cards', () => {
     expect(answered).toHaveTextContent('Inviting…');
     expect(screen.getByRole('button', { name: "Don't invite Bob Test" })).toBeDisabled();
     expect(screen.getByRole('button', { name: 'Remove Bob Test from Groceries' })).toBeEnabled();
+  });
+
+  it('lets both labels shrink, as far as 80%, rather than be cut, where a translation outgrows its half', async () => {
+    chatIs({ phase: 'awaiting', entries: [card('remove_member')] });
+    await renderScreen();
+
+    for (const [name, visible] of [['Keep Bob Test on Groceries', 'Cancel'], ['Remove Bob Test from Groceries', 'Remove']]) {
+      const label = within(screen.getByRole('button', { name })).getByText(visible);
+      expect(label.props).toMatchObject({ numberOfLines: 1, adjustsFontSizeToFit: true, minimumFontScale: 0.8 });
+    }
   });
 
   it('disables every card while a turn runs', async () => {

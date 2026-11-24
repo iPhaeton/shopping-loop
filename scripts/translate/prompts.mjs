@@ -62,6 +62,9 @@ export const TERMS = [
   ['Auto', 'the theme that switches between Day and Night at sunrise and sunset, an option of the Appearance picker'],
   ['sign in', 'to sign in to the app (verb), and the Sign in screen'],
   ['code', 'the six-digit sign-in code sent by email (noun)'],
+  // The owner's, 2026-11-24 (task 36 step 9): the chat's own words, so a later run keeps them.
+  ['assistant', 'the AI assistant: the chat inside the app that reads and changes the person\'s lists; its name on screen is "AI assistant" (noun)'],
+  ['AI', 'artificial intelligence, as in "AI assistant" (the abbreviation interfaces in that language use)'],
 ];
 
 /** The English catalog as context: every message, with what a translator is told about it. */
