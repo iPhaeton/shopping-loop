@@ -1,0 +1,6 @@
+{
+  "ios": {
+    "NSMicrophoneUsageDescription": "ShoppingLoop verwendet das Mikrofon nur, während du mit dem KI-Assistenten sprichst, um das Gesagte in eine Nachricht umzuwandeln.",
+    "NSSpeechRecognitionUsageDescription": "Die Spracherkennung von Apple wandelt in Text um, was du dem KI-Assistenten sagst. Dazu wird deine Aufnahme möglicherweise an Apple gesendet."
+  }
+}

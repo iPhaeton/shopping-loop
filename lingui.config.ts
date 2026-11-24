@@ -20,9 +20,11 @@ export default defineConfig({
   // label that clips or wraps shows it, and so does any text that never went through a catalog.
   pseudoLocale: { locale: PSEUDO_LOCALE, extend: 0.4, extendCharacter: '·', prepend: '[', append: ']' },
   catalogs: [
+    // The app's text, and the reasons iOS's permission alerts show (`native-locales/`, task 46 step
+    // 3): nothing in the app imports those, but they share the app's translator rules and glossary.
     {
       path: '<rootDir>/src/locales/{locale}/messages',
-      include: ['<rootDir>/src', '<rootDir>/App.tsx'],
+      include: ['<rootDir>/src', '<rootDir>/App.tsx', '<rootDir>/native-locales/permissions.messages.ts'],
       exclude: ['<rootDir>/src/locales/**', '**/*.test.ts', '**/*.test.tsx'],
     },
     // The emails' text: the sign-in code email's, and the invitation email's (`invite-*`, task 47),

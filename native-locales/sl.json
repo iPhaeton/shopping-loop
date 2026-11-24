@@ -1,0 +1,6 @@
+{
+  "ios": {
+    "NSMicrophoneUsageDescription": "ShoppingLoop uporablja mikrofon samo, ko govorite s pomočnikom UI, da to, kar poveste, pretvori v sporočilo.",
+    "NSSpeechRecognitionUsageDescription": "Prepoznavanje govora podjetja Apple pretvori v besedilo to, kar poveste pomočniku UI. Pri tem se lahko vaš posnetek pošlje podjetju Apple."
+  }
+}

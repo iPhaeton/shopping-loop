@@ -1,0 +1,6 @@
+{
+  "ios": {
+    "NSMicrophoneUsageDescription": "ShoppingLoop usa el micrófono solo mientras hablas con el asistente de IA, para convertir lo que dices en un mensaje.",
+    "NSSpeechRecognitionUsageDescription": "El reconocimiento de voz de Apple convierte en texto lo que le dices al asistente de IA. Para ello, es posible que tu grabación se envíe a Apple."
+  }
+}

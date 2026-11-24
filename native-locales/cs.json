@@ -1,0 +1,6 @@
+{
+  "ios": {
+    "NSMicrophoneUsageDescription": "ShoppingLoop používá mikrofon jen ve chvíli, kdy mluvíte s AI asistentem, a převádí to, co říkáte, na zprávu.",
+    "NSSpeechRecognitionUsageDescription": "Rozpoznávání řeči společnosti Apple převádí to, co říkáte AI asistentovi, na text. Vaše nahrávka proto může být odeslána společnosti Apple."
+  }
+}

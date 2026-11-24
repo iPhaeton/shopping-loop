@@ -1,0 +1,6 @@
+{
+  "ios": {
+    "NSMicrophoneUsageDescription": "ShoppingLoop käyttää mikrofonia vain, kun puhut tekoälyavustajalle, jotta sanomasi voidaan muuttaa viestiksi.",
+    "NSSpeechRecognitionUsageDescription": "Applen puheentunnistus muuttaa tekoälyavustajalle sanomasi tekstiksi. Tätä varten tallenteesi voidaan lähettää Applelle."
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "ios": {
+    "NSMicrophoneUsageDescription": "ShoppingLoop använder mikrofonen bara medan du pratar med AI-assistenten, för att göra om det du säger till ett meddelande.",
+    "NSSpeechRecognitionUsageDescription": "När du pratar med AI-assistenten omvandlar Apples taligenkänning det du säger till text. Din inspelning kan då skickas till Apple."
+  }
+}

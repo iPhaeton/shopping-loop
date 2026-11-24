@@ -68,7 +68,7 @@
     "site:build": "node scripts/build-site.mjs",
     "i18n:extract": "lingui extract --clean",
     "i18n:compile": "lingui compile --typescript",
-    "i18n:check": "node scripts/i18n-check.mjs && node scripts/build-email.mjs --check"
+    "i18n:check": "node scripts/i18n-check.mjs && node scripts/build-email.mjs --check && node scripts/build-native-locales.mjs --check"
   },
   "jest": {
     "preset": "jest-expo",

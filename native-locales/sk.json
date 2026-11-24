@@ -1,0 +1,6 @@
+{
+  "ios": {
+    "NSMicrophoneUsageDescription": "ShoppingLoop používa mikrofón len vtedy, keď hovoríte s AI asistentom, aby to, čo poviete, previedol na správu.",
+    "NSSpeechRecognitionUsageDescription": "Rozpoznávanie reči od Apple prevádza to, čo poviete AI asistentovi, na text. Na tento účel sa vaša nahrávka môže odoslať spoločnosti Apple."
+  }
+}

@@ -18,6 +18,9 @@
       "usesAppleSignIn": true,
       "config": {
         "usesNonExemptEncryption": false
+      },
+      "infoPlist": {
+        "CFBundleAllowMixedLocalizations": true
       }
     },
     "android": {
@@ -124,6 +127,29 @@
         }
       ]
     ],
+    "locales": {
+      "en": "./native-locales/en.json",
+      "de": "./native-locales/de.json",
+      "fr": "./native-locales/fr.json",
+      "es": "./native-locales/es.json",
+      "it": "./native-locales/it.json",
+      "pt-PT": "./native-locales/pt-PT.json",
+      "sv": "./native-locales/sv.json",
+      "nb": "./native-locales/nb.json",
+      "fi": "./native-locales/fi.json",
+      "pl": "./native-locales/pl.json",
+      "cs": "./native-locales/cs.json",
+      "sk": "./native-locales/sk.json",
+      "sl": "./native-locales/sl.json",
+      "hr": "./native-locales/hr.json",
+      "hu": "./native-locales/hu.json",
+      "sr-Cyrl": "./native-locales/sr-Cyrl.json",
+      "sr-Latn": "./native-locales/sr-Latn.json",
+      "be": "./native-locales/be.json",
+      "ru": "./native-locales/ru.json",
+      "uk": "./native-locales/uk.json",
+      "bg": "./native-locales/bg.json"
+    },
     "extra": {
       "eas": {
         "projectId": "05e0f82d-6f00-4175-96bd-fd5991c7a0e4"

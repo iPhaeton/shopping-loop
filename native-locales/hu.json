@@ -1,0 +1,6 @@
+{
+  "ios": {
+    "NSMicrophoneUsageDescription": "A ShoppingLoop csak akkor használja a mikrofont, amikor az MI-asszisztenshez beszélsz, hogy üzenetté alakítsa, amit mondasz.",
+    "NSSpeechRecognitionUsageDescription": "Az Apple beszédfelismerése szöveggé alakítja, amit az MI-asszisztensnek mondasz. Ehhez a felvételed az Apple-höz kerülhet."
+  }
+}

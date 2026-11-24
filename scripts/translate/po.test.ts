@@ -24,8 +24,8 @@ describe('readCatalog', () => {
   });
 
   it('reads contexts, translator comments and references', () => {
-    // 11 since task 36 step 7c's `Name` of a list (`context: 'list'`), apart from a person's `Name`.
-    expect(english.filter(({ context }) => context !== null)).toHaveLength(11);
+    // 13 since task 46 step 3's two iOS permission prompts, whose context is their `Info.plist` key.
+    expect(english.filter(({ context }) => context !== null)).toHaveLength(13);
     const separator = english.find(({ source }) => source === ', ');
     expect(separator?.comments[0]).toMatch(/^VoiceOver only/);
     expect(separator?.references).toEqual(['src/i18n/spokenList.ts']);

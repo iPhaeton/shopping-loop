@@ -423,6 +423,12 @@ msgstr "Prijava pomoću Apple-a nije dovršena. Pokušajte ponovo za minut."
 msgid "Apple's sign-in code is missing. Try again."
 msgstr "Nedostaje Apple-ov kod za prijavu. Pokušajte ponovo."
 
+#. iOS's permission alert, right after the microphone one: the reason shown under iOS's own question whether ShoppingLoop may use speech recognition. Plain text, one paragraph, no line breaks. Keep Apple as written: the company, whose servers may receive the recording. Call speech recognition what iOS calls it in this language. No length limit: about as long as the English.
+#: native-locales/permissions.messages.ts
+msgctxt "NSSpeechRecognitionUsageDescription"
+msgid "Apple's speech recognition turns what you say to the AI assistant into text. To do this, your recording may be sent to Apple."
+msgstr "Prepoznavanje govora kompanije Apple pretvara u tekst ono što izgovorite VI asistentu. Zbog toga vaš snimak može biti poslat kompaniji Apple."
+
 #. Under a pending invitation: the role it offers, can only see the list. Short, small print.
 #: src/screens/NotificationsScreen/NotificationCard/utils.ts
 msgid "as a reader"
@@ -1641,6 +1647,12 @@ msgstr "Deljenje"
 #: src/screens/SharingScreen/index.tsx
 msgid "ShoppingLoop can't send more invitation emails today. The invitation is saved, so let them know yourself."
 msgstr "ShoppingLoop danas ne može da pošalje više imejlova sa pozivnicama. Pozivnica je sačuvana, pa sami obavestite osobu."
+
+#. iOS's permission alert: the reason shown under iOS's own question whether ShoppingLoop may use the microphone. Shown once, the first time the person taps the Microphone in the AI assistant chat. Plain text, one paragraph, no line breaks. Keep ShoppingLoop as written. No length limit: about as long as the English.
+#: native-locales/permissions.messages.ts
+msgctxt "NSMicrophoneUsageDescription"
+msgid "ShoppingLoop uses the microphone only while you speak to the AI assistant, to turn what you say into a message."
+msgstr "ShoppingLoop koristi mikrofon samo dok govorite VI asistentu, kako bi se ono što kažete pretvorilo u poruku."
 
 #. A switch that shows only the deleted lists or items (the bin) instead of the live ones. Its label sits beside it on the screen. Fits about 17 characters (14 in Cyrillic): a drawing of the sun and birds sits to its right.
 #. A switch that shows only the deleted lists or items (the bin) instead of the live ones. Its label sits beside it on the screen. Fits about 17 characters (14 in Cyrillic): a drawing of the sun and birds sits to its right.
