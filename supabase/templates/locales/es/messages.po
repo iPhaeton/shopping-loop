@@ -55,6 +55,12 @@ msgctxt "invite-apple"
 msgid "If you use Sign in with Apple, choose Share My Email, or the invitation won't find you."
 msgstr "Si usas Iniciar sesión con Apple, elige Compartir mi correo electrónico; si no, la invitación no te llegará."
 
+#. Small print under the opt-out, the whole text a link: it opens ShoppingLoop's Privacy Policy on its website, which says how the invited address is used. Use this document's usual name in this language, as the app's Account screen does.
+#: supabase/templates/invite-email.messages.ts
+msgctxt "invite-privacy"
+msgid "Privacy Policy"
+msgstr "Política de privacidad"
+
 #. Below the code. The code works for one hour: write the time in words.
 #: supabase/templates/otp-code.messages.ts
 msgctxt "expiry"

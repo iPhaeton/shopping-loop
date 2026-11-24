@@ -60,6 +60,12 @@ export const inviteEmail = [
     message: "Don't want invitation emails? <0>Stop them for this address</0>.",
   }),
   msg({
+    context: 'invite-privacy',
+    comment:
+      "Small print under the opt-out, the whole text a link: it opens ShoppingLoop's Privacy Policy on its website, which says how the invited address is used. Use this document's usual name in this language, as the app's Account screen does.",
+    message: 'Privacy Policy',
+  }),
+  msg({
     context: 'invite-opt-out-done',
     comment:
       "Plain text shown in a browser after the email's opt-out link is opened: no more invitation emails will go to this address.",

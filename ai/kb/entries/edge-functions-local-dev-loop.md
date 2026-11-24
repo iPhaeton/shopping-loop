@@ -1,12 +1,12 @@
 ---
 id: edge-functions-local-dev-loop
-title: Edge Functions, local and cloud — locally a new function needs a full `supabase start`, a code edit an edge-runtime restart, `[edge_runtime.secrets]` takes `.env` or shell values and literal local ones, and Kong answers CORS itself; on cloud nothing runs until `functions deploy` to each project, staging first, secrets come only from the owner's `secrets set` (neither `config push` nor deploy sends that table), and `verify_jwt` lets a publishable-key-only call through, so `callerOf` is the real auth check
+title: Edge Functions, local and cloud — locally a new function needs a full `supabase start`, a code edit an edge-runtime restart, `[edge_runtime.secrets]` holds only `env()` values (from `.env` or the shell) right on cloud too, because `secrets set` uploads that table, and Kong answers CORS itself; on cloud nothing runs until `functions deploy` to each project, staging first, secrets come from the owner's `secrets set`, and `verify_jwt` lets a publishable-key-only call through, so `callerOf` is the real auth check
 type: environment
 status: current
 tags: [supabase, edge-functions, deno, local, cloud, cors, secrets, deploy, mailpit]
-sources: [ai/tasks/26-apple-sign-in/implementation-log-step-3.md, ai/tasks/26-apple-sign-in/implementation-log-step-4.md, 9421c3c, 42cd547, ops-2026-10-20, ai/tasks/35-testflight-staging/implementation-log-step-1.md, ai/tasks/36-ai-chat/description-step-1.md, supabase/functions/chat/adapters/types.ts, ai/tasks/36-ai-chat/implementation-log-step-1.md, ai/tasks/36-ai-chat/implementation-log-step-4.md, ai/tasks/37-coding-rules/implementation-log-step-9.md, ai/tasks/47-invite-by-email/implementation-log-step-3.md]
-last_verified: 2026-11-13
-verify: grep -q '^\[edge_runtime.secrets\]' supabase/config.toml && grep -q '^APPLE_SIGN_IN_KEY_ID = "env(APPLE_SIGN_IN_KEY_ID)"' supabase/config.toml && grep -q '^APPLE_SIGN_IN_PRIVATE_KEY = "env(APPLE_SIGN_IN_PRIVATE_KEY)"' supabase/config.toml && grep -q '^MAILPIT_URL = "http://supabase_inbucket_shopping-list:8025"' supabase/config.toml && ! grep -qE '^(APPLE_SIGN_IN_[A-Z_]*|RESEND_INVITE_API_KEY|INVITE_OPT_OUT_SECRET)=' .env.example && grep -q corsHeaders supabase/functions/delete-account/index.ts && grep -q corsHeaders supabase/functions/chat/index.ts && grep -q corsHeaders supabase/functions/invite-by-email/index.ts && grep -q '^CHAT_PROVIDER = "env(CHAT_PROVIDER)"' supabase/config.toml && grep -q "LOCAL_SUPABASE_URL = 'http://kong:8000'" supabase/functions/chat/adapters/constants.ts && ! grep -q corsHeaders supabase/functions/store-apple-token/index.ts supabase/functions/reset-apple-sign-in/index.ts supabase/functions/invite-email-opt-out/index.ts && test -z "$(find supabase/functions -name 'deno.json*' -o -name package.json)" && grep -A1 '^\[functions.reset-apple-sign-in\]' supabase/config.toml | grep -q '^verify_jwt = false' && grep -A1 '^\[functions.invite-email-opt-out\]' supabase/config.toml | grep -q '^verify_jwt = false' && test "$(grep -c '^\[functions\.' supabase/config.toml)" = 2 && grep -q 'auth.getUser(' supabase/functions/_shared/supabase.ts && grep -q 'await callerOf(request)' supabase/functions/delete-account/index.ts && grep -q 'await callerOf(request)' supabase/functions/store-apple-token/index.ts && grep -q 'await callerOf(request)' supabase/functions/invite-by-email/index.ts && grep -q '^npx supabase functions deploy --project-ref squnmieznquwjqchhxrc$' README.md
+sources: [ai/tasks/26-apple-sign-in/implementation-log-step-3.md, ai/tasks/26-apple-sign-in/implementation-log-step-4.md, 9421c3c, 42cd547, ops-2026-10-20, ai/tasks/35-testflight-staging/implementation-log-step-1.md, ai/tasks/36-ai-chat/description-step-1.md, supabase/functions/chat/adapters/types.ts, ai/tasks/36-ai-chat/implementation-log-step-1.md, ai/tasks/36-ai-chat/implementation-log-step-4.md, ai/tasks/37-coding-rules/implementation-log-step-9.md, ai/tasks/47-invite-by-email/implementation-log-step-3.md, ai/tasks/47-invite-by-email/implementation-log-step-5.md]
+last_verified: 2026-11-23
+verify: grep -q '^\[edge_runtime.secrets\]' supabase/config.toml && grep -q '^APPLE_SIGN_IN_KEY_ID = "env(APPLE_SIGN_IN_KEY_ID)"' supabase/config.toml && grep -q '^APPLE_SIGN_IN_PRIVATE_KEY = "env(APPLE_SIGN_IN_PRIVATE_KEY)"' supabase/config.toml && test "$(awk '/^\[edge_runtime.secrets\]/{f=1;next} /^\[/{f=0} f && /^[A-Z_]+ = /' supabase/config.toml | grep -vc '= "env(')" = 0 && grep -q "^export const LOCAL_SUPABASE_URL = 'http://kong:8000';$" supabase/functions/_shared/inviteSettings/constants.ts && ! grep -q 'Deno.env' supabase/functions/invite-by-email/index.ts supabase/functions/invite-email-opt-out/index.ts && ! grep -qE '^(APPLE_SIGN_IN_[A-Z_]*|RESEND_INVITE_API_KEY|INVITE_OPT_OUT_SECRET)=' .env.example && grep -q corsHeaders supabase/functions/delete-account/index.ts && grep -q corsHeaders supabase/functions/chat/index.ts && grep -q corsHeaders supabase/functions/invite-by-email/index.ts && grep -q '^CHAT_PROVIDER = "env(CHAT_PROVIDER)"' supabase/config.toml && grep -q "LOCAL_SUPABASE_URL = 'http://kong:8000'" supabase/functions/chat/adapters/constants.ts && ! grep -q corsHeaders supabase/functions/store-apple-token/index.ts supabase/functions/reset-apple-sign-in/index.ts supabase/functions/invite-email-opt-out/index.ts && test -z "$(find supabase/functions -name 'deno.json*' -o -name package.json)" && grep -A1 '^\[functions.reset-apple-sign-in\]' supabase/config.toml | grep -q '^verify_jwt = false' && grep -A1 '^\[functions.invite-email-opt-out\]' supabase/config.toml | grep -q '^verify_jwt = false' && test "$(grep -c '^\[functions\.' supabase/config.toml)" = 2 && grep -q 'auth.getUser(' supabase/functions/_shared/supabase.ts && grep -q 'await callerOf(request)' supabase/functions/delete-account/index.ts && grep -q 'await callerOf(request)' supabase/functions/store-apple-token/index.ts && grep -q 'await callerOf(request)' supabase/functions/invite-by-email/index.ts && grep -q '^npx supabase functions deploy --project-ref squnmieznquwjqchhxrc$' README.md
 related: [chat-verbose-log-is-local-only, chat-eval-is-the-owners-paid-run, chat-open-models-run-on-scaleway-only, chat-runs-as-the-caller-conversation-on-the-device, apple-refresh-token-revoked-before-account-deletion, supabase-local-stack, supabase-target-picked-at-runtime, supabase-config-push-sends-the-whole-root, invite-by-email-hides-its-send-decision]
 indexed: false
 ---
@@ -20,17 +20,16 @@ Six functions live in `supabase/functions/` — `delete-account`, `store-apple-t
   `SUPABASE_INTERNAL_FUNCTIONS_CONFIG` at `supabase start`; an unknown name gets **404**. A code
   edit to an existing function needs only `docker restart supabase_edge_runtime_shopping-list`. A
   `supabase start` straight after `stop` once came back with no containers; a second `start` worked.
-- **`[edge_runtime.secrets]` is local only.** CLI 2.116.0 resolves it in
-  [supabase/config.toml](../../../supabase/config.toml) at `supabase start` — an `env()` value from
-  `.env` (or the shell, which wins) — and puts it in the container's environment, so a changed
-  secret also needs a restart. Two kinds sit there:
-  - `env()`: `APPLE_SIGN_IN_KEY_ID` and `APPLE_SIGN_IN_PRIVATE_KEY` (the `.p8` in base64 on one
-    line). Unset, the Apple functions answer `apple_not_configured` once they reach Apple.
-  - **literal** local values, nothing secret: `MAILPIT_URL`, `INVITE_LINK_BASE`,
-    `INVITE_OPT_OUT_SECRET`, so a local `.env` needs nothing for the invitation email.
-
-  [.env.example](../../../.env.example) says where every secret comes from and has no `KEY=` line
-  for any of them on purpose.
+- **`[edge_runtime.secrets]` feeds the local runtime — and `secrets set` uploads it to cloud.**
+  CLI 2.116.0 resolves it in [supabase/config.toml](../../../supabase/config.toml) at
+  `supabase start` — an `env()` value from `.env` (or the shell, which wins) — and puts it in the
+  container's environment, so a changed secret also needs a restart. It holds
+  `APPLE_SIGN_IN_KEY_ID` and `APPLE_SIGN_IN_PRIVATE_KEY` (the `.p8` in base64 on one line) — unset,
+  the Apple functions answer `apple_not_configured` once they reach Apple — and `chat`'s `CHAT_*`,
+  below. **Never put a local-only value there** — see *On cloud*. The invitation email's local
+  values (Mailpit, the opt-out link's base and secret) live in [_shared/inviteSettings/](../../../supabase/functions/_shared/inviteSettings/index.ts),
+  chosen when `SUPABASE_URL` is `http://kong:8000`. [.env.example](../../../.env.example) says where
+  every secret comes from and has no `KEY=` line for any of them on purpose.
 - **`chat` has more, all `CHAT_*`** (the list is `config.toml`'s, with `.env.example`; one is
   [`CHAT_VERBOSE`](chat-verbose-log-is-local-only.md)), none in `.env`, the key in no repo file. They come from the shell at start: `CHAT_PROVIDER=fake
   CHAT_DAILY_LIMIT_USD=0.02 npx supabase start`; a change needs `stop && start`. **An `env()` secret
@@ -42,19 +41,18 @@ Six functions live in `supabase/functions/` — `delete-account`, `store-apple-t
 - **`SUPABASE_SERVICE_ROLE_KEY` is injected** by the local edge runtime, as a legacy JWT. Cloud
   injects it too (it shows in `secrets list`); its format there is not checked.
 - **Inside the runtime `SUPABASE_URL` is `http://kong:8000`**, which a browser cannot open — hence
-  `INVITE_LINK_BASE` (`http://127.0.0.1:54321`) for the opt-out link locally; cloud leaves it unset
-  and the link uses `SUPABASE_URL`.
+  `inviteSettings`' local link base `http://127.0.0.1:54321`; cloud's link uses `SUPABASE_URL`.
 - **Local email from a function goes to Mailpit's HTTP API**, `POST /api/v1/send` (Mailpit v1.30.2),
   at `http://supabase_inbucket_shopping-list:8025` on the stack's Docker network (the host's 54324).
-- **`EdgeRuntime.waitUntil` works locally** (measured: the work runs after the answer has gone).
-  **Unchecked on cloud.**
+- **`EdgeRuntime.waitUntil` works** locally and on staging: the work runs after the answer has gone.
 - **Local CORS proves nothing.** Locally, Kong answers the preflight itself and adds the headers, so
   a web call worked with or without the function's own; through Kong a `POST` with `Origin` returns
   exactly one `Access-Control-Allow-Origin`. To test the function's own headers, bypass Kong: Node
   `fetch` from inside `supabase_studio_shopping-list` to
-  `http://supabase_edge_runtime_shopping-list:8081/<name>`. **Cloud CORS is unverified.**
+  `http://supabase_edge_runtime_shopping-list:8081/<name>`.
   The functions a browser calls set CORS headers — `delete-account`, `chat` and `invite-by-email`;
-  `chat` sets them on every response, the event stream included. The others do not
+  `chat` sets them on every response, the event stream included. On cloud only `invite-by-email`'s
+  are proven: staging answered `http://localhost:8081`. The others do not set them
   (`invite-email-opt-out` answers a navigation, not a fetch). Direct to the runtime with no `Authorization`, the
   runtime's own 401 `UNAUTHORIZED_NO_AUTH_HEADER` answers with no CORS headers and the function never
   runs; through Kong the same call reaches `callerOf` (401 `no_authorization`, with
@@ -96,7 +94,9 @@ There are two cloud projects, and every function change is deployed to both, **s
 (README): staging `gvosanjceygakbubjfkv` (the linked project, so a bare `functions deploy` reaches
 it) and production `squnmieznquwjqchhxrc` (always named with `--project-ref`; never `supabase link`
 to it). The three Apple functions are on both; no real Apple code exchange or revoke has run on
-either. Whether production's Apple secrets are set is not recorded here — probe it as below.
+either. Whether production's Apple secrets are set is not recorded here — probe it as below. The
+two invitation functions are on **staging only** (2026-11-23); they must reach production before
+a store build whose Sharing calls `invite-by-email`, which is a 404 until then.
 
 - **The local stack serves `supabase/functions/` with no deploy step**, so a function that works
   locally can be absent from cloud — that once looked done when it was not. Deploy is
@@ -107,11 +107,16 @@ either. Whether production's Apple secrets are set is not recorded here — prob
   `invite-email-opt-out` (the first function reached from an email: the recipient has no account,
   and the link's signature is the check). The rest stay `true` — on production too, checked for the
   Apple ones and `chat`.
-- **Neither `config push` nor `functions deploy` sends `[edge_runtime.secrets]`** (CLI 2.116.0
-  source). Cloud secrets come only from `supabase secrets set`: the Apple pair, and for the
-  invitation `RESEND_INVITE_API_KEY` and `INVITE_OPT_OUT_SECRET`. `INVITE_LINK_BASE` and
-  `MAILPIT_URL` stay unset on cloud — with `MAILPIT_URL` set, `invite-by-email` sends to it instead of
-  Resend. Changing `INVITE_OPT_OUT_SECRET` breaks every opt-out link already sent.
+- **`secrets set` uploads the whole `[edge_runtime.secrets]` table too**, resolved from `.env`,
+  and the `NAME=value` pairs it is given win (seen on staging 2026-11-23: six secrets with one
+  `updated_at`, the local literals' digests among them; inferred, not read in the source, and
+  `--help` is silent). `config push` and `functions deploy` do not send it (CLI 2.116.0 source).
+  So every value in that table must be right on cloud too, and any `secrets set` also re-uploads
+  the Apple pair from `.env` — compare `secrets list` digests before and after on production. Cloud
+  needs `RESEND_INVITE_API_KEY` and `INVITE_OPT_OUT_SECRET` (different on each project); on cloud
+  `inviteSettings` reads nothing else. Staging still holds inert `MAILPIT_URL` and
+  `INVITE_LINK_BASE` from that upload until the owner unsets them. Changing `INVITE_OPT_OUT_SECRET`
+  breaks every opt-out link already sent.
 - **Hosted `verify_jwt = true` does not reject a call carrying only the publishable key** — no
   `Authorization` header, and the gateway still runs the function. Only a call with no key at all
   gets the gateway's 401 `UNAUTHORIZED_NO_AUTH_HEADER`. The functions' own `callerOf`
@@ -143,9 +148,10 @@ either. Whether production's Apple secrets are set is not recorded here — prob
   code with `invalid_grant` even for a throwaway key
   ([apple-refresh-token-revoked-before-account-deletion](apple-refresh-token-revoked-before-account-deletion.md)).
 
-The `verify:` asserts the Apple secrets resolve through `env()`, the literal `MAILPIT_URL`, no
-`KEY=` line for any function secret in `.env.example`, CORS on `delete-account`, `chat` and
-`invite-by-email` only, `chat`'s `CHAT_PROVIDER` and `LOCAL_SUPABASE_URL`, no
-`deno.json`/`package.json` under `supabase/functions`, exactly two `[functions.*]` blocks, both
-`verify_jwt = false`, README's production deploy line, and `callerOf` checking through
-`auth.getUser` in the three authenticated functions.
+The `verify:` asserts the Apple secrets resolve through `env()` and nothing else in
+`[edge_runtime.secrets]` is a literal, `inviteSettings`' local test and the invitation functions
+reading no environment themselves, no `KEY=` line for any function secret in `.env.example`, CORS
+on `delete-account`, `chat` and `invite-by-email` only, `chat`'s `CHAT_PROVIDER` and
+`LOCAL_SUPABASE_URL`, no `deno.json`/`package.json` under `supabase/functions`, exactly two
+`[functions.*]` blocks, both `verify_jwt = false`, README's production deploy line, and `callerOf`
+checking through `auth.getUser` in the three authenticated functions.

@@ -1,6 +1,8 @@
 import { corsHeaders } from 'npm:@supabase/supabase-js@2.112.4/cors';
 
 import { isInviteLocale, renderInviteEmail } from '../_shared/inviteEmail/index.ts';
+import { inviteSettings } from '../_shared/inviteSettings/index.ts';
+import type { InviteSettings } from '../_shared/inviteSettings/types.ts';
 import { optOutSignature, optOutUrl } from '../_shared/optOut.ts';
 import { callerOf, serviceClient } from '../_shared/supabase.ts';
 import { FAILURES, FROM, ROLES, SEND_TIMEOUT_MS, UUID } from './constants.ts';
@@ -102,19 +104,20 @@ async function sendIfEmailed({ logId, address, addressHash, inviterName, locale 
     }
     if (!log.emailed) return;
 
-    const secret = Deno.env.get('INVITE_OPT_OUT_SECRET');
+    const settings = inviteSettings();
+    const secret = settings.optOutSecret;
     if (!secret) {
       console.warn(`invite-by-email ${hash8}: INVITE_OPT_OUT_SECRET unset, nothing sent: an email whose opt-out cannot work never goes`);
       return;
     }
-    const transport = transportOf();
+    const transport = transportOf(settings);
     if (!transport) {
       console.warn(`invite-by-email ${hash8}: invite mail not configured, nothing sent`);
       return;
     }
 
-    const base = Deno.env.get('INVITE_LINK_BASE') ?? Deno.env.get('SUPABASE_URL')!;
-    const link = optOutUrl({ base, addressHash, signature: await optOutSignature(addressHash, secret), locale });
+    const signature = await optOutSignature(addressHash, secret);
+    const link = optOutUrl({ base: settings.linkBase, addressHash, signature, locale });
     const email = renderInviteEmail({ locale, name: inviterName, email: address, optOutUrl: link });
 
     const response = await transport.send({ to: address, ...email, optOutUrl: link });
@@ -130,11 +133,14 @@ async function sendIfEmailed({ logId, address, addressHash, inviterName, locale 
 }
 
 /**
- * Where the email goes, the first configured: the local stack's Mailpit (`MAILPIT_URL`), or Resend's
- * API with the invitation domain's own key (`RESEND_INVITE_API_KEY`, D4). Null when neither is set.
+ * Where the email goes (`inviteSettings`): the local stack's Mailpit, or, on cloud, Resend's API with
+ * the invitations' own key (`RESEND_INVITE_API_KEY`), which is separate from GoTrue's, so either can
+ * be revoked alone. Null on cloud while that key is unset.
  */
-function transportOf(): { name: string; send: (message: Message) => Promise<Response> } | null {
-  const mailpit = Deno.env.get('MAILPIT_URL');
+function transportOf({ mailpitUrl: mailpit, resendKey: key }: InviteSettings): {
+  name: string;
+  send: (message: Message) => Promise<Response>;
+} | null {
   if (mailpit) {
     return {
       name: 'mailpit',
@@ -149,7 +155,6 @@ function transportOf(): { name: string; send: (message: Message) => Promise<Resp
         }),
     };
   }
-  const key = Deno.env.get('RESEND_INVITE_API_KEY');
   if (key) {
     return {
       name: 'resend',

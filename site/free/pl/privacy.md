@@ -1,6 +1,6 @@
 # Polityka prywatności
 
-ShoppingLoop · Ostatnia aktualizacja: 9.11.2026
+ShoppingLoop · Ostatnia aktualizacja: [[TODO: data publikacji]]
 
 English version: [Privacy Policy](/privacy)
 
@@ -54,6 +54,23 @@ już przeczytane, a także kogo blokujesz.
 
 Podstawa prawna: art. 6 ust. 1 lit. b RODO.
 
+**Zaproszenia na adres e-mail.** Właściciel listy może zaprosić do niej osobę, wpisując jej adres
+e-mail. Przechowujemy wpisany adres oraz informację, kto zaprosił, do jakiej listy i w jakiej roli.
+Używamy ich, aby doręczyć zaproszenie, o które poprosił właściciel listy, i aby osoba, do której
+należy adres, znalazła zaproszenie po założeniu konta z tym adresem. Na każde zaproszenie wysyłamy
+najwyżej jeden e-mail i nigdy nie wysyłamy go na adres, który ma już konto: taka osoba zobaczy
+zaproszenie w aplikacji. Każdy taki e-mail zawiera link, który wyłącza e-maile z zaproszeniami na
+ten adres. Zaproszenia na ten adres nadal są zapisywane, ale nie wysyłamy już żadnych e-maili.
+Taką rezygnację przechowujemy jako jednokierunkowy skrót (hash) adresu, a nie sam adres, i nigdy
+jej nie usuwamy, aby nadal działała. Aby e-maile z zaproszeniami nie przekraczały limitów,
+przechowujemy też przez 7 dni skrót każdego zaproszonego adresu i informację, kto zaprosił.
+
+Podstawa prawna: wobec zapraszającego właściciela listy art. 6 ust. 1 lit. b RODO. Wobec osoby
+zaproszonej nasz prawnie uzasadniony interes i prawnie uzasadniony interes tego właściciela, czyli
+doręczenie wysłanego przez niego zaproszenia (art. 6 ust. 1 lit. f RODO). Wobec rezygnacji
+i zapisów limitów nasz prawnie uzasadniony interes, czyli zapobieganie niechcianym e-mailom
+(art. 6 ust. 1 lit. f RODO).
+
 **Token logowania Apple, jeśli logujesz się przez Apple.** Przechowujemy token wydany przez Apple,
 aby przy usuwaniu Twojego konta poprosić Apple o odebranie ShoppingLoop dostępu do Twojego
 Apple ID.
@@ -101,15 +118,18 @@ porę dnia na podstawie strefy czasowej urządzenia i robi to na samym urządzen
 - **Gdy ktoś zaprasza Cię do listy**, jej właściciele widzą Twoją nazwę wyświetlaną, rolę, w jakiej
   Cię zaproszono, i to, że zaproszenie czeka na odpowiedź. Osoba, która Cię zaprosiła, dowiaduje
   się, czy zaproszenie zostało przyjęte, czy odrzucone. Jeśli ją zablokujesz, dowie się tylko, że
-  zaproszenie zostało odrzucone.
+  zaproszenie zostało odrzucone. Jeśli zaproszenie wysłano na Twój adres e-mail, właściciele listy
+  widzą ten adres zamiast Twojej nazwy wyświetlanej.
+- **Gdy zapraszasz kogoś na adres e-mail**, wysyłany do tej osoby e-mail pokazuje Twoją nazwę
+  wyświetlaną. Nigdy nie pokazuje nazwy listy.
 - **Osoby na wspólnej liście** widzą jej zawartość oraz nazwę wyświetlaną, adres e-mail i rolę
   każdego jej członka.
 - **Podmioty przetwarzające**, które przetwarzają dane w naszym imieniu na podstawie umów
   powierzenia:
   - **Supabase**: baza danych, logowanie i synchronizacja na żywo. Twoje konto i listy są
     przechowywane w Irlandii (UE).
-  - **Resend**: wysyła e-maile z kodami logowania i nasze odpowiedzi na wiadomości do pomocy
-    technicznej.
+  - **Resend**: wysyła e-maile z kodami logowania, e-maile z zaproszeniami i nasze odpowiedzi na
+    wiadomości do pomocy technicznej.
   - **Cloudflare**: utrzymuje tę stronę i przekazuje pocztę wysłaną na
     support@shopping-loop.com.
 - **Odrębni administratorzy**, którzy przetwarzają Twoje dane na podstawie własnych polityk
@@ -144,6 +164,12 @@ support@shopping-loop.com, a prześlemy Ci jego kopię.
   kasowane 30 dni po usunięciu.
 - **Zaproszenia i powiadomienia:** kasowane 30 dni po wysłaniu, niezależnie od tego, czy ktoś
   odpowiedział. Zaproszenie bez odpowiedzi wtedy wygasa.
+- **Zaproszenia na adres e-mail:** kasowane 30 dni po wysłaniu. Jeśli osoba, do której należy
+  adres, założy wcześniej konto, zaproszenie staje się zwykłym zaproszeniem, które również wygasa
+  30 dni od pierwotnego wysłania.
+- **Zapisy, które pilnują limitów e-maili z zaproszeniami:** 7 dni.
+- **Rezygnacje z e-maili z zaproszeniami:** bezterminowo, jako skrót adresu, aby rezygnacja nadal
+  działała.
 - **Blokady:** do czasu odblokowania danej osoby albo usunięcia konta.
 - **Po usunięciu konta:** Twoje konto, adres e-mail, nazwa wyświetlana i sesje są usuwane od razu,
   razem z każdym wysłanym lub otrzymanym przez Ciebie zaproszeniem i powiadomieniem oraz każdą
@@ -152,8 +178,8 @@ support@shopping-loop.com, a prześlemy Ci jego kopię.
   Pozycje dodane przez Ciebie do cudzych list zostają na tych listach, bo należą do listy, a nie do
   Ciebie. Przy koncie logowanym przez Apple najpierw unieważniamy token Apple, a potem go usuwamy.
   Wymienione poniżej zapisy mają własne okresy przechowywania i nie są usuwane razem z kontem:
-  historia logowania, logi techniczne, zapisy e-maili, kopie zapasowe i korespondencja z pomocą
-  techniczną.
+  historia logowania, logi techniczne, zapisy limitów e-maili z zaproszeniami (już niepowiązane
+  z Twoim kontem), zapisy e-maili, kopie zapasowe i korespondencja z pomocą techniczną.
 - **Sesje logowania:** do wylogowania na danym urządzeniu, wylogowania ze wszystkich urządzeń albo
   usunięcia konta.
 - **Historia logowania:** 12 miesięcy. Każdy wpis jest trwale usuwany 12 miesięcy po zapisaniu.
@@ -161,8 +187,8 @@ support@shopping-loop.com, a prześlemy Ci jego kopię.
   i adresami IP, zostają, dopóki nie minie 12 miesięcy od ich zapisania.
 - **Logi techniczne:** do 7 dni, w Supabase.
 - **Wysłane przez nas e-maile:** Resend przechowuje każdy e-mail wysłany w naszym imieniu, w tym
-  kody logowania i nasze odpowiedzi na wiadomości do pomocy technicznej, razem z adresem odbiorcy
-  i informacją o doręczeniu, przez 30 dni.
+  kody logowania, e-maile z zaproszeniami i nasze odpowiedzi na wiadomości do pomocy technicznej,
+  razem z adresem odbiorcy i informacją o doręczeniu, przez 30 dni.
 - **Poczta wysłana do pomocy technicznej:** Cloudflare przechowuje nadawcę, odbiorcę, czas
   i informację, czy wiadomość została przekazana dalej, przez 30 dni.
 - **Kopie zapasowe:** do 7 dni.
