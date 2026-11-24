@@ -438,8 +438,8 @@ msgstr "als Autor"
 msgid "as an owner"
 msgstr "als Inhaber"
 
-#. Placeholder of the box the message to the AI assistant is typed in. Fits about 30 characters on one line.
-#: src/screens/ChatScreen/index.tsx
+#. Placeholder of the box the message to the AI assistant is typed in. Fits about 24 characters on one line.
+#: src/screens/ChatScreen/Composer/index.tsx
 msgid "Ask about your lists"
 msgstr ""
 
@@ -988,6 +988,11 @@ msgstr "Listenname"
 msgid "List not found"
 msgstr "Liste nicht gefunden"
 
+#. Placeholder of the AI assistant's message box while the phone listens to the user speak. Fits about 24 characters on one line.
+#: src/screens/ChatScreen/Composer/index.tsx
+msgid "Listening…"
+msgstr ""
+
 #. A note in the AI assistant chat: the assistant changed how the My Lists screen sorts. {order} is the label of the sort button now lit, as that screen shows it (e.g. A–Z, Z–A). Say what happened without a subject.
 #: src/state/chatNotes.ts
 msgid "Lists sorted {order}"
@@ -1069,7 +1074,7 @@ msgid "Marks this item as not done"
 msgstr "Markiert diesen Artikel als nicht erledigt"
 
 #. VoiceOver only: the box the message to the AI assistant is typed in.
-#: src/screens/ChatScreen/index.tsx
+#: src/screens/ChatScreen/Composer/index.tsx
 msgid "Message the assistant"
 msgstr ""
 
@@ -1237,6 +1242,11 @@ msgstr "Nicht angemeldet."
 #: src/screens/ListDetailScreen/index.tsx
 msgid "Nothing on this list"
 msgstr "Nichts auf dieser Liste"
+
+#. The phone listened but heard no words. One line holds about 45 characters; two lines are fine.
+#: src/screens/ChatScreen/utils.ts
+msgid "Nothing was heard. Tap the microphone and speak."
+msgstr ""
 
 #. The Notifications screen: its title, and the label of the bell button that opens it.
 #. The Notifications screen: its title, and the label of the bell button that opens it.
@@ -1559,7 +1569,7 @@ msgid "Searching {query}"
 msgstr "Suche nach „{query}“"
 
 #. VoiceOver only: the round button that sends the message to the AI assistant.
-#: src/screens/ChatScreen/index.tsx
+#: src/screens/ChatScreen/Composer/index.tsx
 msgid "Send"
 msgstr ""
 
@@ -1582,6 +1592,11 @@ msgstr "{name} als Leser festlegen"
 #: src/screens/SharingScreen/MemberCard/utils.ts
 msgid "Set {name} to writer"
 msgstr "{name} als Autor festlegen"
+
+#. Button beside the note: opens the app's page in the phone's Settings app. Use the name the Settings app has in this language. Fits about 14 characters (12 in Cyrillic).
+#: src/screens/ChatScreen/Composer/index.tsx
+msgid "Settings"
+msgstr ""
 
 #. Button (verb): shares something through the system share sheet, or opens who a list is shared with. Fits about 9 characters (8 in Cyrillic): in a list's header it shares the row with Rename and two round buttons, the two words together about 19 characters (16 in Cyrillic).
 #. Button (verb): shares something through the system share sheet, or opens who a list is shared with. Fits about 9 characters (8 in Cyrillic): in a list's header it shares the row with Rename and two round buttons, the two words together about 19 characters (16 in Cyrillic).
@@ -1682,6 +1697,11 @@ msgstr "Sechsstelliger Code"
 msgid "Some changes on this phone aren't saved yet. The assistant can't see them."
 msgstr ""
 
+#. Any other failure while the phone listened. One line holds about 45 characters; two lines are fine.
+#: src/screens/ChatScreen/utils.ts
+msgid "Something went wrong while listening. Try again."
+msgstr ""
+
 #. VoiceOver only: the sort button that sorts by when each was added.
 #: src/components/SortButtons/SortButton/utils.ts
 msgid "Sort by date added"
@@ -1697,14 +1717,39 @@ msgstr "Nach Name sortieren"
 msgid "Sort by to do"
 msgstr "Nach offenen Artikeln sortieren"
 
+#. VoiceOver only: the round microphone button beside Send in the AI assistant chat. Tapping it starts listening, and what the user says is written into the message box.
+#: src/screens/ChatScreen/Composer/index.tsx
+msgid "Speak a message"
+msgstr ""
+
+#. The phone can't recognise speech in the app's language; the microphone button disappears. One line holds about 45 characters; two lines are fine.
+#: src/screens/ChatScreen/utils.ts
+msgid "Speech recognition isn't available in this language."
+msgstr ""
+
+#. The phone's speech recognition is turned off or unavailable. One line holds about 45 characters; two lines are fine.
+#: src/screens/ChatScreen/utils.ts
+msgid "Speech recognition isn't available right now."
+msgstr ""
+
+#. The phone's speech recognition could not reach its server. One line holds about 45 characters; two lines are fine.
+#: src/screens/ChatScreen/utils.ts
+msgid "Speech recognition needs an internet connection."
+msgstr ""
+
 #. VoiceOver only: the Cancel button of an AI assistant card that would take the user off a list. {list} is a list's name as typed: never inflect it.
 #: src/components/ConfirmCard/utils.ts
 msgid "Stay on {list}"
 msgstr ""
 
 #. VoiceOver only: the round button that stops the AI assistant while it answers.
-#: src/screens/ChatScreen/index.tsx
+#: src/screens/ChatScreen/Composer/index.tsx
 msgid "Stop"
+msgstr ""
+
+#. VoiceOver only: the same button while it listens. Tapping it stops listening; the words stay in the message box.
+#: src/screens/ChatScreen/Composer/index.tsx
+msgid "Stop listening"
 msgstr ""
 
 #. A note in the AI assistant chat after the person pressed Stop: what the assistant had already changed stays changed.
@@ -1833,6 +1878,11 @@ msgstr ""
 msgid "The invitation to {email} will be withdrawn."
 msgstr "Die Einladung an {email} wird zurückgezogen."
 
+#. Another app, a call or Siri took the microphone. One line holds about 45 characters; two lines are fine.
+#: src/screens/ChatScreen/utils.ts
+msgid "The microphone is busy. Try again in a moment."
+msgstr ""
+
 #. A note in the AI assistant chat: the assistant changed the theme. {theme} is the theme's name as the Appearance picker shows it (Day, Night or Auto). Say what happened without a subject: never a form that gives the app or the assistant a gender.
 #: src/state/chatNotes.ts
 msgid "Theme set to {theme}"
@@ -1936,6 +1986,26 @@ msgstr "Offene zuletzt"
 #: src/state/chatNotes.ts
 msgid "To Do Last"
 msgstr "Offen unten"
+
+#. Shown above the AI assistant's message box after the user refused iOS's microphone or speech recognition permission. 'Speech recognition' and 'Settings' are what iOS calls the permission and its Settings app in this language. Keep it under about 100 characters: three lines beside the Settings button.
+#: src/screens/ChatScreen/utils.ts
+msgid "To speak a message, allow the microphone and speech recognition in Settings."
+msgstr ""
+
+#. Shown above the AI assistant's message box after the user refused Android's microphone permission, which Android won't ask for again. 'Settings' is what Android calls its Settings app in this language. Keep it under about 100 characters: three lines beside the Settings button.
+#: src/screens/ChatScreen/utils.ts
+msgid "To speak a message, allow the microphone in Settings."
+msgstr ""
+
+#. Web only: the browser won't ask again, and the app can't open its settings. Keep it under about 90 characters: two lines.
+#: src/screens/ChatScreen/utils.ts
+msgid "To speak a message, allow the microphone in your browser's settings for this site."
+msgstr ""
+
+#. Shown above the AI assistant's message box after the user refused the microphone; tapping the microphone asks again. One line holds about 45 characters.
+#: src/screens/ChatScreen/utils.ts
+msgid "To speak a message, allow the microphone."
+msgstr ""
 
 #. Under the code field on the sign-in screen: the six-digit code typed was wrong, or too old. The English is the server's own words, with no full stop: write it as your language's UI would.
 #: src/lib/serverMessages/index.ts

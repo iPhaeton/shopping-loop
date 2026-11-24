@@ -25,6 +25,25 @@ jest.mock('expo-crypto', () => {
 });
 
 /**
+ * `expo-speech-recognition` is a native module, which jest-expo leaves unmocked, so every suite
+ * that renders Chat would fail to load it. Here recognition is unavailable, so Chat draws no
+ * Microphone. `src/lib/voiceInput`'s suite sets these per test; Chat's suite mocks that module
+ * instead.
+ */
+jest.mock('expo-speech-recognition', () => ({
+  ExpoSpeechRecognitionModule: {
+    isRecognitionAvailable: jest.fn(() => false),
+    getSupportedLocales: jest.fn(async () => ({ locales: [], installedLocales: [] })),
+    requestPermissionsAsync: jest.fn(async () => ({ granted: false, canAskAgain: true, status: 'undetermined', expires: 'never' })),
+    start: jest.fn(),
+    stop: jest.fn(),
+    abort: jest.fn(),
+    setAudioSessionActiveIOS: jest.fn(),
+    addListener: jest.fn(() => ({ remove: jest.fn() })),
+  },
+}));
+
+/**
  * The outbox and the list cache live in AsyncStorage, whose native module jest-expo mocks away.
  * The library ships an in-memory stand-in for exactly this; suites that touch storage clear it
  * between tests rather than mocking the two modules above it, so what is asserted is the real

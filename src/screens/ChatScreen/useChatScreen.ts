@@ -6,6 +6,8 @@ import { useKeyboardShown } from '../../components/useKeyboardShown';
 import type { ChatScreenProps } from '../../navigation/types';
 import { useChat } from '../../state/ChatContext/useChat';
 import { COMPOSER_LINE, COMPOSER_MAX_LINES, COMPOSER_PAD } from './constants';
+import { useVoiceInput } from './useVoiceInput';
+import { noteHasSettings, voiceNoteText } from './utils';
 
 export function useChatScreen({ route }: Pick<ChatScreenProps, 'route'>) {
   const typing = useKeyboardShown();
@@ -20,8 +22,17 @@ export function useChatScreen({ route }: Pick<ChatScreenProps, 'route'>) {
   // A turn runs. Cards waiting (`awaiting`) leave the composer and New chat free: a message sent
   // then cancels them (the owner's pick, task 36 step 6).
   const busy = phase === 'sending' || phase === 'streaming';
-  const canSend = draft.trim().length > 0;
   const sheet = !consented || consentAsked;
+  const { micShown, listening, note, pressMic, pressSend, type } = useVoiceInput({
+    draft,
+    setDraft,
+    send,
+    listId,
+    busy,
+    sheet,
+  });
+  // Send while listening stops listening and sends what was heard, so it is enabled even before words.
+  const canSend = draft.trim().length > 0 || listening;
 
   async function pressTurnOn() {
     setConsentPending(true);
@@ -68,5 +79,12 @@ export function useChatScreen({ route }: Pick<ChatScreenProps, 'route'>) {
     sheet,
     pressTurnOn,
     toEnd,
+    micShown,
+    listening,
+    voiceNote: note ? voiceNoteText(note) : null,
+    voiceSettings: noteHasSettings(note),
+    pressMic,
+    pressSend,
+    type,
   };
 }

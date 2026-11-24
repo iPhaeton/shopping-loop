@@ -1,6 +1,17 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
-import { Keyboard } from 'react-native';
+import { AccessibilityInfo, AppState, Keyboard, Linking, Platform } from 'react-native';
 
+import {
+  abortListening,
+  askToListen,
+  knownVoiceLanguage,
+  listenForVoice,
+  startListening,
+  stopListening,
+  voiceLanguage,
+  voiceLanguageRefused,
+} from '../../lib/voiceInput';
+import type { VoiceHandlers, VoiceResult } from '../../lib/voiceInput/types';
 import type { ChatScreenProps } from '../../navigation/types';
 import { useChat } from '../../state/ChatContext/useChat';
 import type { ChatEntry } from '../../state/ChatContext/types';
@@ -11,6 +22,22 @@ import { ChatScreen } from './index';
  * its own suite's. Queries go through the labels VoiceOver reads.
  */
 jest.mock('../../state/ChatContext/useChat', () => ({ useChat: jest.fn() }));
+
+/**
+ * The recognizer's seam (task 46): what reaches the recognizer is stubbed, and the rules that build
+ * the words and pick the notes run for real.
+ */
+jest.mock('../../lib/voiceInput', () => ({
+  ...jest.requireActual('../../lib/voiceInput'),
+  knownVoiceLanguage: jest.fn(),
+  voiceLanguage: jest.fn(),
+  askToListen: jest.fn(),
+  startListening: jest.fn(),
+  stopListening: jest.fn(),
+  abortListening: jest.fn(),
+  listenForVoice: jest.fn(),
+  voiceLanguageRefused: jest.fn(),
+}));
 
 const navigation = { goBack: jest.fn(), navigate: jest.fn() };
 const send = jest.fn(async () => {});
@@ -56,6 +83,10 @@ const EXCHANGE = [
 ];
 
 let keyboard: Record<string, () => void> = {};
+// What the screen subscribed to: the recognizer's events and the app's state.
+let voice: VoiceHandlers;
+let appState: (state: string) => void;
+const unsubscribe = jest.fn();
 
 beforeEach(() => {
   jest.clearAllMocks();
@@ -64,6 +95,17 @@ beforeEach(() => {
     keyboard[event] = listener;
     return { remove: jest.fn() };
   }) as unknown as typeof Keyboard.addListener);
+  jest.spyOn(AppState, 'addEventListener').mockImplementation(((_event: string, listener: (state: string) => void) => {
+    appState = listener;
+    return { remove: jest.fn() };
+  }) as unknown as typeof AppState.addEventListener);
+  jest.mocked(knownVoiceLanguage).mockReturnValue(null);
+  jest.mocked(voiceLanguage).mockResolvedValue(null);
+  jest.mocked(askToListen).mockResolvedValue('granted');
+  jest.mocked(listenForVoice).mockImplementation((handlers) => {
+    voice = handlers;
+    return { remove: unsubscribe };
+  });
   chatIs({});
 });
 
@@ -141,6 +183,297 @@ describe('the composer', () => {
     await fireEvent.changeText(screen.getByLabelText('Message the assistant'), 'hello');
 
     expect(setDraft).toHaveBeenCalledWith('hello');
+  });
+});
+
+// Task 46 step 2: the Microphone, against step 1's images and strings.
+describe('the Microphone', () => {
+  const partial = (transcript: string): VoiceResult => ({ isFinal: false, results: [{ transcript }] });
+  const final = (transcript: string): VoiceResult => ({ isFinal: true, results: [{ transcript }] });
+  const micAtRest = () => screen.getByRole('button', { name: 'Speak a message' });
+  const IOS_REFUSED = 'To speak a message, allow the microphone and speech recognition in Settings.';
+  const NOTHING = 'Nothing was heard. Tap the microphone and speak.';
+
+  /** Chat with voice in `tag`, the Microphone tapped and listening. */
+  async function listening(draft = '', listId?: string) {
+    jest.mocked(knownVoiceLanguage).mockReturnValue('en-US');
+    chatIs({ draft });
+    await renderScreen(listId);
+    await fireEvent.press(micAtRest());
+  }
+
+  it('is absent where there is no recognizer', async () => {
+    await renderScreen();
+
+    expect(screen.queryByRole('button', { name: 'Speak a message' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Send' })).toBeOnTheScreen();
+  });
+
+  it("is absent when the recognizer has no tag for the app's language, and drawn once one is found", async () => {
+    jest.mocked(knownVoiceLanguage).mockReturnValue(undefined);
+    await renderScreen();
+    expect(screen.queryByRole('button', { name: 'Speak a message' })).toBeNull();
+
+    jest.mocked(voiceLanguage).mockResolvedValue('en-GB');
+    await screen.unmount();
+    await renderScreen();
+    expect(await screen.findByRole('button', { name: 'Speak a message' })).toBeOnTheScreen();
+  });
+
+  it('is absent under the consent sheet', async () => {
+    jest.mocked(knownVoiceLanguage).mockReturnValue('en-US');
+    chatIs({ consented: false });
+    await renderScreen();
+
+    expect(screen.queryByRole('button', { name: 'Speak a message', includeHiddenElements: true })).toBeNull();
+  });
+
+  it('is disabled while a turn runs, and enabled while cards wait', async () => {
+    jest.mocked(knownVoiceLanguage).mockReturnValue('en-US');
+    chatIs({ phase: 'streaming' });
+    await renderScreen();
+    expect(micAtRest()).toBeDisabled();
+    await fireEvent.press(micAtRest());
+    expect(askToListen).not.toHaveBeenCalled();
+
+    await screen.unmount();
+    chatIs({ phase: 'awaiting' });
+    await renderScreen();
+    expect(micAtRest()).toBeEnabled();
+  });
+
+  it('dismisses the keyboard, asks permission, then listens in the chosen tag', async () => {
+    const dismiss = jest.spyOn(Keyboard, 'dismiss');
+    await listening();
+
+    expect(dismiss).toHaveBeenCalled();
+    expect(askToListen).toHaveBeenCalledTimes(1);
+    expect(startListening).toHaveBeenCalledWith('en-US');
+    expect(screen.getByRole('button', { name: 'Stop listening' })).toBeOnTheScreen();
+    expect(screen.getByPlaceholderText('Listening…')).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Send' })).toBeEnabled();
+  });
+
+  it("writes the words after what was typed, one space between, and the box can't be edited", async () => {
+    await listening('Add milk and');
+
+    await act(async () => voice.onResult(partial('two bags')));
+    expect(setDraft).toHaveBeenLastCalledWith('Add milk and two bags');
+    await act(async () => voice.onResult(final('two bags of flour')));
+    expect(setDraft).toHaveBeenLastCalledWith('Add milk and two bags of flour');
+    expect(screen.getByLabelText('Message the assistant')).toBeDisabled();
+  });
+
+  it('stops at a second tap, and once listening ends the box is editable again', async () => {
+    await listening();
+    await act(async () => voice.onResult(final('Eggs.')));
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Stop listening' }));
+    expect(stopListening).toHaveBeenCalledTimes(1);
+    expect(screen.getByRole('button', { name: 'Stop listening' })).toBeOnTheScreen();
+
+    await act(async () => voice.onEnd());
+    expect(micAtRest()).toBeOnTheScreen();
+    expect(screen.getByLabelText('Message the assistant')).toBeEnabled();
+    expect(screen.queryByText(NOTHING)).toBeNull();
+    expect(send).not.toHaveBeenCalled();
+  });
+
+  it('sends once from Send while listening, final words included, when listening ends', async () => {
+    await listening('Add milk and', 'l1');
+    await act(async () => voice.onResult(partial('two bags')));
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Send' }));
+    expect(stopListening).toHaveBeenCalledTimes(1);
+    expect(send).not.toHaveBeenCalled();
+
+    await act(async () => voice.onResult(final('two bags of flour')));
+    await act(async () => voice.onEnd());
+    await act(async () => voice.onEnd());
+
+    expect(send).toHaveBeenCalledTimes(1);
+    expect(send).toHaveBeenCalledWith('Add milk and two bags of flour', 'l1');
+    expect(screen.queryByText(NOTHING)).toBeNull();
+  });
+
+  it('sends after the wait when listening never ends, and ignores what comes after', async () => {
+    jest.useFakeTimers();
+    try {
+      await listening();
+      await act(async () => voice.onResult(partial('Eggs')));
+      await fireEvent.press(screen.getByRole('button', { name: 'Send' }));
+
+      await act(async () => jest.advanceTimersByTime(1999));
+      expect(send).not.toHaveBeenCalled();
+      await act(async () => jest.advanceTimersByTime(1));
+
+      expect(send).toHaveBeenCalledWith('Eggs', undefined);
+      expect(abortListening).toHaveBeenCalledTimes(1);
+      expect(micAtRest()).toBeOnTheScreen();
+
+      await act(async () => voice.onResult(final('Eggs and ham')));
+      await act(async () => voice.onEnd());
+      expect(send).toHaveBeenCalledTimes(1);
+      expect(setDraft).toHaveBeenLastCalledWith('Eggs');
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+
+  it('shows a refusal for good with Settings, which opens the app’s page, and does not listen', async () => {
+    const openSettings = jest.spyOn(Linking, 'openSettings').mockResolvedValue();
+    jest.mocked(askToListen).mockResolvedValue('refused');
+    await listening();
+
+    expect(startListening).not.toHaveBeenCalled();
+    expect(screen.getByText(IOS_REFUSED)).toBeOnTheScreen();
+    expect(AccessibilityInfo.announceForAccessibility).toHaveBeenCalledWith(IOS_REFUSED);
+    await fireEvent.press(screen.getByRole('button', { name: 'Settings' }));
+    expect(openSettings).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([
+    ['android', 'To speak a message, allow the microphone in Settings.', true],
+    ['web', "To speak a message, allow the microphone in your browser's settings for this site.", false],
+  ] as const)('words a refusal for good on %s', async (os, text, settings) => {
+    const originalOS = Platform.OS;
+    Object.defineProperty(Platform, 'OS', { value: os, configurable: true, writable: true });
+    try {
+      jest.mocked(askToListen).mockResolvedValue('refused');
+      await listening();
+
+      expect(screen.getByText(text)).toBeOnTheScreen();
+      expect(screen.queryByRole('button', { name: 'Settings' }) !== null).toBe(settings);
+    } finally {
+      Object.defineProperty(Platform, 'OS', { value: originalOS, configurable: true, writable: true });
+    }
+  });
+
+  it('shows a refusal that may be asked again without Settings', async () => {
+    jest.mocked(askToListen).mockResolvedValue('ask-again');
+    await listening();
+
+    expect(screen.getByText('To speak a message, allow the microphone.')).toBeOnTheScreen();
+    expect(screen.queryByRole('button', { name: 'Settings' })).toBeNull();
+  });
+
+  it.each([
+    ['not-allowed', IOS_REFUSED],
+    ['network', 'Speech recognition needs an internet connection.'],
+    ['audio-capture', 'The microphone is busy. Try again in a moment.'],
+    ['interrupted', 'The microphone is busy. Try again in a moment.'],
+    ['busy', 'The microphone is busy. Try again in a moment.'],
+    ['service-not-allowed', "Speech recognition isn't available right now."],
+    ['client', 'Something went wrong while listening. Try again.'],
+  ])('shows the note for %s once listening ends, and keeps the words', async (code, text) => {
+    await listening();
+    await act(async () => voice.onResult(partial('Eggs')));
+
+    await act(async () => voice.onError(code));
+    expect(screen.queryByText(text)).toBeNull();
+    await act(async () => voice.onEnd());
+
+    expect(screen.getByText(text)).toBeOnTheScreen();
+    expect(AccessibilityInfo.announceForAccessibility).toHaveBeenCalledWith(text);
+    expect(setDraft).toHaveBeenLastCalledWith('Eggs');
+    expect(micAtRest()).toBeOnTheScreen();
+  });
+
+  it.each(['no-speech', 'speech-timeout'])('says nothing was heard for %s, unless words were', async (code) => {
+    await listening();
+    await act(async () => voice.onError(code));
+    await act(async () => voice.onEnd());
+    expect(screen.getByText(NOTHING)).toBeOnTheScreen();
+
+    await fireEvent.press(micAtRest());
+    await act(async () => voice.onResult(partial('Eggs')));
+    await act(async () => voice.onError(code));
+    await act(async () => voice.onEnd());
+    expect(screen.queryByText(NOTHING)).toBeNull();
+  });
+
+  it('says nothing was heard after a stop with no words', async () => {
+    await listening();
+    await fireEvent.press(screen.getByRole('button', { name: 'Stop listening' }));
+    await act(async () => voice.onEnd());
+
+    expect(screen.getByText(NOTHING)).toBeOnTheScreen();
+  });
+
+  it('shows no note for an empty segment before words, nor for an abort', async () => {
+    await listening();
+    await act(async () => voice.onNoMatch());
+    await act(async () => voice.onResult(final('Eggs')));
+    await act(async () => voice.onEnd());
+    expect(screen.queryByText(NOTHING)).toBeNull();
+
+    await fireEvent.press(micAtRest());
+    await act(async () => voice.onError('aborted'));
+    await act(async () => voice.onResult(final('Ham')));
+    await act(async () => voice.onEnd());
+    expect(screen.queryByText(NOTHING)).toBeNull();
+  });
+
+  it('clears the note at the next keystroke, and at the next tap', async () => {
+    await listening();
+    await act(async () => voice.onError('network'));
+    await act(async () => voice.onEnd());
+    const offline = 'Speech recognition needs an internet connection.';
+    expect(screen.getByText(offline)).toBeOnTheScreen();
+
+    await fireEvent.changeText(screen.getByLabelText('Message the assistant'), 'Eggs');
+    expect(screen.queryByText(offline)).toBeNull();
+    expect(setDraft).toHaveBeenLastCalledWith('Eggs');
+
+    await act(async () => voice.onError('network'));
+    expect(screen.queryByText(offline)).toBeNull();
+    await fireEvent.press(micAtRest());
+    await act(async () => voice.onError('network'));
+    await act(async () => voice.onEnd());
+    expect(screen.getByText(offline)).toBeOnTheScreen();
+    await fireEvent.press(micAtRest());
+    expect(screen.queryByText(offline)).toBeNull();
+  });
+
+  it('hides itself when the language is not supported, with its note', async () => {
+    await listening();
+    await act(async () => voice.onError('language-not-supported'));
+    await act(async () => voice.onEnd());
+
+    expect(screen.queryByRole('button', { name: 'Speak a message' })).toBeNull();
+    expect(screen.getByText("Speech recognition isn't available in this language.")).toBeOnTheScreen();
+    expect(voiceLanguageRefused).toHaveBeenCalledWith('en-US');
+  });
+
+  it('aborts when Chat closes', async () => {
+    await listening();
+    await screen.unmount();
+
+    expect(abortListening).toHaveBeenCalledTimes(1);
+    expect(unsubscribe).toHaveBeenCalled();
+  });
+
+  it('aborts when the app goes to the background, not when it is only inactive', async () => {
+    await listening();
+    await act(async () => voice.onResult(partial('Eggs')));
+
+    await act(async () => appState('inactive'));
+    expect(abortListening).not.toHaveBeenCalled();
+    await act(async () => appState('background'));
+
+    expect(abortListening).toHaveBeenCalledTimes(1);
+    expect(micAtRest()).toBeOnTheScreen();
+    expect(setDraft).toHaveBeenLastCalledWith('Eggs');
+    await act(async () => voice.onEnd());
+    expect(screen.queryByText(NOTHING)).toBeNull();
+  });
+
+  it('stops when a turn starts while it listens, a card answered', async () => {
+    await listening();
+    chatIs({ phase: 'sending' });
+    await screen.rerender(<ChatScreen {...({ navigation, route: { params: undefined } } as unknown as ChatScreenProps)} />);
+
+    expect(stopListening).toHaveBeenCalledTimes(1);
   });
 });
 

@@ -1,22 +1,12 @@
 import { useLingui } from '@lingui/react/macro';
-import {
-  ActivityIndicator,
-  KeyboardAvoidingView,
-  Linking,
-  Platform,
-  Pressable,
-  ScrollView,
-  Text,
-  TextInput,
-  View,
-} from 'react-native';
+import { ActivityIndicator, KeyboardAvoidingView, Linking, Platform, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { assistantName } from '../../components/assistantName';
 import { ConsentSheet } from '../../components/ConsentSheet';
 import { HillEdge } from '../../components/HillEdge';
 import { Hillside } from '../../components/Hillside';
-import { ArrowUpIcon, ChevronIcon, StopIcon } from '../../components/icons';
+import { ChevronIcon } from '../../components/icons';
 import { IconButton } from '../../components/IconButton';
 import { PillButton } from '../../components/PillButton';
 import { HEADER_GAP } from '../../components/ScreenHeader/constants';
@@ -26,7 +16,7 @@ import type { ChatScreenProps } from '../../navigation/types';
 import { bandAt, contrastRatio } from '../../state/bands';
 import { workingText } from '../../state/chatNotes';
 import { useTheme } from '../../state/ThemeContext/useTheme';
-import { COMPOSER_PAD } from './constants';
+import { Composer } from './Composer';
 import { Entry } from './Entry';
 import { Intro } from './Intro';
 import { useStyles } from './styles';
@@ -46,6 +36,8 @@ import { useChatScreen } from './useChatScreen';
  *   off, or when the server said so. `Not now` goes back, since there is nothing to do here without it.
  * - **Confirmation cards** (step 6) sit in the conversation where the model made their calls
  *   (`ConfirmCard`). While they wait, the composer stays open: sending a message cancels them.
+ * - **The Microphone** (task 46) sits in the composer beside Send: what the user says is written
+ *   into the draft (`useVoiceInput`).
  *
  * Takes `navigation` and `route` as props, as every screen does: `route.params.listId` is the list it
  * was opened from, which the message's context names.
@@ -53,7 +45,7 @@ import { useChatScreen } from './useChatScreen';
 export function ChatScreen({ navigation, route }: ChatScreenProps) {
   const styles = useStyles();
   const { i18n, t } = useLingui();
-  const { colors, scheme } = useTheme();
+  const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   const {
     typing,
@@ -61,7 +53,6 @@ export function ChatScreen({ navigation, route }: ChatScreenProps) {
     working,
     draft,
     setDraft,
-    send,
     decide,
     stop,
     newChat,
@@ -70,12 +61,18 @@ export function ChatScreen({ navigation, route }: ChatScreenProps) {
     consentError,
     webHeight,
     input,
-    listId,
     busy,
     canSend,
     sheet,
     pressTurnOn,
     toEnd,
+    micShown,
+    listening,
+    voiceNote,
+    voiceSettings,
+    pressMic,
+    pressSend,
+    type,
   } = useChatScreen({ route });
   const title = assistantName();
 
@@ -157,45 +154,23 @@ export function ChatScreen({ navigation, route }: ChatScreenProps) {
         </ScrollView>
 
         <View style={[styles.composerSlot, { paddingBottom: (typing ? 0 : insets.bottom) + 8 }]}>
-          <View style={styles.composer}>
-            <TextInput
-              ref={input}
-              style={[styles.input, Platform.OS === 'web' && { height: webHeight + 2 * COMPOSER_PAD }]}
-              value={draft}
-              onChangeText={setDraft}
-              multiline
-              placeholder={t({
-                comment: 'Placeholder of the box the message to the AI assistant is typed in. Fits about 30 characters on one line.',
-                message: 'Ask about your lists',
-              })}
-              accessibilityLabel={t({
-                comment: 'VoiceOver only: the box the message to the AI assistant is typed in.',
-                message: 'Message the assistant',
-              })}
-              placeholderTextColor={colors.textMuted}
-              keyboardAppearance={scheme}
-              selectionColor={colors.primary}
-            />
-            {busy ? (
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={t({ comment: 'VoiceOver only: the round button that stops the AI assistant while it answers.', message: 'Stop' })}
-                onPress={stop}
-                style={({ pressed }) => [styles.send, pressed && styles.pressed]}>
-                <StopIcon color={colors.onPrimary} size={20} />
-              </Pressable>
-            ) : (
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={t({ comment: 'VoiceOver only: the round button that sends the message to the AI assistant.', message: 'Send' })}
-                accessibilityState={{ disabled: !canSend }}
-                disabled={!canSend}
-                onPress={() => void send(draft, listId)}
-                style={({ pressed }) => [styles.send, !canSend && styles.sendDisabled, pressed && canSend && styles.pressed]}>
-                <ArrowUpIcon color={colors.onPrimary} size={20} />
-              </Pressable>
-            )}
-          </View>
+          <Composer
+            draft={draft}
+            inputRef={input}
+            webHeight={webHeight}
+            hint={hint}
+            busy={busy}
+            canSend={canSend}
+            mic={micShown}
+            listening={listening}
+            note={voiceNote}
+            settings={voiceSettings}
+            onChangeText={type}
+            onMic={pressMic}
+            onSend={pressSend}
+            onStop={stop}
+            onSettings={() => void Linking.openSettings().catch(() => {})}
+          />
         </View>
       </KeyboardAvoidingView>
 

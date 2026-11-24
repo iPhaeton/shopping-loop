@@ -115,6 +115,13 @@
             ]
           }
         }
+      ],
+      [
+        "expo-speech-recognition",
+        {
+          "microphonePermission": "ShoppingLoop uses the microphone only while you speak to the AI assistant, to turn what you say into a message.",
+          "speechRecognitionPermission": "Apple's speech recognition turns what you say to the AI assistant into text. To do this, your recording may be sent to Apple."
+        }
       ]
     ],
     "extra": {

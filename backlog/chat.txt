@@ -12,6 +12,9 @@
 12. Rate limits
 13. list_members should not return email
 14. Safeguards for children
+15. Invite by email
+16. Multiline chat
+17. Clear input
 
 
 
