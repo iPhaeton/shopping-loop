@@ -97,7 +97,9 @@ can be wrong, so check what it does.
 
 It always sends your messages to Anthropic, which runs its AI models. It also sends list names,
 item titles, and people's names and email addresses, including what other members typed, but only
-when it must read them to answer you. We keep no conversation: it stays in the app's memory and is
+when it must read them to answer you. If you speak a message instead of typing it, your phone or
+browser turns it into text first, and may send the recording to Apple or Google for that.
+ShoppingLoop gets only the text. We keep no conversation: it stays in the app's memory and is
 gone when you close the app. The [Privacy Policy](/privacy#what-we-collect-and-why) has the
 details, including how long Anthropic keeps what it receives.
 
@@ -121,6 +123,13 @@ grown very long, or one started before an update, can't go on.
 - **Changes that reach other people,** such as inviting someone, changing someone's role or
   removing a member, never happen on the assistant's word alone. It shows what it will do and
   waits for you to confirm.
+
+### Why is there no microphone in my language?
+
+The microphone appears only where your phone or browser can turn speech into text in the app's
+language, which follows your device's language. Apple's speech recognition doesn't cover every
+language ShoppingLoop is in: on iOS 27 it has no Slovenian, Serbian, Belarusian or Bulgarian. Some
+browsers, such as Firefox, can't recognise speech at all. You can always type your message instead.
 
 ## Report a problem or illegal content
 

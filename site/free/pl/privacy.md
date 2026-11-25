@@ -85,6 +85,18 @@ który nie może niczego zmienić, czyta nazwy tylko wtedy, gdy zależy od nich 
 wpisane przez innych członków wspólnej listy oraz imiona i adresy e-mail innych osób. Są one
 wysyłane tylko wtedy, gdy wymaga ich Twoje pytanie do asystenta.
 
+**Mówienie do asystenta.** Zamiast wpisywać wiadomość, możesz ją powiedzieć. Mikrofon włącza się
+dopiero, gdy dotkniesz go w asystencie, i wyłącza się najpóźniej wtedy, gdy dotkniesz go ponownie,
+wyślesz wiadomość albo wyjdziesz z czatu. Twoją mowę zamienia na tekst Twój telefon lub
+przeglądarka, a nie ShoppingLoop. Na iPhonie robi to rozpoznawanie mowy Apple, które może wysłać
+nagranie do Apple. Na Androidzie robi to rozpoznawanie mowy telefonu, zwykle Google, które może
+wysłać nagranie do Google. W przeglądarce robi to jej własne rozpoznawanie mowy, które może wysłać
+nagranie do producenta przeglądarki: Google w przypadku Chrome, Apple w przypadku Safari. Każda
+z tych firm przetwarza nagranie na podstawie własnej polityki prywatności. ShoppingLoop nigdy nie
+otrzymuje ani nie przechowuje nagrania. Dostaje tylko tekst, który pojawia się w polu wiadomości
+do sprawdzenia, a nic nie jest wysyłane, dopóki nie dotkniesz „Wyślij”. Tekst trafia wtedy do
+asystenta jak wpisana wiadomość, tak jak opisujemy wyżej.
+
 Nie przechowujemy żadnej rozmowy. Zostaje na Twoim urządzeniu, jak opisujemy w części „Dane
 przechowywane na Twoim urządzeniu”.
 
@@ -144,7 +156,9 @@ własnego uznania.
 **Czego nie robimy.** ShoppingLoop jest bezpłatny i nie można w nim niczego kupić. Nie wyświetlamy
 reklam, nie śledzimy Cię w innych aplikacjach ani na stronach internetowych i nie sprzedajemy
 Twoich danych. Aplikacja nie zawiera narzędzi reklamowych. Nie prosi o dostęp do
-lokalizacji, kontaktów, zdjęć ani aparatu i nie wysyła powiadomień push. Motyw „Auto” szacuje
+lokalizacji, kontaktów, zdjęć ani aparatu i nie wysyła powiadomień push. O dostęp do mikrofonu,
+a na iPhonie także do rozpoznawania mowy, prosi dopiero wtedy, gdy dotkniesz mikrofonu w asystencie
+AI. Motyw „Auto” szacuje
 porę dnia na podstawie strefy czasowej urządzenia i robi to na samym urządzeniu.
 
 ## Kto widzi Twoje dane
@@ -174,9 +188,11 @@ porę dnia na podstawie strefy czasowej urządzenia i robi to na samym urządzen
     listy. Anthropic nie używa tych danych do trenowania swoich modeli.
 - **Odrębni administratorzy**, którzy przetwarzają Twoje dane na podstawie własnych polityk
   prywatności:
-  - **Apple**: App Store oraz logowanie przez Apple, jeśli z niego korzystasz.
-  - **Google**: logowanie przez Google, jeśli z niego korzystasz, oraz Gmail, w którym
-    przechowywana jest poczta wysłana na support@shopping-loop.com.
+  - **Apple**: App Store, logowanie przez Apple, jeśli z niego korzystasz, oraz rozpoznawanie
+    mowy, jeśli mówisz do asystenta AI na iPhonie lub w Safari.
+  - **Google**: logowanie przez Google, jeśli z niego korzystasz, rozpoznawanie mowy, jeśli mówisz
+    do asystenta AI na Androidzie lub w Chrome, oraz Gmail, w którym przechowywana jest poczta
+    wysłana na support@shopping-loop.com.
 - **Organy publiczne**, gdy wymaga tego prawo.
 
 ## Przekazywanie danych poza Europejski Obszar Gospodarczy
@@ -216,6 +232,7 @@ support@shopping-loop.com, a prześlemy Ci jego kopię.
   działała.
 - **Blokady:** do czasu odblokowania danej osoby albo usunięcia konta.
 - **Rozmowy z asystentem AI:** nie przechowujemy ich.
+- **Nagrania tego, co mówisz do asystenta:** nigdy ich nie otrzymujemy.
 - **Twój wybór dotyczący asystenta:** do wyłączenia asystenta albo usunięcia konta.
 - **Licznik użycia asystenta:** 90 dni. Licznik z każdego dnia jest kasowany 90 dni później.
 - **To, co asystent wysłał do Anthropic:** Anthropic usuwa to w ciągu 30 dni. Jeśli

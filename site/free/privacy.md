@@ -83,6 +83,17 @@ model, which can't change anything, reads them only when the answer depends on t
 other members typed on a list you share, and other people's names and email addresses. It is sent
 only because you asked the assistant something that needs it.
 
+**Speaking to the assistant.** You can speak a message instead of typing it. The microphone is on
+only after you tap it in the assistant, and goes off at the latest when you tap it again, send the
+message or leave the chat. Your phone or browser turns what you say into text, not ShoppingLoop.
+On an iPhone that is Apple's speech recognition, which may send the recording to Apple. On Android
+it is your phone's, usually Google's, which may send it to Google. On the web it is your
+browser's, which may send it to the browser's maker: Google for Chrome, Apple for Safari. Each
+handles the recording under its own privacy policy. ShoppingLoop never receives or keeps a
+recording. It gets only the text, which appears in the message box for you to check, and nothing
+is sent until you tap Send. The text then goes to the assistant like a typed message, as
+described above.
+
 We keep no conversation. It stays on your device, as described under "Data stored on your device".
 
 Legal basis: for your own data, your consent, which you give in the app and can withdraw at any
@@ -136,7 +147,8 @@ to use the app. Without them, we can't provide the service. Everything else you 
 **What we don't do.** ShoppingLoop is free, and there is nothing to buy in it. We don't show ads,
 track you across other apps or websites, or sell your data, and the app contains no advertising
 tools. The app doesn't ask for your location, contacts, photos or camera, and it
-sends no push notifications. The Auto theme estimates daylight from your device's time zone, and
+sends no push notifications. It asks for the microphone, and on an iPhone for speech recognition,
+only when you tap the microphone in the AI assistant. The Auto theme estimates daylight from your device's time zone, and
 it does this on the device.
 
 ## Who can see your data
@@ -160,9 +172,11 @@ it does this on the device.
   - **Anthropic**: runs the AI assistant's models, if you or someone on your list uses it.
     Anthropic doesn't use this data to train its models.
 - **Independent controllers**, which use your data under their own privacy policies:
-  - **Apple**: the App Store and Sign in with Apple, if you use it.
-  - **Google**: Sign in with Google, if you use it, and Gmail, where email sent to
-    support@shopping-loop.com is kept.
+  - **Apple**: the App Store, Sign in with Apple, if you use it, and speech recognition, if you
+    speak to the AI assistant on an iPhone or in Safari.
+  - **Google**: Sign in with Google, if you use it, speech recognition, if you speak to the AI
+    assistant on Android or in Chrome, and Gmail, where email sent to support@shopping-loop.com is
+    kept.
 - **Public authorities**, when the law requires us to share data.
 
 ## Transfers outside the European Economic Area
@@ -201,6 +215,7 @@ will send you a copy.
   keeps working.
 - **Blocks:** until you unblock the person or delete your account.
 - **Your conversations with the AI assistant:** we don't keep them.
+- **Recordings of what you say to the assistant:** we never receive them.
 - **Your choice about the assistant:** until you turn the assistant off or delete your account.
 - **The assistant's usage counter:** 90 days. Each day's count is erased 90 days later.
 - **What the assistant sent to Anthropic:** Anthropic deletes it within 30 days. If Anthropic's
