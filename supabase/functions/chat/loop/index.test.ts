@@ -105,6 +105,7 @@ async function turn(options: {
   maxCalls?: number;
   todayMicros?: number;
   signal?: AbortSignal;
+  now?: () => number;
 }) {
   const events: ChatEvent[] = [];
   const logs: string[] = [];
@@ -129,7 +130,7 @@ async function turn(options: {
     ),
     emit: (event) => events.push(event),
     signal: options.signal ?? new AbortController().signal,
-    now: () => 0,
+    now: options.now ?? (() => 0),
     log: (line) => logs.push(line),
   });
   const done = events.find((event) => event.type === 'done');
@@ -301,6 +302,24 @@ describe('runTurn', () => {
     expect(seen).toHaveLength(1);
     expect(done).toBeUndefined();
     expect(logs[logs.length - 1]).toMatch(/^chat turn: aborted /);
+  });
+
+  // Task 36 step 10: the staging cost report reads the time to the first text from this line.
+  it("logs how long the request waited for its first text, or '-' when it sent none", async () => {
+    let clock = 0;
+    const later: RunTool = async ({ call }) => {
+      clock = 250;
+      return { result: { callId: call.id, content: {}, isError: false }, wrote: false };
+    };
+
+    const answered = scripted([ONE_CALL, { stop: 'done', text: 'Two lists.' }]);
+    const { logs } = await turn({ adapter: answered.adapter, runTool: later, now: () => clock });
+    expect(logs[logs.length - 1]).toMatch(/^chat turn: done calls=2 .* ms=250 first_text_ms=250$/);
+
+    clock = 0;
+    const silent = scripted([ONE_CALL, { stop: 'done' }]);
+    const { logs: quiet } = await turn({ adapter: silent.adapter, runTool: later, now: () => clock });
+    expect(quiet[quiet.length - 1]).toMatch(/ first_text_ms=-$/);
   });
 
   it('reports wrote only when a write was applied', async () => {

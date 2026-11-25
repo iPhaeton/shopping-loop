@@ -4,8 +4,8 @@ title: Edge Functions, local and cloud — locally a new function needs a full `
 type: environment
 status: current
 tags: [supabase, edge-functions, deno, local, cloud, cors, secrets, deploy, mailpit]
-sources: [ai/tasks/26-apple-sign-in/implementation-log-step-3.md, ai/tasks/26-apple-sign-in/implementation-log-step-4.md, 9421c3c, 42cd547, ops-2026-10-20, ai/tasks/35-testflight-staging/implementation-log-step-1.md, ai/tasks/36-ai-chat/description-step-1.md, supabase/functions/chat/adapters/types.ts, ai/tasks/36-ai-chat/implementation-log-step-1.md, ai/tasks/36-ai-chat/implementation-log-step-4.md, ai/tasks/37-coding-rules/implementation-log-step-9.md, ai/tasks/47-invite-by-email/implementation-log-step-3.md, ai/tasks/47-invite-by-email/implementation-log-step-5.md]
-last_verified: 2026-11-23
+sources: [ai/tasks/26-apple-sign-in/implementation-log-step-3.md, ai/tasks/26-apple-sign-in/implementation-log-step-4.md, 9421c3c, 42cd547, ops-2026-10-20, ai/tasks/35-testflight-staging/implementation-log-step-1.md, ai/tasks/36-ai-chat/description-step-1.md, supabase/functions/chat/adapters/types.ts, ai/tasks/36-ai-chat/implementation-log-step-1.md, ai/tasks/36-ai-chat/implementation-log-step-4.md, ai/tasks/37-coding-rules/implementation-log-step-9.md, ai/tasks/47-invite-by-email/implementation-log-step-3.md, ai/tasks/47-invite-by-email/implementation-log-step-5.md, ai/tasks/36-ai-chat/implementation-log-step-10.md]
+last_verified: 2026-11-25
 verify: grep -q '^\[edge_runtime.secrets\]' supabase/config.toml && grep -q '^APPLE_SIGN_IN_KEY_ID = "env(APPLE_SIGN_IN_KEY_ID)"' supabase/config.toml && grep -q '^APPLE_SIGN_IN_PRIVATE_KEY = "env(APPLE_SIGN_IN_PRIVATE_KEY)"' supabase/config.toml && test "$(awk '/^\[edge_runtime.secrets\]/{f=1;next} /^\[/{f=0} f && /^[A-Z_]+ = /' supabase/config.toml | grep -vc '= "env(')" = 0 && grep -q "^export const LOCAL_SUPABASE_URL = 'http://kong:8000';$" supabase/functions/_shared/inviteSettings/constants.ts && ! grep -q 'Deno.env' supabase/functions/invite-by-email/index.ts supabase/functions/invite-email-opt-out/index.ts && ! grep -qE '^(APPLE_SIGN_IN_[A-Z_]*|RESEND_INVITE_API_KEY|INVITE_OPT_OUT_SECRET)=' .env.example && grep -q corsHeaders supabase/functions/delete-account/index.ts && grep -q corsHeaders supabase/functions/chat/index.ts && grep -q corsHeaders supabase/functions/invite-by-email/index.ts && grep -q '^CHAT_PROVIDER = "env(CHAT_PROVIDER)"' supabase/config.toml && grep -q "LOCAL_SUPABASE_URL = 'http://kong:8000'" supabase/functions/chat/adapters/constants.ts && ! grep -q corsHeaders supabase/functions/store-apple-token/index.ts supabase/functions/reset-apple-sign-in/index.ts supabase/functions/invite-email-opt-out/index.ts && test -z "$(find supabase/functions -name 'deno.json*' -o -name package.json)" && grep -A1 '^\[functions.reset-apple-sign-in\]' supabase/config.toml | grep -q '^verify_jwt = false' && grep -A1 '^\[functions.invite-email-opt-out\]' supabase/config.toml | grep -q '^verify_jwt = false' && test "$(grep -c '^\[functions\.' supabase/config.toml)" = 2 && grep -q 'auth.getUser(' supabase/functions/_shared/supabase.ts && grep -q 'await callerOf(request)' supabase/functions/delete-account/index.ts && grep -q 'await callerOf(request)' supabase/functions/store-apple-token/index.ts && grep -q 'await callerOf(request)' supabase/functions/invite-by-email/index.ts && grep -q '^npx supabase functions deploy --project-ref squnmieznquwjqchhxrc$' README.md
 related: [chat-verbose-log-is-local-only, chat-eval-is-the-owners-paid-run, chat-open-models-run-on-scaleway-only, chat-runs-as-the-caller-conversation-on-the-device, apple-refresh-token-revoked-before-account-deletion, supabase-local-stack, supabase-target-picked-at-runtime, supabase-config-push-sends-the-whole-root, invite-by-email-hides-its-send-decision]
 indexed: false
@@ -51,8 +51,9 @@ Six functions live in `supabase/functions/` — `delete-account`, `store-apple-t
   `fetch` from inside `supabase_studio_shopping-list` to
   `http://supabase_edge_runtime_shopping-list:8081/<name>`.
   The functions a browser calls set CORS headers — `delete-account`, `chat` and `invite-by-email`;
-  `chat` sets them on every response, the event stream included. On cloud only `invite-by-email`'s
-  are proven: staging answered `http://localhost:8081`. The others do not set them
+  `chat` sets them on every response, the event stream included. On cloud `invite-by-email`'s and
+  `chat`'s are proven: staging answered an `OPTIONS` from `http://localhost:8081` with 200 and
+  `access-control-allow-origin: *` (2026-11-25 for `chat`). The others do not set them
   (`invite-email-opt-out` answers a navigation, not a fetch). Direct to the runtime with no `Authorization`, the
   runtime's own 401 `UNAUTHORIZED_NO_AUTH_HEADER` answers with no CORS headers and the function never
   runs; through Kong the same call reaches `callerOf` (401 `no_authorization`, with
@@ -96,12 +97,16 @@ it) and production `squnmieznquwjqchhxrc` (always named with `--project-ref`; ne
 to it). The three Apple functions are on both; no real Apple code exchange or revoke has run on
 either. Whether production's Apple secrets are set is not recorded here — probe it as below. The
 two invitation functions are on **staging only** (2026-11-23); they must reach production before
-a store build whose Sharing calls `invite-by-email`, which is a 404 until then.
+a store build whose Sharing calls `invite-by-email`, which is a 404 until then. **`chat` is on
+staging only too** (v1, `verify_jwt=true`, deployed 2026-11-25): production gets no `chat` function
+and no key until the owner decides after the staging cost report (task 36 D8).
 
 - **The local stack serves `supabase/functions/` with no deploy step**, so a function that works
   locally can be absent from cloud — that once looked done when it was not. Deploy is
   `npx supabase functions deploy` (staging), then the same with
-  `--project-ref squnmieznquwjqchhxrc` (all functions each time).
+  `--project-ref squnmieznquwjqchhxrc` (all functions each time). **So README's production line
+  would now ship `chat` and the two invitation functions, all staging-only: until they are meant
+  for production, a production deploy names each function.**
 - **`verify_jwt` comes from each function's `[functions.<name>]` block** in `config.toml`. Two have
   one, both `false`: `reset-apple-sign-in` (its caller's sign-in just failed) and
   `invite-email-opt-out` (the first function reached from an email: the recipient has no account,
@@ -109,13 +114,18 @@ a store build whose Sharing calls `invite-by-email`, which is a 404 until then.
   Apple ones and `chat`.
 - **`secrets set` uploads the whole `[edge_runtime.secrets]` table too**, resolved from `.env`,
   and the `NAME=value` pairs it is given win (seen on staging 2026-11-23: six secrets with one
-  `updated_at`, the local literals' digests among them; inferred, not read in the source, and
-  `--help` is silent). `config push` and `functions deploy` do not send it (CLI 2.116.0 source).
+  `updated_at`, the local literals' digests among them). **A line whose variable is unset in `.env`
+  and the shell is skipped** (measured 2026-11-25: `secrets set CHAT_ANTHROPIC_API_KEY=…
+  CHAT_DAILY_LIMIT_USD=0.25` in a shell with no `CHAT_*` uploaded those two only, and the Apple pair
+  again with a new `updated_at`); the remaining risk is a `CHAT_*` variable exported in the shell. `config push` and `functions deploy` do not send it (CLI 2.116.0 source).
   So every value in that table must be right on cloud too, and any `secrets set` also re-uploads
   the Apple pair from `.env` — compare `secrets list` digests before and after on production. Cloud
   needs `RESEND_INVITE_API_KEY` and `INVITE_OPT_OUT_SECRET` (different on each project); on cloud
-  `inviteSettings` reads nothing else. Staging still holds inert `MAILPIT_URL` and
-  `INVITE_LINK_BASE` from that upload until the owner unsets them. Changing `INVITE_OPT_OUT_SECRET`
+  `inviteSettings` reads nothing else. Staging's inert `MAILPIT_URL` and
+  `INVITE_LINK_BASE` are gone (2026-11-25). Staging's chat secrets are `CHAT_ANTHROPIC_API_KEY` (a
+  key from the owner's staging Anthropic workspace, with its own monthly limit) and
+  `CHAT_DAILY_LIMIT_USD=0.25`; every other `CHAT_*` is unset, so `chat/protocol/index.ts`'s defaults
+  apply (Anthropic, Haiku 5.5 for both models, effort low). Changing `INVITE_OPT_OUT_SECRET`
   breaks every opt-out link already sent.
 - **Hosted `verify_jwt = true` does not reject a call carrying only the publishable key** — no
   `Authorization` header, and the gateway still runs the function. Only a call with no key at all
@@ -147,6 +157,14 @@ a store build whose Sharing calls `invite-by-email`, which is a 404 until then.
   fake code revokes nothing. It does **not** prove the key is the right one: Apple answers a made-up
   code with `invalid_grant` even for a throwaway key
   ([apple-refresh-token-revoked-before-account-deletion](apple-refresh-token-revoked-before-account-deletion.md)).
+
+**Probes of staging's `chat`** (2026-11-25): a `POST` with the publishable key only is 401
+`no_authorization` (`callerOf`); with no key, the gateway's 401 `UNAUTHORIZED_NO_AUTH_HEADER`; a
+signed-in token with no consent is 403 `consent_required` — and since `chat/index.ts` answers
+`chat_not_configured` before it checks consent, that also proves the key and settings loaded. **The
+hosted gateway streams the event stream unbuffered**: one paid turn arrived as 8 network chunks over
+6.5 s. Its first 6.6 s showed nothing, not even headers — a cold start or the gateway holding
+headers to the first body byte; one run does not say which.
 
 The `verify:` asserts the Apple secrets resolve through `env()` and nothing else in
 `[edge_runtime.secrets]` is a literal, `inviteSettings`' local test and the invitation functions

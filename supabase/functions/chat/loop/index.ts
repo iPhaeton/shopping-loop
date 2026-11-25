@@ -131,12 +131,16 @@ export async function runTurn(args: {
   let today = args.todayMicros;
   let wrote = false;
   let textSent = false;
+  // Task 36 step 10: how long this request waited for its first `text` event, for the staging cost
+  // report's "time to the first text"; `-` in the log when the request sent none.
+  let firstTextMs: number | null = null;
   let kept = 0;
   let usageLost = false;
 
   const turnLine = (end: string) =>
     log(
-      `chat turn: ${end} calls=${calls} wrote=${wrote} cost_micros=${spent} kept_handles=${kept} ms=${now() - started}`
+      `chat turn: ${end} calls=${calls} wrote=${wrote} cost_micros=${spent} kept_handles=${kept} ms=${now() - started} ` +
+        `first_text_ms=${firstTextMs ?? '-'}`
     );
 
   // The quarantined model, through the turn's own counters. It never throws: a call it cannot make,
@@ -285,6 +289,7 @@ export async function runTurn(args: {
       if (separate) emit({ type: 'text', data: { delta: '\n\n' } });
       separate = false;
       textSent = true;
+      firstTextMs ??= now() - started;
       emit({ type: 'text', data: { delta: text } });
     };
 

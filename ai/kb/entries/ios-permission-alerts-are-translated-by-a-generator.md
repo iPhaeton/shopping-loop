@@ -6,7 +6,7 @@ status: current
 tags: [i18n, ios, voice, expo, tooling]
 sources: [ai/tasks/46-chat-voice-input/implementation-log-step-3.md, native-locales/permissions.messages.ts, scripts/build-native-locales.mjs, scripts/native-locales/render.mjs, scripts/native-locales/render.test.ts]
 last_verified: 2026-11-25
-verify: grep -q 'build-native-locales.mjs --check' package.json && node scripts/build-native-locales.mjs --check && grep -q 'native-locales/permissions.messages.ts' lingui.config.ts && grep -q "replace(/\\\\\\\\/g" scripts/native-locales/render.mjs
+verify: node -e "process.exit(require('./app.json').expo.ios.infoPlist.NSPhotoLibraryUsageDescription ? 0 : 1)" && grep -q 'import Photos' node_modules/expo-file-system/ios/Legacy/FileSystemHelpers.swift && grep -q 'build-native-locales.mjs --check' package.json && node scripts/build-native-locales.mjs --check && grep -q 'native-locales/permissions.messages.ts' lingui.config.ts && grep -q "replace(/\\\\\\\\/g" scripts/native-locales/render.mjs
 related: [translation-workflow, lingui-message-conventions, voice-input-is-one-seam-over-platform-recognizers, native-build-toolchain, phone-is-the-product]
 indexed: false
 ---
@@ -50,3 +50,17 @@ per app in Settings); the other 19 languages' alerts are not. Whether an iPhone 
 `sr-Cyrl.lproj` or `sr-Latn.lproj` is unknown. Android: `withLocales` writes a
 `res/values-b+<tag>/strings.xml` for every `locales` entry even with no `android` keys, so 21 files
 with an empty `<resources>`; they should be harmless, but no Android build has run since.
+
+**The exception: `NSPhotoLibraryUsageDescription`.** app.json's `expo.ios.infoPlist` holds it by hand,
+English only ("ShoppingLoop does not use your photos and never asks for access to them."), outside the
+generator and the catalog. The app never asks for photo access, so iOS never shows it. It exists because
+App Store Connect rejected a `testflight` upload on 2026-11-25 ("Missing keys ... NSPhotoLibraryUsageDescription")
+for a binary that links Apple's Photos framework. The only linker is `expo-file-system` 57.0.7, a
+dependency of `expo` itself (legacy module, `import Photos`, for `ph://` URIs); `expo-speech-recognition`
+links none. That version has been locked since 2026-09-27 and build 1 (2026-10-21) was accepted, so Apple's
+check most likely tightened (unconfirmed). Do not remove the key as unused, and do not move it into
+`permissions.messages.ts`: the owner chose English only on 2026-11-25, because the catalog route needs a
+paid translation run, and until then `buildNativeLocales` drops any language missing a prompt, so all 20
+languages would lose their translated microphone texts. `build-native-locales.mjs --check` leaves
+`infoPlist` alone, so nothing else guards the key. The local `ios/` Info.plist lacks it until the next
+prebuild; EAS prebuilds from app.json (`.easignore` excludes `/ios`), so the key reaches uploads.
