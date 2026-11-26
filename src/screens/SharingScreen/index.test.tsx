@@ -37,6 +37,7 @@ jest.mock('../../lib/listsApi', () => ({
   fetchList: jest.fn(async () => ({ list: null, error: null })),
   fetchItems: jest.fn(async () => ({ items: [], next: null, error: null })),
   fetchItem: jest.fn(async () => ({ item: null, error: null })),
+  fetchItemsByIds: jest.fn(async () => ({ items: [], error: null })),
   insertList: jest.fn(async () => ({ error: null, verdict: 'ok' })),
   addItem: jest.fn(async () => ({ error: null, verdict: 'ok' })),
   setItemDone: jest.fn(async () => ({ error: null, verdict: 'ok' })),
@@ -120,8 +121,8 @@ function sharingProps(listId: string) {
 
 /** Captured from `subscribeToChanges` in `beforeEach` below — delivers a realtime nudge the way
  * `ListsContext`'s own subscription effect would, `listId` omitted for a resubscribe/malformed
- * payload. */
-let nudge: (listId?: string) => void = () => {};
+ * payload, `itemId` given for a change to one of the list's rows. */
+let nudge: (listId?: string, itemId?: string) => void = () => {};
 
 afterEach(() => {
   jest.useRealTimers();
@@ -833,6 +834,21 @@ it('re-reads the roster when a nudge names this list', async () => {
 
   expect(fetchMembers).toHaveBeenCalledTimes(2);
   expect(await screen.findByText('carol@example.com')).toBeOnTheScreen();
+});
+
+/** Task 48: a nudge that names an item says a row changed — nobody joined, left or was invited. */
+it('leaves the roster alone when a nudge names an item of this list', async () => {
+  await renderScreen();
+  expect(fetchMembers).toHaveBeenCalledTimes(1);
+
+  await act(async () => nudge('l1', 'i1'));
+
+  expect(fetchMembers).toHaveBeenCalledTimes(1);
+  expect(fetchInvitations).toHaveBeenCalledTimes(1);
+
+  await act(async () => nudge('l1'));
+
+  expect(fetchMembers).toHaveBeenCalledTimes(2);
 });
 
 /** An accept moves somebody from Invited to the roster; a decline or a withdrawal drops them. */

@@ -8,6 +8,7 @@ import {
   addItem,
   fetchItem,
   fetchItems,
+  fetchItemsByIds,
   fetchList,
   fetchListCounts,
   fetchLists,
@@ -26,7 +27,8 @@ import { ListsProvider } from './index';
 import { useLists } from './useLists';
 import { inDeletionOrder, inJoinOrder } from '../listsReducer';
 import { NO_LIST_COUNTS, NO_LIST_CURSORS } from '../listsReducer/constants';
-import type { BinCursor, Cursor, List, Stream } from '../types';
+import { MAX_NUDGED_ITEMS } from '../../lib/listsApi/constants';
+import type { BinCursor, Cursor, Item, List, Stream } from '../types';
 import { COMPLETION_CAP } from '../usePaging/constants';
 
 /**
@@ -47,6 +49,7 @@ jest.mock('../../lib/listsApi', () => ({
   fetchListCounts: jest.fn(),
   fetchItems: jest.fn(),
   fetchItem: jest.fn(),
+  fetchItemsByIds: jest.fn(),
   fetchList: jest.fn(),
   insertList: jest.fn(),
   addItem: jest.fn(),
@@ -68,6 +71,7 @@ const api = {
   fetchListCounts: jest.mocked(fetchListCounts),
   fetchItems: jest.mocked(fetchItems),
   fetchItem: jest.mocked(fetchItem),
+  fetchItemsByIds: jest.mocked(fetchItemsByIds),
   fetchList: jest.mocked(fetchList),
   insertList: jest.mocked(insertList),
   addItem: jest.mocked(addItem),
@@ -124,7 +128,7 @@ function hydrations(): number {
 const unsubscribe = jest.fn();
 
 /** Captured so a test can deliver a nudge, or a reconnect, the way the database would. */
-let nudge: (listId?: string) => void;
+let nudge: (listId?: string, itemId?: string) => void;
 let resubscribe: () => void;
 let notificationsNudge: () => void;
 
@@ -171,6 +175,7 @@ beforeEach(async () => {
   api.fetchListCounts.mockResolvedValue({ counts: NO_LIST_COUNTS, error: null });
   api.fetchItems.mockResolvedValue({ items: [], next: null, error: null });
   api.fetchItem.mockResolvedValue({ item: null, error: null });
+  api.fetchItemsByIds.mockResolvedValue({ items: [], error: null });
   api.fetchList.mockResolvedValue({ list: null, error: null });
   api.insertList.mockResolvedValue(OK);
   api.addItem.mockResolvedValue(OK);
@@ -239,7 +244,9 @@ function Probe() {
       <Text>{`error: ${error ?? 'none'}`}</Text>
       <Text>{`pending: ${pending}`}</Text>
       <Text>{`blocked: ${blocked ? blocked.op.type : 'none'}`}</Text>
-      <Text>{`lastNudge: ${lastNudge ? (lastNudge.listId ?? 'all') : 'none'}`}</Text>
+      <Text>{`lastNudge: ${
+        lastNudge ? `${lastNudge.listId ?? 'all'}${lastNudge.itemId ? `/${lastNudge.itemId}` : ''}` : 'none'
+      }`}</Text>
       <Text>{`notifications nudges: ${notificationsNudges}`}</Text>
       <Text>{`list cursors: ${listCursors.live?.id ?? 'end'}, ${listCursors.bin?.id ?? 'end'}`}</Text>
       <Text>{`list counts: ${listCounts.owned} owned, ${listCounts.total} in total`}</Text>
@@ -2243,5 +2250,161 @@ describe('the read counter', () => {
     });
 
     await waitFor(() => expect(screen.getByText('read epoch: 2')).toBeOnTheScreen());
+  });
+});
+
+/**
+ * Task 48: a `list/changed` from a change to `items` names the row, and a burst that names only rows
+ * of a list re-reads just those rows — one `fetchItemsByIds` per list — instead of every loaded page.
+ * Anything else for that list in the same burst, or more than `MAX_NUDGED_ITEMS` rows, falls back to
+ * the whole list, and a nudge with no list to everything.
+ */
+describe('a nudge that names items', () => {
+  const MILK_ROW = { ...MILK, createdAt: '2026-09-01T09:00:00+00:00' };
+  const BREAD = { id: 'i2', title: 'Bread', doneAt: null, deletedAt: null, createdAt: '2026-09-01T09:01:00+00:00' };
+  const SHOP = { ...GROCERIES, items: [MILK_ROW, BREAD] };
+  /** A second list, entered too, for a burst that names both. */
+  const HARDWARE = { ...GROCERIES, id: 'l2', name: 'Hardware', joinedAt: '2026-09-01T08:30:00+00:00', items: [] };
+  const DONE_AT = '2026-09-02T10:00:00+00:00';
+
+  /** Delivers every nudge in one burst, then lets the debounce fire. */
+  async function deliver(...nudges: [listId?: string, itemId?: string][]) {
+    await act(async () => {
+      for (const [listId, itemId] of nudges) nudge(listId, itemId);
+    });
+    await act(async () => {
+      jest.advanceTimersByTime(NUDGE_DEBOUNCE);
+    });
+  }
+
+  beforeEach(() => {
+    jest.useFakeTimers();
+    serveLists([SHOP, HARDWARE]);
+  });
+
+  it('re-reads only the rows a burst named, in one request, and shows them', async () => {
+    await renderProbe();
+    expect(screen.getByText('l1 Groceries: Milk, Bread')).toBeOnTheScreen();
+    api.fetchItemsByIds.mockResolvedValueOnce({
+      items: [{ ...MILK_ROW, doneAt: DONE_AT }, { ...BREAD, title: 'Rye bread' }],
+      error: null,
+    });
+
+    await deliver(['l1', 'i1'], ['l1', 'i2'], ['l1', 'i1']);
+
+    expect(await screen.findByText('l1 Groceries: Milk done, Rye bread')).toBeOnTheScreen();
+    expect(api.fetchItemsByIds).toHaveBeenCalledTimes(1);
+    expect(api.fetchItemsByIds).toHaveBeenCalledWith('l1', ['i1', 'i2']);
+    expect(api.fetchList).not.toHaveBeenCalled();
+    expect(api.fetchItems).not.toHaveBeenCalled();
+    expect(hydrations()).toBe(1);
+    expect(screen.getByText('read epoch: 2')).toBeOnTheScreen();
+  });
+
+  /** A nudge for the list itself in the same burst says more than its rows changed. */
+  it('re-reads a list whole when the burst also named it without a row, and the rest by row', async () => {
+    await renderProbe();
+    api.fetchList.mockResolvedValueOnce({ list: { ...SHOP, itemsLoaded: false, items: [] }, error: null });
+
+    await deliver(['l1', 'i1'], ['l1'], ['l2', 'i5']);
+
+    await waitFor(() => expect(api.fetchItemsByIds).toHaveBeenCalledWith('l2', ['i5']));
+    expect(api.fetchList).toHaveBeenCalledWith('l1');
+    expect(api.fetchItems).toHaveBeenCalledWith('l1', 'live', null);
+    expect(api.fetchItemsByIds).toHaveBeenCalledTimes(1);
+    expect(hydrations()).toBe(1);
+  });
+
+  it(`re-reads a list whole once a burst names more than ${MAX_NUDGED_ITEMS} of its rows`, async () => {
+    await renderProbe();
+    api.fetchList.mockResolvedValueOnce({ list: SHOP, error: null });
+
+    await deliver(...Array.from({ length: MAX_NUDGED_ITEMS + 1 }, (_, i): [string, string] => ['l1', `n${i}`]));
+
+    await waitFor(() => expect(api.fetchList).toHaveBeenCalledWith('l1'));
+    expect(api.fetchItemsByIds).not.toHaveBeenCalled();
+  });
+
+  it('re-reads everything when the burst also held a nudge with no list', async () => {
+    await renderProbe();
+
+    await act(async () => resubscribe());
+    await deliver(['l1', 'i1']);
+
+    await waitFor(() => expect(hydrations()).toBe(2));
+    expect(api.fetchItemsByIds).not.toHaveBeenCalled();
+    expect(api.fetchList).not.toHaveBeenCalled();
+  });
+
+  /** An item change alters nothing a list row shows; its rows arrive whole when it is entered. */
+  it('asks nothing for a list never opened, or one not here at all', async () => {
+    serveLists([{ ...SHOP, itemsLoaded: false, items: [] }]);
+    await renderProbe();
+
+    await deliver(['l1', 'i1'], ['l9', 'i9']);
+
+    expect(api.fetchItemsByIds).not.toHaveBeenCalled();
+    expect(api.fetchList).not.toHaveBeenCalled();
+    expect(hydrations()).toBe(1);
+    expect(screen.getByText('read epoch: 1')).toBeOnTheScreen();
+  });
+
+  /** Gone for this account — purged, or the list is no longer theirs. */
+  it('removes a stamped row the read did not return, and keeps one the database has not stamped', async () => {
+    serveLists([{ ...SHOP, items: [MILK, BREAD] }]);
+    await renderProbe();
+    expect(screen.getByText('l1 Groceries: Milk, Bread')).toBeOnTheScreen();
+
+    await deliver(['l1', 'i1'], ['l1', 'i2']);
+
+    expect(await screen.findByText('l1 Groceries: Milk')).toBeOnTheScreen();
+  });
+
+  /**
+   * The row read lands while a tick of the same row waits in the outbox — enqueued while the read
+   * held the door — so the tick goes back on top of the fresh row, and is sent once the read is done.
+   */
+  it('folds a queued write back over the row it refreshed, then sends it', async () => {
+    await renderProbe();
+    let settle = (_result: { items: Item[] | null; error: string | null }) => {};
+    api.fetchItemsByIds.mockReturnValue(
+      new Promise((resolve) => {
+        settle = resolve;
+      })
+    );
+
+    await deliver(['l1', 'i1']);
+    await waitFor(() => expect(api.fetchItemsByIds).toHaveBeenCalled());
+
+    await fireEvent.press(screen.getByLabelText('toggle'));
+    await screen.findByText('pending: 1');
+    expect(api.setItemDone).not.toHaveBeenCalled();
+
+    await act(async () => settle({ items: [{ ...MILK_ROW, title: 'Oat milk' }], error: null }));
+
+    expect(await screen.findByText('l1 Groceries: Oat milk done, Bread')).toBeOnTheScreen();
+    await waitFor(() => expect(api.setItemDone).toHaveBeenCalledWith('i1', true));
+    await waitFor(() => expect(screen.getByText('pending: 0')).toBeOnTheScreen());
+  });
+
+  /** Silent, as a failed named-list read is: the next full re-read repairs it. */
+  it('leaves the list as it was when the read fails', async () => {
+    await renderProbe();
+    api.fetchItemsByIds.mockResolvedValueOnce({ items: null, error: 'Failed to fetch' });
+
+    await deliver(['l1', 'i1']);
+
+    await waitFor(() => expect(api.fetchItemsByIds).toHaveBeenCalled());
+    expect(screen.getByText('l1 Groceries: Milk, Bread')).toBeOnTheScreen();
+    expect(screen.getByText('error: none')).toBeOnTheScreen();
+    expect(screen.getByText('read epoch: 1')).toBeOnTheScreen();
+  });
+
+  it('records the row a nudge named beside its list', async () => {
+    await renderProbe();
+
+    await act(async () => nudge('l1', 'i1'));
+
+    expect(screen.getByText('lastNudge: l1/i1')).toBeOnTheScreen();
   });
 });

@@ -24,6 +24,15 @@ export const PAGE_SIZE = 400;
  */
 export const LIST_PAGE_SIZE = 100;
 
+/**
+ * The most rows of one list a burst of realtime nudges may name and still be re-read row by row
+ * (task 48, D3); past it the provider re-reads the whole list instead. The assistant's batch tools
+ * write up to 50 titles per call (`MAX_TITLES` in `supabase/functions/chat/tools/items/constants.ts`),
+ * so one batch add stays a row read. It also bounds the request: 50 uuids in one `in (…)` are about
+ * 1.9 kB of URL, well under the gateway's 8 kB request line. `fetchItemsByIds` asserts it.
+ */
+export const MAX_NUDGED_ITEMS = 50;
+
 export const ITEM_COLUMNS = 'id, title, done_at, deleted_at, created_at';
 
 /**

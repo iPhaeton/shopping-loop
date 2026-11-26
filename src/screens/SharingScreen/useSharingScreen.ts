@@ -58,9 +58,10 @@ export function useSharingScreen({ navigation, route }: SharingScreenProps) {
   // invitation was answered or withdrawn — reaches the roster and the invitations this way rather
   // than through `ListsContext`'s own reducer state, which this screen deliberately isn't part of.
   // `listId === undefined` is a resubscribe or malformed payload, the same "not sure what changed,
-  // re-check" case `refreshSoon` treats as `dirty = 'all'`.
+  // re-check" case `refreshSoon` treats as `dirty = 'all'`. A nudge that names an item (task 48) is
+  // skipped: a row changed, and nobody joined, left or was invited.
   useEffect(() => {
-    if (!lastNudge) return;
+    if (!lastNudge || lastNudge.itemId !== undefined) return;
     if (lastNudge.listId !== undefined && lastNudge.listId !== listId) return;
     void load();
   }, [lastNudge, listId, load]);

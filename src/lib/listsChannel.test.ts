@@ -87,7 +87,7 @@ it('hands a list nudge to its own handler, and not to the notifications one', as
   subscribeToChanges(USER, onChange, jest.fn(), onNotifications);
   deliver(channel, { listId: 'l1' });
 
-  expect(onChange).toHaveBeenCalledWith('l1');
+  expect(onChange).toHaveBeenCalledWith('l1', undefined);
   expect(onNotifications).not.toHaveBeenCalled();
 });
 
@@ -96,10 +96,50 @@ it('decodes the list id from the payload', async () => {
   const onChange = jest.fn();
 
   subscribeToChanges(USER, onChange, jest.fn(), jest.fn());
-  deliver(channel, { listId: 'l1' });
+  deliver(channel, { listId: 'l1', source: 'lists', op: 'UPDATE' });
 
   expect(onChange).toHaveBeenCalledTimes(1);
-  expect(onChange).toHaveBeenCalledWith('l1');
+  expect(onChange).toHaveBeenCalledWith('l1', undefined);
+});
+
+/** Task 48: a change to `items` names the row too, so the caller can re-read that row alone. */
+it('decodes the item id beside the list id', async () => {
+  const channel = stubChannel();
+  const onChange = jest.fn();
+
+  subscribeToChanges(USER, onChange, jest.fn(), jest.fn());
+  deliver(channel, { listId: 'l1', itemId: 'i1', source: 'items', op: 'UPDATE' });
+
+  expect(onChange).toHaveBeenCalledTimes(1);
+  expect(onChange).toHaveBeenCalledWith('l1', 'i1');
+});
+
+/** An unusable item id leaves the list's own nudge standing: the caller re-reads the whole list. */
+it.each([
+  ['a null itemId', { listId: 'l1', itemId: null }],
+  ['a non-string itemId', { listId: 'l1', itemId: 42 }],
+])('drops the item id for %s, and keeps the list', async (_name, payload) => {
+  const channel = stubChannel();
+  const onChange = jest.fn();
+
+  subscribeToChanges(USER, onChange, jest.fn(), jest.fn());
+  deliver(channel, payload);
+
+  expect(onChange).toHaveBeenCalledWith('l1', undefined);
+});
+
+/** A row means nothing without its list, so with no usable list id the item id goes too. */
+it.each([
+  ['a missing listId', { itemId: 'i1' }],
+  ['a non-string listId', { listId: 42, itemId: 'i1' }],
+])('drops the item id for %s', async (_name, payload) => {
+  const channel = stubChannel();
+  const onChange = jest.fn();
+
+  subscribeToChanges(USER, onChange, jest.fn(), jest.fn());
+  deliver(channel, payload);
+
+  expect(onChange).toHaveBeenCalledWith(undefined, undefined);
 });
 
 /** A payload with no usable list id must not be mistaken for one naming an empty string or `null`. */
@@ -115,7 +155,7 @@ it.each([
   subscribeToChanges(USER, onChange, jest.fn(), jest.fn());
   deliver(channel, payload);
 
-  expect(onChange).toHaveBeenCalledWith(undefined);
+  expect(onChange).toHaveBeenCalledWith(undefined, undefined);
 });
 
 /** The initial connect needs no repair — the caller's own mount fetch already has current truth. */

@@ -12,10 +12,11 @@ import { supabase } from './supabase';
  * plain function and no websocket is ever opened under jest.
  *
  * **The message is a nudge, and answering it is the caller's business.** The payload carries a list
- * id and nothing about *what* changed, so `onChange` decodes only that much: it means "re-read this
- * list", which is a code path the app already has. See the migration for why the rest of the payload
- * is deliberately left undecoded. `onNotifications` decodes nothing at all: it means "re-read your
- * notifications".
+ * id, and — for a change to one of its items — that item's id (task 48), but nothing about *what*
+ * changed, so `onChange` decodes only those two: they mean "re-read this list", or "re-read this row
+ * of it", code paths the app already has. Neither is ever used as a value. See the realtime migration
+ * for why the rest of the payload is deliberately left undecoded. `onNotifications` decodes nothing
+ * at all: it means "re-read your notifications".
  *
  * `private: true` is what makes the server evaluate the `realtime.messages` select policy at join —
  * without it the channel is a public room anyone could listen to. supabase-js re-authenticates the
@@ -24,8 +25,12 @@ import { supabase } from './supabase';
  */
 export function subscribeToChanges(
   userId: string,
-  /** `undefined` when the payload carries no usable list id — a malformed or missing one. */
-  onChange: (listId?: string) => void,
+  /**
+   * `listId` is `undefined` when the payload carries no usable list id — a malformed or missing one.
+   * `itemId` is the changed row's id, for a change to `items`; `undefined` for any other change, for
+   * a malformed one, and whenever `listId` is, since a row means nothing without its list.
+   */
+  onChange: (listId?: string, itemId?: string) => void,
   /**
    * Fired on a reconnect — a `SUBSCRIBED` after one already happened on this channel — never the
    * initial connect. Delivery is at-most-once: anything the database sent while the socket was down
@@ -44,9 +49,10 @@ export function subscribeToChanges(
 
   const channel = supabase
     .channel(`user:${userId}`, { config: { private: true } })
-    .on('broadcast', { event: 'list/changed' }, (message: { payload?: { listId?: unknown } }) => {
-      const { listId } = message.payload ?? {};
-      onChange(typeof listId === 'string' ? listId : undefined);
+    .on('broadcast', { event: 'list/changed' }, (message: { payload?: Record<string, unknown> }) => {
+      const { listId, itemId } = message.payload ?? {};
+      if (typeof listId !== 'string') onChange(undefined, undefined);
+      else onChange(listId, typeof itemId === 'string' ? itemId : undefined);
     })
     .on('broadcast', { event: 'notifications/changed' }, () => onNotifications())
     .subscribe((status) => {

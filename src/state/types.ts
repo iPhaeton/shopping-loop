@@ -199,6 +199,15 @@ export type Action =
       live: { items: Item[]; next: Cursor | null };
       bin: { items: Item[]; next: BinCursor | null };
     }
+  /**
+   * Some rows of one list, read again by id because a burst of realtime nudges named them (task 48).
+   * `ids` is what was asked for, `items` what the read returned. Unlike `items/pageLoaded`, a row
+   * already here is **replaced** — the nudge said it changed — and the rows land by where they now
+   * sort: one outside the loaded range of its stream leaves, one inside it joins, and one asked for
+   * and not returned is gone, unless it is optimistic. See the reducer. Not a write, for the same
+   * reason `items/pageLoaded` is not.
+   */
+  | { type: 'items/rowsRefreshed'; listId: string; ids: string[]; items: Item[] }
   | { type: 'list/created'; id: string; name: string }
   | { type: 'list/renamed'; id: string; name: string }
   | { type: 'list/setDeleted'; id: string; deletedAt: string | null }
@@ -210,7 +219,7 @@ export type Action =
 /**
  * The seven actions that owe the database a write. They are the outbox's entries as well as the
  * reducer's actions — `src/lib/outbox/index.ts` stores exactly these — which is what lets a pending write
- * be folded back over fetched rows with the reducer itself (`src/state/replay.ts`). The four
+ * be folded back over fetched rows with the reducer itself (`src/state/replay.ts`). The five
  * reads are excluded: none of them owes anything, so none is queued and none is folded.
  */
 export type WriteAction = Exclude<
@@ -219,4 +228,5 @@ export type WriteAction = Exclude<
   | { type: 'lists/pageLoaded' }
   | { type: 'items/pageLoaded' }
   | { type: 'items/firstPageLoaded' }
+  | { type: 'items/rowsRefreshed' }
 >;

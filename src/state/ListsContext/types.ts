@@ -37,9 +37,10 @@ export type ListsContextValue = {
   /** The most recent realtime nudge, for a screen with its own un-cached state (only
    * `SharingScreen`'s roster, today) to know when to re-read. `listId` is undefined for a
    * resubscribe or malformed payload — the same "might have missed something, re-check everything"
-   * signal `refreshSoon()` already treats as `dirty = 'all'`. A fresh object every time, even for the
-   * same listId twice in a row, so an effect keyed on it always re-fires. */
-  lastNudge: { listId: string | undefined } | null;
+   * signal `refreshSoon()` already treats as `dirty = 'all'`. `itemId` is set when the change was to
+   * one of the list's rows (task 48), which says nothing about who is on it. A fresh object every
+   * time, even for the same listId twice in a row, so an effect keyed on it always re-fires. */
+  lastNudge: Nudge | null;
   /**
    * The most recent `notifications/changed` nudge — one of this account's notifications was added,
    * answered, read or withdrawn — for `NotificationsContext`'s unread count and the Notifications
@@ -101,6 +102,9 @@ export type ListsContextValue = {
    */
   loadList: (listId: string) => Promise<List | null>;
 };
+
+/** What one `list/changed` nudge named, as `subscribeToChanges` decoded it. */
+export type Nudge = { listId: string | undefined; itemId: string | undefined };
 
 export type Props = {
   userId: string;

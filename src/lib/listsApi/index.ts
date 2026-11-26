@@ -14,7 +14,14 @@ import { LIMIT_CODES } from '../limits/constants';
 import { serverMessage } from '../serverMessages';
 import { SESSION_REVOKED_MESSAGE } from '../serverMessages/constants';
 import { supabase } from '../supabase';
-import { ITEM_COLUMNS, LIST_PAGE_SIZE, MAX_ROWS, MEMBERSHIP_COLUMNS, PAGE_SIZE } from './constants';
+import {
+  ITEM_COLUMNS,
+  LIST_PAGE_SIZE,
+  MAX_NUDGED_ITEMS,
+  MAX_ROWS,
+  MEMBERSHIP_COLUMNS,
+  PAGE_SIZE,
+} from './constants';
 import type { Failure, FunctionFailure, ItemRow, MembershipRow, Result, Verdict } from './types';
 
 /**
@@ -208,6 +215,36 @@ export async function fetchItem(
 
   if (error) return { item: null, error: serverMessage(error) };
   return { item: data ? toItem(data as unknown as ItemRow) : null, error: null };
+}
+
+/**
+ * Some rows of one list by id — the read a burst of realtime nudges that named only items of that
+ * list uses instead of re-reading every loaded page of it (task 48). Rooted at `items` and filtered
+ * by `list_id`, as `fetchItems` is: the `eq` picks the list, and row-level security still decides
+ * what is visible.
+ *
+ * A row asked for and not returned is gone for this user — purged, or the list is no longer theirs
+ * — which RLS cannot tell apart. In no particular order: the provider puts each row where it belongs.
+ *
+ * `ids` is asserted against `MAX_NUDGED_ITEMS` rather than trusted, since past it the provider was
+ * meant to re-read the whole list, and the request line grows with every id.
+ */
+export async function fetchItemsByIds(
+  listId: string,
+  ids: string[]
+): Promise<{ items: Item[] | null; error: string | null }> {
+  if (ids.length > MAX_NUDGED_ITEMS) {
+    throw new Error(`fetchItemsByIds: ${ids.length} ids is past the cap of ${MAX_NUDGED_ITEMS}`);
+  }
+
+  const { data, error } = await supabase
+    .from('items')
+    .select(ITEM_COLUMNS)
+    .eq('list_id', listId)
+    .in('id', ids);
+
+  if (error) return { items: null, error: serverMessage(error) };
+  return { items: (data as unknown as ItemRow[]).map(toItem), error: null };
 }
 
 /**

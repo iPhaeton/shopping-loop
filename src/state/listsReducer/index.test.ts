@@ -10,7 +10,7 @@ import {
   liveItems,
   liveLists,
 } from './index';
-import type { List, State } from '../types';
+import type { Item, List, State } from '../types';
 
 /** Stands in for a timestamp minted by the provider; the reducer never makes one itself. */
 const DONE_AT = '2026-08-31T09:00:00.000Z';
@@ -967,6 +967,172 @@ describe('items/firstPageLoaded', () => {
         bin: { items: [], next: null },
       })
     ).toBe(before);
+  });
+});
+
+/** List "l1", entered, holding `items`, its streams ended unless `cursors` says otherwise. */
+function opened(items: Item[], cursors: Partial<Pick<List, 'nextLive' | 'nextBin'>> = {}): State {
+  return listsReducer(initialState, {
+    type: 'lists/loaded',
+    lists: [
+      { id: 'l1', name: 'Groceries', role: 'owner', deletedAt: null, joinedAt: T1, itemsLoaded: true, items, nextLive: null, nextBin: null, ...cursors },
+    ],
+    cursors: NO_LIST_CURSORS,
+  });
+}
+
+/** A row added on this device and not yet acknowledged: no database stamp. */
+const OPTIMISTIC = { id: 'new', title: 'Eggs', doneAt: null, deletedAt: null, createdAt: null };
+
+/**
+ * Task 48: rows a burst of realtime nudges named, read again by id. Unlike a page, a row asked for is
+ * replaced, and every row lands by where it sorts now, against the loaded range of its stream.
+ */
+describe('items/rowsRefreshed', () => {
+  const MILK = fetched('i1', 'Milk', T1);
+  const BREAD = fetched('i2', 'Bread', T2);
+
+  /** The nudge said the row changed, so the copy here — whatever it carries — gives way. */
+  it('replaces a row it asked for, and leaves every other row as it was', () => {
+    const before = opened([MILK, BREAD]);
+
+    const state = listsReducer(before, {
+      type: 'items/rowsRefreshed',
+      listId: 'l1',
+      ids: ['i1'],
+      items: [{ ...MILK, title: 'Oat milk', doneAt: DONE_AT }],
+    });
+
+    expect(state.lists[0].items).toEqual([{ ...MILK, title: 'Oat milk', doneAt: DONE_AT }, BREAD]);
+    expect(state.lists[0].items[1]).toBe(BREAD);
+  });
+
+  it('inserts a row added elsewhere inside the loaded range, before the optimistic rows', () => {
+    const state = listsReducer(opened([MILK, OPTIMISTIC]), {
+      type: 'items/rowsRefreshed',
+      listId: 'l1',
+      ids: ['i3'],
+      items: [fetched('i3', 'Jam', T3)],
+    });
+
+    expect(state.lists[0].items.map((item) => item.id)).toEqual(['i1', 'i3', 'new']);
+  });
+
+  /** Past the live cursor it would show ahead of rows not loaded yet; it comes with its page. */
+  it('drops a row added elsewhere past the live cursor, and keeps one at it', () => {
+    const before = opened([MILK, BREAD], { nextLive: CURSOR });
+
+    const past = listsReducer(before, {
+      type: 'items/rowsRefreshed',
+      listId: 'l1',
+      ids: ['i3', 'i3a'],
+      items: [fetched('i3', 'Jam', T3), fetched('i3a', 'Honey', T2)],
+    });
+
+    // `i3a` shares the cursor's stamp and sorts after its id, so it is past it too.
+    expect(past.lists[0].items.map((item) => item.id)).toEqual(['i1', 'i2']);
+
+    const at = listsReducer(before, {
+      type: 'items/rowsRefreshed',
+      listId: 'l1',
+      ids: ['i1a'],
+      items: [fetched('i1a', 'Honey', T2)],
+    });
+
+    expect(at.lists[0].items.map((item) => item.id)).toEqual(['i1', 'i2', 'i1a']);
+  });
+
+  /**
+   * The bin is paged newest deletion first, so a row binned since it was read sorts *above* the bin
+   * cursor and is in range. Get the direction wrong and a row binned elsewhere vanishes from both
+   * views until a scroll brings it.
+   */
+  it('moves a row binned elsewhere into the bin, which it heads', () => {
+    const LATER = '2026-09-11T09:00:00.000Z';
+    const before = opened([MILK, BREAD], { nextBin: { deletedAt: DELETED_AT, id: 'i8' } });
+
+    const state = listsReducer(before, {
+      type: 'items/rowsRefreshed',
+      listId: 'l1',
+      ids: ['i1'],
+      items: [{ ...MILK, deletedAt: LATER }],
+    });
+
+    expect(state.lists[0].items).toEqual([{ ...MILK, deletedAt: LATER }, BREAD]);
+  });
+
+  it('leaves a row deleted before the bin cursor for the page that brings it', () => {
+    const EARLIER = '2026-09-09T09:00:00.000Z';
+    const before = opened([MILK], { nextBin: { deletedAt: DELETED_AT, id: 'i8' } });
+
+    const state = listsReducer(before, {
+      type: 'items/rowsRefreshed',
+      listId: 'l1',
+      ids: ['i1', 'i7'],
+      items: [{ ...MILK, deletedAt: EARLIER }, fetched('i7', 'Tea', T1, EARLIER)],
+    });
+
+    expect(state.lists[0].items).toEqual([]);
+  });
+
+  /** A row restored elsewhere joins the live stream by when it was created, which may be unloaded. */
+  it('removes a row restored elsewhere that sorts past the live cursor, and keeps one inside it', () => {
+    const before = opened([MILK, BREAD, fetched('i1b', 'Rice', T1, DELETED_AT), fetched('i3', 'Jam', T3, DELETED_AT)], {
+      nextLive: CURSOR,
+    });
+
+    const state = listsReducer(before, {
+      type: 'items/rowsRefreshed',
+      listId: 'l1',
+      ids: ['i1b', 'i3'],
+      items: [fetched('i1b', 'Rice', T1), fetched('i3', 'Jam', T3)],
+    });
+
+    expect(state.lists[0].items).toEqual([MILK, BREAD, fetched('i1b', 'Rice', T1)]);
+  });
+
+  /** Purged, or the list is no longer this account's — the read cannot say which, and need not. */
+  it('removes a row it asked for that the read did not return', () => {
+    const state = listsReducer(opened([MILK, BREAD]), {
+      type: 'items/rowsRefreshed',
+      listId: 'l1',
+      ids: ['i2'],
+      items: [],
+    });
+
+    expect(state.lists[0].items).toEqual([MILK]);
+  });
+
+  /** Its insert may still be in the outbox, so the database not having it yet proves nothing. */
+  it('keeps an optimistic row the read did not return', () => {
+    const state = listsReducer(opened([MILK, OPTIMISTIC]), {
+      type: 'items/rowsRefreshed',
+      listId: 'l1',
+      ids: ['new'],
+      items: [],
+    });
+
+    expect(state.lists[0].items).toEqual([MILK, OPTIMISTIC]);
+  });
+
+  it('takes the database stamp for an optimistic row it did return', () => {
+    const state = listsReducer(opened([MILK, OPTIMISTIC]), {
+      type: 'items/rowsRefreshed',
+      listId: 'l1',
+      ids: ['new'],
+      items: [{ ...OPTIMISTIC, createdAt: T3 }],
+    });
+
+    expect(state.lists[0].items).toEqual([MILK, { ...OPTIMISTIC, createdAt: T3 }]);
+  });
+
+  /** A list never opened has no rows here to refresh; they all arrive when it is entered. */
+  it('is a no-op for a list that was never opened, and for an unknown one', () => {
+    const bare = stateWithBareList();
+    const action = { type: 'items/rowsRefreshed' as const, ids: ['i3'], items: [fetched('i3', 'Jam', T3)] };
+
+    expect(listsReducer(bare, { ...action, listId: 'l1' })).toBe(bare);
+    expect(listsReducer(bare, { ...action, listId: 'nope' })).toBe(bare);
   });
 });
 

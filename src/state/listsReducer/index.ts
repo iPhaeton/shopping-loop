@@ -91,6 +91,38 @@ export function listsReducer(state: State, action: Action): State {
       });
     }
 
+    // Rows a burst of realtime nudges named, read again by id (task 48). Not a page: a row asked for
+    // is *replaced*, since the nudge said it changed, and every row asked for lands by where it sorts
+    // now — a tick changes nothing there, but a bin or a restore moves a row between streams, and a
+    // row added elsewhere may sort past what is loaded. A list never opened has no rows to refresh.
+    case 'items/rowsRefreshed': {
+      return updateList(state, action.listId, (list) => {
+        if (!list.itemsLoaded) return list;
+
+        const asked = new Set(action.ids);
+        const fetched = new Map(action.items.map((item) => [item.id, item]));
+        const known = new Set(list.items.map((item) => item.id));
+
+        const kept = list.items.flatMap((item) => {
+          if (!asked.has(item.id)) return [item];
+          const row = fetched.get(item.id);
+          // Not returned: gone for this account — purged, or the list is no longer theirs. An
+          // optimistic row stays, because its insert may still be in the outbox.
+          if (!row) return item.createdAt === null ? [item] : [];
+          // Now past its stream's loaded pages — restored elsewhere, say — it would show ahead of
+          // rows not loaded yet, so it leaves and comes back with its page.
+          return rowWithinLoadedRange(row, list) ? [row] : [];
+        });
+        // Somebody else's new row, or one that changed stream elsewhere, joins only inside the
+        // loaded range — the rule a list a nudge names follows one level up (`withinLoadedRange`).
+        const fresh = action.items.filter(
+          (item) => !known.has(item.id) && rowWithinLoadedRange(item, list)
+        );
+
+        return { ...list, items: insertFetched(kept, fresh, unstamped) };
+      });
+    }
+
     case 'list/created': {
       const name = action.name.trim();
       if (!name) return state;
@@ -391,4 +423,29 @@ function insertFetched<T>(rows: T[], fresh: T[], optimistic: (row: T) => boolean
 
 function unstamped(item: Item): boolean {
   return item.createdAt === null;
+}
+
+/**
+ * Whether a row sorts inside the pages of its stream loaded so far — the items twin of
+ * `withinLoadedRange` in `useHydration`, by the same rule: the stream has ended (its cursor is
+ * `null`), or the row sorts at or before the cursor in that stream's own order. Live rows are
+ * `(createdAt, id)` ascending against `nextLive`. The bin is `(deletedAt, id)` **descending** against
+ * `nextBin`, so a row binned since the bin was read sorts first and is in range. An optimistic row is
+ * always in range: it shows after every loaded page anyway.
+ *
+ * Timestamps compare as strings, as `byStamp` compares them: both sides come from the same database
+ * in the same format.
+ */
+function rowWithinLoadedRange(item: Item, list: List): boolean {
+  if (item.deletedAt === null) {
+    const cursor = list.nextLive;
+    if (cursor === null || item.createdAt === null) return true;
+    if (item.createdAt !== cursor.createdAt) return item.createdAt < cursor.createdAt;
+    return item.id <= cursor.id;
+  }
+
+  const cursor = list.nextBin;
+  if (cursor === null) return true;
+  if (item.deletedAt !== cursor.deletedAt) return item.deletedAt > cursor.deletedAt;
+  return item.id >= cursor.id;
 }

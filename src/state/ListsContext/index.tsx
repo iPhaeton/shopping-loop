@@ -15,7 +15,7 @@ import { useListWrites } from '../useListWrites';
 import { useOutbox } from '../useOutbox';
 import { usePaging } from '../usePaging';
 import { ListsContext } from './context';
-import type { Props } from './types';
+import type { Nudge, Props } from './types';
 
 /**
  * The only file that persists list data. The reducer stays pure and the screens keep reading
@@ -44,7 +44,7 @@ export function ListsProvider({ userId, onSessionRevoked, children }: Props) {
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(0);
   const [blocked, setBlocked] = useState<Blocked | null>(null);
-  const [lastNudge, setLastNudge] = useState<{ listId: string | undefined } | null>(null);
+  const [lastNudge, setLastNudge] = useState<Nudge | null>(null);
   const [lastNotificationsNudge, setLastNotificationsNudge] = useState<object | null>(null);
 
   // The outbox in memory, and the flush loop's own bookkeeping. Refs rather than state because the
@@ -261,9 +261,9 @@ export function ListsProvider({ userId, onSessionRevoked, children }: Props) {
   // A resubscribe may have missed either kind of nudge, so it stands for both.
   useEffect(() => {
     if (status !== 'ready') return;
-    const onNudge = (listId?: string) => {
-      refreshSoon(listId);
-      setLastNudge({ listId });
+    const onNudge = (listId?: string, itemId?: string) => {
+      refreshSoon(listId, itemId);
+      setLastNudge({ listId, itemId });
     };
     const onNotifications = () => setLastNotificationsNudge({});
     const onResubscribe = () => {

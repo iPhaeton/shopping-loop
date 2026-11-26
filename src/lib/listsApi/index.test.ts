@@ -1,9 +1,10 @@
 import { itemsFull, listsFull, ownedListsFull } from '../limits';
-import { LIST_PAGE_SIZE, MAX_ROWS, PAGE_SIZE } from './constants';
+import { ITEM_COLUMNS, LIST_PAGE_SIZE, MAX_NUDGED_ITEMS, MAX_ROWS, PAGE_SIZE } from './constants';
 import {
   addItem,
   fetchItem,
   fetchItems,
+  fetchItemsByIds,
   fetchList,
   fetchListCounts,
   fetchLists,
@@ -43,7 +44,7 @@ function respondWith(response: Response) {
   const builder: Record<string, unknown> = {
     then: (resolve: (value: Response) => unknown) => Promise.resolve(response).then(resolve),
   };
-  for (const method of ['select', 'eq', 'is', 'not', 'or', 'gte', 'lte', 'order', 'limit', 'maybeSingle']) {
+  for (const method of ['select', 'eq', 'in', 'is', 'not', 'or', 'gte', 'lte', 'order', 'limit', 'maybeSingle']) {
     builder[method] = (...args: unknown[]) => {
       calls.push([method, args]);
       return builder;
@@ -414,6 +415,50 @@ describe('fetchItem', () => {
     respondWith({ data: null, error: null });
 
     expect(await fetchItem('i9')).toEqual({ item: null, error: null });
+  });
+});
+
+/**
+ * Task 48: the rows a burst of realtime nudges named, by id — rooted at `items` and narrowed to the
+ * list as `fetchItems` is, with no order, no stream filter and no limit: the ids are the bound.
+ */
+describe('fetchItemsByIds', () => {
+  it('reads the named rows of one list from items', async () => {
+    const { calls } = respondWith({ data: [BREAD], error: null });
+
+    const { items, error } = await fetchItemsByIds('l1', ['i3', 'i9']);
+
+    expect(argsOf(calls, 'from')).toEqual([['items']]);
+    expect(argsOf(calls, 'select')).toEqual([[ITEM_COLUMNS]]);
+    expect(argsOf(calls, 'eq')).toEqual([['list_id', 'l1']]);
+    expect(argsOf(calls, 'in')).toEqual([['id', ['i3', 'i9']]]);
+    expect(argsOf(calls, 'order')).toEqual([]);
+    expect(argsOf(calls, 'limit')).toEqual([]);
+    expect(error).toBeNull();
+    expect(items).toEqual([
+      {
+        id: 'i3',
+        title: 'Bread',
+        doneAt: null,
+        deletedAt: '2026-09-09T07:00:00Z',
+        createdAt: '2026-09-01T11:00:00Z',
+      },
+    ]);
+  });
+
+  /** Past the cap the provider re-reads the whole list, so a longer request is a bug, not a read. */
+  it('refuses more ids than MAX_NUDGED_ITEMS, and takes exactly that many', async () => {
+    respondWith({ data: [], error: null });
+    const ids = (n: number) => Array.from({ length: n }, (_, i) => `i${i}`);
+
+    await expect(fetchItemsByIds('l1', ids(MAX_NUDGED_ITEMS + 1))).rejects.toThrow(/cap/);
+    await expect(fetchItemsByIds('l1', ids(MAX_NUDGED_ITEMS))).resolves.toEqual({ items: [], error: null });
+  });
+
+  it('returns the error rather than throwing it', async () => {
+    respondWith({ data: null, error: { message: 'JWT expired' } });
+
+    expect(await fetchItemsByIds('l1', ['i3'])).toEqual({ items: null, error: 'JWT expired' });
   });
 });
 
