@@ -5,7 +5,7 @@ type: convention
 status: current
 tags: [conventions, layout, refactoring, hooks, types, constants, components, styles]
 sources: [ai/tasks/36-ai-chat/implementation-log-step-7a.md, ai/tasks/37-coding-rules/description-step-1.md, ai/tasks/37-coding-rules/implementation-log-step-1.md, ai/tasks/37-coding-rules/implementation-log-step-3.md, ai/tasks/37-coding-rules/implementation-log-step-4.md, ai/tasks/37-coding-rules/implementation-log-step-5.md, ai/tasks/37-coding-rules/implementation-log-step-6.md, ai/tasks/37-coding-rules/implementation-log-step-7.md, ai/tasks/37-coding-rules/implementation-log-step-9.md, scripts/code-rules.mjs, scripts/code-rules.test.ts, scripts/code-rules.allow.json]
-last_verified: 2026-11-12
+last_verified: 2026-11-26
 verify: npm run rules:check
 related: [screens-take-navigation-props, theme-tokens-only, lingui-message-conventions, queries-go-through-a11y-labels]
 indexed: false
@@ -33,6 +33,11 @@ A function nested in another breaks the rule unless it is one of these:
 | A3 | any unnamed lambda at its call site: a call or `new` argument, an immediately invoked function, a member of an object literal, or a JSX prop lambda of at most one statement | `.filter((x) => …)`, `inOrder(() => …)`, `{ text: (row) => row.name }` |
 | A4 | a render lambda (`.map`, `renderItem`) of at most 10 lines | `renderItem={({ item }) => <ItemRow … />}` |
 | A5 | anything else with a real reason in the allow-list | `createSseParser`'s closures over its buffer |
+
+A3 is stricter than the checker: `scripts/code-rules.mjs` does not report a lambda that is returned
+(`return (x) => …`), because `boundName()` finds no variable around it and `checkNested` treats it as
+a call-site lambda. A returned lambda still breaches A3; bind callbacks with one-line lambdas in an
+object literal instead (task 38's `Turn` does).
 
 What fails:
 

@@ -8,7 +8,7 @@
  * Each adapter's own format: Anthropic's messages (`content` blocks of type `text`; thinking and
  * `tool_use` blocks left out), the fake's entries (`text`), and the OpenAI-compatible messages
  * (`content` a string, or blocks). One message's pieces are joined as they streamed, and messages
- * with text by a blank line, as the loop joins successive calls' text (`chat/loop/index.ts`). A
+ * with text by a blank line, as the loop joins successive calls' text (`chat/loop/Turn.ts`). A
  * refused call's partial text, which streamed but never reached the transcript, is missing.
  */
 export function modelText(entries) {

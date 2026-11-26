@@ -35,6 +35,9 @@ export type CallUsage = {
   costMicros: number;
 };
 
+/** What one model call gives back (`call`): the grown transcript, its tool calls, why it stopped, and its cost. */
+export type CallAnswer = { transcript: unknown[]; calls: ToolCall[]; stop: Stop; usage: CallUsage };
+
 export interface ModelAdapter {
   /** `${provider}:${model}`: what a conversation is bound to. */
   id: string;
@@ -49,7 +52,7 @@ export interface ModelAdapter {
     add: Add[];
     onText: (delta: string) => void;
     signal: AbortSignal;
-  }): Promise<{ transcript: unknown[]; calls: ToolCall[]; stop: Stop; usage: CallUsage }>;
+  }): Promise<CallAnswer>;
   /**
    * One call to the quarantined model (task 36 step 7b, design point 3): its own system prompt and one
    * user message, **no tools**, and the answer held to `schema` where the provider can. Its transcript

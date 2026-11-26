@@ -7,7 +7,7 @@ indexed: false
 tags: [environment, dropbox, worktrees, claude-code]
 sources: [.worktreeinclude, .claude/hooks/worktree-bin-links.sh]
 last_verified: 2026-11-26
-verify: test "$(xattr -p com.dropbox.ignored .claude/worktrees)" = 1
+verify: test "$(xattr -p com.dropbox.ignored "$(git rev-parse --git-common-dir)/../.claude/worktrees")" = 1
 related: [native-build-toolchain]
 ---
 
@@ -25,6 +25,10 @@ under it afterwards. The owner chose this over moving worktrees outside Dropbox 
 - **The tag lives on the folder.** Claude Code's worktree removal leaves `.claude/worktrees/` and
   its tag alone, but if the folder is deleted and recreated, worktrees sync again: re-run the
   `xattr` command above.
+- **The `verify:` goes through the git common dir** because `kb:audit` also runs inside a worktree,
+  which has no `.claude/worktrees` of its own: there the common dir is the main checkout's absolute
+  `.git`, and in the main checkout it is `.git`, so `/../.claude/worktrees` reaches the tagged folder
+  from either.
 - **`com.dropbox.attrs` on a file proves nothing.** Dropbox still stamps its local file IDs inside
   an ignored folder, at ~35 files/s and 45–70% CPU, about 30 minutes of background CPU per new
   worktree's `node_modules`. Whether a file uploads is answered by the sync history:

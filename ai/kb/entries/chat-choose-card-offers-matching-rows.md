@@ -4,9 +4,9 @@ title: When words match several lists, items or people the chat's main model cal
 type: decision
 status: current
 tags: [chat, edge-functions, confirmation, step-7c]
-sources: [ai/tasks/36-ai-chat/implementation-log-step-7c.md, ai/tasks/36-ai-chat/description-step-7c.md, supabase/functions/chat/tools/choose/index.ts, supabase/functions/chat/protocol/index.ts, supabase/functions/chat/loop/index.ts, src/components/ChooseCard/index.tsx]
-last_verified: 2026-11-12
-verify: test -f supabase/functions/chat/tools/choose/index.ts && grep -q 'chosen' supabase/functions/chat/loop/index.ts && grep -q 'clearConfirmed(content.row)' supabase/functions/chat/loop/index.ts && test -f src/components/ChooseCard/index.tsx
+sources: [ai/tasks/36-ai-chat/implementation-log-step-7c.md, ai/tasks/36-ai-chat/description-step-7c.md, supabase/functions/chat/tools/choose/index.ts, supabase/functions/chat/protocol/index.ts, supabase/functions/chat/loop/Turn.ts, src/components/ChooseCard/index.tsx]
+last_verified: 2026-11-26
+verify: test -f supabase/functions/chat/tools/choose/index.ts && grep -q 'chosen' supabase/functions/chat/loop/Turn.ts && grep -q 'clearConfirmed(content.row)' supabase/functions/chat/loop/Turn.ts && test -f src/components/ChooseCard/index.tsx
 related: [chat-confirmation-cards-name-only-what-was-read, chat-marks-make-a-call-wait-for-a-card, chat-model-sees-handles-never-text-or-ids]
 indexed: false
 ---
