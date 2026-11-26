@@ -1,0 +1,23 @@
+# Gitignored files Claude Code copies into each new worktree (.claude/worktrees/<name>/).
+# A file is copied only if it matches here AND is gitignored; tracked files come with the checkout.
+
+# npm packages. Copied, not symlinked (worktree.symlinkDirectories): Metro won't bundle a package
+# whose real path lies outside the worktree. .claude/worktrees/ carries com.dropbox.ignored, so
+# Dropbox never syncs the copies. The copy skips symlinks, so the .bin command links (jest, tsc,
+# expo) are missing until .claude/hooks/worktree-bin-links.sh, run after EnterWorktree, rebuilds them.
+node_modules/
+
+# The app's Supabase URLs and keys, and the secrets supabase/config.toml reads through env()
+.env
+.env*.local
+
+# The AI chat's provider keys, read by scripts/run-db/run_db.sh. Committed by mistake, so the
+# checkout still brings it; this line takes over once it is untracked.
+scripts/run-db/chat-keys.env
+
+# Supabase CLI state: the staging link and the service versions the local stack pins
+supabase/.temp/
+
+# Left out on purpose: ios/ and android/ (2.7 GB; `npx expo prebuild` regenerates them),
+# .expo/, site/dist/ and other build output. .claude/settings.local.json is read from the
+# main checkout.

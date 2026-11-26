@@ -22,7 +22,21 @@
             "command": "node \"$CLAUDE_PROJECT_DIR\"/scripts/kb-audit.mjs --hook"
           }
         ]
+      },
+      {
+        "matcher": "EnterWorktree",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/worktree-bin-links.sh",
+            "timeout": 120,
+            "statusMessage": "Recreating node_modules command links"
+          }
+        ]
       }
     ]
+  },
+  "worktree": {
+    "baseRef": "head"
   }
 }
