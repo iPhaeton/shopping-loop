@@ -1,6 +1,7 @@
 import { useLingui } from '@lingui/react/macro';
 import { useEffect, useRef, useState } from 'react';
 
+import { usePullToRefresh } from '../../components/usePullToRefresh';
 import {
   acceptInvitation,
   blockInviter,
@@ -77,7 +78,8 @@ export function useNotificationsScreen({ navigation }: Pick<NotificationsScreenP
     })();
   }
 
-  async function reload() {
+  // `asked`: the user pulled for this read (task 48 step 2), so a failure says so even over rows.
+  async function reload(asked = false) {
     const mine = ++reloadSeq.current;
     const shown = rowsRef.current?.length ?? 0;
     const limit = Math.min(Math.max(shown + 1, NOTIFICATION_PAGE_SIZE), NOTIFICATION_RELOAD_MAX);
@@ -86,7 +88,8 @@ export function useNotificationsScreen({ navigation }: Pick<NotificationsScreenP
 
     if (!notifications) {
       // With rows on screen a failed reload changes nothing: they stay, and the next nudge asks again.
-      if (rowsRef.current === null) {
+      // A pull is the user asking, though, so its failure takes the banner — until a load lands.
+      if (rowsRef.current === null || asked) {
         setLoadError(
           retryable
             ? t({
@@ -198,6 +201,14 @@ export function useNotificationsScreen({ navigation }: Pick<NotificationsScreenP
     setConfirmingBlockId(null);
   }
 
+  // Pull to refresh (task 48 step 2): what a nudge reads — every row shown, from the top — and the
+  // bell's count with it.
+  async function pull() {
+    await Promise.all([reload(true), refreshUnread()]);
+  }
+
+  const { refreshing, onRefresh } = usePullToRefresh(pull);
+
   const now = Date.now();
 
   const error = actionError ?? loadError;
@@ -216,5 +227,7 @@ export function useNotificationsScreen({ navigation }: Pick<NotificationsScreenP
     now,
     loadMore,
     answer,
+    refreshing,
+    onRefresh,
   };
 }

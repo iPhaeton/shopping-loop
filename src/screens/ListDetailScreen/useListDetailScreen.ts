@@ -1,6 +1,7 @@
 import { useLingui } from '@lingui/react/macro';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useState } from 'react';
 
+import { usePullToRefresh } from '../../components/usePullToRefresh';
 import type { ListDetailScreenProps } from '../../navigation/types';
 import { arrangeItems, isDefaultSort } from '../../state/arrange';
 import { useLists } from '../../state/ListsContext/useLists';
@@ -32,6 +33,7 @@ export function useListDetailScreen({ navigation, route }: ListDetailScreenProps
     loadList,
     status,
     readEpoch,
+    reloadAll,
   } = useLists();
   const list = lists.find((candidate) => candidate.id === listId);
   // This list's own item sort: each list keeps its own, and a list nobody re-sorted is oldest first.
@@ -177,9 +179,30 @@ export function useListDetailScreen({ navigation, route }: ListDetailScreenProps
     [setItemDeleted, listId]
   );
 
-  // A refused write or a blocked one: pinned above the list, header included, rather than inside
-  // the header, since the blocked banner holds up every write behind it until it is answered.
-  const pinned = Boolean(error || blocked);
+  // Pull to refresh (task 48 step 2): what coming back to the app does — every list, not only this
+  // one, since nothing narrower is known to be stale. A foreground re-read that fails is silent, but
+  // a pull is the user asking, so its failure takes the banner a refused write uses — until a read
+  // lands, or the screen is left.
+  const [pullError, setPullError] = useState<string | null>(null);
+  useEffect(() => {
+    setPullError(null);
+  }, [readEpoch]);
+  useEffect(() => navigation.addListener('blur', () => setPullError(null)), [navigation]);
+
+  async function pull() {
+    const failure = await reloadAll();
+    if (failure) setPullError(failure);
+  }
+
+  const { refreshing, onRefresh } = usePullToRefresh(pull);
+
+  // A refused write first: it is about something the user did, and the next write clears it.
+  const shownError = error ?? pullError;
+
+  // A refused write, a failed pull or a blocked write: pinned above the list, header included,
+  // rather than inside the header, since the blocked banner holds up every write behind it until it
+  // is answered.
+  const pinned = Boolean(shownError || blocked);
 
   const switchMode = () => {
     if (shownMode === 'search') setFocusAdd(true);
@@ -194,7 +217,9 @@ export function useListDetailScreen({ navigation, route }: ListDetailScreenProps
   return {
     listId,
     lists,
-    error,
+    error: shownError,
+    refreshing,
+    onRefresh,
     pending,
     blocked,
     addItem,

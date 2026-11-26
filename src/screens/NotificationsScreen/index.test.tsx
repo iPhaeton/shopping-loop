@@ -935,3 +935,115 @@ it('opens the chat from the floating button', async () => {
 
   expect(navigation.navigate).toHaveBeenCalledWith('Chat');
 });
+
+/**
+ * Task 48 step 2: pulling the list down reads what a nudge reads — every row shown, from the top —
+ * and the bell's count beside it.
+ *
+ * The jest mock of `RefreshControl` renders a host with no props, so `fireEvent(view, 'refresh')` on the
+ * scroll view finds no handler. The pull fires on that host instead — RNTL finds `onRefresh` on the
+ * component that rendered it — and `refreshing` is read off the control the screen handed its list.
+ */
+describe('pull to refresh', () => {
+  /** The list's scroll view, reached from the screen's title. */
+  function scrollView() {
+    let node: ReturnType<typeof screen.getByRole> | null = screen.getByRole('header', { name: 'Notifications' });
+    while (node && !node.props.refreshControl) node = node.parent;
+    if (!node) throw new Error('no scroll view holds a refresh control');
+    return node;
+  }
+
+  /**
+   * Starts a pull, inside `act`. RNTL's `fireEvent` resolves to what the handler returned — here, once
+   * the pull's reads have — so the function this returns lets a held read go (`release`) and waits for
+   * the pull to end, in one `act`: what follows the read renders only inside one.
+   */
+  async function pull() {
+    const control = scrollView().children.find((child) => typeof child !== 'string' && child.type === 'RCTRefreshControl');
+    let handled: Promise<unknown> = Promise.resolve();
+    await act(async () => {
+      handled = fireEvent(control as ReturnType<typeof screen.getByRole>, 'refresh');
+    });
+    return (release: () => void = () => {}) =>
+      act(async () => {
+        release();
+        await handled;
+      });
+  }
+
+  function refreshing(): boolean {
+    return scrollView().props.refreshControl.props.refreshing;
+  }
+
+  /** The next read of the notifications waits for the function returned: the server's rows, or a failure. */
+  function holdTheNextRead() {
+    let answer = (_failed: boolean) => {};
+    const held = new Promise<boolean>((resolve) => {
+      answer = resolve;
+    });
+    jest.mocked(fetchNotifications).mockImplementationOnce(async ({ before: cursorAfter, limit }) =>
+      (await held)
+        ? { notifications: null, cursor: null, error: 'Failed to fetch', retryable: false }
+        : page(cursorAfter, limit)
+    );
+    return { land: () => answer(false), fail: () => answer(true) };
+  }
+
+  it("re-reads every row shown and the bell's count, spinning until they settle", async () => {
+    server = many(2);
+    await renderScreen();
+    expect(screen.getByText(/Person 2/)).toBeOnTheScreen();
+    const reads = jest.mocked(fetchNotifications).mock.calls.length;
+    const counts = jest.mocked(fetchUnreadCount).mock.calls.length;
+    const read = holdTheNextRead();
+
+    const finish = await pull();
+
+    expect(fetchNotifications).toHaveBeenCalledTimes(reads + 1);
+    expect(jest.mocked(fetchNotifications).mock.lastCall?.[0]).toEqual({ limit: 3 });
+    expect(fetchUnreadCount).toHaveBeenCalledTimes(counts + 1);
+    expect(refreshing()).toBe(true);
+
+    server = [invitation('n9', { actorName: 'Priya', readAt: before(0) }), ...many(2)];
+    await finish(read.land);
+
+    expect(refreshing()).toBe(false);
+    expect(screen.getAllByText(/Priya/).length).toBeGreaterThan(0);
+  });
+
+  it('starts nothing on a second pull while the first is running', async () => {
+    server = many(2);
+    await renderScreen();
+    const reads = jest.mocked(fetchNotifications).mock.calls.length;
+    const read = holdTheNextRead();
+
+    const finishFirst = await pull();
+    const finishSecond = await pull();
+    await finishSecond();
+
+    expect(fetchNotifications).toHaveBeenCalledTimes(reads + 1);
+    expect(refreshing()).toBe(true);
+
+    await finishFirst(read.land);
+    expect(refreshing()).toBe(false);
+    expect(fetchNotifications).toHaveBeenCalledTimes(reads + 1);
+  });
+
+  /** A nudge's failed reload over rows on screen stays silent; a pull is the user asking. */
+  it('says so when the read fails over rows on screen, until a load lands', async () => {
+    server = many(2);
+    await renderScreen();
+
+    const failing = holdTheNextRead();
+    await (await pull())(failing.fail);
+
+    expect(screen.getByText('Failed to fetch')).toBeOnTheScreen();
+    expect(screen.getByText(/Person 2/)).toBeOnTheScreen();
+    expect(refreshing()).toBe(false);
+
+    const landing = holdTheNextRead();
+    await (await pull())(landing.land);
+
+    expect(screen.queryByText('Failed to fetch')).not.toBeOnTheScreen();
+  });
+});

@@ -7,6 +7,7 @@ import { ChatButton } from '../../components/ChatButton';
 import { EmptyState } from '../../components/EmptyState';
 import { ErrorBanner } from '../../components/ErrorBanner';
 import { HorizonFooter } from '../../components/HorizonFooter';
+import { PullRefresh } from '../../components/PullRefresh';
 import { ScreenHeader } from '../../components/ScreenHeader';
 import { ScreenSky } from '../../components/ScreenSky';
 import { Separator } from '../../components/Separator';
@@ -23,8 +24,10 @@ import { useBlockedPeopleScreen } from './useBlockedPeopleScreen';
  * The people this account blocked from Notifications (task 28, D5), newest block first, a page of
  * 100 at a time (D8). Online-only, as Notifications is: the rows are local `useState`.
  *
- * **Nothing reloads it.** Only this screen changes the list while it is open, so the first page
- * loads on mount and a scroll to the end appends the next.
+ * **Nothing reloads it but a pull.** Only this screen changes the list while it is open, so the first
+ * page loads on mount and a scroll to the end appends the next. A pull to refresh (task 48 step 2)
+ * loads the first page again, replacing whatever was scrolled to; a page still on its way from the
+ * old cursor is dropped, and the newest load is the one that lands.
  *
  * **Unblock is one tap, with no confirm** — nothing is lost by it. The row goes from the screen and
  * the cursor stays as it was: the next page continues from the cursor's values, not from its row,
@@ -39,7 +42,8 @@ export function BlockedPeopleScreen({ navigation }: BlockedPeopleScreenProps) {
   const { t } = useLingui();
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
-  const { rows, cursor, loadError, unblocking, loadingMore, error, loadMore, unblock } = useBlockedPeopleScreen();
+  const { rows, cursor, loadError, unblocking, loadingMore, error, loadMore, unblock, refreshing, onRefresh } =
+    useBlockedPeopleScreen();
 
   return (
     <Backdrop art={<ScreenSky />}>
@@ -60,6 +64,8 @@ export function BlockedPeopleScreen({ navigation }: BlockedPeopleScreenProps) {
         extraData={unblocking}
         ItemSeparatorComponent={Separator}
         contentContainerStyle={styles.content}
+        // `ScreenHeader` pads the status bar whether or not a banner sits above the list.
+        refreshControl={<PullRefresh refreshing={refreshing} onRefresh={onRefresh} offset={insets.top} />}
         ListHeaderComponent={
           <ScreenHeader
             title={t({

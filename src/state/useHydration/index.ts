@@ -326,7 +326,8 @@ export function useHydration({
   }, [runDirty]);
 
   /**
-   * A re-read on demand, for the sharing screen and for coming back to the app.
+   * A re-read on demand, for the sharing screen, the chat, and `reloadAll` (coming back to the app,
+   * and a pull to refresh).
    *
    * `flush` guards itself against a fetch; nothing guards a fetch against a flush. A read issued
    * while a write is in the air can come back without that write just as the loop removes it from
@@ -342,11 +343,15 @@ export function useHydration({
    * the next nudge or foreground event — so it is not worth a larger guard here.
    *
    * Clears `dirty`, `'all'` or not: a full re-read covers whatever a burst named.
+   *
+   * Resolves to the read's error, for a pull to refresh to show (task 48 step 2). Standing down is
+   * not a failure: no read ran, so there is nothing to report.
    */
-  const refresh = useCallback(async () => {
-    if (flushing.current || retry.current) return;
+  const refresh = useCallback(async (): Promise<{ error: string | null }> => {
+    if (flushing.current || retry.current) return { error: null };
     dirty.current = new Map();
-    await hydrate();
+    const { error } = await hydrate();
+    return { error };
   }, [hydrate]);
 
   /**

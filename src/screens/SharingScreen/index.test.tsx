@@ -1067,3 +1067,135 @@ describe('inviting an email address', () => {
     expect(screen.queryByText(ANNA)).not.toBeOnTheScreen();
   });
 });
+
+/**
+ * Task 48 step 2: pulling the screen down reads who has access again, and every list beside it, as
+ * coming back to the app does.
+ *
+ * The jest mock of `RefreshControl` renders a host with no props, so `fireEvent(view, 'refresh')` on the
+ * scroll view finds no handler. The pull fires on that host instead — RNTL finds `onRefresh` on the
+ * component that rendered it — and `refreshing` is read off the control the screen handed its list.
+ */
+describe('pull to refresh', () => {
+  /** The screen's scroll view, reached from its title. */
+  function scrollView() {
+    let node: ReturnType<typeof screen.getByRole> | null = screen.getByRole('header', { name: 'Sharing' });
+    while (node && !node.props.refreshControl) node = node.parent;
+    if (!node) throw new Error('no scroll view holds a refresh control');
+    return node;
+  }
+
+  /**
+   * Starts a pull, inside `act`. RNTL's `fireEvent` resolves to what the handler returned — here, once
+   * the pull's reads have — so the function this returns lets a held read go (`release`) and waits for
+   * the pull to end, in one `act`: what follows the read renders only inside one.
+   */
+  async function pull() {
+    const control = scrollView().children.find((child) => typeof child !== 'string' && child.type === 'RCTRefreshControl');
+    let handled: Promise<unknown> = Promise.resolve();
+    await act(async () => {
+      handled = fireEvent(control as ReturnType<typeof screen.getByRole>, 'refresh');
+    });
+    return (release: () => void = () => {}) =>
+      act(async () => {
+        release();
+        await handled;
+      });
+  }
+
+  function refreshing(): boolean {
+    return scrollView().props.refreshControl.props.refreshing;
+  }
+
+  /** How many times the lists were read from the top: once per full re-read. */
+  const fullReads = () =>
+    jest.mocked(fetchLists).mock.calls.filter(([stream, after]) => stream === 'live' && after === null).length;
+
+  /** The next read of who has access waits for the function returned with what it answers. */
+  function holdTheNextRoster() {
+    let answer = (_result: Awaited<ReturnType<typeof fetchMembers>>) => {};
+    const held = new Promise<Awaited<ReturnType<typeof fetchMembers>>>((resolve) => {
+      answer = resolve;
+    });
+    jest.mocked(fetchMembers).mockReturnValueOnce(held);
+    return answer;
+  }
+
+  const CAROL_MEMBER: Member = { userId: 'u3', email: 'carol@example.com', name: null, role: 'writer' };
+
+  it('reads who has access and every list, spinning until they settle', async () => {
+    await renderScreen();
+    const rosterReads = jest.mocked(fetchMembers).mock.calls.length;
+    const invitationReads = jest.mocked(fetchInvitations).mock.calls.length;
+    const listReads = fullReads();
+    const answer = holdTheNextRoster();
+
+    const finish = await pull();
+
+    expect(fetchMembers).toHaveBeenCalledTimes(rosterReads + 1);
+    expect(fetchInvitations).toHaveBeenCalledTimes(invitationReads + 1);
+    expect(fullReads()).toBe(listReads + 1);
+    expect(refreshing()).toBe(true);
+
+    await finish(() => answer({ members: [ALICE, BOB, CAROL_MEMBER], error: null }));
+
+    expect(refreshing()).toBe(false);
+    expect(screen.getByText('carol@example.com')).toBeOnTheScreen();
+  });
+
+  it('starts nothing on a second pull while the first is running', async () => {
+    await renderScreen();
+    const rosterReads = jest.mocked(fetchMembers).mock.calls.length;
+    const answer = holdTheNextRoster();
+
+    const finishFirst = await pull();
+    const finishSecond = await pull();
+    await finishSecond();
+
+    expect(fetchMembers).toHaveBeenCalledTimes(rosterReads + 1);
+    expect(refreshing()).toBe(true);
+
+    await finishFirst(() => answer({ members: [ALICE, BOB], error: null }));
+    expect(refreshing()).toBe(false);
+    expect(fetchMembers).toHaveBeenCalledTimes(rosterReads + 1);
+  });
+
+  it('says so when the roster read fails, until a read lands', async () => {
+    await renderScreen();
+
+    const failing = holdTheNextRoster();
+    await (await pull())(() => failing({ members: null, error: 'Failed to fetch' }));
+
+    expect(screen.getByText('Failed to fetch')).toBeOnTheScreen();
+    expect(screen.getByText('bob@example.com')).toBeOnTheScreen();
+    expect(refreshing()).toBe(false);
+
+    await (await pull())();
+
+    expect(screen.queryByText('Failed to fetch')).not.toBeOnTheScreen();
+  });
+
+  it("says so when the lists' read fails", async () => {
+    await renderScreen();
+    jest.mocked(fetchLists).mockResolvedValue({ lists: null, next: null, error: 'Lists unreachable' });
+
+    await (await pull())();
+
+    expect(screen.getByText('Lists unreachable')).toBeOnTheScreen();
+  });
+
+  /** A read that lands takes away a read's failure, never a refused change's. */
+  it('keeps a refusal through a pull that lands', async () => {
+    jest
+      .mocked(removeMember)
+      .mockResolvedValue({ error: 'that person is not a member of this list', verdict: 'permanent' });
+    await renderScreen();
+    await fireEvent.press(screen.getByLabelText('Remove bob@example.com'));
+    await fireEvent.press(screen.getByLabelText('Confirm remove bob@example.com'));
+    await screen.findByText('that person is not a member of this list');
+
+    await (await pull())();
+
+    expect(screen.getByText('that person is not a member of this list')).toBeOnTheScreen();
+  });
+});

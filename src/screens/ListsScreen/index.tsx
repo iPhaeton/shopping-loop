@@ -16,6 +16,7 @@ import { IconButton } from '../../components/IconButton';
 import { BellIcon, PersonIcon } from '../../components/icons';
 import { ListRow } from '../../components/ListRow';
 import { ModeButton } from '../../components/ModeButton';
+import { PullRefresh } from '../../components/PullRefresh';
 import { SearchField } from '../../components/SearchField';
 import { ShowDeletedToggle } from '../../components/ShowDeletedToggle';
 import { Sky } from '../../components/Sky';
@@ -76,6 +77,8 @@ export function ListsScreen({ navigation, route }: ListsScreenProps) {
     anyUnread,
     unreadCount,
     switchMode,
+    refreshing,
+    onRefresh,
   } = useListsScreen({ navigation, route });
   const days = PURGE_DAYS;
 
@@ -266,6 +269,8 @@ export function ListsScreen({ navigation, route }: ListsScreenProps) {
         ListHeaderComponent={header}
         // With a `ListHeaderComponent`, index 0 is the header itself.
         stickyHeaderIndices={[0]}
+        // The header pads the status bar whether or not a banner sits above the list.
+        refreshControl={<PullRefresh refreshing={refreshing} onRefresh={onRefresh} offset={insets.top} />}
         ListEmptyComponent={
           // `ListFooterComponent` does not render alongside `ListEmptyComponent` — confirmed by
           // inspection, not assumed — so the empty state has to guarantee its own minimum height

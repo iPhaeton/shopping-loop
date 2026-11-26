@@ -1,6 +1,7 @@
 import { useLingui } from '@lingui/react/macro';
 import { useCallback, useEffect, useState } from 'react';
 
+import { usePullToRefresh } from '../../components/usePullToRefresh';
 import type { InviteTarget } from '../../components/UserAutocomplete/types';
 import type { Result } from '../../lib/listsApi/types';
 import { fetchInvitations, fetchMembers, inviteByEmail, inviteToList } from '../../lib/membersApi';
@@ -15,13 +16,18 @@ export function useSharingScreen({ navigation, route }: SharingScreenProps) {
   const { t } = useLingui();
   const { listId } = route.params;
   const { lists, userId, refresh, lastNudge } = useLists();
+  // The pull's (task 48 step 2): what coming back to the app does, beside the roster.
+  const { reloadAll } = useLists();
   const { signOut } = useSession();
   const list = lists.find((candidate) => candidate.id === listId);
 
   const [members, setMembers] = useState<Member[] | null>(null);
   // An owner's view only: the database answers anyone else with an empty list.
   const [invitations, setInvitations] = useState<PendingInvitation[]>([]);
-  const [error, setError] = useState<string | null>(null);
+  // A refused change, cleared by the next one only; and a failed read, cleared by the next read
+  // that lands — so a pull that works takes its own failure away, never a refusal.
+  const [actionError, setActionError] = useState<string | null>(null);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
   const [query, setQuery] = useState('');
   const [selected, setSelected] = useState<InviteTarget | null>(null);
@@ -42,11 +48,11 @@ export function useSharingScreen({ navigation, route }: SharingScreenProps) {
 
     if (roster.members) {
       setMembers(roster.members);
-      if (!invited.invitations) setError(invited.error);
+      setLoadError(invited.invitations ? null : invited.error);
       return roster.members;
     }
 
-    setError(roster.error);
+    setLoadError(roster.error);
     return null;
   }, [listId]);
 
@@ -80,7 +86,7 @@ export function useSharingScreen({ navigation, route }: SharingScreenProps) {
    */
   async function run(call: () => Promise<Result>): Promise<boolean> {
     setPending(true);
-    setError(null);
+    setActionError(null);
     setCapNote(false);
 
     const { error: failure, verdict, sessionRevoked } = await call();
@@ -96,7 +102,7 @@ export function useSharingScreen({ navigation, route }: SharingScreenProps) {
 
       // `verdict` rather than the status: `P0002` — "that account no longer exists" — arrives as a
       // 500 and is classified by its SQLSTATE, so a vanished target does not read as an outage.
-      setError(
+      setActionError(
         verdict === 'retryable'
           ? t({
               comment: 'Shown when a change to who has access failed for lack of a connection.',
@@ -158,6 +164,17 @@ export function useSharingScreen({ navigation, route }: SharingScreenProps) {
     setQuery(target.kind === 'person' ? target.name : target.email);
   }
 
+  // Pull to refresh (task 48 step 2): the roster and every list, read side by side. The roster's
+  // failure is `load`'s own; the lists' takes the same banner, until the next read lands.
+  async function pull() {
+    const [, failure] = await Promise.all([load(), reloadAll()]);
+    if (failure) setLoadError(failure);
+  }
+
+  const { refreshing, onRefresh } = usePullToRefresh(pull);
+
+  const error = actionError ?? loadError;
+
   return {
     listId,
     userId,
@@ -187,5 +204,7 @@ export function useSharingScreen({ navigation, route }: SharingScreenProps) {
     invite,
     changeQuery,
     selectTarget,
+    refreshing,
+    onRefresh,
   };
 }

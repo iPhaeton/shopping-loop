@@ -67,8 +67,17 @@ export type ListsContextValue = {
   restoreBlocked: () => void;
   /** Gives up on the blocked write and drops it. */
   discardBlocked: () => void;
-  /** Server truth again, on demand. A read, so it is safe to call at any time after mount. */
-  refresh: () => Promise<void>;
+  /**
+   * Server truth again, on demand. A read, so it is safe to call at any time after mount. Resolves
+   * to the read's error, `null` when it stood down because a write was in the air or backing off.
+   */
+  refresh: () => Promise<{ error: string | null }>;
+  /**
+   * What coming back to the app does: end the outbox's backoff, send what is queued, then `refresh`.
+   * A pull to refresh calls it too (task 48 step 2), and shows what it resolves to — the re-read's
+   * error, or `null` when it succeeded or had to stand down.
+   */
+  reloadAll: () => Promise<string | null>;
   /**
    * The next page of one stream of a list's rows — whichever the screen is showing, the live rows or
    * the bin. Resolves once the page is in state (`loaded`), when it failed (`failed`, cursor

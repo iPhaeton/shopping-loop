@@ -8,6 +8,7 @@ import { EmptyState } from '../../components/EmptyState';
 import { ErrorBanner } from '../../components/ErrorBanner';
 import { HorizonFooter } from '../../components/HorizonFooter';
 import { PillButton } from '../../components/PillButton';
+import { PullRefresh } from '../../components/PullRefresh';
 import { ScreenHeader } from '../../components/ScreenHeader';
 import { ScreenSky } from '../../components/ScreenSky';
 import { Separator } from '../../components/Separator';
@@ -24,9 +25,10 @@ import { useNotificationsScreen } from './useNotificationsScreen';
  * (D8). Online-only, like Sharing: the rows are local `useState`, nothing is cached, and Accept and
  * Decline go straight to the database rather than through the outbox.
  *
- * **Every read replaces from the top.** A reload — on mount, on a `notifications/changed` nudge, and
- * after every answer — re-reads in one call every row shown (at least a page), so a withdrawn
- * invitation disappears and an answered one changes state on every loaded page, not only the first.
+ * **Every read replaces from the top.** A reload — on mount, on a `notifications/changed` nudge, on a
+ * pull to refresh (task 48 step 2, with the bell's count), and after every answer — re-reads in one
+ * call every row shown (at least a page), so a withdrawn invitation disappears and an answered one
+ * changes state on every loaded page, not only the first.
  * It asks for one row more than is shown: a full answer is how a page says there is more, so asking
  * for exactly what is shown would bring the cursor back on a screen already at its end, and the
  * next scroll there would read an empty page. Only the latest reload to start may land, and a scroll
@@ -69,6 +71,8 @@ export function NotificationsScreen({ navigation }: NotificationsScreenProps) {
     now,
     loadMore,
     answer,
+    refreshing,
+    onRefresh,
   } = useNotificationsScreen({ navigation });
 
   const card = { dots, inFlight, confirmingBlockId, setConfirmingBlockId, answer, lists, now, navigation };
@@ -92,6 +96,8 @@ export function NotificationsScreen({ navigation }: NotificationsScreenProps) {
         extraData={[dots, inFlight, confirmingBlockId, lists]}
         ItemSeparatorComponent={Separator}
         contentContainerStyle={styles.content}
+        // `ScreenHeader` pads the status bar whether or not a banner sits above the list.
+        refreshControl={<PullRefresh refreshing={refreshing} onRefresh={onRefresh} offset={insets.top} />}
         // The way to Blocked people sits in the header, there on every page and on the empty state:
         // after the last card it would wait on every page loading first.
         ListHeaderComponent={

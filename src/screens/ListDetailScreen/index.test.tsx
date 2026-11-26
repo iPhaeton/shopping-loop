@@ -1,5 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import { useEffect, useState, type ReactNode } from 'react';
 import { Pressable, Text } from 'react-native';
 
@@ -66,7 +66,7 @@ function serveLists(lists: List[]) {
   }));
 }
 
-const navigation = { navigate: jest.fn(), setOptions: jest.fn(), goBack: jest.fn() };
+const navigation = { navigate: jest.fn(), setOptions: jest.fn(), goBack: jest.fn(), addListener: jest.fn((_event: string, _listener: () => void) => () => {}) };
 
 function detailProps(listId: string) {
   return { navigation, route: { params: { listId } } } as unknown as ListDetailScreenProps;
@@ -1416,5 +1416,134 @@ describe('search and sort', () => {
 
     expect(screen.getByLabelText('Search items')).toHaveDisplayValue('mi');
     expect(itemLabels()).toEqual(['Mince', 'Mint', 'Oat milk', 'Jasmine rice']);
+  });
+});
+
+/**
+ * Task 48 step 2: pulling the list down re-reads everything — every list, not only this one — as
+ * coming back to the app does.
+ *
+ * The jest mock of `RefreshControl` renders a host with no props, so `fireEvent(view, 'refresh')` on the
+ * scroll view finds no handler. The pull fires on that host instead — RNTL finds `onRefresh` on the
+ * component that rendered it — and `refreshing` is read off the control the screen handed its list.
+ */
+describe('pull to refresh', () => {
+  // The suite keeps its mocks' calls from test to test; these tests count reads.
+  beforeEach(() => {
+    jest.mocked(fetchLists).mockClear();
+    navigation.addListener.mockClear();
+  });
+
+  /** The list's scroll view, reached from the list's name. */
+  function scrollView() {
+    let node: ReturnType<typeof screen.getByRole> | null = screen.getByRole('header');
+    while (node && !node.props.refreshControl) node = node.parent;
+    if (!node) throw new Error('no scroll view holds a refresh control');
+    return node;
+  }
+
+  /**
+   * Starts a pull, inside `act`. RNTL's `fireEvent` resolves to what the handler returned — here, once
+   * the pull's read has — so the function this returns lets a held read go (`release`) and waits for
+   * the pull to end, in one `act`: what follows the read renders only inside one.
+   */
+  async function pull() {
+    const control = scrollView().children.find((child) => typeof child !== 'string' && child.type === 'RCTRefreshControl');
+    let handled: Promise<unknown> = Promise.resolve();
+    await act(async () => {
+      handled = fireEvent(control as ReturnType<typeof screen.getByRole>, 'refresh');
+    });
+    return (release: () => void = () => {}) =>
+      act(async () => {
+        release();
+        await handled;
+      });
+  }
+
+  function refreshing(): boolean {
+    return scrollView().props.refreshControl.props.refreshing;
+  }
+
+  /** How many times the lists were read from the top: once per full re-read. */
+  function fullReads() {
+    return jest.mocked(fetchLists).mock.calls.filter(([stream, after]) => stream === 'live' && after === null).length;
+  }
+
+  /** Every read of the lists from here waits for the function returned: lists, or `null` to fail. */
+  function holdTheReads() {
+    let answer = (_lists: List[] | null) => {};
+    const held = new Promise<List[] | null>((resolve) => {
+      answer = resolve;
+    });
+    jest.mocked(fetchLists).mockImplementation(async (stream) => {
+      const lists = await held;
+      return lists
+        ? { lists: lists.filter((list) => (list.deletedAt === null) === (stream === 'live')), next: null, error: null }
+        : { lists: null, next: null, error: 'Failed to fetch' };
+    });
+    return answer;
+  }
+
+  it('re-reads every list, spinning until the read settles', async () => {
+    await renderAs('owner');
+    expect(fullReads()).toBe(1);
+    const answer = holdTheReads();
+
+    const finish = await pull();
+
+    await waitFor(() => expect(fullReads()).toBe(2));
+    expect(refreshing()).toBe(true);
+
+    await finish(() => answer([{ ...SHARED, role: 'owner', name: 'Weekly shop' }]));
+
+    expect(refreshing()).toBe(false);
+    expect(screen.getByRole('header', { name: 'Weekly shop' })).toBeOnTheScreen();
+  });
+
+  it('starts nothing on a second pull while the first is running', async () => {
+    await renderAs('owner');
+    const answer = holdTheReads();
+
+    const finishFirst = await pull();
+    await waitFor(() => expect(fullReads()).toBe(2));
+    const finishSecond = await pull();
+    await finishSecond();
+
+    expect(fullReads()).toBe(2);
+    expect(refreshing()).toBe(true);
+
+    await finishFirst(() => answer([{ ...SHARED, role: 'owner' }]));
+    expect(refreshing()).toBe(false);
+    expect(fullReads()).toBe(2);
+  });
+
+  it('says so above the list when the read fails, until a read lands', async () => {
+    await renderAs('owner');
+    const fail = holdTheReads();
+
+    await (await pull())(() => fail(null));
+
+    expect(screen.getByText('Failed to fetch')).toBeOnTheScreen();
+    expect(refreshing()).toBe(false);
+    // The rows stay as they were.
+    expect(screen.getByLabelText('Milk')).toBeOnTheScreen();
+
+    const answer = holdTheReads();
+    await (await pull())(() => answer([{ ...SHARED, role: 'owner' }]));
+
+    expect(screen.queryByText('Failed to fetch')).not.toBeOnTheScreen();
+  });
+
+  it('takes the failure away on leaving the screen', async () => {
+    await renderAs('owner');
+    const fail = holdTheReads();
+
+    await (await pull())(() => fail(null));
+    expect(screen.getByText('Failed to fetch')).toBeOnTheScreen();
+
+    const blur = navigation.addListener.mock.calls.find(([event]) => event === 'blur')?.[1] as () => void;
+    await act(async () => blur());
+
+    expect(screen.queryByText('Failed to fetch')).not.toBeOnTheScreen();
   });
 });

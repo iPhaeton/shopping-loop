@@ -17,6 +17,7 @@ import { Hillside } from '../../components/Hillside';
 import { ChevronIcon } from '../../components/icons';
 import { IconButton } from '../../components/IconButton';
 import { Notice } from '../../components/Notice';
+import { PullRefresh } from '../../components/PullRefresh';
 import { RolePicker } from '../../components/RolePicker';
 import { HEADER_GAP } from '../../components/ScreenHeader/constants';
 import { SkyFill } from '../../components/SkyFill';
@@ -90,6 +91,8 @@ export function SharingScreen({ navigation, route }: SharingScreenProps) {
     invite,
     changeQuery,
     selectTarget,
+    refreshing,
+    onRefresh,
   } = useSharingScreen({ navigation, route });
 
   // The land the roster lies on: band 0, the colour of the hill the header ends in, so a card
@@ -219,6 +222,10 @@ export function SharingScreen({ navigation, route }: SharingScreenProps) {
         <ScrollView
           // The header is child 0.
           stickyHeaderIndices={[0]}
+          // The header pads the status bar unless a banner or the note is pinned above, taking it.
+          refreshControl={
+            <PullRefresh refreshing={refreshing} onRefresh={onRefresh} offset={error || capNote ? 0 : insets.top} />
+          }
           // The invited cards' withdraw buttons come out from under the floating chat button.
           contentContainerStyle={{ paddingBottom: insets.bottom + (chatAvailable() ? CHAT_CLEARANCE : spacing.xl) }}
           keyboardShouldPersistTaps="handled">

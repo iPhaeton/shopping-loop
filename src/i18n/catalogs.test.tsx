@@ -235,7 +235,7 @@ describe.each(LOCALES)('%s', (locale) => {
   });
 
   it('renders Lists', async () => {
-    const navigation = { navigate: jest.fn(), setOptions: jest.fn() };
+    const navigation = { navigate: jest.fn(), setOptions: jest.fn(), addListener: jest.fn(() => () => {}) };
     await render(
       <Providers>
         <ListsScreen {...({ navigation, route: { params: undefined } } as unknown as ListsScreenProps)} />

@@ -17,6 +17,7 @@ import { IconButton } from '../../components/IconButton';
 import { ItemRow } from '../../components/ItemRow';
 import { ModeButton } from '../../components/ModeButton';
 import { PillButton } from '../../components/PillButton';
+import { PullRefresh } from '../../components/PullRefresh';
 import { SearchField } from '../../components/SearchField';
 import { ShowDeletedToggle } from '../../components/ShowDeletedToggle';
 import { SkyFill } from '../../components/SkyFill';
@@ -85,6 +86,8 @@ export function ListDetailScreen({ navigation, route }: ListDetailScreenProps) {
     pinned,
     switchMode,
     submitRename,
+    refreshing,
+    onRefresh,
   } = useListDetailScreen({ navigation, route });
   const days = PURGE_DAYS;
 
@@ -405,6 +408,8 @@ export function ListDetailScreen({ navigation, route }: ListDetailScreenProps) {
           ListHeaderComponent={header}
           // With a `ListHeaderComponent`, index 0 is the header itself.
           stickyHeaderIndices={[0]}
+          // The header pads the status bar unless a banner is pinned above the list, which takes it.
+          refreshControl={<PullRefresh refreshing={refreshing} onRefresh={onRefresh} offset={pinned ? 0 : insets.top} />}
           ListEmptyComponent={empty}
           ListFooterComponent={
             loadingMore ? (

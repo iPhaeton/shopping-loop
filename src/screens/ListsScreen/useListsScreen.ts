@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 
+import { usePullToRefresh } from '../../components/usePullToRefresh';
 import { listLimitSentence } from '../../lib/limits';
 import type { ListsScreenProps } from '../../navigation/types';
 import { arrangeLists, isDefaultSort } from '../../state/arrange';
@@ -26,6 +27,7 @@ export function useListsScreen({ navigation, route }: ListsScreenProps) {
     loadMoreLists,
     loadAllLists,
     readEpoch,
+    reloadAll,
   } = useLists();
   const { listSort, setListSort } = useSorts();
   const { unread } = useNotifications();
@@ -122,11 +124,30 @@ export function useListsScreen({ navigation, route }: ListsScreenProps) {
     setMode(shownMode === 'search' ? 'create' : 'search');
   };
 
+  // Pull to refresh (task 48 step 2): what coming back to the app does, the lists and every list's
+  // loaded rows. A foreground re-read that fails is silent, but a pull is the user asking, so its
+  // failure takes the banner a refused write uses — until a read lands, or the screen is left.
+  const [pullError, setPullError] = useState<string | null>(null);
+  useEffect(() => {
+    setPullError(null);
+  }, [readEpoch]);
+  useEffect(() => navigation.addListener('blur', () => setPullError(null)), [navigation]);
+
+  async function pull() {
+    const failure = await reloadAll();
+    if (failure) setPullError(failure);
+  }
+
+  const { refreshing, onRefresh } = usePullToRefresh(pull);
+
   return {
     lists,
     listCursors,
     listCounts,
-    error,
+    // A refused write first: it is about something the user did, and the next write clears it.
+    error: error ?? pullError,
+    refreshing,
+    onRefresh,
     pending,
     blocked,
     createList,

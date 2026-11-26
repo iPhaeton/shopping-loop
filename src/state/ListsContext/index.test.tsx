@@ -1,7 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import { useEffect, useRef, useState } from 'react';
-import { Pressable, Text } from 'react-native';
+import { AppState, Pressable, Text } from 'react-native';
 
 import { writeCachedLists } from '../../lib/listCache';
 import {
@@ -224,9 +224,12 @@ function Probe() {
     loadAllItems,
     loadAllLists,
     readEpoch,
+    reloadAll,
   } = useLists();
   // The last completion's outcome, and the way to stop the one running.
   const [completion, setCompletion] = useState('none');
+  // What the last `reloadAll` resolved to: `ok` for `null`, else the error.
+  const [reloaded, setReloaded] = useState('none');
   // How many times `lastNotificationsNudge` has moved — it carries nothing but its own identity.
   const [notificationsNudges, setNotificationsNudges] = useState(0);
   useEffect(() => {
@@ -252,6 +255,7 @@ function Probe() {
       <Text>{`list counts: ${listCounts.owned} owned, ${listCounts.total} in total`}</Text>
       <Text>{`read epoch: ${readEpoch}`}</Text>
       <Text>{`completion: ${completion}`}</Text>
+      <Text>{`reload all: ${reloaded}`}</Text>
       {lists.map((list) => (
         <Text key={list.id}>
           {`${list.id} ${list.name}${list.deletedAt === null ? '' : ' [binned]'}${
@@ -291,6 +295,7 @@ function Probe() {
       <Button label="load all items" onPress={() => completeWith((signal) => loadAllItems('l1', signal))} />
       <Button label="load all lists" onPress={() => completeWith(loadAllLists)} />
       <Button label="stop loading all" onPress={() => stop.current.abort()} />
+      <Button label="reload all" onPress={() => void reloadAll().then((failure) => setReloaded(failure ?? 'ok'))} />
     </>
   );
 }
@@ -2406,5 +2411,85 @@ describe('a nudge that names items', () => {
     await act(async () => nudge('l1', 'i1'));
 
     expect(screen.getByText('lastNudge: l1/i1')).toBeOnTheScreen();
+  });
+});
+
+/**
+ * Task 48 step 2: a pull to refresh does what coming back to the app does — one `reloadAll`, which ends
+ * the outbox's backoff, sends what is queued, then re-reads everything — and tells the screen how the
+ * re-read went, which the foreground never needed.
+ */
+describe('reloading everything', () => {
+  /** What `AppState` hands the provider's listener, the way the OS reports the app in front. */
+  async function comeBackToTheApp() {
+    const call = jest.mocked(AppState.addEventListener).mock.calls.find(([type]) => type === 'change');
+    const listener = call?.[1] as ((state: string) => void) | undefined;
+    await act(async () => listener?.('active'));
+  }
+
+  it('sends a write held in backoff at once, then re-reads', async () => {
+    jest.useFakeTimers();
+    api.insertList.mockResolvedValueOnce(OFFLINE);
+
+    await renderProbe();
+    await fireEvent.press(screen.getByLabelText('create'));
+    await screen.findByText('pending: 1');
+    expect(api.insertList).toHaveBeenCalledTimes(1);
+
+    // No timer advanced: the backoff's first second is still to run.
+    await fireEvent.press(screen.getByLabelText('reload all'));
+
+    await waitFor(() => expect(screen.getByText('reload all: ok')).toBeOnTheScreen());
+    expect(api.insertList).toHaveBeenCalledTimes(2);
+    expect(screen.getByText('pending: 0')).toBeOnTheScreen();
+    expect(hydrations()).toBe(2);
+  });
+
+  it('is what coming back to the app runs', async () => {
+    jest.useFakeTimers();
+    api.insertList.mockResolvedValueOnce(OFFLINE);
+
+    await renderProbe();
+    await fireEvent.press(screen.getByLabelText('create'));
+    await screen.findByText('pending: 1');
+
+    await comeBackToTheApp();
+
+    await waitFor(() => expect(screen.getByText('pending: 0')).toBeOnTheScreen());
+    expect(api.insertList).toHaveBeenCalledTimes(2);
+    await waitFor(() => expect(hydrations()).toBe(2));
+  });
+
+  it("resolves to the re-read's error", async () => {
+    await renderProbe();
+    failLists('Failed to fetch');
+
+    await fireEvent.press(screen.getByLabelText('reload all'));
+
+    expect(await screen.findByText('reload all: Failed to fetch')).toBeOnTheScreen();
+    // Nothing else learns of it: the screen that pulled is the one to say so.
+    expect(screen.getByText('error: none')).toBeOnTheScreen();
+  });
+
+  /** `refresh` stands down while a write is in the air: a read now could come back without it. */
+  it('reads nothing while a write is being sent, and reports no error', async () => {
+    let settleInsert = (_result: Result) => {};
+    api.insertList.mockReturnValue(
+      new Promise<Result>((resolve) => {
+        settleInsert = resolve;
+      })
+    );
+
+    await renderProbe();
+    await fireEvent.press(screen.getByLabelText('create'));
+    await screen.findByText('pending: 1');
+
+    await fireEvent.press(screen.getByLabelText('reload all'));
+
+    expect(await screen.findByText('reload all: ok')).toBeOnTheScreen();
+    expect(hydrations()).toBe(1);
+
+    await act(async () => settleInsert(OK));
+    await waitFor(() => expect(screen.getByText('pending: 0')).toBeOnTheScreen());
   });
 });

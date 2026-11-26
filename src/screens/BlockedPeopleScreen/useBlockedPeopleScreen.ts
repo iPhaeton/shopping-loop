@@ -1,6 +1,7 @@
 import { useLingui } from '@lingui/react/macro';
 import { useEffect, useRef, useState } from 'react';
 
+import { usePullToRefresh } from '../../components/usePullToRefresh';
 import { fetchBlockedUsers, unblockUser } from '../../lib/notificationsApi';
 import { BLOCKED_PAGE_SIZE } from '../../lib/notificationsApi/constants';
 import type { BlockedCursor, BlockedUser } from '../../lib/notificationsApi/types';
@@ -23,6 +24,8 @@ export function useBlockedPeopleScreen() {
   // mirror.
   const rowsRef = useRef<BlockedUser[] | null>(null);
   const cursorRef = useRef<BlockedCursor | null>(null);
+  // The newest load is the one that lands: a pull can start while the mount's is still out.
+  const loadSeq = useRef(0);
   const paging = useRef(false);
   const live = useRef(true);
 
@@ -33,11 +36,15 @@ export function useBlockedPeopleScreen() {
     setCursor(nextCursor);
   }
 
+  // The first page, from the top: on mount, and on a pull to refresh (task 48 step 2). A failure takes
+  // the banner, rows on screen or not, since both are someone waiting on this read; a load that lands
+  // takes it away.
   async function load() {
+    const mine = ++loadSeq.current;
     const { blocked, cursor: next, error, retryable } = await fetchBlockedUsers({
       limit: BLOCKED_PAGE_SIZE,
     });
-    if (!live.current) return;
+    if (!live.current || mine !== loadSeq.current) return;
 
     if (!blocked) {
       setLoadError(
@@ -50,6 +57,7 @@ export function useBlockedPeopleScreen() {
       );
       return;
     }
+    setLoadError(null);
     show(blocked, next);
   }
 
@@ -64,8 +72,9 @@ export function useBlockedPeopleScreen() {
         before: asked,
         limit: BLOCKED_PAGE_SIZE,
       });
-      // A failed page shows nothing; the next scroll to the end asks again.
-      if (!live.current || !blocked) return;
+      // A failed page shows nothing; the next scroll to the end asks again. A page asked from a
+      // cursor that a pull has since replaced continues nothing on screen, so it is dropped too.
+      if (!live.current || !blocked || cursorRef.current !== asked) return;
       show([...(rowsRef.current ?? []), ...blocked], next);
     } finally {
       paging.current = false;
@@ -120,7 +129,10 @@ export function useBlockedPeopleScreen() {
     if (remaining.length === 0) void loadMore();
   }
 
+  // Pull to refresh (task 48 step 2): the first page again, which replaces whatever was scrolled to.
+  const { refreshing, onRefresh } = usePullToRefresh(load);
+
   const error = actionError ?? loadError;
 
-  return { rows, cursor, loadError, unblocking, loadingMore, error, loadMore, unblock };
+  return { rows, cursor, loadError, unblocking, loadingMore, error, loadMore, unblock, refreshing, onRefresh };
 }

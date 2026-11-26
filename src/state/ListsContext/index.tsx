@@ -13,6 +13,7 @@ import { useBlockedWrites } from '../useBlockedWrites';
 import { useHydration } from '../useHydration';
 import { useListWrites } from '../useListWrites';
 import { useOutbox } from '../useOutbox';
+import { useReloadAll } from '../useReloadAll';
 import { usePaging } from '../usePaging';
 import { ListsContext } from './context';
 import type { Nudge, Props } from './types';
@@ -205,25 +206,14 @@ export function ListsProvider({ userId, onSessionRevoked, children }: Props) {
     }
   }, [userId, status, pending, state.lists, state.listCursors, state.listCounts]);
 
-  /**
-   * Coming back to the app: send whatever is queued, then re-read.
-   *
-   * Backoff is a floor, not a schedule — when the OS says the app is in front, or the browser says
-   * the network is back, there is no reason to keep waiting. The re-read is new with sharing: the
-   * fetch used to happen only on mount, which was fine while you were the only writer, but a list
-   * somebody else changed an hour ago would stay stale until a cold start and read as sharing being
-   * broken. `refresh` is the guarded one, so it stands down if the flush it just ran is still going.
-   */
+  // What coming back to the app does, and a pull to refresh too (task 48 step 2): send whatever is
+  // queued, then re-read. See `useReloadAll` for why.
+  const reloadAll = useReloadAll({ retry, attempt, flush, refresh });
+
+  /** Coming back to the app: `reloadAll`, its error ignored — nobody asked for this read. */
   useEffect(() => {
     const resume = () => {
-      if (retry.current) clearTimeout(retry.current);
-      retry.current = null;
-      attempt.current = 0;
-
-      void (async () => {
-        await flush();
-        await refresh();
-      })();
+      void reloadAll();
     };
 
     if (Platform.OS === 'web') {
@@ -245,7 +235,7 @@ export function ListsProvider({ userId, onSessionRevoked, children }: Props) {
       if (next === 'active') resume();
     });
     return () => subscription.remove();
-  }, [flush, refresh]);
+  }, [reloadAll]);
 
   /**
    * Somebody else's change, as it happens, instead of whenever this app next comes to the front.
@@ -296,6 +286,7 @@ export function ListsProvider({ userId, onSessionRevoked, children }: Props) {
       restoreBlocked,
       discardBlocked,
       refresh,
+      reloadAll,
       loadMore,
       loadListItems,
       loadMoreLists,
@@ -325,6 +316,7 @@ export function ListsProvider({ userId, onSessionRevoked, children }: Props) {
       restoreBlocked,
       discardBlocked,
       refresh,
+      reloadAll,
       loadMore,
       loadListItems,
       loadMoreLists,

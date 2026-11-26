@@ -79,7 +79,7 @@ function serveLists(lists: List[], next: { live?: Cursor; bin?: BinCursor } = {}
 }
 
 async function renderScreen() {
-  const navigation = { navigate: jest.fn(), setOptions: jest.fn() };
+  const navigation = { navigate: jest.fn(), setOptions: jest.fn(), addListener: jest.fn((_event: string, _listener: () => void) => () => {}) };
 
   await render(
     <Providers>
@@ -159,7 +159,7 @@ it('shows a spinner instead of the empty state while loading', async () => {
 
   await render(
     <Providers>
-      <ListsScreen {...({ navigation: { navigate: jest.fn() }, route: { params: undefined } } as unknown as ListsScreenProps)} />
+      <ListsScreen {...({ navigation: { navigate: jest.fn(), addListener: jest.fn(() => () => {}) }, route: { params: undefined } } as unknown as ListsScreenProps)} />
     </Providers>
   );
 
@@ -340,7 +340,7 @@ describe('the AI assistant', () => {
 
   it('opens on the bin when the route asks for it, and follows a later change of it', async () => {
     withBin();
-    const navigation = { navigate: jest.fn(), setOptions: jest.fn() };
+    const navigation = { navigate: jest.fn(), setOptions: jest.fn(), addListener: jest.fn(() => () => {}) };
     const at = (params: { showDeleted?: boolean } | undefined) => (
       <Providers>
         <ListsScreen {...({ navigation, route: { params } } as unknown as ListsScreenProps)} />
@@ -597,7 +597,7 @@ describe('at a list limit', () => {
   /** `renderScreen` waits for the Create bar, which is exactly what may not be there. */
   async function renderAtCounts(owned: number, total: number) {
     serveCounts(owned, total);
-    const navigation = { navigate: jest.fn(), setOptions: jest.fn() };
+    const navigation = { navigate: jest.fn(), setOptions: jest.fn(), addListener: jest.fn(() => () => {}) };
     await render(
       <Providers>
         <ListsScreen {...({ navigation, route: { params: undefined } } as unknown as ListsScreenProps)} />
@@ -728,7 +728,7 @@ describe('search and sort', () => {
 
     await render(
       <Providers>
-        <ListsScreen {...({ navigation: { navigate: jest.fn() }, route: { params: undefined } } as unknown as ListsScreenProps)} />
+        <ListsScreen {...({ navigation: { navigate: jest.fn(), addListener: jest.fn(() => () => {}) }, route: { params: undefined } } as unknown as ListsScreenProps)} />
       </Providers>
     );
 
@@ -1009,5 +1009,132 @@ describe('search and sort', () => {
 
     expect(screen.getByLabelText('New list name')).toBeOnTheScreen();
     expect(drawn()).toEqual(['Groceries', 'Big grocery run']);
+  });
+});
+
+/**
+ * Task 48 step 2: pulling the list down re-reads everything, as coming back to the app does.
+ *
+ * The jest mock of `RefreshControl` renders a host with no props, so `fireEvent(view, 'refresh')` on the
+ * scroll view finds no handler. The pull fires on that host instead — RNTL finds `onRefresh` on the
+ * component that rendered it — and `refreshing` is read off the control the screen handed its list.
+ */
+describe('pull to refresh', () => {
+  const GROCERIES: List = { id: 'l1', name: 'Groceries', role: 'owner', deletedAt: null, joinedAt: null, itemsLoaded: false, items: [], nextLive: null, nextBin: null };
+
+  // The suite keeps its mocks' calls from test to test; these tests count reads.
+  beforeEach(() => {
+    jest.mocked(fetchLists).mockClear();
+  });
+
+  /** The list's scroll view, reached from the screen's title. */
+  function scrollView() {
+    let node: ReturnType<typeof screen.getByRole> | null = screen.getByRole('header', { name: 'My Lists' });
+    while (node && !node.props.refreshControl) node = node.parent;
+    if (!node) throw new Error('no scroll view holds a refresh control');
+    return node;
+  }
+
+  /**
+   * Starts a pull, inside `act`. RNTL's `fireEvent` resolves to what the handler returned — here, once
+   * the pull's read has — so the function this returns lets a held read go (`release`) and waits for
+   * the pull to end, in one `act`: what follows the read renders only inside one.
+   */
+  async function pull() {
+    const control = scrollView().children.find((child) => typeof child !== 'string' && child.type === 'RCTRefreshControl');
+    let handled: Promise<unknown> = Promise.resolve();
+    await act(async () => {
+      handled = fireEvent(control as ReturnType<typeof screen.getByRole>, 'refresh');
+    });
+    return (release: () => void = () => {}) =>
+      act(async () => {
+        release();
+        await handled;
+      });
+  }
+
+  function refreshing(): boolean {
+    return scrollView().props.refreshControl.props.refreshing;
+  }
+
+  /** How many times the lists were read from the top: once per full re-read. */
+  function fullReads() {
+    return jest.mocked(fetchLists).mock.calls.filter(([stream, after]) => stream === 'live' && after === null).length;
+  }
+
+  /** Every read of the lists from here waits for the function returned: lists, or `null` to fail. */
+  function holdTheReads() {
+    let answer = (_lists: List[] | null) => {};
+    const held = new Promise<List[] | null>((resolve) => {
+      answer = resolve;
+    });
+    jest.mocked(fetchLists).mockImplementation(async (stream) => {
+      const lists = await held;
+      return lists
+        ? { lists: lists.filter((list) => (list.deletedAt === null) === (stream === 'live')), next: null, error: null }
+        : { lists: null, next: null, error: 'Failed to fetch' };
+    });
+    return answer;
+  }
+
+  it('re-reads the lists, spinning until the read settles', async () => {
+    await renderScreen();
+    expect(fullReads()).toBe(1);
+    const answer = holdTheReads();
+
+    const finish = await pull();
+
+    await waitFor(() => expect(fullReads()).toBe(2));
+    expect(refreshing()).toBe(true);
+
+    await finish(() => answer([GROCERIES]));
+
+    expect(refreshing()).toBe(false);
+    expect(screen.getByText('Groceries')).toBeOnTheScreen();
+  });
+
+  it('starts nothing on a second pull while the first is running', async () => {
+    await renderScreen();
+    const answer = holdTheReads();
+
+    const finishFirst = await pull();
+    await waitFor(() => expect(fullReads()).toBe(2));
+    const finishSecond = await pull();
+    await finishSecond();
+
+    expect(fullReads()).toBe(2);
+    expect(refreshing()).toBe(true);
+
+    await finishFirst(() => answer([]));
+    expect(refreshing()).toBe(false);
+    expect(fullReads()).toBe(2);
+  });
+
+  it('says so when the read fails, until a read lands', async () => {
+    await renderScreen();
+    const fail = holdTheReads();
+
+    await (await pull())(() => fail(null));
+
+    expect(screen.getByText('Failed to fetch')).toBeOnTheScreen();
+    expect(refreshing()).toBe(false);
+
+    const answer = holdTheReads();
+    await (await pull())(() => answer([]));
+
+    expect(screen.queryByText('Failed to fetch')).not.toBeOnTheScreen();
+  });
+
+  it('takes the failure away on leaving the screen', async () => {
+    const { navigation } = await renderScreen();
+    const fail = holdTheReads();
+
+    await (await pull())(() => fail(null));
+    expect(screen.getByText('Failed to fetch')).toBeOnTheScreen();
+
+    const blur = navigation.addListener.mock.calls.find(([event]) => event === 'blur')?.[1] as () => void;
+    await act(async () => blur());
+
+    expect(screen.queryByText('Failed to fetch')).not.toBeOnTheScreen();
   });
 });

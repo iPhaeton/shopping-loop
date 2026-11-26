@@ -365,3 +365,125 @@ describe('the floating chat button', () => {
     expect(screen.queryByRole('button', { name: 'AI assistant' })).toBeNull();
   });
 });
+
+/**
+ * Task 48 step 2: pulling the list down loads the first page again, replacing whatever was scrolled to.
+ *
+ * The jest mock of `RefreshControl` renders a host with no props, so `fireEvent(view, 'refresh')` on the
+ * scroll view finds no handler. The pull fires on that host instead — RNTL finds `onRefresh` on the
+ * component that rendered it — and `refreshing` is read off the control the screen handed its list.
+ */
+describe('pull to refresh', () => {
+  /** The list's scroll view, reached from the screen's title. */
+  function scrollView() {
+    let node: ReturnType<typeof screen.getByRole> | null = screen.getByRole('header', { name: 'Blocked people' });
+    while (node && !node.props.refreshControl) node = node.parent;
+    if (!node) throw new Error('no scroll view holds a refresh control');
+    return node;
+  }
+
+  /**
+   * Starts a pull, inside `act`. RNTL's `fireEvent` resolves to what the handler returned — here, once
+   * the pull's read has — so the function this returns lets a held read go (`release`) and waits for
+   * the pull to end, in one `act`: what follows the read renders only inside one.
+   */
+  async function pull() {
+    const control = scrollView().children.find((child) => typeof child !== 'string' && child.type === 'RCTRefreshControl');
+    let handled: Promise<unknown> = Promise.resolve();
+    await act(async () => {
+      handled = fireEvent(control as ReturnType<typeof screen.getByRole>, 'refresh');
+    });
+    return (release: () => void = () => {}) =>
+      act(async () => {
+        release();
+        await handled;
+      });
+  }
+
+  function refreshing(): boolean {
+    return scrollView().props.refreshControl.props.refreshing;
+  }
+
+  /** The next read waits for the function returned: the server's page, or a failure for want of a connection. */
+  function holdTheNextRead() {
+    const answer = deferred<boolean>();
+    jest.mocked(fetchBlockedUsers).mockImplementationOnce(async ({ before, limit }) =>
+      (await answer.promise)
+        ? { blocked: null, cursor: null, error: 'Failed to fetch', retryable: true }
+        : page(before, limit)
+    );
+    return { land: () => answer.resolve(false), fail: () => answer.resolve(true) };
+  }
+
+  it('loads the first page again, spinning until it settles', async () => {
+    server = people(5);
+    await renderScreen();
+    await scrollToEnd();
+    expect(screen.getByText('Person 5')).toBeOnTheScreen();
+    const read = holdTheNextRead();
+
+    const finish = await pull();
+
+    expect(jest.mocked(fetchBlockedUsers).mock.lastCall?.[0]).toEqual({ limit: 3 });
+    expect(refreshing()).toBe(true);
+
+    server = server.filter((row) => row.name !== 'Person 2');
+    await finish(read.land);
+
+    expect(refreshing()).toBe(false);
+    expect(screen.queryByText('Person 2')).not.toBeOnTheScreen();
+    expect(screen.getByText('Person 4')).toBeOnTheScreen();
+    // The pages scrolled to are gone with the cursor that reached them.
+    expect(screen.queryByText('Person 5')).not.toBeOnTheScreen();
+  });
+
+  it('starts nothing on a second pull while the first is running', async () => {
+    server = people(2);
+    await renderScreen();
+    const reads = jest.mocked(fetchBlockedUsers).mock.calls.length;
+    const read = holdTheNextRead();
+
+    const finishFirst = await pull();
+    const finishSecond = await pull();
+    await finishSecond();
+
+    expect(fetchBlockedUsers).toHaveBeenCalledTimes(reads + 1);
+    expect(refreshing()).toBe(true);
+
+    await finishFirst(read.land);
+    expect(refreshing()).toBe(false);
+    expect(fetchBlockedUsers).toHaveBeenCalledTimes(reads + 1);
+  });
+
+  it('says so when the read fails over people on screen, until a load lands', async () => {
+    server = people(2);
+    await renderScreen();
+
+    const failing = holdTheNextRead();
+    await (await pull())(failing.fail);
+
+    expect(screen.getByText(OFFLINE_LOAD)).toBeOnTheScreen();
+    expect(screen.getByText('Person 2')).toBeOnTheScreen();
+    expect(refreshing()).toBe(false);
+
+    const landing = holdTheNextRead();
+    await (await pull())(landing.land);
+
+    expect(screen.queryByText(OFFLINE_LOAD)).not.toBeOnTheScreen();
+  });
+
+  /** A page asked from the old cursor continues nothing once a pull has replaced the rows. */
+  it('drops a page still on its way when the pull lands first', async () => {
+    server = people(5);
+    await renderScreen();
+    const late = deferred<ReturnType<typeof page>>();
+    jest.mocked(fetchBlockedUsers).mockImplementationOnce(() => late.promise);
+    await scrollToEnd();
+
+    await (await pull())();
+    await act(async () => late.resolve(page({ blockedAt: people(5)[2].blockedAt, userId: 'p03' }, 3)));
+
+    expect(screen.getByText('Person 3')).toBeOnTheScreen();
+    expect(screen.queryByText('Person 4')).not.toBeOnTheScreen();
+  });
+});
