@@ -47,22 +47,25 @@ D6: notes come only on demand, so no other tool's result grows by a note's text.
   contains a text, in one list or in every live list the caller is on.
   - **Input:**
     - `listId`: a list handle, or `null` for all of the caller's lists;
-    - `query`: 3 to 100 characters. 3 is the trigram floor, refused below it as `invalid_input`,
-      never sent;
+    - `query`: 3 to 100 characters, `find_items_by_note`'s own limits (D11). Outside them it is
+      refused as `invalid_input`, never sent;
     - `after`: a page handle, as `list_items` takes.
 
     The query is swapped like `list_items`' (`QUERY_HOLDS_HANDLES`), so a handle in it stands for
     that row's text.
-  - **The read**, in `tools/db/index.ts`:
-    `from('items').select(ITEM_COLUMNS).not('note', 'is', null).ilike('note', likePattern(query)).is('deleted_at', null)`,
-    plus `.eq('list_id', id)` when a list is given. It is ordered by `(created_at, id)`, keyset
-    paged by an `N` handle, `PAGE` (100) rows a page.
-    - RLS limits it to the caller's lists, as every chat read is limited (the chat runs as the
-      caller).
-    - Items on binned lists are left out: read the live lists through `listsByIds`, rooted at
-      `list_members` ([read-rooted-at-list-members](../../kb/entries/read-rooted-at-list-members.md);
-      never from `lists` directly). That read also names each item's list.
-    - The bin is not searched, as the app's bin never is.
+  - **The read**, in `tools/db/index.ts`, is step 1's function and nothing else:
+    `db.rpc('find_items_by_note', { p_query, p_list_id, p_after_created_at, p_after_id, p_limit: PAGE })`.
+    - `p_query` is the swapped query as typed. Never pass it through `likePattern`: the function
+      escapes it itself.
+    - `p_list_id` is the list's real id, or `null` for all lists.
+    - The cursor comes from an `N` handle, as `list_items` pages.
+    - **Never a PostgREST `ilike` on `items.note`.** Under RLS it reads the whole table on every
+      search across lists ([rls-blocks-like-index-conditions](../../kb/entries/rls-blocks-like-index-conditions.md)).
+    - **The function decides what the caller may see.** It checks membership itself, outside RLS,
+      and leaves out binned items, items on binned lists, and the bin. The tool filters nothing.
+    - **Name each item's list** with one `listsByIds` read of the lists in the page. It is rooted
+      at `list_members` ([read-rooted-at-list-members](../../kb/entries/read-rooted-at-list-members.md);
+      never from `lists` directly).
   - **Output:** `{ items: [{ name, id, list: { name, id }, done, createdAt }], next }`. These are
     handles only, never the note's text, in the two-label shape with the owner's reply sentence.
     The description says it matches letters, ignoring case but not accents, as `list_items`' query
@@ -70,19 +73,8 @@ D6: notes come only on demand, so no other tool's result grows by a note's text.
     model.
   - **No card and no mark.** It is a read. A match is a fact from the database, not a model's
     judgment, so a planted note can only make its own item match.
-  - **Measure it before calling it done.** Seed a local dataset at the scale of task 18's
-    (`ai/tasks/18-share-by-name/seed-1m-users.sql`): about 1M items across many accounts, a fifth
-    of them with notes of realistic length and a few common words.
-    - `explain (analyze, buffers)` the tool's exact query, as an `authenticated` caller with RLS on,
-      in three shapes: one list; all lists for a caller on 5 lists; all lists for a caller on 1,000
-      lists. Use a common word and a rare one each time.
-    - Record the plans and timings in the log, cold and warm, beside the `users` index's figures in
-      [trigram-index-needs-three-characters](../../kb/entries/trigram-index-needs-three-characters.md).
-    - A common word across all users' notes is the plan to watch: the index can find many rows the
-      caller cannot see, which RLS then discards. If any shape nears the 8 s `statement_timeout`,
-      stop and bring the figures to the owner. Do not change the index or the policies unasked.
-    - Delete the seed afterwards, keeping the 44 users and the screenshot accounts
-      ([supabase-local-stack](../../kb/entries/supabase-local-stack.md)).
+  - **Nothing to measure here.** Step 1 times `find_items_by_note` at 1M items, and the tool adds
+    one `listsByIds` read. Do not add an index on `note` unasked (D11).
 - **The quarantined model reads notes.** `ask_quarantined_model` accepts note handles as `rows`, so
   questions about meaning ("which of these notes are about dairy?") work. Rows are rendered as JSON
   lines with a new `kind`.
@@ -139,12 +131,15 @@ launch per yes, on Haiku 5.5 only. Report each run by its `first text` value.
 - `set_item_note` for: applied, `target_deleted`, refused, too long after the swap, blank becoming
   `null`, marks, and the card;
 - the search tool:
-  - one list and all lists;
-  - a 2-character query refused unsent;
-  - paging by its `N` handle;
-  - binned items and items on binned lists left out;
-  - an item on a list the caller has left not found;
-  - no note text in the result;
+  - one list and all lists, calling `find_items_by_note` with the list's real id or `null`;
+  - the query sent as typed after the swap, never escaped by `likePattern`;
+  - a 2- and a 101-character query refused unsent;
+  - paging by its `N` handle, the cursor passed as the function's two halves;
+  - each item's list named from `listsByIds`;
+  - no note text in the result.
+
+  Who can see what, and binned items and lists, are the function's own job. Step 1's psql tests
+  cover them.
 - `ask_quarantined_model` with note rows, and the raised row-text limit for notes only;
 - `list_items`' `hasNote`, present and absent.
 
@@ -172,7 +167,7 @@ what was done. Record the new prompt version.
 |---|---|
 | chat-model-sees-handles-never-text-or-ids | the note handle's letter, swap and budget |
 | chat-quarantined-model-reads-typed-text-the-main-model-never-sees | it reads notes; the row-text limit for notes; word lookups go to the search tool instead |
-| trigram-index-needs-three-characters | the note index's measured plans and timings, and the search tool's 3-character floor |
+| rls-blocks-like-index-conditions | the chat reaches notes by text only through `find_items_by_note`, never a PostgREST `ilike` |
 | chat-marks-make-a-call-wait-for-a-card | `set_item_note`'s marks |
 | chat-confirmation-cards-name-only-what-was-read | the note card |
 | scope-boundaries | the assistant's parity now includes notes |

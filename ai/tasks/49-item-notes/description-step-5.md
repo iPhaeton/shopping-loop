@@ -25,8 +25,8 @@ not the agent.
 
 1. `npx supabase migration list --linked`. If task 48's migration is pending too, `db push` refuses
    files out of order. Push with `--include-all`, which applies the pending files in order.
-2. Push step 1's migration. Read back the column, both checks, `items_note_trgm_idx` and
-   `set_item_note`'s ACL (`db dump --linked`).
+2. Push step 1's migration. Read back the column, both checks, and the ACLs of `set_item_note` and
+   `find_items_by_note` (`db dump --linked`). There is no index on `note` (D11).
 3. Deploy the `chat` function with step 4's tools.
 
 ## 3. Verification on staging

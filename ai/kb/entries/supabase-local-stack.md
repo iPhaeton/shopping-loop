@@ -5,9 +5,9 @@ type: environment
 status: current
 tags: [supabase, auth, environment, verification, docker, cloud]
 sources: [ai/tasks/2/implementation-log-step-2.md, ai/tasks/3/implementation-log-step-1.md, ai/tasks/5-supabase-cloud/implementation-log-step-1.md, ai/tasks/6-custom-smtp/implementation-log-step-1.md, ai/tasks/6-custom-smtp/implementation-log-step-2.md, ai/tasks/7-list-sharing/implementation-log-step-1.md, ai/tasks/8-realtime/implementation-log-step-1.md, ai/tasks/9-deletion/implementation-log-step-1.md, README.md, .env.example, ai/tasks/13-google-sign-in/implementation-log-step-1.md, ai/tasks/13-google-sign-in/implementation-log-step-2.md, ai/tasks/20-ux/implementation-log-step-1.md, ai/tasks/22-sticky-headers/implementation-log-step-1.md, ai/tasks/20-ux/implementation-log-step-5.md, ai/tasks/24-search-and-sort/implementation-log-step-2.md, ai/tasks/24-search-and-sort/implementation-log-step-3.md, a572bd3, ai/tasks/27-sign-in-email/implementation-log-step-1.md, ai/tasks/28-invitations/implementation-log-step-1.md, 47965d5, ai/tasks/28-invitations/implementation-log-step-3.md, 5ab9b85, ai/tasks/29-languages/implementation-log-step-3.md, 2c0d4df, ai/tasks/29-languages/implementation-log-step-6.md, 1b1ded3, ai/tasks/35-testflight-staging/implementation-log-step-1.md, ai/tasks/47-invite-by-email/implementation-log-step-1.md, ai/tasks/47-invite-by-email/implementation-log-step-3.md, ai/tasks/36-ai-chat/implementation-log-step-10.md]
-last_verified: 2026-11-25
+last_verified: 2026-11-27
 verify: grep -q '^EXPO_PUBLIC_SUPABASE_URL_LOCAL=http://127.0.0.1:54321$' .env.example && grep -q '^EXPO_PUBLIC_SUPABASE_URL_CLOUD=https://gvosanjceygakbubjfkv.supabase.co$' .env.example && grep -q '^EXPO_PUBLIC_SUPABASE_ANON_KEY_CLOUD=$' .env.example && ! grep -q 'squnmieznquwjqchhxrc.supabase.co' .env.example && test "$(awk '/^\[/{s=$0} /^project_id = "squnmieznquwjqchhxrc"$/{print s}' supabase/config.toml)" = '[remotes.production]' && test "$(awk '/^\[/{s=$0} /^project_id = "gvosanjceygakbubjfkv"$/{print s}' supabase/config.toml)" = '[remotes.staging]' && grep -qx gvosanjceygakbubjfkv supabase/.temp/project-ref && grep -qE '^\[local_smtp\]' supabase/config.toml && grep -qE '^port = 54324' supabase/config.toml && grep -q 'is already defined and IS NOT overwritten' node_modules/@expo/env/build/index.js && grep -qF "mode !== 'test' && \`.env.local\`, \`.env.\${mode}\`, \`.env\`" node_modules/@expo/env/build/index.js && test "$(awk '/^\[/{s=$0} /^max_frequency = "1s"$/{print s}' supabase/config.toml)" = '[auth.email]'
-related: [edge-functions-local-dev-loop, trigram-index-needs-three-characters, cloud-auth-mail-goes-through-resend, phone-is-the-product, maestro-drives-the-native-ui, otp-email-templates-carry-the-code, supabase-target-picked-at-runtime, supabase-config-push-sends-the-whole-root, supabase-client-module-boundary, native-build-toolchain, list-data-scoped-by-rls, select-policy-gates-update-and-delete, supabase-default-grants-defeat-revokes, realtime-is-a-nudge-to-a-per-user-inbox, deletion-is-a-tombstone, supabase-load-ceilings, agent-shell-has-a-bare-path, invite-opt-out-link-is-signed]
+related: [edge-functions-local-dev-loop, rls-blocks-like-index-conditions, trigram-index-needs-three-characters, cloud-auth-mail-goes-through-resend, phone-is-the-product, maestro-drives-the-native-ui, otp-email-templates-carry-the-code, supabase-target-picked-at-runtime, supabase-config-push-sends-the-whole-root, supabase-client-module-boundary, native-build-toolchain, list-data-scoped-by-rls, select-policy-gates-update-and-delete, supabase-default-grants-defeat-revokes, realtime-is-a-nudge-to-a-per-user-inbox, deletion-is-a-tombstone, supabase-load-ceilings, agent-shell-has-a-bare-path, invite-opt-out-link-is-signed]
 ---
 
 | | where | what reaches it |
@@ -121,6 +121,17 @@ refuses an UPDATE/DELETE by matching zero rows ([select-policy-gates-update-and-
 
 **A definer function's inner plans: `auto_explain`, preloaded locally** (`load` is refused). Set its
 `log_nested_statements`, `log_analyze`, `log_buffers` `on` and `log_level` `notice` in psql; call it.
+Run every `set local auto_explain.*` **before** `set local role authenticated`, or it is refused
+("permission denied to set parameter").
+
+**Cold-cache timings and big seeds** (task 49's bench, [rls-blocks-like-index-conditions](rls-blocks-like-index-conditions.md)).
+`postgres` is no superuser here; `supabase_admin` is (`postgresql://supabase_admin:postgres@127.0.0.1:54322/postgres`).
+`pg_buffercache_evict(bufferid)` (PG 17, `pg_buffercache` 1.5, not installed by default) needs it and
+empties shared buffers without a restart; the Docker VM's page cache drops with `docker run --rm
+--privileged --entrypoint sh <db image> -c 'sync; echo 3 > /proc/sys/vm/drop_caches'`. The VM has 2.4 GB
+RAM; `shared_buffers` and `effective_cache_size` are 128 MB. A seed under `session_replication_role =
+replica` also skips FK cascades, so its cleanup deletes dependents by hand (`keep_last_owner` refuses
+each list's only owner otherwise).
 
 **Verify flows that touch Supabase in the browser**, with `/opt/homebrew/bin/psql` on 54322 (or
 `docker exec -i supabase_db_shopping-list psql -U postgres`; [agent-shell-has-a-bare-path](agent-shell-has-a-bare-path.md)) as the check on what landed; looks are signed off on the simulator ([phone-is-the-product](phone-is-the-product.md)). No
