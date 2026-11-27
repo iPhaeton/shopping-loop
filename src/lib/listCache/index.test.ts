@@ -17,7 +17,7 @@ const GROCERIES: List = {
   deletedAt: null,
   joinedAt: '2026-09-01T09:00:00+00:00',
   itemsLoaded: true,
-  items: [{ id: 'i1', title: 'Milk', doneAt: null, deletedAt: null, createdAt: '2026-09-01T10:00:00Z' }],
+  items: [{ id: 'i1', title: 'Milk', doneAt: null, deletedAt: null, createdAt: '2026-09-01T10:00:00Z', note: null }],
   nextLive: { createdAt: '2026-09-01T10:00:00Z', id: 'i1' },
   nextBin: { deletedAt: '2026-09-10T08:00:00Z', id: 'i7' },
 };
@@ -66,7 +66,7 @@ it('drops a blob from before lists were paged, which has no joinedAt and no list
 it('drops a blob whose list cursors are missing', async () => {
   await AsyncStorage.setItem(
     'lists:u1',
-    JSON.stringify({ v: 8, lists: [GROCERIES], cursors: { live: null }, counts: COUNTS })
+    JSON.stringify({ v: 9, lists: [GROCERIES], cursors: { live: null }, counts: COUNTS })
   );
 
   expect(await readCachedLists('u1')).toBeNull();
@@ -82,7 +82,7 @@ it('drops a blob from before the list limits, which has no counts', async () => 
 it('drops a blob whose counts are missing a number', async () => {
   await AsyncStorage.setItem(
     'lists:u1',
-    JSON.stringify({ v: 8, lists: [GROCERIES], cursors: CURSORS, counts: { owned: 100 } })
+    JSON.stringify({ v: 9, lists: [GROCERIES], cursors: CURSORS, counts: { owned: 100 } })
   );
 
   expect(await readCachedLists('u1')).toBeNull();
@@ -103,6 +103,20 @@ it('drops a blob from before the bin was paged newest deletion first', async () 
       cursors: { live: CURSORS.live, bin: v7Cursor },
       counts: COUNTS,
     })
+  );
+
+  expect(await readCachedLists('u1')).toBeNull();
+});
+
+/**
+ * Task 49: `Item` gained `note`, which a v8 row does not have — and `undefined !== null` would read
+ * as a note that is there.
+ */
+it('drops a blob from before item notes', async () => {
+  const { note: _note, ...v8Item } = GROCERIES.items[0];
+  await AsyncStorage.setItem(
+    'lists:u1',
+    JSON.stringify({ v: 8, lists: [{ ...GROCERIES, items: [v8Item] }], cursors: CURSORS, counts: COUNTS })
   );
 
   expect(await readCachedLists('u1')).toBeNull();

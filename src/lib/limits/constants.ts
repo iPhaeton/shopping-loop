@@ -40,3 +40,12 @@ export const EMAIL_INVITES_CODE = 'IE001';
  * `supabase/functions/chat/tools/tool/constants.ts`), checked once handles are swapped for names.
  */
 export const MAX_NAME_LENGTH = 100;
+
+/**
+ * The longest note under an item's title (task 49, D2), mirrored from `items_note_length` in
+ * `supabase/migrations/20261127000000_item_notes.sql` and kept equal by hand, for `MAX_NAME_LENGTH`'s
+ * reasons: the note field stops here, so a note queued offline is never refused when it syncs. The
+ * database counts code points and `maxLength` UTF-16 units, so the field is never looser than the
+ * database. `ItemRow` is handed it as a prop.
+ */
+export const MAX_NOTE_LENGTH = 1000;

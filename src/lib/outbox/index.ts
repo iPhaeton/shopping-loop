@@ -96,6 +96,9 @@ function supersedes(op: WriteAction, queued: WriteAction): boolean {
     case 'item/renamed':
       return queued.type === 'item/renamed' && queued.itemId === op.itemId;
 
+    case 'item/setNote':
+      return queued.type === 'item/setNote' && queued.itemId === op.itemId;
+
     case 'list/renamed':
       return queued.type === 'list/renamed' && queued.id === op.id;
 
@@ -127,12 +130,13 @@ export function dropDependents(ops: WriteAction[], failed: WriteAction): WriteAc
       });
 
     case 'item/added':
-      // All three of the item's own writes are stranded by a refused insert. Note that this arm is
+      // All four of the item's own writes are stranded by a refused insert. Note that this arm is
       // a filter predicate rather than a `switch`, so nothing here breaks the build when a new item
-      // action appears — it just silently keeps it.
+      // action appears — it just silently keeps it. `item/setNote` (task 49) was added by hand.
       return ops.filter(
         (op) =>
           (op.type !== 'item/renamed' || op.itemId !== failed.id) &&
+          (op.type !== 'item/setNote' || op.itemId !== failed.id) &&
           (op.type !== 'item/setDone' || op.itemId !== failed.id) &&
           (op.type !== 'item/setDeleted' || op.itemId !== failed.id)
       );
@@ -143,6 +147,7 @@ export function dropDependents(ops: WriteAction[], failed: WriteAction): WriteAc
     case 'list/renamed':
     case 'list/setDeleted':
     case 'item/renamed':
+    case 'item/setNote':
     case 'item/setDone':
     case 'item/setDeleted':
       return ops;

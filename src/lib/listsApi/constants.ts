@@ -9,10 +9,19 @@ export const MAX_ROWS = 1000;
 
 /**
  * Rows per page, from a budget of 100 kB per request: 100,000 B ÷ 239 B for the worst realistic
- * row (uuid, three timestamps, a 40-character title, as PostgREST serialises them) is 418, rounded
- * down. Typical rows are ~183 B, so a full page is ~73 kB. The budget assumes titles of ~40
- * characters or fewer — the column has no length check, so this is a promise about how the app is
- * used, not a guarantee the schema enforces. Bounded above by `MAX_ROWS` by construction.
+ * row without a note (uuid, three timestamps, a 40-character title, as PostgREST serialises them)
+ * is 418, rounded down. Bounded above by `MAX_ROWS` by construction.
+ *
+ * **Notes (task 49) count against it.** A row with no note still carries `"note":null`, 12 B. Measured
+ * on local with `json_agg`, as PostgREST serialises a page, over 400 rows of 4- to 28-character titles
+ * a third of them done (task 49 step 3):
+ * - before notes, 65.2 kB (163 B a row); with no note on any row, 70.0 kB;
+ * - realistic, one row in five with a note of about 50 characters: **74.0 kB**, inside the budget;
+ * - every note at the 1,000-character limit (D10's worst case, accepted): 469 kB in Latin script,
+ *   787 kB in Cyrillic, two bytes a letter.
+ *
+ * The budget assumes short titles and short notes. Both are capped (100 and 1,000 characters), but
+ * only realistic use keeps a page near 75 kB, so this is a promise about how the app is used.
  */
 export const PAGE_SIZE = 400;
 
@@ -33,7 +42,7 @@ export const LIST_PAGE_SIZE = 100;
  */
 export const MAX_NUDGED_ITEMS = 50;
 
-export const ITEM_COLUMNS = 'id, title, done_at, deleted_at, created_at';
+export const ITEM_COLUMNS = 'id, title, done_at, deleted_at, created_at, note';
 
 /**
  * Both list reads select this. `created_at` is the membership's — when you joined the list — and

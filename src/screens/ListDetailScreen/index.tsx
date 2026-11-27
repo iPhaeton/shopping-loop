@@ -23,7 +23,7 @@ import { ShowDeletedToggle } from '../../components/ShowDeletedToggle';
 import { SkyFill } from '../../components/SkyFill';
 import { SortButtons } from '../../components/SortButtons';
 import { SyncBanner } from '../../components/SyncBanner';
-import { MAX_NAME_LENGTH } from '../../lib/limits/constants';
+import { MAX_NAME_LENGTH, MAX_NOTE_LENGTH } from '../../lib/limits/constants';
 import { coverageLine, noMatchesHint, noMatchesTitle, searchSummary } from '../../lib/searchCopy';
 import { chatAvailable } from '../../lib/supabaseTarget';
 import type { ListDetailScreenProps } from '../../navigation/types';
@@ -83,6 +83,12 @@ export function ListDetailScreen({ navigation, route }: ListDetailScreenProps) {
     toggle,
     rename,
     setDeleted,
+    setNote,
+    expandedOf,
+    toggleNote,
+    editingChanged,
+    listRef,
+    measureHeader,
     pinned,
     switchMode,
     submitRename,
@@ -95,9 +101,13 @@ export function ListDetailScreen({ navigation, route }: ListDetailScreenProps) {
   const row = {
     editable,
     onToggle: toggle,
+    onToggleNote: toggleNote,
     onRename: editable ? rename : undefined,
+    onSetNote: editable ? setNote : undefined,
     onSetDeleted: editable ? setDeleted : undefined,
+    onEditing: editingChanged,
     titleMaxLength: MAX_NAME_LENGTH,
+    noteMaxLength: MAX_NOTE_LENGTH,
   };
 
   // Live mode only, once the rows are in, and only where there is a create mode to switch to — so
@@ -204,7 +214,7 @@ export function ListDetailScreen({ navigation, route }: ListDetailScreenProps) {
   // `styles.header` fills whatever those two leave uncovered: on Android, a pixel row where they
   // meet, which without it shows the band color behind the list as a light line.
   const header = (
-    <View style={styles.header}>
+    <View style={styles.header} onLayout={measureHeader}>
       <View
         style={styles.overscrollSky}
         pointerEvents="none"
@@ -402,9 +412,14 @@ export function ListDetailScreen({ navigation, route }: ListDetailScreenProps) {
         style={styles.body}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <FlatList
+          ref={listRef}
           data={visible}
+          // Which notes are unfolded: rows re-render on a fold, and `ItemRow`'s `memo` keeps it to one.
+          extraData={expandedOf}
           keyExtractor={(item) => item.id}
-          renderItem={({ item, index }) => <ItemRow item={item} index={index} {...row} />}
+          renderItem={({ item, index }) => <ItemRow item={item} index={index} expanded={expandedOf(item.id)} {...row} />}
+          // The edited row is always laid out (it was just tapped), so this is only a guard.
+          onScrollToIndexFailed={() => {}}
           ListHeaderComponent={header}
           // With a `ListHeaderComponent`, index 0 is the header itself.
           stickyHeaderIndices={[0]}

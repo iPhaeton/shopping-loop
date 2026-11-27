@@ -60,6 +60,8 @@ export type ListsContextValue = {
   renameList: (listId: string, name: string) => void;
   addItem: (listId: string, title: string) => void;
   renameItem: (listId: string, itemId: string, title: string) => void;
+  /** The note under an item's title; blank or `null` clears it. */
+  setItemNote: (listId: string, itemId: string, note: string | null) => void;
   toggleItem: (listId: string, itemId: string) => void;
   setListDeleted: (listId: string, deleted: boolean) => void;
   setItemDeleted: (listId: string, itemId: string, deleted: boolean) => void;

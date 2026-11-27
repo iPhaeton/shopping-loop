@@ -3,7 +3,9 @@ export type IconProps = {
   size?: number;
 };
 
-export type ChevronIconProps = IconProps & { direction?: 'right' | 'left' };
+export type ChevronDirection = 'right' | 'left' | 'down' | 'up';
+
+export type ChevronIconProps = IconProps & { direction?: ChevronDirection };
 
 export type CloudPuffProps = { color: string; width?: number; height?: number };
 

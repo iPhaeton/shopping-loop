@@ -9,6 +9,7 @@ import {
   DATABASE_MESSAGES,
   EDGE_FUNCTION_CODES,
   NOT_DISPLAYED,
+  SESSION_REVOKED_MESSAGE,
 } from './constants';
 import { chatMessage, recognise, serverMessage } from './index';
 import type { ServerFailure } from './types';
@@ -149,8 +150,12 @@ describe('the Edge Functions', () => {
     for (const failure of mapped) expect(recognise(failure)).toBe(failure.message);
   });
 
+  // Against the signed-out entry alone: the never-shown list also holds `find_items_by_note`'s
+  // floors (task 49), which no Edge Function answers with.
   it('answers a revoked session in the words that are never shown', () => {
-    expect(keys(revoked)).toEqual(keys(notDisplayed));
+    const signedOut = notDisplayed.filter(({ message }) => message === SESSION_REVOKED_MESSAGE);
+    expect(signedOut).toHaveLength(1);
+    expect(keys(revoked)).toEqual(keys(signedOut));
   });
 });
 

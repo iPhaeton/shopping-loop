@@ -39,5 +39,10 @@
  * so its cursors — `cursors.bin`, and every list's `nextBin` — are `(deletedAt, id)` positions. A v7
  * blob holds `(createdAt, id)` ones, which the new read would take as a place in the wrong order and
  * page from there. `outbox.ts` stays at `1`: no queued action changed shape.
+ *
+ * **`9` since item notes (task 49).** `Item` gained `note`, which a v8 blob rehydrates as `undefined`
+ * — and `undefined !== null` reads as "has a note", so a row would carry a note block with nothing
+ * in it, and an editor opened on it would see a change that is not there. `outbox.ts` stays at `1`:
+ * `item/setNote` is a new action, and every queued v1 op still replays as it was.
  */
-export const VERSION = 8;
+export const VERSION = 9;

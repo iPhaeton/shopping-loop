@@ -185,6 +185,41 @@ it('leaves the queue alone when an item rename is refused', () => {
   expect(dropDependents([ADD_MILK, TICK_MILK], RENAME_MILK)).toEqual([ADD_MILK, TICK_MILK]);
 });
 
+// --- An item's note (task 49) --------------------------------------------------------------------
+
+const NOTE_MILK: WriteAction = { type: 'item/setNote', listId: 'l1', itemId: 'i1', note: 'Semi-skimmed' };
+
+/** The note the row should have, absolute: five edits on a train are one request. */
+it('replaces a queued note of the same item, where it stands', () => {
+  const clear: WriteAction = { ...NOTE_MILK, note: null };
+
+  expect(enqueue([NOTE_MILK, TICK_MILK], clear)).toEqual([clear, TICK_MILK]);
+});
+
+it('does not coalesce notes of different items, or a note with a rename', () => {
+  const noteBread: WriteAction = { ...NOTE_MILK, itemId: 'i2' };
+
+  expect(enqueue([NOTE_MILK], noteBread)).toEqual([NOTE_MILK, noteBread]);
+  expect(enqueue([RENAME_MILK], NOTE_MILK)).toEqual([RENAME_MILK, NOTE_MILK]);
+});
+
+/** The clause in `dropDependents`' filter predicate that a missing case would not break the build for. */
+it('drops a queued note of an item that was never inserted', () => {
+  const noteOther: WriteAction = { ...NOTE_MILK, itemId: 'i2' };
+
+  expect(dropDependents([NOTE_MILK, noteOther], ADD_MILK)).toEqual([noteOther]);
+});
+
+it('drops a queued note when the list itself was refused', () => {
+  const noteNails: WriteAction = { ...NOTE_MILK, listId: 'l2', itemId: 'i2' };
+
+  expect(dropDependents([NOTE_MILK, noteNails], CREATE_GROCERIES)).toEqual([noteNails]);
+});
+
+it('leaves the queue alone when a note is refused', () => {
+  expect(dropDependents([ADD_MILK, TICK_MILK], NOTE_MILK)).toEqual([ADD_MILK, TICK_MILK]);
+});
+
 /**
  * Unsent writes are the promise this feature makes. A blob that cannot be replayed is not something
  * to overwrite quietly — it is the user's data in a shape we failed to read.

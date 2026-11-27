@@ -206,7 +206,7 @@ describe('the quarantined model’s re-reads have no twin, and keep the rooting'
   it('reads items by id rooted at items', async () => {
     expect(await chatCalls((d) => db.itemsByIds(d, [ITEM]))).toEqual([
       ['from', ['items']],
-      ['select', ['id, title, done_at, deleted_at, created_at']],
+      ['select', ['id, title, done_at, deleted_at, created_at, note']],
       ['in', ['id', [ITEM]]],
     ]);
   });

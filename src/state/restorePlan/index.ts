@@ -66,6 +66,7 @@ export function listIdOf(op: WriteAction): string {
 
     case 'item/added':
     case 'item/renamed':
+    case 'item/setNote':
     case 'item/setDone':
     case 'item/setDeleted':
       return op.listId;
@@ -83,6 +84,7 @@ export function itemIdOf(op: WriteAction): string | null {
       return op.id;
 
     case 'item/renamed':
+    case 'item/setNote':
     case 'item/setDone':
     case 'item/setDeleted':
       return op.itemId;

@@ -139,8 +139,16 @@ export function ListsProvider({ userId, onSessionRevoked, children }: Props) {
     flushRef.current = flush;
   }, [flush]);
 
-  const { createList, renameList, addItem, renameItem, toggleItem, setListDeleted, setItemDeleted } =
-    useListWrites({ lists: state.lists, dispatch, enqueueOp, setError });
+  const {
+    createList,
+    renameList,
+    addItem,
+    renameItem,
+    setItemNote,
+    toggleItem,
+    setListDeleted,
+    setItemDeleted,
+  } = useListWrites({ lists: state.lists, dispatch, enqueueOp, setError });
 
   const { restoreBlocked, discardBlocked } = useBlockedWrites({
     blocked,
@@ -280,6 +288,7 @@ export function ListsProvider({ userId, onSessionRevoked, children }: Props) {
       renameList,
       addItem,
       renameItem,
+      setItemNote,
       toggleItem,
       setListDeleted,
       setItemDeleted,
@@ -310,6 +319,7 @@ export function ListsProvider({ userId, onSessionRevoked, children }: Props) {
       renameList,
       addItem,
       renameItem,
+      setItemNote,
       toggleItem,
       setListDeleted,
       setItemDeleted,

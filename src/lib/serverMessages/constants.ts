@@ -26,6 +26,13 @@ export const NOT_DISPLAYED: Record<string, Record<string, string>> = {
     [SESSION_REVOKED_MESSAGE]:
       'Sends this device to Sign in: `resultFor` reads it raw as `sessionRevoked`, and every caller redirects.',
   },
+  // `find_items_by_note`'s floors (task 49 step 1). The app never calls it: only the assistant's note
+  // search does (step 4), and its tool refuses these before sending.
+  '22023': {
+    'search text must be 3 to 100 characters': 'Raised only by `find_items_by_note`, which the app never calls.',
+    'limit must be between 1 and 100': 'Raised only by `find_items_by_note`, which the app never calls.',
+    'a cursor needs both its created_at and its id': 'Raised only by `find_items_by_note`, which the app never calls.',
+  },
 };
 
 /**

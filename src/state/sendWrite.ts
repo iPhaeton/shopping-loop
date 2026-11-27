@@ -5,6 +5,7 @@ import {
   renameList as renameListRequest,
   setItemDeleted as setItemDeletedRequest,
   setItemDone,
+  setItemNote as setItemNoteRequest,
   setListDeleted as setListDeletedRequest,
 } from '../lib/listsApi';
 import type { Result } from '../lib/listsApi/types';
@@ -31,6 +32,10 @@ export function sendWrite(op: WriteAction): Promise<Result> {
 
     case 'item/renamed':
       return renameItemRequest(op.itemId, op.title);
+
+    // The note the row should have, `null` for none: absolute, like a rename.
+    case 'item/setNote':
+      return setItemNoteRequest(op.itemId, op.note);
 
     case 'item/setDone':
       return setItemDone(op.itemId, op.doneAt !== null);

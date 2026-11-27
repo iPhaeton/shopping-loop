@@ -11,8 +11,10 @@ import {
   renameItem,
   renameList,
   setItemDeleted,
+  setItemNote,
   setListDeleted,
 } from '../../lib/listsApi';
+import { MAX_NOTE_LENGTH } from '../../lib/limits/constants';
 import { subscribeToChanges } from '../../lib/listsChannel';
 import type { ListDetailScreenProps } from '../../navigation/types';
 import type { Item, List, Role } from '../../state/types';
@@ -34,6 +36,7 @@ jest.mock('../../lib/listsApi', () => ({
   insertList: jest.fn(async () => ({ error: null, verdict: 'ok' })),
   addItem: jest.fn(async () => ({ error: null, verdict: 'ok' })),
   renameItem: jest.fn(async () => ({ error: null, verdict: 'ok' })),
+  setItemNote: jest.fn(async () => ({ error: null, verdict: 'ok' })),
   setItemDone: jest.fn(async () => ({ error: null, verdict: 'ok' })),
   renameList: jest.fn(async () => ({ error: null, verdict: 'ok' })),
   setListDeleted: jest.fn(async () => ({ error: null, verdict: 'ok' })),
@@ -126,7 +129,7 @@ const SHARED: List = {
   deletedAt: null,
   joinedAt: null,
   itemsLoaded: true,
-  items: [{ id: 'i1', title: 'Milk', doneAt: null, deletedAt: null, createdAt: null }],
+  items: [{ id: 'i1', title: 'Milk', doneAt: null, deletedAt: null, createdAt: null, note: null }],
   nextLive: null,
   nextBin: null,
 };
@@ -373,7 +376,7 @@ describe('loading a list on entry', () => {
 
     await act(async () =>
       settleLive({
-        items: [{ id: 'i1', title: 'Milk', doneAt: null, deletedAt: null, createdAt: '2026-09-01T10:00:00Z' }],
+        items: [{ id: 'i1', title: 'Milk', doneAt: null, deletedAt: null, createdAt: '2026-09-01T10:00:00Z', note: null }],
         next: null,
         error: null,
       })
@@ -446,7 +449,7 @@ describe('a reader', () => {
   it('gets no way to rename an item', async () => {
     await renderAs('reader');
 
-    expect(screen.queryByLabelText('Rename Milk')).not.toBeOnTheScreen();
+    expect(screen.queryByLabelText('Edit Milk')).not.toBeOnTheScreen();
   });
 
   /**
@@ -487,7 +490,7 @@ describe('a writer', () => {
   it('renames an item from its row', async () => {
     await renderAs('writer');
 
-    await fireEvent.press(screen.getByLabelText('Rename Milk'));
+    await fireEvent.press(screen.getByLabelText('Edit Milk'));
 
     expect(screen.getByLabelText('Item name')).toHaveDisplayValue('Milk');
     expect(screen.queryByLabelText('Milk')).not.toBeOnTheScreen();
@@ -503,7 +506,7 @@ describe('a writer', () => {
   it("stops the item's new title at the database's 100 characters", async () => {
     await renderAs('writer');
 
-    await fireEvent.press(screen.getByLabelText('Rename Milk'));
+    await fireEvent.press(screen.getByLabelText('Edit Milk'));
 
     expect(screen.getByLabelText('Item name')).toHaveProp('maxLength', 100);
   });
@@ -511,7 +514,7 @@ describe('a writer', () => {
   it('saves from the keyboard too', async () => {
     await renderAs('writer');
 
-    await fireEvent.press(screen.getByLabelText('Rename Milk'));
+    await fireEvent.press(screen.getByLabelText('Edit Milk'));
     await fireEvent.changeText(screen.getByLabelText('Item name'), 'Oat milk');
     await fireEvent(screen.getByLabelText('Item name'), 'submitEditing');
 
@@ -522,7 +525,7 @@ describe('a writer', () => {
   it('closes the editor again without renaming anything', async () => {
     await renderAs('writer');
 
-    await fireEvent.press(screen.getByLabelText('Rename Milk'));
+    await fireEvent.press(screen.getByLabelText('Edit Milk'));
     await fireEvent.changeText(screen.getByLabelText('Item name'), 'Oat milk');
     await fireEvent.press(screen.getByLabelText('Cancel'));
 
@@ -534,7 +537,7 @@ describe('a writer', () => {
   it('will not save a blank title', async () => {
     await renderAs('writer');
 
-    await fireEvent.press(screen.getByLabelText('Rename Milk'));
+    await fireEvent.press(screen.getByLabelText('Edit Milk'));
     await fireEvent.changeText(screen.getByLabelText('Item name'), '   ');
 
     expect(screen.getByLabelText('Save')).toBeDisabled();
@@ -548,7 +551,7 @@ describe('a writer', () => {
   it('sends nothing when the title is saved unchanged', async () => {
     await renderAs('writer');
 
-    await fireEvent.press(screen.getByLabelText('Rename Milk'));
+    await fireEvent.press(screen.getByLabelText('Edit Milk'));
     await fireEvent.press(screen.getByLabelText('Save'));
 
     expect(screen.getByLabelText('Milk')).toBeOnTheScreen();
@@ -632,8 +635,8 @@ async function renderWithBin(role: Role = 'owner') {
         ...SHARED,
         role,
         items: [
-          { id: 'i1', title: 'Milk', doneAt: null, deletedAt: null, createdAt: null },
-          { id: 'i2', title: 'Bread', doneAt: null, deletedAt: BINNED_AT, createdAt: null },
+          { id: 'i1', title: 'Milk', doneAt: null, deletedAt: null, createdAt: null, note: null },
+          { id: 'i2', title: 'Bread', doneAt: null, deletedAt: BINNED_AT, createdAt: null, note: null },
         ],
       },
     ]);
@@ -804,7 +807,7 @@ it('offers a deleted item no rename, only a restore', async () => {
   await renderWithBin('writer');
   await fireEvent.press(screen.getByLabelText('Show deleted'));
 
-  expect(screen.queryByLabelText('Rename Bread')).not.toBeOnTheScreen();
+  expect(screen.queryByLabelText('Edit Bread')).not.toBeOnTheScreen();
   expect(screen.getByLabelText('Restore Bread')).toBeOnTheScreen();
 });
 
@@ -817,7 +820,7 @@ it('says the list is empty when every live item has been deleted', async () => {
       {
         ...SHARED,
         role: 'owner',
-        items: [{ id: 'i1', title: 'Milk', doneAt: null, deletedAt: BINNED_AT, createdAt: null }],
+        items: [{ id: 'i1', title: 'Milk', doneAt: null, deletedAt: BINNED_AT, createdAt: null, note: null }],
       },
     ]);
 
@@ -849,7 +852,7 @@ describe('a list opened from the bin', () => {
 
     expect(screen.queryByLabelText('Add an item')).not.toBeOnTheScreen();
     expect(screen.queryByLabelText('Rename list')).not.toBeOnTheScreen();
-    expect(screen.queryByLabelText('Rename Milk')).not.toBeOnTheScreen();
+    expect(screen.queryByLabelText('Edit Milk')).not.toBeOnTheScreen();
     expect(screen.queryByLabelText('Delete Milk')).not.toBeOnTheScreen();
   });
 
@@ -894,6 +897,7 @@ const row = (id: string, title: string, n: number, deletedAt: string | null = nu
   doneAt: null,
   deletedAt,
   createdAt: T(n),
+  note: null,
 });
 const AFTER_BREAD = { createdAt: T(2), id: 'i2' };
 /** The bin pages newest deletion first: Old jam (deleted at 21) above Jam (at 20), so Jam is last. */
@@ -1057,6 +1061,7 @@ describe('search and sort', () => {
     doneAt: done ? '2026-09-02T00:00:00+00:00' : null,
     deletedAt: null,
     createdAt: at(n),
+    note: null,
   });
   /** Five live rows in the order they were added; two of them done. */
   const ITEMS = [
@@ -1545,5 +1550,268 @@ describe('pull to refresh', () => {
     await act(async () => blur());
 
     expect(screen.queryByText('Failed to fetch')).not.toBeOnTheScreen();
+  });
+});
+
+/**
+ * Task 49: notes on the list screen — the note under a row's title, the pencil's editor that writes
+ * it, and the state the screen holds. Which notes are unfolded lives for one visit (D3), and a row the
+ * search matches by its note alone shows its note unfolded while the query matches it (D8). Tested
+ * here rather than in a suite of `ItemRow`'s own, which owns no async logic
+ * (component-suite-earned-by-owned-logic).
+ *
+ * Whether a note runs past two lines is read off a hidden copy's layout, which jest never runs, so
+ * `laidOut` says how many lines it took.
+ */
+describe('item notes', () => {
+  const NOTE = 'From the bakery on the corner, the one with the blue door; sliced, if they offer to.';
+  const SHORT = 'Free range, 12';
+  const at = (n: number) => `2026-09-01T00:00:${String(n).padStart(2, '0')}+00:00`;
+  const row = (id: string, title: string, n: number, note: string | null = null): Item => ({
+    id,
+    title,
+    doneAt: null,
+    deletedAt: null,
+    createdAt: at(n),
+    note,
+  });
+  const GROCERIES: List = {
+    ...SHARED,
+    role: 'owner',
+    items: [row('i1', 'Sourdough', 1, NOTE), row('i2', 'Milk', 2), row('i3', 'Eggs', 3, SHORT)],
+  };
+
+  /** Leaving the list and coming back: the provider stays, and the screen mounts afresh. */
+  function Visits() {
+    const [visit, setVisit] = useState(1);
+    return (
+      <>
+        <Pressable accessibilityRole="button" accessibilityLabel="next visit" onPress={() => setVisit((n) => n + 1)} />
+        <ListDetailScreen key={visit} {...detailProps('l1')} />
+      </>
+    );
+  }
+
+  async function open(list: List = GROCERIES) {
+    serveLists([list]);
+    await render(
+      <Providers>
+        <Visits />
+      </Providers>
+    );
+    await screen.findByLabelText(/^Search items$|^Show deleted$/);
+  }
+
+  /** The hidden, unclamped copy a row measures: the only copy of the note with `onTextLayout`. */
+  async function laidOut(lines: number, note = NOTE) {
+    const copy = screen
+      .getAllByText(note, { includeHiddenElements: true })
+      .find((node) => node.props.onTextLayout !== undefined);
+    if (!copy) throw new Error('no measured copy of the note');
+    await fireEvent(copy, 'textLayout', { nativeEvent: { lines: Array.from({ length: lines }, () => ({})) } });
+  }
+
+  const note = (expanded: boolean) => screen.getByRole('button', { name: NOTE, expanded });
+  const search = (query: string) => fireEvent.changeText(screen.getByLabelText('Search items'), query);
+  const save = () => fireEvent.press(screen.getByRole('button', { name: 'Save' }));
+
+  beforeEach(() => {
+    jest.mocked(setItemNote).mockClear();
+  });
+
+  describe('on a row', () => {
+    it('draws nothing more on a row with no note, whose pencil reads Edit', async () => {
+      await open();
+
+      expect(screen.getByRole('checkbox', { name: 'Milk' })).toBeOnTheScreen();
+      expect(screen.getByLabelText('Edit Milk')).toBeOnTheScreen();
+      expect(screen.queryByLabelText('Rename Milk')).not.toBeOnTheScreen();
+      // Neither note has laid out, so neither is a button yet.
+      expect(screen.queryByRole('button', { expanded: false })).not.toBeOnTheScreen();
+    });
+
+    it('folds a long note to two lines, unfolds it, and folds it back', async () => {
+      await open();
+      await laidOut(3);
+
+      expect(note(false)).toHaveProp('accessibilityHint', 'Shows the whole note');
+      expect(screen.getByText(NOTE)).toHaveProp('numberOfLines', 2);
+
+      await fireEvent.press(note(false));
+      expect(note(true)).toHaveProp('accessibilityHint', 'Folds the note to two lines');
+      expect(screen.getByText(NOTE).props.numberOfLines).toBeUndefined();
+
+      await fireEvent.press(note(true));
+      expect(note(false)).toBeOnTheScreen();
+    });
+
+    it('never ticks the item when the note is tapped', async () => {
+      await open();
+      await laidOut(3);
+
+      await fireEvent.press(note(false));
+
+      expect(screen.getByRole('checkbox', { name: 'Sourdough' })).not.toBeChecked();
+    });
+
+    /** Nothing to unfold, so nothing to tap: plain text, with no control and no hint. */
+    it('shows a note of two lines or fewer as plain text', async () => {
+      await open();
+      await laidOut(1, SHORT);
+
+      expect(screen.getByText(SHORT)).toBeOnTheScreen();
+      expect(screen.queryByRole('button', { name: SHORT })).not.toBeOnTheScreen();
+    });
+
+    /** Step 2's reading order: the title, the note, the pencil, the bin. */
+    it('puts the note between the checkbox and the row’s buttons', async () => {
+      await open();
+      await laidOut(3);
+
+      const labels = screen
+        .getAllByRole(/^(checkbox|button)$/)
+        .map((node) => node.props.accessibilityLabel as string);
+      const sourdough = labels.indexOf('Sourdough');
+
+      expect(labels.slice(sourdough, sourdough + 4)).toEqual(['Sourdough', NOTE, 'Edit Sourdough', 'Delete Sourdough']);
+    });
+
+    it('shows a reader the note, folding as for a writer, and no editor', async () => {
+      await open({ ...GROCERIES, role: 'reader' });
+      await laidOut(3);
+
+      await fireEvent.press(note(false));
+
+      expect(note(true)).toBeOnTheScreen();
+      expect(screen.queryByLabelText('Edit Sourdough')).not.toBeOnTheScreen();
+    });
+
+    it('shows a binned row its note, with Restore and no editor', async () => {
+      await open({ ...GROCERIES, items: [{ ...row('i1', 'Sourdough', 1, NOTE), deletedAt: BINNED_AT }] });
+      await fireEvent.press(screen.getByRole('switch', { name: 'Show deleted' }));
+
+      expect(screen.getByText(NOTE)).toBeOnTheScreen();
+      expect(screen.getByLabelText('Restore Sourdough')).toBeOnTheScreen();
+      expect(screen.queryByLabelText('Edit Sourdough')).not.toBeOnTheScreen();
+    });
+  });
+
+  describe('for a visit', () => {
+    it('keeps a note unfolded across a re-render, and starts folded on the next visit', async () => {
+      await open();
+      await laidOut(3);
+
+      await fireEvent.press(note(false));
+      expect(note(true)).toBeOnTheScreen();
+
+      // A tick on another row re-renders the list; the note stays as it was.
+      await fireEvent.press(screen.getByRole('checkbox', { name: 'Milk' }));
+      expect(note(true)).toBeOnTheScreen();
+
+      await fireEvent.press(screen.getByLabelText('next visit'));
+      await laidOut(3);
+      expect(note(false)).toBeOnTheScreen();
+    });
+
+    it('shows a row matched by its note alone unfolded, and folds it back when the query is cleared', async () => {
+      await open();
+      await laidOut(3);
+
+      await search('bakery');
+      expect(screen.queryByRole('checkbox', { name: 'Milk' })).not.toBeOnTheScreen();
+      expect(note(true)).toBeOnTheScreen();
+
+      await search('');
+      expect(note(false)).toBeOnTheScreen();
+    });
+
+    /** A title match is not a note match: the row keeps the visit's own state. */
+    it('leaves a row matched by its title as the visit left it', async () => {
+      await open();
+      await laidOut(3);
+
+      await search('sour');
+      expect(note(false)).toBeOnTheScreen();
+    });
+
+    it('folds a note-only match on a tap, and puts the visit back when the query is cleared', async () => {
+      await open();
+      await laidOut(3);
+      await fireEvent.press(note(false));
+
+      await search('bakery');
+      expect(note(true)).toBeOnTheScreen();
+      await fireEvent.press(note(true));
+      expect(note(false)).toBeOnTheScreen();
+
+      await search('');
+      expect(note(true)).toBeOnTheScreen();
+    });
+  });
+
+  describe('the editor', () => {
+    it('opens with the title and the note, the note field stopping at the database’s limit', async () => {
+      await open();
+
+      await fireEvent.press(screen.getByLabelText('Edit Sourdough'));
+
+      expect(screen.getByLabelText('Item name')).toHaveDisplayValue('Sourdough');
+      expect(screen.getByLabelText('Note')).toHaveDisplayValue(NOTE);
+      expect(screen.getByLabelText('Note')).toHaveProp('maxLength', MAX_NOTE_LENGTH);
+      expect(screen.getByLabelText('Note')).toHaveProp('placeholder', 'Add a note');
+    });
+
+    it('sends only the note when only the note changed, trimmed, through the outbox', async () => {
+      await open();
+
+      await fireEvent.press(screen.getByLabelText('Edit Milk'));
+      await fireEvent.changeText(screen.getByLabelText('Note'), '  Semi-skimmed \n');
+      await save();
+
+      expect(screen.getByText('Semi-skimmed')).toBeOnTheScreen();
+      expect(screen.queryByLabelText('Note')).not.toBeOnTheScreen();
+      await waitFor(() => expect(setItemNote).toHaveBeenCalledWith('i2', 'Semi-skimmed'));
+      expect(renameItem).not.toHaveBeenCalled();
+    });
+
+    it('sends only the title when only the title changed', async () => {
+      await open();
+
+      await fireEvent.press(screen.getByLabelText('Edit Sourdough'));
+      await fireEvent.changeText(screen.getByLabelText('Item name'), 'Rye bread');
+      await save();
+
+      await waitFor(() => expect(renameItem).toHaveBeenCalledWith('i1', 'Rye bread'));
+      expect(setItemNote).not.toHaveBeenCalled();
+    });
+
+    /** The database refuses a blank note, so a note emptied out is "no note": `null`. */
+    it('sends a note emptied out as null, and the row loses it', async () => {
+      await open();
+
+      await fireEvent.press(screen.getByLabelText('Edit Eggs'));
+      await fireEvent.changeText(screen.getByLabelText('Note'), '   ');
+      await save();
+
+      expect(screen.queryByText(SHORT)).not.toBeOnTheScreen();
+      await waitFor(() => expect(setItemNote).toHaveBeenCalledWith('i3', null));
+    });
+
+    it('sends nothing on a Save that changed nothing, and nothing on Cancel', async () => {
+      await open();
+
+      await fireEvent.press(screen.getByLabelText('Edit Sourdough'));
+      await save();
+
+      await fireEvent.press(screen.getByLabelText('Edit Sourdough'));
+      await fireEvent.changeText(screen.getByLabelText('Note'), 'Whole');
+      await fireEvent.changeText(screen.getByLabelText('Item name'), 'Rye bread');
+      await fireEvent.press(screen.getByRole('button', { name: 'Cancel' }));
+
+      expect(screen.getByText(NOTE)).toBeOnTheScreen();
+      expect(screen.getByText('Sourdough')).toBeOnTheScreen();
+      expect(renameItem).not.toHaveBeenCalled();
+      expect(setItemNote).not.toHaveBeenCalled();
+    });
   });
 });

@@ -1,13 +1,15 @@
 import { useLingui } from '@lingui/react/macro';
-import { useCallback, useEffect, useLayoutEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { Keyboard, type FlatList, type LayoutChangeEvent } from 'react-native';
 
 import { usePullToRefresh } from '../../components/usePullToRefresh';
 import type { ListDetailScreenProps } from '../../navigation/types';
-import { arrangeItems, isDefaultSort } from '../../state/arrange';
+import { arrangeItems, isDefaultSort, noteOnlyMatches } from '../../state/arrange';
 import { useLists } from '../../state/ListsContext/useLists';
 import { binItems, inDeletionOrder, liveItems } from '../../state/listsReducer';
 import { canEditItems, canManageList } from '../../state/roles';
 import { useSorts } from '../../state/SortContext/useSorts';
+import type { Item } from '../../state/types';
 import { useCompletion } from '../../state/useCompletion';
 import { SEARCH_SKY_H } from './constants';
 
@@ -21,6 +23,7 @@ export function useListDetailScreen({ navigation, route }: ListDetailScreenProps
     blocked,
     addItem,
     renameItem,
+    setItemNote,
     toggleItem,
     renameList,
     setListDeleted,
@@ -121,6 +124,61 @@ export function useListDetailScreen({ navigation, route }: ListDetailScreenProps
   );
   const completion = useCompletion(needsCompleting, completeItems, readEpoch);
 
+  // Which notes show in full (task 49, D3): this visit's own choices, never stored, so every visit
+  // starts folded. A row the search matches by its note alone shows its note unfolded while the
+  // query matches it (D8), unless it was folded during this search — kept apart, so clearing the
+  // query puts every row back as the visit left it.
+  const [unfolded, setUnfolded] = useState<ReadonlySet<string>>(() => new Set());
+  const [searchFolded, setSearchFolded] = useState<ReadonlySet<string>>(() => new Set());
+  if (!searching && searchFolded.size > 0) setSearchFolded(new Set());
+  const noteOnly = useMemo(
+    () => (showDeleted ? new Set<string>() : noteOnlyMatches(visible, shownQuery)),
+    [showDeleted, visible, shownQuery]
+  );
+  // Read by `toggleNote` through a ref, so that one function serves every row for the whole visit
+  // and `ItemRow`'s `memo` holds: a tick still re-renders one row.
+  const noteOnlyRef = useRef(noteOnly);
+  useLayoutEffect(() => {
+    noteOnlyRef.current = noteOnly;
+  }, [noteOnly]);
+
+  // Changes exactly when the fold state does, so it is also what the `FlatList` is handed as
+  // `extraData`: its rows re-render on a fold, which a `data` that did not change would not do.
+  const expandedOf = useCallback(
+    (itemId: string) => (noteOnly.has(itemId) ? !searchFolded.has(itemId) : unfolded.has(itemId)),
+    [noteOnly, searchFolded, unfolded]
+  );
+  const toggleNote = useCallback((itemId: string) => {
+    if (noteOnlyRef.current.has(itemId)) setSearchFolded((ids) => toggled(ids, itemId));
+    else setUnfolded((ids) => toggled(ids, itemId));
+  }, []);
+
+  // The row an editor is open on rests right under the pinned header once the keyboard is up, so
+  // the editor clears the keyboard (task 49 step 2). Scrolled when the keyboard has shown rather
+  // than when the pencil is tapped: only then has the list shrunk to the room above it, and a row
+  // near the end can scroll that far. Web has no keyboard event, so nothing moves there.
+  const listRef = useRef<FlatList<Item>>(null);
+  const headerHeight = useRef(0);
+  const editingId = useRef<string | null>(null);
+
+  const editingChanged = useCallback((itemId: string, open: boolean) => {
+    if (open) editingId.current = itemId;
+    else if (editingId.current === itemId) editingId.current = null;
+  }, []);
+
+  function measureHeader(event: LayoutChangeEvent) {
+    headerHeight.current = event.nativeEvent.layout.height;
+  }
+
+  useEffect(() => {
+    const subscription = Keyboard.addListener('keyboardDidShow', () => {
+      const index = visible.findIndex((item) => item.id === editingId.current);
+      if (index === -1) return;
+      listRef.current?.scrollToIndex({ index, viewPosition: 0, viewOffset: headerHeight.current });
+    });
+    return () => subscription.remove();
+  }, [visible]);
+
   // Whether a scroll to the end has anything to fetch — in the stream on screen only, so live mode
   // never asks for a page of the bin, nor the bin for a live one. With no cursor the `FlatList` gets
   // no handler at all, so nothing fires; nor while the stream is being completed, since then the
@@ -168,7 +226,7 @@ export function useListDetailScreen({ navigation, route }: ListDetailScreenProps
     });
   }, [navigation, list?.name, t]);
 
-  // Ids in, so every row gets the same three functions and `ItemRow`'s `memo` holds across renders.
+  // Ids in, so every row gets the same functions and `ItemRow`'s `memo` holds across renders.
   const toggle = useCallback((itemId: string) => toggleItem(listId, itemId), [toggleItem, listId]);
   const rename = useCallback(
     (itemId: string, title: string) => renameItem(listId, itemId, title),
@@ -177,6 +235,10 @@ export function useListDetailScreen({ navigation, route }: ListDetailScreenProps
   const setDeleted = useCallback(
     (itemId: string, deleted: boolean) => setItemDeleted(listId, itemId, deleted),
     [setItemDeleted, listId]
+  );
+  const setNote = useCallback(
+    (itemId: string, note: string | null) => setItemNote(listId, itemId, note),
+    [setItemNote, listId]
   );
 
   // Pull to refresh (task 48 step 2): what coming back to the app does — every list, not only this
@@ -258,8 +320,21 @@ export function useListDetailScreen({ navigation, route }: ListDetailScreenProps
     toggle,
     rename,
     setDeleted,
+    setNote,
+    expandedOf,
+    toggleNote,
+    editingChanged,
+    listRef,
+    measureHeader,
     pinned,
     switchMode,
     submitRename,
   };
+}
+
+/** `ids` with `itemId` added, or taken out if it was there: one tap on a note. */
+function toggled(ids: ReadonlySet<string>, itemId: string): ReadonlySet<string> {
+  const next = new Set(ids);
+  if (!next.delete(itemId)) next.add(itemId);
+  return next;
 }

@@ -184,7 +184,7 @@ export function listsReducer(state: State, action: Action): State {
             ...list,
             items: [
               ...list.items,
-              { id: action.id, title, doneAt: null, deletedAt: null, createdAt: null },
+              { id: action.id, title, doneAt: null, deletedAt: null, createdAt: null, note: null },
             ],
           };
         }
@@ -216,6 +216,25 @@ export function listsReducer(state: State, action: Action): State {
           ...list,
           items: list.items.map((candidate) =>
             candidate.id === action.itemId ? { ...candidate, title } : candidate
+          ),
+        };
+      });
+    }
+
+    // `item/renamed`'s rules for the note under the title, with one difference: a blank note is not
+    // refused but means "no note", which is `null` — the database refuses a blank one, so it is
+    // never kept here either.
+    case 'item/setNote': {
+      const note = action.note?.trim() || null;
+
+      return updateList(state, action.listId, (list) => {
+        const item = list.items.find((candidate) => candidate.id === action.itemId);
+        if (!item || item.note === note) return list;
+
+        return {
+          ...list,
+          items: list.items.map((candidate) =>
+            candidate.id === action.itemId ? { ...candidate, note } : candidate
           ),
         };
       });

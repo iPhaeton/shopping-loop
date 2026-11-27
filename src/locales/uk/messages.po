@@ -368,6 +368,11 @@ msgstr "Обліковий запис"
 msgid "Add"
 msgstr "Додати"
 
+#. Placeholder of the field under an item's name, in the editor the pencil opens, where the person types a free-text note about the item (a brand, a size, where to find it).
+#: src/components/ItemRow/ItemEditor/index.tsx
+msgid "Add a note"
+msgstr "Додати примітку"
+
 #. Placeholder of the field where a new item is typed.
 #: src/screens/ListDetailScreen/index.tsx
 msgid "Add an item"
@@ -813,6 +818,11 @@ msgstr "Готово"
 msgid "Edit"
 msgstr "Змінити"
 
+#. VoiceOver only: the pencil button on an item, which opens the editor for the item's name and its note. {itemName} is an item's name as the person typed it: never inflect it.
+#: src/components/ItemRow/index.tsx
+msgid "Edit {itemName}"
+msgstr "Редагувати {itemName}"
+
 #. VoiceOver only: the Edit button beside the name.
 #: src/screens/AccountScreen/index.tsx
 msgid "Edit name"
@@ -828,6 +838,11 @@ msgstr "Е-пошта"
 #: src/screens/SignInScreen/index.tsx
 msgid "Email address"
 msgstr "Адреса е-пошти"
+
+#. VoiceOver only: the hint on an item's note shown in full, saying what a tap does.
+#: src/components/ItemRow/ItemNote/index.tsx
+msgid "Folds the note to two lines"
+msgstr "Згортає примітку до двох рядків"
 
 #. Under the title when the list asked for is not there any more.
 #. Under the title when the list asked for is not there any more.
@@ -914,7 +929,7 @@ msgid "It always sends your messages to Anthropic, a US company. It also sends l
 msgstr "Він завжди надсилає ваші повідомлення американській компанії Anthropic. Також він надсилає назви списків, назви пунктів, імена людей та адреси електронної пошти, зокрема те, що ввели інші учасники, але лише тоді, коли мусить їх прочитати, щоб відповісти вам."
 
 #. Placeholder of the field that renames an item on a shopping list.
-#: src/components/ItemRow/index.tsx
+#: src/components/ItemRow/ItemEditor/index.tsx
 msgid "Item name"
 msgstr "Назва пункту"
 
@@ -1244,6 +1259,11 @@ msgstr "Не вказано"
 msgid "Not signed in."
 msgstr "Вхід не виконано."
 
+#. VoiceOver only: the name of the field under an item's name, in the editor the pencil opens, where the person types a free-text note about the item.
+#: src/components/ItemRow/ItemEditor/index.tsx
+msgid "Note"
+msgstr "Примітка"
+
 #. Title of a list with no items yet.
 #: src/screens/ListDetailScreen/index.tsx
 msgid "Nothing on this list"
@@ -1485,11 +1505,6 @@ msgstr "Вилучення…"
 msgid "Rename"
 msgstr "Змінити"
 
-#. VoiceOver only: the pencil button on an item, which renames it. {itemName} is an item's name as the person typed it: never inflect it.
-#: src/components/ItemRow/index.tsx
-msgid "Rename {itemName}"
-msgstr "Перейменувати «{itemName}»"
-
 #. VoiceOver only: the button that confirms renaming a list on an AI assistant card. {list} is the list's name now and {name} its new name, as typed: never inflect either.
 #: src/components/ConfirmCard/utils.ts
 msgid "Rename {list} to {name}"
@@ -1539,7 +1554,7 @@ msgstr "Роль"
 
 #. Button beside a name being edited: saves the new name. Fits about 10 characters.
 #. Button beside a name being edited: saves the new name. Fits about 10 characters.
-#: src/components/ItemRow/index.tsx
+#: src/components/ItemRow/ItemEditor/index.tsx
 #: src/screens/ListDetailScreen/index.tsx
 msgid "Save"
 msgstr "Зберегти"
@@ -1659,6 +1674,11 @@ msgstr "ShoppingLoop використовує мікрофон, лише кол�
 #: src/components/ShowDeletedToggle/index.tsx
 msgid "Show deleted"
 msgstr "Видалені"
+
+#. VoiceOver only: the hint on an item's note folded to its first two lines, saying what a tap does.
+#: src/components/ItemRow/ItemNote/index.tsx
+msgid "Shows the whole note"
+msgstr "Показує всю примітку"
 
 #. Button (verb) under the code field: signs in with the code typed. A full-width button.
 #: src/screens/SignInScreen/index.tsx
@@ -2196,6 +2216,7 @@ msgstr "Їх можна відновити: увімкніть «Показат�
 msgid "You can turn it off any time in Account."
 msgstr "Вимкнути його можна будь-коли в розділі «Обліковий запис»."
 
+#. Shown when someone who can only read a list tries to change it.
 #. Shown when someone who can only read a list tries to change it.
 #. Shown when someone who can only read a list tries to change it.
 #. Shown when someone who can only read a list tries to change it.

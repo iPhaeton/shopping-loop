@@ -1,5 +1,6 @@
 import { themedStyles } from '../../state/ThemeContext/themedStyles';
 import { fonts, radius, spacing } from '../../theme';
+import { ROW_HEIGHT } from './constants';
 
 // Geometry from the mockup: a 60pt row, the checkbox at x 24, the title at x 64, and the two
 // 36pt icon buttons at x 280 and 328 — 12pt apart, 26pt in from the right edge.
@@ -23,10 +24,32 @@ export const useStyles = themedStyles(() => ({
   pressed: {
     opacity: 0.7,
   },
-  // The editor spans the row edge to edge; `AddBar` sets its own 20pt sides inside it.
-  editor: {
-    flex: 1,
-    marginRight: -26,
+  // A row with a note (task 49) is a column: the checkbox row, the note, and then the two buttons,
+  // placed back over the checkbox row. That order is the one a screen reader follows, and step 2
+  // settled it: the title, the note, the pencil, the bin. 14 below the note, from the mockup.
+  noted: {
+    paddingBottom: 14,
+  },
+  // `tap` outside a row: never `flex`, which in a column would stretch it downwards. It stops 122
+  // short of the right edge — the two buttons, their gaps and the 26 inset — exactly where `tap`
+  // stops on a row with no note.
+  tapNoted: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 14,
+    minHeight: ROW_HEIGHT,
+    marginRight: 122,
+    paddingLeft: 24,
+    paddingVertical: spacing.md,
+  },
+  // Over the checkbox row, as tall as it is (measured), so the buttons centre on the title.
+  actions: {
+    position: 'absolute',
+    top: 0,
+    right: 26,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
   },
   checkbox: {
     width: 26,

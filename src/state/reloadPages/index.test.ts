@@ -18,6 +18,7 @@ function rows(stream: Stream, from: number, n: number): Item[] {
       doneAt: null,
       deletedAt: stream === 'bin' ? binnedAt(k) : null,
       createdAt: `2026-09-01T00:00:00.${String(k).padStart(6, '0')}Z`,
+      note: null,
     };
   });
 }
@@ -204,7 +205,7 @@ it('re-reads each stream on its own, from page 1 of each', async () => {
 /** Optimistic rows are folded back afterwards; counting them here would ask for a page never read. */
 it('does not count rows the database has not stamped', async () => {
   const stamped = rows('live', 1, 3);
-  const optimistic: Item = { id: 'new', title: 'Eggs', doneAt: null, deletedAt: null, createdAt: null };
+  const optimistic: Item = { id: 'new', title: 'Eggs', doneAt: null, deletedAt: null, createdAt: null, note: null };
   const fetched = [bare('l1')];
   const previous = [open('l1', [...stamped, optimistic])];
   // A fourth real row exists on the server: if the optimistic one were miscounted as "wanted", a

@@ -1,5 +1,5 @@
 import { DEFAULT_ITEM_SORT, DEFAULT_LIST_SORT } from './constants';
-import { arrangeItems, arrangeLists, fold, isDefaultSort, nextSort } from './index';
+import { arrangeItems, arrangeLists, fold, isDefaultSort, nextSort, noteOnlyMatches } from './index';
 import type { ItemSort } from './types';
 import { inCreationOrder, inJoinOrder } from '../listsReducer';
 import type { Item, List } from '../types';
@@ -20,6 +20,7 @@ function item(id: string, title: string, created: number | null, done = false): 
     doneAt: done ? '2026-09-02T00:00:00+00:00' : null,
     deletedAt: null,
     createdAt: created === null ? null : at(created),
+    note: null,
   };
 }
 
@@ -88,6 +89,50 @@ describe('matching', () => {
   it('returns a new array, even when nothing moved', () => {
     const items = [item('i1', 'Milk', 1)];
     expect(arrangeItems(items, { sort: DEFAULT_ITEM_SORT, query: '' })).not.toBe(items);
+  });
+});
+
+/** Task 49, D8: a search matches a row's title or its note; `az` still sorts by the title alone. */
+describe('matching notes', () => {
+  const noted = (row: Item, note: string | null): Item => ({ ...row, note });
+  const ITEMS = [
+    noted(item('i1', 'Yogurt', 1), 'Greek, the big tub of OAT if they have none'),
+    item('i2', 'Oat milk', 2),
+    noted(item('i3', 'Bread', 3), 'Pain de mie, crème-coloured crust'),
+    noted(item('i4', 'Apples', 4), null),
+    noted(item('i5', 'Coffee', 5), 'Ziarno, nie mielona'),
+  ];
+
+  it('matches a title or a note', () => {
+    expect(sorted(ITEMS, {}, 'oat')).toEqual(['Yogurt', 'Oat milk']);
+  });
+
+  it('folds accents and case in a note as in a title', () => {
+    expect(sorted(ITEMS, {}, 'CREME')).toEqual(['Bread']);
+    expect(sorted(ITEMS, {}, 'mielona')).toEqual(['Coffee']);
+  });
+
+  it('sorts A to Z by the title alone, never the note', () => {
+    expect(sorted(ITEMS, { az: 'asc' }, 'a')).toEqual(['Apples', 'Bread', 'Coffee', 'Oat milk', 'Yogurt']);
+  });
+
+  it('passes over a row with no note', () => {
+    expect(sorted(ITEMS, {}, 'apples')).toEqual(['Apples']);
+    expect(sorted(ITEMS, {}, 'tub')).toEqual(['Yogurt']);
+  });
+
+  it('names the rows matched by their note alone, and none for a blank query', () => {
+    expect([...noteOnlyMatches(ITEMS, 'oat')]).toEqual(['i1']);
+    expect([...noteOnlyMatches(ITEMS, 'Oat milk')]).toEqual([]);
+    expect([...noteOnlyMatches(ITEMS, '  ')]).toEqual([]);
+  });
+
+  /** Folded once per row object, so a row given a new note — a new object — is matched afresh. */
+  it('matches a row by its new note once the note changes', () => {
+    const before = ITEMS[3];
+    expect(sorted([before], {}, 'granny')).toEqual([]);
+
+    expect(sorted([noted(before, 'Granny Smith')], {}, 'granny')).toEqual(['Apples']);
   });
 });
 

@@ -1,4 +1,4 @@
-import { blockedList, restorePlan } from './index';
+import { blockedList, itemIdOf, listIdOf, restorePlan } from './index';
 import type { Blocked } from './types';
 import type { List, Role, WriteAction } from '../types';
 
@@ -29,7 +29,7 @@ function listWith({
       joinedAt: null,
       itemsLoaded: true,
       items: [
-        { id: 'i1', title: 'Milk', doneAt: null, deletedAt: itemDeleted ? DELETED_AT : null, createdAt: null },
+        { id: 'i1', title: 'Milk', doneAt: null, deletedAt: itemDeleted ? DELETED_AT : null, createdAt: null, note: null },
       ],
       nextLive: null,
       nextBin: null,
@@ -80,6 +80,17 @@ describe('what has to come out of the bin', () => {
     expect(restorePlan(listWith({ itemDeleted: true }), blockedOn(renameMilk))).toEqual([
       { type: 'item/setDeleted', listId: 'l1', itemId: 'i1', deletedAt: null },
     ]);
+  });
+
+  /** Task 49: a note written to an item binned elsewhere offers Restore, as a rename does. */
+  it('lifts the item when a note on it was what was blocked', () => {
+    const noteMilk: WriteAction = { type: 'item/setNote', listId: 'l1', itemId: 'i1', note: 'Semi-skimmed' };
+
+    expect(restorePlan(listWith({ itemDeleted: true }), blockedOn(noteMilk))).toEqual([
+      { type: 'item/setDeleted', listId: 'l1', itemId: 'i1', deletedAt: null },
+    ]);
+    expect(listIdOf(noteMilk)).toBe('l1');
+    expect(itemIdOf(noteMilk)).toBe('i1');
   });
 });
 

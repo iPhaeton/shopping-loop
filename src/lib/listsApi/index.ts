@@ -355,6 +355,21 @@ export async function renameItem(itemId: string, title: string): Promise<Result>
 }
 
 /**
+ * The note under an item's title (task 49): `rename_item`'s twin, for the same reasons — no client
+ * holds UPDATE on `items`, and only a definer function can tell a binned target from a refusal. The
+ * value is absolute: the note the row should have, `null` for none, so a retry is harmless and the
+ * outbox can replace a queued note with a newer one. Sent untrimmed by the database's rule (it trims
+ * nothing); `useListWrites` has already trimmed it and turned a blank one into `null`.
+ */
+export async function setItemNote(itemId: string, note: string | null): Promise<Result> {
+  const { data, error, status } = await supabase.rpc('set_item_note', {
+    p_item_id: itemId,
+    p_note: note,
+  });
+  return writeResult(error, status, data);
+}
+
+/**
  * Putting a list or an item in the bin, and taking it back out.
  *
  * A boolean rather than two verbs, exactly like `set_item_done`: the value is absolute, so a retry
@@ -401,7 +416,7 @@ export async function setItemDone(itemId: string, done: boolean): Promise<Result
  * Shared with `membersApi.ts` and `notificationsApi.ts`, the online-only RPCs' seams: those calls
  * are answered while the user is still looking at the screen that caused them, so they keep the
  * database's own words — from the catalog, in the active language (`serverMessage`) — rather than
- * the rewritten sentences `writeResult` below gives the seven outbox writes — all but a limit
+ * the rewritten sentences `writeResult` below gives the eight outbox writes — all but a limit
  * refusal at `acceptInvitation`, which is about the person holding the phone and is rephrased there.
  */
 export function resultFor(error: Failure, status: number): Result {
@@ -438,7 +453,7 @@ export async function functionResult(error: FunctionFailure): Promise<Result> {
 }
 
 /**
- * `resultFor` for the seven writes that go through the outbox, which differ from the rest in two ways:
+ * `resultFor` for the eight writes that go through the outbox, which differ from the rest in two ways:
  * they can report an outcome, and their failures reach a red banner minutes or days after the tap
  * that caused them.
  *
@@ -575,6 +590,7 @@ function toItem(row: ItemRow): Item {
     doneAt: row.done_at ?? null,
     deletedAt: row.deleted_at ?? null,
     createdAt: row.created_at,
+    note: row.note ?? null,
   };
 }
 

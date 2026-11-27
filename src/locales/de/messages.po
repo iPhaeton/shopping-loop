@@ -368,6 +368,11 @@ msgstr "Account"
 msgid "Add"
 msgstr "Hinzufügen"
 
+#. Placeholder of the field under an item's name, in the editor the pencil opens, where the person types a free-text note about the item (a brand, a size, where to find it).
+#: src/components/ItemRow/ItemEditor/index.tsx
+msgid "Add a note"
+msgstr "Notiz hinzufügen"
+
 #. Placeholder of the field where a new item is typed.
 #: src/screens/ListDetailScreen/index.tsx
 msgid "Add an item"
@@ -813,6 +818,11 @@ msgstr "Erledigt"
 msgid "Edit"
 msgstr "Bearbeiten"
 
+#. VoiceOver only: the pencil button on an item, which opens the editor for the item's name and its note. {itemName} is an item's name as the person typed it: never inflect it.
+#: src/components/ItemRow/index.tsx
+msgid "Edit {itemName}"
+msgstr "{itemName} bearbeiten"
+
 #. VoiceOver only: the Edit button beside the name.
 #: src/screens/AccountScreen/index.tsx
 msgid "Edit name"
@@ -828,6 +838,11 @@ msgstr "E-Mail"
 #: src/screens/SignInScreen/index.tsx
 msgid "Email address"
 msgstr "E-Mail-Adresse"
+
+#. VoiceOver only: the hint on an item's note shown in full, saying what a tap does.
+#: src/components/ItemRow/ItemNote/index.tsx
+msgid "Folds the note to two lines"
+msgstr "Klappt die Notiz auf zwei Zeilen zusammen"
 
 #. Under the title when the list asked for is not there any more.
 #. Under the title when the list asked for is not there any more.
@@ -914,7 +929,7 @@ msgid "It always sends your messages to Anthropic, a US company. It also sends l
 msgstr "Der Assistent sendet deine Nachrichten immer an Anthropic, ein US-Unternehmen. Außerdem sendet er Listennamen, Artikelnamen sowie Namen und E-Mail-Adressen von Personen, auch was andere Mitglieder eingegeben haben – aber nur, wenn er sie lesen muss, um dir zu antworten."
 
 #. Placeholder of the field that renames an item on a shopping list.
-#: src/components/ItemRow/index.tsx
+#: src/components/ItemRow/ItemEditor/index.tsx
 msgid "Item name"
 msgstr "Artikelname"
 
@@ -1244,6 +1259,11 @@ msgstr "Nicht festgelegt"
 msgid "Not signed in."
 msgstr "Nicht angemeldet."
 
+#. VoiceOver only: the name of the field under an item's name, in the editor the pencil opens, where the person types a free-text note about the item.
+#: src/components/ItemRow/ItemEditor/index.tsx
+msgid "Note"
+msgstr "Notiz"
+
 #. Title of a list with no items yet.
 #: src/screens/ListDetailScreen/index.tsx
 msgid "Nothing on this list"
@@ -1485,11 +1505,6 @@ msgstr "Entfernen …"
 msgid "Rename"
 msgstr "Umbenennen"
 
-#. VoiceOver only: the pencil button on an item, which renames it. {itemName} is an item's name as the person typed it: never inflect it.
-#: src/components/ItemRow/index.tsx
-msgid "Rename {itemName}"
-msgstr "{itemName} umbenennen"
-
 #. VoiceOver only: the button that confirms renaming a list on an AI assistant card. {list} is the list's name now and {name} its new name, as typed: never inflect either.
 #: src/components/ConfirmCard/utils.ts
 msgid "Rename {list} to {name}"
@@ -1539,7 +1554,7 @@ msgstr "Rolle"
 
 #. Button beside a name being edited: saves the new name. Fits about 10 characters.
 #. Button beside a name being edited: saves the new name. Fits about 10 characters.
-#: src/components/ItemRow/index.tsx
+#: src/components/ItemRow/ItemEditor/index.tsx
 #: src/screens/ListDetailScreen/index.tsx
 msgid "Save"
 msgstr "Sichern"
@@ -1659,6 +1674,11 @@ msgstr "ShoppingLoop verwendet das Mikrofon nur, während du mit dem KI-Assisten
 #: src/components/ShowDeletedToggle/index.tsx
 msgid "Show deleted"
 msgstr "Gelöschte anzeigen"
+
+#. VoiceOver only: the hint on an item's note folded to its first two lines, saying what a tap does.
+#: src/components/ItemRow/ItemNote/index.tsx
+msgid "Shows the whole note"
+msgstr "Zeigt die ganze Notiz"
 
 #. Button (verb) under the code field: signs in with the code typed. A full-width button.
 #: src/screens/SignInScreen/index.tsx
@@ -2196,6 +2216,7 @@ msgstr "Du kannst sie wiederherstellen: Aktiviere „Gelöschte anzeigen“ in i
 msgid "You can turn it off any time in Account."
 msgstr "Du kannst ihn jederzeit unter „Account“ ausschalten."
 
+#. Shown when someone who can only read a list tries to change it.
 #. Shown when someone who can only read a list tries to change it.
 #. Shown when someone who can only read a list tries to change it.
 #. Shown when someone who can only read a list tries to change it.

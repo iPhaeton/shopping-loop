@@ -17,6 +17,7 @@ import {
   renameList,
   setItemDeleted,
   setItemDone,
+  setItemNote,
   setListDeleted,
 } from '../../lib/listsApi';
 import type { Result } from '../../lib/listsApi/types';
@@ -54,6 +55,7 @@ jest.mock('../../lib/listsApi', () => ({
   insertList: jest.fn(),
   addItem: jest.fn(),
   renameItem: jest.fn(),
+  setItemNote: jest.fn(),
   setItemDone: jest.fn(),
   renameList: jest.fn(),
   setListDeleted: jest.fn(),
@@ -76,6 +78,7 @@ const api = {
   insertList: jest.mocked(insertList),
   addItem: jest.mocked(addItem),
   renameItem: jest.mocked(renameItem),
+  setItemNote: jest.mocked(setItemNote),
   setItemDone: jest.mocked(setItemDone),
   renameList: jest.mocked(renameList),
   setListDeleted: jest.mocked(setListDeleted),
@@ -134,7 +137,7 @@ let notificationsNudge: () => void;
 
 const USER = 'u1';
 
-const MILK = { id: 'i1', title: 'Milk', doneAt: null, deletedAt: null, createdAt: null };
+const MILK = { id: 'i1', title: 'Milk', doneAt: null, deletedAt: null, createdAt: null, note: null };
 /** When the account joined GROCERIES, as the database stamps it. */
 const JOINED = '2026-09-01T08:00:00+00:00';
 /**
@@ -180,6 +183,7 @@ beforeEach(async () => {
   api.insertList.mockResolvedValue(OK);
   api.addItem.mockResolvedValue(OK);
   api.renameItem.mockResolvedValue(OK);
+  api.setItemNote.mockResolvedValue(OK);
   api.setItemDone.mockResolvedValue(OK);
   api.renameList.mockResolvedValue(OK);
   api.setListDeleted.mockResolvedValue(OK);
@@ -213,6 +217,7 @@ function Probe() {
     renameList,
     addItem,
     renameItem,
+    setItemNote,
     toggleItem,
     setListDeleted,
     setItemDeleted,
@@ -263,7 +268,7 @@ function Probe() {
           }${list.nextBin === null ? '' : ' [more binned]'}: ${list.items
             .map(
               (item) =>
-                `${item.title}${item.doneAt === null ? '' : ' done'}${
+                `${item.title}${item.note === null ? '' : ` (${item.note})`}${item.doneAt === null ? '' : ' done'}${
                   item.deletedAt === null ? '' : ' [binned]'
                 }`
             )
@@ -281,6 +286,9 @@ function Probe() {
       <Button label="rename item" onPress={() => renameItem('l1', 'i1', 'Oat milk')} />
       <Button label="rename item again" onPress={() => renameItem('l1', 'i1', 'Soy milk')} />
       <Button label="rename item blank" onPress={() => renameItem('l1', 'i1', '   ')} />
+      <Button label="set note" onPress={() => setItemNote('l1', 'i1', '  Semi-skimmed  ')} />
+      <Button label="set note again" onPress={() => setItemNote('l1', 'i1', 'Whole')} />
+      <Button label="clear note" onPress={() => setItemNote('l1', 'i1', '   ')} />
       <Button label="bin list" onPress={() => setListDeleted('l1', true)} />
       <Button label="restore list" onPress={() => setListDeleted('l1', false)} />
       <Button label="bin item" onPress={() => setItemDeleted('l1', 'i1', true)} />
@@ -531,6 +539,58 @@ it('sends one write for an item renamed repeatedly with no signal', async () => 
   expect(await loadOutbox(USER)).toEqual([
     { type: 'item/renamed', listId: 'l1', itemId: 'i1', title: 'Soy milk' },
   ]);
+});
+
+/** Task 49: a note is written the way a title is — optimistic, absolute, and coalesced offline. */
+describe('a note', () => {
+  it('is set optimistically, trimmed, and sent', async () => {
+    serveLists([GROCERIES]);
+
+    await renderProbe();
+    await fireEvent.press(screen.getByLabelText('set note'));
+
+    expect(screen.getByText('l1 Groceries: Milk (Semi-skimmed)')).toBeOnTheScreen();
+    await waitFor(() => expect(api.setItemNote).toHaveBeenCalledWith('i1', 'Semi-skimmed'));
+  });
+
+  /** The database refuses a blank note, so blank is "no note": `null`, which clears it. */
+  it('is cleared by a blank one, sent as null', async () => {
+    serveLists([{ ...GROCERIES, items: [{ ...MILK, note: 'Semi-skimmed' }] }]);
+
+    await renderProbe();
+    expect(screen.getByText('l1 Groceries: Milk (Semi-skimmed)')).toBeOnTheScreen();
+    await fireEvent.press(screen.getByLabelText('clear note'));
+
+    expect(screen.getByText('l1 Groceries: Milk')).toBeOnTheScreen();
+    await waitFor(() => expect(api.setItemNote).toHaveBeenCalledWith('i1', null));
+  });
+
+  it('is sent once when changed repeatedly with no signal', async () => {
+    serveLists([GROCERIES]);
+    api.setItemNote.mockResolvedValue(OFFLINE);
+
+    await renderProbe();
+    await fireEvent.press(screen.getByLabelText('set note'));
+    await fireEvent.press(screen.getByLabelText('set note again'));
+
+    expect(await screen.findByText('pending: 1')).toBeOnTheScreen();
+    expect(screen.getByText('l1 Groceries: Milk (Whole)')).toBeOnTheScreen();
+    expect(api.setItemNote).toHaveBeenCalledTimes(1);
+    expect(await loadOutbox(USER)).toEqual([
+      { type: 'item/setNote', listId: 'l1', itemId: 'i1', note: 'Whole' },
+    ]);
+  });
+
+  it('is refused on a list you only read, and says why', async () => {
+    serveLists([READ_ONLY]);
+
+    await renderProbe();
+    await fireEvent.press(screen.getByLabelText('set note'));
+
+    expect(screen.getByText('error: You have read-only access to this list.')).toBeOnTheScreen();
+    expect(api.setItemNote).not.toHaveBeenCalled();
+    expect(screen.getByText('l1 Groceries: Milk')).toBeOnTheScreen();
+  });
 });
 
 /**
@@ -1396,6 +1456,7 @@ const fetched = (id: string, title: string, n: number, deletedAt: string | null 
   doneAt: null,
   deletedAt,
   createdAt: T(n),
+  note: null,
 });
 const AFTER_BREAD = { createdAt: T(2), id: 'i2' };
 /** The bin pages newest deletion first: Old jam (deleted at 21) above Jam (at 20), so Jam is last. */
@@ -2266,7 +2327,7 @@ describe('the read counter', () => {
  */
 describe('a nudge that names items', () => {
   const MILK_ROW = { ...MILK, createdAt: '2026-09-01T09:00:00+00:00' };
-  const BREAD = { id: 'i2', title: 'Bread', doneAt: null, deletedAt: null, createdAt: '2026-09-01T09:01:00+00:00' };
+  const BREAD = { id: 'i2', title: 'Bread', doneAt: null, deletedAt: null, createdAt: '2026-09-01T09:01:00+00:00', note: null };
   const SHOP = { ...GROCERIES, items: [MILK_ROW, BREAD] };
   /** A second list, entered too, for a burst that names both. */
   const HARDWARE = { ...GROCERIES, id: 'l2', name: 'Hardware', joinedAt: '2026-09-01T08:30:00+00:00', items: [] };

@@ -14,4 +14,9 @@ export type Fields<T> = {
   text: (row: T) => string;
   stamp: (row: T) => string | null;
   done?: (row: T) => boolean;
+  /** A second text a search also matches, never sorted by: an item's note (task 49, D8). */
+  note?: (row: T) => string | null;
 };
+
+/** A row's texts as a search compares them, folded once per row object (`foldedOf`). */
+export type Folded = { text: string; note: string | null };

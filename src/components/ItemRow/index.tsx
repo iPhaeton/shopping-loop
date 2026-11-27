@@ -4,9 +4,10 @@ import { Pressable, Text, View } from 'react-native';
 
 import { bandAt } from '../../state/bands';
 import { useTheme } from '../../state/ThemeContext/useTheme';
-import { AddBar } from '../AddBar';
 import { CheckIcon, PencilIcon, RestoreIcon, TrashIcon } from '../icons';
 import { IconButton } from '../IconButton';
+import { ItemEditor } from './ItemEditor';
+import { ItemNote } from './ItemNote';
 import { useStyles } from './styles';
 import type { Props } from './types';
 import { useItemRow } from './useItemRow';
@@ -14,7 +15,7 @@ import { useItemRow } from './useItemRow';
 /**
  * One item on its own band of color — the same ramp as a `ListRow` on Lists, through `bandAt`, but
  * flat: rows meet in straight lines, not `Band`'s waves, and the one wavy edge on the screen is
- * `Hillside`'s hill above the first row. Every mark on it — title, ring, tick, glyphs — is in
+ * `Hillside`'s hill above the first row. Every mark on it — title, note, ring, tick, glyphs — is in
  * the band's `ink`, which `bandAt` picks to clear AA on that band; no fixed color could, as the Day
  * ramp runs from pale to darker than the text and the ink flips from dark to light partway down.
  * Memoised, with callbacks taking the item's id, so the screen hands every row the same functions
@@ -24,10 +25,15 @@ export const ItemRow = memo(function ItemRow({
   item,
   index,
   editable = true,
+  expanded,
   onToggle,
+  onToggleNote,
   onRename,
+  onSetNote,
   onSetDeleted,
+  onEditing,
   titleMaxLength,
+  noteMaxLength,
 }: Props) {
   const styles = useStyles();
   const { t } = useLingui();
@@ -43,76 +49,73 @@ export const ItemRow = memo(function ItemRow({
   // into illegibility, and the checkbox stops working because there is nothing to check off.
   const deleted = item.deletedAt !== null;
 
-  const { editing, setEditing, submitRename } = useItemRow({ item, onRename });
+  const { editing, setEditing, tapHeight, measureTap } = useItemRow({ item, onEditing });
 
   if (editing) {
     return (
-      <View style={[styles.row, { backgroundColor: band.color }]}>
-        <View style={styles.editor}>
-          <AddBar
-            placeholder={t({ comment: 'Placeholder of the field that renames an item on a shopping list.', message: 'Item name' })}
-            buttonLabel={t({
-              comment: 'Button beside a name being edited: saves the new name. Fits about 10 characters.',
-              message: 'Save',
-            })}
-            initialValue={item.title}
-            maxLength={titleMaxLength}
-            autoFocus
-            onCancel={() => setEditing(false)}
-            onSubmit={submitRename}
-          />
-        </View>
-      </View>
+      <ItemEditor
+        item={item}
+        color={band.color}
+        titleMaxLength={titleMaxLength}
+        noteMaxLength={noteMaxLength}
+        onRename={onRename}
+        onSetNote={onSetNote}
+        onClose={() => setEditing(false)}
+      />
     );
   }
 
   const inactive = !editable || deleted;
+  const noted = item.note !== null;
 
-  return (
-    <View style={[styles.row, { backgroundColor: band.color }]}>
-      <Pressable
-        // Still a checkbox when read-only, and still labelled: the checked state is information a
-        // reader wants. Only `disabled` changes, following `AddBar`'s precedent.
-        accessibilityRole="checkbox"
-        // `|| deleted` belongs in the state and not only on the prop below: on web the `disabled`
-        // prop becomes `aria-disabled` and tells the truth by itself, but on native this object is
-        // the whole signal, and a screen reader would otherwise offer to check off a binned row.
-        accessibilityState={{ checked: done, disabled: !editable || deleted }}
-        accessibilityLabel={item.title}
-        accessibilityHint={
-          editable
-            ? done
-              ? t({ comment: 'VoiceOver only: the hint on a ticked item, saying what a tap does.', message: 'Marks this item as not done' })
-              : t({ comment: 'VoiceOver only: the hint on an unticked item, saying what a tap does.', message: 'Marks this item as done' })
-            : undefined
-        }
-        disabled={inactive}
-        onPress={() => onToggle(item.id)}
-        style={({ pressed }) => [styles.tap, pressed && !inactive && styles.pressed]}>
-        {/* Checked, the ring fills with the ink and the tick is cut out in the band's own color. */}
-        <View
-          style={[
-            styles.checkbox,
-            { borderColor: band.ink },
-            done && { backgroundColor: band.ink },
-            inactive && styles.checkboxInactive,
-          ]}>
-          {done ? <CheckIcon color={band.color} size={14} /> : null}
-        </View>
-        <Text style={[styles.title, { color: band.ink }, done && styles.titleDone]} numberOfLines={2}>
-          {item.title}
-        </Text>
-      </Pressable>
+  const checkbox = (
+    <Pressable
+      // Still a checkbox when read-only, and still labelled: the checked state is information a
+      // reader wants. Only `disabled` changes, following `AddBar`'s precedent.
+      accessibilityRole="checkbox"
+      // `|| deleted` belongs in the state and not only on the prop below: on web the `disabled`
+      // prop becomes `aria-disabled` and tells the truth by itself, but on native this object is
+      // the whole signal, and a screen reader would otherwise offer to check off a binned row.
+      accessibilityState={{ checked: done, disabled: !editable || deleted }}
+      accessibilityLabel={item.title}
+      accessibilityHint={
+        editable
+          ? done
+            ? t({ comment: 'VoiceOver only: the hint on a ticked item, saying what a tap does.', message: 'Marks this item as not done' })
+            : t({ comment: 'VoiceOver only: the hint on an unticked item, saying what a tap does.', message: 'Marks this item as done' })
+          : undefined
+      }
+      disabled={inactive}
+      onPress={() => onToggle(item.id)}
+      onLayout={noted ? measureTap : undefined}
+      style={({ pressed }) => [noted ? styles.tapNoted : styles.tap, pressed && !inactive && styles.pressed]}>
+      {/* Checked, the ring fills with the ink and the tick is cut out in the band's own color. */}
+      <View
+        style={[
+          styles.checkbox,
+          { borderColor: band.ink },
+          done && { backgroundColor: band.ink },
+          inactive && styles.checkboxInactive,
+        ]}>
+        {done ? <CheckIcon color={band.color} size={14} /> : null}
+      </View>
+      <Text style={[styles.title, { color: band.ink }, done && styles.titleDone]} numberOfLines={2}>
+        {item.title}
+      </Text>
+    </Pressable>
+  );
 
-      {/* A binned row gets no rename, for the reason its checkbox is disabled — a rename would come
+  const actions = (
+    <>
+      {/* A binned row gets no editor, for the reason its checkbox is disabled — a rename would come
           straight back `target_deleted`, and Restore is the one thing to offer it. No tag says it
           is deleted: the bin view shows nothing else. */}
       {onRename && !deleted ? (
         <IconButton
           label={t({
             comment:
-              "VoiceOver only: the pencil button on an item, which renames it. {itemName} is an item's name as the person typed it: never inflect it.",
-            message: `Rename ${itemName}`,
+              "VoiceOver only: the pencil button on an item, which opens the editor for the item's name and its note. {itemName} is an item's name as the person typed it: never inflect it.",
+            message: `Edit ${itemName}`,
           })}
           fill={band.iconFill}
           onPress={() => setEditing(true)}>
@@ -140,6 +143,23 @@ export const ItemRow = memo(function ItemRow({
           {deleted ? <RestoreIcon color={band.ink} size={16} /> : <TrashIcon color={band.ink} size={16} />}
         </IconButton>
       ) : null}
+    </>
+  );
+
+  if (item.note === null) {
+    return (
+      <View style={[styles.row, { backgroundColor: band.color }]}>
+        {checkbox}
+        {actions}
+      </View>
+    );
+  }
+
+  return (
+    <View style={[styles.noted, { backgroundColor: band.color }]}>
+      {checkbox}
+      <ItemNote itemId={item.id} note={item.note} expanded={expanded} ink={band.ink} onToggle={onToggleNote} />
+      <View style={[styles.actions, { height: tapHeight }]}>{actions}</View>
     </View>
   );
 });

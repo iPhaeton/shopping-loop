@@ -2,7 +2,7 @@ import { initialState } from './listsReducer/constants';
 import { replay, replayState } from './replay';
 import type { List, WriteAction } from './types';
 
-const MILK = { id: 'i1', title: 'Milk', doneAt: null, deletedAt: null, createdAt: null };
+const MILK = { id: 'i1', title: 'Milk', doneAt: null, deletedAt: null, createdAt: null, note: null };
 const GROCERIES: List = { id: 'l1', name: 'Groceries', role: 'owner', deletedAt: null, joinedAt: null, itemsLoaded: true, items: [MILK], nextLive: null, nextBin: null };
 
 it('returns the fetched rows unchanged when nothing is queued', () => {
@@ -26,7 +26,7 @@ it('replays a list and its items together', () => {
   ];
 
   expect(replay([], ops)).toEqual([
-    { id: 'l2', name: 'Hardware', role: 'owner', deletedAt: null, joinedAt: null, itemsLoaded: true, items: [{ id: 'i2', title: 'Nails', doneAt: null, deletedAt: null, createdAt: null }], nextLive: null, nextBin: null },
+    { id: 'l2', name: 'Hardware', role: 'owner', deletedAt: null, joinedAt: null, itemsLoaded: true, items: [{ id: 'i2', title: 'Nails', doneAt: null, deletedAt: null, createdAt: null, note: null }], nextLive: null, nextBin: null },
   ]);
 });
 
@@ -76,6 +76,16 @@ it('keeps the queued item title over the fetched one', () => {
   expect(replay([GROCERIES], [rename])).toEqual([
     { ...GROCERIES, items: [{ ...MILK, title: 'Oat milk' }] },
   ]);
+});
+
+/** Task 49: a note queued offline survives a fetch that does not have it yet, and so does a clear. */
+it('keeps the queued note over the fetched one', () => {
+  const note: WriteAction = { type: 'item/setNote', listId: 'l1', itemId: 'i1', note: 'Semi-skimmed' };
+  const clear: WriteAction = { ...note, note: null };
+  const noted = { ...GROCERIES, items: [{ ...MILK, note: 'Whole' }] };
+
+  expect(replay([GROCERIES], [note])).toEqual([{ ...GROCERIES, items: [{ ...MILK, note: 'Semi-skimmed' }] }]);
+  expect(replay([noted], [clear])).toEqual([GROCERIES]);
 });
 
 it('drops a queued write whose list is gone', () => {

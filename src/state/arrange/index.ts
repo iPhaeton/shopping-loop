@@ -1,7 +1,7 @@
 import { byStamp } from '../listsReducer';
 import type { Item, List } from '../types';
 import { MARKS, RUNS, TABLE } from './constants';
-import type { Fields, ItemSort, ListSort, SortKey } from './types';
+import type { Fields, Folded, ItemSort, ListSort, SortKey } from './types';
 
 /**
  * Search and sort over the rows a screen holds — the live lists, or one list's live rows — computed
@@ -41,13 +41,53 @@ export function arrangeLists(lists: List[], { sort, query }: { sort: ListSort; q
   });
 }
 
-/** `liveItems(...)` output, filtered by `query` and sorted by `sort`. A new array. */
+/**
+ * `liveItems(...)` output, filtered by `query` and sorted by `sort`. A new array. A row matches by its
+ * title or its note (task 49, D8); `az` still sorts by the title alone.
+ */
 export function arrangeItems(items: Item[], { sort, query }: { sort: ItemSort; query: string }): Item[] {
-  return arrange(items, sort, query, {
-    text: (item) => item.title,
-    stamp: (item) => item.createdAt,
-    done: (item) => item.doneAt !== null,
-  });
+  return arrange(items, sort, query, itemFields);
+}
+
+/**
+ * The rows of `items` that `query` matches by their note alone — the ones the list screen shows with
+ * the note unfolded while the query matches (D8). Empty for a blank query.
+ */
+export function noteOnlyMatches(items: Item[], query: string): Set<string> {
+  const needle = fold(query.trim());
+  const ids = new Set<string>();
+  if (needle === '') return ids;
+
+  for (const item of items) {
+    const folded = foldedOf(item, itemFields);
+    if (!folded.text.includes(needle) && folded.note?.includes(needle)) ids.add(item.id);
+  }
+  return ids;
+}
+
+const itemFields: Fields<Item> = {
+  text: (item) => item.title,
+  stamp: (item) => item.createdAt,
+  done: (item) => item.doneAt !== null,
+  note: (item) => item.note,
+};
+
+/**
+ * Each row's texts, folded, kept per row object. A search runs on every keystroke over every row
+ * held, and a note can be 1,000 characters, so a note is folded once rather than once a keystroke.
+ * Keyed by the object, which is safe because rows are never changed in place: a rename or a new
+ * note makes a new object, which folds afresh, and the old one is collected with its entry.
+ */
+const folds = new WeakMap<object, Folded>();
+
+function foldedOf<T extends object>(row: T, fields: Fields<T>): Folded {
+  const cached = folds.get(row);
+  if (cached) return cached;
+
+  const note = fields.note?.(row) ?? null;
+  const folded = { text: fold(fields.text(row)), note: note === null ? null : fold(note) };
+  folds.set(row, folded);
+  return folded;
 }
 
 /**
@@ -65,7 +105,7 @@ function arrange<T extends { id: string }>(
   const needle = fold(query.trim());
   const kept = rows
     .map((row, index) => ({ row, index }))
-    .filter(({ row }) => needle === '' || fold(fields.text(row)).includes(needle));
+    .filter(({ row }) => needle === '' || matches(foldedOf(row, fields), needle));
 
   kept.sort((a, b) => {
     if (sort.todo !== null && fields.done) {
@@ -83,6 +123,10 @@ function arrange<T extends { id: string }>(
   });
 
   return kept.map(({ row }) => row);
+}
+
+function matches(folded: Folded, needle: string): boolean {
+  return folded.text.includes(needle) || (folded.note?.includes(needle) ?? false);
 }
 
 /**

@@ -19,6 +19,14 @@ export type Item = {
    * `null` sorts last, which is where an appended row lands anyway.
    */
   createdAt: string | null;
+  /**
+   * A free-text note under the title (task 49), at most 1,000 characters; `null` when there is none.
+   * Never blank: the database refuses one, and every writer sends `null` instead.
+   *
+   * Required for the reason `deletedAt` is: made optional it would arrive `undefined` from an older
+   * cached blob, and `undefined !== null` would read as a note that is there.
+   */
+  note: string | null;
 };
 
 /**
@@ -138,7 +146,8 @@ export type State = {
  * `item/setDone` carries an absolute value rather than asking for a flip: a flip applied twice —
  * by a retried request, or by a second device — lands back where it started, while the same
  * absolute value applied twice is the same result. The two renames carry one for the same reason,
- * and so do the two `setDeleted` actions — which is why deleting, restoring and deleting again
+ * as does `item/setNote` (the note the row should have, `null` for none), and so do the two
+ * `setDeleted` actions — which is why deleting, restoring and deleting again
  * while offline coalesces into a single request.
  *
  * Note that neither delete action *removes* anything. `list/setDeleted` changes a list in place
@@ -213,11 +222,12 @@ export type Action =
   | { type: 'list/setDeleted'; id: string; deletedAt: string | null }
   | { type: 'item/added'; listId: string; id: string; title: string }
   | { type: 'item/renamed'; listId: string; itemId: string; title: string }
+  | { type: 'item/setNote'; listId: string; itemId: string; note: string | null }
   | { type: 'item/setDone'; listId: string; itemId: string; doneAt: string | null }
   | { type: 'item/setDeleted'; listId: string; itemId: string; deletedAt: string | null };
 
 /**
- * The seven actions that owe the database a write. They are the outbox's entries as well as the
+ * The eight actions that owe the database a write. They are the outbox's entries as well as the
  * reducer's actions — `src/lib/outbox/index.ts` stores exactly these — which is what lets a pending write
  * be folded back over fetched rows with the reducer itself (`src/state/replay.ts`). The five
  * reads are excluded: none of them owes anything, so none is queued and none is folded.

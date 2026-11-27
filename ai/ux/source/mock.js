@@ -373,14 +373,15 @@ function ItemRow(item, index, editable = true) {
 // band's full `ink`, 20 a line: no dimmer ink clears AA on every band (85% of it gives 4.38 on Day's
 // band 2 and 4.33 on Night's band 0), so the note is quieter than the 19 `sansMedium` title by size and
 // weight alone, as Lists' subtitle is. It starts under the title (x 64), NOTE_LIFT into the row's
-// bottom padding, so its first line sits just under the round buttons. Folded at 2 lines with `…`.
+// bottom padding, so its first line sits 4 under the round buttons: at 12 it touched the pencil, and
+// the owner asked for a small gap (step 3, 2026-11-27). Folded at 2 lines with `…`.
 // Beside it a 36 slot in the bin button's column holds the control on the note's last line; the slot
 // is kept when empty, so a note wraps alike with or without one. The boot shows the control only for a
 // note past 2 lines, as step 3 decides from the text's layout. `item.open` unfolds it.
 // The owner's picks (2026-11-27) over the drafts shown beside them: the chevron, not the words More /
 // Less; the text under the pencil, not stopping at the title's column; a done row's note plain, not
 // struck through with the title.
-const NOTE_LINE = 20, NOTE_LIFT = 12, NOTE_BOTTOM = 14, NOTE_SLOT = 36;
+const NOTE_LINE = 20, NOTE_LIFT = 8, NOTE_BOTTOM = 14, NOTE_SLOT = 36;
 function Note(item, b) {
   const open = !!item.open;
   const fold = open ? {} : { display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' };

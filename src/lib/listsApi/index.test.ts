@@ -13,6 +13,7 @@ import {
   resultFor,
   setItemDeleted,
   setItemDone,
+  setItemNote,
   setListDeleted,
 } from './index';
 import { supabase } from '../supabase';
@@ -407,7 +408,19 @@ describe('fetchItem', () => {
       doneAt: null,
       deletedAt: '2026-09-09T07:00:00Z',
       createdAt: '2026-09-01T11:00:00Z',
+      note: null,
     });
+  });
+
+  /** Task 49: the note is read with the row, and selected by name like every other column. */
+  it('reads the note with the row', async () => {
+    const { calls } = respondWith({ data: { ...BREAD, note: 'Sourdough, sliced' }, error: null });
+
+    const { item } = await fetchItem('i3');
+
+    expect(ITEM_COLUMNS).toContain('note');
+    expect(argsOf(calls, 'select')).toEqual([[ITEM_COLUMNS]]);
+    expect(item?.note).toBe('Sourdough, sliced');
   });
 
   /** A row the caller may not see — purged, or the account was removed — is `null`, not an error. */
@@ -442,6 +455,7 @@ describe('fetchItemsByIds', () => {
         doneAt: null,
         deletedAt: '2026-09-09T07:00:00Z',
         createdAt: '2026-09-01T11:00:00Z',
+        note: null,
       },
     ]);
   });
@@ -566,6 +580,47 @@ describe('the writes that go through the outbox', () => {
       verdict: 'ok',
       outcome: 'target_deleted',
     });
+  });
+
+  /** Task 49: `rename_item`'s twin, with `null` for "no note". */
+  it('sets an item note through the RPC, by argument name, null included', async () => {
+    const rpc = respondToRpcWith({ data: 'applied', error: null, status: 200 });
+
+    expect(await setItemNote('i1', 'Semi-skimmed')).toEqual({ error: null, verdict: 'ok' });
+    expect(rpc).toHaveBeenCalledWith('set_item_note', { p_item_id: 'i1', p_note: 'Semi-skimmed' });
+
+    await setItemNote('i1', null);
+    expect(rpc).toHaveBeenCalledWith('set_item_note', { p_item_id: 'i1', p_note: null });
+  });
+
+  it('carries a target_deleted outcome on a note, as on a rename', async () => {
+    respondToRpcWith({ data: 'target_deleted', error: null, status: 200 });
+
+    expect(await setItemNote('i1', 'Semi-skimmed')).toEqual({
+      error: null,
+      verdict: 'ok',
+      outcome: 'target_deleted',
+    });
+  });
+
+  it('rewrites a refused note, and flags one refused for a revoked session', async () => {
+    respondToRpcWith({
+      data: null,
+      error: { message: 'not allowed to change this item', code: '42501' },
+      status: 403,
+    });
+    expect(await setItemNote('i1', 'Semi-skimmed')).toEqual({
+      error: 'You no longer have permission to make that change.',
+      verdict: 'permanent',
+      sessionRevoked: false,
+    });
+
+    respondToRpcWith({
+      data: null,
+      error: { message: 'this device has been signed out', code: '42501' },
+      status: 403,
+    });
+    expect(await setItemNote('i1', 'Semi-skimmed')).toMatchObject({ verdict: 'permanent', sessionRevoked: true });
   });
 
   it('sends the boolean the delete RPCs take, not a verb', async () => {

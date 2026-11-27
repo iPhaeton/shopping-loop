@@ -27,7 +27,7 @@ function stateWithItems(...titles: string[]): State {
 describe('lists/loaded', () => {
   it('replaces the lists with what the database returned', () => {
     const lists = [
-      { id: 'l9', name: 'Hardware', role: 'reader' as const, deletedAt: null, joinedAt: null, itemsLoaded: true, items: [{ id: 'i9', title: 'Nails', doneAt: DONE_AT, deletedAt: null, createdAt: null }], nextLive: null, nextBin: null },
+      { id: 'l9', name: 'Hardware', role: 'reader' as const, deletedAt: null, joinedAt: null, itemsLoaded: true, items: [{ id: 'i9', title: 'Nails', doneAt: DONE_AT, deletedAt: null, createdAt: null, note: null }], nextLive: null, nextBin: null },
     ];
 
     const state = listsReducer(stateWithItems('Milk'), {
@@ -158,7 +158,7 @@ describe('item/added', () => {
   it('appends an item that starts out not done', () => {
     const state = stateWithItems('Milk');
 
-    expect(state.lists[0].items).toEqual([{ id: 'i1', title: 'Milk', doneAt: null, deletedAt: null, createdAt: null }]);
+    expect(state.lists[0].items).toEqual([{ id: 'i1', title: 'Milk', doneAt: null, deletedAt: null, createdAt: null, note: null }]);
   });
 
   it('preserves insertion order', () => {
@@ -239,6 +239,7 @@ describe('item/renamed', () => {
       doneAt: DONE_AT,
       deletedAt: DONE_AT,
       createdAt: null,
+      note: null,
     });
   });
 
@@ -288,6 +289,65 @@ describe('item/renamed', () => {
         title: 'Oat milk',
       })
     ).toBe(before);
+  });
+});
+
+describe('item/setNote', () => {
+  const setNote = (note: string | null, itemId = 'i1') =>
+    ({ type: 'item/setNote', listId: 'l1', itemId, note }) as const;
+
+  it('sets the note of only the targeted item, trimmed', () => {
+    const state = listsReducer(stateWithItems('Milk', 'Bread'), setNote('  Sourdough, sliced \n', 'i2'));
+
+    expect(state.lists[0].items.map((item) => item.note)).toEqual([null, 'Sourdough, sliced']);
+  });
+
+  /** The database refuses a blank note, so blank means "no note" rather than being ignored. */
+  it('turns a blank note into null, clearing it', () => {
+    const noted = listsReducer(stateWithItems('Milk'), setNote('Semi-skimmed'));
+
+    expect(listsReducer(noted, setNote('  \n ')).lists[0].items[0].note).toBeNull();
+    expect(listsReducer(noted, setNote(null)).lists[0].items[0].note).toBeNull();
+  });
+
+  it('returns the same state object when the note is unchanged', () => {
+    const noted = listsReducer(stateWithItems('Milk'), setNote('Semi-skimmed'));
+
+    expect(listsReducer(noted, setNote(' Semi-skimmed '))).toBe(noted);
+    const before = stateWithItems('Milk');
+    expect(listsReducer(before, setNote('   '))).toBe(before);
+  });
+
+  /** Folded back over fetched rows, a queued note must not undo a tick or a restore made since. */
+  it('leaves the title, whether the item is done, and whether it is binned, alone', () => {
+    const ticked = listsReducer(stateWithItems('Milk'), {
+      type: 'item/setDone',
+      listId: 'l1',
+      itemId: 'i1',
+      doneAt: DONE_AT,
+    });
+    const binned = listsReducer(ticked, {
+      type: 'item/setDeleted',
+      listId: 'l1',
+      itemId: 'i1',
+      deletedAt: DONE_AT,
+    });
+
+    expect(listsReducer(binned, setNote('Semi-skimmed')).lists[0].items[0]).toEqual({
+      id: 'i1',
+      title: 'Milk',
+      doneAt: DONE_AT,
+      deletedAt: DONE_AT,
+      createdAt: null,
+      note: 'Semi-skimmed',
+    });
+  });
+
+  it('is a no-op for an unknown list or item', () => {
+    const before = stateWithItems('Milk');
+
+    expect(listsReducer(before, { ...setNote('Semi-skimmed'), listId: 'nope' })).toBe(before);
+    expect(listsReducer(before, setNote('Semi-skimmed', 'nope'))).toBe(before);
   });
 });
 
@@ -630,7 +690,7 @@ describe('liveItems, liveLists and countDone', () => {
 
 /** A fetched row: the database stamped it, so it carries `createdAt`. */
 function fetched(id: string, title: string, createdAt: string, deletedAt: string | null = null) {
-  return { id, title, doneAt: null, deletedAt, createdAt };
+  return { id, title, doneAt: null, deletedAt, createdAt, note: null };
 }
 
 const T1 = '2026-09-01T10:00:00.000Z';
@@ -915,7 +975,7 @@ describe('items/firstPageLoaded', () => {
     // The optimistic row wins — its `createdAt: null` copy is left alone, not replaced by the
     // fetched one, matching `items/pageLoaded`'s "leave a known row alone" rule.
     expect(state.lists[0].items).toEqual([
-      { id: 'i1', title: 'Milk', doneAt: null, deletedAt: null, createdAt: null },
+      { id: 'i1', title: 'Milk', doneAt: null, deletedAt: null, createdAt: null, note: null },
     ]);
     expect(state.lists[0].itemsLoaded).toBe(true);
   });
@@ -982,7 +1042,7 @@ function opened(items: Item[], cursors: Partial<Pick<List, 'nextLive' | 'nextBin
 }
 
 /** A row added on this device and not yet acknowledged: no database stamp. */
-const OPTIMISTIC = { id: 'new', title: 'Eggs', doneAt: null, deletedAt: null, createdAt: null };
+const OPTIMISTIC = { id: 'new', title: 'Eggs', doneAt: null, deletedAt: null, createdAt: null, note: null };
 
 /**
  * Task 48: rows a burst of realtime nudges named, read again by id. Unlike a page, a row asked for is
@@ -1145,9 +1205,9 @@ describe('inCreationOrder', () => {
   it('sorts by created_at, then id, with rows the database has not stamped yet last', () => {
     const items = [
       fetched('b', 'Second', T2),
-      { id: 'y', title: 'Added later', doneAt: null, deletedAt: null, createdAt: null },
+      { id: 'y', title: 'Added later', doneAt: null, deletedAt: null, createdAt: null, note: null },
       fetched('c', 'Third', T3, DELETED_AT),
-      { id: 'x', title: 'Added first', doneAt: null, deletedAt: null, createdAt: null },
+      { id: 'x', title: 'Added first', doneAt: null, deletedAt: null, createdAt: null, note: null },
       fetched('a2', 'Tie, second by id', T1),
       fetched('a1', 'Tie, first by id', T1),
     ];

@@ -48,6 +48,7 @@ export type ItemRow = {
   done_at: string | null;
   deleted_at: string | null;
   created_at: string;
+  note: string | null;
 };
 export type ListRow = { id: string; name: string; deleted_at: string | null };
 export type MembershipRow = { role: Role; created_at: string; lists: ListRow };

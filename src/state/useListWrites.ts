@@ -6,7 +6,7 @@ import { canEditItems, canManageList } from './roles';
 import type { Action, List, WriteAction } from './types';
 
 /**
- * The seven writes a person can trigger from the screens — dispatched optimistically, then handed
+ * The eight writes a person can trigger from the screens — dispatched optimistically, then handed
  * to `enqueueOp` for the outbox. Split out of `ListsContext` because every one of these follows the
  * same shape (validate, check the role, build an absolute-valued `WriteAction`) and none of them
  * touches the outbox/fetch machinery directly; they only need `lists` to check a role and `dispatch`
@@ -104,6 +104,28 @@ export function useListWrites({
     [lists, enqueueOp]
   );
 
+  /**
+   * The note under an item's title (task 49), at the same rung as a rename and in the same shape.
+   * Trimmed here, and a blank note sent as `null`, which is "no note": the database refuses a blank
+   * one, so it must never be queued.
+   */
+  const setItemNote = useCallback(
+    (listId: string, itemId: string, note: string | null) => {
+      const list = lists.find((candidate) => candidate.id === listId);
+      const item = list?.items.find((candidate) => candidate.id === itemId);
+      if (!list || !item) return;
+      if (!canEditItems(list.role)) {
+        setError(t({ comment: 'Shown when someone who can only read a list tries to change it.', message: 'You have read-only access to this list.' }));
+        return;
+      }
+
+      const op: WriteAction = { type: 'item/setNote', listId, itemId, note: note?.trim() || null };
+      dispatch(op);
+      void enqueueOp(op);
+    },
+    [lists, enqueueOp]
+  );
+
   const toggleItem = useCallback(
     (listId: string, itemId: string) => {
       const list = lists.find((candidate) => candidate.id === listId);
@@ -190,5 +212,14 @@ export function useListWrites({
     [lists, enqueueOp]
   );
 
-  return { createList, renameList, addItem, renameItem, toggleItem, setListDeleted, setItemDeleted };
+  return {
+    createList,
+    renameList,
+    addItem,
+    renameItem,
+    setItemNote,
+    toggleItem,
+    setListDeleted,
+    setItemDeleted,
+  };
 }
