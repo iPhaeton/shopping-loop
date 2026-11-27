@@ -41,13 +41,14 @@ const ok = (data: unknown) => Promise.resolve({ data, error: null, status: 200 }
 const failure = (status: number, code: string, message: string) =>
   Promise.resolve({ data: null, error: { code, message }, status });
 
-function itemRow(n: number, done = false) {
+function itemRow(n: number, done = false, note: string | null = null) {
   return {
     id: ids(200)[n],
     title: `Item ${n}`,
     done_at: done ? '2026-10-01T09:00:00Z' : null,
     deleted_at: null,
     created_at: `2026-09-01T11:00:00.${String(n).padStart(6, '0')}+00:00`,
+    note,
   };
 }
 
@@ -73,6 +74,20 @@ function known(count: number): string[] {
 }
 
 describe('list_items', () => {
+  // Task 49 step 4 (D6): whether an item has a note, never its text, and no key at all for none.
+  it('says hasNote only for an item with a note, and never gives the note', async () => {
+    jest.mocked(db.listOne).mockReturnValue(
+      ok({ role: 'writer', created_at: 'x', lists: { id: LIST, name: 'Groceries', deleted_at: null } }) as never
+    );
+    jest.mocked(db.itemPage).mockReturnValue(ok([itemRow(0, false, 'From the deli'), itemRow(1)]) as never);
+    const { result } = await call('list_items', { listId: '⟦L1⟧', bin: false, query: null, after: null });
+    const [noted, plain] = (result.content as { items: Record<string, unknown>[] }).items;
+    expect(noted).toEqual({ name: '⟦I1⟧', id: '⟦I1⟧', done: false, createdAt: itemRow(0).created_at, deletedAt: null, hasNote: true });
+    expect(Object.keys(plain)).toEqual(['name', 'id', 'done', 'createdAt', 'deletedAt']);
+    blind(result.content, 'From the deli');
+    expect(handles.entry('⟦M1⟧')).toBeUndefined();
+  });
+
   it('reads page 1 with the list, and maps done from done_at', async () => {
     jest.mocked(db.listOne).mockReturnValue(
       ok({ role: 'writer', created_at: 'x', lists: { id: LIST, name: 'Groceries', deleted_at: null } }) as never

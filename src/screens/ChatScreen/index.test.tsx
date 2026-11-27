@@ -551,10 +551,11 @@ describe('consent', () => {
     await renderScreen();
 
     expect(screen.getByRole('header', { name: 'Turn on the AI assistant?' })).toBeOnTheScreen();
-    // Step 7c's wording: messages always, names and addresses only when the assistant must read them.
+    // Step 7c's wording: messages always, names and addresses only when the assistant must read them;
+    // task 49 step 4 added notes.
     expect(
       screen.getByText(
-        "It always sends your messages to Anthropic, a US company. It also sends list names, item titles, and people's names and email addresses, including what other members typed, but only when it must read them to answer you."
+        "It always sends your messages to Anthropic, a US company. It also sends list names, item titles and notes, and people's names and email addresses, including what other members typed, but only when it must read them to answer you."
       )
     ).toBeOnTheScreen();
     expect(screen.getByRole('link', { name: 'Privacy Policy' })).toBeOnTheScreen();
@@ -758,6 +759,37 @@ describe('confirmation cards', () => {
       expect(screen.getByText('Rename 2 items')).toBeOnTheScreen();
       for (const text of ['kefirr', 'Kefir', 'jogurrt', 'Jogurt']) expect(screen.getByText(text)).toBeOnTheScreen();
       expect(screen.getByRole('button', { name: 'Rename the 2 items' })).toBeEnabled();
+    });
+
+    // Task 49 step 4: the note card, drawn to its images: each item's title, then its note in full, or
+    // `No note` for one it removes.
+    it('draws a note card: each item’s title and its note in full, or No note, and answers it', async () => {
+      const long = `From the bakery on Elm Street.\n${'Ask for the seeded loaf. '.repeat(30)}`;
+      const notes = card('set_note', {
+        list: null,
+        person: null,
+        items: [onGroceries('Sourdough bread', 1), onGroceries('Oat milk', 2)],
+        texts: [long, ''],
+      });
+      chatIs({ phase: 'awaiting', entries: [notes] });
+      await renderScreen();
+
+      expect(screen.getByText('Change 2 notes')).toBeOnTheScreen();
+      for (const text of ['Groceries', 'Sourdough bread', long, 'Oat milk', 'No note']) expect(screen.getByText(text)).toBeOnTheScreen();
+      expect(screen.getByRole('button', { name: 'Save the 2 notes' })).toHaveTextContent('Save');
+      await fireEvent.press(screen.getByRole('button', { name: 'Save the 2 notes' }));
+      await fireEvent.press(screen.getByRole('button', { name: 'Keep the current notes' }));
+      expect(decide.mock.calls).toEqual([
+        ['c-set_note', 'confirm'],
+        ['c-set_note', 'cancel'],
+      ]);
+
+      chatIs({ phase: 'awaiting', entries: [card('set_note', { list: null, person: null, items: [onGroceries('Kefir', 1)], texts: ['Plain'] })] });
+      await renderScreen();
+      expect(screen.getByText('Change a note')).toBeOnTheScreen();
+      expect(screen.getByRole('button', { name: 'Save the note' })).toBeEnabled();
+      expect(screen.getByRole('button', { name: 'Keep the current note' })).toBeEnabled();
+      expect(screen.queryByText('No note')).toBeNull();
     });
 
     it('says how many a batch partly done did', async () => {

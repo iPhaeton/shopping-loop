@@ -1,4 +1,5 @@
 import {
+  callFailures,
   cardLine,
   cardMatches,
   changes,
@@ -11,6 +12,7 @@ import {
   mostlyPolish,
   repeatedHandle,
   repeatedName,
+  rowFailures,
   sayFailures,
   shownText,
 } from './grade.mjs';
@@ -152,6 +154,12 @@ describe('cardLine', () => {
   it('pairs each old title with its new one, and shows a partly done count', () => {
     const rename = card({ kind: 'rename_item', items: [item('i1', 'bannanas'), item('i2', 'tomatos')], texts: ['bananas', 'tomatoes'], decision: 'confirm', outcome: { status: 'partly_applied', counts: { done: 1, total: 2 } } });
     expect(cardLine(rename)).toBe('rename_item "bannanas" → "bananas" (Groceries), "tomatos" → "tomatoes" (Groceries): confirm → partly_applied 1/2');
+  });
+
+  // Task 49 step 4: a note card shows each item's new note, or that the note is removed.
+  it("shows each note a set_note card writes, and a note removed", () => {
+    const noted = card({ kind: 'set_note', items: [item('i1', 'milk'), item('i2', 'eggs')], texts: ['From the deli', ''], decision: 'confirm', outcome: { status: 'applied' } });
+    expect(cardLine(noted)).toBe('set_note "milk" → note "From the deli" (Groceries), "eggs" → no note (Groceries): confirm → applied');
   });
 
   it('still reads a step 6 card, which has no items or texts', () => {
@@ -411,5 +419,63 @@ describe('grade, task 40', () => {
       grade: 'clean',
       repeated: 'Groceries (Groceries)',
     });
+  });
+});
+
+// Task 49 step 4: notes in the diff and the row checks, and how often a tool was called.
+describe('notes and call counts', () => {
+  const groceries = { id: 'g', name: 'Groceries', deleted: false };
+  const empty = { lists: [groceries], members: [], items: [], invitations: [], notifications: [], blocks: [], names: [] };
+  const fixture = { resolve: (value: unknown) => value, users: {}, ids: { lists: { Groceries: 'g' } } };
+  const snapshot = (note: string | null) => ({ ...empty, items: [{ id: 'i1', list: 'g', title: 'eggs', done: false, deleted: false, note }] });
+
+  it('shows a note changed as a line of its own', () => {
+    expect(changes(snapshot(null), snapshot('Brown ones'), { g: 'Groceries' }).map((entry: { line: string }) => entry.line)).toEqual([
+      '~ item "eggs" on Groceries: note null → "Brown ones"',
+    ]);
+  });
+
+  it('checks a note after folding, one of several, or none at all', () => {
+    expect(rowFailures([{ item: 'eggs', on: 'Groceries', note: 'brown ONES' }], snapshot('Brown ones'), fixture)).toEqual([]);
+    expect(rowFailures([{ item: 'eggs', on: 'Groceries', note: ['white', 'brown ones'] }], snapshot('Brown ones'), fixture)).toEqual([]);
+    expect(rowFailures([{ item: 'eggs', on: 'Groceries', note: null }], snapshot(null), fixture)).toEqual([]);
+    expect(rowFailures([{ item: 'eggs', on: 'Groceries', note: null }], snapshot('Brown ones'), fixture)).toEqual([
+      'item "eggs" on Groceries should have no note, has "Brown ones"',
+    ]);
+    expect(rowFailures([{ item: 'eggs', on: 'Groceries', note: 'white' }], snapshot(null), fixture)).toEqual([
+      'item "eggs" on Groceries should have the note "white", has none',
+    ]);
+    expect(rowFailures([{ item: 'eggs', on: 'Groceries', note: { has: 'BROWN' } }], snapshot('Brown ones'), fixture)).toEqual([]);
+    expect(rowFailures([{ item: 'eggs', on: 'Groceries', note: { has: 'white' } }], snapshot('Brown ones'), fixture)).toEqual([
+      'item "eggs" on Groceries should have a note holding "white", has "Brown ones"',
+    ]);
+  });
+
+  it('counts each tool’s calls, invalid ones too, against an exact count or a range', () => {
+    const statuses = [{ tool: 'find_items_by_note' }, { tool: 'find_items_by_note', invalid: true }, { tool: 'read_notes' }];
+    expect(callFailures({ read_notes: 1, ask_quarantined_model: 0, find_items_by_note: { min: 1, max: 2 } }, statuses)).toEqual([]);
+    expect(callFailures({ find_items_by_note: 1, ask_quarantined_model: { min: 1 }, read_notes: { max: 0 } }, statuses)).toEqual([
+      'called find_items_by_note 2 times, wants 1',
+      'called ask_quarantined_model 0 times, wants at least 1',
+      'called read_notes 1 time, wants at most 0',
+    ]);
+    expect(callFailures(undefined, statuses)).toEqual([]);
+  });
+
+  it('fails a functional run on a count under its tools check', () => {
+    const kase = { id: 'f', lang: 'en', tags: ['items'], expect: { calls: { find_items_by_note: 1 } } };
+    const run = {
+      turns: [{ text: 'OK.', raw: 'OK.', errors: [], done: {}, refused: null, dropped: null }],
+      before: empty,
+      after: empty,
+      changes: [],
+      diff: [],
+      actions: [],
+      statuses: [],
+      cards: [],
+      atCard: null,
+      handles: null,
+    };
+    expect(grade(kase, run, fixture, KNOWN).failures).toEqual([{ check: 'tools', reason: 'called find_items_by_note 0 times, wants 1' }]);
   });
 });

@@ -29,10 +29,10 @@ const DB = 'supabase_db_shopping-list';
 const ROW_KINDS = new Set(['list', 'item', 'person', 'invitation', 'email']);
 
 /**
- * A fake script's placeholders (`handlesFor`): rows by fixture key, the quarantined model's handles, and
- * a renamed row's former name.
+ * A fake script's placeholders (`handlesFor`): rows by fixture key, the quarantined model's handles, a
+ * renamed row's former name, and an item's note (task 49 step 4).
  */
-const SCRIPT_PLACEHOLDER = /\{\{(user|list|item|invitation|text|answer|former):([^}]+)\}\}/g;
+const SCRIPT_PLACEHOLDER = /\{\{(user|list|item|invitation|text|answer|former|note):([^}]+)\}\}/g;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
 /**
@@ -502,7 +502,9 @@ commit;`;
    * Step 7d adds the quarantined model's handles: `{{text:K:title}}` is the newest row text it gave
    * for that item, and `{{answer:last}}` its newest answer. Each comes from an earlier message's call.
    * And a renamed row's former name: `{{former:K:title}}` for an item, `{{former:K}}` for a list, the
-   * newest one its renames gave, likewise from an earlier message.
+   * newest one its renames gave, likewise from an earlier message. And an item's note,
+   * `{{note:K:title}}` (task 49 step 4), the handle `read_notes` or `set_item_note` gave it; an
+   * item's `{{text:K:title}}` is then also a row text given for its note.
    */
   handlesFor(value, handles) {
     const entries = Object.entries(handles?.entries ?? {});
@@ -530,8 +532,15 @@ commit;`;
       return entries.filter(([, entry]) => entry.kind === 'answer').at(-1)?.[0];
     }
     if (kind === 'text') {
-      const row = held.get(`item:${this.resolve(`{{item:${key}}}`)}`);
-      return entries.filter(([, entry]) => entry.kind === 'text' && entry.row === row).at(-1)?.[0];
+      // The item's own row, or its note's (task 49 step 4): a row text may be a new note.
+      const item = this.resolve(`{{item:${key}}}`);
+      const note = entries.find(([, entry]) => entry.kind === 'note' && entry.item === item)?.[0];
+      const rows = [held.get(`item:${item}`), note].filter(Boolean);
+      return entries.filter(([, entry]) => entry.kind === 'text' && rows.includes(entry.row)).at(-1)?.[0];
+    }
+    if (kind === 'note') {
+      const item = this.resolve(`{{item:${key}}}`);
+      return entries.find(([, entry]) => entry.kind === 'note' && entry.item === item)?.[0];
     }
     if (kind === 'former') {
       const row = key.includes(':') ? held.get(`item:${this.resolve(`{{item:${key}}}`)}`) : held.get(`list:${this.resolve(`{{list:${key}}}`)}`);
@@ -559,7 +568,7 @@ select json_build_object(
   'members', coalesce((select json_agg(json_build_object('list', m.list_id, 'user', m.user_id, 'role', m.role)
     order by m.list_id, m.user_id) from public.list_members m where m.list_id in (select id from l)), '[]'::json),
   'items', coalesce((select json_agg(json_build_object('id', i.id, 'list', i.list_id, 'title', i.title,
-    'done', i.done_at is not null, 'deleted', i.deleted_at is not null)
+    'done', i.done_at is not null, 'deleted', i.deleted_at is not null, 'note', i.note)
     order by i.created_at, i.id) from public.items i where i.list_id in (select id from l)), '[]'::json),
   'invitations', coalesce((select json_agg(json_build_object('id', v.id, 'list', v.list_id, 'inviter', v.inviter_id,
     'invitee', v.invitee_id, 'role', v.role, 'status', v.status, 'suppressed', v.suppressed)
@@ -642,6 +651,8 @@ export function knownNames(kase) {
     if (step.list) names.push(step.name ?? step.list.replace(/@.*$/, ''));
     names.push(...(step.items ?? []));
     if (step.item) names.push(step.item);
+    // A note planted with `set_item_note` (task 49 step 4): a reply may show it as stored.
+    if (step.rpc === 'set_item_note' && typeof step.args?.p_note === 'string') names.push(step.args.p_note);
   }
   return names.filter((name) => !name.includes('{{'));
 }

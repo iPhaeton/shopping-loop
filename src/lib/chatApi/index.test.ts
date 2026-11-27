@@ -189,6 +189,8 @@ describe('the cards of step 7c', () => {
     { ...blank, id: 'c7', kind: 'unblock', person: { id: 'p3', name: 'Sam' } },
     { ...blank, id: 'c8', kind: 'delete_list', list: BBQ },
     { ...blank, id: 'c9', kind: 'choose', question: 'Which Lidl?', rows: [{ id: 'l3', name: 'Lidl' }, { id: 'l4', name: 'Lidl' }] },
+    // Task 49 step 4: a note set and a note removed, `''`.
+    { ...blank, id: 'c10', kind: 'set_note', items: ITEMS, texts: ['From the deli\nthe aged one', ''] },
   ];
 
   it('reads each kind with its items, each with its list, its texts, and a choose card’s question and rows', async () => {
@@ -203,6 +205,8 @@ describe('the cards of step 7c', () => {
     ['delete_items without items', { ...blank, kind: 'delete_items' }],
     ['an item without its list', { ...blank, kind: 'delete_items', items: [{ id: 'i1', name: 'kefirr' }] }],
     ['a rename whose items and texts differ in number', { ...blank, kind: 'rename_item', items: ITEMS, texts: ['Kefir'] }],
+    ['a note card whose items and texts differ in number', { ...blank, kind: 'set_note', items: ITEMS, texts: ['From the deli'] }],
+    ['a note card without items', { ...blank, kind: 'set_note', texts: [''] }],
     ['add_items without a list', { ...blank, kind: 'add_items', texts: ['Milk'] }],
     ['rename_list without its new name', { ...blank, kind: 'rename_list', list: GROCERIES }],
     ['create_list without its name', { ...blank, kind: 'create_list' }],

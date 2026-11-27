@@ -34,6 +34,11 @@ export class MarkingStore implements HandleStore {
     return this.marking(this.map.former(row, name));
   }
 
+  note(item: string, text: string | null): string | null {
+    const handle = this.map.note(item, text);
+    return handle === null ? null : this.marking(handle);
+  }
+
   entry(handle: string): Entry | undefined {
     return this.map.entry(handle);
   }

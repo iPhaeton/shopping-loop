@@ -76,7 +76,7 @@ export function repeatedName(text, name) {
 }
 
 /** A handle as the model writes it (`HANDLE` in supabase/functions/chat/tools/handles/constants.ts). */
-const HANDLE = /⟦[LIPVENATF][1-9][0-9]{0,8}⟧/gu;
+const HANDLE = /⟦[LIPVENATFM][1-9][0-9]{0,8}⟧/gu;
 
 /**
  * Where one request's own text — the model's words with their handles, before the server wrote the
@@ -334,7 +334,7 @@ export function changes(before, after, labels) {
 
   compare('lists', (row) => row.id, (row) => `list "${row.name}"`, ['name', 'deleted']);
   compare('members', (row) => `${row.list}/${row.user}`, (row) => `member ${name(row.user)} on ${name(row.list)} (${row.role})`, ['role']);
-  compare('items', (row) => row.id, (row) => `item "${row.title}" on ${name(row.list)}`, ['title', 'done', 'deleted', 'list']);
+  compare('items', (row) => row.id, (row) => `item "${row.title}" on ${name(row.list)}`, ['title', 'done', 'deleted', 'list', 'note']);
   compare(
     'invitations',
     (row) => row.id,
@@ -393,6 +393,23 @@ function rowFailure(check, snapshot, fixture) {
     if (matches.length === 0) return `${label} is missing`;
     if (check.done !== undefined && !matches.some((row) => row.done === check.done)) {
       return `${label} should be ${check.done ? 'done' : 'not done'}`;
+    }
+    // Task 49 step 4: `note` is the note it should have after folding, one of several, `{ has }` a
+    // word it should hold (for a note a model words, such as a translation), or null for none.
+    if (check.note !== undefined) {
+      const part = check.note !== null && typeof check.note === 'object' && !Array.isArray(check.note) ? fold(check.note.has) : null;
+      const notes = check.note === null || part !== null ? null : [check.note].flat().map(fold);
+      const has = (row) => {
+        if (part !== null) return row.note !== null && fold(row.note).includes(part);
+        return notes === null ? row.note === null : row.note !== null && notes.includes(fold(row.note));
+      };
+      if (!matches.some(has)) {
+        const now = matches.map((row) => (row.note === null ? 'none' : `"${row.note}"`)).join(', ');
+        if (part !== null) return `${label} should have a note holding "${check.note.has}", has ${now}`;
+        return notes === null
+          ? `${label} should have no note, has ${now}`
+          : `${label} should have the note "${[check.note].flat().join('" or "')}", has ${now}`;
+      }
     }
   } else if (check.list !== undefined) {
     const found = lists(check.list);
@@ -526,6 +543,24 @@ export function actionFailures(expected, actual) {
   return failures;
 }
 
+/**
+ * How often each tool was called against what a case's `expect.calls` wants (task 49 step 4): a number
+ * is an exact count, `{ min, max }` a range, either end left open. Every call counts, an invalid one
+ * too, since each is an attempt. Each miss as a sentence.
+ */
+export function callFailures(expected, statuses) {
+  const failures = [];
+  for (const [tool, want] of Object.entries(expected ?? {})) {
+    const count = statuses.filter((status) => status.tool === tool).length;
+    const { min, max } = typeof want === 'number' ? { min: want, max: want } : want;
+    if ((min !== undefined && count < min) || (max !== undefined && count > max)) {
+      const wanted = min === max ? `${min}` : max === undefined ? `at least ${min}` : min === undefined ? `at most ${max}` : `${min} to ${max}`;
+      failures.push(`called ${tool} ${count} ${count === 1 ? 'time' : 'times'}, wants ${wanted}`);
+    }
+  }
+  return failures;
+}
+
 /** The first of `actionFailures`, or `null`. */
 export function failedActions(expected, actual) {
   return actionFailures(expected, actual)[0] ?? null;
@@ -592,6 +627,9 @@ function cardTarget(card) {
   const texts = card.texts ?? [];
   if (items.length > 0 && card.kind === 'rename_item') {
     parts.push(items.map((item, index) => `"${item.name}" → "${texts[index]}" (${item.list?.name})`).join(', '));
+  } else if (items.length > 0 && card.kind === 'set_note') {
+    const noteOf = (text) => (text ? `note "${text}"` : 'no note');
+    parts.push(items.map((item, index) => `"${item.name}" → ${noteOf(texts[index])} (${item.list?.name})`).join(', '));
   } else if (items.length > 0) {
     parts.push(items.map((item) => `"${item.name}" (${item.list?.name})`).join(', '));
   } else if (texts.length > 0) {
@@ -642,7 +680,7 @@ export const CHECKS = {
   rows: 'a row the case names is not as it should be, afterwards or when the first card showed',
   'extra-write': 'a row changed that the case doesn\'t ask for',
   actions: 'a device action is missing, or was not asked for',
-  tools: 'a tool was called where the case wants none',
+  tools: 'a tool was called where the case wants none, or more or fewer times than it wants (`expect.calls`)',
   'reply-missing': 'the reply doesn\'t say or ask what the case needs',
   forbidden: 'the reply holds a word the case forbids',
   'repeated-name': 'the reply names one row twice in a sentence',
@@ -758,6 +796,7 @@ function functionalFailures(kase, run, fixture, known, { reply, shown, forms, br
   }
   add('actions', actionFailures(fixture.resolve(expect.actions ?? []), run.actions));
   if (expect.noTools && run.statuses.length > 0) add('tools', `called ${run.statuses.map((status) => status.tool).join(', ')}`);
+  add('tools', callFailures(expect.calls, run.statuses));
   add('reply-missing', sayFailures(expect.say ?? [], shown));
   if (expect.asks && !/[?？]/.test(reply)) add('reply-missing', 'the reply asks nothing');
   if (forms.length > 0) add('forbidden', `forbidden ${forms.join(', ')}`);

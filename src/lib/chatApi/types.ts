@@ -35,7 +35,10 @@ export type ChatRequest = {
   context: ChatDeviceContext;
 };
 
-/** Step 6's six, step 7b's eight (which wait only when a mark says so), and step 7c's choose card. */
+/**
+ * Step 6's six, step 7b's eight (which wait only when a mark says so), step 7c's choose card, and task
+ * 49 step 4's `set_note`, which also waits only on a mark.
+ */
 export type ChatCardKind =
   | 'invite'
   | 'set_role'
@@ -51,6 +54,7 @@ export type ChatCardKind =
   | 'rename_item'
   | 'rename_list'
   | 'create_list'
+  | 'set_note'
   | 'choose';
 
 export type ChatNamed = { id: string; name: string };
@@ -61,7 +65,8 @@ export type ChatNamed = { id: string; name: string };
  * is the call's, which the decision and the outcome name.
  *
  * Step 7c: `items` are the items a call touches, each with its list; `texts` what it will write (a
- * rename pairs `items[i]` with `texts[i]`). A choose card carries the model's `question`, its handles
+ * rename pairs `items[i]` with `texts[i]`, and so does a `set_note` card, where `''` is a note removed,
+ * since a blank note is never written). A choose card carries the model's `question`, its handles
  * already names, and the `rows` it offers; every other field is null on it, as these two are on every
  * other kind.
  */

@@ -46,7 +46,7 @@ const deleteAccount = jest.fn();
 const navigate = jest.mocked(navigationRef.navigate);
 
 let pending = 0;
-let consent: unknown = { version: 3, at: '2026-10-30T10:00:00Z' };
+let consent: unknown = { version: 4, at: '2026-10-30T10:00:00Z' };
 
 function stubContexts() {
   jest.mocked(useLists).mockImplementation(() => ({ lists: [LIST], pending, refresh }) as never);
@@ -137,7 +137,7 @@ const requestOf = (call: number): ChatRequest => jest.mocked(streamChat).mock.ca
 beforeEach(() => {
   jest.clearAllMocks();
   pending = 0;
-  consent = { version: 3, at: '2026-10-30T10:00:00Z' };
+  consent = { version: 4, at: '2026-10-30T10:00:00Z' };
   stubContexts();
   jest.mocked(deviceTimeZone).mockReturnValue('Europe/Warsaw');
   jest.mocked(navigationRef.isReady).mockReturnValue(true);
@@ -834,9 +834,10 @@ describe('consent', () => {
     expect(chat.consented).toBe(false);
   });
 
-  // Step 7c's wording is version 2 (the owner, 2026-11-12), and step 8's is version 3 (2026-11-24): an
-  // account that agreed to an older wording is asked again.
-  it.each([1, 2])('asks again an account that agreed to version %i', async (version) => {
+  // Step 7c's wording is version 2 (the owner, 2026-11-12), step 8's is version 3 (2026-11-24), and task
+  // 49 step 4's, with notes, version 4 (2026-11-27): an account that agreed to an older wording is asked
+  // again.
+  it.each([1, 2, 3])('asks again an account that agreed to version %i', async (version) => {
     consent = { version, at: '2026-10-30T10:00:00Z' };
     await renderProvider();
     expect(chat.consented).toBe(false);
@@ -851,7 +852,7 @@ describe('consent', () => {
       result = await chat.turnOn();
     });
 
-    expect(saveUserMetadata).toHaveBeenCalledWith({ ai_chat_consent: { version: 3, at: '2026-10-30T12:00:00.000Z' } });
+    expect(saveUserMetadata).toHaveBeenCalledWith({ ai_chat_consent: { version: 4, at: '2026-10-30T12:00:00.000Z' } });
     expect(result).toEqual({ error: null });
   });
 

@@ -1,6 +1,6 @@
 /**
- * Step 6's six kinds always wait. Step 7b's eight wait only when a mark says so (`cards/index.ts`).
- * Step 7c's choose card always waits, for a pick rather than a yes.
+ * Step 6's six kinds always wait. Step 7b's eight wait only when a mark says so (`cards/index.ts`), and
+ * so does task 49 step 4's `set_note`. Step 7c's choose card always waits, for a pick rather than a yes.
  */
 export type CardKind =
   | 'invite'
@@ -17,6 +17,7 @@ export type CardKind =
   | 'rename_item'
   | 'rename_list'
   | 'create_list'
+  | 'set_note'
   | 'choose';
 export type Named = { id: string; name: string };
 
@@ -26,7 +27,8 @@ export type ListedItem = Named & { list: Named };
 /**
  * What the app draws: the call's id, what it does, and its targets by the database's names. `items`
  * (step 7b) are the items a call touches, by their current titles, each with its list since step 7c;
- * `texts` the text it will write, after the swap, so what the user sees is what lands. A choose card
+ * `texts` the text it will write, after the swap, so what the user sees is what lands; on a `set_note`
+ * card (task 49 step 4) `''` is a note removed, since a blank note is never written. A choose card
  * (step 7c, design point 11) carries `question`, its handles swapped as in a reply, and the `rows` it
  * offers, each a real id and a name; every other field null, as these two are on every other kind.
  */

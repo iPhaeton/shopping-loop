@@ -62,6 +62,23 @@ describe('handlesFor', () => {
     );
   });
 
+  // Task 49 step 4: an item's note, by its item's fixture key.
+  it("takes an item's note handle, and refuses one the map does not hold", () => {
+    const noted = {
+      entries: { ...handles.entries, '⟦M1⟧': { kind: 'note', item: 'item-2', text: 'From the deli' } },
+      next: { ...handles.next, M: 2 },
+    };
+    expect(fixtureWith().handlesFor('{{note:Weekend:brocoli}}', noted)).toBe('⟦M1⟧');
+    const translated = {
+      entries: { ...noted.entries, '⟦A3⟧': { kind: 'answer', marked: true }, '⟦T3⟧': { kind: 'text', row: '⟦M1⟧', text: 'Z delikatesów', marked: true } },
+      next: { ...noted.next, A: 4, T: 4 },
+    };
+    expect(fixtureWith().handlesFor('{{text:Weekend:brocoli}}', translated)).toBe('⟦T3⟧');
+    expect(() => fixtureWith().handlesFor('{{note:Weekend:bannanas}}', noted)).toThrow(
+      'the script names {{note:Weekend:bannanas}} before reading it'
+    );
+  });
+
   it('refuses an answer before any, and any answer but the last', () => {
     expect(() => fixtureWith().handlesFor('{{answer:last}}', { entries: {}, next: {} })).toThrow('before reading it');
     expect(() => fixtureWith().handlesFor('{{answer:1}}', handles)).toThrow('only {{answer:last}} is known');
@@ -128,5 +145,10 @@ describe('knownNames', () => {
     const names = knownNames({ setup: [{ as: 'A', list: 'Lidl@C', name: 'Weekend', items: ['ham'] }, { as: 'B', item: '{{user:C}}', on: 'Party' }] });
     expect(names).toEqual(expect.arrayContaining(['Anna Test', 'Groceries', 'Lidl', 'Mleko 2%', 'Weekend', 'ham']));
     expect(names.some((name) => name.includes('{{'))).toBe(false);
+  });
+
+  it('holds a note the setup plants', () => {
+    const names = knownNames({ setup: [{ as: 'B', rpc: 'set_item_note', args: { p_item_id: '{{item:Groceries:milk}}', p_note: 'From the deli' } }] });
+    expect(names).toContain('From the deli');
   });
 });

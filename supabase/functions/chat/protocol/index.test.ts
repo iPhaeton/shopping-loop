@@ -1,6 +1,7 @@
+import { CARD_KINDS as APP_CARD_KINDS } from '../../../../src/lib/chatApi/constants';
 import { MAX_ENTRIES } from '../tools/handles/constants.ts';
 import { HandleMap } from '../tools/handles/HandleMap.ts';
-import { FAILURES, MAX_BODY_BYTES, MAX_CONVERSATION_BYTES } from './constants.ts';
+import { CARD_KINDS, FAILURES, MAX_BODY_BYTES, MAX_CONVERSATION_BYTES } from './constants.ts';
 import { checkConversation, checkInput, conversationBytes, parseRequest, readSettings } from './index.ts';
 import type { ChatRequest } from './types.ts';
 
@@ -124,6 +125,17 @@ describe('parseRequest', () => {
       const each = { ...pending, calls: [{ ...pending.calls[0], card: { ...card, kind } }] };
       expect(parseRequest(body(withPath(['conversation'], { ...conversation, pending: each })))).not.toBeNull();
     }
+  });
+
+  // Task 49 step 4: the note card, a note removed as ''. Its kind was missing here at first, so the card
+  // showed but its tap came back as invalid_request: the server reads the kinds the app draws.
+  it('reads a note card, and every kind the app draws', () => {
+    const items = [{ id: PERSON, name: 'Sourdough', list: { id: LIST_ID, name: 'Groceries' } }];
+    const card = { ...CARD, kind: 'set_note', list: null, person: null, items: [...items, ...items], texts: ['From the deli', ''] };
+    const pending = { ...PENDING, calls: [{ ...PENDING.calls[0], name: 'set_item_note', card }] };
+    const conversation = { ...CONVERSATION, handles: HANDLES, answers: [], pending, turnCalls: 1 };
+    expect(parseRequest(body(withPath(['conversation'], conversation)))?.conversation?.pending?.calls[0].card).toEqual(card);
+    expect(CARD_KINDS).toEqual(APP_CARD_KINDS);
   });
 
   // Step 7b's cards named items without their lists: such a paused conversation still reaches

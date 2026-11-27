@@ -1,5 +1,5 @@
 /** A row as the quarantined model is shown it, with the handle it stands for. */
-export type ShownRow = { handle: string; kind: 'list' | 'item' | 'person' | 'email'; text: string };
+export type ShownRow = { handle: string; kind: 'list' | 'item' | 'note' | 'person' | 'email'; text: string };
 
 /** The quarantined model's answer once checked: row numbers from 1, each at most once. */
 export type CheckedAnswer = { answer: string; rows: number[]; texts: { row: number; text: string }[] };

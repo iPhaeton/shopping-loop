@@ -93,6 +93,26 @@ export function itemsByIds(db: Db, itemIds: readonly string[]) {
   return db.from('items').select(ITEM_COLUMNS).in('id', itemIds);
 }
 
+/**
+ * The note search (task 49 step 4, D11): live items whose note holds `query`, in one list or in every
+ * live list the caller is on (`listId` null), keyset paged on `(created_at, id)`, `PAGE` rows. It is
+ * step 1's `find_items_by_note` and nothing else: a definer function that checks membership itself
+ * and leaves out binned items, binned lists and the bin, so the tool filters nothing. Never a
+ * PostgREST `ilike` on `items.note`: under row-level security it reads the whole table on every search
+ * across lists (ai/kb/entries/rls-blocks-like-index-conditions.md). `query` goes as typed, never
+ * through `likePattern`: the function escapes it itself. The app searches notes on the phone (D8), so
+ * there is no twin to compare.
+ */
+export function findItemsByNote(db: Db, query: string, listId: string | null, after: Keyset | null) {
+  return db.rpc('find_items_by_note', {
+    p_query: query,
+    p_list_id: listId,
+    p_after_created_at: after?.at ?? null,
+    p_after_id: after?.id ?? null,
+    p_limit: PAGE,
+  });
+}
+
 /** `fetchList`: one list's metadata, or no row when the caller cannot see it. */
 export function listOne(db: Db, listId: string) {
   return db.from('list_members').select(MEMBERSHIP_COLUMNS).eq('list_id', listId).maybeSingle();
@@ -118,6 +138,11 @@ export function renameList(db: Db, listId: string, name: string) {
 
 export function renameItem(db: Db, itemId: string, title: string) {
   return db.rpc('rename_item', { p_item_id: itemId, p_title: title });
+}
+
+/** `setItemNote` (task 49): `null` clears the note. */
+export function setItemNote(db: Db, itemId: string, note: string | null) {
+  return db.rpc('set_item_note', { p_item_id: itemId, p_note: note });
 }
 
 export function setListDeleted(db: Db, listId: string, deleted: boolean) {

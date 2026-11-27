@@ -50,6 +50,9 @@ describe('the catalogue', () => {
       'rename_item',
       'set_items_done',
       'set_items_deleted',
+      'read_notes',
+      'find_items_by_note',
+      'set_item_note',
       'list_members',
       'find_people',
       'invite',
@@ -73,7 +76,8 @@ describe('the catalogue', () => {
 
   // The calls that can wait behind a confirmation card (step 6): the four the UI confirms first, and
   // invite and role change, which reach another person. `answer_invitation` waits for a block, and,
-  // since step 7b, for a marked accept. Step 7b's others wait only when a mark says so.
+  // since step 7b, for a marked accept. Step 7b's others wait only when a mark says so, and so does
+  // task 49 step 4's set_item_note.
   it('makes exactly these calls wait for the user', () => {
     expect(WAITING).toEqual([
       'create_list',
@@ -82,6 +86,7 @@ describe('the catalogue', () => {
       'add_items',
       'rename_item',
       'set_items_deleted',
+      'set_item_note',
       'invite',
       'set_member_role',
       'remove_member',
@@ -104,6 +109,7 @@ describe('the catalogue', () => {
       'rename_item',
       'set_items_done',
       'set_items_deleted',
+      'set_item_note',
       'invite',
       'set_member_role',
       'remove_member',
@@ -150,6 +156,7 @@ describe('the catalogue', () => {
     expect(queries.map(([name]) => name)).toEqual([
       'list_lists',
       'list_items',
+      'find_items_by_note',
       'list_members',
       'find_people',
       'list_notifications',

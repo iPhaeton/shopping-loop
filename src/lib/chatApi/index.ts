@@ -249,6 +249,7 @@ function drawable({ kind, list, person, items, texts, question, rows }: ChatCard
     case 'delete_items':
       return items !== null && items.length > 0;
     case 'rename_item':
+    case 'set_note':
       return items !== null && texts !== null && items.length > 0 && items.length === texts.length;
     case 'add_items':
       return list !== null && texts !== null && texts.length > 0;

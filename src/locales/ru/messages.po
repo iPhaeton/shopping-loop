@@ -32,6 +32,11 @@ msgstr "{count, plural, one {Добавить # товар в список «{li
 msgid "{count, plural, one {Add an item} other {Add # items}}"
 msgstr "{count, plural, one {Добавить # товар} few {Добавить # товара} many {Добавить # товаров} other {Добавить # товара}}"
 
+#. Heading of an AI assistant confirmation card: the assistant asks to set, change or remove the notes of # items. A note is the short text a user writes under an item's title. Nothing happens until the user taps.
+#: src/components/ConfirmCard/utils.ts
+msgid "{count, plural, one {Change a note} other {Change # notes}}"
+msgstr "{count, plural, =1 {Изменить заметку} one {Изменить # заметку} few {Изменить # заметки} many {Изменить # заметок} other {Изменить # заметки}}"
+
 #. Heading of an AI assistant confirmation card: the assistant asks to delete # items. Deleted items go to their list's deleted items and can be restored, as the app's own Delete does. Nothing happens until the user taps.
 #: src/components/ConfirmCard/utils.ts
 msgid "{count, plural, one {Delete an item} other {Delete # items}}"
@@ -52,6 +57,11 @@ msgstr "{count, plural, one {Не добавлять # товар} few {Не д�
 msgid "{count, plural, one {Keep the current name} other {Keep the current names}}"
 msgstr "{count, plural, one {Не переименовывать # товар} few {Не переименовывать # товара} many {Не переименовывать # товаров} other {Не переименовывать # товара}}"
 
+#. VoiceOver only: the Cancel button of an AI assistant card that would change the notes of # items: they keep the notes they have.
+#: src/components/ConfirmCard/utils.ts
+msgid "{count, plural, one {Keep the current note} other {Keep the current notes}}"
+msgstr "{count, plural, =1 {Оставить текущую заметку} one {Оставить текущие заметки} few {Оставить текущие заметки} many {Оставить текущие заметки} other {Оставить текущие заметки}}"
+
 #. VoiceOver only: the Cancel button of an AI assistant card that would delete # items.
 #: src/components/ConfirmCard/utils.ts
 msgid "{count, plural, one {Keep the item} other {Keep the # items}}"
@@ -66,6 +76,11 @@ msgstr "{count, plural, one {Переименовать # товар} few {Пе�
 #: src/components/ConfirmCard/utils.ts
 msgid "{count, plural, one {Rename the item} other {Rename the # items}}"
 msgstr "{count, plural, one {Переименовать # товар} few {Переименовать # товара} many {Переименовать # товаров} other {Переименовать # товара}}"
+
+#. VoiceOver only: the button that confirms the notes of # items on an AI assistant card, as the card shows them.
+#: src/components/ConfirmCard/utils.ts
+msgid "{count, plural, one {Save the note} other {Save the # notes}}"
+msgstr "{count, plural, =1 {Сохранить заметку} one {Сохранить # заметку} few {Сохранить # заметки} many {Сохранить # заметок} other {Сохранить # заметки}}"
 
 #. Title when a search of a list's items loaded so far finds nothing; the rest are still to load. # is how many were searched.
 #: src/lib/searchCopy/index.ts
@@ -925,8 +940,8 @@ msgstr "Отправка…"
 
 #. The AI assistant consent sheet: what leaves the phone and where it goes. Anthropic is a company name: never translate it. Keep every item the sentence lists; the privacy policy says the same.
 #: src/components/ConsentSheet/index.tsx
-msgid "It always sends your messages to Anthropic, a US company. It also sends list names, item titles, and people's names and email addresses, including what other members typed, but only when it must read them to answer you."
-msgstr "Ассистент всегда отправляет Ваши сообщения в Anthropic — компанию из США. Кроме того, он отправляет названия списков, названия товаров, а также имена и адреса электронной почты людей, включая то, что ввели другие участники, но только когда ему нужно их прочитать, чтобы ответить Вам."
+msgid "It always sends your messages to Anthropic, a US company. It also sends list names, item titles and notes, and people's names and email addresses, including what other members typed, but only when it must read them to answer you."
+msgstr "Ассистент всегда отправляет Ваши сообщения в Anthropic — компанию из США. Также отправляются названия списков, названия товаров и заметки к ним, имена людей и адреса электронной почты — включая то, что ввели другие участники, — но только если их нужно прочитать, чтобы ответить Вам."
 
 #. Placeholder of the field that renames an item on a shopping list.
 #: src/components/ItemRow/ItemEditor/index.tsx
@@ -1201,6 +1216,11 @@ msgstr "Больше недоступно"
 #: src/lib/searchCopy/index.ts
 msgid "No matches for \"{query}\""
 msgstr "Нет совпадений для «{query}»"
+
+#. On an AI assistant confirmation card, under an item's title: the card removes the item's note, so it will have none.
+#: src/components/ConfirmCard/BoxRow/index.tsx
+msgid "No note"
+msgstr "Без заметки"
 
 #. Title of the Notifications screen when there are none.
 #: src/screens/NotificationsScreen/index.tsx
@@ -1552,8 +1572,10 @@ msgstr "Восстановить и сохранить изменение"
 msgid "Role"
 msgstr "Роль"
 
+#. Button (verb) on an AI assistant confirmation card: saves the notes as the card shows them. Fits about 12 characters (11 in Cyrillic), half of a row.
 #. Button beside a name being edited: saves the new name. Fits about 10 characters.
 #. Button beside a name being edited: saves the new name. Fits about 10 characters.
+#: src/components/ConfirmCard/utils.ts
 #: src/components/ItemRow/ItemEditor/index.tsx
 #: src/screens/ListDetailScreen/index.tsx
 msgid "Save"
@@ -1564,7 +1586,9 @@ msgstr "Сохранить"
 msgid "Save name"
 msgstr "Сохранить"
 
+#. The Save button of an AI assistant confirmation card once tapped, while the notes are on their way. Fits about 12 characters (11 in Cyrillic).
 #. The Save name button while the new name is being saved. Fits about 12 characters.
+#: src/components/ConfirmCard/utils.ts
 #: src/screens/AccountScreen/index.tsx
 msgid "Saving…"
 msgstr "Сохранение…"

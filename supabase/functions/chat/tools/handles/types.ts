@@ -2,14 +2,17 @@ import type { Named } from '../cards/types.ts';
 import type { CursorStream, Keyset } from '../db/types.ts';
 
 /** What a handle names. Each kind has its own letter (`LETTER`). */
-export type Kind = 'list' | 'item' | 'person' | 'invitation' | 'email' | 'page' | 'answer' | 'text' | 'former';
-export type Letter = 'L' | 'I' | 'P' | 'V' | 'E' | 'N' | 'A' | 'T' | 'F';
+export type Kind = 'list' | 'item' | 'person' | 'invitation' | 'email' | 'page' | 'answer' | 'text' | 'former' | 'note';
+export type Letter = 'L' | 'I' | 'P' | 'V' | 'E' | 'N' | 'A' | 'T' | 'F' | 'M';
 
 /** The kinds whose entry carries a name: the ones a reply or a text argument swaps for that name. */
 export type NamedKind = 'list' | 'item' | 'person' | 'email';
 
-/** The kinds a database row has: everything but a page, the quarantined model's own output and a former name. */
-export type RowKind = Exclude<Kind, 'page' | 'answer' | 'text' | 'former'>;
+/**
+ * The kinds a database row has: everything but a page, the quarantined model's own output, a former
+ * name and a note, which is a column of an item's row.
+ */
+export type RowKind = Exclude<Kind, 'page' | 'answer' | 'text' | 'former' | 'note'>;
 
 /**
  * One handle's entry in the map, the other half of what a tool read (task 36 step 7a, design point 6).
@@ -31,6 +34,9 @@ export type RowKind = Exclude<Kind, 'page' | 'answer' | 'text' | 'former'>;
  *   with that row's handle. A renamed row's handle shows its new name, so without one the model had
  *   nothing to write for the old name and wrote the row's handle ("flashlight was renamed to
  *   flashlight"). It has no id: it is no database row.
+ * - A note (task 49 step 4) is an item's note, with the item's real id: one entry per item, so the
+ *   note read again keeps its handle and takes the fresh text, as a row takes its fresh name. A note
+ *   may be what any member of the list typed, so the main model only ever passes its handle on.
  */
 export type Entry = (
   | { kind: 'list' | 'person'; id: string; name: string }
@@ -41,6 +47,7 @@ export type Entry = (
   | { kind: 'answer' }
   | { kind: 'text'; row: string; text: string }
   | { kind: 'former'; row: string; name: string }
+  | { kind: 'note'; item: string; text: string }
 ) & { marked?: true };
 
 /**
@@ -94,6 +101,13 @@ export interface HandleStore {
    * row's handle. One per rename; it carries a mark as any minted handle does.
    */
   former(row: string, name: string): string;
+  /**
+   * The handle of an item's note (task 49 step 4), by the item's real id: its own when the map holds
+   * one, else a new one, taking `text` as the note's text. `null` drops the entry the map holds for
+   * the item's note, if any, and gives `null`: the item has no note now. It carries a mark as any
+   * minted handle does.
+   */
+  note(item: string, text: string | null): string | null;
   entry(handle: string): Entry | undefined;
   handleOf(kind: RowKind, id: string): string | null;
   named(kind: NamedKind, id: string): Named | null;
@@ -104,7 +118,8 @@ export interface HandleStore {
   itemOf(id: string): (Named & { list: Named | null }) | null;
   invitationOf(id: string): { list: Named; person: Named } | null;
   /**
-   * What a handle stands for in a reply or a text argument: a name, an answer's text or a row text;
+   * What a handle stands for in a reply or a text argument: a name, an answer's text, a row text or a
+   * note's text;
    * `null` for an invitation, a page, or a handle the map doesn't hold.
    */
   textOf(handle: string): string | null;

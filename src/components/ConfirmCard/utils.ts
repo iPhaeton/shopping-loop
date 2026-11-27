@@ -25,22 +25,23 @@ export function onlyList(card: ConfirmCardData): Named | null {
 /**
  * A card's box (task 36 step 7c): a delete's items or an add's titles as bullets, a rename's pairs,
  * in call order; items from several lists in one group per list, in the order the call first names
- * each. `null` for a kind without rows.
+ * each. A note card (task 49 step 4) pairs each item's title with its note, as a rename does. `null`
+ * for a kind without rows.
  */
 export function boxOf(card: ConfirmCardData): BoxGroup[] | null {
   const items = card.items ?? [];
   const texts = card.texts ?? [];
   if (card.kind === 'add_items') {
-    return [{ key: 'texts', heading: null, rows: texts.map((text, index) => ({ key: String(index), text, from: null })) }];
+    return [{ key: 'texts', heading: null, rows: texts.map((text, index) => ({ key: String(index), text, from: null, note: false })) }];
   }
-  if (card.kind !== 'delete_items' && card.kind !== 'rename_item') return null;
+  if (card.kind !== 'delete_items' && card.kind !== 'rename_item' && card.kind !== 'set_note') return null;
   const groups = new Map<string, BoxGroup>();
   for (const [index, item] of items.entries()) {
     const group = groups.get(item.list.id) ?? { key: item.list.id, heading: item.list.name, rows: [] };
     group.rows.push(
-      card.kind === 'rename_item'
-        ? { key: String(index), text: texts[index] ?? '', from: item.name }
-        : { key: String(index), text: item.name, from: null }
+      card.kind === 'delete_items'
+        ? { key: String(index), text: item.name, from: null, note: false }
+        : { key: String(index), text: texts[index] ?? '', from: item.name, note: card.kind === 'set_note' }
     );
     groups.set(item.list.id, group);
   }
@@ -183,6 +184,15 @@ export function copyOf(card: ConfirmCardData, shownList: Named | null) {
         note: null,
         yesLabel: t({ comment: "VoiceOver only: the button that confirms renaming a list on an AI assistant card. {list} is the list's name now and {name} its new name, as typed: never inflect either.", message: `Rename ${list} to ${name}` }),
         noLabel: t({ comment: "VoiceOver only: the Cancel button of an AI assistant card that would rename a list. {list} is the list's name now, as typed: never inflect it.", message: `Keep the name ${list}` }),
+      };
+    case 'set_note':
+      return {
+        title: t({ comment: "Heading of an AI assistant confirmation card: the assistant asks to set, change or remove the notes of # items. A note is the short text a user writes under an item's title. Nothing happens until the user taps.", message: plural(count, { one: 'Change a note', other: 'Change # notes' }) }),
+        yes: t({ comment: 'Button (verb) on an AI assistant confirmation card: saves the notes as the card shows them. Fits about 12 characters (11 in Cyrillic), half of a row.', message: 'Save' }),
+        doing: t({ comment: 'The Save button of an AI assistant confirmation card once tapped, while the notes are on their way. Fits about 12 characters (11 in Cyrillic).', message: 'Saving…' }),
+        note: null,
+        yesLabel: t({ comment: "VoiceOver only: the button that confirms the notes of # items on an AI assistant card, as the card shows them.", message: plural(count, { one: 'Save the note', other: 'Save the # notes' }) }),
+        noLabel: t({ comment: 'VoiceOver only: the Cancel button of an AI assistant card that would change the notes of # items: they keep the notes they have.', message: plural(count, { one: 'Keep the current note', other: 'Keep the current notes' }) }),
       };
     case 'create_list':
       return {

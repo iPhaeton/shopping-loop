@@ -1,4 +1,14 @@
-import { HANDLE, MAX_ANSWER_CHARS, MAX_ANSWERS, MAX_ENTRIES, MAX_HANDLE_BYTES, MAX_QUESTION_CHARS } from './constants.ts';
+import { MAX_NOTE } from '../tool/constants.ts';
+import {
+  HANDLE,
+  MAP_WRAPPER_BYTES,
+  MAX_ANSWER_CHARS,
+  MAX_ANSWERS,
+  MAX_ENTRIES,
+  MAX_HANDLE_BYTES,
+  MAX_QUESTION_CHARS,
+  MAX_ROW_TEXT,
+} from './constants.ts';
 import { HandleMap } from './HandleMap.ts';
 import { parseMemory, swapReply, swapText } from './index.ts';
 import { MarkingStore } from './MarkingStore.ts';
@@ -20,7 +30,7 @@ function lists(count: number, name = (n: number) => `List ${n}`): HandleMap {
 describe('the written form', () => {
   it('is ⟦, a kind letter, a number from 1 with no leading zero, ⟧', () => {
     const found = (text: string) => [...text.matchAll(HANDLE)].map(([handle]) => handle);
-    expect(found('⟦L3⟧ ⟦I12⟧ ⟦P1⟧ ⟦V2⟧ ⟦E1⟧ ⟦N7⟧ ⟦A1⟧ ⟦T4⟧ ⟦F2⟧')).toEqual([
+    expect(found('⟦L3⟧ ⟦I12⟧ ⟦P1⟧ ⟦V2⟧ ⟦E1⟧ ⟦N7⟧ ⟦A1⟧ ⟦T4⟧ ⟦F2⟧ ⟦M5⟧')).toEqual([
       '⟦L3⟧',
       '⟦I12⟧',
       '⟦P1⟧',
@@ -30,6 +40,7 @@ describe('the written form', () => {
       '⟦A1⟧',
       '⟦T4⟧',
       '⟦F2⟧',
+      '⟦M5⟧',
     ]);
     expect(found('⟦L0⟧ ⟦L01⟧ ⟦X1⟧ [L1] ⟦l1⟧ ⟦L⟧ ⟦Z1⟧')).toEqual([]);
   });
@@ -537,5 +548,108 @@ describe('the swaps of answers and row texts', () => {
     expect(out.join('')).toBe('It says: Yes, ⟦I1⟧ is milk. New: Milk.');
     expect(out[0]).toBe('It says: ');
     expect(swap.kept).toBe(0);
+  });
+});
+
+// Task 49 step 4: an item's note is a handle of its own, `⟦M…⟧`, its text kept and counted in the map.
+describe('notes', () => {
+  /** A map holding item 1, `milk`, and its note. */
+  const noted = (text = 'From the deli, not the supermarket') => {
+    const map = new HandleMap();
+    const item = map.item(id(1), 'milk', id(9));
+    const note = map.note(id(1), text) as string;
+    return { map, item, note };
+  };
+
+  it('mints one M handle per item: read again, it keeps its handle, takes the fresh text and becomes the newest', () => {
+    const { map, note } = noted();
+    expect(note).toBe('⟦M1⟧');
+    expect(map.entry(note)).toEqual({ kind: 'note', item: id(1), text: 'From the deli, not the supermarket' });
+    map.handle('list', id(9), 'Groceries');
+    expect(map.note(id(1), 'Oat, the 1 l carton')).toBe('⟦M1⟧');
+    expect([...Object.keys(map.toJSON().entries)].at(-1)).toBe('⟦M1⟧');
+    expect(map.textOf('⟦M1⟧')).toBe('Oat, the 1 l carton');
+    expect(map.note(id(2), 'Two')).toBe('⟦M2⟧');
+  });
+
+  it('drops the entry when the note has gone, and never reuses its number', () => {
+    const { map } = noted();
+    expect(map.note(id(1), null)).toBeNull();
+    expect(map.entry('⟦M1⟧')).toBeUndefined();
+    expect(map.note(id(2), null)).toBeNull();
+    expect(map.note(id(1), 'Again')).toBe('⟦M2⟧');
+  });
+
+  it('swaps for its text in a reply, held across pieces, and in a text argument', () => {
+    const { map } = noted();
+    const swap = new ReplySwap(map);
+    const out = [swap.push('⟦I1⟧: ⟦'), swap.push('M'), swap.push('1⟧.'), swap.flush()];
+    expect(out.join('')).toBe('milk: From the deli, not the supermarket.');
+    expect(out[0]).toBe('milk: ');
+    expect(swapText('Copy: ⟦M1⟧', map)).toEqual({ text: 'Copy: From the deli, not the supermarket', marked: false });
+    expect(swapText('⟦M7⟧', map)).toEqual({ code: 'look_up_first', handle: '⟦M7⟧', letter: 'M' });
+  });
+
+  it('is no row: nothing finds it by kind and id, a marking view marks it, and a confirmed card leaves its mark', () => {
+    const { map } = noted();
+    const note = new MarkingStore(map).note(id(1), 'Marked') as string;
+    expect(map.entry(note)?.marked).toBe(true);
+    expect(map.entry('⟦I1⟧')?.marked).toBeUndefined();
+    expect(new MarkingStore(map).note(id(1), null)).toBeNull();
+    const again = new MarkingStore(map).note(id(1), 'Marked again') as string;
+    map.clearConfirmed({ notes: [{ itemId: '⟦I1⟧', note: again }] });
+    expect(map.entry(again)?.marked).toBe(true);
+    expect(swapText(again, map)).toEqual({ text: 'Marked again', marked: true });
+  });
+
+  it('counts its text against the byte cap, so a long note drops the oldest entries', () => {
+    const map = lists(20);
+    const before = map.bytes;
+    map.note(id(100), '\u0001'.repeat(MAX_NOTE));
+    // Each control character is six bytes of JSON.
+    expect(map.bytes - before).toBeGreaterThan(6 * MAX_NOTE);
+    // Two bytes a letter: 150 notes are about 315 KB.
+    for (let n = 0; n < 150; n++) map.note(id(200 + n), 'я'.repeat(MAX_NOTE));
+    map.trim();
+    expect(map.bytes).toBeLessThanOrEqual(MAX_HANDLE_BYTES);
+    expect(map.entry('⟦L1⟧')).toBeUndefined();
+    expect(map.entry('⟦M151⟧')).toBeDefined();
+  });
+
+  it(`leaves room in the wrapper for ten letters' counters at nine digits each`, () => {
+    const next = Object.fromEntries([...'LIPVENATFM'].map((letter) => [letter, 999_999_999]));
+    expect(new TextEncoder().encode(JSON.stringify({ entries: {}, next })).byteLength).toBeLessThanOrEqual(MAP_WRAPPER_BYTES);
+  });
+
+  it('goes through the conversation and back, and refuses one forged with no item, a blank text or too long a text', () => {
+    const { map } = noted();
+    expect(parseHandles(JSON.parse(JSON.stringify(map.toJSON())))).toEqual(map.toJSON());
+    const forged = (entry: unknown) => {
+      const handles = map.toJSON();
+      return parseHandles({ ...handles, entries: { ...handles.entries, '⟦M1⟧': entry } });
+    };
+    expect(forged({ kind: 'note', item: id(1), text: 'é'.repeat(MAX_NOTE) })).not.toBeNull();
+    expect(forged({ kind: 'note', item: id(1), text: 'é'.repeat(MAX_NOTE + 1) })).toBeNull();
+    expect(forged({ kind: 'note', item: id(1), text: '  ' })).toBeNull();
+    expect(forged({ kind: 'note', item: 'milk', text: 'x' })).toBeNull();
+    expect(forged({ kind: 'note', text: 'x' })).toBeNull();
+    expect(forged({ kind: 'note', item: id(1), text: 'x', marked: true })).not.toBeNull();
+  });
+
+  it('may be an answer’s row, and its row text may hold a whole note where a title’s holds 100', () => {
+    const { map, note } = noted();
+    map.remember({ question: 'q', text: 'a', rows: [note, '⟦I1⟧'], texts: [{ row: note, text: 'n'.repeat(MAX_NOTE) }] });
+    const answers = () => JSON.parse(JSON.stringify(map.answersJSON()));
+    expect(parseMemory(map.toJSON(), answers())).not.toBeNull();
+
+    const handles = map.toJSON();
+    const withText = (row: string, length: number) =>
+      parseMemory({ ...handles, entries: { ...handles.entries, '⟦T1⟧': { kind: 'text', row, text: 'n'.repeat(length), marked: true } } }, [
+        { ...answers()[0], texts: { [row]: '⟦T1⟧' } },
+      ]);
+    expect(withText(note, MAX_NOTE)).not.toBeNull();
+    expect(withText(note, MAX_NOTE + 1)).toBeNull();
+    expect(withText('⟦I1⟧', MAX_ROW_TEXT)).not.toBeNull();
+    expect(withText('⟦I1⟧', MAX_ROW_TEXT + 1)).toBeNull();
   });
 });

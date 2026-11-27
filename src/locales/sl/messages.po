@@ -32,6 +32,11 @@ msgstr "{count, plural, one {Dodaj # artikel na seznam {list}} two {Dodaj # arti
 msgid "{count, plural, one {Add an item} other {Add # items}}"
 msgstr "{count, plural, one {Dodaj # artikel} two {Dodaj # artikla} few {Dodaj # artikle} other {Dodaj # artiklov}}"
 
+#. Heading of an AI assistant confirmation card: the assistant asks to set, change or remove the notes of # items. A note is the short text a user writes under an item's title. Nothing happens until the user taps.
+#: src/components/ConfirmCard/utils.ts
+msgid "{count, plural, one {Change a note} other {Change # notes}}"
+msgstr "{count, plural, one {Spremeni opombo} two {Spremeni # opombi} few {Spremeni # opombe} other {Spremeni # opomb}}"
+
 #. Heading of an AI assistant confirmation card: the assistant asks to delete # items. Deleted items go to their list's deleted items and can be restored, as the app's own Delete does. Nothing happens until the user taps.
 #: src/components/ConfirmCard/utils.ts
 msgid "{count, plural, one {Delete an item} other {Delete # items}}"
@@ -52,6 +57,11 @@ msgstr "{count, plural, one {Ne dodaj artikla} two {Ne dodaj artiklov} few {Ne d
 msgid "{count, plural, one {Keep the current name} other {Keep the current names}}"
 msgstr "{count, plural, one {Ohrani trenutno ime} two {Ohrani trenutni imeni} few {Ohrani trenutna imena} other {Ohrani trenutna imena}}"
 
+#. VoiceOver only: the Cancel button of an AI assistant card that would change the notes of # items: they keep the notes they have.
+#: src/components/ConfirmCard/utils.ts
+msgid "{count, plural, one {Keep the current note} other {Keep the current notes}}"
+msgstr "{count, plural, one {Ohrani trenutno opombo} two {Ohrani trenutni opombi} few {Ohrani trenutne opombe} other {Ohrani trenutne opombe}}"
+
 #. VoiceOver only: the Cancel button of an AI assistant card that would delete # items.
 #: src/components/ConfirmCard/utils.ts
 msgid "{count, plural, one {Keep the item} other {Keep the # items}}"
@@ -66,6 +76,11 @@ msgstr "{count, plural, one {Preimenuj # artikel} two {Preimenuj # artikla} few 
 #: src/components/ConfirmCard/utils.ts
 msgid "{count, plural, one {Rename the item} other {Rename the # items}}"
 msgstr "{count, plural, one {Preimenuj # artikel} two {Preimenuj # artikla} few {Preimenuj # artikle} other {Preimenuj # artiklov}}"
+
+#. VoiceOver only: the button that confirms the notes of # items on an AI assistant card, as the card shows them.
+#: src/components/ConfirmCard/utils.ts
+msgid "{count, plural, one {Save the note} other {Save the # notes}}"
+msgstr "{count, plural, one {Shrani opombo} two {Shrani # opombi} few {Shrani # opombe} other {Shrani # opomb}}"
 
 #. Title when a search of a list's items loaded so far finds nothing; the rest are still to load. # is how many were searched.
 #: src/lib/searchCopy/index.ts
@@ -925,8 +940,8 @@ msgstr "Vabljenje…"
 
 #. The AI assistant consent sheet: what leaves the phone and where it goes. Anthropic is a company name: never translate it. Keep every item the sentence lists; the privacy policy says the same.
 #: src/components/ConsentSheet/index.tsx
-msgid "It always sends your messages to Anthropic, a US company. It also sends list names, item titles, and people's names and email addresses, including what other members typed, but only when it must read them to answer you."
-msgstr "Vaša sporočila vedno pošlje podjetju Anthropic s sedežem v ZDA. Pošlje tudi imena seznamov, nazive artiklov ter imena in e-poštne naslove oseb, vključno s tem, kar so vnesli drugi člani, vendar le, kadar jih mora prebrati, da vam odgovori."
+msgid "It always sends your messages to Anthropic, a US company. It also sends list names, item titles and notes, and people's names and email addresses, including what other members typed, but only when it must read them to answer you."
+msgstr "Vaša sporočila vedno pošlje podjetju Anthropic s sedežem v ZDA. Pošlje tudi imena seznamov, nazive in opombe artiklov ter imena in e-poštne naslove oseb, vključno z vnosi drugih članov, vendar samo, ko jih mora prebrati, da vam lahko odgovori."
 
 #. Placeholder of the field that renames an item on a shopping list.
 #: src/components/ItemRow/ItemEditor/index.tsx
@@ -1201,6 +1216,11 @@ msgstr "Ni več na voljo"
 #: src/lib/searchCopy/index.ts
 msgid "No matches for \"{query}\""
 msgstr "Ni zadetkov za „{query}“"
+
+#. On an AI assistant confirmation card, under an item's title: the card removes the item's note, so it will have none.
+#: src/components/ConfirmCard/BoxRow/index.tsx
+msgid "No note"
+msgstr "Brez opombe"
 
 #. Title of the Notifications screen when there are none.
 #: src/screens/NotificationsScreen/index.tsx
@@ -1552,8 +1572,10 @@ msgstr "Obnovi in ohrani mojo spremembo"
 msgid "Role"
 msgstr "Vloga"
 
+#. Button (verb) on an AI assistant confirmation card: saves the notes as the card shows them. Fits about 12 characters (11 in Cyrillic), half of a row.
 #. Button beside a name being edited: saves the new name. Fits about 10 characters.
 #. Button beside a name being edited: saves the new name. Fits about 10 characters.
+#: src/components/ConfirmCard/utils.ts
 #: src/components/ItemRow/ItemEditor/index.tsx
 #: src/screens/ListDetailScreen/index.tsx
 msgid "Save"
@@ -1564,7 +1586,9 @@ msgstr "Shrani"
 msgid "Save name"
 msgstr "Shrani ime"
 
+#. The Save button of an AI assistant confirmation card once tapped, while the notes are on their way. Fits about 12 characters (11 in Cyrillic).
 #. The Save name button while the new name is being saved. Fits about 12 characters.
+#: src/components/ConfirmCard/utils.ts
 #: src/screens/AccountScreen/index.tsx
 msgid "Saving…"
 msgstr "Shranjevanje …"

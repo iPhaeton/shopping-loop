@@ -23,18 +23,29 @@ export type Db = {
 
 export type Stream = 'live' | 'bin';
 
-/** Every keyset a page tool hands out: the two list and item streams, notifications, blocked people. */
-export type CursorStream = Stream | 'notifications' | 'blocked';
+/**
+ * Every keyset a page tool hands out: the two list and item streams, notifications, blocked people,
+ * and the note search (task 49 step 4).
+ */
+export type CursorStream = Stream | 'notifications' | 'blocked' | 'notes';
 
 /** Where the next page starts: the sort key of the last row read, and its id as the tie-break. */
 export type Keyset = { at: string; id: string };
 
 export type ListRow = { id: string; name: string; deleted_at: string | null };
 export type MembershipRow = { role: string; created_at: string; lists: ListRow };
+/**
+ * An item as `ITEM_COLUMNS` reads it. `note` came with task 49 step 3; no tool result carries its
+ * text (D6): `read_notes` gives it a handle.
+ */
 export type ItemRow = {
   id: string;
   title: string;
   done_at: string | null;
   deleted_at: string | null;
   created_at: string;
+  note: string | null;
 };
+
+/** A row of `find_items_by_note`: `ITEM_COLUMNS` without `note`, with the item's list. */
+export type FoundItemRow = Omit<ItemRow, 'note'> & { list_id: string };

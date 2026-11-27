@@ -8,6 +8,7 @@ import { MarkingStore } from './handles/MarkingStore.ts';
 import type { HandleStore } from './handles/types.ts';
 import { addItems, listItems, renameItemTool, setItemsDeleted, setItemsDone } from './items/index.ts';
 import { createList, listLists, renameListTool, setListDeletedTool } from './lists/index.ts';
+import { findItemsByNoteTool, readNotes, setItemNoteTool } from './notes/index.ts';
 import { answerInvitation, listBlockedPeople, listNotifications, unblockPerson } from './notifications/index.ts';
 import { SessionRevoked } from './outcome/SessionRevoked.ts';
 import {
@@ -36,7 +37,10 @@ import type { Ran, Resolution, Resolved } from './types.ts';
  * Six calls wait behind a confirmation card (`cards/index.ts`): invite, role change, remove a member, leave
  * a list, withdraw an invitation, and a block. Since step 7b eight more wait when a mark says so:
  * binning items or a list, accepting an invitation, unblocking, and the four calls that write text
- * into a list. Everything else runs at once.
+ * into a list; since task 49 step 4, a ninth, `set_item_note`. Everything else runs at once.
+ *
+ * Task 49 step 4's three note tools follow the item tools: `read_notes` and `find_items_by_note`
+ * (reads) and `set_item_note` (a strict write).
  *
  * `ask_quarantined_model` (step 7b) is the one tool that calls the quarantined model. It sits before
  * the device tools, and so does `offer_choice` (step 7c, design point 11), whose call always waits on
@@ -53,6 +57,9 @@ const TOOLS: Tool<any>[] = [
   renameItemTool,
   setItemsDone,
   setItemsDeleted,
+  readNotes,
+  findItemsByNoteTool,
+  setItemNoteTool,
   listMembers,
   findPeople,
   invite,
@@ -97,7 +104,8 @@ export const WAITING: readonly string[] = TOOLS.filter(({ card }) => card).map((
  *    characters once its handles are names (design point 10).
  *
  * Step 7b: `markedText` records whether a text argument held a marked handle, which makes the four
- * calls that write text into a list wait for a card (design point 8). `ask_quarantined_model` keeps
+ * calls that write text into a list wait for a card (design point 8), and `set_item_note` since task 49
+ * step 4. `ask_quarantined_model` keeps
  * its handles (`Tool.keepsHandles`): it turns them into the quarantined model's row numbers itself.
  *
  * The tools themselves take real ids and real text, as before. A paused call keeps the model's input

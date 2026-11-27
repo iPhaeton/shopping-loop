@@ -1091,6 +1091,8 @@ const CONFIRM_KIND = {
   rename_item: { title: (n) => (n === 1 ? 'Rename an item' : `Rename ${n} items`), yes: 'Rename', busy: 'Renaming…' },
   rename_list: { title: 'Rename a list', yes: 'Rename', busy: 'Renaming…' },
   create_list: { title: 'Create a list', yes: 'Create', busy: 'Creating…' },
+  // Task 49 step 4: notes the assistant writes, which wait only when a mark says so, as step 7b's do.
+  set_note: { title: (n) => (n === 1 ? 'Change a note' : `Change ${n} notes`), yes: 'Save', busy: 'Saving…' },
 };
 const ROLE_CARD = { reader: 'Reader', writer: 'Writer', owner: 'Owner' };
 // Step 7c: a card's rows (the items a delete bins, the titles an add writes, a rename's pairs) sit in a
@@ -1113,6 +1115,15 @@ const bullet = (text) => R({ gap: 8 }, T({ ...CARD_VALUE, color: C.textSecondary
 const pair = ([from, to]) => V({},
   T({ fontFamily: fontOf.sans, fontSize: 15, lineHeight: '21px', color: C.textSecondary }, from).replace('class="t"', 'class="t wrapname"') +
   R({ gap: 6, marginTop: 1 }, V({ marginTop: 3 }, icon('arrowRight', C.textSecondary, 16)) + V({ flex: '1 1 0', minWidth: 0 }, wrapped(to))));
+// Task 49 step 4: a note the call writes, under its item's title. The title in `textSecondary`, as a
+// rename's current title is; the note in full under it, wrapping and keeping its line breaks, since the
+// card is the user's check on what the model wants to write and a note runs to 1,000 characters. A
+// note removed (`null`) reads "No note" in `textSecondary`.
+const noteRow = ([title, note]) => V({},
+  T({ fontFamily: fontOf.sans, fontSize: 15, lineHeight: '21px', color: C.textSecondary }, title).replace('class="t"', 'class="t wrapname"') +
+  V({ marginTop: 1 }, note === null
+    ? T({ ...CARD_VALUE, color: C.textSecondary }, 'No note')
+    : wrapped(note, { whiteSpace: 'pre-wrap' })));
 // `words` (task 36 step 9, check scenes only): another language's text for the card, `{ title, yes, busy,
 // cancel, note, labels }`, `labels` keyed by the English row label. Both buttons `fit`, as the app's do.
 function ConfirmCard(e) {
@@ -1139,7 +1150,7 @@ function ConfirmCard(e) {
   // `lists` (the owner, 2026-11-11: a card that names items names their list too): items from more
   // than one list, as `[list, rows]` in the order the call names them. One list is the labelled `List`
   // row above; several head their own rows inside the box, each list's name one line, cut with `…`.
-  const listed = e.items || e.texts || e.pairs || (e.lists && e.lists.flatMap(([, rows]) => rows));
+  const listed = e.items || e.texts || e.pairs || e.notes || (e.lists && e.lists.flatMap(([, rows]) => rows));
   const rowsOf = (rows) => Array.isArray(rows[0])
     ? V({ gap: 8 }, rows.map(pair).join(''))
     : V({ gap: 4 }, rows.map(bullet).join(''));
@@ -1148,7 +1159,8 @@ function ConfirmCard(e) {
     rowsOf(rows));
   // Pairs 8 apart, two lines each: about four in view, half of the fifth peeking.
   const box = e.lists ? RowsBox(e.lists.map(group).join(''), 12)
-    : e.pairs ? RowsBox(e.pairs.map(pair).join(''), 8) : listed ? RowsBox(listed.map(bullet).join('')) : '';
+    : e.pairs ? RowsBox(e.pairs.map(pair).join(''), 8)
+    : e.notes ? RowsBox(e.notes.map(noteRow).join(''), 8) : listed ? RowsBox(listed.map(bullet).join('')) : '';
   const title = typeof k.title === 'function' ? k.title(listed.length) : k.title;
   const note = k.note ? T({ ...second, marginTop: 8 }, k.note).replace('class="t"', 'class="t confirm"') : '';
   const state = e.state || 'waiting';
@@ -1239,13 +1251,13 @@ function VoiceNote({ text, settings }) {
 // The consent sheet (D9): what turning the assistant on means, before the first message. Its claims are
 // step 2's list, the second line reworded in step 7c for what the assistant sends since step 7 (your
 // messages always; names, titles and email addresses only when it must read them), which step 8's
-// privacy text matches. A Card x 20–370, 8 above the safe area,
+// privacy text matches. Task 49 step 4 added notes ("item titles and notes"). A Card x 20–370, 8 above the safe area,
 // padded 24 as Sign in's; the title serif 30/38 as `Sign in`; the lines 15.5/22 `text`; the Privacy
 // Policy link in Account's link style; Turn on (filled `lg`) over Not now (outline `lg`).
 const CONSENT_TITLE = 'Turn on the AI assistant?';
 const CONSENT_LINES = [
   'The assistant is an AI. It can make mistakes, so check what it does.',
-  "It always sends your messages to Anthropic, a US company. It also sends list names, item titles, and people's names and email addresses, including what other members typed, but only when it must read them to answer you.",
+  "It always sends your messages to Anthropic, a US company. It also sends list names, item titles and notes, and people's names and email addresses, including what other members typed, but only when it must read them to answer you.",
   "There's a daily limit on how much you can use it.",
   'You can turn it off any time in Account.',
 ];
@@ -1680,8 +1692,8 @@ Object.assign(SCENES, {
   // the 100-character cap, wrapping on a choose card and in a card's rows.
   'check-chat-confirm-busy': {
     screen: 'chat',
-    entries: ['delete_items', 'delete_list', 'accept', 'unblock', 'add_items', 'rename_item', 'rename_list', 'create_list']
-      .map((type) => CONFIRM(type, { state: 'confirming', list: 'Groceries', person: 'Sam', items: type === 'delete_items' ? ['Kefir'] : undefined, texts: type === 'add_items' ? ['Kefir'] : undefined, pairs: type === 'rename_item' ? [['kefirr', 'Kefir']] : undefined })),
+    entries: ['delete_items', 'delete_list', 'accept', 'unblock', 'add_items', 'rename_item', 'rename_list', 'create_list', 'set_note']
+      .map((type) => CONFIRM(type, { state: 'confirming', list: 'Groceries', person: 'Sam', items: type === 'delete_items' ? ['Kefir'] : undefined, texts: type === 'add_items' ? ['Kefir'] : undefined, pairs: type === 'rename_item' ? [['kefirr', 'Kefir']] : undefined, notes: type === 'set_note' ? [['Kefir', 'Plain']] : undefined })),
   },
   'check-chat-long-text': {
     screen: 'chat',
@@ -1788,6 +1800,26 @@ Object.assign(SCENES, {
   'list-detail-screen-search-note': { ...WRITER, slot: SEARCH_ITEMS('oat'), rows: [I('Oat milk'), noted(I('Greek yogurt'), YOGURT_NOTE, { open: true })] },
   // A check, not a mockup: a 1,000-character note in full, for its height.
   'check-notes-longest': { ...WRITER, scrollTo: 'Sourdough bread', rows: NOTE_ROWS({ open: true, note: LONGEST_NOTE }) },
+});
+
+// Task 49 step 4: the assistant's note card (`set_note`). `set_item_note` waits for it only when a mark
+// says the quarantined model may have steered the call: a note holding text it gave, such as a
+// translation, or clearing a marked item's note. Each item under its title, its note in full; the
+// long note is step 2's Sourdough bread, which scrolls inside the box.
+Object.assign(SCENES, {
+  'chat-screen-confirm-set-note': ASKED('Translate the note on kefir into English', CONFIRM('set_note', {
+    list: 'Groceries',
+    notes: [['Kefir', 'Plain, not the strawberry one. The 1 l bottle from the dairy shelf at the back.']],
+  })),
+  'chat-screen-confirm-set-note-long': ASKED('Fix the typos in the note on the sourdough', CONFIRM('set_note', {
+    list: 'Groceries',
+    notes: [['Sourdough bread', SOURDOUGH_NOTE]],
+  })),
+  // One card for two items: a note written, and one removed.
+  'chat-screen-confirm-set-note-clear': ASKED('Move the deli note from oat milk to cheddar', CONFIRM('set_note', {
+    list: 'Groceries',
+    notes: [['Cheddar', 'Ask at the deli counter for the aged one, not the pre-sliced pack.'], ['Oat milk', null]],
+  })),
 });
 
 // ---------- Boot ----------

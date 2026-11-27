@@ -34,6 +34,11 @@ import { ITEM_ID, LIST_ID, MAX_IDS, MAX_TITLES } from './constants.ts';
  */
 
 /**
+ * Task 49 step 4: an item with a note carries `hasNote: true`, and one without carries no key at all,
+ * so a page of 100 items with no notes costs no tokens (D6: notes come only on demand, through
+ * `read_notes`). `query` still matches titles alone (D8): finding items by a word in their notes is
+ * `find_items_by_note`'s job.
+ *
  * The list's and each item's handle come back three times, as `handle`, `name` and `id` (issue 14 in
  * docs/chat-known-issues.md, the owner, 2026-11-17). Labelled only an id, Haiku acted as if it had no
  * titles: asked what is left on a list, it read the list three or four times, then asked the
@@ -58,10 +63,12 @@ export const listItems: Tool<{ listId: string; bin: boolean; query: string | nul
       "Reads one list's items, 100 per page, in the order the app shows them: live items by when " +
       'they were added, oldest first; the bin (`bin`: true) by when each item was deleted, newest ' +
       'first. Returns { list: { name, id, role, deletedAt }, items: [{ name, id, done, ' +
-      'createdAt, deletedAt, exact }], next }; `name` and `id` each hold the same handle: ' +
+      'createdAt, deletedAt, hasNote, exact }], next }; `name` and `id` each hold the same handle: ' +
       "write `name` in a reply to show the list's name or the item's title, and `list` is only on the " +
       "first page. Always use `name` to refer to the list or item in your reply, instead of the user's words, because user's words may have typos. " +
-      "`id` should never be used in the reply - it is useless for the user, `id` is only for passing to other tools. `exact` comes only with a `query`: true " +
+      "`id` should never be used in the reply - it is useless for the user, `id` is only for passing to other tools. " +
+      '`hasNote` is true when the item has a note, and absent when it has none: read_notes reads the note. ' +
+      '`exact` comes only with a `query`: true ' +
       'when the whole title is the query, ignoring case; false when the title only holds it, so the ' +
       'item may not be the one meant. `next` is null on the last page; otherwise pass it as `after` ' +
       'to read the next page.',
@@ -105,9 +112,11 @@ export const listItems: Tool<{ listId: string; bin: boolean; query: string | nul
     if (page.error) return readFailed(page);
 
     const rows = page.data as ItemRow[];
-    content.items = rows.map((row) =>
-      search === null ? item(row, listId, handles) : { ...item(row, listId, handles), exact: wholeMatch(row.title, search) }
-    );
+    content.items = rows.map((row) => ({
+      ...item(row, listId, handles),
+      ...(row.note === null || row.note === undefined ? {} : { hasNote: true }),
+      ...(search === null ? {} : { exact: wholeMatch(row.title, search) }),
+    }));
     content.next = nextOf(
       rows,
       stream,
@@ -321,9 +330,10 @@ export const setItemsDeleted: Tool<{ itemIds: string[]; deleted: boolean }> = {
 /**
  * Each item by its title in the map, with its list by its name (step 7c), or the read that gives a
  * missing one again: `list_items` for an item the map doesn't hold, or whose entry is from before its
- * list was kept; `list_lists` for a list whose entry has gone.
+ * list was kept; `list_lists` for a list whose entry has gone. `set_item_note`'s card names its items
+ * the same way (task 49 step 4).
  */
-function listedItems(itemIds: string[], handles: HandleStore): { items: ListedItem[] } | { lookUp: string } {
+export function listedItems(itemIds: string[], handles: HandleStore): { items: ListedItem[] } | { lookUp: string } {
   const items: ListedItem[] = [];
   for (const itemId of itemIds) {
     const item = handles.itemOf(itemId);

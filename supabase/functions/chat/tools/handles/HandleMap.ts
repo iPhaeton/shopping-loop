@@ -1,6 +1,7 @@
 import type { Named } from '../cards/types.ts';
 import type { CursorStream, Keyset } from '../db/types.ts';
 import { isUuid } from '../schema/index.ts';
+import { MAX_NOTE } from '../tool/constants.ts';
 import {
   CLEARED_ON_CONFIRM,
   HANDLE,
@@ -61,6 +62,11 @@ import type {
  * the row's own handle now shows the new one (the owner, 2026-11-13). It swaps like a name, has no id,
  * and its mark comes as any minted handle's does: through `MarkingStore`, when the rename's input held
  * a marked handle (the owner: "like any handle").
+ *
+ * **Task 49 step 4:** an item's **note** (`⟦M…⟧`, `note`) is an entry like a row's name: its text,
+ * kept and counted against the caps, under one handle per item, swapped like a row text in replies
+ * and text arguments. A note is up to 1,000 characters, so `read_notes` takes at most 40 items: a
+ * call's own notes then fit the byte cap together, whatever they hold (its constants say why).
  *
  * The phone could edit the map, as it could `seen`: only the signed-in user holds the conversation,
  * and every tool runs as the caller. Clearing a mark only skips the user's own card (accepted gap 4).
@@ -161,6 +167,21 @@ export class HandleMap implements HandleStore {
     return handle;
   }
 
+  /**
+   * An item's note (task 49 step 4): the item keeps one note handle, which takes the fresh text and
+   * becomes the newest entry; `null` drops it, since the item has no note now.
+   */
+  note(item: string, text: string | null): string | null {
+    const held = this.reverse.get(`note:${item}`);
+    if (text === null) {
+      if (held !== undefined) this.drop(held);
+      return null;
+    }
+    const handle = held ?? this.mint('note');
+    this.put(handle, this.keepingMark(handle, { kind: 'note', item, text }));
+    return handle;
+  }
+
   entry(handle: string): Entry | undefined {
     return this.entries.get(handle);
   }
@@ -200,12 +221,12 @@ export class HandleMap implements HandleStore {
     return { list: { id: list.id, name: list.name }, person: { id: person.id, name: person.name } };
   }
 
-  /** A name, an answer's text or a row text; `null` for an invitation, a page or an unknown handle. */
+  /** A name, an answer's text, a row text or a note; `null` for an invitation, a page or an unknown handle. */
   textOf(handle: string): string | null {
     const entry = this.entries.get(handle);
     if (!entry) return null;
     if ('name' in entry) return entry.name;
-    if (entry.kind === 'text') return entry.text;
+    if (entry.kind === 'text' || entry.kind === 'note') return entry.text;
     if (entry.kind === 'answer') return this.answerOf(handle)?.text ?? null;
     return null;
   }
@@ -408,13 +429,15 @@ function handlesIn(value: unknown): [string, Letter][] {
 }
 
 /**
- * The reverse lookup's key: a row by its kind and id, a page by its stream and keyset. An answer, a
- * row text or a former name has none: nothing looks one up by id.
+ * The reverse lookup's key: a row by its kind and id, a page by its stream and keyset, a note by its
+ * item's id. An answer, a row text or a former name has none: nothing looks one up by id.
  */
 function reverseKey(entry: Entry): string | null {
   switch (entry.kind) {
     case 'page':
       return `page:${entry.stream}:${entry.at}:${entry.id}`;
+    case 'note':
+      return `note:${entry.item}`;
     case 'answer':
     case 'text':
     case 'former':
@@ -424,10 +447,21 @@ function reverseKey(entry: Entry): string | null {
   }
 }
 
-/** A row's handle: what a row text names, and what an answer's rows hold. */
+/**
+ * A row's handle: what a row text names, and what an answer's rows hold. A note's counts (task 49
+ * step 4): the quarantined model reads notes as rows.
+ */
 function isRowHandle(value: unknown): value is string {
   const key = typeof value === 'string' ? HANDLE_KEY.exec(value) : null;
-  return key !== null && ['L', 'I', 'P', 'E'].includes(key[1]);
+  return key !== null && ['L', 'I', 'P', 'E', 'M'].includes(key[1]);
+}
+
+/**
+ * The longest row text the quarantined model may give for a row: a note's may be a whole note (a
+ * corrected or translated one, task 49 step 4), every other row's is a title's length.
+ */
+function maxRowText(row: string): number {
+  return HANDLE_KEY.exec(row)?.[1] === 'M' ? MAX_NOTE : MAX_ROW_TEXT;
 }
 
 /** A handle a rename can have given: a list's or an item's, what a former name names. */
@@ -454,7 +488,9 @@ function plainEntryOf(kind: Kind, raw: Record<string, unknown>): Entry | null {
     case 'answer':
       return { kind };
     case 'text':
-      return isRowHandle(raw.row) && isText(raw.text, MAX_ROW_TEXT) ? { kind, row: raw.row, text: raw.text } : null;
+      return isRowHandle(raw.row) && isText(raw.text, maxRowText(raw.row)) ? { kind, row: raw.row, text: raw.text } : null;
+    case 'note':
+      return isUuid(raw.item) && isText(raw.text, MAX_NOTE) ? { kind, item: raw.item, text: raw.text } : null;
     case 'former':
       return isRenamedHandle(raw.row) && isName(raw.name) ? { kind, row: raw.row, name: raw.name } : null;
     case 'item':

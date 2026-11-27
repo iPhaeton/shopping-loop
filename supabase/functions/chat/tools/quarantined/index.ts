@@ -5,10 +5,12 @@ import { HANDLE, HANDLE_KEY, MAX_QUESTION_CHARS, MAX_ROW_TEXT, READ_WITH } from 
 import type { Answer, HandleStore, Letter } from '../handles/types.ts';
 import { readFailed } from '../tool/index.ts';
 import type { Tool, ToolContext, ToolOutput } from '../tool/types.ts';
+import { MAX_NOTE } from '../tool/constants.ts';
 import {
   ANSWER_SCHEMA,
   MAX_NUMBERED,
   MAX_ROWS,
+  MAX_SHOWN_CHARS,
   NO_ANSWER,
   QUARANTINED_PROMPT,
   REFUSED_ROW,
@@ -40,6 +42,10 @@ import type { CheckedAnswer, RefusedAnswer, Reread, ShownRow } from './types.ts'
  *   every part of a question. "Which list is Birthday, and which items name alcohol?" got "no alcohol"
  *   with Birthday as its row, and the main model, which reads only the rows, offered to bin Birthday.
  *
+ * **Notes** (task 49 step 4): a note's handle is a row like any other. Its item is read again, and
+ * the note shown as it is now, `kind` "note"; a row text given for it may hold a whole note, 1,000
+ * characters. A question may show at most 60,000 characters of row text (`MAX_SHOWN_CHARS`).
+ *
  * The call goes through the turn's own accounting (`ToolContext.quarantinedModel`, design point 9).
  * **Never log** the rows, the question, the answer or the row texts, except through `CHAT_VERBOSE` on
  * the local stack (task 39, `adapters/verbose/index.ts`).
@@ -49,14 +55,15 @@ export const askQuarantinedModel: Tool<{ question: string; rows: string[] }> = {
     name: 'ask_quarantined_model',
     strict: false,
     description:
-      'Asks the quarantined model, which reads the names, titles and addresses behind handles, one ' +
+      'Asks the quarantined model, which reads the names, titles, notes and addresses behind handles, one ' +
       "question about them. Use it when the user's words must be matched against what rows say: in another " +
       'language, by category, with a typo or a loose name. Use it too when the user asks about the ' +
       'wording itself, such as what a title means or how it is spelled. Never use it only to show ' +
       'rows: write their handles in the reply, one per line. ' +
-      `\`rows\`: 1 to ${MAX_ROWS} handles of lists, items, people, email addresses and earlier ` +
+      `\`rows\`: 1 to ${MAX_ROWS} handles of lists, items, notes, people, email addresses and earlier ` +
       "answers. A list gives its name alone: to ask about a list's items, read them with list_items " +
-      'and pass their handles, and say in the question which list each belongs to. An earlier answer ' +
+      'and pass their handles, and say in the question which list each belongs to. A note gives its ' +
+      'text alone. An earlier answer ' +
       'brings its question, its text, its rows and its row texts. `question`: 1 to 1,000 characters, ' +
       "in the user's language; a handle in it must be one of `rows`. Returns { answer, rows, texts, " +
       'missing }: `answer` holds the handle of the answer, to write in a reply to show the answer to ' +
@@ -65,8 +72,8 @@ export const askQuarantinedModel: Tool<{ question: string; rows: string[] }> = {
       'says which part a row answers. To check a condition, ask ' +
       'only the condition and pass only the rows it is about: no rows back means the condition is not ' +
       'met. `texts` is [{ row, text }]: a new text the question asked for, for one row, such as a ' +
-      'corrected or translated title; `text` holds its handle, to pass to a write tool as a title or a ' +
-      'name. `missing` holds the rows the user can no longer see.',
+      'corrected or translated title or note; `text` holds its handle, to pass to a write tool as a ' +
+      'title, a name or a note. `missing` holds the rows the user can no longer see.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -77,7 +84,7 @@ export const askQuarantinedModel: Tool<{ question: string; rows: string[] }> = {
         rows: {
           type: 'array',
           items: { type: 'string' },
-          description: `1 to ${MAX_ROWS} handles of lists, items, people, email addresses or earlier answers.`,
+          description: `1 to ${MAX_ROWS} handles of lists, items, notes, people, email addresses or earlier answers.`,
         },
       },
       required: ['question', 'rows'],
@@ -106,6 +113,10 @@ export const askQuarantinedModel: Tool<{ question: string; rows: string[] }> = {
     const reread = await readAgain(context, asked);
     if ('content' in reread) return reread;
     const { shown, missing } = reread;
+    const chars = shown.reduce((sum, row) => sum + Array.from(row.text).length, 0);
+    if (chars > MAX_SHOWN_CHARS) {
+      return refused(`the rows hold ${chars} characters of text; at most ${MAX_SHOWN_CHARS} fit one question: ask about fewer rows`);
+    }
 
     const reply = await context.quarantinedModel({
       system: QUARANTINED_PROMPT,
@@ -116,7 +127,8 @@ export const askQuarantinedModel: Tool<{ question: string; rows: string[] }> = {
 
     // The model has read them now, whatever it answered.
     for (const row of shown) handles.mark(row.handle);
-    const checked = reply.stop === 'done' ? checkAnswer(reply.text, shown.length) : ({ refused: 'stop' } as const);
+    const checked =
+      reply.stop === 'done' ? checkAnswer(reply.text, shown.map(({ kind }) => kind)) : ({ refused: 'stop' } as const);
     if ('refused' in checked) {
       console.log(`chat quarantined: answer refused (${checked.refused})`);
       return {
@@ -170,27 +182,34 @@ function unique(handles: string[]): string[] {
 
 /**
  * Every row to show, in the order asked: lists and items read again by id as the caller, in chunks,
- * keeping their handles and taking the fresh names; people and email addresses from the map. A row
- * not read back, or whose handle has dropped, is missing.
+ * keeping their handles and taking the fresh names; a note by its item, read the same way (task 49
+ * step 4), its handle taking the fresh text; people and email addresses from the map. A row not read
+ * back, or whose handle has dropped, is missing, and so is a note its item no longer has, whose
+ * handle drops.
  */
 async function readAgain(context: ToolContext, asked: string[]): Promise<Reread | ToolOutput> {
   const { db, handles } = context;
-  const ids = { list: [] as string[], item: [] as string[] };
+  const ids = { list: new Set<string>(), item: new Set<string>() };
   for (const handle of asked) {
     const entry = handles.entry(handle);
-    if (entry?.kind === 'list' || entry?.kind === 'item') ids[entry.kind].push(entry.id);
+    if (entry?.kind === 'list' || entry?.kind === 'item') ids[entry.kind].add(entry.id);
+    if (entry?.kind === 'note') ids.item.add(entry.item);
   }
 
   const fresh = new Map<string, string>();
-  for (const part of chunks(ids.list)) {
+  const notes = new Map<string, string | null>();
+  for (const part of chunks([...ids.list])) {
     const read = await listsByIds(db, part);
     if (read.error) return readFailed(read);
     for (const row of (read.data ?? []) as MembershipRow[]) fresh.set(`list:${row.lists.id}`, row.lists.name);
   }
-  for (const part of chunks(ids.item)) {
+  for (const part of chunks([...ids.item])) {
     const read: DbResult = await itemsByIds(db, part);
     if (read.error) return readFailed(read);
-    for (const row of (read.data ?? []) as ItemRow[]) fresh.set(`item:${row.id}`, row.title);
+    for (const row of (read.data ?? []) as ItemRow[]) {
+      fresh.set(`item:${row.id}`, row.title);
+      notes.set(row.id, row.note ?? null);
+    }
   }
 
   const shown: ShownRow[] = [];
@@ -199,6 +218,17 @@ async function readAgain(context: ToolContext, asked: string[]): Promise<Reread 
     const entry = handles.entry(handle);
     if (entry?.kind === 'person' || entry?.kind === 'email') {
       shown.push({ handle, kind: entry.kind, text: entry.name });
+      continue;
+    }
+    if (entry?.kind === 'note') {
+      const note = notes.get(entry.item) ?? null;
+      if (note === null) {
+        if (notes.has(entry.item)) handles.note(entry.item, null);
+        missing.push(handle);
+        continue;
+      }
+      handles.note(entry.item, note);
+      shown.push({ handle, kind: 'note', text: note });
       continue;
     }
     const name = entry?.kind === 'list' || entry?.kind === 'item' ? fresh.get(`${entry.kind}:${entry.id}`) : undefined;
@@ -256,11 +286,12 @@ function numbered(text: string, numbers: Map<string, number>, answers: Map<strin
 
 /**
  * The quarantined model's answer, checked (design point 3): it must parse as `{ answer, rows, texts }`,
- * every number must be a row it was shown (1 to `count`), and every row text must be 1 to 100
- * characters once trimmed. Anything else refuses the whole answer. A number given twice counts once,
- * and so does a row's second text.
+ * every number must be a row it was shown (1 to the rows' count), and every row text must be 1 to 100
+ * characters once trimmed, or 1 to 1,000 for a note's row (task 49 step 4). Anything else refuses the
+ * whole answer. A number given twice counts once, and so does a row's second text.
  */
-function checkAnswer(text: string, count: number): CheckedAnswer | RefusedAnswer {
+function checkAnswer(text: string, kinds: ShownRow['kind'][]): CheckedAnswer | RefusedAnswer {
+  const count = kinds.length;
   let json: unknown;
   try {
     json = JSON.parse(text);
@@ -279,7 +310,9 @@ function checkAnswer(text: string, count: number): CheckedAnswer | RefusedAnswer
     return { refused: 'row_range' };
   }
   if (given.some(({ text: each }) => each.trim() === '')) return { refused: 'text_blank' };
-  if (given.some(({ text: each }) => Array.from(each.trim()).length > MAX_ROW_TEXT)) return { refused: 'text_length' };
+  if (given.some(({ row, text: each }) => Array.from(each.trim()).length > longestText(kinds[row - 1]))) {
+    return { refused: 'text_length' };
+  }
 
   const once = new Map<number, string>();
   for (const { row, text: each } of given) if (!once.has(row)) once.set(row, each.trim());
@@ -288,6 +321,11 @@ function checkAnswer(text: string, count: number): CheckedAnswer | RefusedAnswer
     rows: [...new Set(rows as number[])],
     texts: [...once].map(([row, each]) => ({ row, text: each })),
   };
+}
+
+/** The longest row text a row of this kind may be given: a whole note for a note, a title's length for the rest. */
+function longestText(kind: ShownRow['kind']): number {
+  return kind === 'note' ? MAX_NOTE : MAX_ROW_TEXT;
 }
 
 /** A row number this call showed: 1 to `count`. */

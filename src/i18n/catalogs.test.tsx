@@ -131,6 +131,8 @@ function chatEntries(): ChatEntry[] {
     card('rename_item', { list: null, person: null, items: [onBbq('Charcoal', 1)], texts: ['Coal'] }),
     card('rename_list', { person: null, texts: ['Garden party'] }),
     card('create_list', { list: null, person: null, texts: ['Garden party'] }),
+    card('set_note', { list: null, person: null, items: THREE, texts: ['The big bag', '', 'Six'] }),
+    card('set_note', { list: null, person: null, items: [onBbq('Charcoal', 1)], texts: ['The big bag'] }, { decision: 'confirm' }),
     card('choose', { list: null, person: null, question: 'Which list?', rows: [BBQ, { id: 'l2', name: 'Weekend BBQ 2' }] }),
   ];
   const notes = [

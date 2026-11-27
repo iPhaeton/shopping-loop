@@ -6,13 +6,13 @@ import type { Kind, Letter } from './types.ts';
  * handle. This is the one pattern that finds them, in replies and in text arguments alike. Global:
  * use it with `replace` or `matchAll`, never `test`.
  */
-export const HANDLE = /⟦([LIPVENATF])([1-9][0-9]{0,8})⟧/gu;
+export const HANDLE = /⟦([LIPVENATFM])([1-9][0-9]{0,8})⟧/gu;
 
 /** A whole string that is one handle: a key of the map. */
-export const HANDLE_KEY = /^⟦([LIPVENATF])([1-9][0-9]{0,8})⟧$/u;
+export const HANDLE_KEY = /^⟦([LIPVENATFM])([1-9][0-9]{0,8})⟧$/u;
 
 /** What may still become a handle at the end of a streamed piece of text: `⟦`, `⟦L`, `⟦L1`. */
-export const PARTIAL_HANDLE = /⟦(?:[LIPVENATF][0-9]{0,9})?$/u;
+export const PARTIAL_HANDLE = /⟦(?:[LIPVENATFM][0-9]{0,9})?$/u;
 
 /** The id schema of each letter: what a tool's id property takes in place of `format: uuid`. */
 export const HANDLE_PATTERN: Record<Letter, string> = {
@@ -25,10 +25,11 @@ export const HANDLE_PATTERN: Record<Letter, string> = {
   A: '^⟦A[1-9][0-9]*⟧$',
   T: '^⟦T[1-9][0-9]*⟧$',
   F: '^⟦F[1-9][0-9]*⟧$',
+  M: '^⟦M[1-9][0-9]*⟧$',
 };
 
 /** The letter a `HANDLE_PATTERN` is for. */
-export const PATTERN_LETTER = /^\^⟦([LIPVENATF])/u;
+export const PATTERN_LETTER = /^\^⟦([LIPVENATFM])/u;
 
 export const LETTER: Record<Kind, Letter> = {
   list: 'L',
@@ -40,6 +41,7 @@ export const LETTER: Record<Kind, Letter> = {
   answer: 'A',
   text: 'T',
   former: 'F',
+  note: 'M',
 };
 
 export const KIND: Record<Letter, Kind> = {
@@ -52,6 +54,7 @@ export const KIND: Record<Letter, Kind> = {
   A: 'answer',
   T: 'text',
   F: 'former',
+  M: 'note',
 };
 
 /** How a message names each kind. */
@@ -65,13 +68,14 @@ export const KIND_WORD: Record<Letter, string> = {
   A: 'answer',
   T: 'row text',
   F: 'former name',
+  M: 'note',
 };
 
 /**
  * The read that gives a handle of each letter again, for `look_up_first`. A tool whose own read is
  * another names it (`Tool.lookUp`); a page's is the tool being called, from its first page. An answer
  * or a row text that dropped is gone: only asking the quarantined model again gives a new one. So is a
- * former name: only its rename gave it.
+ * former name: only its rename gave it. A note's is `read_notes` (task 49 step 4).
  */
 export const READ_WITH: Record<Letter, string | null> = {
   L: 'list_lists',
@@ -83,12 +87,14 @@ export const READ_WITH: Record<Letter, string | null> = {
   A: 'ask_quarantined_model',
   T: 'ask_quarantined_model',
   F: null,
+  M: 'read_notes',
 };
 
 /**
  * The letters a confirmed card clears (task 36 step 7b, design point 4): the rows a call's arguments
  * name. An answer and a row text keep their marks, since the text is still the quarantined model's;
- * a former name keeps its own, since it is text, not a row the call names.
+ * a former name keeps its own, since it is text, not a row the call names, and so does a note (task
+ * 49 step 4).
  */
 export const CLEARED_ON_CONFIRM: readonly string[] = ['L', 'I', 'P', 'V', 'E'];
 
@@ -100,11 +106,11 @@ export const MAX_ENTRIES = 2000;
 export const MAX_HANDLE_BYTES = 300_000;
 
 /**
- * What the map's JSON holds besides its entries — `{"entries":{},"next":{…}}`, `next` with nine
- * letters' numbers at most nine digits each (150 bytes) — rounded up, so the whole map stays under
- * the cap.
+ * What the map's JSON holds besides its entries — `{"entries":{},"next":{…}}`, `next` with ten
+ * letters' numbers at most nine digits each (163 bytes; 160 until task 49 step 4 added `M`) — rounded
+ * up, so the whole map stays under the cap.
  */
-export const MAP_WRAPPER_BYTES = 160;
+export const MAP_WRAPPER_BYTES = 170;
 
 /** A name the map takes: names are capped at 100, the open list's at 1,000 by the protocol. */
 export const MAX_NAME_CHARS = 1000;
@@ -119,7 +125,12 @@ export const MAX_QUESTION_CHARS = 1000;
 export const MAX_ANSWER_CHARS = 2000;
 export const MAX_ROW_TEXT = 100;
 
-export const STREAMS: readonly string[] = ['live', 'bin', 'notifications', 'blocked'];
+/**
+ * The paging streams a page entry may name. `notes` (task 49 step 4) is `find_items_by_note`'s, kept
+ * apart from `live` so a `list_items` page can't page the note search, though both page on
+ * `(created_at, id)`.
+ */
+export const STREAMS: readonly string[] = ['live', 'bin', 'notifications', 'blocked', 'notes'];
 
 /**
  * A timestamp as the database gives it. A page entry's `at` and `id` end up inside a PostgREST

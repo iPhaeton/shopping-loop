@@ -6,7 +6,8 @@ import { HANDLE } from '../handles/constants.ts';
 import { HandleMap } from '../handles/HandleMap.ts';
 import { resolve, runTool } from '../index.ts';
 import type { QuarantinedQuestion, QuarantinedReply } from '../tool/types.ts';
-import { MAX_NUMBERED, MAX_ROWS, QUARANTINED_PROMPT, REREAD_CHUNK } from './constants.ts';
+import { MAX_NOTE } from '../tool/constants.ts';
+import { MAX_NUMBERED, MAX_ROWS, MAX_SHOWN_CHARS, QUARANTINED_PROMPT, REREAD_CHUNK } from './constants.ts';
 
 /** The database faked at the query-function seam; `db/index.test.ts` checks the queries themselves. */
 jest.mock('../db/index.ts', () => {
@@ -22,6 +23,8 @@ const FAKE = readSettings((name) => ({ CHAT_PROVIDER: 'fake', SUPABASE_URL: 'htt
 /** The rows the database holds now, by id: what a re-read gives back. */
 let lists: Record<string, string>;
 let items: Record<string, string>;
+/** Each item's note now, by the item's id (task 49 step 4). */
+let notes: Record<string, string>;
 let handles: HandleMap;
 /** What the quarantined model is asked, and what it answers. */
 let asked: QuarantinedQuestion[];
@@ -31,6 +34,7 @@ beforeEach(() => {
   jest.clearAllMocks();
   lists = { [id(1)]: 'Groceries' };
   items = { [id(2)]: 'mąka', [id(3)]: 'mleko', [id(4)]: 'chleb' };
+  notes = {};
   handles = new HandleMap();
   handles.handle('list', id(1), 'Groceries'); // ⟦L1⟧
   handles.item(id(2), 'mąka'); // ⟦I1⟧
@@ -48,7 +52,9 @@ beforeEach(() => {
     })) as never);
   jest.mocked(db.itemsByIds).mockImplementation(((_: Db, ids: readonly string[]) =>
     Promise.resolve({
-      data: ids.filter((each) => each in items).map((each) => ({ id: each, title: items[each], done_at: null, deleted_at: null, created_at: '' })),
+      data: ids
+        .filter((each) => each in items)
+        .map((each) => ({ id: each, title: items[each], done_at: null, deleted_at: null, created_at: '', note: notes[each] ?? null })),
       error: null,
       status: 200,
     })) as never);
@@ -300,5 +306,71 @@ describe('with the fake quarantined model', () => {
       quarantinedModel: viaFake,
     });
     expect(ran.result.content).toEqual({ answer: '⟦A1⟧', rows: ['⟦I2⟧', '⟦I3⟧'], texts: [], missing: [] });
+  });
+});
+
+// Task 49 step 4: notes are rows the quarantined model reads, by their handle.
+describe('notes', () => {
+  beforeEach(() => {
+    notes = { [id(2)]: 'Organic, the 1 kg bag', [id(3)]: 'Oat, not cow' };
+    handles.note(id(2), 'stale text'); // ⟦M1⟧
+    handles.note(id(3), 'Oat, not cow'); // ⟦M2⟧
+  });
+
+  it('shows a note as it is now, with kind note, reading its item again once with the item itself', async () => {
+    await ask(['⟦M1⟧', '⟦I1⟧', '⟦M2⟧'], 'Which of these notes are about dairy?');
+    expect(lines()).toEqual([
+      { row: 1, kind: 'note', text: 'Organic, the 1 kg bag' },
+      { row: 2, kind: 'item', text: 'mąka' },
+      { row: 3, kind: 'note', text: 'Oat, not cow' },
+      { question: 'Which of these notes are about dairy?' },
+    ]);
+    expect(db.itemsByIds).toHaveBeenCalledTimes(1);
+    expect(db.itemsByIds).toHaveBeenCalledWith(DB, [id(2), id(3)]);
+    expect(handles.textOf('⟦M1⟧')).toBe('Organic, the 1 kg bag');
+    expect(marked('⟦M1⟧')).toBe(true);
+    expect(QUARANTINED_PROMPT).toContain('"kind" is list, item, note, person or email');
+  });
+
+  it('gives back as missing a note its item no longer has, dropping its handle, and one whose item is gone', async () => {
+    delete notes[id(2)];
+    delete items[id(3)];
+    const result = await ask(['⟦M1⟧', '⟦M2⟧', '⟦I3⟧']);
+    expect((result.content as { missing: string[] }).missing).toEqual(['⟦M1⟧', '⟦M2⟧']);
+    expect(handles.entry('⟦M1⟧')).toBeUndefined();
+    expect(lines()).toEqual([{ row: 1, kind: 'item', text: 'chleb' }, { question: 'Which is flour?' }]);
+  });
+
+  it('turns a note’s row back into its handle, and takes a row text of up to 1,000 characters for a note', async () => {
+    const text = 'é'.repeat(MAX_NOTE);
+    answer = () => ({ text: JSON.stringify({ answer: 'Translated.', rows: [1], texts: [{ row: 1, text }] }), stop: 'done' });
+    const result = await ask(['⟦M2⟧'], 'Translate this note into Polish.');
+    expect(result.content).toEqual({ answer: '⟦A1⟧', rows: ['⟦M2⟧'], texts: [{ row: '⟦M2⟧', text: '⟦T1⟧' }], missing: [] });
+    expect(handles.textOf('⟦T1⟧')).toBe(text);
+  });
+
+  it('refuses a row text over 1,000 characters for a note, and over 100 for a title beside it', async () => {
+    jest.spyOn(console, 'log').mockImplementation(() => {});
+    answer = () => ({ text: JSON.stringify({ answer: 'a', rows: [], texts: [{ row: 1, text: 'é'.repeat(MAX_NOTE + 1) }] }), stop: 'done' });
+    expect((await ask(['⟦M2⟧', '⟦I1⟧'])).content).toEqual(expect.objectContaining({ error: 'quarantined_model_failed' }));
+    answer = () => ({ text: JSON.stringify({ answer: 'a', rows: [], texts: [{ row: 2, text: 'é'.repeat(101) }] }), stop: 'done' });
+    expect((await ask(['⟦M2⟧', '⟦I1⟧'])).content).toEqual(expect.objectContaining({ error: 'quarantined_model_failed' }));
+    jest.mocked(console.log).mockRestore();
+  });
+
+  it(`refuses rows holding more than ${MAX_SHOWN_CHARS} characters of text, asking nothing and marking nothing`, async () => {
+    for (let n = 0; n < 61; n++) {
+      items[id(100 + n)] = `item ${n}`;
+      notes[id(100 + n)] = '🥛'.repeat(MAX_NOTE);
+      handles.note(id(100 + n), 'x');
+    }
+    const rows = Array.from({ length: 61 }, (_, n) => `⟦M${n + 3}⟧`);
+    expect((await ask(rows)).content).toEqual({
+      error: 'invalid_input',
+      message: `the rows hold 61000 characters of text; at most ${MAX_SHOWN_CHARS} fit one question: ask about fewer rows`,
+    });
+    expect(asked).toEqual([]);
+    expect(marked('⟦M3⟧')).toBe(false);
+    expect((await ask(rows.slice(0, 60))).isError).toBe(false);
   });
 });

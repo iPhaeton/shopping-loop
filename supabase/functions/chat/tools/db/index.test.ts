@@ -9,6 +9,7 @@ import {
   renameList as appRenameList,
   setItemDeleted as appSetItemDeleted,
   setItemDone as appSetItemDone,
+  setItemNote as appSetItemNote,
   setListDeleted as appSetListDeleted,
 } from '../../../../../src/lib/listsApi';
 import {
@@ -147,6 +148,8 @@ describe('the writes make the calls of their listsApi twins', () => {
     ['bin a list', () => appSetListDeleted(LIST, true), (d: Db) => db.setListDeleted(d, LIST, true)],
     ['restore an item', () => appSetItemDeleted(ITEM, false), (d: Db) => db.setItemDeleted(d, ITEM, false)],
     ['tick an item off', () => appSetItemDone(ITEM, true), (d: Db) => db.setItemDone(d, ITEM, true)],
+    ['set a note', () => appSetItemNote(ITEM, 'From the deli'), (d: Db) => db.setItemNote(d, ITEM, 'From the deli')],
+    ['clear a note', () => appSetItemNote(ITEM, null), (d: Db) => db.setItemNote(d, ITEM, null)],
   ])('%s', async (_, app, chat) => {
     const expected = await appCalls(app);
     expect(expected.length).toBeGreaterThan(0);
@@ -208,6 +211,28 @@ describe('the quarantined model’s re-reads have no twin, and keep the rooting'
       ['from', ['items']],
       ['select', ['id, title, done_at, deleted_at, created_at, note']],
       ['in', ['id', [ITEM]]],
+    ]);
+  });
+});
+
+// Task 49 step 4: the note search is step 1's function and nothing else. The app searches notes on the
+// phone (D8), so there is no twin.
+describe('the note search has no twin, and is the database function alone', () => {
+  it('sends the query as typed, the list, no cursor and a page, in one rpc', async () => {
+    expect(await chatCalls((d) => db.findItemsByNote(d, '50%_off\\', LIST, null))).toEqual([
+      [
+        'rpc',
+        [
+          'find_items_by_note',
+          { p_query: '50%_off\\', p_list_id: LIST, p_after_created_at: null, p_after_id: null, p_limit: PAGE },
+        ],
+      ],
+    ]);
+  });
+
+  it('searches every list with a null list, and pages with the cursor as its two halves', async () => {
+    expect(await chatCalls((d) => db.findItemsByNote(d, 'deli', null, { at: AT, id: ITEM }))).toEqual([
+      ['rpc', ['find_items_by_note', { p_query: 'deli', p_list_id: null, p_after_created_at: AT, p_after_id: ITEM, p_limit: PAGE }]],
     ]);
   });
 });
