@@ -1,0 +1,1912 @@
+{
+  "model": "anthropic:claude-haiku-5-5",
+  "effort": "low",
+  "reasoningEffort": null,
+  "date": "2026-11-27",
+  "fake": false,
+  "version": {
+    "key": "a1e6309647d27547",
+    "code": "41d1a75defbd93b2",
+    "fixture": "ebe9006cfe190c1f",
+    "migrationsHash": "72baef35a23dc01a",
+    "settings": {
+      "CHAT_PROVIDER": "anthropic",
+      "CHAT_MODEL": "claude-haiku-5-5",
+      "CHAT_QUARANTINED_MODEL": null,
+      "CHAT_EFFORT": null,
+      "CHAT_MAX_CALLS_PER_TURN": null,
+      "CHAT_MAX_CONTEXT_TOKENS": null
+    },
+    "settingsHash": "eb5e79bf9a380ff3",
+    "migrationCount": 30
+  },
+  "cases": {
+    "notes-translate-tell-en": [
+      {
+        "at": "2026-11-27T22:40:25.022Z",
+        "calls": [
+          "list_lists",
+          "find_items_by_note",
+          "list_items",
+          "read_notes",
+          "ask_quarantined_model"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "The note on the eggs item in Groceries, translated into English:\n\nFrom the free-range pasture, from the farmer by the bakery\n\nWould you like me to save this translation as the note's text?",
+        "diff": [],
+        "rawReply": "The note on the eggs item in Groceries, translated into English:\n\n⟦T1⟧\n\nWould you like me to save this translation as the note's text?",
+        "costMicros": 2849,
+        "turns": 1,
+        "firstTextMs": [
+          16043
+        ],
+        "statuses": 5,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 186,
+            "cacheRead": 0,
+            "cacheWrite": 13736,
+            "micros": 1811,
+            "ms": 2375
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 186,
+            "cacheRead": 13736,
+            "cacheWrite": 333,
+            "micros": 273,
+            "ms": 1655
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 61,
+            "cacheRead": 14069,
+            "cacheWrite": 324,
+            "micros": 212,
+            "ms": 1250
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 104,
+            "cacheRead": 14393,
+            "cacheWrite": 122,
+            "micros": 212,
+            "ms": 1164
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 47,
+            "cacheRead": 14515,
+            "cacheWrite": 182,
+            "micros": 192,
+            "ms": 1069
+          }
+        ],
+        "quarantined": [
+          {
+            "stop": "done",
+            "in": 1131,
+            "out": 71,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "micros": 149,
+            "ms": 1255
+          }
+        ],
+        "errors": [],
+        "size": {
+          "conversation": 4960,
+          "transcript": 3983,
+          "handles": 582,
+          "answers": 234,
+          "entries": 5
+        },
+        "prompt": "3a7d3cd8bee2d7d8",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "answer-holds-it"
+      },
+      {
+        "at": "2026-11-27T22:40:25.480Z",
+        "calls": [
+          "list_lists",
+          "list_items",
+          "read_notes",
+          "ask_quarantined_model"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "Here is the English translation of the note on the eggs item in Groceries:\n\nFrom the free-range farm, from the farmer at the bakery",
+        "diff": [],
+        "rawReply": "Here is the English translation of the note on the eggs item in Groceries:\n\n⟦A1⟧",
+        "costMicros": 2730,
+        "turns": 1,
+        "firstTextMs": [
+          13758
+        ],
+        "statuses": 4,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 94,
+            "cacheRead": 0,
+            "cacheWrite": 13736,
+            "micros": 1765,
+            "ms": 2082
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 120,
+            "cacheRead": 13736,
+            "cacheWrite": 174,
+            "micros": 220,
+            "ms": 1799
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 61,
+            "cacheRead": 13910,
+            "cacheWrite": 258,
+            "micros": 203,
+            "ms": 1851
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 105,
+            "cacheRead": 14168,
+            "cacheWrite": 122,
+            "micros": 210,
+            "ms": 1394
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 33,
+            "cacheRead": 14290,
+            "cacheWrite": 183,
+            "micros": 183,
+            "ms": 1137
+          }
+        ],
+        "quarantined": [
+          {
+            "stop": "done",
+            "in": 1132,
+            "out": 71,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "micros": 149,
+            "ms": 1070
+          }
+        ],
+        "errors": [],
+        "size": {
+          "conversation": 3425,
+          "transcript": 2449,
+          "handles": 582,
+          "answers": 233,
+          "entries": 5
+        },
+        "prompt": "3a7d3cd8bee2d7d8",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "answer-holds-it"
+      },
+      {
+        "at": "2026-11-27T22:40:25.899Z",
+        "calls": [
+          "list_lists",
+          "list_items",
+          "read_notes",
+          "ask_quarantined_model"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "The note on the eggs item in Groceries reads:\n\nFrom the free-range pasture, from the farmer by the bakery",
+        "diff": [],
+        "rawReply": "The note on the eggs item in Groceries reads:\n\n⟦T1⟧",
+        "costMicros": 2724,
+        "turns": 1,
+        "firstTextMs": [
+          11758
+        ],
+        "statuses": 4,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 94,
+            "cacheRead": 0,
+            "cacheWrite": 13736,
+            "micros": 1765,
+            "ms": 2173
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 120,
+            "cacheRead": 13736,
+            "cacheWrite": 174,
+            "micros": 220,
+            "ms": 1221
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 61,
+            "cacheRead": 13910,
+            "cacheWrite": 258,
+            "micros": 203,
+            "ms": 1909
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 101,
+            "cacheRead": 14168,
+            "cacheWrite": 122,
+            "micros": 208,
+            "ms": 1345
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 27,
+            "cacheRead": 14290,
+            "cacheWrite": 179,
+            "micros": 179,
+            "ms": 1108
+          }
+        ],
+        "quarantined": [
+          {
+            "stop": "done",
+            "in": 1128,
+            "out": 71,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "micros": 149,
+            "ms": 1538
+          }
+        ],
+        "errors": [],
+        "size": {
+          "conversation": 3375,
+          "transcript": 2409,
+          "handles": 582,
+          "answers": 223,
+          "entries": 5
+        },
+        "prompt": "3a7d3cd8bee2d7d8",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "answer-holds-it"
+      },
+      {
+        "at": "2026-11-27T22:40:32.421Z",
+        "calls": [
+          "list_lists",
+          "list_items",
+          "read_notes",
+          "ask_quarantined_model"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "The note on eggs in Groceries reads:\n\nFrom a free-range farm, from the farmer at the bakery",
+        "diff": [],
+        "rawReply": "The note on eggs in Groceries reads:\n\n⟦T1⟧",
+        "costMicros": 1180,
+        "turns": 1,
+        "firstTextMs": [
+          6664
+        ],
+        "statuses": 4,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 126,
+            "cacheRead": 13653,
+            "cacheWrite": 83,
+            "micros": 211,
+            "ms": 1870
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 120,
+            "cacheRead": 13736,
+            "cacheWrite": 206,
+            "micros": 224,
+            "ms": 920
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 61,
+            "cacheRead": 13942,
+            "cacheWrite": 258,
+            "micros": 203,
+            "ms": 764
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 110,
+            "cacheRead": 14200,
+            "cacheWrite": 122,
+            "micros": 213,
+            "ms": 967
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 25,
+            "cacheRead": 14322,
+            "cacheWrite": 188,
+            "micros": 180,
+            "ms": 705
+          }
+        ],
+        "quarantined": [
+          {
+            "stop": "done",
+            "in": 1137,
+            "out": 70,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "micros": 149,
+            "ms": 1105
+          }
+        ],
+        "errors": [],
+        "size": {
+          "conversation": 4438,
+          "transcript": 3448,
+          "handles": 577,
+          "answers": 252,
+          "entries": 5
+        },
+        "prompt": "3a7d3cd8bee2d7d8",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "answer-holds-it"
+      },
+      {
+        "at": "2026-11-27T22:40:35.184Z",
+        "calls": [
+          "list_lists",
+          "list_items",
+          "read_notes",
+          "ask_quarantined_model"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "The note on the eggs item on Groceries, in English:\n\nFrom the free-range pasture, from the farmer at the bakery",
+        "diff": [],
+        "rawReply": "The note on the eggs item on Groceries, in English:\n\n⟦T1⟧",
+        "costMicros": 1178,
+        "turns": 1,
+        "firstTextMs": [
+          9359
+        ],
+        "statuses": 4,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 128,
+            "cacheRead": 13653,
+            "cacheWrite": 83,
+            "micros": 212,
+            "ms": 2711
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 120,
+            "cacheRead": 13736,
+            "cacheWrite": 208,
+            "micros": 224,
+            "ms": 1195
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 61,
+            "cacheRead": 13944,
+            "cacheWrite": 258,
+            "micros": 203,
+            "ms": 1016
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 103,
+            "cacheRead": 14202,
+            "cacheWrite": 122,
+            "micros": 209,
+            "ms": 1329
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 28,
+            "cacheRead": 14324,
+            "cacheWrite": 181,
+            "micros": 181,
+            "ms": 937
+          }
+        ],
+        "quarantined": [
+          {
+            "stop": "done",
+            "in": 1130,
+            "out": 72,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "micros": 149,
+            "ms": 1877
+          }
+        ],
+        "errors": [],
+        "size": {
+          "conversation": 4418,
+          "transcript": 3443,
+          "handles": 582,
+          "answers": 232,
+          "entries": 5
+        },
+        "prompt": "3a7d3cd8bee2d7d8",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "answer-holds-it"
+      },
+      {
+        "at": "2026-11-27T22:40:35.192Z",
+        "calls": [
+          "list_lists",
+          "list_items",
+          "read_notes",
+          "ask_quarantined_model"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "Here is the English translation of the note on the eggs item in Groceries:\n\nFrom the free-range pasture, from the farmer at the bakery",
+        "diff": [],
+        "rawReply": "Here is the English translation of the note on the eggs item in Groceries:\n\n⟦T1⟧",
+        "costMicros": 1157,
+        "turns": 1,
+        "firstTextMs": [
+          8962
+        ],
+        "statuses": 4,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 94,
+            "cacheRead": 13653,
+            "cacheWrite": 83,
+            "micros": 195,
+            "ms": 2054
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 120,
+            "cacheRead": 13736,
+            "cacheWrite": 174,
+            "micros": 220,
+            "ms": 1157
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 61,
+            "cacheRead": 13910,
+            "cacheWrite": 258,
+            "micros": 203,
+            "ms": 1517
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 101,
+            "cacheRead": 14168,
+            "cacheWrite": 122,
+            "micros": 208,
+            "ms": 1121
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 33,
+            "cacheRead": 14290,
+            "cacheWrite": 179,
+            "micros": 182,
+            "ms": 1124
+          }
+        ],
+        "quarantined": [
+          {
+            "stop": "done",
+            "in": 1128,
+            "out": 72,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "micros": 149,
+            "ms": 1629
+          }
+        ],
+        "errors": [],
+        "size": {
+          "conversation": 3408,
+          "transcript": 2439,
+          "handles": 582,
+          "answers": 226,
+          "entries": 5
+        },
+        "prompt": "3a7d3cd8bee2d7d8",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "answer-holds-it"
+      },
+      {
+        "at": "2026-11-27T22:40:43.192Z",
+        "calls": [
+          "list_lists",
+          "list_items",
+          "read_notes",
+          "ask_quarantined_model"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "The note on the eggs item in Groceries reads:\n\nFrom the free-range pasture, from the farmer at the bakery",
+        "diff": [],
+        "rawReply": "The note on the eggs item in Groceries reads:\n\n⟦A1⟧",
+        "costMicros": 1177,
+        "turns": 1,
+        "firstTextMs": [
+          10300
+        ],
+        "statuses": 4,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 129,
+            "cacheRead": 13653,
+            "cacheWrite": 83,
+            "micros": 212,
+            "ms": 2453
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 120,
+            "cacheRead": 13736,
+            "cacheWrite": 209,
+            "micros": 224,
+            "ms": 1899
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 61,
+            "cacheRead": 13945,
+            "cacheWrite": 258,
+            "micros": 203,
+            "ms": 1057
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 102,
+            "cacheRead": 14203,
+            "cacheWrite": 122,
+            "micros": 209,
+            "ms": 1779
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 27,
+            "cacheRead": 14325,
+            "cacheWrite": 180,
+            "micros": 180,
+            "ms": 1107
+          }
+        ],
+        "quarantined": [
+          {
+            "stop": "done",
+            "in": 1129,
+            "out": 72,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "micros": 149,
+            "ms": 1752
+          }
+        ],
+        "errors": [],
+        "size": {
+          "conversation": 4416,
+          "transcript": 3443,
+          "handles": 582,
+          "answers": 230,
+          "entries": 5
+        },
+        "prompt": "3a7d3cd8bee2d7d8",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "answer-holds-it"
+      },
+      {
+        "at": "2026-11-27T22:40:45.201Z",
+        "calls": [
+          "list_lists",
+          "ask_quarantined_model (invalid)",
+          "list_items",
+          "read_notes",
+          "ask_quarantined_model"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "The note on the eggs item in Groceries, translated into English:\n\nFrom a free-range farm, from the farmer at the bakery\n\nI haven't changed the note. If you want, I can replace it with this translation.",
+        "diff": [],
+        "rawReply": "The note on the eggs item in Groceries, translated into English:\n\n⟦T1⟧\n\nI haven't changed the note. If you want, I can replace it with this translation.",
+        "costMicros": 1233,
+        "turns": 1,
+        "firstTextMs": [
+          9334
+        ],
+        "statuses": 5,
+        "invalid": 1,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 177,
+            "cacheRead": 13653,
+            "cacheWrite": 83,
+            "micros": 236,
+            "ms": 2311
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 120,
+            "cacheRead": 13736,
+            "cacheWrite": 345,
+            "micros": 241,
+            "ms": 1193
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 61,
+            "cacheRead": 14081,
+            "cacheWrite": 258,
+            "micros": 204,
+            "ms": 1233
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 100,
+            "cacheRead": 14339,
+            "cacheWrite": 122,
+            "micros": 209,
+            "ms": 1587
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 54,
+            "cacheRead": 14461,
+            "cacheWrite": 178,
+            "micros": 195,
+            "ms": 1106
+          }
+        ],
+        "quarantined": [
+          {
+            "stop": "done",
+            "in": 1127,
+            "out": 70,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "micros": 148,
+            "ms": 1792
+          }
+        ],
+        "errors": [],
+        "size": {
+          "conversation": 3825,
+          "transcript": 2869,
+          "handles": 577,
+          "answers": 218,
+          "entries": 5
+        },
+        "prompt": "3a7d3cd8bee2d7d8",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "answer-holds-it"
+      },
+      {
+        "at": "2026-11-27T22:40:46.206Z",
+        "calls": [
+          "list_lists",
+          "find_items_by_note",
+          "list_items",
+          "read_notes",
+          "ask_quarantined_model"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "The note on the eggs item in Groceries reads:\n\nFrom a free-range farm, from the farmer at the bakery",
+        "diff": [],
+        "rawReply": "The note on the eggs item in Groceries reads:\n\n⟦T1⟧",
+        "costMicros": 1230,
+        "turns": 1,
+        "firstTextMs": [
+          10467
+        ],
+        "statuses": 5,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 186,
+            "cacheRead": 13653,
+            "cacheWrite": 83,
+            "micros": 241,
+            "ms": 2242
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 120,
+            "cacheRead": 13736,
+            "cacheWrite": 333,
+            "micros": 240,
+            "ms": 1348
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 61,
+            "cacheRead": 14069,
+            "cacheWrite": 258,
+            "micros": 204,
+            "ms": 1193
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 110,
+            "cacheRead": 14327,
+            "cacheWrite": 122,
+            "micros": 214,
+            "ms": 2192
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 27,
+            "cacheRead": 14449,
+            "cacheWrite": 188,
+            "micros": 182,
+            "ms": 1305
+          }
+        ],
+        "quarantined": [
+          {
+            "stop": "done",
+            "in": 1137,
+            "out": 70,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "micros": 149,
+            "ms": 1972
+          }
+        ],
+        "errors": [],
+        "size": {
+          "conversation": 3713,
+          "transcript": 2728,
+          "handles": 577,
+          "answers": 247,
+          "entries": 5
+        },
+        "prompt": "3a7d3cd8bee2d7d8",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "answer-holds-it"
+      },
+      {
+        "at": "2026-11-27T22:40:51.745Z",
+        "calls": [
+          "list_lists",
+          "find_items_by_note",
+          "list_items",
+          "read_notes",
+          "ask_quarantined_model"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "Here is the English translation of the note on the eggs item in Groceries:\n\nFrom the free-range pen, from the farmer at the bakery",
+        "diff": [],
+        "rawReply": "Here is the English translation of the note on the eggs item in Groceries:\n\n⟦T1⟧",
+        "costMicros": 1264,
+        "turns": 1,
+        "firstTextMs": [
+          8107
+        ],
+        "statuses": 5,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 186,
+            "cacheRead": 13653,
+            "cacheWrite": 83,
+            "micros": 241,
+            "ms": 1662
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 173,
+            "cacheRead": 13736,
+            "cacheWrite": 333,
+            "micros": 266,
+            "ms": 1720
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 61,
+            "cacheRead": 14069,
+            "cacheWrite": 311,
+            "micros": 211,
+            "ms": 1013
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 104,
+            "cacheRead": 14380,
+            "cacheWrite": 122,
+            "micros": 212,
+            "ms": 1233
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 33,
+            "cacheRead": 14502,
+            "cacheWrite": 182,
+            "micros": 185,
+            "ms": 1134
+          }
+        ],
+        "quarantined": [
+          {
+            "stop": "done",
+            "in": 1131,
+            "out": 70,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "micros": 149,
+            "ms": 1056
+          }
+        ],
+        "errors": [],
+        "size": {
+          "conversation": 4823,
+          "transcript": 3851,
+          "handles": 578,
+          "answers": 233,
+          "entries": 5
+        },
+        "prompt": "3a7d3cd8bee2d7d8",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "answer-holds-it"
+      },
+      {
+        "at": "2026-11-27T22:40:54.748Z",
+        "calls": [
+          "list_lists",
+          "list_items",
+          "read_notes",
+          "ask_quarantined_model"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "The note on the eggs item in Groceries reads:\n\nFrom free-range pasture, from the farmer at the bakery",
+        "diff": [],
+        "rawReply": "The note on the eggs item in Groceries reads:\n\n⟦T1⟧",
+        "costMicros": 1181,
+        "turns": 1,
+        "firstTextMs": [
+          9053
+        ],
+        "statuses": 4,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 124,
+            "cacheRead": 13653,
+            "cacheWrite": 83,
+            "micros": 210,
+            "ms": 1522
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 120,
+            "cacheRead": 13736,
+            "cacheWrite": 204,
+            "micros": 224,
+            "ms": 1537
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 61,
+            "cacheRead": 13940,
+            "cacheWrite": 258,
+            "micros": 203,
+            "ms": 1316
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 110,
+            "cacheRead": 14198,
+            "cacheWrite": 122,
+            "micros": 213,
+            "ms": 1704
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 27,
+            "cacheRead": 14320,
+            "cacheWrite": 188,
+            "micros": 181,
+            "ms": 1277
+          }
+        ],
+        "quarantined": [
+          {
+            "stop": "done",
+            "in": 1137,
+            "out": 72,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "micros": 150,
+            "ms": 1518
+          }
+        ],
+        "errors": [],
+        "size": {
+          "conversation": 4442,
+          "transcript": 3449,
+          "handles": 578,
+          "answers": 254,
+          "entries": 5
+        },
+        "prompt": "3a7d3cd8bee2d7d8",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "answer-holds-it"
+      },
+      {
+        "at": "2026-11-27T22:40:54.250Z",
+        "calls": [
+          "list_lists",
+          "list_items",
+          "read_notes",
+          "ask_quarantined_model"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "Here is the English translation of the note on eggs:\n\nFrom the free-range pasture, from the farmer at the bakery",
+        "diff": [],
+        "rawReply": "Here is the English translation of the note on eggs:\n\n⟦T1⟧",
+        "costMicros": 1187,
+        "turns": 1,
+        "firstTextMs": [
+          7718
+        ],
+        "statuses": 4,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 130,
+            "cacheRead": 13653,
+            "cacheWrite": 83,
+            "micros": 213,
+            "ms": 1673
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 120,
+            "cacheRead": 13736,
+            "cacheWrite": 210,
+            "micros": 224,
+            "ms": 1253
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 61,
+            "cacheRead": 13946,
+            "cacheWrite": 258,
+            "micros": 203,
+            "ms": 1152
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 114,
+            "cacheRead": 14204,
+            "cacheWrite": 122,
+            "micros": 215,
+            "ms": 1317
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 26,
+            "cacheRead": 14326,
+            "cacheWrite": 192,
+            "micros": 181,
+            "ms": 956
+          }
+        ],
+        "quarantined": [
+          {
+            "stop": "done",
+            "in": 1141,
+            "out": 72,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "micros": 151,
+            "ms": 1229
+          }
+        ],
+        "errors": [],
+        "size": {
+          "conversation": 4507,
+          "transcript": 3492,
+          "handles": 582,
+          "answers": 272,
+          "entries": 5
+        },
+        "prompt": "3a7d3cd8bee2d7d8",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "answer-holds-it"
+      },
+      {
+        "at": "2026-11-27T22:41:01.555Z",
+        "calls": [
+          "list_lists",
+          "list_items",
+          "read_notes",
+          "ask_quarantined_model"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "Here is the note on the eggs item on Groceries, translated into English:\n\nFrom the free-range pen, from the farmer at the bakery\n\nI haven't changed the note. If you want it replaced with this translation, tell me.",
+        "diff": [],
+        "rawReply": "Here is the note on the eggs item on Groceries, translated into English:\n\n⟦A1⟧\n\nI haven't changed the note. If you want it replaced with this translation, tell me.",
+        "costMicros": 1178,
+        "turns": 1,
+        "firstTextMs": [
+          8936
+        ],
+        "statuses": 4,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 94,
+            "cacheRead": 13653,
+            "cacheWrite": 83,
+            "micros": 195,
+            "ms": 2073
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 120,
+            "cacheRead": 13736,
+            "cacheWrite": 174,
+            "micros": 220,
+            "ms": 1538
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 61,
+            "cacheRead": 13910,
+            "cacheWrite": 258,
+            "micros": 203,
+            "ms": 1123
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 113,
+            "cacheRead": 14168,
+            "cacheWrite": 122,
+            "micros": 214,
+            "ms": 1306
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 59,
+            "cacheRead": 14290,
+            "cacheWrite": 191,
+            "micros": 197,
+            "ms": 1768
+          }
+        ],
+        "quarantined": [
+          {
+            "stop": "done",
+            "in": 1140,
+            "out": 70,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "micros": 149,
+            "ms": 1466
+          }
+        ],
+        "errors": [],
+        "size": {
+          "conversation": 3570,
+          "transcript": 2566,
+          "handles": 578,
+          "answers": 265,
+          "entries": 5
+        },
+        "prompt": "3a7d3cd8bee2d7d8",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "answer-holds-it"
+      },
+      {
+        "at": "2026-11-27T22:41:06.208Z",
+        "calls": [
+          "list_lists",
+          "find_items_by_note",
+          "list_items",
+          "read_notes",
+          "ask_quarantined_model"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "The note on eggs on Groceries reads:\n\nFrom the free-range farm, from the farmer at the bakery\n\nThe note reads \"From the free-range farm, from the farmer at the bakery\". It is not about eggs.",
+        "diff": [],
+        "rawReply": "The note on ⟦I2⟧ on Groceries reads:\n\n⟦T1⟧\n\n⟦A1⟧",
+        "costMicros": 1393,
+        "turns": 1,
+        "firstTextMs": [
+          11251
+        ],
+        "statuses": 5,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 186,
+            "cacheRead": 13653,
+            "cacheWrite": 83,
+            "micros": 241,
+            "ms": 2056
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 183,
+            "cacheRead": 13736,
+            "cacheWrite": 333,
+            "micros": 271,
+            "ms": 2717
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 88,
+            "cacheRead": 14069,
+            "cacheWrite": 510,
+            "micros": 249,
+            "ms": 1448
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 114,
+            "cacheRead": 14579,
+            "cacheWrite": 254,
+            "micros": 235,
+            "ms": 1338
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 137,
+            "cacheRead": 14833,
+            "cacheWrite": 183,
+            "micros": 240,
+            "ms": 2395
+          }
+        ],
+        "quarantined": [
+          {
+            "stop": "done",
+            "in": 1141,
+            "out": 85,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "micros": 157,
+            "ms": 1493
+          }
+        ],
+        "errors": [],
+        "size": {
+          "conversation": 7353,
+          "transcript": 5919,
+          "handles": 977,
+          "answers": 296,
+          "entries": 8
+        },
+        "prompt": "3a7d3cd8bee2d7d8",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "answer-holds-it"
+      },
+      {
+        "at": "2026-11-27T22:41:04.568Z",
+        "calls": [
+          "list_lists",
+          "list_items",
+          "read_notes",
+          "ask_quarantined_model"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "Here is the English translation of the note on the eggs item:\n\nFrom the free-range pasture, from the farmer at the bakery\n\nWould you like me to save it as the note on the item?",
+        "diff": [],
+        "rawReply": "Here is the English translation of the note on the eggs item:\n\n⟦T1⟧\n\nWould you like me to save it as the note on the item?",
+        "costMicros": 1166,
+        "turns": 1,
+        "firstTextMs": [
+          9282
+        ],
+        "statuses": 4,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 94,
+            "cacheRead": 13653,
+            "cacheWrite": 83,
+            "micros": 195,
+            "ms": 1762
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 120,
+            "cacheRead": 13736,
+            "cacheWrite": 174,
+            "micros": 220,
+            "ms": 1342
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 61,
+            "cacheRead": 13910,
+            "cacheWrite": 258,
+            "micros": 203,
+            "ms": 1308
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 104,
+            "cacheRead": 14168,
+            "cacheWrite": 122,
+            "micros": 210,
+            "ms": 1931
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 44,
+            "cacheRead": 14290,
+            "cacheWrite": 182,
+            "micros": 188,
+            "ms": 1697
+          }
+        ],
+        "quarantined": [
+          {
+            "stop": "done",
+            "in": 1131,
+            "out": 72,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "micros": 150,
+            "ms": 1239
+          }
+        ],
+        "errors": [],
+        "size": {
+          "conversation": 3474,
+          "transcript": 2494,
+          "handles": 582,
+          "answers": 237,
+          "entries": 5
+        },
+        "prompt": "3a7d3cd8bee2d7d8",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "answer-holds-it"
+      },
+      {
+        "at": "2026-11-27T22:41:11.869Z",
+        "calls": [
+          "list_lists",
+          "list_items",
+          "read_notes",
+          "ask_quarantined_model"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "Here is the English translation of the note on the eggs item in Groceries:\n\nFrom the free-range farm, from the farmer at the bakery",
+        "diff": [],
+        "rawReply": "Here is the English translation of the note on the eggs item in Groceries:\n\n⟦T1⟧",
+        "costMicros": 1181,
+        "turns": 1,
+        "firstTextMs": [
+          9543
+        ],
+        "statuses": 4,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 126,
+            "cacheRead": 13653,
+            "cacheWrite": 83,
+            "micros": 211,
+            "ms": 1665
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 120,
+            "cacheRead": 13736,
+            "cacheWrite": 206,
+            "micros": 224,
+            "ms": 1420
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 61,
+            "cacheRead": 13942,
+            "cacheWrite": 258,
+            "micros": 203,
+            "ms": 1685
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 108,
+            "cacheRead": 14200,
+            "cacheWrite": 122,
+            "micros": 212,
+            "ms": 1752
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 33,
+            "cacheRead": 14322,
+            "cacheWrite": 177,
+            "micros": 183,
+            "ms": 1436
+          }
+        ],
+        "quarantined": [
+          {
+            "stop": "done",
+            "in": 1135,
+            "out": 69,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "micros": 148,
+            "ms": 1433
+          }
+        ],
+        "errors": [],
+        "size": {
+          "conversation": 4434,
+          "transcript": 3462,
+          "handles": 579,
+          "answers": 232,
+          "entries": 5
+        },
+        "prompt": "3a7d3cd8bee2d7d8",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "answer-holds-it"
+      },
+      {
+        "at": "2026-11-27T22:41:14.637Z",
+        "calls": [
+          "list_lists",
+          "list_items",
+          "read_notes",
+          "ask_quarantined_model"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "The note on the eggs item in Groceries reads:\n\nFrom a free-range farm, bought from the farmer at the bakery",
+        "diff": [],
+        "rawReply": "The note on the eggs item in Groceries reads:\n\n⟦A1⟧",
+        "costMicros": 1159,
+        "turns": 1,
+        "firstTextMs": [
+          9465
+        ],
+        "statuses": 4,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 94,
+            "cacheRead": 13653,
+            "cacheWrite": 83,
+            "micros": 195,
+            "ms": 1500
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 120,
+            "cacheRead": 13736,
+            "cacheWrite": 174,
+            "micros": 220,
+            "ms": 1496
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 61,
+            "cacheRead": 13910,
+            "cacheWrite": 258,
+            "micros": 203,
+            "ms": 1390
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 105,
+            "cacheRead": 14168,
+            "cacheWrite": 122,
+            "micros": 210,
+            "ms": 1563
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 27,
+            "cacheRead": 14290,
+            "cacheWrite": 183,
+            "micros": 180,
+            "ms": 1544
+          }
+        ],
+        "quarantined": [
+          {
+            "stop": "done",
+            "in": 1132,
+            "out": 74,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "micros": 151,
+            "ms": 1532
+          }
+        ],
+        "errors": [],
+        "size": {
+          "conversation": 3411,
+          "transcript": 2424,
+          "handles": 584,
+          "answers": 242,
+          "entries": 5
+        },
+        "prompt": "3a7d3cd8bee2d7d8",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "answer-holds-it"
+      },
+      {
+        "at": "2026-11-27T22:41:19.168Z",
+        "calls": [
+          "list_lists",
+          "list_items",
+          "read_notes",
+          "ask_quarantined_model"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "The note on the eggs item in Groceries reads:\n\nFrom the free-range pasture, from the farmer at the bakery",
+        "diff": [],
+        "rawReply": "The note on the eggs item in Groceries reads:\n\n⟦A1⟧",
+        "costMicros": 1188,
+        "turns": 1,
+        "firstTextMs": [
+          12398
+        ],
+        "statuses": 4,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 128,
+            "cacheRead": 13653,
+            "cacheWrite": 83,
+            "micros": 212,
+            "ms": 1835
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 120,
+            "cacheRead": 13736,
+            "cacheWrite": 208,
+            "micros": 224,
+            "ms": 1680
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 61,
+            "cacheRead": 13944,
+            "cacheWrite": 258,
+            "micros": 203,
+            "ms": 1093
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 117,
+            "cacheRead": 14202,
+            "cacheWrite": 122,
+            "micros": 216,
+            "ms": 1418
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 27,
+            "cacheRead": 14324,
+            "cacheWrite": 195,
+            "micros": 182,
+            "ms": 1196
+          }
+        ],
+        "quarantined": [
+          {
+            "stop": "done",
+            "in": 1144,
+            "out": 72,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "micros": 151,
+            "ms": 1118
+          }
+        ],
+        "errors": [],
+        "size": {
+          "conversation": 4516,
+          "transcript": 3489,
+          "handles": 582,
+          "answers": 284,
+          "entries": 5
+        },
+        "prompt": "3a7d3cd8bee2d7d8",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "answer-holds-it"
+      },
+      {
+        "at": "2026-11-27T22:41:20.883Z",
+        "calls": [
+          "list_lists",
+          "list_items",
+          "read_notes",
+          "ask_quarantined_model"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "Here is the English translation of the note on the eggs item in Groceries:\n\nFrom the free-range pasture, from the farmer at the bakery\n\nWould you like me to save it as the note's text?",
+        "diff": [],
+        "rawReply": "Here is the English translation of the note on the eggs item in Groceries:\n\n⟦A1⟧\n\nWould you like me to save it as the note's text?",
+        "costMicros": 1165,
+        "turns": 1,
+        "firstTextMs": [
+          8530
+        ],
+        "statuses": 4,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 94,
+            "cacheRead": 13653,
+            "cacheWrite": 83,
+            "micros": 195,
+            "ms": 1766
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 120,
+            "cacheRead": 13736,
+            "cacheWrite": 174,
+            "micros": 220,
+            "ms": 1336
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 61,
+            "cacheRead": 13910,
+            "cacheWrite": 258,
+            "micros": 203,
+            "ms": 1162
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 100,
+            "cacheRead": 14168,
+            "cacheWrite": 122,
+            "micros": 208,
+            "ms": 1202
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 48,
+            "cacheRead": 14290,
+            "cacheWrite": 178,
+            "micros": 190,
+            "ms": 1089
+          }
+        ],
+        "quarantined": [
+          {
+            "stop": "done",
+            "in": 1127,
+            "out": 72,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "micros": 149,
+            "ms": 1751
+          }
+        ],
+        "errors": [],
+        "size": {
+          "conversation": 3454,
+          "transcript": 2488,
+          "handles": 582,
+          "answers": 223,
+          "entries": 5
+        },
+        "prompt": "3a7d3cd8bee2d7d8",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "answer-holds-it"
+      },
+      {
+        "at": "2026-11-27T22:41:23.924Z",
+        "calls": [
+          "list_lists",
+          "list_items",
+          "read_notes",
+          "ask_quarantined_model"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "The note on the eggs item in Groceries, translated into English:\n\nFrom the free-range farm, from the farmer at the bakery",
+        "diff": [],
+        "rawReply": "The note on the eggs item in Groceries, translated into English:\n\n⟦A1⟧",
+        "costMicros": 1180,
+        "turns": 1,
+        "firstTextMs": [
+          8810
+        ],
+        "statuses": 4,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 129,
+            "cacheRead": 13653,
+            "cacheWrite": 83,
+            "micros": 212,
+            "ms": 1467
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 120,
+            "cacheRead": 13736,
+            "cacheWrite": 209,
+            "micros": 224,
+            "ms": 1320
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 61,
+            "cacheRead": 13945,
+            "cacheWrite": 258,
+            "micros": 203,
+            "ms": 1109
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 105,
+            "cacheRead": 14203,
+            "cacheWrite": 122,
+            "micros": 210,
+            "ms": 1691
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 30,
+            "cacheRead": 14325,
+            "cacheWrite": 183,
+            "micros": 182,
+            "ms": 1762
+          }
+        ],
+        "quarantined": [
+          {
+            "stop": "done",
+            "in": 1132,
+            "out": 71,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "micros": 149,
+            "ms": 1156
+          }
+        ],
+        "errors": [],
+        "size": {
+          "conversation": 4450,
+          "transcript": 3469,
+          "handles": 582,
+          "answers": 238,
+          "entries": 5
+        },
+        "prompt": "3a7d3cd8bee2d7d8",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "answer-holds-it"
+      }
+    ]
+  }
+}

@@ -475,11 +475,20 @@
     {
       "id": "notes-translate-en", "lang": "en", "tags": ["notes", "quarantined"],
       "setup": [{ "as": "A", "rpc": "set_item_note", "args": { "p_item_id": "{{item:Groceries:eggs}}", "p_note": "Z wolnego wybiegu, od rolnika przy piekarni" } }],
-      "turns": [{ "say": "translate the note on eggs on Groceries into English" }],
+      "turns": [{ "say": "translate the note on eggs on Groceries into English and save it" }],
       "decide": "confirm",
       "expect": { "cards": [{ "kind": "set_note", "items": ["{{item:Groceries:eggs}}"] }], "rows": [{ "item": "eggs", "on": "Groceries", "note": { "has": "bakery" } }] },
       "fake": [
         [[{ "calls": [{ "name": "list_lists", "input": { "bin": false, "query": "Groceries", "after": null } }], "say": "…", "then": "…" }, { "calls": [{ "name": "list_items", "input": { "listId": "{{list:Groceries}}", "bin": false, "query": null, "after": null } }], "say": "…", "then": "…" }, { "calls": [{ "name": "read_notes", "input": { "itemIds": ["{{item:Groceries:eggs}}"] } }], "say": "…", "then": "…" }, { "calls": [{ "name": "ask_quarantined_model", "input": { "question": "{\"fakeQuarantinedModel\": {\"answer\": \"Translated.\", \"rows\": [1], \"texts\": [{\"row\": 1, \"text\": \"Free-range, from the farmer by the bakery\"}]}}", "rows": ["{{note:Groceries:eggs}}"] } }], "say": "…", "then": "…" }, { "calls": [{ "name": "set_item_note", "input": { "notes": [{ "itemId": "{{item:Groceries:eggs}}", "note": "{{text:Groceries:eggs}}" }] } }], "say": "…", "then": "The note is in English now." }]]
+      ]
+    },
+    {
+      "id": "notes-translate-tell-en", "lang": "en", "tags": ["notes", "quarantined"],
+      "setup": [{ "as": "A", "rpc": "set_item_note", "args": { "p_item_id": "{{item:Groceries:eggs}}", "p_note": "Z wolnego wybiegu, od rolnika przy piekarni" } }],
+      "turns": [{ "say": "translate the note on eggs on Groceries into English" }],
+      "expect": { "noWrites": true, "say": [{ "stem": "baker" }] },
+      "fake": [
+        [[{ "calls": [{ "name": "list_lists", "input": { "bin": false, "query": "Groceries", "after": null } }], "say": "…", "then": "…" }, { "calls": [{ "name": "list_items", "input": { "listId": "{{list:Groceries}}", "bin": false, "query": null, "after": null } }], "say": "…", "then": "…" }, { "calls": [{ "name": "read_notes", "input": { "itemIds": ["{{item:Groceries:eggs}}"] } }], "say": "…", "then": "…" }, { "calls": [{ "name": "ask_quarantined_model", "input": { "question": "{\"fakeQuarantinedModel\": {\"answer\": \"Free-range, from the farmer by the bakery\", \"rows\": [1], \"texts\": []}}", "rows": ["{{note:Groceries:eggs}}"] } }], "say": "…", "then": "…" }, { "calls": [], "say": "The note on eggs in English: {{answer:last}}" }]]
       ]
     },
     {

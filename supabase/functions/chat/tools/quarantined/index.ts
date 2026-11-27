@@ -36,6 +36,13 @@ import type { CheckedAnswer, RefusedAnswer, Reread, ShownRow } from './types.ts'
  * - **The main model gets handles only**: an `A` for the answer and a `T` per row text. It writes `A`
  *   in a reply to show the answer, and passes `T` to a write tool to save the text, never reading
  *   either.
+ * - **The main model asks for what the user will see** (the owner, 2026-11-27): the quarantined model
+ *   can't know what a reply will show, so the description tells the main model to say in the question
+ *   that the answer must hold it. In task 49 step 4's paid run, 3 of 20 replies to "translate the note
+ *   on eggs" showed the answer "Translated the note into English.", the translation sitting in a `T`.
+ *   The description names the answer as the one way to show the user a result, and no longer says a
+ *   reply may show a `T`; the server still swaps one, and the model still writes one at times. The
+ *   sentence names no example, since translation would match an eval case.
  * - **Every row shown is marked** (design point 4), and so are `A` and the `T`s: what the answer left
  *   out was decided by the same text as what it gave.
  * - **One thing per call** (task 43, issue 11 of `docs/chat-known-issues.md`): `rows` mixes the rows of
@@ -65,7 +72,9 @@ export const askQuarantinedModel: Tool<{ question: string; rows: string[] }> = {
       'and pass their handles, and say in the question which list each belongs to. A note gives its ' +
       'text alone. An earlier answer ' +
       'brings its question, its text, its rows and its row texts. `question`: 1 to 1,000 characters, ' +
-      "in the user's language; a handle in it must be one of `rows`. Returns { answer, rows, texts, " +
+      "in the user's language; a handle in it must be one of `rows`. The quarantined model doesn't know " +
+      'what your reply will show: when the user should see something it works out, say in the question ' +
+      'that the answer must hold it. Returns { answer, rows, texts, ' +
       'missing }: `answer` holds the handle of the answer, to write in a reply to show the answer to ' +
       'the user. `rows` holds the handles of the rows that answer the question, such as the rows that ' +
       'match. Ask one thing per call: `rows` gathers the rows for every part of a question, and nothing ' +
