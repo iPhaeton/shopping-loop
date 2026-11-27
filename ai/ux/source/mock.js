@@ -16,7 +16,7 @@ const isDay = THEME === 'day';
 
 // ---------- small helpers ----------
 const px = (n) => `${n}px`;
-const UNITLESS = new Set(['opacity', 'flex', 'zIndex', 'fontWeight']);
+const UNITLESS = new Set(['opacity', 'flex', 'zIndex', 'fontWeight', 'WebkitLineClamp']);
 function el(tag, cls, style, html) {
   const s = style ? ` style="${Object.entries(style).map(([k, v]) => `${k.replace(/[A-Z]/g, (m) => '-' + m.toLowerCase())}:${typeof v === 'number' && !UNITLESS.has(k) ? v + 'px' : v}`).join(';')}"` : '';
   return `<${tag} class="${cls || ''}"${s}>${html ?? ''}</${tag}>`;
@@ -39,6 +39,10 @@ const ICON = {
   check: '<path d="M5 12.5l4.5 4.5L19 7.5" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>',
   chevronRight: '<path d="M9 5l7 7-7 7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
   chevronLeft: '<path d="M15 5l-7 7 7 7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
+  // New (task 49): the note's unfold control, `chevronRight` turned down and up. Step 3 adds the two
+  // directions to ChevronIcon.
+  chevronDown: '<path d="M5 9l7 7 7-7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
+  chevronUp: '<path d="M5 15l7-7 7 7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
   // New: SearchIcon, drawn in PencilIcon/TrashIcon's style.
   search: '<circle cx="10.5" cy="10.5" r="6.5" stroke-width="2"/><path d="M15.5 15.5L20 20" stroke-width="2" stroke-linecap="round"/>',
   // New: PlusIcon, CloseIcon, ArrowUpIcon, ArrowDownIcon, same style.
@@ -153,7 +157,9 @@ const barSurface = () => ({ marginLeft: 20, marginRight: 20, borderRadius: 999, 
 // New (task 47): a `value` stays on one line. One too long for the field shows its end, as a focused
 // field scrolls to the caret; one that fits starts at the left (its auto margin takes the free room,
 // and with none left `flex-end` puts the overflow off the left edge).
-function AddBar({ placeholder, value = '', button, disabled }) {
+// New (task 49): `cancel`, AddBar's `onCancel` word before the button (`ItemRow`'s editor): 17 sans in
+// `text`, padded 4 and 8.
+function AddBar({ placeholder, value = '', button, disabled, cancel = false }) {
   const text = value
     ? R({ flex: 1, height: '100%', alignItems: 'center', justifyContent: 'flex-end', overflow: 'hidden' },
       T({ marginRight: 'auto', fontFamily: fontOf.sans, fontSize: 17, color: C.text, whiteSpace: 'nowrap' }, value))
@@ -161,6 +167,7 @@ function AddBar({ placeholder, value = '', button, disabled }) {
   return R(
     { ...barSurface(), height: 52, alignItems: 'center', gap: 8, paddingLeft: 16, paddingRight: 4 },
     text +
+      (cancel ? V({ paddingLeft: 4, paddingRight: 4, paddingTop: 8, paddingBottom: 8 }, T({ fontFamily: fontOf.sans, fontSize: 17, color: C.text }, 'Cancel')) : '') +
       R({ height: 40, paddingLeft: 16, paddingRight: 16, borderRadius: 999, backgroundColor: disabled ? C.primaryDisabled : C.primary, alignItems: 'center', justifyContent: 'center' },
         T({ fontFamily: fontOf.sansSemiBold, fontSize: 17, color: C.onPrimary }, button))
   );
@@ -348,6 +355,7 @@ function ListRow(list, index) {
 // ---------- ItemRow (List detail) ----------
 function ItemRow(item, index, editable = true) {
   const b = band(index);
+  if (item.editing) return ItemEditor(item, b);
   const done = !!item.done, deleted = !!item.deleted, inactive = !editable || deleted;
   const box = V({ width: 26, height: 26, borderRadius: 999, border: `2px solid ${b.ink}`, alignItems: 'center', justifyContent: 'center', backgroundColor: done ? b.ink : 'transparent', opacity: inactive ? 0.45 : 1 },
     done ? icon('check', b.color, 14) : '');
@@ -355,7 +363,47 @@ function ItemRow(item, index, editable = true) {
   const tap = R({ flex: 1, alignItems: 'center', gap: 14, paddingLeft: 24, paddingTop: 12, paddingBottom: 12 }, box + title);
   const pencil = editable && !deleted ? IconButton({ fill: b.iconFill, glyph: icon('pencil', b.ink, 16) }) : '';
   const trash = editable ? IconButton({ fill: b.iconFill, glyph: icon(deleted ? 'restore' : 'trash', b.ink, 16) }) : '';
-  return R({ alignItems: 'center', minHeight: 60, gap: 12, paddingRight: 26, backgroundColor: b.color }, tap + pencil + trash);
+  const top = (style) => R({ alignItems: 'center', minHeight: 60, gap: 12, paddingRight: 26, ...style }, tap + pencil + trash, style.backgroundColor ? 'itemrow' : '');
+  // A row with no note is exactly the row before task 49.
+  if (!item.note) return top({ backgroundColor: b.color });
+  return V({ backgroundColor: b.color, paddingBottom: NOTE_BOTTOM }, top({}) + Note(item, b), 'itemrow');
+}
+
+// New (task 49): an item's note, under today's row, which keeps its height and layout. 15 sans in the
+// band's full `ink`, 20 a line: no dimmer ink clears AA on every band (85% of it gives 4.38 on Day's
+// band 2 and 4.33 on Night's band 0), so the note is quieter than the 19 `sansMedium` title by size and
+// weight alone, as Lists' subtitle is. It starts under the title (x 64), NOTE_LIFT into the row's
+// bottom padding, so its first line sits just under the round buttons. Folded at 2 lines with `…`.
+// Beside it a 36 slot in the bin button's column holds the control on the note's last line; the slot
+// is kept when empty, so a note wraps alike with or without one. The boot shows the control only for a
+// note past 2 lines, as step 3 decides from the text's layout. `item.open` unfolds it.
+// The owner's picks (2026-11-27) over the drafts shown beside them: the chevron, not the words More /
+// Less; the text under the pencil, not stopping at the title's column; a done row's note plain, not
+// struck through with the title.
+const NOTE_LINE = 20, NOTE_LIFT = 12, NOTE_BOTTOM = 14, NOTE_SLOT = 36;
+function Note(item, b) {
+  const open = !!item.open;
+  const fold = open ? {} : { display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' };
+  const text = T({ fontFamily: fontOf.sans, fontSize: 15, lineHeight: px(NOTE_LINE), color: b.ink, ...fold }, item.note)
+    .replace('class="t"', `class="t note${open ? ' open' : ''}"`);
+  const slot = V({ minWidth: NOTE_SLOT, height: NOTE_LINE, alignItems: 'center', justifyContent: 'center', visibility: 'hidden' },
+    icon(open ? 'chevronUp' : 'chevronDown', b.ink, 16), 'notectl');
+  return R({ marginTop: -NOTE_LIFT, paddingLeft: 64, paddingRight: 26, gap: 12, alignItems: 'flex-end' }, V({ flex: 1 }, text) + slot);
+}
+
+// New (task 49): the pencil's editor, in place of the row as today: today's rename bar (`AddBar` with
+// `Cancel` and `Save`), 4 under the row's top as now, then 8, then the note field, then 8. The field is
+// the bar's surface at radius 20, 17 sans on 22 lines, padded 16 and 12, as the bar pads its text; it
+// grows with its text from 1 line to NOTE_FIELD_LINES, then scrolls inside itself, the next line showing
+// in its bottom padding. Placeholder `Add a note`. The editor opens with the title field focused and the
+// note field at its top, as a field opens. `item.editing.note` overrides the row's note.
+const NOTE_FIELD_LINE = 22, NOTE_FIELD_LINES = 3;
+function ItemEditor(item, b) {
+  const note = item.editing.note ?? item.note ?? '';
+  const field = V({ ...barSurface(), borderRadius: 20, paddingLeft: 16, paddingRight: 16, paddingTop: 12, paddingBottom: 12, maxHeight: 2 + 2 * 12 + NOTE_FIELD_LINES * NOTE_FIELD_LINE, overflow: 'hidden' },
+    T({ fontFamily: fontOf.sans, fontSize: 17, lineHeight: px(NOTE_FIELD_LINE), color: note ? C.text : C.textMuted }, note || 'Add a note'), 'notefield');
+  return V({ backgroundColor: b.color, paddingTop: 4, paddingBottom: 8, gap: 8 },
+    AddBar({ value: item.title, button: 'Save', cancel: true }) + field, 'itemrow editor');
 }
 
 // ---------- EmptyState ----------
@@ -627,10 +675,14 @@ function ListDetailScreen(s) {
   const block = V({ paddingTop: INSET + 13 },
     V({ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }, '<div class="skyfill"></div>') +
     headerRow + title + (sl ? V({ marginTop: 14 }, sl) : '') + (s.coverage ? CoverageLine(s.coverage) : ''));
-  const header = V({ backgroundColor: C.skyHorizon }, block + Hillside({ ground: band(0).color, children: s.toggle ? Toggle(s.toggle) : '' }));
-  const body = rows.length ? rows.map((r, i) => ItemRow(r, i, s.editable !== false)).join('') : (s.empty ? EmptyState({ ...s.empty, ink: last.ink }) : '');
+  // New (task 49): `scrollTo` (a row's title) slides the rows up under the pinned header until that row
+  // rests at the hill's foot, as Sharing's does; the header is raised over them. `keyboard` draws
+  // `Keyboard`, which covers the home indicator, as Chat's does.
+  const header = V({ backgroundColor: C.skyHorizon, ...(s.scrollTo ? { zIndex: 1 } : {}) }, block + Hillside({ ground: band(0).color, children: s.toggle ? Toggle(s.toggle) : '' }), 'dheader');
+  const items = rows.map((r, i) => ItemRow(r, i, s.editable !== false)).join('');
+  const body = rows.length ? (s.scrollTo ? V({}, items, 'detailbody') : items) : (s.empty ? EmptyState({ ...s.empty, ink: last.ink }) : '');
   return V({ width: W, height: H, overflow: 'hidden', backgroundColor: last.color },
-    V({ paddingBottom: INSET_BOTTOM + 24 }, header + body) + ChatButton(s) + StatusBar() + HomeIndicator());
+    V({ paddingBottom: INSET_BOTTOM + 24 }, header + body) + ChatButton(s) + (s.keyboard ? Keyboard() : '') + StatusBar() + (s.keyboard ? '' : HomeIndicator()));
 }
 
 // AccountScreen: its `useStyles`. Cards x 20–370, 10 apart, padded 20 (content 21 in, rim included),
@@ -1696,6 +1748,47 @@ Object.assign(SCENES, {
   },
 });
 
+// Task 49 step 2: item notes. A writer's Groceries in the resting search mode (`+` and `Share`, no
+// `Rename`, which is an owner's), with `list-detail-screen-search-sorted`'s rows in the order they were
+// added. Eggs has a one-line note; Sourdough bread one of 603 characters, folded with its control;
+// Cherry tomatoes one that wraps to exactly 2 lines at 390, so it has no control; Coffee beans is done
+// and has a note; the rest have none, and keep today's row.
+const SOURDOUGH_NOTE = 'From the bakery on Elm Street, not the supermarket: theirs goes stale by the next morning. Ask for the seeded loaf if there is one left, otherwise the plain white sourdough is fine. Get it sliced, but not too thin. The slicer on the left does it right; the one by the till tears the crust. If they have sold out, try the market stall on Saturday instead, near the flower stand. Not the rye, nobody ate it last time. And if they have the small cinnamon buns, grab four for Sunday breakfast. Sam’s parents are coming over, and they always ask for them. Cash is easier there, the card reader is often down.';
+const TOMATOES_NOTE = 'On the vine if they look fresh and red, otherwise the small sweet punnet.';
+const COFFEE_NOTE = 'Whole beans, not ground. The Ethiopian one if they have it.';
+const YOGURT_NOTE = 'Plain, the big 1 kg tub. It is for the overnight oat jars, so not the sweetened kind. If they only have the small pots, get three.';
+const BUTTER_NOTE = 'Unsalted, for the birthday cake. The recipe needs 250 g, so two blocks: the Irish one if it is on offer, any brand otherwise.';
+// The longest a note may be (D2): 1,000 characters.
+const LONGEST_NOTE = [...`${SOURDOUGH_NOTE} ${SOURDOUGH_NOTE}`].slice(0, 1000).join('');
+const noted = (item, note, more = {}) => ({ ...item, note, ...more });
+const NOTE_ROWS = (sourdough = {}) => [
+  I('Oat milk'),
+  noted(I('Eggs'), 'Free range, 12'),
+  noted(I('Sourdough bread'), SOURDOUGH_NOTE, sourdough),
+  noted(I('Cherry tomatoes'), TOMATOES_NOTE),
+  noted(I('Coffee beans', true), COFFEE_NOTE),
+  noted(I('Greek yogurt'), YOGURT_NOTE),
+  I('Olive oil', true),
+  I('Bananas'),
+];
+const SEARCH_ITEMS = (value = '') => ({ kind: 'search', placeholder: 'Search items', value, sorts: itemSorts() });
+const WRITER = { screen: 'detail', manageable: false, button: PLUS, slot: SEARCH_ITEMS() };
+Object.assign(SCENES, {
+  'list-detail-screen-notes': { ...WRITER, rows: NOTE_ROWS() },
+  // The long note in full, scrolled until its row rests under the header, so its end shows.
+  'list-detail-screen-notes-open': { ...WRITER, scrollTo: 'Sourdough bread', rows: NOTE_ROWS({ open: true }) },
+  // The pencil's editor on the long note, its row scrolled to rest under the header, above the keyboard.
+  'list-detail-screen-note-editing': { ...WRITER, scrollTo: 'Sourdough bread', keyboard: true, rows: NOTE_ROWS({ editing: {} }) },
+  'list-detail-screen-note-editing-empty': { ...WRITER, keyboard: true, rows: [{ ...I('Oat milk'), editing: {} }, ...NOTE_ROWS().slice(1)] },
+  // A reader: no `+` (a reader has no create mode), `Share` alone, the search with the read-only line.
+  'list-detail-screen-notes-reader': { screen: 'detail', manageable: false, editable: false, slot: SEARCH_ITEMS(), coverage: { text: 'Read only — you can see this list but not change it.' }, rows: NOTE_ROWS() },
+  'list-detail-screen-bin-notes': { ...SCENES['list-detail-screen-bin'], rows: [I('Paper towels', false, true), I('Coffee', true, true), noted(I('Butter', false, true), BUTTER_NOTE), I('Rice', false, true)] },
+  // D8: `oat` matches Oat milk by its title and Greek yogurt by its note alone, which shows unfolded.
+  'list-detail-screen-search-note': { ...WRITER, slot: SEARCH_ITEMS('oat'), rows: [I('Oat milk'), noted(I('Greek yogurt'), YOGURT_NOTE, { open: true })] },
+  // A check, not a mockup: a 1,000-character note in full, for its height.
+  'check-notes-longest': { ...WRITER, scrollTo: 'Sourdough bread', rows: NOTE_ROWS({ open: true, note: LONGEST_NOTE }) },
+});
+
 // ---------- Boot ----------
 (async () => {
   const tokens = await (await fetch('tokens.json')).json();
@@ -1715,6 +1808,12 @@ Object.assign(SCENES, {
   document.body.style.width = px(W);
   shadeHomeIndicator(root);
   await document.fonts.ready;
+  // Task 49: a note's control shows only when the note runs past 2 lines, folded or open, as step 3
+  // decides it from the text's layout.
+  for (const n of root.querySelectorAll('.note')) {
+    const past = n.classList.contains('open') ? n.getBoundingClientRect().height > 2 * NOTE_LINE + 1 : n.scrollHeight > n.clientHeight + 1;
+    if (past) n.closest('.row').querySelector('.notectl').style.visibility = 'visible';
+  }
   // A `fit` label too long for its pill shrinks until it fits, down to `FIT_MIN` (text widens in step
   // with its size), as `adjustsFontSizeToFit` does on the phone.
   const shrunk = [];
@@ -1746,6 +1845,11 @@ Object.assign(SCENES, {
       ? heading.getBoundingClientRect().top - (root.querySelector('.header').getBoundingClientRect().bottom + 11)
       : root.querySelector('.scrollcol').getBoundingClientRect().bottom - H;
     if (over > 0) { root.querySelector('.sharebody').style.top = px(-over); shadeHomeIndicator(root); }
+  } else if (s.scrollTo && s.screen === 'detail') {
+    // Task 49: List detail scrolled until a row rests at the hill's foot, under the pinned header.
+    const row = [...root.querySelectorAll('.itemrow')].find((r) => [...r.querySelectorAll('.t')].some((t) => t.textContent === s.scrollTo));
+    const over = row.getBoundingClientRect().top - root.querySelector('.dheader').getBoundingClientRect().bottom;
+    if (over > 0) { root.querySelector('.detailbody').style.top = px(-over); shadeHomeIndicator(root); }
   } else if (s.end) {
     const content = root.querySelector('.content');
     content.style.top = px(-(content.getBoundingClientRect().height - H));
@@ -1869,6 +1973,21 @@ Object.assign(SCENES, {
       const t = ink(root.querySelector('.title')), a = root.querySelector('.actions').getBoundingClientRect();
       return { title: t, actions: [+a.left.toFixed(1), +a.right.toFixed(1)], gap: +(a.left - t[1]).toFixed(1) };
     })() : {}),
+    // Task 49: each row's title and rect; each note's row, its lines in full, the lines shown, whether
+    // it has its control, and its text's [left, right]; the editor, its note field and the keyboard.
+    ...(s.screen === 'detail' ? {
+      rows: [...root.querySelectorAll('.itemrow')].map((r) => [r.querySelector('.t').textContent, ...rect(r)]),
+      notes: [...root.querySelectorAll('.note')].map((n) => {
+        const b = n.getBoundingClientRect(), r = document.createRange();
+        r.selectNodeContents(n);
+        // Where the note's last line ends, in full (not as folded).
+        const last = [...r.getClientRects()].pop();
+        return { row: n.closest('.itemrow').querySelector('.t').textContent, lines: Math.round(n.scrollHeight / NOTE_LINE), shown: Math.round(n.clientHeight / NOTE_LINE), control: n.closest('.row').querySelector('.notectl').style.visibility === 'visible', x: [+b.left.toFixed(1), +b.right.toFixed(1)], end: last ? +last.right.toFixed(1) : null };
+      }),
+      editor: rect(root.querySelector('.editor')),
+      noteField: rect(root.querySelector('.notefield')),
+      keyboard: rect(root.querySelector('.keyboard')),
+    } : {}),
   };
   if (m && s.chat) {
     m.fab = fabOf();

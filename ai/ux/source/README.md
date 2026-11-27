@@ -3,8 +3,8 @@
 Draws the PNGs in `ai/ux/primary/` from the app's own tokens, fonts and component geometry: Lists and List detail since
 task 24 step 1, Account and Sign in since task 25 step 1, Apple's sign-in button since task 26 step 1, Sharing,
 Notifications and Blocked people since task 28 step 2, the AI chat (Chat, its consent sheet, the floating chat button,
-Account's assistant card) since task 36 step 2, the chat's Microphone since task 46 step 1, and Sharing's invitations
-by email address since task 47 step 2. Task 20 step 6's harness for the Sharing mockups was lost, which is why this one
+Account's assistant card) since task 36 step 2, the chat's Microphone since task 46 step 1, Sharing's invitations
+by email address since task 47 step 2, and item notes on List detail since task 49 step 2. Task 20 step 6's harness for the Sharing mockups was lost, which is why this one
 lives in the repo; Sharing was ported back from `SharingScreen.tsx` and calibrated (below). The
 `sharing-screen-*` mockups the lost harness drew are not re-rendered from this one. Change a mockup by editing a scene and
 re-rendering, never by hand-editing a PNG.
@@ -35,14 +35,16 @@ ai/ux/source/render.sh <out-dir> <scene>...     # e.g. render.sh /tmp/m lists-sc
 | file | what |
 |---|---|
 | `mock.html` | `@font-face` for Nunito Sans 400/500/600 and Source Serif 4 400; `.v` = React Native's View defaults (flex column, `border-box`, no shrink) |
-| `mock.js` | the components (`Sky`, `ScreenSky`, `Horizon`, `Hillside`, `HorizonFooter`, `Landscape`, `SkyFill`, `Band`, `ListRow`, `ItemRow`, `AddBar`, `PillButton` (sm/md/lg; outline, filled, danger; tone danger; `ellipsis`; `fit`), `IconButton` (`dot`, `disabled`), `SegmentedPicker` (regular/compact/small; card/surface track), `Card`, `TextField`, `ScreenHeader` (an optional element opposite Back), `ErrorBanner`, toggle, `EmptyState`, search field, sort buttons, coverage line, the Google G, `AppleButton`, `Avatar` (with the unread dot), `AddressStand` (an invited address's stand-in: the envelope on the address's hashed band, task 47), `Spinner` (iOS's medium `ActivityIndicator`), Sharing's role `Badge` and half-width confirm, `Notice` (`ErrorBanner`'s frame without the error colour, task 47), `NotificationCard`, `BlockedCard`, status bar, home indicator; task 36: `ChatButton` (the floating chat button), `Keyboard` (iOS's letter keyboard), `Switch` (Toggle's switch alone), `HillEdge`, `ChatEntry`, `Composer`, `ConsentSheet`; step 7c: `ChooseCard`, `RowsBox`; task 46: `VoiceNote`), eight screens, `Framed` (Account's frame, shared by Notifications and Blocked people), and `SCENES`. Glyphs in `ICON`, `bell`, `person`, `chat`, `sparkle` (the chat's unpicked alternative), `stop`, `arrowRight` (a rename on a card), `mic` and `wave` (the Microphone at rest and listening, task 46) and `envelope` (task 47) among them; a glyph may fill with its own colour through `CURRENT`. `AddBar` draws a `value` on one line, its end showing when it is too long, as a focused field scrolls to the caret |
+| `mock.js` | the components (`Sky`, `ScreenSky`, `Horizon`, `Hillside`, `HorizonFooter`, `Landscape`, `SkyFill`, `Band`, `ListRow`, `ItemRow`, `AddBar`, `PillButton` (sm/md/lg; outline, filled, danger; tone danger; `ellipsis`; `fit`), `IconButton` (`dot`, `disabled`), `SegmentedPicker` (regular/compact/small; card/surface track), `Card`, `TextField`, `ScreenHeader` (an optional element opposite Back), `ErrorBanner`, toggle, `EmptyState`, search field, sort buttons, coverage line, the Google G, `AppleButton`, `Avatar` (with the unread dot), `AddressStand` (an invited address's stand-in: the envelope on the address's hashed band, task 47), `Spinner` (iOS's medium `ActivityIndicator`), Sharing's role `Badge` and half-width confirm, `Notice` (`ErrorBanner`'s frame without the error colour, task 47), `NotificationCard`, `BlockedCard`, status bar, home indicator; task 36: `ChatButton` (the floating chat button), `Keyboard` (iOS's letter keyboard), `Switch` (Toggle's switch alone), `HillEdge`, `ChatEntry`, `Composer`, `ConsentSheet`; step 7c: `ChooseCard`, `RowsBox`; task 46: `VoiceNote`), eight screens, `Framed` (Account's frame, shared by Notifications and Blocked people), and `SCENES`. Glyphs in `ICON`, `bell`, `person`, `chat`, `sparkle` (the chat's unpicked alternative), `stop`, `arrowRight` (a rename on a card), `mic` and `wave` (the Microphone at rest and listening, task 46) and `envelope` (task 47) among them; a glyph may fill with its own colour through `CURRENT`. `AddBar` draws a `value` on one line, its end showing when it is too long, as a focused field scrolls to the caret, and `cancel` (task 49) its `Cancel` word before the button. Task 49: `ItemRow`'s note (`Note`, with `chevronDown` and `chevronUp`, the unfold control) and the pencil's editor (`ItemEditor`: the rename bar, then the note field) |
 | `tokens.mjs` | writes `tokens.json`: both palettes plus `bandList` = `bandAt(palette, 0..63)` and `landHint` (SharingScreen's hint colour on band 0, by the app's `contrastRatio`) |
 | `render.sh` | the export above |
 | `offsets.py` | calibration: best (dx, dy) per region between a render and a simulator shot |
 
 Page parameters: `scene`, `theme` (`day`/`night`), `w`, `h`, `inset`, `insetBottom`, and `measure=1`, which adds rects
 (pt) to `document.title`. Lists and List detail report the field, sort row, toggle and first row; Lists also the title's
-glyph extent, the header buttons' extent and the `gap` between them. Account and Sign in report each card, each confirm
+glyph extent, the header buttons' extent and the `gap` between them. List detail (task 49) also reports each row's
+title and rect (`rows`); each note's row, its lines in full and as shown, whether it has its control, its text's
+[left, right] and where its last line ends (`notes`); and the editor, its note field and the keyboard. Account and Sign in report each card, each confirm
 sentence with its line count, every pill's label width against its room, Apple's button, the email address and the
 hidden-email sentence (each with its line count and widest line against its room), each site link (rect and
 left–right) and HorizonFooter's rect, the content height, the scroll, and the safe area's bottom. Notifications,
@@ -64,6 +66,15 @@ A scene is a plain object, keyed by `screen`:
 - `lists`/`detail`: `button` (header button glyph and dot), `slot` (`add` / `sentence` / `search`), `coverage`,
   `toggle`, `rows`, `empty`. Lists' header is three round buttons since task 28 (the mode button, the bell, the person);
   `unread` puts the dot on the bell, and `header: 'pill'` keeps the old Account pill, set only in `calib-lists`.
+  List detail's `manageable: false` drops `Rename` (a writer's or a reader's header), and `editable: false` the rows'
+  pencil and bin (a reader).
+- Task 49, List detail's rows: an item with `note` draws it under today's row, folded at 2 lines; `open` unfolds it.
+  The boot shows the chevron only for a note past 2 lines. An item with `editing` (`{ note }`, the row's own note
+  by default) draws the pencil's editor in its place. A row with no note is byte-identical to the row before task 49.
+  On the screen, `scrollTo` (a row's title) slides the rows up under the pinned header until that row rests at the
+  hill's foot, and `keyboard` draws `Keyboard`, which covers the home indicator. Scenes: `list-detail-screen-notes`,
+  `-notes-open`, `-note-editing`, `-note-editing-empty`, `-notes-reader`, `-bin-notes` and `-search-note`; the check
+  `check-notes-longest` unfolds a 1,000-character note, the longest allowed, for its height.
 - `account`: `blocked` (the Blocked people card between Appearance and the sign-out card), `email`, `name`, `appearance` (`checked`, or `'theme'` for the theme's own value; `next` per theme),
   `editing`, `everywhere`, `del` (`rest`/`confirm`), `delError`, `scroll`, and `reveal`, which scrolls just far enough
   that the last card ends at the safe area's bottom, as opening the delete confirm does. `relayNote` puts the
