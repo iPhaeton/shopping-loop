@@ -43,8 +43,8 @@ suggest a display name.
 
 Legal basis: Art. 6(1)(b) GDPR.
 
-**Your lists.** This means list names, items, whether an item is done, when lists and items were
-created, completed or deleted, who is on each list, and what role each person has.
+**Your lists.** This means list names, items and their notes, whether an item is done, when lists
+and items were created, completed or deleted, who is on each list, and what role each person has.
 
 Legal basis: Art. 6(1)(b) GDPR.
 
@@ -71,17 +71,17 @@ GDPR). For opt-outs and the limit records, our legitimate interest in preventing
 
 **What you send to the AI assistant, if you turn it on.** The assistant answers questions about
 your lists and makes changes you ask for. It is off until you turn it on. It always sends your
-messages to Anthropic, a US company. It also sends list names, item titles, and people's names and
-email addresses, including what other members typed, but only when it must read them to answer
-you.
+messages to Anthropic, a US company. It also sends list names, item titles and notes, and people's
+names and email addresses, including what other members typed, but only when it must read them to
+answer you.
 With each message, the app also sends the conversation so far, the time and your time zone, the
 app's language, which screen is open, your role on the list you have open, and your theme and sort
-settings. The model that talks to you sees placeholders in place of names and titles. A second
-model, which can't change anything, reads them only when the answer depends on them.
+settings. The model that talks to you sees placeholders in place of names, titles and notes. A
+second model, which can't change anything, reads them only when the answer depends on them.
 
-**Other people's data in the assistant.** What the assistant reads for you can include items that
-other members typed on a list you share, and other people's names and email addresses. It is sent
-only because you asked the assistant something that needs it.
+**Other people's data in the assistant.** What the assistant reads for you can include items and
+notes that other members typed on a list you share, and other people's names and email addresses.
+It is sent only because you asked the assistant something that needs it.
 
 **Speaking to the assistant.** You can speak a message instead of typing it. The microphone is on
 only after you tap it in the assistant, and goes off at the latest when you tap it again, send the
@@ -163,7 +163,7 @@ it does this on the device.
   never shows the list's name.
 - **People on a list with you** see the list's contents and everyone's display name, email
   address and role. If one of them uses the AI assistant, what it reads for them can include the
-  items you added, your display name and your email address, and goes to Anthropic.
+  items and notes you added, your display name and your email address, and goes to Anthropic.
 - **Service providers** that process data for us under data processing agreements:
   - **Supabase**: the database, sign-in and live sync. Your account and lists are stored in
     Ireland (EU).

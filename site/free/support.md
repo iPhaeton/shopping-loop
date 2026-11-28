@@ -96,8 +96,8 @@ can be wrong, so check what it does.
 ### What does it send, and to whom?
 
 It always sends your messages to Anthropic, which runs its AI models. It also sends list names,
-item titles, and people's names and email addresses, including what other members typed, but only
-when it must read them to answer you. If you speak a message instead of typing it, your phone or
+item titles and notes, and people's names and email addresses, including what other members typed,
+but only when it must read them to answer you. If you speak a message instead of typing it, your phone or
 browser turns it into text first, and may send the recording to Apple or Google for that.
 ShoppingLoop gets only the text. We keep no conversation: it stays in the app's memory and is
 gone when you close the app. The [Privacy Policy](/privacy#what-we-collect-and-why) has the

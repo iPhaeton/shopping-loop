@@ -23,7 +23,7 @@ service.
 ShoppingLoop keeps shopping lists in sync between your devices and the people you share them
 with. With an account, you can:
 
-- create lists, and add, check off, rename and delete items;
+- create lists, and add, check off, rename and delete items, and add notes to them;
 - restore deleted lists and items from the bin for 30 days, after which they are erased;
 - invite other ShoppingLoop users to a list by their display name, or anyone by their email
   address, as a Reader (can view), a Writer (can also change items) or an Owner (can also rename

@@ -43,8 +43,9 @@ i nazwiska, i to wyłącznie jako podpowiedzi nazwy wyświetlanej.
 
 Podstawa prawna: art. 6 ust. 1 lit. b RODO.
 
-**Twoje listy.** Chodzi o nazwy list, pozycje na listach, to, czy pozycja jest odhaczona, kiedy
-listy i pozycje utworzono, odhaczono lub usunięto, kto jest na każdej liście i jaką ma rolę.
+**Twoje listy.** Chodzi o nazwy list, pozycje na listach i ich notatki, to, czy pozycja jest
+odhaczona, kiedy listy i pozycje utworzono, odhaczono lub usunięto, kto jest na każdej liście i jaką
+ma rolę.
 
 Podstawa prawna: art. 6 ust. 1 lit. b RODO.
 
@@ -73,17 +74,17 @@ i zapisów limitów nasz prawnie uzasadniony interes, czyli zapobieganie niechci
 
 **Co wysyłasz do asystenta AI, jeśli go włączysz.** Asystent odpowiada na pytania o Twoje listy
 i wprowadza zmiany, o które prosisz. Jest wyłączony, dopóki go nie włączysz. Zawsze wysyła Twoje
-wiadomości do Anthropic, amerykańskiej firmy. Wysyła też nazwy list, nazwy pozycji oraz imiona
-i adresy e-mail osób, w tym to, co wpisali inni członkowie, ale tylko wtedy, gdy musi je
-przeczytać, aby Ci odpowiedzieć.
+wiadomości do Anthropic, amerykańskiej firmy. Wysyła też nazwy list, nazwy pozycji i ich notatki
+oraz imiona i adresy e-mail osób, w tym to, co wpisali inni członkowie, ale tylko wtedy, gdy musi
+je przeczytać, aby Ci odpowiedzieć.
 Z każdą wiadomością aplikacja wysyła też dotychczasową rozmowę, aktualny czas i Twoją strefę
 czasową, język aplikacji, otwarty ekran, Twoją rolę na otwartej liście oraz ustawienia motywu
-i sortowania. Model, który z Tobą rozmawia, widzi w miejsce nazw symbole zastępcze. Drugi model,
-który nie może niczego zmienić, czyta nazwy tylko wtedy, gdy zależy od nich odpowiedź.
+i sortowania. Model, który z Tobą rozmawia, widzi w miejsce nazw i notatek symbole zastępcze.
+Drugi model, który nie może niczego zmienić, czyta je tylko wtedy, gdy zależy od nich odpowiedź.
 
 **Dane innych osób w asystencie.** To, co asystent czyta dla Ciebie, może obejmować pozycje
-wpisane przez innych członków wspólnej listy oraz imiona i adresy e-mail innych osób. Są one
-wysyłane tylko wtedy, gdy wymaga ich Twoje pytanie do asystenta.
+i notatki wpisane przez innych członków wspólnej listy oraz imiona i adresy e-mail innych osób.
+Są one wysyłane tylko wtedy, gdy wymaga ich Twoje pytanie do asystenta.
 
 **Mówienie do asystenta.** Zamiast wpisywać wiadomość, możesz ją powiedzieć. Mikrofon włącza się
 dopiero, gdy dotkniesz go w asystencie, i wyłącza się najpóźniej wtedy, gdy dotkniesz go ponownie,
@@ -174,8 +175,8 @@ porę dnia na podstawie strefy czasowej urządzenia i robi to na samym urządzen
   wyświetlaną. Nigdy nie pokazuje nazwy listy.
 - **Osoby na wspólnej liście** widzą jej zawartość oraz nazwę wyświetlaną, adres e-mail i rolę
   każdego jej członka. Jeśli któraś z nich korzysta z asystenta AI, to, co asystent dla niej
-  czyta, może obejmować dodane przez Ciebie pozycje, Twoją nazwę wyświetlaną i Twój adres e-mail,
-  i trafia do Anthropic.
+  czyta, może obejmować dodane przez Ciebie pozycje i notatki, Twoją nazwę wyświetlaną i Twój adres
+  e-mail, i trafia do Anthropic.
 - **Podmioty przetwarzające**, które przetwarzają dane w naszym imieniu na podstawie umów
   powierzenia:
   - **Supabase**: baza danych, logowanie i synchronizacja na żywo. Twoje konto i listy są

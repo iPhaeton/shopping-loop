@@ -21,7 +21,7 @@ W tym regulaminie „my” oznacza wskazaną wyżej osobę, a „Ty” osobę ko
 ShoppingLoop synchronizuje listy zakupów między Twoimi urządzeniami a osobami, którym je
 udostępniasz. Mając konto, możesz:
 
-- tworzyć listy oraz dodawać, odhaczać, zmieniać i usuwać pozycje;
+- tworzyć listy oraz dodawać, odhaczać, zmieniać i usuwać pozycje, a także dodawać do nich notatki;
 - przez 30 dni przywracać usunięte listy i pozycje z kosza, po czym są one trwale kasowane;
 - zapraszać do listy innych użytkowników ShoppingLoop, wyszukując ich po nazwie wyświetlanej,
   albo dowolną osobę, wpisując jej adres e-mail, w roli czytelnika (może przeglądać), edytora (może też zmieniać pozycje) lub właściciela (może
