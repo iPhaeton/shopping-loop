@@ -5,9 +5,9 @@ type: gotcha
 status: current
 tags: [testing, rntl]
 sources: [ai/tasks/1/implementation-log-step-1.md, ai/tasks/2/implementation-log-step-2.md, ai/tasks/3/implementation-log-step-1.md]
-last_verified: 2026-11-06
+last_verified: 2026-11-29
 verify: grep -q '"@testing-library/react-native": "\^14' package.json
-related: [queries-go-through-a11y-labels, screens-take-navigation-props, supabase-client-module-boundary, tsconfig-explicit-types-array]
+related: [queries-go-through-a11y-labels, screens-take-navigation-props, supabase-client-module-boundary, tsconfig-explicit-types-array, jest-refresh-control-mock-drops-props]
 indexed: false
 ---
 

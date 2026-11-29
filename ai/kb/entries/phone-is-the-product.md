@@ -4,8 +4,8 @@ title: The product is the phone app — web is where flows are tested, never wha
 type: constraint
 status: current
 tags: [product, verification, web, ios, android, design]
-sources: [ai/tasks/20-ux/description-step-1.md, ai/tasks/20-ux/implementation-log-step-1.md, ai/tasks/20-ux/implementation-log-step-3.md, ai/tasks/20-ux/implementation-log-step-4.md, ai/tasks/20-ux/implementation-log-step-5.md, ai/tasks/20-ux/description-step-6.md, ai/tasks/20-ux/implementation-log-step-6.md, ai/tasks/21-expo-sdk-57/implementation-log-step-1.md, ai/tasks/24-search-and-sort/implementation-log-step-1.md, ai/tasks/24-search-and-sort/implementation-log-step-3.md, ai/tasks/25-account-deletion/implementation-log-step-1.md, ai/tasks/26-apple-sign-in/implementation-log-step-1.md, ai/tasks/26-apple-sign-in/implementation-log-step-2.md, b4cafe0, b15d384, d58a9cf, 962533c, a7416fd, 3ccf224, ai/tasks/28-invitations/implementation-log-step-2.md, ai/tasks/28-invitations/implementation-log-step-4.md, d82484d, 0508f98, ai/tasks/29-languages/implementation-log-step-2.md, ai/tasks/29-languages/implementation-log-step-3.md, ai/tasks/29-languages/implementation-log-step-5.md, ai/tasks/29-languages/implementation-log-step-6.md, d151e7f, ai/tasks/32-in-app-links/implementation-log-step-1.md, ai/tasks/36-ai-chat/implementation-log-step-2.md, ai/tasks/47-invite-by-email/implementation-log-step-2.md, ai/tasks/47-invite-by-email/implementation-log-step-2-address-cue.md, ai/tasks/47-invite-by-email/implementation-log-step-4.md, ai/tasks/46-chat-voice-input/implementation-log-step-2.md]
-last_verified: 2026-11-25
+sources: [ai/tasks/20-ux/description-step-1.md, ai/tasks/20-ux/implementation-log-step-1.md, ai/tasks/20-ux/implementation-log-step-3.md, ai/tasks/20-ux/implementation-log-step-4.md, ai/tasks/20-ux/implementation-log-step-5.md, ai/tasks/20-ux/description-step-6.md, ai/tasks/20-ux/implementation-log-step-6.md, ai/tasks/21-expo-sdk-57/implementation-log-step-1.md, ai/tasks/24-search-and-sort/implementation-log-step-1.md, ai/tasks/24-search-and-sort/implementation-log-step-3.md, ai/tasks/25-account-deletion/implementation-log-step-1.md, ai/tasks/26-apple-sign-in/implementation-log-step-1.md, ai/tasks/26-apple-sign-in/implementation-log-step-2.md, b4cafe0, b15d384, d58a9cf, 962533c, a7416fd, 3ccf224, ai/tasks/28-invitations/implementation-log-step-2.md, ai/tasks/28-invitations/implementation-log-step-4.md, d82484d, 0508f98, ai/tasks/29-languages/implementation-log-step-2.md, ai/tasks/29-languages/implementation-log-step-3.md, ai/tasks/29-languages/implementation-log-step-5.md, ai/tasks/29-languages/implementation-log-step-6.md, d151e7f, ai/tasks/32-in-app-links/implementation-log-step-1.md, ai/tasks/36-ai-chat/implementation-log-step-2.md, ai/tasks/47-invite-by-email/implementation-log-step-2.md, ai/tasks/47-invite-by-email/implementation-log-step-2-address-cue.md, ai/tasks/47-invite-by-email/implementation-log-step-4.md, ai/tasks/46-chat-voice-input/implementation-log-step-2.md, ai/tasks/48-item-nudge-and-pull-to-refresh/implementation-log-step-2.md, c0f2c87]
+last_verified: 2026-11-29
 verify: ! grep -q accessibilityState node_modules/react-native-web/dist/modules/createDOMProps/index.js && ! grep -qE 'accessibilityValue([^A-Za-z]|$)' node_modules/react-native-web/dist/modules/createDOMProps/index.js && grep -q "Platform.OS === 'web'" src/state/ThemeContext/index.tsx && ! grep -rq 'linking={' src --include='*.tsx' && grep -q 'stopColor={colors.bandRim} stopOpacity={0.2}' src/components/Band/index.tsx && grep -q 'stopColor={colors.bandRim} stopOpacity={0.2}' src/components/Horizon/index.tsx && grep -q 'color & 0x00ffffff | alpha << 24' node_modules/react-native-svg/lib/module/lib/extract/extractGradient.js && grep -q 'bandAt(colors, index)' src/components/ItemRow/index.tsx && grep -q "from '../../../src/theme/index.ts'" ai/ux/source/tokens.mjs && awk '/function public.pending_invitations_of/{p=1} p&&/order by/{l=$0; p=0} END{print l}' supabase/migrations/*.sql | grep -Eiq '^ *order by [a-z]+\.created_at( asc)?,' && grep -q "^const INVITE_PLACEHOLDER = 'Name or email';" ai/ux/source/mock.js
 related: [maestro-drives-the-native-ui, list-headers-are-pinned-and-opaque, native-build-toolchain, theme-reaches-native-surfaces, supabase-local-stack, queries-go-through-a11y-labels, scope-boundaries, absolute-decoration-needs-pointer-events-on-its-wrapper, flatlist-footer-absent-when-list-is-empty, svg-percent-size-frozen-on-ios, screens-take-navigation-props, search-fold-fallbacks-ship, languages-are-checked-on-web]
 ---
@@ -33,12 +33,12 @@ the mockups' 390×844 pt, so compare by measure: a shot sits **~15.3 pt lower th
 that offset taken out relative geometry matches to ≤ 0.4 pt. The **iPhone 18 Pro Max** has never
 been run, by the user's decision. Task screenshots come from the simulator. **Shoot only the
 screens a step changed**, never `shoot-all.sh`'s full tours: [maestro-drives-the-native-ui](maestro-drives-the-native-ui.md).
-**Tasks 29, 32 and 47 are the exceptions; the rule stands.** Each was checked **on web only** at
+**Tasks 29, 32, 47 and 48 are the exceptions; the rule stands.** Each was checked **on web only** at
 390×844, by the user's say, and is **unverified on any phone**: task 29's languages (owed:
 [languages-are-checked-on-web](languages-are-checked-on-web.md)); task 32's site links at
 Account's foot — their look, a tap opening Safari, `pl` opening `/pl/privacy`, the hit slop on a
 touch; and task 47 step 4's Sharing states, Day and Night — the address row, the no-match line, the
-placeholder, *Invited* address rows with the hint, the address withdraw confirm, the IE001 refusal, the daily-cap note. Task 46 step 3's iOS permission alerts were checked on a phone in Polish only (2026-11-25); the other 19 languages' are unverified ([ios-permission-alerts-are-translated-by-a-generator](ios-permission-alerts-are-translated-by-a-generator.md)).
+placeholder, *Invited* address rows with the hint, the address withdraw confirm, the IE001 refusal, the daily-cap note; task 48 (`screenshots/` empty), whose pull to refresh has run on **no device at all** — react-native-web's `RefreshControl` is a plain `View` that never pulls. Task 46 step 3's iOS permission alerts were checked on a phone in Polish only (2026-11-25); the other 19 languages' are unverified ([ios-permission-alerts-are-translated-by-a-generator](ios-permission-alerts-are-translated-by-a-generator.md)).
 
 **Android is behind** — the user skipped it from task 20 step 5 on (the `expo-blur` build filled
 the disk; the installed dev client predates it, [native-build-toolchain](native-build-toolchain.md)).
@@ -72,19 +72,14 @@ it on an address row.
   confirm, offline, the relay sentence) stay valid. **The resting Account is
   `account-screen-links-quiet-horizon*` scrolled to its end** (the site links under the last card,
   since task 32), with `account-screen-blocked*` still current as its top half.
-- `sharing-screen-invited*` stays current for name rows but draws *Invited* **newest first**; the
-  app, `pending_invitations_of` and task 47's address scenes list it oldest first (`created_at`).
-- It and the header stems keep the old placeholder `Start typing a name`; the design's is **`Name or
-  email`** since task 47's address cue (`INVITE_PLACEHOLDER` in `mock.js`), the app's from step 4.
-
+- `sharing-screen-invited*` stays current for name rows but draws *Invited* **newest first** (the app, `pending_invitations_of` and task 47's address scenes: oldest first, `created_at`); it and the header stems keep the old placeholder `Start typing a name`, the design's being **`Name or email`** (`INVITE_PLACEHOLDER` in `mock.js`).
 - **Superseded by the user on 2026-10-28, for the floating chat button only:** the six signed-in
   screens' older stems lack it, valid otherwise. Current: `*-chat-quiet-horizon*`, `account-screen-assistant*`,
   `chat-screen*`, `chat-consent*` — signed off on those images only; their keyboard is an email field's. Task 36
   step 5's were checked on web at 390×844 only — on no phone until the owner's TestFlight check (step 10); step 6's `chat-screen-confirm*` (signed off 2026-11-02; shots in `screenshots/step-6/`) likewise. Step 7c's 13 states (the choose cards, the eight new confirmation cards, the consent sheet, the Account card; shots in `ai/tasks/36-ai-chat/screenshots/step-7c/`) were checked on web at 390×844 with the fake provider, unverified on any phone; the owner checks the phone in step 10. **The chat has still never run on a phone (2026-11-25):** step 10 made no TestFlight build (EAS's newest iOS build is build 7, 1.1.0, from 2026-11-23); its log holds the owner's 15-item phone checklist, still to run, and step 9's card-label shrink and task 46's voice in a store-signed build wait on it.
 
 **Sign in differs by platform.** `sign-in-screen-apple*` is the current iOS Sign in;
-`sign-in-screen-quiet-horizon*` stays current for Android, which has no Apple button, and
-`sign-in-screen-deleted*` has no Apple version. Each mockup step's log records its stems' geometry.
+`sign-in-screen-quiet-horizon*` stays current for Android (no Apple button), and `-deleted*` has no Apple version.
 
 **Mockups are rendered, never hand-drawn.** The harness in `ai/ux/source/`
 ([README](../../../ai/ux/source/README.md)) imports `src/theme/index.ts` and `bandAt` directly, so the
@@ -119,5 +114,4 @@ adjacent rows never share a colour (`src/state/bands/index.ts`). **Do not "resto
   The `verify:` fails the day RNW maps the prop.
 - The page is blank white before the theme gate opens, even at Night; the browser's blue focus ring.
 
-**Driving the browser DOM catches real bugs RNTL cannot see**: [absolute-decoration-needs-pointer-events-on-its-wrapper](absolute-decoration-needs-pointer-events-on-its-wrapper.md),
-[flatlist-footer-absent-when-list-is-empty](flatlist-footer-absent-when-list-is-empty.md), `TextField`'s `position: 'relative'`.
+**Driving the browser DOM catches real bugs RNTL cannot see**: [absolute-decoration-needs-pointer-events-on-its-wrapper](absolute-decoration-needs-pointer-events-on-its-wrapper.md), [flatlist-footer-absent-when-list-is-empty](flatlist-footer-absent-when-list-is-empty.md), `TextField`'s `position: 'relative'`.

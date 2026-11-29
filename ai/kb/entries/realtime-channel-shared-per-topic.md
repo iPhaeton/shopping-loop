@@ -4,9 +4,9 @@ title: A second subscribeToChanges call for the same user shares, and can tear d
 type: gotcha
 status: current
 tags: [supabase, realtime, state, notifications]
-sources: [ai/tasks/19-remove-oneself/implementation-log-step-2.md, ai/tasks/19-remove-oneself/implementation-log-step-3.md, ai/tasks/28-invitations/implementation-log-step-3.md, 5ab9b85, src/lib/listsChannel.ts, src/state/ListsContext/index.tsx, src/state/NotificationsContext/index.tsx, src/screens/SharingScreen/index.tsx, src/screens/NotificationsScreen/index.tsx, ai/tasks/47-invite-by-email/implementation-log-step-4.md]
-last_verified: 2026-10-14
-verify: test "$(grep -rn 'subscribeToChanges(userId' src --include='*.ts' --include='*.tsx' | grep -v '\.test\.' | wc -l | tr -d ' ')" = 1 && grep -q 'return subscribeToChanges(userId, onNudge, onResubscribe, onNotifications);' src/state/ListsContext/index.tsx && grep -q 'lastNudge: { listId: string | undefined } | null;' src/state/ListsContext/types.ts && grep -q 'lastNotificationsNudge: object | null;' src/state/ListsContext/types.ts && grep -q 'const onNotifications = () => setLastNotificationsNudge({});' src/state/ListsContext/index.tsx && grep -q 'const { lists, userId, refresh, lastNudge } = useLists();' src/screens/SharingScreen/useSharingScreen.ts && grep -q 'const { lastNotificationsNudge } = useLists();' src/state/NotificationsContext/index.tsx && grep -q 'lastNotificationsNudge } = useLists();' src/screens/NotificationsScreen/useNotificationsScreen.ts && ! grep -rq 'subscribeToChanges' src/screens src/state/NotificationsContext/index.tsx --exclude='*.test.tsx'
+sources: [ai/tasks/19-remove-oneself/implementation-log-step-2.md, ai/tasks/19-remove-oneself/implementation-log-step-3.md, ai/tasks/28-invitations/implementation-log-step-3.md, 5ab9b85, src/lib/listsChannel.ts, src/state/ListsContext/index.tsx, src/state/NotificationsContext/index.tsx, src/screens/SharingScreen/index.tsx, src/screens/NotificationsScreen/index.tsx, ai/tasks/47-invite-by-email/implementation-log-step-4.md, ai/tasks/48-item-nudge-and-pull-to-refresh/implementation-log-step-1.md, 445f037, ai/tasks/48-item-nudge-and-pull-to-refresh/implementation-log-step-2.md, c0f2c87]
+last_verified: 2026-11-29
+verify: test "$(grep -rn 'subscribeToChanges(userId' src --include='*.ts' --include='*.tsx' | grep -v '\.test\.' | wc -l | tr -d ' ')" = 1 && grep -q 'return subscribeToChanges(userId, onNudge, onResubscribe, onNotifications);' src/state/ListsContext/index.tsx && grep -q 'lastNudge: Nudge | null;' src/state/ListsContext/types.ts && grep -q 'export type Nudge = { listId: string | undefined; itemId: string | undefined };' src/state/ListsContext/types.ts && grep -q 'if (!lastNudge || lastNudge.itemId !== undefined) return;' src/screens/SharingScreen/useSharingScreen.ts && grep -q 'lastNotificationsNudge: object | null;' src/state/ListsContext/types.ts && grep -q 'const onNotifications = () => setLastNotificationsNudge({});' src/state/ListsContext/index.tsx && grep -q 'const { lists, userId, refresh, lastNudge } = useLists();' src/screens/SharingScreen/useSharingScreen.ts && grep -q 'const { lastNotificationsNudge } = useLists();' src/state/NotificationsContext/index.tsx && grep -q 'lastNotificationsNudge } = useLists();' src/screens/NotificationsScreen/useNotificationsScreen.ts && ! grep -rq 'subscribeToChanges' src/screens src/state/NotificationsContext/index.tsx --exclude='*.test.tsx'
 related: [realtime-is-a-nudge-to-a-per-user-inbox, writes-retry-from-an-outbox, queries-go-through-a11y-labels]
 indexed: false
 ---
@@ -33,11 +33,13 @@ anyone visited Sharing and navigated away.
 `ListsContext`'s reducer state reads one of its two nudge values off `useLists()` instead of calling
 `subscribeToChanges` itself:
 
-- **`lastNudge`** (`{ listId: string | undefined } | null`), for `list/changed` — set by the `onNudge`
-  wrapper, which is also the channel's `onChange`. `listId` is `undefined` for a resubscribe or a
-  malformed payload, mirroring `refreshSoon`'s "not sure what changed" fallback. `SharingScreen`
-  reads it (destructured beside `lists`, `userId`, `refresh`) and re-reads its roster and invitations
-  when it names this list or nothing.
+- **`lastNudge`** (`Nudge | null`, `{ listId; itemId }`, both `string | undefined`), for
+  `list/changed` — set by the `onNudge` wrapper, which is also the channel's `onChange`. `listId` is
+  `undefined` for a resubscribe or a malformed payload, mirroring `refreshSoon`'s "not sure what
+  changed" fallback. `SharingScreen` reads it (destructured beside `lists`, `userId`, `refresh`;
+  `reloadAll` comes from a second `useLists()` line so that grepped destructure stays) and re-reads
+  its roster and invitations when it names this list or nothing — but ignores a nudge that carries
+  an `itemId`, since an item change touches neither (task 48).
 - **`lastNotificationsNudge`** (`object | null`), for `notifications/changed` — the channel's fourth
   callback, `onNotifications`, sets a fresh `{}` (task 28 step 3).
   [NotificationsContext](../../../src/state/NotificationsContext/index.tsx)'s unread count and
@@ -50,6 +52,6 @@ row naming the same list included. A new event on the same topic gets a new call
 
 The `verify:` command asserts there is still exactly one call site of `subscribeToChanges(userId`
 outside test files, that it is still `ListsContext`'s four-callback form, that both nudge values are
-exposed with their current shapes, that `SharingScreen`, `NotificationsContext` and
+exposed with their current shapes, that `SharingScreen` skips an item nudge, that `SharingScreen`, `NotificationsContext` and
 `NotificationsScreen` read them from `useLists()`, and that no screen or `NotificationsContext` calls
 `subscribeToChanges`.

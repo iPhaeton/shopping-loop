@@ -4,9 +4,9 @@ title: PostgREST's `max_rows` silently caps embedded arrays too — `MAX_ROWS` m
 type: gotcha
 status: current
 tags: [supabase, postgrest, pagination, config, persistence]
-sources: [ai/tasks/11-pagination/implementation-log-step-1.md, ai/suggestions/pagination.md, supabase/config.toml, src/lib/listsApi/index.ts, ai/tasks/13-google-sign-in/implementation-log-step-1.md, ai/tasks/18-share-by-name/implementation-log-step-1.md, ai/tasks/23-list-limits/implementation-log-step-1.md, ai/tasks/24-search-and-sort/implementation-log-step-2.md, ai/tasks/35-testflight-staging/implementation-log-step-1.md]
-last_verified: 2026-11-06
-verify: test "$(grep -oE '^max_rows = [0-9]+' supabase/config.toml | grep -oE '[0-9]+')" = "$(grep -oE '^export const MAX_ROWS = [0-9]+' src/lib/listsApi/constants.ts | grep -oE '[0-9]+')" && test "$(grep -oE '^export const PAGE_SIZE = [0-9]+' src/lib/listsApi/constants.ts | grep -oE '[0-9]+')" -le "$(grep -oE '^export const MAX_ROWS = [0-9]+' src/lib/listsApi/constants.ts | grep -oE '[0-9]+')" && test "$(grep -oE '^export const LIST_PAGE_SIZE = [0-9]+' src/lib/listsApi/constants.ts | grep -oE '[0-9]+')" -le "$(grep -oE '^export const MAX_ROWS = [0-9]+' src/lib/listsApi/constants.ts | grep -oE '[0-9]+')" && ! awk '/^\[remotes\./{f=1} f' supabase/config.toml | grep -q '^max_rows' && test "$(grep -c '\.limit(limit)' src/lib/listsApi/index.ts)" = 4 && test "$(grep -c '\.limit(' src/lib/listsApi/index.ts)" = 4 && test "$(grep -c 'if (limit > MAX_ROWS)' src/lib/listsApi/index.ts)" = 2 && test "$(grep -c 'rows.length < limit' src/lib/listsApi/index.ts)" = 2 && ! grep -q 'limit(MAX_ROWS)' src/lib/listsApi/index.ts
+sources: [ai/tasks/11-pagination/implementation-log-step-1.md, ai/suggestions/pagination.md, supabase/config.toml, src/lib/listsApi/index.ts, ai/tasks/13-google-sign-in/implementation-log-step-1.md, ai/tasks/18-share-by-name/implementation-log-step-1.md, ai/tasks/23-list-limits/implementation-log-step-1.md, ai/tasks/24-search-and-sort/implementation-log-step-2.md, ai/tasks/35-testflight-staging/implementation-log-step-1.md, 445f037]
+last_verified: 2026-11-29
+verify: test "$(grep -oE '^max_rows = [0-9]+' supabase/config.toml | grep -oE '[0-9]+')" = "$(grep -oE '^export const MAX_ROWS = [0-9]+' src/lib/listsApi/constants.ts | grep -oE '[0-9]+')" && test "$(grep -oE '^export const PAGE_SIZE = [0-9]+' src/lib/listsApi/constants.ts | grep -oE '[0-9]+')" -le "$(grep -oE '^export const MAX_ROWS = [0-9]+' src/lib/listsApi/constants.ts | grep -oE '[0-9]+')" && test "$(grep -oE '^export const LIST_PAGE_SIZE = [0-9]+' src/lib/listsApi/constants.ts | grep -oE '[0-9]+')" -le "$(grep -oE '^export const MAX_ROWS = [0-9]+' src/lib/listsApi/constants.ts | grep -oE '[0-9]+')" && test "$(grep -oE '^export const MAX_NUDGED_ITEMS = [0-9]+' src/lib/listsApi/constants.ts | grep -oE '[0-9]+')" -le "$(grep -oE '^export const MAX_ROWS = [0-9]+' src/lib/listsApi/constants.ts | grep -oE '[0-9]+')" && ! awk '/^\[remotes\./{f=1} f' supabase/config.toml | grep -q '^max_rows' && test "$(grep -c '\.limit(limit)' src/lib/listsApi/index.ts)" = 4 && test "$(grep -c '\.limit(' src/lib/listsApi/index.ts)" = 4 && test "$(grep -c 'if (limit > MAX_ROWS)' src/lib/listsApi/index.ts)" = 2 && test "$(grep -c 'rows.length < limit' src/lib/listsApi/index.ts)" = 2 && ! grep -q 'limit(MAX_ROWS)' src/lib/listsApi/index.ts
 related: [keyset-paging-in-the-order-shown, read-rooted-at-list-members, deletion-is-a-tombstone, supabase-config-push-sends-the-whole-root, scope-boundaries, supabase-local-stack]
 indexed: false
 ---
@@ -34,6 +34,9 @@ the assertion below is the only guard left.
   is loud, a capped one is not. Since task 24 step 2 each hands off to one query builder per stream
   (live and bin), so four `.limit(limit)`s sit behind those two guards. A new paged read, or a new
   stream, copies the assertion and the short-page rule; the `verify:` counts all three.
+- `fetchItemsByIds` (task 48, a burst of realtime nudges' rows) sends no `.limit()`: its size is
+  the ids it asks for, which it throws past `MAX_NUDGED_ITEMS` (50). That cap must stay
+  `<= MAX_ROWS` too, or a capped answer would read as rows gone for this user; the `verify:` checks it.
 - **Never set `max_rows` under either remote block** (`[remotes.production]`, `[remotes.staging]`),
   and do not raise it in either cloud dashboard: `config push` sends the whole root and each remote
   inherits the root value

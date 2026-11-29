@@ -5,7 +5,7 @@ type: gotcha
 status: current
 tags: [ui, state, outbox]
 sources: [ai/tasks/16-sync-banner-flicker/implementation-log-step-1.md, ai/tasks/20-ux/implementation-log-step-3.md, ai/tasks/20-ux/implementation-log-step-4.md, src/components/SyncBanner/index.tsx, src/screens/ListsScreen/index.tsx, src/screens/ListDetailScreen/index.tsx]
-last_verified: 2026-10-14
+last_verified: 2026-11-29
 verify: grep -q 'SHOW_AFTER_MS = 400' src/components/SyncBanner/constants.ts && grep -q '<SyncBanner pending={pending} />' src/screens/ListsScreen/index.tsx && grep -q '<SyncBanner pending={pending} />' src/screens/ListDetailScreen/index.tsx && ! grep -qE 'pending *> *0 *\? *<SyncBanner' src/screens/ListsScreen/index.tsx src/screens/ListDetailScreen/index.tsx
 related: [writes-retry-from-an-outbox, queries-go-through-a11y-labels]
 indexed: false
@@ -13,7 +13,7 @@ indexed: false
 
 **The bug this fixed:** online, a normal write flashed "1 change will sync when you're back online"
 for the split second between `pending` going 1 and the ack bringing it back to 0. `pending`
-(`ListsContext.tsx`) always ticked 0 → 1 → 0 across a request; a fast round trip is not a failure
+([ListsContext](../../../src/state/ListsContext/index.tsx)) always ticked 0 → 1 → 0 across a request; a fast round trip is not a failure
 worth interrupting the screen for.
 
 **The fix lives inside [SyncBanner](../../../src/components/SyncBanner/index.tsx), not in its callers.**
@@ -44,7 +44,7 @@ its visibility. Do not move the delay back out into a screen's conditional rende
 **The `verify:`'s literal string match has shaped two builds.** Task 20 step 3 built
 `ListsScreen`'s whole header (title row, sync banner, add bar, horizon) as one JSX value inline in
 the screen. It did not factor it into a separate `ListsHeader` component, because that would move
-`<SyncBanner pending={pending} />` out of `ListsScreen.tsx` and silently fail this entry's check.
+`<SyncBanner pending={pending} />` out of `ListsScreen/index.tsx` and silently fail this entry's check.
 Step 4 built `ListDetailScreen`'s header the same way, for the same reason. Worth knowing before
 "cleaning up" a screen with this literal in it: the `verify:` is pinned to the file, not just the
 behavior.

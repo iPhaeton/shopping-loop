@@ -4,8 +4,8 @@ title: postgrest-js retries every read 3 times (1 s/2 s/4 s) on a network error,
 type: gotcha
 status: current
 tags: [supabase, postgrest, network, offline, paging]
-sources: [ai/tasks/24-search-and-sort/implementation-log-step-3.md, src/lib/listsApi/index.ts]
-last_verified: 2026-11-06
+sources: [ai/tasks/24-search-and-sort/implementation-log-step-3.md, src/lib/listsApi/index.ts, 445f037]
+last_verified: 2026-11-29
 verify: grep -q '"version": "2\.112\.' node_modules/@supabase/postgrest-js/package.json && grep -q '^const DEFAULT_MAX_RETRIES = 3;$' node_modules/@supabase/postgrest-js/dist/index.mjs && grep -qF 'Math.min(1e3 * 2 ** attemptIndex, 3e4)' node_modules/@supabase/postgrest-js/dist/index.mjs && grep -qF 'const RETRYABLE_STATUS_CODES = [520, 503];' node_modules/@supabase/postgrest-js/dist/index.mjs && ! grep -rqF '.retry(false)' src
 related: [first-fetch-replaces-list-state, writes-retry-from-an-outbox, supabase-local-stack, supabase-client-module-boundary, postgrest-jwt-issued-at-future]
 indexed: false
@@ -15,7 +15,7 @@ indexed: false
 failed `fetch`), and on HTTP 520 or 503. Three retries, after 1 s, 2 s and 4 s
 (`DEFAULT_MAX_RETRIES`, `getRetryDelay` in `node_modules/@supabase/postgrest-js/dist`). Every read
 in this app is a GET through it: `hydrate`, `hydrateLists`, a scroll page, the completion loop's
-pages, the first page of a list.
+pages, the first page of a list, the rows a burst of realtime nudges names (`fetchItemsByIds`).
 
 **What that looks like.** Offline (requests to port 54321 aborted), one page asked for by the
 completion loop in `usePaging` showed in the browser as **four** failed HTTP requests, at 0, 1, 3

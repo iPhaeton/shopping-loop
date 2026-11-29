@@ -4,9 +4,9 @@ title: Lists, List detail and Sharing pin their whole header inside their scroll
 type: decision
 status: current
 tags: [ui, layout, flatlist, scrollview, ios, design, sharing]
-sources: [ai/tasks/22-sticky-headers/description-step-1.md, ai/tasks/22-sticky-headers/implementation-log-step-1.md, ai/tasks/22-sticky-headers/implementation-log-step-2.md, ai/tasks/20-ux/description-step-6.md, ai/tasks/20-ux/implementation-log-step-6.md, ai/tasks/23-list-limits/implementation-log-step-1.md, ai/tasks/24-search-and-sort/implementation-log-step-2.md, ai/tasks/24-search-and-sort/implementation-log-step-3.md, ai/tasks/28-invitations/implementation-log-step-3.md, 5ab9b85]
-last_verified: 2026-10-14
-verify: grep -q 'stickyHeaderIndices={\[0\]}' src/screens/ListsScreen/index.tsx && grep -q 'stickyHeaderIndices={\[0\]}' src/screens/ListDetailScreen/index.tsx && grep -q 'ListHeaderComponent={header}' src/screens/ListsScreen/index.tsx && grep -q 'ListHeaderComponent={header}' src/screens/ListDetailScreen/index.tsx && grep -q 'style={styles.headerSky}' src/screens/ListsScreen/index.tsx && test "$(grep -c '<Sky height={SKY_HEIGHT} />' src/screens/ListsScreen/index.tsx)" = 2 && ! grep -q statusBarSky src/screens/ListsScreen/index.tsx && grep -q 'styles.statusBarSky, { height: insets.top }' src/screens/ListDetailScreen/index.tsx && grep -q '<View style={styles.header}>' src/screens/ListDetailScreen/index.tsx && grep -A1 '^  header: {' src/screens/ListDetailScreen/styles.ts | grep -q 'backgroundColor: colors.skyHorizon' && grep -q 'stickyHeaderIndices={\[0\]}' src/screens/SharingScreen/index.tsx && grep -q 'styles.statusBarSky, { height: insets.top }' src/screens/SharingScreen/index.tsx && grep -A1 '^  header: {' src/screens/SharingScreen/styles.ts | grep -q 'backgroundColor: colors.skyHorizon'
+sources: [ai/tasks/22-sticky-headers/description-step-1.md, ai/tasks/22-sticky-headers/implementation-log-step-1.md, ai/tasks/22-sticky-headers/implementation-log-step-2.md, ai/tasks/20-ux/description-step-6.md, ai/tasks/20-ux/implementation-log-step-6.md, ai/tasks/23-list-limits/implementation-log-step-1.md, ai/tasks/24-search-and-sort/implementation-log-step-2.md, ai/tasks/24-search-and-sort/implementation-log-step-3.md, ai/tasks/28-invitations/implementation-log-step-3.md, 5ab9b85, ai/tasks/48-item-nudge-and-pull-to-refresh/implementation-log-step-2.md, c0f2c87]
+last_verified: 2026-11-29
+verify: grep -q 'stickyHeaderIndices={\[0\]}' src/screens/ListsScreen/index.tsx && grep -q 'stickyHeaderIndices={\[0\]}' src/screens/ListDetailScreen/index.tsx && grep -q 'ListHeaderComponent={header}' src/screens/ListsScreen/index.tsx && grep -q 'ListHeaderComponent={header}' src/screens/ListDetailScreen/index.tsx && grep -q 'style={styles.headerSky}' src/screens/ListsScreen/index.tsx && test "$(grep -c '<Sky height={SKY_HEIGHT} />' src/screens/ListsScreen/index.tsx)" = 2 && ! grep -q statusBarSky src/screens/ListsScreen/index.tsx && grep -q 'styles.statusBarSky, { height: insets.top }' src/screens/ListDetailScreen/index.tsx && grep -q '<View style={styles.header}[ >]' src/screens/ListDetailScreen/index.tsx && grep -A1 '^  header: {' src/screens/ListDetailScreen/styles.ts | grep -q 'backgroundColor: colors.skyHorizon' && grep -q 'stickyHeaderIndices={\[0\]}' src/screens/SharingScreen/index.tsx && grep -q 'styles.statusBarSky, { height: insets.top }' src/screens/SharingScreen/index.tsx && grep -A1 '^  header: {' src/screens/SharingScreen/styles.ts | grep -q 'backgroundColor: colors.skyHorizon' && grep -q "style={Platform.OS === 'ios' ? \[style, styles.above\] : style}" src/components/PullRefresh/index.tsx && grep -q 'progressViewOffset={offset}' src/components/PullRefresh/index.tsx && grep -q 'offset={pinned ? 0 : insets.top}' src/screens/ListDetailScreen/index.tsx && grep -q 'offset={error || capNote ? 0 : insets.top}' src/screens/SharingScreen/index.tsx && grep -q 'offset={insets.top}' src/screens/ListsScreen/index.tsx
 related: [header-controls-fill-the-longer-languages, phone-is-the-product, screens-take-navigation-props, maestro-drives-the-native-ui, svg-percent-size-frozen-on-ios, absolute-decoration-needs-pointer-events-on-its-wrapper]
 indexed: false
 ---
@@ -81,6 +81,14 @@ measures (`skyHeight`, set from that block's `onLayout`), not a fixed mockup hei
 224–318 pt by mode, and a gradient of the wrong height would not meet the header's own sky at the
 strip's bottom edge.
 
+**Pull to refresh has to get past these headers (task 48 step 2).** A pinned opaque header covers
+the spinner unless the control is lifted: on iOS `PullRefresh` gives it `zIndex` (the layer's
+`zPosition`), and it sits below the status-bar strip only through `progressViewOffset` = the
+header's inset padding, 0 when a banner is pinned. **Never `zIndex` on Android**, where it lands on
+the list's outer layout and lifts it over the status-bar sky and the chat button. The mechanism is
+in [PullRefresh](../../../src/components/PullRefresh/index.tsx)'s doc comment. Unverified on any
+phone ([phone-is-the-product](phone-is-the-product.md)).
+
 **One consequence still waits on the user's sign-off.** Below its curve, the hill (at most
 `HILL_H` = 20 pt) stays band 0's colour whatever row scrolls beneath it, and meets that row along a
 straight edge. It shows most in Day, where band 0 is the lightest lavender. It follows from pinning
@@ -97,4 +105,5 @@ header are still in the hierarchy at their real coordinates: see [maestro-drives
 
 The `verify:` asserts both lists pin index 0 of their `ListHeaderComponent`, Lists' header draws its
 own `Sky` beside the screen-wide one, Lists has no status-bar strip, List detail and Sharing still
-have one, and both of their header `View`s still carry the `skyHorizon` fill; Sharing pins child 0.
+have one, and both of their header `View`s still carry the `skyHorizon` fill; Sharing pins child 0; the refresh control takes `zIndex` on iOS
+only, and its offset is the inset (0 under a pinned banner on List detail and Sharing).

@@ -4,8 +4,8 @@ title: The read starts at list_members, and every policy predicate is an uncorre
 type: decision
 status: current
 tags: [supabase, postgres, rls, performance, persistence]
-sources: [ai/tasks/7-list-sharing/implementation-log-step-1.md, ai/tasks/7-list-sharing/implementation-log-step-2.md, ai/tasks/8-realtime/implementation-log-step-1.md, ai/tasks/9-deletion/implementation-log-step-1.md, ai/tasks/11-pagination/implementation-log-step-1.md, ai/tasks/18-share-by-name/implementation-log-step-1.md, ai/tasks/23-list-limits/implementation-log-step-1.md, ai/tasks/23-list-limits/implementation-log-step-2.md, ai/tasks/24-search-and-sort/implementation-log-step-2.md, supabase/migrations/20260907000000_list_sharing.sql, supabase/migrations/20261001000000_list_limits.sql, src/lib/listsApi/index.ts]
-last_verified: 2026-11-06
+sources: [ai/tasks/7-list-sharing/implementation-log-step-1.md, ai/tasks/7-list-sharing/implementation-log-step-2.md, ai/tasks/8-realtime/implementation-log-step-1.md, ai/tasks/9-deletion/implementation-log-step-1.md, ai/tasks/11-pagination/implementation-log-step-1.md, ai/tasks/18-share-by-name/implementation-log-step-1.md, ai/tasks/23-list-limits/implementation-log-step-1.md, ai/tasks/23-list-limits/implementation-log-step-2.md, ai/tasks/24-search-and-sort/implementation-log-step-2.md, supabase/migrations/20260907000000_list_sharing.sql, supabase/migrations/20261001000000_list_limits.sql, src/lib/listsApi/index.ts, 445f037]
+last_verified: 2026-11-29
 verify: grep -q "from('list_members')" src/lib/listsApi/index.ts && grep -Fq "'role, created_at, lists!inner ( id, name, deleted_at )'" src/lib/listsApi/constants.ts && test "$(grep -c 'select(MEMBERSHIP_COLUMNS)' src/lib/listsApi/index.ts)" -ge 2 && ! grep -A1 "from('lists')" src/lib/listsApi/index.ts | grep -q 'select(' && grep -q 'create index on public.list_members (user_id, created_at);' supabase/migrations/20260907000000_list_sharing.sql && grep -A6 'create function public.my_memberships' supabase/migrations/20260907000000_list_sharing.sql | grep -q 'security invoker' && grep -A6 'create function public.my_memberships' supabase/migrations/20260907000000_list_sharing.sql | grep -q "set search_path = ''" && grep -q "from('items').select(ITEM_COLUMNS).eq('list_id', listId)" src/lib/listsApi/index.ts && awk '/^create function public.my_list_counts/,/^\$\$;/' supabase/migrations/*.sql | grep -q 'security invoker' && awk '/^create function public.my_list_counts/,/^\$\$;/' supabase/migrations/*.sql | grep -q 'from public.list_members m'
 related: [keyset-paging-in-the-order-shown, list-data-scoped-by-rls, select-policy-gates-update-and-delete, writes-retry-from-an-outbox, realtime-is-a-nudge-to-a-per-user-inbox, deletion-is-a-tombstone, supabase-local-stack]
 ---
@@ -54,7 +54,8 @@ not evidence about a policy.
 `fetchLists` — live, and since task 24 step 2 the bin, ordered by the embed's `deleted_at` — keep
 this root and this `!inner` embed. `fetchItems` is rooted at `items` on purpose, measured: it pages
 one list's stream, `.eq('list_id')` picks the list, and RLS still decides visibility — the client is
-not filtering for authorisation. `fetchItem(id)` by primary key serves the blocked-write path
+not filtering for authorisation. `fetchItemsByIds` (task 48, the rows a burst of nudges names)
+takes the same root and the same `list_id` filter. `fetchItem(id)` by primary key serves the blocked-write path
 ([writes-can-land-on-a-tombstone](writes-can-land-on-a-tombstone.md)). **Neither lists read is an
 ordered index walk:** `auth.uid()` is an InitPlan the planner cannot see through, so a page of lists
 costs every membership after its cursor, and every page of the bin costs the whole account.
