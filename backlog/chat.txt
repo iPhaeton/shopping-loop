@@ -18,6 +18,17 @@
 
 
 
+
+1. After generation
+    1a. Check repeated names
+    1b. Check correction of what is done
+        - When user asks to copy a note from one item to another, item's title is copied to another item's note insted of item's note
+2. Before generation
+    2a. Format the message so that the model can understand whre the names are
+
+
+
+
 Checks:
 (1. Create a list with ingredients for Risotto)
 (2. Translate the items, instead of confirmation say: "Yes, apply the translation, but item 2 should be different")
