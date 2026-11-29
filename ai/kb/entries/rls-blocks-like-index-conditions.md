@@ -4,16 +4,16 @@ title: Under RLS a PostgREST like/ilike never uses a trigram index — only a se
 type: gotcha
 status: current
 tags: [supabase, postgres, rls, pg_trgm, performance, search]
-sources: [ai/tasks/49-item-notes/note-search-bench/results-2026-11-27.md, ai/tasks/49-item-notes/note-search-bench/run.sh, supabase/migrations/20261008000000_invitations.sql, supabase/functions/chat/tools/db/index.ts]
-last_verified: 2026-11-27
-verify: sed -n '/^create function public.search_users_by_name(p_query text, p_list_id/,/^\$\$;/p' supabase/migrations/20261008000000_invitations.sql | grep -q 'security definer' && grep -q "ilike('title', pattern)" supabase/functions/chat/tools/db/index.ts
+sources: [ai/tasks/49-item-notes/note-search-bench/results-2026-11-27.md, ai/tasks/49-item-notes/implementation-log-step-1.md, b887008, ai/tasks/49-item-notes/implementation-log-step-4.md, 1ee08eb, supabase/migrations/20261127000000_item_notes.sql, ai/tasks/49-item-notes/note-search-bench/run.sh, supabase/migrations/20261008000000_invitations.sql, supabase/functions/chat/tools/db/index.ts]
+last_verified: 2026-11-29
+verify: sed -n '/^create function public.search_users_by_name(p_query text, p_list_id/,/^\$\$;/p' supabase/migrations/20261008000000_invitations.sql | grep -q 'security definer' && grep -q "ilike('title', pattern)" supabase/functions/chat/tools/db/index.ts && test "$(sed -n '/^create function public.find_items_by_note(/,/^\$\$;/p' supabase/migrations/*.sql | grep -cE '^(language plpgsql|security definer|  return query execute \$q\$)$')" = 3 && ! grep -rhiE '^create (unique )?index' supabase/migrations | grep -qw note && ! grep -rqE "ilike\('note'" supabase/functions/chat src && grep -q "db.rpc('find_items_by_note'" supabase/functions/chat/tools/db/index.ts && grep -qx '    p_query: query,' supabase/functions/chat/tools/db/index.ts
 related: [trigram-index-needs-three-characters, read-rooted-at-list-members, list-data-scoped-by-rls, supabase-local-stack]
 indexed: false
 ---
 
 Measured 2026-11-27 on the local stack with 1M items, 200k of them with a note (task 49's bench,
 before step 1 built anything; the `items.note` index in it was a bench, not shipped). General: not
-about trigrams alone.
+about trigrams alone. What was built from it is the last section.
 
 **A `like`/`ilike` from the query as `authenticated` never becomes an index condition on a table
 whose RLS policy applies.** `textlike` (`~~`) and `texticlike` (`~~*`) are not leakproof
@@ -52,3 +52,18 @@ timings: the results file in `sources`.
 
 To `EXPLAIN` a definer function's inner plan, use `auto_explain` nested statements
 ([supabase-local-stack](supabase-local-stack.md)).
+
+**What was built (task 49): `find_items_by_note`, the PL/pgSQL shape, no index on `note`**
+([item_notes migration](../../../supabase/migrations/20261127000000_item_notes.sql)): `security
+definer`, `return query execute … using`, checking membership itself
+([list-data-scoped-by-rls](list-data-scoped-by-rls.md)). At 1M items (step 1's `run-function.sh`,
+runs 2–3): one list or 5 lists 15–33 ms cold, 0.6–1.0 ms warm; across 1,000 lists 138–192 ms cold,
+94–108 ms warm; the first cold read after a fresh seed reached ~400 ms once. An index can come later
+by a migration alone, since each call is planned afresh.
+
+- **The chat reaches notes by text only through that RPC** (`findItemsByNote` in
+  [db/index.ts](../../../supabase/functions/chat/tools/db/index.ts)), never an `ilike`. The query goes
+  as typed, untrimmed, and not through `likePattern`: the function escapes `\`, `%` and `_` itself, so
+  a pattern built by the client would be escaped twice.
+- Do not "tidy" it into a PostgREST `ilike('note', …)` beside the title and name searches: that one
+  would read every user's notes on each search across lists.

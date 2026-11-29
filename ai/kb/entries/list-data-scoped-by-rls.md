@@ -4,9 +4,9 @@ title: Row-level security scopes list data to your membership row — the client
 type: constraint
 status: current
 tags: [supabase, postgres, rls, security, persistence, sharing, invitations]
-sources: [ai/tasks/3/implementation-log-step-1.md, ai/tasks/7-list-sharing/implementation-log-step-1.md, ai/tasks/7-list-sharing/implementation-log-step-2.md, ai/tasks/8-realtime/implementation-log-step-1.md, ai/tasks/9-deletion/implementation-log-step-1.md, ai/tasks/10-rename-item/implementation-log-step-1.md, ai/tasks/18-share-by-name/implementation-log-step-1.md, ai/tasks/25-account-deletion/implementation-log-step-2.md, ai/tasks/25-account-deletion/implementation-log-step-2-locks.md, ai/tasks/28-invitations/implementation-log-step-1.md, 47965d5, supabase/migrations/20261005100000_list_owner_locks.sql, supabase/migrations/20260831000000_lists.sql, supabase/migrations/20260907000000_list_sharing.sql, supabase/migrations/20261008000000_invitations.sql, ai/tasks/47-invite-by-email/implementation-log-step-1.md, supabase/migrations/20261122000000_invite_by_email.sql]
-last_verified: 2026-11-06
-verify: test "$(grep -c 'enable row level security' supabase/migrations/20260831000000_lists.sql)" = 2 && grep -q 'alter table public.list_members enable row level security;' supabase/migrations/20260907000000_list_sharing.sql && ! grep -rEA1 'create policy .* on public\.(lists|items)' supabase/migrations | grep -qi 'for delete' && ! grep -rqE "\.eq\('(owner_id|created_by|user_id)'" src && grep -q 'create policy "writers update items"' supabase/migrations/20260907000000_list_sharing.sql && grep -q '^grant update (name) on public.lists to authenticated;' supabase/migrations/20260907000000_list_sharing.sql && test "$(cat supabase/migrations/2026091*.sql | grep -c 'create policy')" = 0 && test "$(grep -cE '^alter table public\.(list_invitations|notifications|user_blocks) enable row level security;' supabase/migrations/20261008000000_invitations.sql)" = 3 && grep -q '^revoke all on public.list_invitations, public.notifications, public.user_blocks from anon, authenticated;' supabase/migrations/20261008000000_invitations.sql && ! grep -rqE 'create policy .* on public\.(list_invitations|notifications|user_blocks)' supabase/migrations && ! grep -rqiE '^grant .* on (table )?public\.(list_invitations|notifications|user_blocks)' supabase/migrations && test "$(grep -cE '^alter table public\.(email_invitations|invitation_email_log|email_opt_outs) enable row level security;' supabase/migrations/20261122000000_invite_by_email.sql)" = 3 && grep -A1 '^revoke all on public.email_invitations, public.invitation_email_log, public.email_opt_outs$' supabase/migrations/20261122000000_invite_by_email.sql | grep -q '^  from anon, authenticated;' && ! grep -rqE 'create policy .* on public\.(email_invitations|invitation_email_log|email_opt_outs)' supabase/migrations && ! grep -rqiE '^ *grant .* on (table )?public\.(email_invitations|invitation_email_log|email_opt_outs)' supabase/migrations
+sources: [ai/tasks/3/implementation-log-step-1.md, ai/tasks/7-list-sharing/implementation-log-step-1.md, ai/tasks/7-list-sharing/implementation-log-step-2.md, ai/tasks/8-realtime/implementation-log-step-1.md, ai/tasks/9-deletion/implementation-log-step-1.md, ai/tasks/10-rename-item/implementation-log-step-1.md, ai/tasks/18-share-by-name/implementation-log-step-1.md, ai/tasks/25-account-deletion/implementation-log-step-2.md, ai/tasks/25-account-deletion/implementation-log-step-2-locks.md, ai/tasks/28-invitations/implementation-log-step-1.md, 47965d5, supabase/migrations/20261005100000_list_owner_locks.sql, supabase/migrations/20260831000000_lists.sql, supabase/migrations/20260907000000_list_sharing.sql, supabase/migrations/20261008000000_invitations.sql, ai/tasks/47-invite-by-email/implementation-log-step-1.md, supabase/migrations/20261122000000_invite_by_email.sql, ai/tasks/49-item-notes/implementation-log-step-1.md, b887008, supabase/migrations/20261127000000_item_notes.sql]
+last_verified: 2026-11-29
+verify: test "$(grep -c 'enable row level security' supabase/migrations/20260831000000_lists.sql)" = 2 && grep -q 'alter table public.list_members enable row level security;' supabase/migrations/20260907000000_list_sharing.sql && ! grep -rEA1 'create policy .* on public\.(lists|items)' supabase/migrations | grep -qi 'for delete' && ! grep -rqE "\.eq\('(owner_id|created_by|user_id)'" src && grep -q 'create policy "writers update items"' supabase/migrations/20260907000000_list_sharing.sql && grep -q '^grant update (name) on public.lists to authenticated;' supabase/migrations/20260907000000_list_sharing.sql && test "$(cat supabase/migrations/2026091*.sql | grep -c 'create policy')" = 0 && test "$(grep -cE '^alter table public\.(list_invitations|notifications|user_blocks) enable row level security;' supabase/migrations/20261008000000_invitations.sql)" = 3 && grep -q '^revoke all on public.list_invitations, public.notifications, public.user_blocks from anon, authenticated;' supabase/migrations/20261008000000_invitations.sql && ! grep -rqE 'create policy .* on public\.(list_invitations|notifications|user_blocks)' supabase/migrations && ! grep -rqiE '^grant .* on (table )?public\.(list_invitations|notifications|user_blocks)' supabase/migrations && test "$(grep -cE '^alter table public\.(email_invitations|invitation_email_log|email_opt_outs) enable row level security;' supabase/migrations/20261122000000_invite_by_email.sql)" = 3 && grep -A1 '^revoke all on public.email_invitations, public.invitation_email_log, public.email_opt_outs$' supabase/migrations/20261122000000_invite_by_email.sql | grep -q '^  from anon, authenticated;' && ! grep -rqE 'create policy .* on public\.(email_invitations|invitation_email_log|email_opt_outs)' supabase/migrations && ! grep -rqiE '^ *grant .* on (table )?public\.(email_invitations|invitation_email_log|email_opt_outs)' supabase/migrations && b=$(sed -n '/^create function public.find_items_by_note(/,/^\$\$;/p' supabase/migrations/20261127000000_item_notes.sql) && printf '%s\n' "$b" | grep -qx 'security definer' && printf '%s\n' "$b" | grep -q 'join public.lists l on l.id = m.list_id' && printf '%s\n' "$b" | grep -q 'where m.user_id = \$2' && printf '%s\n' "$b" | grep -q 'and l.deleted_at is null' && ! printf '%s\n' "$b" | grep -q 'm.role' && ! printf '%s\n' "$b" | sed -n '/return query execute/,$p' | grep -q raise
 related: [read-rooted-at-list-members, select-policy-gates-update-and-delete, refused-writes-return-zero-rows, writes-retry-from-an-outbox, server-stamps-done-at, supabase-default-grants-defeat-revokes, realtime-is-a-nudge-to-a-per-user-inbox, deletion-is-a-tombstone, writes-can-land-on-a-tombstone, scope-boundaries, supabase-local-stack, session-still-valid-guards-writes, delete-account-locks-then-removes-sole-owned-lists, ownership-changes-lock-the-list-row-first, email-invitation-claim-runs-inside-sign-up, invite-by-email-hides-its-send-decision]
 ---
 
@@ -59,10 +59,8 @@ bites in testing: a subquery in a test call runs as `authenticated` and is refus
 permission denied for table list_invitations` — read these tables as `postgres`, or through the RPCs.
 Do not "fix" that with a policy or a grant.
 
-**One more policy is not in `public` at all.** `receive your own inbox` is a `for select` policy on
-**`realtime.messages`**, gating which broadcast topics an account may join
-([realtime-is-a-nudge-to-a-per-user-inbox](realtime-is-a-nudge-to-a-per-user-inbox.md)). A policy
-inventory that greps only `on public.` will miss the one that decides who hears about a change.
+**One more policy is not in `public` at all:** `receive your own inbox`, `for select` on
+**`realtime.messages`**, gates which broadcast topics an account may join, so an inventory grepping only `on public.` misses it ([realtime-is-a-nudge-to-a-per-user-inbox](realtime-is-a-nudge-to-a-per-user-inbox.md)).
 
 **There is one `for delete` policy in the schema, and it is not on list data.** `owners remove
 members` deletes a **membership** row — un-sharing — and removes nobody's items. `lists` and `items`
@@ -72,14 +70,20 @@ have no delete policy at all.
 so the deletion migration creates no policy — the `verify:` asserts that literally. Members must be
 able to *see* a tombstone to restore it, so the read policies are unchanged, and no policy deletes
 from `lists` or `items`: the hard deletes are `purge_deleted`, which runs as `postgres` out of reach
-of `anon` and `authenticated` alike, and the definer RPC `delete_account`. Six functions on list data
+of `anon` and `authenticated` alike, and the definer RPC `delete_account`. Seven functions on list data
 repeat a policy's predicate in their bodies (`set_item_done`, `set_item_deleted`, `set_list_deleted`,
-`add_item`, `rename_list`, `rename_item`); every one of them must move when a policy does.
+`add_item`, `rename_list`, `rename_item`, `set_item_note`); every one of them must move when a policy does.
+
+**One read checks membership itself, outside RLS: `find_items_by_note`** (task 49,
+[item_notes migration](../../../supabase/migrations/20261127000000_item_notes.sql)), definer so that
+its `ilike` can be planned at all ([rls-blocks-like-index-conditions](rls-blocks-like-index-conditions.md)).
+Its rule is `list_members` joined to live `lists`, any role, `user_id = auth.uid()`; a list id the
+caller is not on, or a binned list, gives zero rows, never an error, so an id cannot probe for a list.
+A change to the select policies must move it too.
 
 **Deleting an account deletes the lists it solely owns, and only those.** `created_by` is `on delete
-set null`, so a list with another owner survives its creator; `delete_account` hard-deletes every
-list the caller is the only owner of *before* deleting the user, so none is left ownerless
-([delete-account-locks-then-removes-sole-owned-lists](delete-account-locks-then-removes-sole-owned-lists.md)).
+set null`, so a list with another owner survives its creator; `delete_account` hard-deletes every list
+the caller solely owns *first* ([delete-account-locks-then-removes-sole-owned-lists](delete-account-locks-then-removes-sole-owned-lists.md)).
 
 **Owner changes lock the list row first.** Any function that writes `list_members` rows of an
 existing list locks that list's `lists` row first (`for no key update`), and `keep_last_owner` locks
@@ -92,9 +96,8 @@ claim locking all its lists in id order, as `delete_account` does
 
 - The `keep_last_owner` trigger (`before update or delete on list_members`, refusing to strand a list
   with no owner) **must exempt referential cascades**, or both of those deletes abort. Both RI actions
-  fire *after* the parent row is gone, so "the list is already gone" and "the `auth.users` row is
-  already gone" are what tell a cascade from a member genuinely removing themselves. Any future guard
-  trigger on a cascading FK needs the same escape hatch.
+  fire *after* the parent row is gone, which is what tells a cascade from a member removing themselves.
+  Any future guard trigger on a cascading FK needs the same escape hatch.
 
 **`is_list_member` is not adopted:** a `security definer` function called from a policy is one
 opaque, non-inlinable call *per row of `lists`*. `my_memberships()` replaces it, evaluated once.
@@ -114,7 +117,4 @@ it (reads such as `search_users_by_name` and `my_list_counts()` do not carry it)
 ([session-still-valid-guards-writes](session-still-valid-guards-writes.md)).
 
 **What to do:** keep authorisation in the migration and out of the app, and add nothing to a policy
-without reading the two entries linked above first. The `verify:` asserts RLS on the three list
-tables, no delete policy on `lists` or `items`, no client filter by an ownership column, the
-`writers update items` policy and the single-column `lists` grant — both of which read as tidy-able —
-no policy in the migrations since realtime, and the six RPC-only tables RLS-on with no policy and no grant.
+without reading the two entries linked above first. The `verify:` pins each rule above that reads as tidy-able.

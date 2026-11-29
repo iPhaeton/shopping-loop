@@ -5,7 +5,7 @@ type: constraint
 status: current
 tags: [eas, release, build, secrets, git]
 sources: [ai/tasks/41-chat-eval-store/description-step-1.md, ai/tasks/33-release-build/implementation-log-step-2.md, .easignore]
-last_verified: 2026-11-14
+last_verified: 2026-11-29
 verify: grep -vE '^[[:space:]]*(#|$)' .gitignore | while IFS= read -r l; do grep -qxF "$l" .easignore || exit 1; done && grep -vE '^[[:space:]]*(#|$)' supabase/.gitignore | while IFS= read -r l; do grep -qxF "/supabase/${l#/}" .easignore || exit 1; done && grep -qx '/.git' .easignore && grep -qx '/ai' .easignore && grep -qx '/.claude' .easignore && grep -qx '/evals' .easignore
 related: [native-build-toolchain]
 indexed: false

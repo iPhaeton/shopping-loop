@@ -1,12 +1,12 @@
 ---
 id: trigram-index-needs-three-characters
-title: pg_trgm's GIN index cannot accelerate a query under 3 characters — client and server both floor search_users_by_name there now
+title: pg_trgm's GIN index cannot accelerate a query under 3 characters — client and server both floor search_users_by_name there, and find_items_by_note keeps the floor with no index
 type: gotcha
 status: current
 tags: [supabase, postgres, pg_trgm, performance, search]
-sources: [ai/tasks/18-share-by-name/implementation-log-step-1.md, ai/tasks/18-share-by-name/implementation-log-step-2.md, ai/tasks/18-share-by-name/seed-1m-users.sql, ai/tasks/18-share-by-name/seed-1m-users-output.txt, supabase/migrations/20260922000000_share_by_name.sql, supabase/migrations/20260923000000_set_name_min_length.sql, src/components/UserAutocomplete/index.tsx, ai/tasks/20-ux/implementation-log-step-5.md, ai/tasks/28-invitations/implementation-log-step-1.md, 47965d5, supabase/migrations/20261008000000_invitations.sql, src/lib/membersApi/index.ts, ai/tasks/47-invite-by-email/implementation-log-step-4.md]
-last_verified: 2026-11-27
-verify: grep -q 'const MIN_QUERY_LENGTH = 3;' src/components/UserAutocomplete/constants.ts && grep -q 'using gin (lower(name) gin_trgm_ops)' supabase/migrations/20260922000000_share_by_name.sql && grep -q 'char_length(trimmed) < 3' supabase/migrations/20260923000000_set_name_min_length.sql && grep -q '^drop function public.search_users_by_name(text);' supabase/migrations/20261008000000_invitations.sql && test "$(cat supabase/migrations/*.sql | grep -E '^create (or replace )?function public\.search_users_by_name\(' | tail -1)" = 'create function public.search_users_by_name(p_query text, p_list_id uuid default null)' && sed -n '/^create function public.search_users_by_name(p_query text, p_list_id/,/^\$\$;/p' supabase/migrations/20261008000000_invitations.sql | grep -q "lower(u.name) like '%' || lower("
+sources: [ai/tasks/18-share-by-name/implementation-log-step-1.md, ai/tasks/18-share-by-name/implementation-log-step-2.md, ai/tasks/18-share-by-name/seed-1m-users.sql, ai/tasks/18-share-by-name/seed-1m-users-output.txt, supabase/migrations/20260922000000_share_by_name.sql, supabase/migrations/20260923000000_set_name_min_length.sql, src/components/UserAutocomplete/index.tsx, ai/tasks/20-ux/implementation-log-step-5.md, ai/tasks/28-invitations/implementation-log-step-1.md, 47965d5, supabase/migrations/20261008000000_invitations.sql, src/lib/membersApi/index.ts, ai/tasks/47-invite-by-email/implementation-log-step-4.md, ai/tasks/49-item-notes/implementation-log-step-1.md, b887008, supabase/migrations/20261127000000_item_notes.sql]
+last_verified: 2026-11-29
+verify: grep -q 'const MIN_QUERY_LENGTH = 3;' src/components/UserAutocomplete/constants.ts && grep -q 'using gin (lower(name) gin_trgm_ops)' supabase/migrations/20260922000000_share_by_name.sql && grep -q 'char_length(trimmed) < 3' supabase/migrations/20260923000000_set_name_min_length.sql && grep -q '^drop function public.search_users_by_name(text);' supabase/migrations/20261008000000_invitations.sql && test "$(cat supabase/migrations/*.sql | grep -E '^create (or replace )?function public\.search_users_by_name\(' | tail -1)" = 'create function public.search_users_by_name(p_query text, p_list_id uuid default null)' && sed -n '/^create function public.search_users_by_name(p_query text, p_list_id/,/^\$\$;/p' supabase/migrations/20261008000000_invitations.sql | grep -q "lower(u.name) like '%' || lower(" && sed -n '/^create function public.find_items_by_note(/,/^\$\$;/p' supabase/migrations/20261127000000_item_notes.sql | grep -A1 'char_length(p_query) not between 3 and 100 then' | grep -q "errcode = '22023'"
 related: [scope-boundaries, read-rooted-at-list-members, session-still-valid-guards-writes, supabase-local-stack, rls-blocks-like-index-conditions]
 indexed: false
 ---
@@ -52,7 +52,13 @@ trigram probe is unchanged.
 add a second search entry point that allows a shorter query, without re-reading this entry.** The
 email-address row (task 47) is no such entry point: it adds a suggestion without a query, and the name
 search behind it, and the "No one found" line, still wait for 3 characters. The
-underlying limitation has not moved — only the code's exposure to it has. `EXPLAIN` the function's
+underlying limitation has not moved — only the code's exposure to it has. **`find_items_by_note`
+(task 49) is a second entry point that keeps the floor**
+([item_notes migration](../../../supabase/migrations/20261127000000_item_notes.sql)): it refuses a
+query under 3 or over 100 code points (or `null`) with `22023`, though no index stands behind it —
+deliberately, so a trigram index added later needs no other change
+([rls-blocks-like-index-conditions](rls-blocks-like-index-conditions.md)). Do not lower it because
+"there is no index anyway". `EXPLAIN` the function's
 own inline query directly if this needs re-measuring, rather than wrapping the RPC call: `security
 definer` plus its `set search_path` clause each independently block inlining, so `explain analyze
 select * from search_users_by_name(...)` shows only an opaque `Function Scan`, never the plan

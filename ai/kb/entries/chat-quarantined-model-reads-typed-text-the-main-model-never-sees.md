@@ -4,9 +4,9 @@ title: Typed names, titles and emails are read only by a tool-less quarantined m
 type: decision
 status: current
 tags: [chat, edge-functions, injection, quarantined-model, step-7b]
-sources: [ai/tasks/44-chat-open-screen-only-when-asked/description-step-1.md, ai/tasks/36-ai-chat/implementation-log-step-7b.md, ai/tasks/36-ai-chat/description-step-7b.md, supabase/functions/chat/tools/quarantined/index.ts, supabase/functions/chat/tools/db/index.ts, supabase/functions/chat/adapters/index.ts, supabase/functions/chat/adapters/fake/index.ts, supabase/functions/chat/loop/Turn.ts, supabase/functions/chat/protocol/index.ts, ai/tasks/43-chat-one-question-per-ask/description-step-1.md]
-last_verified: 2026-11-26
-verify: test -f supabase/functions/chat/tools/quarantined/index.ts && grep -q 'quarantined_model_failed' supabase/functions/chat/tools/quarantined/constants.ts && grep -q 'CHAT_QUARANTINED_MODEL' supabase/functions/chat/protocol/index.ts supabase/config.toml .env.example && grep -q 'quarantinedSettings' supabase/functions/chat/adapters/index.ts && grep -q 'MAX_ANSWERS = 10' supabase/functions/chat/tools/handles/constants.ts && grep -q 'Ask one thing per call' supabase/functions/chat/tools/quarantined/index.ts && grep -q 'only when the user asks to see a screen' supabase/functions/chat/tools/device/index.ts && grep -q SCREENS_ONLY_WHEN_ASKED supabase/functions/chat/prompt/index.test.ts
+sources: [ai/tasks/44-chat-open-screen-only-when-asked/description-step-1.md, ai/tasks/36-ai-chat/implementation-log-step-7b.md, ai/tasks/36-ai-chat/description-step-7b.md, supabase/functions/chat/tools/quarantined/index.ts, supabase/functions/chat/tools/db/index.ts, supabase/functions/chat/adapters/index.ts, supabase/functions/chat/adapters/fake/index.ts, supabase/functions/chat/loop/Turn.ts, supabase/functions/chat/protocol/index.ts, ai/tasks/43-chat-one-question-per-ask/description-step-1.md, ai/tasks/49-item-notes/implementation-log-step-4.md, 1ee08eb]
+last_verified: 2026-11-29
+verify: test -f supabase/functions/chat/tools/quarantined/index.ts && grep -q 'quarantined_model_failed' supabase/functions/chat/tools/quarantined/constants.ts && grep -q 'CHAT_QUARANTINED_MODEL' supabase/functions/chat/protocol/index.ts supabase/config.toml .env.example && grep -q 'quarantinedSettings' supabase/functions/chat/adapters/index.ts && grep -q 'MAX_ANSWERS = 10' supabase/functions/chat/tools/handles/constants.ts && grep -q 'MAX_SHOWN_CHARS = 60_000' supabase/functions/chat/tools/quarantined/constants.ts && grep -q 'even when "texts" holds it too' supabase/functions/chat/tools/quarantined/constants.ts && grep -q 'Ask one thing per call' supabase/functions/chat/tools/quarantined/index.ts && grep -q 'only when the user asks to see a screen' supabase/functions/chat/tools/device/index.ts && grep -q SCREENS_ONLY_WHEN_ASKED supabase/functions/chat/prompt/index.test.ts
 related: [chat-model-sees-handles-never-text-or-ids, chat-marks-make-a-call-wait-for-a-card, chat-eval-is-the-owners-paid-run, chat-runs-as-the-caller-conversation-on-the-device]
 indexed: false
 ---
@@ -18,16 +18,20 @@ question needs the words (which list is about X, any typos), the tool `ask_quara
 owner must be asked before any other tool does.
 
 **What it reads:** list names, item titles, people's names and email addresses (no restriction, owner
-2026-11-08), and its own earlier answers passed back by their `⟦A…⟧` handle. Lists and items are
+2026-11-08), since task 49 step 4 item notes (`kind` "note", passed as `⟦M…⟧` and re-read through
+the item, shown as the note is now), and its own earlier answers passed back by their `⟦A…⟧` handle. Lists and items are
 re-read by real id as the caller (`listsByIds` rooted at `list_members`, `itemsByIds` rooted at `items`
 in `tools/db/index.ts`, chunks of 100 ids for the gateway's 8 KB request line; no app twin). People and
-emails come from the map, since no read takes another person by id.
+emails come from the map, since no read takes another person by id. Word lookups in notes go to
+`find_items_by_note`, a database search, not to this model.
 
 **It never sees a handle.** Rows are numbered 1..N per call and rendered as JSON lines. A handle in the
 question must be one of `rows`, else `invalid_input`, so handle-shaped planted text means nothing to it.
 Its answer is numbers, turned back into handles. A number outside 1..N, a blank row text or one over
-100 code points, an unparseable answer, or a stop other than `done` refuses the **whole** answer:
-`quarantined_model_failed`, logged by code only. The main model gets
+100 code points (1,000 for a note's row only), an unparseable answer, or a stop other than `done` refuses the **whole** answer:
+`quarantined_model_failed`, logged by code only. A question showing over 60,000 characters of row
+text (`MAX_SHOWN_CHARS`) is refused as `invalid_input`: 300 full notes would pass 100K tokens, past
+the end of Haiku's price row in `usage/constants.ts`. The main model gets
 `{ answer: ⟦A⟧, rows, texts: [{row, text: ⟦T⟧}], missing }` and writes `⟦A⟧` in a reply or passes `⟦T⟧`
 to a write tool; it never reads either. Letters `A` (answer) and `T` (row text) joined the handle form.
 Output is Anthropic structured output (`output_config.format` json_schema, SDK 0.133.0), **unverified
@@ -38,7 +42,10 @@ the main model reads no typed text). The main prompt never tells the main model 
 anything: 7a's paid run showed Haiku repeats such sentences to the user. `promptVersion()` hashes the
 quarantined prompt too. The one exception is not about typed text: the Screens rule and `open_screen`'s
 description say to open a screen only when the user asks (task 44, owner 2026-11-19); the two caution-word
-tests strip exactly those sentences. They carry no example, as above.
+tests strip exactly those sentences. They carry no example, as above. Since 2026-11-27 (owner) the
+main model says in the question what the answer must hold, and the quarantined model writes it in
+the answer in full even when `texts` holds it too; neither rule names an example, since one matched
+an eval case.
 
 **Setting and cost.** `CHAT_QUARANTINED_MODEL` (`readSettings`, `supabase/config.toml`, `.env.example`)
 runs on the same provider and effort; unset, it is the turn's own main model, including an eval's

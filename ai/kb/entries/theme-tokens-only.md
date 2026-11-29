@@ -4,9 +4,9 @@ title: Every color and font comes from src/theme/index.ts, read at render throug
 type: convention
 status: current
 tags: [styling, theme, fonts, contrast]
-sources: [ai/tasks/1/implementation-log-step-1.md, ai/tasks/2/implementation-log-step-2.md, ai/tasks/20-ux/description-step-1.md, ai/tasks/20-ux/implementation-log-step-1.md, ai/tasks/20-ux/implementation-log-step-2.md, ai/tasks/20-ux/implementation-log-step-3.md, ai/tasks/20-ux/implementation-log-step-4.md, ai/tasks/20-ux/description-step-5.md, ai/tasks/20-ux/implementation-log-step-5.md, src/state/bands/index.test.ts, src/theme/index.test.ts, ai/tasks/35-testflight-staging/implementation-log-step-2.md, ai/tasks/36-ai-chat/implementation-log-step-2.md]
-last_verified: 2026-11-06
-verify: for k in $(sed -n '/^export type Palette = {/,/^};/p' src/theme/types.ts | grep -oE '^  [a-zA-Z]+:' | tr -d ' :'); do grep -rqE "colors\.$k\b" src --include='*.ts' --include='*.tsx' --exclude-dir=theme --exclude='*.test.*' || exit 1; done; for g in fonts spacing radius; do for k in $(sed -n "/^export const $g = {/,/^};/p" src/theme/index.ts | grep -oE '^  [a-zA-Z]+:' | tr -d ' :'); do grep -rqE "$g\.$k\b" src --include='*.ts' --include='*.tsx' --exclude-dir=theme --exclude='*.test.*' || exit 1; done; done; test -z "$(grep -rnE '#[0-9a-fA-F]{3,8}|rgba?\(' src --include='*.ts' --include='*.tsx' | grep -v src/theme/index.ts)" && test "$(grep -rlE '^[^*/]*StyleSheet\.create' src --include='*.ts' --include='*.tsx' | grep -v '\.test\.')" = src/state/ThemeContext/themedStyles.ts && ! grep -rq 'fontWeight' src --include='*.tsx' --include='styles.ts' && ! grep -rqE "from '@expo-google-fonts/[a-z0-9-]+'" src && ! grep -q 'export const colors' src/theme/index.ts && [ "$(grep -c "'#2e3460'" src/theme/index.ts)" = 2 ] && grep -q "(\['text', 'textSecondary', 'error', 'primary'\] as const)" src/theme/index.test.ts
+sources: [ai/tasks/1/implementation-log-step-1.md, ai/tasks/2/implementation-log-step-2.md, ai/tasks/20-ux/description-step-1.md, ai/tasks/20-ux/implementation-log-step-1.md, ai/tasks/20-ux/implementation-log-step-2.md, ai/tasks/20-ux/implementation-log-step-3.md, ai/tasks/20-ux/implementation-log-step-4.md, ai/tasks/20-ux/description-step-5.md, ai/tasks/20-ux/implementation-log-step-5.md, src/state/bands/index.test.ts, src/theme/index.test.ts, ai/tasks/35-testflight-staging/implementation-log-step-2.md, ai/tasks/36-ai-chat/implementation-log-step-2.md, ai/tasks/49-item-notes/implementation-log-step-2.md, 3a4d8dc]
+last_verified: 2026-11-29
+verify: for k in $(sed -n '/^export type Palette = {/,/^};/p' src/theme/types.ts | grep -oE '^  [a-zA-Z]+:' | tr -d ' :'); do grep -rqE "colors\.$k\b" src --include='*.ts' --include='*.tsx' --exclude-dir=theme --exclude='*.test.*' || exit 1; done; for g in fonts spacing radius; do for k in $(sed -n "/^export const $g = {/,/^};/p" src/theme/index.ts | grep -oE '^  [a-zA-Z]+:' | tr -d ' :'); do grep -rqE "$g\.$k\b" src --include='*.ts' --include='*.tsx' --exclude-dir=theme --exclude='*.test.*' || exit 1; done; done; test -z "$(grep -rnE '#[0-9a-fA-F]{3,8}|rgba?\(' src --include='*.ts' --include='*.tsx' | grep -v src/theme/index.ts)" && test "$(grep -rlE '^[^*/]*StyleSheet\.create' src --include='*.ts' --include='*.tsx' | grep -v '\.test\.')" = src/state/ThemeContext/themedStyles.ts && ! grep -rq 'fontWeight' src --include='*.tsx' --include='styles.ts' && ! grep -rqE "from '@expo-google-fonts/[a-z0-9-]+'" src && ! grep -q 'export const colors' src/theme/index.ts && [ "$(grep -c "'#2e3460'" src/theme/index.ts)" = 2 ] && grep -q "(\['text', 'textSecondary', 'error', 'primary'\] as const)" src/theme/index.test.ts && grep -q 'ink={band.ink}' src/components/ItemRow/index.tsx && ! grep -q 'colors\.' src/components/ItemRow/ItemNote/styles.ts
 related: [queries-go-through-a11y-labels, theme-reaches-native-surfaces, recycled-text-input-keeps-letter-spacing, phone-is-the-product, theme-provider-suites-fake-the-clock, supabase-target-picked-at-runtime]
 indexed: false
 ---
@@ -58,6 +58,13 @@ surface, below AA. Hints and field labels use `textSecondary`, sampled from the 
 `surface`, the banner, `cardFill` composited over the sky and bands 0–2, `fieldFill`, the segmented
 track — plus `onPrimary`/`onError` on their fills. A new surface goes into its list; a new body-text
 ink goes into its inks.
+
+**No dimmed colour is readable on every band.** `bandAt` picks `text` or `onPrimary` per band, and
+the weakest bands clear AA only just: Day band 2 at 5.80 and band 3 at 5.75, Night band 0 at 5.27.
+`textSecondary` fails on most bands, and the ink at 85% fails on Day band 2 (4.38) and Night band 0
+(4.33). So secondary text on a band — an item's note (`ItemNote`, task 49) — takes the band's full
+`ink` and is quieter by size and weight, as Lists' subtitle and a done title already are. The
+`verify:` fails if the note's styles read a palette colour of their own.
 
 **By day, `primary` is the darkest band's colour.** `day.primary` and `day.bands[5]` are both
 `#2e3460`, so a `primary` fill floating over deep rows disappears: contrast 1.00 on band 5, 1.52 on

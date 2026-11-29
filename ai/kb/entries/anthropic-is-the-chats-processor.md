@@ -1,12 +1,12 @@
 ---
 id: anthropic-is-the-chats-processor
-title: Anthropic is the AI chat's processor under a DPA nobody signs, with SCCs and no EU–US DPF listing; the chat runs on `inference_geo` global, so the consent sheet says "a US company", never "in the USA" (consent version 3), and ShoppingLoop's 13+ stays open to under-18s while Anthropic's minor safeguards are an unmet production blocker
+title: Anthropic is the AI chat's processor under a DPA nobody signs, with SCCs and no EU–US DPF listing; the chat runs on `inference_geo` global, so the consent sheet, both privacy pages and Support say "a US company", never "in the USA", and ShoppingLoop's 13+ stays open to under-18s while Anthropic's minor safeguards are an unmet production blocker
 type: decision
 status: current
 tags: [chat, anthropic, privacy, gdpr, minors, consent, site]
-sources: [ai/tasks/36-ai-chat/implementation-log-step-8.md, supabase/functions/chat/adapters/anthropic.ts, src/components/ConsentSheet/index.tsx, src/state/ChatContext/constants.ts]
-last_verified: 2026-11-24
-verify: ! grep -rq inference_geo supabase/functions/chat && grep -q 'to Anthropic, a US company\. It also sends' src/components/ConsentSheet/index.tsx && ! grep -q 'in the USA' src/components/ConsentSheet/index.tsx && grep -q 'CONSENT_VERSION = 3' src/state/ChatContext/constants.ts && grep -q 'Anthropic stores' site/free/privacy.md && tr '\n' ' ' < site/free/privacy.md | grep -q 'to Anthropic, a US company\. It also sends list names, item titles, and people.s names and email addresses, including what other members typed, but only when it must read them to answer you\.'
+sources: [ai/tasks/36-ai-chat/implementation-log-step-8.md, supabase/functions/chat/adapters/anthropic.ts, src/components/ConsentSheet/index.tsx, src/state/ChatContext/constants.ts, ai/tasks/49-item-notes/implementation-log-step-4.md, 1ee08eb, ai/tasks/49-item-notes/implementation-log-step-5.md, f993586]
+last_verified: 2026-11-29
+verify: ! grep -rq inference_geo supabase/functions/chat && ! grep -q 'in the USA' src/components/ConsentSheet/index.tsx && grep -q 'CONSENT_VERSION = 4' src/state/ChatContext/constants.ts && grep -q 'Anthropic stores' site/free/privacy.md && s=$(grep -o "It always sends your messages to Anthropic, a US company\. It also sends list names, item titles and notes, [^\"]*" src/components/ConsentSheet/index.tsx) && tr '\n' ' ' < site/free/privacy.md | grep -qF "$s" && tr '\n' ' ' < site/free/support.md | grep -qF "${s#*company. }" && tr '\n' ' ' < site/free/pl/privacy.md | grep -q 'do Anthropic, amerykańskiej firmy\. Wysyła też nazwy list, nazwy pozycji i ich notatki oraz imiona'
 related: [chat-runs-as-the-caller-conversation-on-the-device, site-pages-markdown-conventions, scope-boundaries]
 indexed: false
 ---
@@ -39,10 +39,12 @@ so the chat runs **global**. Owner decision 2026-11-24, "Describe 'global'": the
 Anthropic stores the data in the USA and its models may run in other countries. **So the consent
 sheet's line 2 ([ConsentSheet](../../../src/components/ConsentSheet/index.tsx)) says "to Anthropic, a
 US company", not step 7c's "to Anthropic, in the USA", which over-claimed** (owner, 2026-11-24:
-"fix it"). The rewording made `CONSENT_VERSION` 3, so every account that agreed to version 1 or 2 is
-asked again; it landed before step 9 translated the line. The English privacy page repeats line 2
-word for word and the Polish one translates it, as the sheet's comment requires: **reword the sheet
-and both pages together.** Pinning
+"fix it"). The rewording made `CONSENT_VERSION` 3; task 49 step 4 made it 4 by adding "item titles
+and notes" (owner's answer "3. Yes", 2026-11-27), so everyone who accepted 3 is asked again. The
+English privacy page repeats line 2 word for word and the Polish one translates it, as the sheet's
+comment requires; Support's "What does it send, and to whom?" is a third copy, its second sentence
+word for word (its first says "which runs its AI models"). **Reword the sheet, both privacy pages
+and Support together, and bump the version.** Pinning
 `inference_geo: "us"` would make "in the USA" true again, at 1.1× the token price, and would need the
 sheet and the pages reworded once more.
 

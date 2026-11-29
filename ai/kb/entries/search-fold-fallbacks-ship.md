@@ -5,7 +5,7 @@ type: constraint
 status: current
 tags: [search, sort, hermes, android, intl]
 sources: [ai/tasks/24-search-and-sort/implementation-log-step-3.md, src/state/arrange/index.ts, src/state/arrange/index.test.ts]
-last_verified: 2026-11-06
+last_verified: 2026-11-29
 verify: grep -qF "'é'.normalize('NFD').length === 2" src/state/arrange/index.ts && grep -qF ": (text) => foldByTable(text).replace(MARKS, '').toLowerCase();" src/state/arrange/index.ts && grep -qF "if (intl.compare('Item 2', 'Item 10') >= 0 || intl.compare('a', 'Á') !== 0) return null;" src/state/arrange/index.ts && grep -qF 'const compareText: (a: string, b: string) => number = collator() ?? compareFolded;' src/state/arrange/index.ts && grep -qF 'for (let code = 0xc0; code <= 0x17f; code++)' src/state/arrange/index.test.ts
 related: [metro-inspector-reads-live-app-state, phone-is-the-product, native-build-toolchain]
 indexed: false

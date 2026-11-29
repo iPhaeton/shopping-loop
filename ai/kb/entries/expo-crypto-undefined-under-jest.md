@@ -4,9 +4,9 @@ title: expo-crypto's randomUUID() returns undefined under jest instead of throwi
 type: gotcha
 status: current
 tags: [testing, jest, expo, ids]
-sources: [ai/tasks/3/implementation-log-step-1.md, ai/tasks/4-offline-support/implementation-log-step-1.md, ai/tasks/5-supabase-cloud/implementation-log-step-1.md, ai/tasks/13-google-sign-in/implementation-log-step-2.md, ai/tasks/20-ux/implementation-log-step-3.md, ai/tasks/21-expo-sdk-57/implementation-log-step-1.md, ai/tasks/20-ux/implementation-log-step-5.md, jest.setup.ts, src/lib/ids.ts]
-last_verified: 2026-10-26
-verify: grep -q "jest.mock('expo-crypto'" jest.setup.ts && grep -q "jest.mock('@react-native-async-storage/async-storage'" jest.setup.ts && grep -q "jest.mock('react-native-safe-area-context'" jest.setup.ts && grep -q '"<rootDir>/jest.setup.ts"' package.json && grep -q 'digestStringAsync' jest.setup.ts && ! grep -q 'expo-apple-authentication' jest.setup.ts && ! grep -q 'expo-device' jest.setup.ts && grep -q "jest.mock('expo-device'" src/lib/supabaseTarget/index.test.ts && ! grep -qE 'react-native-svg|expo-blur' jest.setup.ts
+sources: [ai/tasks/3/implementation-log-step-1.md, ai/tasks/4-offline-support/implementation-log-step-1.md, ai/tasks/5-supabase-cloud/implementation-log-step-1.md, ai/tasks/13-google-sign-in/implementation-log-step-2.md, ai/tasks/20-ux/implementation-log-step-3.md, ai/tasks/21-expo-sdk-57/implementation-log-step-1.md, ai/tasks/20-ux/implementation-log-step-5.md, jest.setup.ts, src/lib/ids.ts, a7e51fe]
+last_verified: 2026-11-29
+verify: grep -q "jest.mock('expo-crypto'" jest.setup.ts && grep -q "jest.mock('expo-speech-recognition'" jest.setup.ts && grep -q "jest.mock('@react-native-async-storage/async-storage'" jest.setup.ts && grep -q "jest.mock('react-native-safe-area-context'" jest.setup.ts && grep -q '"<rootDir>/jest.setup.ts"' package.json && grep -q 'digestStringAsync' jest.setup.ts && ! grep -q 'expo-apple-authentication' jest.setup.ts && ! grep -q 'expo-device' jest.setup.ts && grep -q "jest.mock('expo-device'" src/lib/supabaseTarget/index.test.ts && ! grep -qE 'react-native-svg|expo-blur' jest.setup.ts
 related: [ids-minted-outside-reducer, writes-retry-from-an-outbox, list-cache-holds-acknowledged-rows, supabase-target-picked-at-runtime]
 indexed: false
 ---
@@ -69,6 +69,13 @@ suite passes rendering real `<Svg>` trees. Task 20 step 5's `expo-blur` needed n
 four screen suites render its `BlurView` through `Card`. The file's Lingui setup — the `en`
 catalog activated, `@lingui/react` given a provider-less fallback — is not a native mock and not
 this entry's subject.
+
+**`expo-speech-recognition` (task 46) is in `jest.setup.ts` although a suite steers it.** jest-expo
+leaves it unmocked, so every suite that renders Chat failed to load it; the global mock makes
+recognition unavailable, so Chat draws no Microphone. Its members are `jest.fn`s, which
+`src/lib/voiceInput`'s suite re-points per test, and Chat's suite mocks `voiceInput` instead. So a
+module every suite must load goes in `jest.setup.ts` even when one suite steers it — through
+`jest.fn`s, not a plain constant like `Device.isDevice`.
 
 **What to do:** keep [src/lib/ids.ts](../../../src/lib/ids.ts) as the single call site of
 `randomUUID`, so this stays a one-line problem. A further native module used in code under test needs

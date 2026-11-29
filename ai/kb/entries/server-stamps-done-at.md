@@ -4,9 +4,9 @@ title: The database stamps done_at — the client sends a boolean and holds no u
 type: decision
 status: current
 tags: [supabase, postgres, persistence, state, security]
-sources: [ai/tasks/3/implementation-log-step-1.md, ai/tasks/7-list-sharing/implementation-log-step-1.md, ai/tasks/7-list-sharing/implementation-log-step-2.md, ai/tasks/9-deletion/implementation-log-step-1.md, ai/tasks/10-rename-item/implementation-log-step-1.md, ai/tasks/15-session-revocation/implementation-log-step-1.md, ai/tasks/15-session-revocation/implementation-log-step-2.md, ai/tasks/18-share-by-name/implementation-log-step-1.md, supabase/migrations/20260910000000_deletion.sql, supabase/migrations/20260911000000_rename_item.sql, supabase/migrations/20260920000000_session_revocation.sql, src/lib/listsApi/index.ts, src/state/ListsContext/index.tsx]
-last_verified: 2026-11-06
-verify: grep -q "rpc('set_item_done'" src/lib/listsApi/index.ts && D="$(grep -rl 'function public.set_item_done' supabase/migrations | sort | tail -1)" && grep -q 'done_at = case when p_done then now() else null end' "$D" && grep -A6 'function public.set_item_done' "$D" | grep -q 'returns public.write_outcome' && grep -A50 'function public.set_item_done' "$D" | grep -q "raise exception using errcode = '42501'" && grep -q '^revoke update on public.items from anon, authenticated;' supabase/migrations/20260831000000_lists.sql && ! grep -rqE '^grant update[^;]*on public\.items' supabase/migrations && grep -q "rpc('rename_item'" src/lib/listsApi/index.ts && ! grep -qE "from\('items'\)[^;]*\.update\(" src/lib/listsApi/index.ts
+sources: [ai/tasks/3/implementation-log-step-1.md, ai/tasks/7-list-sharing/implementation-log-step-1.md, ai/tasks/7-list-sharing/implementation-log-step-2.md, ai/tasks/9-deletion/implementation-log-step-1.md, ai/tasks/10-rename-item/implementation-log-step-1.md, ai/tasks/15-session-revocation/implementation-log-step-1.md, ai/tasks/15-session-revocation/implementation-log-step-2.md, ai/tasks/18-share-by-name/implementation-log-step-1.md, supabase/migrations/20260910000000_deletion.sql, supabase/migrations/20260911000000_rename_item.sql, supabase/migrations/20260920000000_session_revocation.sql, src/lib/listsApi/index.ts, src/state/ListsContext/index.tsx, ai/tasks/49-item-notes/implementation-log-step-1.md, b887008, supabase/migrations/20261127000000_item_notes.sql, 9d6adb2]
+last_verified: 2026-11-29
+verify: grep -q "rpc('set_item_done'" src/lib/listsApi/index.ts && D="$(grep -rl 'function public.set_item_done' supabase/migrations | sort | tail -1)" && grep -q 'done_at = case when p_done then now() else null end' "$D" && grep -A6 'function public.set_item_done' "$D" | grep -q 'returns public.write_outcome' && grep -A50 'function public.set_item_done' "$D" | grep -q "raise exception using errcode = '42501'" && grep -q '^revoke update on public.items from anon, authenticated;' supabase/migrations/20260831000000_lists.sql && ! grep -rqE '^grant update[^;]*on public\.items' supabase/migrations && grep -q "rpc('rename_item'" src/lib/listsApi/index.ts && ! grep -qE "from\('items'\)[^;]*\.update\(" src/lib/listsApi/index.ts && grep -q "rpc('set_item_note'" src/lib/listsApi/index.ts && N="$(grep -rl 'function public.set_item_note' supabase/migrations | sort | tail -1)" && grep -A6 'function public.set_item_note' "$N" | grep -q 'returns public.write_outcome' && grep -A6 'function public.set_item_note' "$N" | grep -q 'security definer' && grep -A50 'function public.set_item_note' "$N" | grep -q "raise exception using errcode = '42501', message = 'not allowed to change this item'"
 related: [writes-retry-from-an-outbox, list-data-scoped-by-rls, supabase-default-grants-defeat-revokes, refused-writes-return-zero-rows, ids-minted-outside-reducer, first-fetch-replaces-list-state, writes-can-land-on-a-tombstone, deletion-is-a-tombstone, session-still-valid-guards-writes, session-revoked-write-redirects]
 indexed: false
 ---
@@ -89,7 +89,7 @@ repeats the authorization test in its body. **That predicate is a role test now*
 the client too: step 10's `rename_item` ([migration](../../../supabase/migrations/20260911000000_rename_item.sql))
 is its own definer function rather than a re-granted `title` column — unlike `lists`, where step 7
 did re-grant a single column — and it repeats the same `role >= 'writer'` predicate, so two function
-bodies now move with that policy. See [supabase-default-grants-defeat-revokes](supabase-default-grants-defeat-revokes.md)
+bodies now move with that policy (three since task 49's `set_item_note`). See [supabase-default-grants-defeat-revokes](supabase-default-grants-defeat-revokes.md)
 for why neither could be dodged, and [list-data-scoped-by-rls](list-data-scoped-by-rls.md) for the
 whole authorization picture.
 
@@ -107,13 +107,12 @@ PostgREST resolves an RPC by argument name, so a typo comes back as "function no
 than as a bad argument. `rename_item` is the worked example — `set_item_done` with `title` for
 `done_at`, three-way split in the same order, **copied rather than factored into a shared helper**:
 migrations are append-only, so each function has to read on its own in the file that defines it.
-Do not "tidy" the duplication into a helper.
+Do not "tidy" the duplication into a helper. Task 49's `set_item_note` is the second copy:
+`rename_item`'s body with `set note = p_note`, the zero-row split in the same order.
 
-The `verify:` command resolves the newest migration defining `set_item_done` and asserts against
-*that*, which is the part the previous version got wrong: it named step 7's file, kept passing
-against a definition the database no longer had, and went green over prose that had stopped being
-true. It checks that the client calls the RPC, that the live definition stamps the time with `now()`,
-that it returns `public.write_outcome`, that it still raises `42501` somewhere in its body, that the
-update grant is still revoked and no later migration re-granted any column of `items` (anchored to
-the line start, because the rename migration's *comment* names the grant it refused to make), that
-`rename_item` is called as an RPC, and that `listsApi` has not grown a direct update of `items`.
+The `verify:` resolves the newest migration defining `set_item_done` (an earlier one named step 7's
+file and went green over a definition the database no longer had) and checks that it stamps `now()`,
+returns `public.write_outcome` and raises `42501`; that the update grant is revoked and never
+re-granted (anchored to the line start, because the rename migration's *comment* names the grant);
+that `rename_item` and `set_item_note` are RPCs, the latter a definer returning `write_outcome` that
+raises on refusal; and that `listsApi` has no direct update of `items`.

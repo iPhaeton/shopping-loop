@@ -4,9 +4,9 @@ title: Revoking a privilege under Supabase's default grants — column-level rev
 type: gotcha
 status: current
 tags: [supabase, postgres, migrations, security, grants]
-sources: [ai/tasks/3/implementation-log-step-1.md, ai/tasks/7-list-sharing/implementation-log-step-1.md, ai/tasks/9-deletion/implementation-log-step-1.md, supabase/migrations/20260831000000_lists.sql, supabase/migrations/20260907000000_list_sharing.sql, supabase/migrations/20260910000000_deletion.sql]
-last_verified: 2026-09-10
-verify: ! grep -rn 'revoke execute' supabase/migrations | grep -qv 'from public, anon' && ! grep -rqE 'revoke +(update|select|insert) *\(' supabase/migrations && grep -q '^revoke update on public.lists from anon, authenticated;' supabase/migrations/20260907000000_list_sharing.sql && grep -q '^grant update (name) on public.lists to authenticated;' supabase/migrations/20260907000000_list_sharing.sql && grep -q '^revoke execute on function public.purge_deleted(interval) from public, anon, authenticated;' supabase/migrations/20260910000000_deletion.sql
+sources: [ai/tasks/3/implementation-log-step-1.md, ai/tasks/7-list-sharing/implementation-log-step-1.md, ai/tasks/9-deletion/implementation-log-step-1.md, supabase/migrations/20260831000000_lists.sql, supabase/migrations/20260907000000_list_sharing.sql, supabase/migrations/20260910000000_deletion.sql, ai/tasks/49-item-notes/implementation-log-step-1.md, b887008, supabase/migrations/20261127000000_item_notes.sql]
+last_verified: 2026-11-29
+verify: ! grep -rn 'revoke execute' supabase/migrations | grep -qv 'from public, anon' && ! grep -rqE 'revoke +(update|select|insert) *\(' supabase/migrations && grep -q '^revoke update on public.lists from anon, authenticated;' supabase/migrations/20260907000000_list_sharing.sql && grep -q '^grant update (name) on public.lists to authenticated;' supabase/migrations/20260907000000_list_sharing.sql && grep -q '^revoke execute on function public.purge_deleted(interval) from public, anon, authenticated;' supabase/migrations/20260910000000_deletion.sql && grep -qx 'revoke execute on function public.find_items_by_note(text, uuid, timestamptz, uuid, integer) from public, anon;' supabase/migrations/20261127000000_item_notes.sql
 related: [server-stamps-done-at, list-data-scoped-by-rls, select-policy-gates-update-and-delete, deletion-is-a-tombstone, supabase-local-stack]
 indexed: false
 ---
@@ -44,7 +44,10 @@ away costs the schedule nothing ([deletion-is-a-tombstone](deletion-is-a-tombsto
 below therefore requires `from public, anon` as a *prefix* rather than the whole tail — and note the
 trap it leaves, which cost the previous phrasing: `grep -rn 'revoke execute'` sweeps **comments as
 well as statements**, so writing the words "revoke execute" in a migration's prose is enough to fail
-the audit for a rule that was never broken.
+the audit for a rule that was never broken. **And each `revoke` (and its `grant`) sits on one line**,
+however long: the check reads every `revoke execute` line alone, so one that wraps `from public,
+anon` onto the next line fails it. Task 49's `find_items_by_note` revoke, past 100 characters, was
+first written wrapped and failed `kb:audit` after it had been applied locally.
 
 **But do not revoke a function a *policy* calls.** `my_memberships()` deliberately keeps the default
 grants: it is `security invoker`, returns only the caller's own rows, and is evaluated inside the
@@ -67,6 +70,6 @@ chain is why [server-stamps-done-at](server-stamps-done-at.md) looks the way it 
 it again the next time a column is taken away from clients.
 
 The `verify:` command asserts this repo's migrations still obey all of it: **every** `revoke execute`
-names `anon` alongside `public` (a new function revoked `from public` alone fails it), no
+names `anon` alongside `public` on its own line (a new function revoked `from public` alone fails it), no
 column-level revoke has been added anywhere, the `lists` pair — table revoke plus single-column
 grant — is intact, and `purge_deleted` is still out of `authenticated`'s reach.

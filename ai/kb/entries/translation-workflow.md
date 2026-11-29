@@ -4,10 +4,10 @@ title: Translations — extract, translate only the empty `msgstr`s and only on 
 type: convention
 status: current
 tags: [i18n, lingui, translation, tooling, cost]
-sources: [ai/tasks/29-languages/implementation-log-step-1.md, ai/tasks/29-languages/implementation-log-step-4.md, ai/tasks/29-languages/implementation-log-step-5.md, ai/tasks/29-languages/implementation-log-step-6.md, 3a8145b, 1564530, 14bb94b, 7a05a9d, 42ed80b, d151e7f, 1b1ded3, ai/tasks/29-languages/implementation-log-step-7.md, 43e5195, ai/tasks/32-in-app-links/implementation-log-step-1.md, ai/tasks/47-invite-by-email/implementation-log-step-3.md, ai/tasks/47-invite-by-email/implementation-log-step-4.md, ai/tasks/47-invite-by-email/implementation-log-step-5.md, ai/tasks/36-ai-chat/implementation-log-step-9.md, ai/tasks/46-chat-voice-input/implementation-log-step-3.md]
-last_verified: 2026-11-25
+sources: [ai/tasks/29-languages/implementation-log-step-1.md, ai/tasks/29-languages/implementation-log-step-4.md, ai/tasks/29-languages/implementation-log-step-5.md, ai/tasks/29-languages/implementation-log-step-6.md, 3a8145b, 1564530, 14bb94b, 7a05a9d, 42ed80b, d151e7f, 1b1ded3, ai/tasks/29-languages/implementation-log-step-7.md, 43e5195, ai/tasks/32-in-app-links/implementation-log-step-1.md, ai/tasks/47-invite-by-email/implementation-log-step-3.md, ai/tasks/47-invite-by-email/implementation-log-step-4.md, ai/tasks/47-invite-by-email/implementation-log-step-5.md, ai/tasks/36-ai-chat/implementation-log-step-9.md, ai/tasks/46-chat-voice-input/implementation-log-step-3.md, ai/tasks/49-item-notes/implementation-log-step-3.md, 9d6adb2]
+last_verified: 2026-11-29
 indexed: false
-verify: grep -q '"i18n:check": "node scripts/i18n-check.mjs && node scripts/build-email.mjs --check && node scripts/build-native-locales.mjs --check"' package.json && grep -q "fail('sr-Latn is generated from sr-Cyrl" scripts/translate.mjs && grep -q "'dry-run': { type: 'boolean'" scripts/translate.mjs && grep -q "phase('review: back-translation')" scripts/translate.mjs && grep -q 'with --review: review only these messages' scripts/translate.mjs && awk '/^if \(args\[.dry-run.\]\)/{d=NR} /^} else if \(args.review\)/{r=NR} END{exit !(d && r==d+2)}' scripts/translate.mjs && grep -q 'You translate the two emails ShoppingLoop sends' scripts/translate/prompts.mjs && grep -q '{name} is the inviter.s name as they typed it, inserted in the nominative' scripts/translate/prompts.mjs && grep -q 'supabase/templates/locales/\*/messages.ts' .gitignore && node -e "const g=require('./src/locales/glossary.json'); process.exit(g.cs.address.startsWith('formal') && g.hu.address.startsWith('informal') && g.ru.address.includes('Вы') && g.de.terms.writer==='Autor' && Object.keys(g.de.terms).length===16 ? 0 : 1)" && grep -q 'NMVMEI\\":\[\\"Активные\\"\]' src/locales/ru/messages.ts && grep -q 'LtI9AS\\":\[\\"Уладальнік\\"\]' src/locales/be/messages.ts && grep -q '6YtxFj\\":\[\\"Imię\\"\]' src/locales/pl/messages.ts && grep -q 'm1pcIJ\\":\[\\"To imię jest już zajęte.\\"\]' src/locales/pl/messages.ts && grep -q 'PSGjEt\\":\[\\"Regulamin\\"\]' src/locales/pl/messages.ts && grep -q 'XYLcNv\\":\[\\"Pomoc\\"\]' src/locales/pl/messages.ts && grep -q 'bbgp4U\\":\[\\"Imię lub e-mail\\"\]' src/locales/pl/messages.ts && grep -q '5pr7J4\\":\[\\"[^"]*wyszukaj ją po imieniu.\\"\]' src/locales/pl/messages.ts
+verify: grep -q '"i18n:check": "node scripts/i18n-check.mjs && node scripts/build-email.mjs --check && node scripts/build-native-locales.mjs --check"' package.json && grep -q "fail('sr-Latn is generated from sr-Cyrl" scripts/translate.mjs && grep -q "'dry-run': { type: 'boolean'" scripts/translate.mjs && grep -q "phase('review: back-translation')" scripts/translate.mjs && grep -q 'with --review: review only these messages' scripts/translate.mjs && awk '/^if \(args\[.dry-run.\]\)/{d=NR} /^} else if \(args.review\)/{r=NR} END{exit !(d && r==d+2)}' scripts/translate.mjs && grep -q 'You translate the two emails ShoppingLoop sends' scripts/translate/prompts.mjs && grep -q '{name} is the inviter.s name as they typed it, inserted in the nominative' scripts/translate/prompts.mjs && grep -q 'supabase/templates/locales/\*/messages.ts' .gitignore && node -e "const g=require('./src/locales/glossary.json'); process.exit(g.cs.address.startsWith('formal') && g.hu.address.startsWith('informal') && g.ru.address.includes('Вы') && g.de.terms.writer==='Autor' && Object.keys(g.de.terms).length===16 ? 0 : 1)" && grep -q 'NMVMEI\\":\[\\"Активные\\"\]' src/locales/ru/messages.ts && grep -q 'LtI9AS\\":\[\\"Уладальнік\\"\]' src/locales/be/messages.ts && grep -q '6YtxFj\\":\[\\"Imię\\"\]' src/locales/pl/messages.ts && grep -q 'm1pcIJ\\":\[\\"To imię jest już zajęte.\\"\]' src/locales/pl/messages.ts && grep -q 'PSGjEt\\":\[\\"Regulamin\\"\]' src/locales/pl/messages.ts && grep -q 'XYLcNv\\":\[\\"Pomoc\\"\]' src/locales/pl/messages.ts && grep -q 'bbgp4U\\":\[\\"Imię lub e-mail\\"\]' src/locales/pl/messages.ts && grep -q '5pr7J4\\":\[\\"[^"]*wyszukaj ją po imieniu.\\"\]' src/locales/pl/messages.ts && ! grep -q strict scripts/i18n-check.mjs
 related: [lingui-message-conventions, ios-permission-alerts-are-translated-by-a-generator, otp-email-templates-carry-the-code]
 ---
 
@@ -27,7 +27,9 @@ translates well: [lingui-message-conventions](lingui-message-conventions.md).
    (`scripts/i18n-check.mjs && scripts/build-email.mjs --check && scripts/build-native-locales.mjs --check`) checks all three halves. The third is the iOS permission-alert texts, which are two app-catalog messages the translate run does not carry onward: [ios-permission-alerts-are-translated-by-a-generator](ios-permission-alerts-are-translated-by-a-generator.md).
 
 **`i18n:check` is the only guard against raw ICU on screen**, together with the smoke test. Lingui's
-runtime `compileMessage` **swallows** parse errors and shows the message's raw source.
+runtime `compileMessage` **swallows** parse errors and shows the message's raw source. **It does not
+check that anything is translated**: it passed with 5 empty `msgstr`s (task 49 step 3), since it
+checks only that the catalogs are extracted and compiled. Only `i18n:extract`'s `Missing` column shows that.
 
 ## Money and credentials
 
@@ -91,11 +93,9 @@ forced in that run**, so group the commands by note.
   "Wsparcie"), task 32. **A `--force` of either in `pl` undoes the edit.**
 - **Review flags left standing:** 22 in step 5 and 9 in step 4, each listed with its reason in
   [step 5's log](../../../ai/tasks/29-languages/implementation-log-step-5.md) (§ The review's flags)
-  and [step 4's](../../../ai/tasks/29-languages/implementation-log-step-4.md) (§ Kept). Examples:
-  - the "Yes, …" confirm buttons drop "everywhere", "Yes" or "my account";
-  - the To Do sort labels name the group that is shown first;
-  - it/sk "You joined" are `Accettato`/`Prijatá`, because the literal forms are a gendered past
-    tense.
+  and [step 4's](../../../ai/tasks/29-languages/implementation-log-step-4.md) (§ Kept), e.g. the
+  "Yes, …" confirm buttons drop "everywhere", "Yes" or "my account"; the To Do sort labels name the
+  group shown first; it/sk "You joined" are `Accettato`/`Prijatá`, the literal forms being gendered.
 
 ## The email catalog
 

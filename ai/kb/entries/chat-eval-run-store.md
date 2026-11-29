@@ -4,9 +4,9 @@ title: The chat eval keeps every graded run in `evals/chat/runs/*.jsonl`, and a 
 type: constraint
 status: current
 tags: [chat, eval]
-sources: [ai/tasks/41-chat-eval-store/description-step-5.md, ai/tasks/41-chat-eval-store/description-step-4.md, ai/tasks/41-chat-eval-store/description-step-3.md, docs/chat-eval.md, scripts/chat-eval/history.mjs, ai/tasks/41-chat-eval-store/description-step-1.md, ai/tasks/41-chat-eval-store/description-step-2.md, ai/suggestions/chat-eval-comparable-runs.md]
-last_verified: 2026-11-19
-verify: grep -q 'export function recordsOn' scripts/chat-eval/report.mjs && grep -q 'recordsOn(' scripts/chat-eval/compare.mjs && grep -q 'export function fisher' scripts/chat-eval/stats.mjs && grep -q 'code = null' scripts/chat-eval/report.mjs && grep -q 'export function codeHashOf' scripts/chat-eval/store.mjs && grep -q 'codeHashOf' scripts/chat-eval/history.mjs && grep -q 'export function reportOf' scripts/chat-eval/report.mjs && grep -q 'export function versionOf' scripts/chat-eval/store.mjs && grep -q 'export function caseHash' scripts/chat-eval/store.mjs && grep -q 'export function regradeMismatch' scripts/chat-eval/store.mjs && grep -q 'export function regradedRecord' scripts/chat-eval/store.mjs && grep -q 'regradedRecord(' scripts/chat-eval/report.mjs
+sources: [ai/tasks/41-chat-eval-store/description-step-5.md, ai/tasks/41-chat-eval-store/description-step-4.md, ai/tasks/41-chat-eval-store/description-step-3.md, docs/chat-eval.md, scripts/chat-eval/history.mjs, ai/tasks/41-chat-eval-store/description-step-1.md, ai/tasks/41-chat-eval-store/description-step-2.md, ai/suggestions/chat-eval-comparable-runs.md, ai/tasks/49-item-notes/implementation-log-step-4.md, 8fc17e2]
+last_verified: 2026-11-29
+verify: grep -q 'export function recordsOn' scripts/chat-eval/report.mjs && grep -q 'recordsOn(' scripts/chat-eval/compare.mjs && grep -q 'export function fisher' scripts/chat-eval/stats.mjs && grep -q 'code = null' scripts/chat-eval/report.mjs && grep -q 'export function codeHashOf' scripts/chat-eval/store.mjs && grep -q 'codeHashOf' scripts/chat-eval/history.mjs && grep -q 'export function reportOf' scripts/chat-eval/report.mjs && grep -q 'export function versionOf' scripts/chat-eval/store.mjs && grep -q 'export function caseHash' scripts/chat-eval/store.mjs && grep -q 'export function regradeMismatch' scripts/chat-eval/store.mjs && grep -q 'export function regradedRecord' scripts/chat-eval/store.mjs && grep -q 'regradedRecord(' scripts/chat-eval/report.mjs && grep -q '^    hash.update(content);$' scripts/chat-eval/store.mjs
 related: [chat-eval-is-the-owners-paid-run]
 indexed: false
 ---
@@ -37,7 +37,9 @@ Task 41 (2026-11-14). The folder and what stayed in the old one are in
   `supabase_migrations.schema_migrations` plus hash), `settings` (raw CHAT_PROVIDER, CHAT_MODEL,
   CHAT_QUARANTINED_MODEL, CHAT_EFFORT, CHAT_MAX_CALLS_PER_TURN, CHAT_MAX_CONTEXT_TOKENS; null when
   unset, never a key), and `key`, a hash of those four. No git commit is recorded (owner: every
-  commit would change it). `--label <text>` is stored but not part of the version.
+  commit would change it). `--label <text>` is stored but not part of the version. **The code hash
+  takes the raw file, so a comment-only edit is a new version**: task 49 step 4's tell run
+  (`41d1a75defbd93b2`) and full run (`8942ea463fbb51c9`) ran one prompt and were reported apart.
 - **`caseHash` covers** lang, context, turns, setup (each step's `fake` dropped), `decide` and
   `expect.cards`, and no other part of `expect` and no fake script. `expect.cards` is in because
   `decisionFor` confirms only the cards a case expects and cancels the rest, which changes what the

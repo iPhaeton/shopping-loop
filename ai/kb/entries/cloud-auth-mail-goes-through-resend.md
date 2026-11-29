@@ -4,9 +4,9 @@ title: Cloud auth mail (staging and production) leaves through Resend from no-re
 type: environment
 status: current
 tags: [supabase, auth, email, resend, deployment, cloud]
-sources: [ai/tasks/6-custom-smtp/plan-step-1.md, ai/tasks/6-custom-smtp/implementation-log-step-1.md, ai/tasks/6-custom-smtp/implementation-log-step-2.md, supabase/config.toml, .env.example, ai/tasks/13-google-sign-in/implementation-log-step-1.md, ai/tasks/26-apple-sign-in/implementation-log-step-2.md, b15d384, ai/tasks/27-sign-in-email/implementation-log-step-1.md, ai/tasks/35-testflight-staging/implementation-log-step-1.md]
-last_verified: 2026-10-30
-verify: grep -q '^admin_email = "no-reply@mail.shopping-loop.com"$' supabase/config.toml && for b in production staging; do s=$(awk -v h="[remotes.$b.auth.email.smtp]" '$0==h{f=1;next} /^\[/{f=0} f' supabase/config.toml); echo "$s" | grep -q '^enabled = true$' && echo "$s" | grep -q '^host = "smtp.resend.com"$' && echo "$s" | grep -q '^pass = "env(RESEND_API_KEY)"' && echo "$s" | grep -q '^admin_email = "no-reply@mail.shopping-loop.com"$' || exit 1; done && ! grep -q 'resend\.dev' supabase/config.toml && ! grep -q '^RESEND_API_KEY=' .env.example && grep -qx '.env' .gitignore
+sources: [ai/tasks/6-custom-smtp/plan-step-1.md, ai/tasks/6-custom-smtp/implementation-log-step-1.md, ai/tasks/6-custom-smtp/implementation-log-step-2.md, supabase/config.toml, .env.example, ai/tasks/13-google-sign-in/implementation-log-step-1.md, ai/tasks/26-apple-sign-in/implementation-log-step-2.md, b15d384, ai/tasks/27-sign-in-email/implementation-log-step-1.md, ai/tasks/35-testflight-staging/implementation-log-step-1.md, supabase/functions/invite-by-email/constants.ts, 34eda97]
+last_verified: 2026-11-29
+verify: grep -q '^admin_email = "no-reply@mail.shopping-loop.com"$' supabase/config.toml && for b in production staging; do s=$(awk -v h="[remotes.$b.auth.email.smtp]" '$0==h{f=1;next} /^\[/{f=0} f' supabase/config.toml); echo "$s" | grep -q '^enabled = true$' && echo "$s" | grep -q '^host = "smtp.resend.com"$' && echo "$s" | grep -q '^pass = "env(RESEND_API_KEY)"' && echo "$s" | grep -q '^admin_email = "no-reply@mail.shopping-loop.com"$' || exit 1; done && ! grep -q 'resend\.dev' supabase/config.toml && ! grep -q '^RESEND_API_KEY=' .env.example && grep -qx '.env' .gitignore && grep -q "^export const FROM = { name: 'ShoppingLoop', address: 'no-reply@mail.shopping-loop.com' };$" supabase/functions/invite-by-email/constants.ts
 related: [supabase-local-stack, supabase-config-push-sends-the-whole-root, otp-email-templates-carry-the-code, shoppingloop-is-the-visible-name-only, scope-boundaries, support-address-and-mail-domains]
 indexed: false
 ---
@@ -38,6 +38,10 @@ and `inbox.`, which receives and is unused
 ([support-address-and-mail-domains](support-address-and-mail-domains.md)). Neither is a From
 for auth mail. Any From outside `mail.` gets `403` from Resend,
 which GoTrue turns into a sign-in code that never arrives, for every user including the owner.
+**Task 47's invitation emails share the sender**: the `invite-by-email` function sends them from the
+same `no-reply@mail.` through Resend's API, under its own `RESEND_INVITE_API_KEY` (the free plan's
+three domains are all taken). They go to people who never asked, so a spam complaint about one
+counts against the sign-in codes' reputation too.
 
 **DNS resolving is not "verified", and nothing on this machine can read the verified state.** Phase 2
 hit `403 The mail.shopping-loop.com domain is not verified` while every record already resolved from
@@ -99,5 +103,5 @@ Gmail had been trained with "Not spam" on the old mail. If spam recurs, look at 
 reputation, not DNS or this SMTP block. Whether `mail.shopping-loop.com` is registered with Apple's
 relay is unknown to the agent; only the owner can check it.
 `email_sent = 30`/hour is Supabase's floor for custom SMTP. Resend's free plan is 100 a day, and
-support replies sent from Gmail count against the same quota. It is a burst cap, not an allowance
+support replies sent from Gmail and invitation emails count against the same quota. It is a burst cap, not an allowance
 ([supabase-config-push-sends-the-whole-root](supabase-config-push-sends-the-whole-root.md)).

@@ -6,7 +6,7 @@ status: current
 indexed: false
 tags: [supabase, edge-functions, invitations, email, privacy, security]
 sources: [ai/tasks/47-invite-by-email/implementation-log-step-3.md, ai/tasks/47-invite-by-email/implementation-log-step-5.md, supabase/functions/_shared/optOut.ts, supabase/functions/invite-email-opt-out/index.ts]
-last_verified: 2026-11-23
+last_verified: 2026-11-29
 verify: O=supabase/functions/_shared/optOut.ts && grep -q "{ name: 'HMAC', hash: 'SHA-256' }" $O && grep -q 'difference |= expected\[i\] ^ actual\[i\]' $O && ! grep -qE 'given (===|==) ' $O && F=supabase/functions/invite-email-opt-out/index.ts && grep -q "if (request.method !== 'GET' && request.method !== 'POST') {" $F && grep -q "status: 405, headers: { Allow: 'GET, POST' }" $F && grep -q "'Cache-Control': 'no-store'" $F && test "$(awk '/^\[/{s=$0} /^verify_jwt = false$/{print s}' supabase/config.toml | grep -c '^\[functions.invite-email-opt-out\]$')" = 1 && grep -q '^    if (!secret) {$' supabase/functions/invite-by-email/index.ts
 related: [invite-by-email-hides-its-send-decision, edge-functions-local-dev-loop, supabase-local-stack]
 ---

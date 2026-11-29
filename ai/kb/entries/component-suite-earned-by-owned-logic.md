@@ -4,20 +4,17 @@ title: A component gets its own test suite only once it owns real logic — ever
 type: convention
 status: current
 tags: [testing, components, architecture]
-sources: [ai/tasks/18-share-by-name/implementation-log-step-1.md, ai/tasks/20-ux/implementation-log-step-1.md, ai/tasks/20-ux/implementation-log-step-3.md, ai/tasks/20-ux/implementation-log-step-4.md, ai/tasks/20-ux/implementation-log-step-5.md, src/components/UserAutocomplete/index.tsx, src/components/UserAutocomplete/index.test.tsx, ai/tasks/24-search-and-sort/implementation-log-step-3.md, src/components/useScrollReveal.ts, ai/tasks/47-invite-by-email/implementation-log-step-4.md, src/components/Notice/index.tsx]
-last_verified: 2026-10-23
-verify: test "$(ls src/components/*/*.test.tsx 2>/dev/null | wc -l | tr -d ' ')" = 1 && test -f src/components/UserAutocomplete/index.test.tsx && grep -q 'setTimeout' src/components/UserAutocomplete/index.tsx && grep -q 'useFakeTimers' src/components/UserAutocomplete/index.test.tsx
+sources: [ai/tasks/18-share-by-name/implementation-log-step-1.md, ai/tasks/20-ux/implementation-log-step-1.md, ai/tasks/20-ux/implementation-log-step-3.md, ai/tasks/20-ux/implementation-log-step-4.md, ai/tasks/20-ux/implementation-log-step-5.md, src/components/UserAutocomplete/index.tsx, src/components/UserAutocomplete/index.test.tsx, ai/tasks/24-search-and-sort/implementation-log-step-3.md, src/components/useScrollReveal.ts, ai/tasks/47-invite-by-email/implementation-log-step-4.md, src/components/Notice/index.tsx, c0f2c87, ai/tasks/49-item-notes/implementation-log-step-3.md, 9d6adb2]
+last_verified: 2026-11-29
+verify: test "$(find src/components -name '*.test.tsx')" = src/components/UserAutocomplete/index.test.tsx && grep -q 'Shows the whole note' src/screens/ListDetailScreen/index.test.tsx && grep -q 'setTimeout' src/components/UserAutocomplete/index.tsx && grep -q 'useFakeTimers' src/components/UserAutocomplete/index.test.tsx
 related: [rntl-14-api-changes, queries-go-through-a11y-labels, supabase-client-module-boundary]
 indexed: false
 ---
 
-Every component under [src/components/](../../../src/components/) — `ItemRow`, `ListRow`,
-`RolePicker`, `SegmentedPicker`, `AddBar`, `ShowDeletedToggle`, `BlockedBanner`,
-`SyncBanner`, `EmptyState`, `ErrorBanner`; since task 20 steps 3–4 `Band`, `Horizon`, `IconButton`,
-`PillButton`, `Sky`, `Hillside` and the icons in `src/components/icons/`; and since step 5 `AuthFrame`, `Avatar`,
-`Backdrop`, `Card`, `HorizonFooter`, `Landscape`, `ScreenHeader` and `TextField`; and since task 24
-`BarSentence`, `ModeButton`, `SearchField`, `SortButtons` and `CoverageLine`; and since task 47
-`Notice` and `Avatar`'s `AddressStand` — is exercised only
+Every component under [src/components/](../../../src/components/) but one — `ItemRow` and its
+`ItemNote`/`ItemEditor` (task 49), `ListRow`, the pickers, banners and buttons, task 20's `Band`,
+`Horizon`, `Sky` and the icons, task 24's search and sort pieces, task 36's chat cards and
+`ConsentSheet`, task 47's `Notice`, task 48's `PullRefresh` — is exercised only
 through the screen that renders it; none has its own `.test.tsx`. Task 24's search and sort logic
 went the `bands.ts` way below, into `src/state/arrange/index.ts` with its own `arrange.test.ts`. [UserAutocomplete](../../../src/components/UserAutocomplete/index.tsx),
 added in step 18, is the first and only exception, and the reason is not "it's new" — it's that it owns
@@ -33,6 +30,11 @@ scroll offset), has no suite either: it was checked only on the iPhone 17e simul
 keyboard up on every form. Task 25's `useScrollReveal` (a scroll offset and frame height, no
 timer or fetch) is covered through `AccountScreen` the same way, and task 35's `StagingMarker` through
 `App.tsx`'s screens — its one decision, `onStaging()`, lives and is tested in `src/lib/supabaseTarget/index.ts`.
+
+**Task 49 tried an `ItemRow/index.test.tsx` and merged it into `ListDetailScreen`'s suite** after it
+broke this entry's audit. The row owns no timer, fetch or async state; its note's fold
+(`useItemNote`, a line count read off a hidden copy's layout) is a layout-measured flag, not async
+logic, so the note's measuring and the pencil's editor are covered through the screen.
 
 **The line is "does this component own async logic of its own," not "is it new" or "is it complex
 to render."** `RolePicker` has real branching (three roles, a `labelFor` prop, disabled state) but

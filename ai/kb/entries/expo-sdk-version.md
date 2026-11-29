@@ -5,8 +5,8 @@ type: reference
 status: current
 tags: [expo, versions, docs, react-native-screens, hermes]
 sources: [ai/tasks/21-expo-sdk-57/implementation-log-step-1.md, ai/docs/xcode-27-report-2026-09-27.md, 4d55c18, ai/tasks/20-ux/implementation-log-step-4.md, ai/tasks/20-ux/implementation-log-step-5.md]
-last_verified: 2026-11-24
-verify: grep -q '"expo": "~57' package.json && grep -q 'docs.expo.dev/versions/v57.0.0/' AGENTS.md && grep -q '"@react-native/jest-preset"' package.json && test "$(node -p "require('./package.json').dependencies['react-native-screens']")" = "$(node -p "require('expo/bundledNativeModules.json')['react-native-screens']")"
+last_verified: 2026-11-29
+verify: grep -q '"expo": "~57' package.json && grep -q 'docs.expo.dev/versions/v57.0.0/' AGENTS.md && grep -q '"@react-native/jest-preset"' package.json && a="$(node -p "require('./package.json').dependencies['react-native-screens']")" && b="$(node -p "require('expo/bundledNativeModules.json')['react-native-screens']")" && test -n "$a" && test "$a" != undefined && test "$a" = "$b"
 related: [ios-scene-support-is-opt-in, native-build-toolchain, expo-sdk-54-pinned, react-native-screens-past-the-sdk-pin, jest-cold-cache-timeouts, auto-theme-follows-the-time-zone, expo-speech-recognition-is-outside-the-sdk-pin]
 indexed: false
 ---
@@ -54,4 +54,6 @@ of the scene life cycle ([ios-scene-support-is-opt-in](ios-scene-support-is-opt-
 twice before believing a failure ([jest-cold-cache-timeouts](jest-cold-cache-timeouts.md)).
 
 The `verify:` pins SDK 57, the docs link, the jest preset, and that `react-native-screens` asks for
-exactly what the installed SDK bundles. Rewrite this entry in place on the next SDK move.
+exactly what the installed SDK bundles. It keeps each `node -p` result in a variable, so a shell
+without `node` fails the check instead of comparing two empty strings. Rewrite this entry in place
+on the next SDK move.
