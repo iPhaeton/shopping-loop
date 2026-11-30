@@ -4,7 +4,7 @@ title: TestFlight builds are told apart only by their group and the STAGING pill
 type: environment
 status: current
 tags: [eas, testflight, app-store-connect, ios, release, staging]
-sources: [ai/tasks/35-testflight-staging/implementation-log-step-3.md, eas.json, README.md, ai/suggestions/testflight-note-via-asc-api.md, ai/suggestions/app-store-release-free.md, ai/tasks/50-ota-updates/implementation-log-step-1.md]
+sources: [ai/tasks/35-testflight-staging/implementation-log-step-3.md, eas.json, README.md, ai/suggestions/testflight-note-via-asc-api.md, ai/suggestions/app-store-release-free.md, ai/tasks/50-ota-updates/implementation-log-step-1.md, ai/tasks/50-ota-updates/implementation-log-step-2.md]
 last_verified: 2026-11-30
 verify: node -e "const j=require('./eas.json'), b=j.build, s=j.submit; process.exit(b.testflight.environment==='preview'&&b.testflight.autoIncrement===true&&b.testflight.channel==='staging'&&b.production.environment==='production'&&JSON.stringify(s.testflight.ios.groups)==='[\"Staging\"]'&&JSON.stringify(s.production.ios.groups)==='[\"Production check\"]'?0:1)" && ! grep -rqE 'what-to-test|whatToTest|changelog' eas.json package.json scripts
 related: [native-build-toolchain, supabase-target-picked-at-runtime, supabase-local-stack, ios-device-build-skips-provisioning-flags, suggestions-are-proposals, ota-updates-publish-through-the-script]
@@ -18,8 +18,10 @@ README's "TestFlight builds" holds the commands. Inside the app only the `STAGIN
 ([supabase-target-picked-at-runtime](supabase-target-picked-at-runtime.md)) tells them apart, and
 in App Store Connect only the group: version and build number cannot (Apple allows digits and dots
 only, and one remote counter serves both profiles), and there is no note. The `testflight` profile's
-channel is `staging`, so from the first build carrying `expo-updates` a TestFlight install can change
-after upload ([ota-updates-publish-through-the-script](ota-updates-publish-through-the-script.md)).
+channel is `staging`, so from build 11 (2.0.0, the first carrying `expo-updates`) a TestFlight install
+can run code its build number does not identify — a published update, or its own bundle again after a
+rollback — and every tester in `Staging` gets each one
+([ota-updates-publish-through-the-script](ota-updates-publish-through-the-script.md)).
 
 **Never pass `--what-to-test`.** eas-cli 25.1.1 sends it as the submission's `changelog`, and EAS's
 server refuses that below the Enterprise plan ("Changelog submission is currently available for
