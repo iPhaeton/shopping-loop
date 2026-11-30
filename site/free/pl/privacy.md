@@ -144,6 +144,16 @@ adresem IP i czasem. Używamy ich do wykrywania i naprawiania błędów.
 Podstawa prawna dla tych trzech: nasz prawnie uzasadniony interes, czyli bezpieczeństwo Twojego
 konta i sprawne działanie usługi (art. 6 ust. 1 lit. f RODO).
 
+**Sprawdzanie aktualizacji aplikacji.** Przy każdym uruchomieniu aplikacja pyta Expo, który
+dostarcza nasze aktualizacje, czy jest nowsza wersja kodu aplikacji, a jeśli jest, pobiera ją.
+Zapytanie zawiera system operacyjny urządzenia, informację, jaka to aplikacja, w jakiej wersji
+i z jaką aktualizacją działa, oraz losowy identyfikator, którym Expo liczy instalacje. Jeśli
+aplikacja nie uruchomiła się poprzednim razem, zapytanie zawiera też treść tego błędu. Expo widzi
+również Twój adres IP, jak każdy serwer.
+
+Podstawa prawna: nasz prawnie uzasadniony interes, czyli sprawne działanie aplikacji i szybkie
+dostarczanie poprawek (art. 6 ust. 1 lit. f RODO).
+
 **Wiadomości wysłane do pomocy technicznej.** Chodzi o Twój adres e-mail i treść wiadomości.
 
 Podstawa prawna: art. 6 ust. 1 lit. b RODO, gdy wiadomość dotyczy Twojego konta lub usługi,
@@ -187,6 +197,7 @@ porę dnia na podstawie strefy czasowej urządzenia i robi to na samym urządzen
     support@shopping-loop.com.
   - **Anthropic**: uruchamia modele asystenta AI, jeśli korzystasz z niego Ty albo ktoś z Twojej
     listy. Anthropic nie używa tych danych do trenowania swoich modeli.
+  - **Expo**: dostarcza aktualizacje kodu aplikacji.
 - **Odrębni administratorzy**, którzy przetwarzają Twoje dane na podstawie własnych polityk
   prywatności:
   - **Apple**: App Store, logowanie przez Apple, jeśli z niego korzystasz, oraz rozpoznawanie
@@ -198,7 +209,7 @@ porę dnia na podstawie strefy czasowej urządzenia i robi to na samym urządzen
 
 ## Przekazywanie danych poza Europejski Obszar Gospodarczy
 
-Resend, Cloudflare, Google i Anthropic to firmy amerykańskie. Supabase również, ale Twoje konto
+Resend, Cloudflare, Google, Anthropic i Expo to firmy amerykańskie. Supabase również, ale Twoje konto
 i listy przechowuje w UE. Anthropic przechowuje to, co wysyła asystent AI, w USA, a jego modele
 mogą działać także w innych państwach, tam, gdzie Anthropic ma moce obliczeniowe. Nie wszystkie
 państwa spoza Europejskiego Obszaru Gospodarczego (EOG) chronią
@@ -275,6 +286,9 @@ list, zmiany jeszcze niewysłane, nazwę wyświetlaną oraz ustawienia sortowani
   zalogowania na to samo konto, żeby się nie zgubiły.
 - **Usunięcie konta** usuwa wszystkie te dane.
 - **Usunięcie aplikacji** również je usuwa.
+
+Aplikacja przechowuje też ostatnią aktualizację pobraną z Expo i losowy identyfikator, którym Expo
+liczy instalacje. Nie usuwa ich ani wylogowanie, ani usunięcie konta. Usuwa je usunięcie aplikacji.
 
 Rozmowa z asystentem AI jest przechowywana tylko w pamięci aplikacji, dopóki aplikacja jest
 otwarta, i nigdy nie jest zapisywana w pamięci urządzenia. Znika, gdy zamkniesz aplikację,

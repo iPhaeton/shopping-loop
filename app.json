@@ -156,6 +156,12 @@
         "projectId": "05e0f82d-6f00-4175-96bd-fd5991c7a0e4"
       }
     },
+    "runtimeVersion": {
+      "policy": "fingerprint"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/05e0f82d-6f00-4175-96bd-fd5991c7a0e4"
+    },
     "owner": "ilya_bohaslauchyk"
   }
 }

@@ -5,7 +5,7 @@ type: gotcha
 status: current
 tags: [expo, versions, voice, dependencies]
 sources: [ai/tasks/46-chat-voice-input/implementation-log-step-2.md, package.json]
-last_verified: 2026-11-29
+last_verified: 2026-11-30
 verify: grep -q '"expo-speech-recognition": "~57\.' package.json && ! grep -q 'expo-speech-recognition' node_modules/expo/bundledNativeModules.json
 related: [expo-sdk-version, voice-input-is-one-seam-over-platform-recognizers]
 indexed: false

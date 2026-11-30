@@ -4,10 +4,10 @@ title: The Supabase environment is chosen at runtime by platform, not compiled i
 type: decision
 status: current
 tags: [supabase, environment, expo, config, architecture]
-sources: [ai/tasks/5-supabase-cloud/implementation-log-step-1.md, ai/tasks/8-realtime/implementation-log-step-1.md, ai/tasks/13-google-sign-in/implementation-log-step-2.md, ai/tasks/22-sticky-headers/implementation-log-step-1.md, src/lib/supabaseTarget/index.ts, src/lib/supabase.ts, .env.example, ai/tasks/20-ux/implementation-log-step-6.md, ai/tasks/26-apple-sign-in/implementation-log-step-2.md, ai/tasks/26-apple-sign-in/implementation-log-step-4.md, b15d384, 78f86a4, ai/tasks/35-testflight-staging/implementation-log-step-1.md, ai/tasks/35-testflight-staging/implementation-log-step-2.md, App.tsx, d249d9f, b45cc33]
-last_verified: 2026-11-29
+sources: [ai/tasks/5-supabase-cloud/implementation-log-step-1.md, ai/tasks/8-realtime/implementation-log-step-1.md, ai/tasks/13-google-sign-in/implementation-log-step-2.md, ai/tasks/22-sticky-headers/implementation-log-step-1.md, src/lib/supabaseTarget/index.ts, src/lib/supabase.ts, .env.example, ai/tasks/20-ux/implementation-log-step-6.md, ai/tasks/26-apple-sign-in/implementation-log-step-2.md, ai/tasks/26-apple-sign-in/implementation-log-step-4.md, b15d384, 78f86a4, ai/tasks/35-testflight-staging/implementation-log-step-1.md, ai/tasks/35-testflight-staging/implementation-log-step-2.md, App.tsx, d249d9f, b45cc33, ai/tasks/50-ota-updates/implementation-log-step-1.md]
+last_verified: 2026-11-30
 verify: grep -q "Platform.OS === 'web'" src/lib/supabaseTarget/index.ts && grep -q "Device.isDevice ? 'cloud' : 'local'" src/lib/supabaseTarget/index.ts && test "$(grep -c 'process\.env\.EXPO_PUBLIC_SUPABASE_\(URL\|ANON_KEY\)_\(LOCAL\|CLOUD\)' src/lib/supabaseTarget/index.ts)" = 4 && test "$(grep -rl 'process\.env\.EXPO_PUBLIC_SUPABASE' src --include='*.ts' --include='*.tsx' | grep -v '\.test\.')" = src/lib/supabaseTarget/index.ts && grep -q "from './supabaseTarget'" src/lib/supabase.ts && grep -q "10.0.2.2" src/lib/supabaseTarget/index.ts && p=$(grep -oE "PRODUCTION_URL = 'https://[a-z]+\.supabase\.co'" src/lib/supabaseTarget/constants.ts | sed -E 's|.*https://([a-z]+)\..*|\1|') && test -n "$p" && test "$p" = "$(sed -n '/^\[remotes\.production\]$/,/^project_id/p' supabase/config.toml | grep -oE '"[a-z]+"' | tr -d '"')" && grep -q 'onStaging() && <StagingMarker' App.tsx
-related: [supabase-local-stack, supabase-client-module-boundary, native-build-toolchain, supabase-config-push-sends-the-whole-root, expo-crypto-undefined-under-jest, theme-tokens-only]
+related: [supabase-local-stack, supabase-client-module-boundary, native-build-toolchain, supabase-config-push-sends-the-whole-root, expo-crypto-undefined-under-jest, theme-tokens-only, ota-updates-publish-through-the-script]
 ---
 
 `pickTarget()` in [src/lib/supabaseTarget/index.ts](../../../src/lib/supabaseTarget/index.ts) decides, on every
@@ -25,7 +25,8 @@ two. A dev `.env`'s cloud pair is staging's, and so is EAS `preview`'s (TestFlig
 `production` names production, whose pair never goes in a dev `.env`
 ([supabase-local-stack](supabase-local-stack.md)). An EAS build's values beat `.env`'s, but a local
 `expo export` comparing `EXPO_PUBLIC_*` across environments needs `--clear`, or Metro's cache serves
-the old inlined values; an EAS cloud build starts with no cache.
+the old inlined values; an EAS cloud build starts with no cache. An over-the-air update bundle
+carries its environment's inlined cloud pair, so never republish one across channels ([how](ota-updates-publish-through-the-script.md)).
 
 **Which cloud it is shows on screen, and is worked out from the address.** `onStaging()` in the
 same file is true when `pickTarget()` is `cloud` and the cloud URL, trailing `/` stripped, is not

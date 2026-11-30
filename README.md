@@ -133,6 +133,56 @@ The dev client and a TestFlight build both reach staging, so nothing changes in 
 Moving between a TestFlight build and a production build is safe as well: the session is stored
 under the project's ref, and the cached lists and queued writes under the user's id.
 
+### Over-the-air updates
+
+Builds made with `expo-updates` (EAS Update) can get new JavaScript without a new build or an App
+Store review. On every launch the app asks Expo whether a newer bundle exists for its channel, and
+downloads it in the background. The launch never waits for it, so **a published update runs from the
+second cold start after it**: the first downloads it, the next one runs it. The dev client loads
+its code from Metro and ignores updates.
+
+**What an update can carry:** anything in the JavaScript bundle, meaning screens, logic, Lingui
+catalogs and images. **What still needs a build:** a native module, a config plugin or its options,
+an Expo SDK upgrade, and any `app.json` field that changes the native app (name, icon, permissions).
+`runtimeVersion` uses the `fingerprint` policy, a hash of the native layer, so an update reaches only
+builds whose native code is identical. Any native change starts a new runtime that only a new build
+serves.
+
+| Channel | EAS environment | Database | Builds |
+|---|---|---|---|
+| `staging` | `preview` | staging | the `testflight` profile |
+| `production` | `production` | production | the `production` profile |
+
+Publish only with [`scripts/publish-update.mjs`](scripts/publish-update.mjs), staging first:
+
+```bash
+npm run update:staging -- --message "Fix the empty-list text"
+# check it on the TestFlight build: launch, close, launch again
+npm run update:production -- --message "Fix the empty-list text"
+```
+
+The script exports the bundle with the channel's EAS variables only (no `.env`, no shell
+`EXPO_PUBLIC_*`) and checks that it holds the channel's Supabase address before uploading.
+`--dry-run` stops after that check, and `--rollout <1–100>` publishes to that share of installs. A
+production update must come from a commit with no uncommitted changes, and asks you to type
+`production`.
+
+**Never republish an update from one channel to another** (`eas update:republish`). The Supabase
+address and key are written into the bundle when it is built, so staging's bundle on `production`
+would send every App Store user to the staging database. Production always gets a bundle of its own.
+
+Rolling back and widening a rollout happen within one channel. `update:rollback` takes the latest
+update group on its branch:
+
+```bash
+eas update:rollback <group id> -p ios                      # back to the update before it, or to the build's own bundle
+eas update:roll-back-to-embedded --channel staging -p ios  # straight back to the build's own bundle
+eas update:edit <group id> --rollout-percentage 50         # widen a partial rollout
+eas update:revert-update-rollout --group <group id>        # undo a partial rollout
+```
+
+Like `eas build`, these run only under nvm's Node 24.
+
 ## Checks
 
 ```bash

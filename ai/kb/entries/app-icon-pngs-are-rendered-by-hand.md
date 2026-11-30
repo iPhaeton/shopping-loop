@@ -5,7 +5,7 @@ type: gotcha
 status: current
 tags: [icon, assets, ios, android, release]
 sources: [0c7b7d1, app.json]
-last_verified: 2026-11-29
+last_verified: 2026-11-30
 verify: command -v qlmanage >/dev/null && sips -g hasAlpha assets/icon/icon-light.png assets/icon/icon-dark.png assets/icon/icon-tinted.png assets/icon/android-background.png | grep -c 'hasAlpha: no' | grep -qx 4 && sips -g hasAlpha assets/icon/android-foreground.png assets/icon/android-monochrome.png assets/icon/favicon.png | grep -c 'hasAlpha: yes' | grep -qx 3 && test "$(ls assets/icon/*.svg | wc -l | tr -d ' ')" = 6 && ! grep -qE '"(sharp|@resvg/resvg-js|svgexport|puppeteer)"' package.json && node -e "const e=require('./app.json').expo; process.exit(e.icon==='./assets/icon/icon-light.png'&&e.ios.icon.light===e.icon&&e.ios.icon.dark==='./assets/icon/icon-dark.png'&&e.ios.icon.tinted==='./assets/icon/icon-tinted.png'&&e.android.adaptiveIcon.backgroundColor==='#d7e0f0'&&e.web.favicon==='./assets/icon/favicon.png'?0:1)"
 related: [native-build-toolchain, site-pages-markdown-conventions, theme-reaches-native-surfaces]
 indexed: false

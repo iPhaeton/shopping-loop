@@ -136,6 +136,15 @@ and the time. We use them to find and fix faults.
 Legal basis for these three: our legitimate interest in keeping your account secure and the
 service working (Art. 6(1)(f) GDPR).
 
+**App update checks.** Each time the app starts, it asks Expo, which delivers our app updates,
+whether newer app code exists, and downloads it if there is. The request carries your device's
+operating system, which app and version it is and which update it runs, and a random token Expo
+uses to count installations. If the app failed to start the last time, it also carries that error
+message. Expo also sees your IP address, as any server does.
+
+Legal basis: our legitimate interest in keeping the app working and delivering fixes quickly
+(Art. 6(1)(f) GDPR).
+
 **Messages you send to support.** This means your email address and what you write.
 
 Legal basis: Art. 6(1)(b) GDPR when your message is about your account or the service, and
@@ -171,6 +180,7 @@ it does this on the device.
   - **Cloudflare**: hosts this website and forwards email sent to support@shopping-loop.com.
   - **Anthropic**: runs the AI assistant's models, if you or someone on your list uses it.
     Anthropic doesn't use this data to train its models.
+  - **Expo**: delivers updates to the app's code.
 - **Independent controllers**, which use your data under their own privacy policies:
   - **Apple**: the App Store, Sign in with Apple, if you use it, and speech recognition, if you
     speak to the AI assistant on an iPhone or in Safari.
@@ -181,7 +191,7 @@ it does this on the device.
 
 ## Transfers outside the European Economic Area
 
-Resend, Cloudflare, Google and Anthropic are US companies. Supabase is too, but it stores your
+Resend, Cloudflare, Google, Anthropic and Expo are US companies. Supabase is too, but it stores your
 account and lists in the EU. Anthropic stores what the AI assistant sends in the USA, and its
 models may run in other countries too, wherever Anthropic has capacity. Not every country outside
 the European Economic Area (EEA) protects personal data
@@ -257,6 +267,9 @@ and theme settings.
   until you sign in to the same account again, so they aren't lost.
 - **Deleting your account** removes all of it.
 - **Deleting the app** removes all of it too.
+
+The app also keeps the latest app update it downloaded from Expo, and the random token Expo uses to
+count installations. Signing out and deleting your account don't remove them. Deleting the app does.
 
 Your conversation with the AI assistant is kept only in the app's memory while the app is open,
 and is never written to your device's storage. It is gone when you close the app, sign out, start
