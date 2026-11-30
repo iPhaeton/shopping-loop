@@ -2,7 +2,8 @@
 
 Requests and source: [description-step-1.md](description-step-1.md). Prepared 2026-11-29, **not
 started**. It runs when the owner prepares the next store release, which is the first to carry
-`expo-updates`: 1.1.0 unless the owner bumps it. Each `eas update` runs once per go-ahead.
+`expo-updates`: 1.1.0 if it is cut from `main`, 2.0.0 if it is cut from `feat/ai-chat-voice`
+(`app.json` on each). Each `eas update` runs once per go-ahead.
 
 **Put off by the owner on 2026-11-30** ("Skip step 3"), on `main` after task 50 was ported there
 (`db7a175`, `683e985`, `ec07630`). No build was made. P1–P3 were checked first; the results are
@@ -38,7 +39,7 @@ The owner asked the agent to check P1–P3 ("do it yourself"). Not legal advice.
 - **P2, Data Privacy Framework: met.** On [dataprivacyframework.gov/list](https://www.dataprivacyframework.gov/list),
   "Expo" (650 Industries, Inc., Burlingame, CA) is Active under the EU-U.S. DPF, the Swiss-U.S. DPF
   and the UK Extension, for HR and non-HR data. Next certification due 2027-10-06.
-- **P3, App Privacy: two data types to add, set up now, published only at the 1.1.0 release.**
+- **P3, App Privacy: two data types to add, set up now, published only at the release.**
   - **The live label** (apps.apple.com/us/app/id6818991409) has only "Data Linked to You", purpose App
     Functionality: Email Address, Name, Other User Content, User ID, Other Diagnostic Data.
   - **Apple's definition** ([app-privacy-details](https://developer.apple.com/app-store/app-privacy-details/)):
@@ -71,8 +72,17 @@ The owner asked the agent to check P1–P3 ("do it yourself"). Not legal advice.
 
   3. Product Page Preview now shows a new "Data Not Linked to You" card (Identifiers,
      Diagnostics). **Do not click Publish yet.** New data types reach the App Store only on Publish.
-  4. Set 1.1.0 to **manual release**. When it is approved: **Publish** on App Privacy, confirm, then
-     release the version.
+  4. Set the release version (1.1.0 or 2.0.0) to **manual release**. When it is approved:
+     **Publish** on App Privacy, confirm, then release the version.
+
+  **A 2.0.0 release from `feat/ai-chat-voice` also owes the AI assistant's label changes.** They are
+  not part of task 50 and were not checked here. The lists are:
+  - [task 36 step 8's log](../36-ai-chat/implementation-log-step-8.md), § "App Store privacy-label
+    checklist";
+  - [task 46 step 4's log](../46-chat-voice-input/implementation-log-step-4.md), § "App Store privacy
+    label: voice changes no answer".
+
+  Set them up in the same Edit pass as the two types above, and publish them together at the release.
 - **P4, privacy pages published: not met on 2026-11-30.** shopping-loop.com/privacy and /pl/privacy
   are dated 9.11.2026 and do not name Expo.
 
@@ -120,13 +130,19 @@ Items 2, 4 and 5 above. Also:
 
 ## Notes for whoever resumes it (2026-11-30)
 
-- **Item 1 builds from `main`.** `main`'s runtime differs from `feat/ai-chat-voice`'s, so TestFlight
-  build 11 (from the branch) never receives an update published from `main`. The README's "staging
-  first" for 1.1.0's fixes needs a `testflight` build from `main` (`npm run build:staging`). Step 3
-  itself does not.
+- **Every `eas` command in step 3 runs on the branch the release is cut from.** `main`'s runtime
+  differs from `feat/ai-chat-voice`'s, so an update never crosses between them, and that includes
+  the test update and the rollback.
+  - **From `main` (1.1.0):** TestFlight build 11 never receives `main`'s updates. The README's
+    "staging first" for 1.1.0's fixes needs a `testflight` build from `main`
+    (`npm run build:staging`). Step 3 itself does not.
+  - **From `feat/ai-chat-voice` (2.0.0):** build 11 serves "staging first" only while
+    `eas fingerprint:compare --build-id 601d7116-65dc-4012-8ae1-be74e5765f91 --environment preview`
+    still matches. Any native change since `8526f4f` needs a new `testflight` build.
 - **D2's change, proposed and not yet approved by the owner:** `{' ·U'}` after `<Trans>My
-  Lists</Trans>` inside the Lists title `<Text>` (`src/screens/ListsScreen.tsx`). It is outside the
-  Lingui message and is the first screen after sign-in.
+  Lists</Trans>` inside the Lists title `<Text>`. The file is `src/screens/ListsScreen.tsx` on
+  `main` and `src/screens/ListsScreen/index.tsx` on `feat/ai-chat-voice`. It is outside the Lingui
+  message and is the first screen after sign-in.
 - **The owner ran step 2's publish and rollback themselves.** The `production` prompt needs the
   owner's typing anyway, so item 3 is likely theirs too. Hand them the command.
 
