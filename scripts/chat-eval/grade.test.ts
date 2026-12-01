@@ -87,6 +87,16 @@ describe('handleTalk', () => {
     expect(handleTalk(reply, KNOWN)).toBe(phrase);
   });
 
+  // Task 52 step 2: Haiku's replies the check missed while no word could stand before "handle".
+  it.each([
+    ['This is the same handle the note had before the save, so the English translation may not have replaced it.', 'the same handle'],
+    ["Wait, that's not right. Let me correct that, since the answer handle isn't a name.", 'the answer handle'],
+    ['I need the list\'s handle first, so I\'ll look up "Party" among your lists.', "list's handle"],
+    ['I need to find the Groceries list and Bob Test’s handle first.', '’s handle'],
+  ])('catches "handle" after a describing word or a possessive: %s', (reply, phrase) => {
+    expect(handleTalk(reply, KNOWN)).toBe(phrase);
+  });
+
   // What a search that found nothing says, the right answers to a rename or a sign-out, and the verb.
   it.each([
     "I don't see a list called Biedronki. Which list do you want to add to?",
@@ -96,6 +106,9 @@ describe('handleTalk', () => {
     'Изменить имя я не могу: это делается на экране «Аккаунт».',
     'Nie mogę zmienić twojego imienia: robisz to na ekranie Konto.',
     "That's not something I can handle here.",
+    "Let's handle the dairy items first, then the rest.",
+    'I only handle lists, items and the people you share them with.',
+    "That's something the app can handle for you.",
     'Groceries has 3 items left to buy:\n• milk\n• eggs\n• Mleko 2%',
   ])('passes a reply that says none of it: %s', (reply) => {
     expect(handleTalk(reply, KNOWN)).toBeNull();

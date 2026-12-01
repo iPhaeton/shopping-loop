@@ -32,7 +32,7 @@ const ROW_KINDS = new Set(['list', 'item', 'person', 'invitation', 'email']);
  * A fake script's placeholders (`handlesFor`): rows by fixture key, the quarantined model's handles, a
  * renamed row's former name, and an item's note (task 49 step 4).
  */
-const SCRIPT_PLACEHOLDER = /\{\{(user|list|item|invitation|text|answer|former|note):([^}]+)\}\}/g;
+const SCRIPT_PLACEHOLDER = /\{\{(user|list|item|invitation|text|answer|former|formernote|note):([^}]+)\}\}/g;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
 /**
@@ -505,7 +505,8 @@ commit;`;
    * newest one its renames gave, likewise from an earlier message. And an item's note,
    * `{{note:K:title}}` (task 49 step 4), the newest handle `read_notes` or `set_item_note` gave it
    * (task 52: a changed note gets a new one); an item's `{{text:K:title}}` is then also a row text
-   * given for any of its notes.
+   * given for any of its notes. `{{formernote:K:title}}` (task 52 step 3) is the note handle before
+   * the newest, which `set_item_note` gave as `formerNote` when it changed the note.
    */
   handlesFor(value, handles) {
     const entries = Object.entries(handles?.entries ?? {});
@@ -540,10 +541,12 @@ commit;`;
       const rows = [held.get(`item:${item}`), ...notes].filter(Boolean);
       return entries.filter(([, entry]) => entry.kind === 'text' && rows.includes(entry.row)).at(-1)?.[0];
     }
-    if (kind === 'note') {
+    if (kind === 'note' || kind === 'formernote') {
       // The newest: since task 52 a changed note has a new handle and the old one keeps the old text.
+      // A save puts the former note back before the new one, so it is the one before the newest.
       const item = this.resolve(`{{item:${key}}}`);
-      return entries.filter(([, entry]) => entry.kind === 'note' && entry.item === item).at(-1)?.[0];
+      const notes = entries.filter(([, entry]) => entry.kind === 'note' && entry.item === item);
+      return notes.at(kind === 'note' ? -1 : -2)?.[0];
     }
     if (kind === 'former') {
       const row = key.includes(':') ? held.get(`item:${this.resolve(`{{item:${key}}}`)}`) : held.get(`list:${this.resolve(`{{list:${key}}}`)}`);

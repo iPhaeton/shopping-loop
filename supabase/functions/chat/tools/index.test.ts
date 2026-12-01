@@ -137,13 +137,20 @@ describe('the catalogue', () => {
   // D5 kept it out until step 7; from step 7b the owner keeps caution wording in the quarantined model's
   // prompt alone (2026-11-10). Task 44 (2026-11-19, the owner): open_screen's "only when the user asks"
   // is exempt, by its exact text. It is about the model's own initiative (issue 17), not typed text.
-  it('adds no caution wording to any description, but open_screen’s first sentence', () => {
-    const exempt = 'Call it only when the user asks to see a screen, or says yes when you offer one: it hides the chat.';
+  // Task 52 step 3 (2026-12-01, the owner): set_item_note's on when to show `formerNote`, likewise.
+  it('adds no caution wording to any description, but the exempt sentences', () => {
+    const exempt = [
+      'Call it only when the user asks to see a screen, or says yes when you offer one: it hides the chat.',
+      'write `formerNote` in a reply only when the user asks what the note said before, and present it as the old note.',
+    ];
     const text = toolSpecs()
       .map(({ description }) => description)
       .join('\n');
-    const rest = text.replace(exempt, '');
-    expect(rest).not.toBe(text);
+    let rest = text;
+    for (const sentence of exempt) {
+      expect(rest).toContain(sentence);
+      rest = rest.replace(sentence, '');
+    }
     expect(rest).not.toMatch(/only when|be careful|confirm|make sure|never because/i);
   });
 

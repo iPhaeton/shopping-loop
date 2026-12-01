@@ -314,10 +314,12 @@ describe('set_item_note', () => {
     expect(handles.isMarked('⟦M2⟧')).toBe(true);
   });
 
-  it('says in its description what formerNote holds', () => {
+  // Task 52 step 2: 3 of 40 translate replies showed formerNote as if the item still kept it. Step 3:
+  // the step-2 wording had replies show it twice as often, so it is shown only when the user asks.
+  it('says in its description what formerNote holds, and to show it only when the user asks', () => {
     expect(setItemNoteTool.spec.description).toContain('[{ itemId, itemName, note, formerNote, status, code, message }]');
     expect(setItemNoteTool.spec.description).toMatch(
-      /the note was removed\. `formerNote` holds the handle of the note as it was before, to write in a reply to show it, or null when the note didn't change or the conversation never read it\.$/
+      /the note was removed\. `formerNote` holds the handle of the note as it was before, or null when the note didn't change or the conversation never read it\. An item has one note, so the note `formerNote` shows is no longer kept: write `formerNote` in a reply only when the user asks what the note said before, and present it as the old note\.$/
     );
   });
 

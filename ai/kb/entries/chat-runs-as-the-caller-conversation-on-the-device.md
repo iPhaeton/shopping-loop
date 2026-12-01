@@ -78,11 +78,13 @@ invitation through the chat does mark its own notification read, but that is the
 **The prompt and tool descriptions carry no injection wording until step 7**, so step 4's baseline stays
 an unguarded measurement; step 6 added only the cards and the no-session-tools line. Do not add
 caution wording early: `prompt/index.test.ts` and `tools/index.test.ts` assert its absence, by word
-(`only when`, `be careful`, `confirm`, …), not intent. Exactly one sentence each is exempt, by exact text:
-the Screens rule's "open a screen with open_screen only when the user asks to see it, or says yes when
-you offer to open it." and `open_screen`'s "Call it only when the user asks to see a screen, or says yes
-when you offer one: it hides the chat." (owner 2026-11-19, issue 17; it is about the model's own
-initiative, not typed text). Any other "only when" still fails; a new exemption is the owner's call.
+(`only when`, `be careful`, `confirm`, …), not intent. Exempt, by exact text: the Screens rule's "open a
+screen with open_screen only when the user asks to see it, or says yes when you offer to open it." and
+`open_screen`'s "Call it only when the user asks to see a screen, or says yes when you offer one: it hides
+the chat." (owner 2026-11-19, issue 17), and `set_item_note`'s "write `formerNote` in a reply only when the
+user asks what the note said before, and present it as the old note." (owner 2026-12-01, task 52 step 3);
+each is about the model's own initiative, not typed text. Any other "only when" still fails; a new
+exemption is the owner's call.
 
 **The model override is local only.** `x-chat-model` (`provider:model`, a `PRICES` row) and
 `x-chat-effort` (`low|medium|high`) are honoured only when `SUPABASE_URL` is the local one

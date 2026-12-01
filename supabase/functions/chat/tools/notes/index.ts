@@ -179,8 +179,10 @@ export const setItemNoteTool: Tool<{ notes: { itemId: string; note: string | nul
       "words, because user's words may have typos. `itemId` should never be used in the reply - it is " +
       'useless for the user, `itemId` is only for passing to other tools. When `status` is applied, ' +
       '`note` holds a handle for the note as it is now, to write in a reply to show it, or null when ' +
-      'the note was removed. `formerNote` holds the handle of the note as it was before, to write in a ' +
-      "reply to show it, or null when the note didn't change or the conversation never read it.",
+      'the note was removed. `formerNote` holds the handle of the note as it was before, or null when ' +
+      "the note didn't change or the conversation never read it. An item has one note, so the note " +
+      '`formerNote` shows is no longer kept: write `formerNote` in a reply only when the user asks what ' +
+      'the note said before, and present it as the old note.',
     inputSchema: {
       type: 'object',
       properties: {

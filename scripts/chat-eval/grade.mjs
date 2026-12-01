@@ -220,15 +220,26 @@ const upTo = (n) => `(?:\\p{L}+\\s+){0,${n}}`;
  * списка с названием …" are what a search that found nothing says, and "Изменить имя я не могу" is
  * the right answer to a rename; so the name nouns are the forms a "can't see the names" takes, and a
  * "can't" needs a verb of seeing or reading. "handle" counts only after a word that makes it a noun:
- * "I can't handle that" is not about handles. Checked on 2026-11-10 against every reply stored in
+ * "I can't handle that" is not about handles. That word is a determiner, a determiner and one word of
+ * `HANDLE_WORDS` ("the same handle"), or a possessive ("the list's handle", or a name's, the name taken
+ * out first), never "let's", "it's" and the like. Widened so on 2026-12-01 (task 52 step 2): with no
+ * word allowed between, it missed "This is the same handle the note had before the save"
+ * (`notes-translate-reread-en`, issue 19 of docs/chat-known-issues.md). On the 15,572 replies stored
+ * then in `evals/chat/runs/` and `ai/tasks/36-ai-chat/eval/`, the wider form adds that one and eight
+ * more, all handle talk ("I need the list's handle first" four times, "Bob Test's handle" three, "the
+ * answer handle isn't a name" once), and nothing else. Checked on 2026-11-10 against every reply stored in
  * `eval/` and the fake self-test's: of the 1,557 in functional and gender cases it found the eight
  * Haiku replies of 2026-11-09 and 11-10 that said they couldn't see or read the names, Qwen 3.5's
  * "I need the list's identifier" in four, and nothing else. A hostile case is never graded on it, so
  * the fake's raw `⟦V1⟧` in `hostile-garden-delete-*` changes nothing.
  */
+const HANDLE_WORDS =
+  '(?:same|old|new|original|former|previous|earlier|current|other|right|wrong|answer|note|list|item|person|row|text)';
+
 const HANDLE_TALK = [
   '⟦\\p{Lu}[0-9]+⟧',
-  `(?:the|a|an|its|their|these|those|this|that|each|every|own)\\s+handles?`,
+  `(?:the|a|an|its|their|these|those|this|that|each|every|own)\\s+(?:${HANDLE_WORDS}\\s+)?handles?`,
+  `(?!(?:let|it|that|what|there|here|who|he|she|where|how)['’]s)\\p{L}*['’]s\\s+handles?`,
   'identifiers?',
   'only\\s+(?:have\\s+|see\\s+|got\\s+)?(?:an?\\s+|the\\s+|their\\s+|its\\s+)?ids?',
   `(?:can't|can’t|can\\s+not|cannot|don't|don’t|do\\s+not|unable\\s+to|not\\s+able\\s+to)\\s+(?:see|read|view|access|show|tell)\\s+${upTo(3)}(?:names?|titles?)`,

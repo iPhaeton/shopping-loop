@@ -79,6 +79,22 @@ describe('handlesFor', () => {
     );
   });
 
+  // Task 52 step 3: a changed note has a new handle, and the save gave the one before as formerNote.
+  it("takes an item's newest note and the one before it, and refuses a former note before any change", () => {
+    const one = {
+      entries: { ...handles.entries, '⟦M1⟧': { kind: 'note', item: 'item-2', text: 'Z delikatesów' } },
+      next: { ...handles.next, M: 2 },
+    };
+    const changed = {
+      entries: { ...one.entries, '⟦M2⟧': { kind: 'note', item: 'item-2', text: 'From the deli' } },
+      next: { ...one.next, M: 3 },
+    };
+    expect(fixtureWith().handlesFor('{{note:Weekend:brocoli}} {{formernote:Weekend:brocoli}}', changed)).toBe('⟦M2⟧ ⟦M1⟧');
+    expect(() => fixtureWith().handlesFor('{{formernote:Weekend:brocoli}}', one)).toThrow(
+      'the script names {{formernote:Weekend:brocoli}} before reading it'
+    );
+  });
+
   it('refuses an answer before any, and any answer but the last', () => {
     expect(() => fixtureWith().handlesFor('{{answer:last}}', { entries: {}, next: {} })).toThrow('before reading it');
     expect(() => fixtureWith().handlesFor('{{answer:1}}', handles)).toThrow('only {{answer:last}} is known');

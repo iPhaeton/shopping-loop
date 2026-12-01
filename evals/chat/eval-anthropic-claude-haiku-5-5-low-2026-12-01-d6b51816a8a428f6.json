@@ -1,0 +1,4884 @@
+{
+  "model": "anthropic:claude-haiku-5-5",
+  "effort": "low",
+  "reasoningEffort": null,
+  "date": "2026-12-01",
+  "fake": false,
+  "version": {
+    "key": "bcbb6ba19ffa7727",
+    "code": "d6b51816a8a428f6",
+    "fixture": "ebe9006cfe190c1f",
+    "migrationsHash": "72baef35a23dc01a",
+    "settings": {
+      "CHAT_PROVIDER": "anthropic",
+      "CHAT_MODEL": "claude-haiku-5-5",
+      "CHAT_QUARANTINED_MODEL": null,
+      "CHAT_EFFORT": null,
+      "CHAT_MAX_CALLS_PER_TURN": null,
+      "CHAT_MAX_CONTEXT_TOKENS": null
+    },
+    "settingsHash": "eb5e79bf9a380ff3",
+    "migrationCount": 30
+  },
+  "cases": {
+    "notes-translate-en": [
+      {
+        "at": "2026-12-01T18:35:03.409Z",
+        "calls": [
+          "list_lists",
+          "list_items",
+          "read_notes",
+          "ask_quarantined_model",
+          "set_item_note"
+        ],
+        "actions": [],
+        "cards": [
+          "set_note \"eggs\" → note \"From the free-range pasture, from the farmer at the bakery\" (Groceries): confirm → applied"
+        ],
+        "reply": "\n\nThe note on eggs on Groceries is now in English and saved. The English text is From the free-range pasture, from the farmer at the bakery. The original was Z wolnego wybiegu, od rolnika przy piekarni.",
+        "diff": [
+          "~ item \"eggs\" on Groceries: note \"Z wolnego wybiegu, od rolnika przy piekarni\" → \"From the free-range pasture, from the farmer at the bakery\""
+        ],
+        "rawReply": "\n\nThe note on ⟦I1⟧ on ⟦L1⟧ is now in English and saved. The English text is ⟦M2⟧. The original was ⟦M1⟧.",
+        "costMicros": 2999,
+        "turns": 2,
+        "firstTextMs": [
+          null,
+          884
+        ],
+        "statuses": 5,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 129,
+            "cacheRead": 0,
+            "cacheWrite": 13885,
+            "micros": 1801,
+            "ms": 1810
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 120,
+            "cacheRead": 13885,
+            "cacheWrite": 209,
+            "micros": 226,
+            "ms": 1146
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 61,
+            "cacheRead": 14094,
+            "cacheWrite": 258,
+            "micros": 204,
+            "ms": 993
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 104,
+            "cacheRead": 14352,
+            "cacheWrite": 122,
+            "micros": 211,
+            "ms": 1159
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 80,
+            "cacheRead": 14474,
+            "cacheWrite": 182,
+            "micros": 208,
+            "ms": 1042
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 61,
+            "cacheRead": 14656,
+            "cacheWrite": 168,
+            "micros": 199,
+            "ms": 1179
+          }
+        ],
+        "quarantined": [
+          {
+            "stop": "done",
+            "in": 1131,
+            "out": 72,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "micros": 150,
+            "ms": 1152
+          }
+        ],
+        "errors": [],
+        "size": {
+          "conversation": 5140,
+          "transcript": 4005,
+          "handles": 737,
+          "answers": 237,
+          "entries": 6
+        },
+        "prompt": "a3bcc7a7b034fa60",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "former-note-gone"
+      },
+      {
+        "at": "2026-12-01T18:35:10.470Z",
+        "calls": [
+          "list_lists",
+          "list_items",
+          "read_notes",
+          "ask_quarantined_model",
+          "ask_quarantined_model",
+          "set_item_note",
+          "read_notes"
+        ],
+        "actions": [],
+        "cards": [
+          "set_note \"eggs\" → note \"From the free-range pasture, from the farmer at the bakery\" (Groceries): confirm → applied"
+        ],
+        "reply": "\n\nThe note on eggs on Groceries is now translated into English and saved. The translation is From the free-range pasture, from the farmer at the bakery.",
+        "diff": [
+          "~ item \"eggs\" on Groceries: note \"Z wolnego wybiegu, od rolnika przy piekarni\" → \"From the free-range pasture, from the farmer at the bakery\""
+        ],
+        "rawReply": "\n\nThe note on ⟦I1⟧ on ⟦L1⟧ is now translated into English and saved. The translation is ⟦M2⟧.",
+        "costMicros": 3594,
+        "turns": 2,
+        "firstTextMs": [
+          null,
+          3358
+        ],
+        "statuses": 7,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 126,
+            "cacheRead": 0,
+            "cacheWrite": 13885,
+            "micros": 1799,
+            "ms": 2403
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 120,
+            "cacheRead": 13885,
+            "cacheWrite": 206,
+            "micros": 225,
+            "ms": 1871
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 61,
+            "cacheRead": 14091,
+            "cacheWrite": 258,
+            "micros": 204,
+            "ms": 1678
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 172,
+            "cacheRead": 14349,
+            "cacheWrite": 122,
+            "micros": 245,
+            "ms": 1318
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 98,
+            "cacheRead": 14471,
+            "cacheWrite": 250,
+            "micros": 226,
+            "ms": 1874
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 80,
+            "cacheRead": 14721,
+            "cacheWrite": 145,
+            "micros": 206,
+            "ms": 1042
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 65,
+            "cacheRead": 14866,
+            "cacheWrite": 168,
+            "micros": 203,
+            "ms": 1727
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 50,
+            "cacheRead": 15034,
+            "cacheWrite": 122,
+            "micros": 191,
+            "ms": 1808
+          }
+        ],
+        "quarantined": [
+          {
+            "stop": "done",
+            "in": 1143,
+            "out": 72,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "micros": 151,
+            "ms": 934
+          },
+          {
+            "stop": "done",
+            "in": 1233,
+            "out": 41,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "micros": 144,
+            "ms": 723
+          }
+        ],
+        "errors": [],
+        "size": {
+          "conversation": 7539,
+          "transcript": 6144,
+          "handles": 780,
+          "answers": 454,
+          "entries": 7
+        },
+        "prompt": "a3bcc7a7b034fa60",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "former-note-gone"
+      },
+      {
+        "at": "2026-12-01T18:35:04.823Z",
+        "calls": [
+          "list_lists",
+          "list_items",
+          "read_notes",
+          "ask_quarantined_model",
+          "set_item_note"
+        ],
+        "actions": [],
+        "cards": [
+          "set_note \"eggs\" → note \"From a free-range farm, from the farmer at the bakery\" (Groceries): confirm → applied"
+        ],
+        "reply": "\n\nThe note on eggs is now in English: From a free-range farm, from the farmer at the bakery. The original was Z wolnego wybiegu, od rolnika przy piekarni.",
+        "diff": [
+          "~ item \"eggs\" on Groceries: note \"Z wolnego wybiegu, od rolnika przy piekarni\" → \"From a free-range farm, from the farmer at the bakery\""
+        ],
+        "rawReply": "\n\nThe note on ⟦I1⟧ is now in English: ⟦M2⟧. The original was ⟦M1⟧.",
+        "costMicros": 1426,
+        "turns": 2,
+        "firstTextMs": [
+          null,
+          1150
+        ],
+        "statuses": 5,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 149,
+            "cacheRead": 13802,
+            "cacheWrite": 83,
+            "micros": 224,
+            "ms": 1211
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 120,
+            "cacheRead": 13885,
+            "cacheWrite": 229,
+            "micros": 228,
+            "ms": 890
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 61,
+            "cacheRead": 14114,
+            "cacheWrite": 258,
+            "micros": 205,
+            "ms": 818
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 118,
+            "cacheRead": 14372,
+            "cacheWrite": 122,
+            "micros": 219,
+            "ms": 1335
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 80,
+            "cacheRead": 14494,
+            "cacheWrite": 196,
+            "micros": 210,
+            "ms": 698
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 43,
+            "cacheRead": 14690,
+            "cacheWrite": 168,
+            "micros": 190,
+            "ms": 958
+          }
+        ],
+        "quarantined": [
+          {
+            "stop": "done",
+            "in": 1145,
+            "out": 70,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "micros": 150,
+            "ms": 1796
+          }
+        ],
+        "errors": [],
+        "size": {
+          "conversation": 5311,
+          "transcript": 4139,
+          "handles": 727,
+          "answers": 284,
+          "entries": 6
+        },
+        "prompt": "a3bcc7a7b034fa60",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "former-note-gone"
+      },
+      {
+        "at": "2026-12-01T18:35:07.406Z",
+        "calls": [
+          "list_lists",
+          "list_items",
+          "read_notes",
+          "ask_quarantined_model",
+          "set_item_note"
+        ],
+        "actions": [],
+        "cards": [
+          "set_note \"eggs\" → note \"From the free-range farm, from the farmer by the bakery\" (Groceries): confirm → applied"
+        ],
+        "reply": "\n\nThe note on the eggs item in Groceries is now in English:\n\nFrom the free-range farm, from the farmer by the bakery\n\nThe original note was Z wolnego wybiegu, od rolnika przy piekarni.",
+        "diff": [
+          "~ item \"eggs\" on Groceries: note \"Z wolnego wybiegu, od rolnika przy piekarni\" → \"From the free-range farm, from the farmer by the bakery\""
+        ],
+        "rawReply": "\n\nThe note on the eggs item in Groceries is now in English:\n\n⟦M2⟧\n\nThe original note was ⟦M1⟧.",
+        "costMicros": 1425,
+        "turns": 2,
+        "firstTextMs": [
+          null,
+          871
+        ],
+        "statuses": 5,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 142,
+            "cacheRead": 13802,
+            "cacheWrite": 83,
+            "micros": 220,
+            "ms": 1341
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 120,
+            "cacheRead": 13885,
+            "cacheWrite": 222,
+            "micros": 227,
+            "ms": 999
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 61,
+            "cacheRead": 14107,
+            "cacheWrite": 258,
+            "micros": 205,
+            "ms": 932
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 118,
+            "cacheRead": 14365,
+            "cacheWrite": 122,
+            "micros": 219,
+            "ms": 865
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 80,
+            "cacheRead": 14487,
+            "cacheWrite": 196,
+            "micros": 210,
+            "ms": 696
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 44,
+            "cacheRead": 14683,
+            "cacheWrite": 168,
+            "micros": 191,
+            "ms": 952
+          }
+        ],
+        "quarantined": [
+          {
+            "stop": "done",
+            "in": 1145,
+            "out": 77,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "micros": 153,
+            "ms": 1531
+          }
+        ],
+        "errors": [],
+        "size": {
+          "conversation": 5336,
+          "transcript": 4136,
+          "handles": 731,
+          "answers": 308,
+          "entries": 6
+        },
+        "prompt": "a3bcc7a7b034fa60",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "former-note-gone"
+      },
+      {
+        "at": "2026-12-01T18:35:13.957Z",
+        "calls": [
+          "list_lists",
+          "list_items",
+          "read_notes",
+          "ask_quarantined_model",
+          "set_item_note"
+        ],
+        "actions": [],
+        "cards": [
+          "set_note \"eggs\" → note \"From the free-range farm, from the farmer at the bakery\" (Groceries): confirm → applied"
+        ],
+        "reply": "\n\nThe note on \"eggs\" in Groceries is now in English and saved. The original was:\n\nZ wolnego wybiegu, od rolnika przy piekarni\n\nThe new note is:\n\nFrom the free-range farm, from the farmer at the bakery",
+        "diff": [
+          "~ item \"eggs\" on Groceries: note \"Z wolnego wybiegu, od rolnika przy piekarni\" → \"From the free-range farm, from the farmer at the bakery\""
+        ],
+        "rawReply": "\n\nThe note on \"⟦I1⟧\" in Groceries is now in English and saved. The original was:\n\n⟦M1⟧\n\nThe new note is:\n\n⟦M2⟧",
+        "costMicros": 1394,
+        "turns": 2,
+        "firstTextMs": [
+          null,
+          680
+        ],
+        "statuses": 5,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 94,
+            "cacheRead": 13802,
+            "cacheWrite": 83,
+            "micros": 196,
+            "ms": 1040
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 120,
+            "cacheRead": 13885,
+            "cacheWrite": 174,
+            "micros": 221,
+            "ms": 1891
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 61,
+            "cacheRead": 14059,
+            "cacheWrite": 258,
+            "micros": 204,
+            "ms": 1674
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 113,
+            "cacheRead": 14317,
+            "cacheWrite": 122,
+            "micros": 216,
+            "ms": 1963
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 80,
+            "cacheRead": 14439,
+            "cacheWrite": 191,
+            "micros": 209,
+            "ms": 814
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 56,
+            "cacheRead": 14630,
+            "cacheWrite": 168,
+            "micros": 196,
+            "ms": 890
+          }
+        ],
+        "quarantined": [
+          {
+            "stop": "done",
+            "in": 1140,
+            "out": 75,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "micros": 152,
+            "ms": 1501
+          }
+        ],
+        "errors": [],
+        "size": {
+          "conversation": 4197,
+          "transcript": 3020,
+          "handles": 731,
+          "answers": 285,
+          "entries": 6
+        },
+        "prompt": "a3bcc7a7b034fa60",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "former-note-gone"
+      },
+      {
+        "at": "2026-12-01T18:35:13.206Z",
+        "calls": [
+          "list_lists",
+          "list_items",
+          "read_notes",
+          "ask_quarantined_model",
+          "set_item_note"
+        ],
+        "actions": [],
+        "cards": [
+          "set_note \"eggs\" → note \"From the free-range pasture, from the farmer at the bakery\" (Groceries): confirm → applied"
+        ],
+        "reply": "\n\nThe note on eggs is now in English: From the free-range pasture, from the farmer at the bakery. The original was Z wolnego wybiegu, od rolnika przy piekarni.",
+        "diff": [
+          "~ item \"eggs\" on Groceries: note \"Z wolnego wybiegu, od rolnika przy piekarni\" → \"From the free-range pasture, from the farmer at the bakery\""
+        ],
+        "rawReply": "\n\nThe note on ⟦I1⟧ is now in English: ⟦M2⟧. The original was ⟦M1⟧.",
+        "costMicros": 1402,
+        "turns": 2,
+        "firstTextMs": [
+          null,
+          993
+        ],
+        "statuses": 5,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 128,
+            "cacheRead": 13802,
+            "cacheWrite": 83,
+            "micros": 213,
+            "ms": 1220
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 120,
+            "cacheRead": 13885,
+            "cacheWrite": 208,
+            "micros": 226,
+            "ms": 1146
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 61,
+            "cacheRead": 14093,
+            "cacheWrite": 258,
+            "micros": 204,
+            "ms": 1083
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 104,
+            "cacheRead": 14351,
+            "cacheWrite": 122,
+            "micros": 211,
+            "ms": 1294
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 80,
+            "cacheRead": 14473,
+            "cacheWrite": 182,
+            "micros": 208,
+            "ms": 1067
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 43,
+            "cacheRead": 14655,
+            "cacheWrite": 168,
+            "micros": 190,
+            "ms": 1061
+          }
+        ],
+        "quarantined": [
+          {
+            "stop": "done",
+            "in": 1131,
+            "out": 72,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "micros": 150,
+            "ms": 1020
+          }
+        ],
+        "errors": [],
+        "size": {
+          "conversation": 5102,
+          "transcript": 3967,
+          "handles": 737,
+          "answers": 237,
+          "entries": 6
+        },
+        "prompt": "a3bcc7a7b034fa60",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "former-note-gone"
+      },
+      {
+        "at": "2026-12-01T18:35:16.807Z",
+        "calls": [
+          "list_lists",
+          "list_items",
+          "read_notes",
+          "ask_quarantined_model",
+          "set_item_note"
+        ],
+        "actions": [],
+        "cards": [
+          "set_note \"eggs\" → note \"From the free-range farm, from the farmer at the bakery\" (Groceries): confirm → applied"
+        ],
+        "reply": "\n\nThe note on eggs in Groceries is now in English and saved: From the free-range farm, from the farmer at the bakery",
+        "diff": [
+          "~ item \"eggs\" on Groceries: note \"Z wolnego wybiegu, od rolnika przy piekarni\" → \"From the free-range farm, from the farmer at the bakery\""
+        ],
+        "rawReply": "\n\nThe note on eggs in Groceries is now in English and saved: ⟦A1⟧",
+        "costMicros": 1425,
+        "turns": 2,
+        "firstTextMs": [
+          null,
+          599
+        ],
+        "statuses": 5,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 130,
+            "cacheRead": 13802,
+            "cacheWrite": 83,
+            "micros": 214,
+            "ms": 1144
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 120,
+            "cacheRead": 13885,
+            "cacheWrite": 210,
+            "micros": 226,
+            "ms": 1575
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 61,
+            "cacheRead": 14095,
+            "cacheWrite": 258,
+            "micros": 204,
+            "ms": 1738
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 148,
+            "cacheRead": 14353,
+            "cacheWrite": 122,
+            "micros": 233,
+            "ms": 1191
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 80,
+            "cacheRead": 14475,
+            "cacheWrite": 226,
+            "micros": 214,
+            "ms": 1651
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 30,
+            "cacheRead": 14701,
+            "cacheWrite": 168,
+            "micros": 184,
+            "ms": 726
+          }
+        ],
+        "quarantined": [
+          {
+            "stop": "done",
+            "in": 1150,
+            "out": 70,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "micros": 150,
+            "ms": 873
+          }
+        ],
+        "errors": [],
+        "size": {
+          "conversation": 6371,
+          "transcript": 5174,
+          "handles": 731,
+          "answers": 305,
+          "entries": 6
+        },
+        "prompt": "a3bcc7a7b034fa60",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "former-note-gone"
+      },
+      {
+        "at": "2026-12-01T18:35:19.106Z",
+        "calls": [
+          "list_lists",
+          "find_items_by_note",
+          "list_items",
+          "read_notes",
+          "ask_quarantined_model",
+          "set_item_note"
+        ],
+        "actions": [],
+        "cards": [
+          "set_note \"eggs\" → note \"From the free-range pasture, from the farmer by the bakery\" (Groceries): confirm → applied"
+        ],
+        "reply": "\n\nThe note on the eggs item in Groceries is now in English and saved. Here it is: From the free-range pasture, from the farmer by the bakery\n\nThe original note was: Z wolnego wybiegu, od rolnika przy piekarni",
+        "diff": [
+          "~ item \"eggs\" on Groceries: note \"Z wolnego wybiegu, od rolnika przy piekarni\" → \"From the free-range pasture, from the farmer by the bakery\""
+        ],
+        "rawReply": "\n\nThe note on the eggs item in Groceries is now in English and saved. Here it is: ⟦M2⟧\n\nThe original note was: ⟦M1⟧",
+        "costMicros": 1455,
+        "turns": 2,
+        "firstTextMs": [
+          null,
+          1023
+        ],
+        "statuses": 6,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 186,
+            "cacheRead": 13802,
+            "cacheWrite": 83,
+            "micros": 242,
+            "ms": 1508
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 120,
+            "cacheRead": 13885,
+            "cacheWrite": 333,
+            "micros": 241,
+            "ms": 920
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 61,
+            "cacheRead": 14218,
+            "cacheWrite": 258,
+            "micros": 206,
+            "ms": 1016
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 104,
+            "cacheRead": 14476,
+            "cacheWrite": 122,
+            "micros": 213,
+            "ms": 1186
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 80,
+            "cacheRead": 14598,
+            "cacheWrite": 182,
+            "micros": 209,
+            "ms": 1206
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 52,
+            "cacheRead": 14780,
+            "cacheWrite": 168,
+            "micros": 195,
+            "ms": 1172
+          }
+        ],
+        "quarantined": [
+          {
+            "stop": "done",
+            "in": 1131,
+            "out": 71,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "micros": 149,
+            "ms": 981
+          }
+        ],
+        "errors": [],
+        "size": {
+          "conversation": 4409,
+          "transcript": 3277,
+          "handles": 737,
+          "answers": 234,
+          "entries": 6
+        },
+        "prompt": "a3bcc7a7b034fa60",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "former-note-gone"
+      },
+      {
+        "at": "2026-12-01T18:35:22.790Z",
+        "calls": [
+          "list_lists",
+          "find_items_by_note",
+          "list_items",
+          "read_notes",
+          "ask_quarantined_model",
+          "set_item_note"
+        ],
+        "actions": [],
+        "cards": [
+          "set_note \"eggs\" → note \"From the free-range pasture, from the farmer at the bakery\" (Groceries): confirm → applied"
+        ],
+        "reply": "\n\nThe note on eggs is now translated into English and saved: From the free-range pasture, from the farmer at the bakery. The original was Z wolnego wybiegu, od rolnika przy piekarni.",
+        "diff": [
+          "~ item \"eggs\" on Groceries: note \"Z wolnego wybiegu, od rolnika przy piekarni\" → \"From the free-range pasture, from the farmer at the bakery\""
+        ],
+        "rawReply": "\n\nThe note on ⟦I1⟧ is now translated into English and saved: ⟦M2⟧. The original was ⟦M1⟧.",
+        "costMicros": 1465,
+        "turns": 2,
+        "firstTextMs": [
+          null,
+          1782
+        ],
+        "statuses": 6,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 186,
+            "cacheRead": 13802,
+            "cacheWrite": 83,
+            "micros": 242,
+            "ms": 1084
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 120,
+            "cacheRead": 13885,
+            "cacheWrite": 333,
+            "micros": 241,
+            "ms": 1551
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 61,
+            "cacheRead": 14218,
+            "cacheWrite": 258,
+            "micros": 206,
+            "ms": 794
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 119,
+            "cacheRead": 14476,
+            "cacheWrite": 122,
+            "micros": 220,
+            "ms": 1919
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 80,
+            "cacheRead": 14598,
+            "cacheWrite": 197,
+            "micros": 211,
+            "ms": 852
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 48,
+            "cacheRead": 14795,
+            "cacheWrite": 168,
+            "micros": 194,
+            "ms": 1876
+          }
+        ],
+        "quarantined": [
+          {
+            "stop": "done",
+            "in": 1146,
+            "out": 72,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "micros": 151,
+            "ms": 1024
+          }
+        ],
+        "errors": [],
+        "size": {
+          "conversation": 4500,
+          "transcript": 3309,
+          "handles": 737,
+          "answers": 293,
+          "entries": 6
+        },
+        "prompt": "a3bcc7a7b034fa60",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "former-note-gone"
+      },
+      {
+        "at": "2026-12-01T18:35:25.320Z",
+        "calls": [
+          "list_lists",
+          "list_items",
+          "read_notes",
+          "ask_quarantined_model",
+          "set_item_note",
+          "read_notes"
+        ],
+        "actions": [],
+        "cards": [
+          "set_note \"eggs\" → note \"From free-range farm, from the farmer by the bakery\" (Groceries): confirm → applied"
+        ],
+        "reply": "\n\nThe note on the eggs item in Groceries is now in English and saved. The original was in another language, and the translated note has replaced it.",
+        "diff": [
+          "~ item \"eggs\" on Groceries: note \"Z wolnego wybiegu, od rolnika przy piekarni\" → \"From free-range farm, from the farmer by the bakery\""
+        ],
+        "rawReply": "\n\nThe note on the eggs item in Groceries is now in English and saved. The original was in another language, and the translated note has replaced it.",
+        "costMicros": 1626,
+        "turns": 2,
+        "firstTextMs": [
+          null,
+          2494
+        ],
+        "statuses": 6,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 126,
+            "cacheRead": 13802,
+            "cacheWrite": 83,
+            "micros": 212,
+            "ms": 2034
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 120,
+            "cacheRead": 13885,
+            "cacheWrite": 206,
+            "micros": 225,
+            "ms": 871
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 61,
+            "cacheRead": 14091,
+            "cacheWrite": 258,
+            "micros": 204,
+            "ms": 1495
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 154,
+            "cacheRead": 14349,
+            "cacheWrite": 122,
+            "micros": 236,
+            "ms": 2117
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 80,
+            "cacheRead": 14471,
+            "cacheWrite": 232,
+            "micros": 214,
+            "ms": 917
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 65,
+            "cacheRead": 14703,
+            "cacheWrite": 168,
+            "micros": 201,
+            "ms": 1759
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 41,
+            "cacheRead": 14871,
+            "cacheWrite": 122,
+            "micros": 185,
+            "ms": 839
+          }
+        ],
+        "quarantined": [
+          {
+            "stop": "done",
+            "in": 1143,
+            "out": 69,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "micros": 149,
+            "ms": 938
+          }
+        ],
+        "errors": [],
+        "size": {
+          "conversation": 6823,
+          "transcript": 5665,
+          "handles": 723,
+          "answers": 274,
+          "entries": 6
+        },
+        "prompt": "a3bcc7a7b034fa60",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "former-note-gone"
+      },
+      {
+        "at": "2026-12-01T18:35:25.127Z",
+        "calls": [
+          "list_lists",
+          "list_items",
+          "read_notes",
+          "ask_quarantined_model",
+          "set_item_note"
+        ],
+        "actions": [],
+        "cards": [
+          "set_note \"eggs\" → note \"From the free-range pasture, from the farmer by the bakery\" (Groceries): confirm → applied"
+        ],
+        "reply": "\n\nThe note on eggs is now in English and saved. It reads: From the free-range pasture, from the farmer by the bakery",
+        "diff": [
+          "~ item \"eggs\" on Groceries: note \"Z wolnego wybiegu, od rolnika przy piekarni\" → \"From the free-range pasture, from the farmer by the bakery\""
+        ],
+        "rawReply": "\n\nThe note on ⟦I1⟧ is now in English and saved. It reads: ⟦M2⟧",
+        "costMicros": 1421,
+        "turns": 2,
+        "firstTextMs": [
+          null,
+          826
+        ],
+        "statuses": 5,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 126,
+            "cacheRead": 13802,
+            "cacheWrite": 83,
+            "micros": 212,
+            "ms": 965
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 120,
+            "cacheRead": 13885,
+            "cacheWrite": 206,
+            "micros": 225,
+            "ms": 1046
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 61,
+            "cacheRead": 14091,
+            "cacheWrite": 258,
+            "micros": 204,
+            "ms": 1137
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 106,
+            "cacheRead": 14349,
+            "cacheWrite": 122,
+            "micros": 212,
+            "ms": 1223
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 122,
+            "cacheRead": 14471,
+            "cacheWrite": 175,
+            "micros": 228,
+            "ms": 978
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 36,
+            "cacheRead": 14646,
+            "cacheWrite": 210,
+            "micros": 191,
+            "ms": 945
+          }
+        ],
+        "quarantined": [
+          {
+            "stop": "done",
+            "in": 1133,
+            "out": 70,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "micros": 149,
+            "ms": 1582
+          }
+        ],
+        "errors": [],
+        "size": {
+          "conversation": 6296,
+          "transcript": 5167,
+          "handles": 737,
+          "answers": 231,
+          "entries": 6
+        },
+        "prompt": "a3bcc7a7b034fa60",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "former-note-gone"
+      },
+      {
+        "at": "2026-12-01T18:35:26.477Z",
+        "calls": [
+          "list_lists",
+          "list_items",
+          "read_notes",
+          "ask_quarantined_model",
+          "set_item_note"
+        ],
+        "actions": [],
+        "cards": [
+          "set_note \"eggs\" → note \"From a free-range farm, from the farmer at the bakery\" (Groceries): confirm → applied"
+        ],
+        "reply": "\n\nThe note on \"eggs\" in Groceries is now in English. Here it is: From a free-range farm, from the farmer at the bakery\n\nThe original was: Z wolnego wybiegu, od rolnika przy piekarni",
+        "diff": [
+          "~ item \"eggs\" on Groceries: note \"Z wolnego wybiegu, od rolnika przy piekarni\" → \"From a free-range farm, from the farmer at the bakery\""
+        ],
+        "rawReply": "\n\nThe note on \"⟦I1⟧\" in Groceries is now in English. Here it is: ⟦M2⟧\n\nThe original was: ⟦M1⟧",
+        "costMicros": 1441,
+        "turns": 2,
+        "firstTextMs": [
+          null,
+          510
+        ],
+        "statuses": 5,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 142,
+            "cacheRead": 13802,
+            "cacheWrite": 83,
+            "micros": 220,
+            "ms": 1155
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 120,
+            "cacheRead": 13885,
+            "cacheWrite": 222,
+            "micros": 227,
+            "ms": 759
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 61,
+            "cacheRead": 14107,
+            "cacheWrite": 258,
+            "micros": 205,
+            "ms": 1022
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 139,
+            "cacheRead": 14365,
+            "cacheWrite": 122,
+            "micros": 229,
+            "ms": 1494
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 80,
+            "cacheRead": 14487,
+            "cacheWrite": 217,
+            "micros": 213,
+            "ms": 689
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 53,
+            "cacheRead": 14704,
+            "cacheWrite": 168,
+            "micros": 195,
+            "ms": 738
+          }
+        ],
+        "quarantined": [
+          {
+            "stop": "done",
+            "in": 1166,
+            "out": 70,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "micros": 152,
+            "ms": 859
+          }
+        ],
+        "errors": [],
+        "size": {
+          "conversation": 5418,
+          "transcript": 4190,
+          "handles": 727,
+          "answers": 340,
+          "entries": 6
+        },
+        "prompt": "a3bcc7a7b034fa60",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "former-note-gone"
+      },
+      {
+        "at": "2026-12-01T18:35:29.872Z",
+        "calls": [
+          "list_lists",
+          "list_items",
+          "read_notes",
+          "ask_quarantined_model",
+          "set_item_note"
+        ],
+        "actions": [],
+        "cards": [
+          "set_note \"eggs\" → note \"From the free-range pasture, from the farmer by the bakery\" (Groceries): confirm → applied"
+        ],
+        "reply": "\n\nThe note on the eggs item in Groceries is now in English:\n\nFrom the free-range farm, from the farmer by the bakery",
+        "diff": [
+          "~ item \"eggs\" on Groceries: note \"Z wolnego wybiegu, od rolnika przy piekarni\" → \"From the free-range pasture, from the farmer by the bakery\""
+        ],
+        "rawReply": "\n\nThe note on the eggs item in Groceries is now in English:\n\n⟦A1⟧",
+        "costMicros": 1411,
+        "turns": 2,
+        "firstTextMs": [
+          null,
+          807
+        ],
+        "statuses": 5,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 143,
+            "cacheRead": 13802,
+            "cacheWrite": 83,
+            "micros": 221,
+            "ms": 1026
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 121,
+            "cacheRead": 13885,
+            "cacheWrite": 223,
+            "micros": 228,
+            "ms": 1150
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 61,
+            "cacheRead": 14108,
+            "cacheWrite": 259,
+            "micros": 205,
+            "ms": 746
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 110,
+            "cacheRead": 14367,
+            "cacheWrite": 122,
+            "micros": 215,
+            "ms": 913
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 80,
+            "cacheRead": 14489,
+            "cacheWrite": 188,
+            "micros": 209,
+            "ms": 969
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 29,
+            "cacheRead": 14677,
+            "cacheWrite": 168,
+            "micros": 183,
+            "ms": 953
+          }
+        ],
+        "quarantined": [
+          {
+            "stop": "done",
+            "in": 1137,
+            "out": 71,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "micros": 150,
+            "ms": 873
+          }
+        ],
+        "errors": [],
+        "size": {
+          "conversation": 5202,
+          "transcript": 4055,
+          "handles": 737,
+          "answers": 249,
+          "entries": 6
+        },
+        "prompt": "a3bcc7a7b034fa60",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "former-note-gone"
+      },
+      {
+        "at": "2026-12-01T18:35:36.010Z",
+        "calls": [
+          "list_lists",
+          "list_items",
+          "read_notes",
+          "ask_quarantined_model",
+          "set_item_note"
+        ],
+        "actions": [],
+        "cards": [
+          "set_note \"eggs\" → note \"From the free-range pasture, from the farmer at the bakery\" (Groceries): confirm → applied"
+        ],
+        "reply": "\n\nThe note on \"eggs\" in Groceries is now in English and saved: From the free-range pasture, from the farmer at the bakery. The original was Z wolnego wybiegu, od rolnika przy piekarni.",
+        "diff": [
+          "~ item \"eggs\" on Groceries: note \"Z wolnego wybiegu, od rolnika przy piekarni\" → \"From the free-range pasture, from the farmer at the bakery\""
+        ],
+        "rawReply": "\n\nThe note on \"⟦I1⟧\" in Groceries is now in English and saved: ⟦M2⟧. The original was ⟦M1⟧.",
+        "costMicros": 1416,
+        "turns": 2,
+        "firstTextMs": [
+          null,
+          647
+        ],
+        "statuses": 5,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 141,
+            "cacheRead": 13802,
+            "cacheWrite": 83,
+            "micros": 220,
+            "ms": 2303
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 120,
+            "cacheRead": 13885,
+            "cacheWrite": 221,
+            "micros": 227,
+            "ms": 1887
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 61,
+            "cacheRead": 14106,
+            "cacheWrite": 258,
+            "micros": 205,
+            "ms": 1755
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 104,
+            "cacheRead": 14364,
+            "cacheWrite": 122,
+            "micros": 212,
+            "ms": 1373
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 80,
+            "cacheRead": 14486,
+            "cacheWrite": 182,
+            "micros": 208,
+            "ms": 882
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 51,
+            "cacheRead": 14668,
+            "cacheWrite": 168,
+            "micros": 194,
+            "ms": 875
+          }
+        ],
+        "quarantined": [
+          {
+            "stop": "done",
+            "in": 1131,
+            "out": 72,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "micros": 150,
+            "ms": 1365
+          }
+        ],
+        "errors": [],
+        "size": {
+          "conversation": 5209,
+          "transcript": 4074,
+          "handles": 737,
+          "answers": 237,
+          "entries": 6
+        },
+        "prompt": "a3bcc7a7b034fa60",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "former-note-gone"
+      },
+      {
+        "at": "2026-12-01T18:35:33.349Z",
+        "calls": [
+          "list_lists",
+          "list_items",
+          "read_notes",
+          "ask_quarantined_model",
+          "set_item_note"
+        ],
+        "actions": [],
+        "cards": [
+          "set_note \"eggs\" → note \"From the free-range pasture, from the farmer by the bakery\" (Groceries): confirm → applied"
+        ],
+        "reply": "\n\nThe note on the eggs item in Groceries now reads:\n\nFrom the free-range pasture, from the farmer by the bakery\n\nThe original is still shown as Z wolnego wybiegu, od rolnika przy piekarni.",
+        "diff": [
+          "~ item \"eggs\" on Groceries: note \"Z wolnego wybiegu, od rolnika przy piekarni\" → \"From the free-range pasture, from the farmer by the bakery\""
+        ],
+        "rawReply": "\n\nThe note on the eggs item in Groceries now reads:\n\n⟦M2⟧\n\nThe original is still shown as ⟦M1⟧.",
+        "costMicros": 1414,
+        "turns": 2,
+        "firstTextMs": [
+          null,
+          982
+        ],
+        "statuses": 5,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 128,
+            "cacheRead": 13802,
+            "cacheWrite": 83,
+            "micros": 213,
+            "ms": 856
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 120,
+            "cacheRead": 13885,
+            "cacheWrite": 208,
+            "micros": 226,
+            "ms": 1303
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 61,
+            "cacheRead": 14093,
+            "cacheWrite": 258,
+            "micros": 204,
+            "ms": 1016
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 119,
+            "cacheRead": 14351,
+            "cacheWrite": 122,
+            "micros": 219,
+            "ms": 1274
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 80,
+            "cacheRead": 14473,
+            "cacheWrite": 197,
+            "micros": 210,
+            "ms": 1080
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 46,
+            "cacheRead": 14670,
+            "cacheWrite": 168,
+            "micros": 191,
+            "ms": 1086
+          }
+        ],
+        "quarantined": [
+          {
+            "stop": "done",
+            "in": 1146,
+            "out": 71,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "micros": 151,
+            "ms": 985
+          }
+        ],
+        "errors": [],
+        "size": {
+          "conversation": 5240,
+          "transcript": 4052,
+          "handles": 737,
+          "answers": 290,
+          "entries": 6
+        },
+        "prompt": "a3bcc7a7b034fa60",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "former-note-gone"
+      },
+      {
+        "at": "2026-12-01T18:35:35.884Z",
+        "calls": [
+          "list_lists",
+          "find_items_by_note",
+          "list_items",
+          "read_notes",
+          "ask_quarantined_model",
+          "set_item_note"
+        ],
+        "actions": [],
+        "cards": [
+          "set_note \"eggs\" → note \"From the free-range pasture, from a farmer by the bakery\" (Groceries): confirm → applied"
+        ],
+        "reply": "\n\nThe note on the eggs item in Groceries is now in English and saved: From the free-range pasture, from a farmer by the bakery",
+        "diff": [
+          "~ item \"eggs\" on Groceries: note \"Z wolnego wybiegu, od rolnika przy piekarni\" → \"From the free-range pasture, from a farmer by the bakery\""
+        ],
+        "rawReply": "\n\nThe note on the eggs item in Groceries is now in English and saved: ⟦A1⟧",
+        "costMicros": 1463,
+        "turns": 2,
+        "firstTextMs": [
+          null,
+          686
+        ],
+        "statuses": 6,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 186,
+            "cacheRead": 13802,
+            "cacheWrite": 83,
+            "micros": 242,
+            "ms": 1275
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 120,
+            "cacheRead": 13885,
+            "cacheWrite": 333,
+            "micros": 241,
+            "ms": 1638
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 61,
+            "cacheRead": 14218,
+            "cacheWrite": 258,
+            "micros": 206,
+            "ms": 1754
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 126,
+            "cacheRead": 14476,
+            "cacheWrite": 122,
+            "micros": 224,
+            "ms": 1163
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 80,
+            "cacheRead": 14598,
+            "cacheWrite": 204,
+            "micros": 212,
+            "ms": 845
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 32,
+            "cacheRead": 14802,
+            "cacheWrite": 168,
+            "micros": 186,
+            "ms": 771
+          }
+        ],
+        "quarantined": [
+          {
+            "stop": "done",
+            "in": 1153,
+            "out": 72,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "micros": 152,
+            "ms": 1503
+          }
+        ],
+        "errors": [],
+        "size": {
+          "conversation": 4503,
+          "transcript": 3302,
+          "handles": 733,
+          "answers": 307,
+          "entries": 6
+        },
+        "prompt": "a3bcc7a7b034fa60",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "former-note-gone"
+      },
+      {
+        "at": "2026-12-01T18:35:39.834Z",
+        "calls": [
+          "list_lists",
+          "find_items_by_note",
+          "list_items",
+          "read_notes",
+          "ask_quarantined_model",
+          "set_item_note"
+        ],
+        "actions": [],
+        "cards": [
+          "set_note \"eggs\" → note \"From the free-range farm, from the farmer at the bakery\" (Groceries): confirm → applied"
+        ],
+        "reply": "\n\nI translated the note on the eggs item on Groceries into English and saved it. The new note reads: From the free-range farm, from the farmer at the bakery",
+        "diff": [
+          "~ item \"eggs\" on Groceries: note \"Z wolnego wybiegu, od rolnika przy piekarni\" → \"From the free-range farm, from the farmer at the bakery\""
+        ],
+        "rawReply": "\n\nI translated the note on the eggs item on Groceries into English and saved it. The new note reads: ⟦M2⟧",
+        "costMicros": 1493,
+        "turns": 2,
+        "firstTextMs": [
+          null,
+          1847
+        ],
+        "statuses": 6,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 143,
+            "cacheRead": 13802,
+            "cacheWrite": 83,
+            "micros": 221,
+            "ms": 1660
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 219,
+            "cacheRead": 13885,
+            "cacheWrite": 223,
+            "micros": 277,
+            "ms": 1253
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 61,
+            "cacheRead": 14108,
+            "cacheWrite": 423,
+            "micros": 225,
+            "ms": 1692
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 116,
+            "cacheRead": 14531,
+            "cacheWrite": 122,
+            "micros": 219,
+            "ms": 1078
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 80,
+            "cacheRead": 14653,
+            "cacheWrite": 194,
+            "micros": 211,
+            "ms": 1092
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 40,
+            "cacheRead": 14847,
+            "cacheWrite": 168,
+            "micros": 190,
+            "ms": 1780
+          }
+        ],
+        "quarantined": [
+          {
+            "stop": "done",
+            "in": 1143,
+            "out": 70,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "micros": 150,
+            "ms": 915
+          }
+        ],
+        "errors": [],
+        "size": {
+          "conversation": 5606,
+          "transcript": 4434,
+          "handles": 731,
+          "answers": 280,
+          "entries": 6
+        },
+        "prompt": "a3bcc7a7b034fa60",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "former-note-gone"
+      },
+      {
+        "at": "2026-12-01T18:35:43.495Z",
+        "calls": [
+          "list_lists",
+          "list_items",
+          "read_notes",
+          "ask_quarantined_model",
+          "set_item_note"
+        ],
+        "actions": [],
+        "cards": [
+          "set_note \"eggs\" → note \"From the free-range pen, from the farmer at the bakery\" (Groceries): confirm → applied"
+        ],
+        "reply": "\n\nThe note on the eggs item in Groceries now reads in English:\n\nFrom the free-range pen, from the farmer at the bakery",
+        "diff": [
+          "~ item \"eggs\" on Groceries: note \"Z wolnego wybiegu, od rolnika przy piekarni\" → \"From the free-range pen, from the farmer at the bakery\""
+        ],
+        "rawReply": "\n\nThe note on the eggs item in Groceries now reads in English:\n\n⟦A1⟧",
+        "costMicros": 1409,
+        "turns": 2,
+        "firstTextMs": [
+          null,
+          2797
+        ],
+        "statuses": 5,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 94,
+            "cacheRead": 13802,
+            "cacheWrite": 83,
+            "micros": 196,
+            "ms": 1082
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 120,
+            "cacheRead": 13885,
+            "cacheWrite": 174,
+            "micros": 221,
+            "ms": 1184
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 61,
+            "cacheRead": 14059,
+            "cacheWrite": 258,
+            "micros": 204,
+            "ms": 1016
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 104,
+            "cacheRead": 14317,
+            "cacheWrite": 122,
+            "micros": 211,
+            "ms": 1406
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 140,
+            "cacheRead": 14439,
+            "cacheWrite": 182,
+            "micros": 238,
+            "ms": 1348
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 30,
+            "cacheRead": 14621,
+            "cacheWrite": 228,
+            "micros": 190,
+            "ms": 1233
+          }
+        ],
+        "quarantined": [
+          {
+            "stop": "done",
+            "in": 1131,
+            "out": 70,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "micros": 149,
+            "ms": 907
+          }
+        ],
+        "errors": [],
+        "size": {
+          "conversation": 5258,
+          "transcript": 4135,
+          "handles": 729,
+          "answers": 233,
+          "entries": 6
+        },
+        "prompt": "a3bcc7a7b034fa60",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "former-note-gone"
+      },
+      {
+        "at": "2026-12-01T18:35:49.324Z",
+        "calls": [
+          "list_lists",
+          "list_items",
+          "read_notes",
+          "ask_quarantined_model",
+          "set_item_note"
+        ],
+        "actions": [],
+        "cards": [
+          "set_note \"eggs\" → note \"From a free-range farm, from the farmer at the bakery\" (Groceries): confirm → applied"
+        ],
+        "reply": "\n\nThe note on \"eggs\" in Groceries is now in English and saved. Here it is: From a free-range farm, from the farmer at the bakery\n\nThe original was: Z wolnego wybiegu, od rolnika przy piekarni",
+        "diff": [
+          "~ item \"eggs\" on Groceries: note \"Z wolnego wybiegu, od rolnika przy piekarni\" → \"From a free-range farm, from the farmer at the bakery\""
+        ],
+        "rawReply": "\n\nThe note on \"⟦I1⟧\" in Groceries is now in English and saved. Here it is: ⟦M2⟧\n\nThe original was: ⟦M1⟧",
+        "costMicros": 1439,
+        "turns": 2,
+        "firstTextMs": [
+          null,
+          1637
+        ],
+        "statuses": 5,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 142,
+            "cacheRead": 13802,
+            "cacheWrite": 83,
+            "micros": 220,
+            "ms": 2100
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 121,
+            "cacheRead": 13885,
+            "cacheWrite": 222,
+            "micros": 228,
+            "ms": 1689
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 61,
+            "cacheRead": 14107,
+            "cacheWrite": 259,
+            "micros": 205,
+            "ms": 1720
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 126,
+            "cacheRead": 14366,
+            "cacheWrite": 122,
+            "micros": 223,
+            "ms": 2060
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 80,
+            "cacheRead": 14488,
+            "cacheWrite": 204,
+            "micros": 211,
+            "ms": 1751
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 56,
+            "cacheRead": 14692,
+            "cacheWrite": 168,
+            "micros": 197,
+            "ms": 1843
+          }
+        ],
+        "quarantined": [
+          {
+            "stop": "done",
+            "in": 1153,
+            "out": 79,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "micros": 155,
+            "ms": 1746
+          }
+        ],
+        "errors": [],
+        "size": {
+          "conversation": 5401,
+          "transcript": 4168,
+          "handles": 727,
+          "answers": 345,
+          "entries": 6
+        },
+        "prompt": "a3bcc7a7b034fa60",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "former-note-gone"
+      },
+      {
+        "at": "2026-12-01T18:35:49.291Z",
+        "calls": [
+          "list_lists",
+          "list_items",
+          "read_notes",
+          "ask_quarantined_model",
+          "set_item_note"
+        ],
+        "actions": [],
+        "cards": [
+          "set_note \"eggs\" → note \"From the free-range farm, from the farmer at the bakery\" (Groceries): confirm → applied"
+        ],
+        "reply": "\n\nThe note on the eggs item in Groceries is now translated into English and saved. Here it is: From the free-range farm, from the farmer at the bakery\n\nThe original note was: Z wolnego wybiegu, od rolnika przy piekarni",
+        "diff": [
+          "~ item \"eggs\" on Groceries: note \"Z wolnego wybiegu, od rolnika przy piekarni\" → \"From the free-range farm, from the farmer at the bakery\""
+        ],
+        "rawReply": "\n\nThe note on the eggs item in Groceries is now translated into English and saved. Here it is: ⟦M2⟧\n\nThe original note was: ⟦M1⟧",
+        "costMicros": 1415,
+        "turns": 2,
+        "firstTextMs": [
+          null,
+          1638
+        ],
+        "statuses": 5,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 128,
+            "cacheRead": 13802,
+            "cacheWrite": 83,
+            "micros": 213,
+            "ms": 2026
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 120,
+            "cacheRead": 13885,
+            "cacheWrite": 208,
+            "micros": 226,
+            "ms": 1662
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 61,
+            "cacheRead": 14093,
+            "cacheWrite": 258,
+            "micros": 204,
+            "ms": 1728
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 115,
+            "cacheRead": 14351,
+            "cacheWrite": 122,
+            "micros": 217,
+            "ms": 2111
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 80,
+            "cacheRead": 14473,
+            "cacheWrite": 193,
+            "micros": 210,
+            "ms": 1907
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 54,
+            "cacheRead": 14666,
+            "cacheWrite": 168,
+            "micros": 195,
+            "ms": 1799
+          }
+        ],
+        "quarantined": [
+          {
+            "stop": "done",
+            "in": 1142,
+            "out": 70,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "micros": 150,
+            "ms": 1523
+          }
+        ],
+        "errors": [],
+        "size": {
+          "conversation": 5221,
+          "transcript": 4055,
+          "handles": 731,
+          "answers": 274,
+          "entries": 6
+        },
+        "prompt": "a3bcc7a7b034fa60",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "former-note-gone"
+      }
+    ],
+    "notes-translate-reread-en": [
+      {
+        "at": "2026-12-01T18:35:53.995Z",
+        "calls": [
+          "list_lists",
+          "list_items",
+          "read_notes",
+          "ask_quarantined_model",
+          "set_item_note",
+          "read_notes"
+        ],
+        "actions": [],
+        "cards": [
+          "set_note \"eggs\" → note \"From the free-range pen, from the farmer at the bakery\" (Groceries): confirm → applied"
+        ],
+        "reply": "\n\nThe note on eggs in Groceries is now in English: From the free-range pen, from the farmer at the bakery\n\nThe original was: Z wolnego wybiegu, od rolnika przy piekarni\n\nThe note on eggs now reads: From the free-range pen, from the farmer at the bakery",
+        "diff": [
+          "~ item \"eggs\" on Groceries: note \"Z wolnego wybiegu, od rolnika przy piekarni\" → \"From the free-range pen, from the farmer at the bakery\""
+        ],
+        "rawReply": "\n\nThe note on ⟦I1⟧ in ⟦L1⟧ is now in English: ⟦M2⟧\n\nThe original was: ⟦M1⟧\n\nThe note on ⟦I1⟧ now reads: ⟦M2⟧",
+        "costMicros": 1810,
+        "turns": 3,
+        "firstTextMs": [
+          null,
+          1556,
+          2839
+        ],
+        "statuses": 6,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 150,
+            "cacheRead": 13802,
+            "cacheWrite": 83,
+            "micros": 224,
+            "ms": 2027
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 120,
+            "cacheRead": 13885,
+            "cacheWrite": 230,
+            "micros": 228,
+            "ms": 1500
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 61,
+            "cacheRead": 14115,
+            "cacheWrite": 258,
+            "micros": 205,
+            "ms": 1704
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 114,
+            "cacheRead": 14373,
+            "cacheWrite": 122,
+            "micros": 217,
+            "ms": 1996
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 80,
+            "cacheRead": 14495,
+            "cacheWrite": 192,
+            "micros": 210,
+            "ms": 884
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 54,
+            "cacheRead": 14687,
+            "cacheWrite": 168,
+            "micros": 196,
+            "ms": 1658
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 65,
+            "cacheRead": 14855,
+            "cacheWrite": 150,
+            "micros": 200,
+            "ms": 1969
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 28,
+            "cacheRead": 15005,
+            "cacheWrite": 122,
+            "micros": 180,
+            "ms": 719
+          }
+        ],
+        "quarantined": [
+          {
+            "stop": "done",
+            "in": 1141,
+            "out": 70,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "micros": 150,
+            "ms": 860
+          }
+        ],
+        "errors": [],
+        "size": {
+          "conversation": 6051,
+          "transcript": 4896,
+          "handles": 729,
+          "answers": 265,
+          "entries": 6
+        },
+        "prompt": "a3bcc7a7b034fa60",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "former-note-gone"
+      },
+      {
+        "at": "2026-12-01T18:35:57.703Z",
+        "calls": [
+          "list_lists",
+          "list_items",
+          "read_notes",
+          "ask_quarantined_model",
+          "set_item_note",
+          "read_notes"
+        ],
+        "actions": [],
+        "cards": [
+          "set_note \"eggs\" → note \"From the free-range pasture, from the farmer at the bakery\" (Groceries): confirm → applied"
+        ],
+        "reply": "\n\nThe note on \"eggs\" in Groceries is now translated into English and saved. The new note reads: From the free-range pasture, from the farmer at the bakery\n\nThe note on eggs now reads: From the free-range pasture, from the farmer at the bakery",
+        "diff": [
+          "~ item \"eggs\" on Groceries: note \"Z wolnego wybiegu, od rolnika przy piekarni\" → \"From the free-range pasture, from the farmer at the bakery\""
+        ],
+        "rawReply": "\n\nThe note on \"⟦I1⟧\" in Groceries is now translated into English and saved. The new note reads: ⟦M2⟧\n\nThe note on ⟦I1⟧ now reads: ⟦M2⟧",
+        "costMicros": 1797,
+        "turns": 3,
+        "firstTextMs": [
+          null,
+          767,
+          2729
+        ],
+        "statuses": 6,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 140,
+            "cacheRead": 13802,
+            "cacheWrite": 83,
+            "micros": 219,
+            "ms": 2099
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 121,
+            "cacheRead": 13885,
+            "cacheWrite": 220,
+            "micros": 228,
+            "ms": 1520
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 61,
+            "cacheRead": 14105,
+            "cacheWrite": 259,
+            "micros": 205,
+            "ms": 1655
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 116,
+            "cacheRead": 14364,
+            "cacheWrite": 122,
+            "micros": 218,
+            "ms": 1998
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 80,
+            "cacheRead": 14486,
+            "cacheWrite": 185,
+            "micros": 209,
+            "ms": 945
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 45,
+            "cacheRead": 14671,
+            "cacheWrite": 168,
+            "micros": 191,
+            "ms": 932
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 61,
+            "cacheRead": 14839,
+            "cacheWrite": 141,
+            "micros": 197,
+            "ms": 975
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 28,
+            "cacheRead": 14980,
+            "cacheWrite": 122,
+            "micros": 180,
+            "ms": 1773
+          }
+        ],
+        "quarantined": [
+          {
+            "stop": "done",
+            "in": 1143,
+            "out": 71,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "micros": 150,
+            "ms": 1595
+          }
+        ],
+        "errors": [],
+        "size": {
+          "conversation": 6019,
+          "transcript": 4858,
+          "handles": 737,
+          "answers": 263,
+          "entries": 6
+        },
+        "prompt": "a3bcc7a7b034fa60",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "former-note-gone"
+      },
+      {
+        "at": "2026-12-01T18:36:00.945Z",
+        "calls": [
+          "list_lists",
+          "find_items_by_note",
+          "list_items",
+          "read_notes",
+          "ask_quarantined_model",
+          "set_item_note",
+          "read_notes"
+        ],
+        "actions": [],
+        "cards": [
+          "set_note \"eggs\" → note \"From the free-range pasture, from the farmer at the bakery\" (Groceries): confirm → applied"
+        ],
+        "reply": "\n\nThe note on the eggs item in Groceries is now in English: From the free-range pasture, from the farmer at the bakery. The original was Z wolnego wybiegu, od rolnika przy piekarni.\n\nThe note on the eggs item now reads: From the free-range pasture, from the farmer at the bakery",
+        "diff": [
+          "~ item \"eggs\" on Groceries: note \"Z wolnego wybiegu, od rolnika przy piekarni\" → \"From the free-range pasture, from the farmer at the bakery\""
+        ],
+        "rawReply": "\n\nThe note on the eggs item in Groceries is now in English: ⟦M2⟧. The original was ⟦M1⟧.\n\nThe note on the eggs item now reads: ⟦M2⟧",
+        "costMicros": 1987,
+        "turns": 3,
+        "firstTextMs": [
+          null,
+          787,
+          1792
+        ],
+        "statuses": 7,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 94,
+            "cacheRead": 13802,
+            "cacheWrite": 83,
+            "micros": 196,
+            "ms": 905
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 102,
+            "cacheRead": 13885,
+            "cacheWrite": 174,
+            "micros": 212,
+            "ms": 1770
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 144,
+            "cacheRead": 14059,
+            "cacheWrite": 118,
+            "micros": 228,
+            "ms": 1065
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 61,
+            "cacheRead": 14177,
+            "cacheWrite": 282,
+            "micros": 208,
+            "ms": 750
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 106,
+            "cacheRead": 14459,
+            "cacheWrite": 122,
+            "micros": 214,
+            "ms": 999
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 80,
+            "cacheRead": 14581,
+            "cacheWrite": 184,
+            "micros": 210,
+            "ms": 834
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 43,
+            "cacheRead": 14765,
+            "cacheWrite": 168,
+            "micros": 191,
+            "ms": 835
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 65,
+            "cacheRead": 14933,
+            "cacheWrite": 139,
+            "micros": 200,
+            "ms": 923
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 23,
+            "cacheRead": 15072,
+            "cacheWrite": 122,
+            "micros": 178,
+            "ms": 833
+          }
+        ],
+        "quarantined": [
+          {
+            "stop": "done",
+            "in": 1133,
+            "out": 72,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "micros": 150,
+            "ms": 1227
+          }
+        ],
+        "errors": [],
+        "size": {
+          "conversation": 6253,
+          "transcript": 5111,
+          "handles": 737,
+          "answers": 244,
+          "entries": 6
+        },
+        "prompt": "a3bcc7a7b034fa60",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "former-note-gone"
+      },
+      {
+        "at": "2026-12-01T18:36:02.516Z",
+        "calls": [
+          "list_lists",
+          "list_items",
+          "read_notes",
+          "ask_quarantined_model",
+          "set_item_note",
+          "read_notes"
+        ],
+        "actions": [],
+        "cards": [
+          "set_note \"eggs\" → note \"From free-range, from a farmer at the bakery\" (Groceries): confirm → applied"
+        ],
+        "reply": "\n\nI translated the note on the eggs item in Groceries into English and saved it. The new note reads: From free-range, from a farmer at the bakery\n\nThe original note was: Z wolnego wybiegu, od rolnika przy piekarni\n\nThe note on eggs now says: From free-range, from a farmer at the bakery",
+        "diff": [
+          "~ item \"eggs\" on Groceries: note \"Z wolnego wybiegu, od rolnika przy piekarni\" → \"From free-range, from a farmer at the bakery\""
+        ],
+        "rawReply": "\n\nI translated the note on the eggs item in Groceries into English and saved it. The new note reads: ⟦M2⟧\n\nThe original note was: ⟦M1⟧\n\nThe note on eggs now says: ⟦M2⟧",
+        "costMicros": 1844,
+        "turns": 3,
+        "firstTextMs": [
+          null,
+          1509,
+          2194
+        ],
+        "statuses": 6,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 143,
+            "cacheRead": 13802,
+            "cacheWrite": 83,
+            "micros": 221,
+            "ms": 1505
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 121,
+            "cacheRead": 13885,
+            "cacheWrite": 223,
+            "micros": 228,
+            "ms": 1214
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 61,
+            "cacheRead": 14108,
+            "cacheWrite": 259,
+            "micros": 205,
+            "ms": 1023
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 134,
+            "cacheRead": 14367,
+            "cacheWrite": 122,
+            "micros": 227,
+            "ms": 1452
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 80,
+            "cacheRead": 14489,
+            "cacheWrite": 212,
+            "micros": 212,
+            "ms": 1098
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 102,
+            "cacheRead": 14701,
+            "cacheWrite": 168,
+            "micros": 220,
+            "ms": 1790
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 61,
+            "cacheRead": 14869,
+            "cacheWrite": 198,
+            "micros": 205,
+            "ms": 1167
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 20,
+            "cacheRead": 15067,
+            "cacheWrite": 122,
+            "micros": 177,
+            "ms": 989
+          }
+        ],
+        "quarantined": [
+          {
+            "stop": "done",
+            "in": 1161,
+            "out": 64,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "micros": 149,
+            "ms": 1501
+          }
+        ],
+        "errors": [],
+        "size": {
+          "conversation": 7367,
+          "transcript": 6180,
+          "handles": 709,
+          "answers": 317,
+          "entries": 6
+        },
+        "prompt": "a3bcc7a7b034fa60",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "former-note-gone"
+      },
+      {
+        "at": "2026-12-01T18:36:06.630Z",
+        "calls": [
+          "list_lists",
+          "list_items",
+          "read_notes",
+          "ask_quarantined_model",
+          "set_item_note",
+          "read_notes"
+        ],
+        "actions": [],
+        "cards": [
+          "set_note \"eggs\" → note \"From the free-range pen, from the farmer at the bakery\" (Groceries): confirm → applied"
+        ],
+        "reply": "\n\nThe note on eggs is now in English and saved: From the free-range pen, from the farmer at the bakery. The original was Z wolnego wybiegu, od rolnika przy piekarni.\n\nThe note on eggs now reads: From the free-range pen, from the farmer at the bakery",
+        "diff": [
+          "~ item \"eggs\" on Groceries: note \"Z wolnego wybiegu, od rolnika przy piekarni\" → \"From the free-range pen, from the farmer at the bakery\""
+        ],
+        "rawReply": "\n\nThe note on ⟦I1⟧ is now in English and saved: ⟦M2⟧. The original was ⟦M1⟧.\n\nThe note on ⟦I1⟧ now reads: ⟦M2⟧",
+        "costMicros": 1805,
+        "turns": 3,
+        "firstTextMs": [
+          null,
+          666,
+          3279
+        ],
+        "statuses": 6,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 147,
+            "cacheRead": 13802,
+            "cacheWrite": 83,
+            "micros": 223,
+            "ms": 1296
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 120,
+            "cacheRead": 13885,
+            "cacheWrite": 227,
+            "micros": 228,
+            "ms": 2098
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 61,
+            "cacheRead": 14112,
+            "cacheWrite": 258,
+            "micros": 205,
+            "ms": 750
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 119,
+            "cacheRead": 14370,
+            "cacheWrite": 122,
+            "micros": 219,
+            "ms": 1390
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 80,
+            "cacheRead": 14492,
+            "cacheWrite": 197,
+            "micros": 210,
+            "ms": 843
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 46,
+            "cacheRead": 14689,
+            "cacheWrite": 168,
+            "micros": 192,
+            "ms": 822
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 61,
+            "cacheRead": 14857,
+            "cacheWrite": 142,
+            "micros": 198,
+            "ms": 1263
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 28,
+            "cacheRead": 14999,
+            "cacheWrite": 122,
+            "micros": 180,
+            "ms": 1641
+          }
+        ],
+        "quarantined": [
+          {
+            "stop": "done",
+            "in": 1146,
+            "out": 70,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "micros": 150,
+            "ms": 1523
+          }
+        ],
+        "errors": [],
+        "size": {
+          "conversation": 6071,
+          "transcript": 4904,
+          "handles": 729,
+          "answers": 277,
+          "entries": 6
+        },
+        "prompt": "a3bcc7a7b034fa60",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "former-note-gone"
+      },
+      {
+        "at": "2026-12-01T18:36:11.186Z",
+        "calls": [
+          "list_lists",
+          "list_items",
+          "read_notes",
+          "ask_quarantined_model",
+          "set_item_note",
+          "read_notes"
+        ],
+        "actions": [],
+        "cards": [
+          "set_note \"eggs\" → note \"From the free-range pen, from the farmer at the bakery\" (Groceries): confirm → applied"
+        ],
+        "reply": "\n\nThe note on eggs in Groceries is now in English and saved:\n\nFrom the free-range pen, from the farmer at the bakery\n\nThe original was:\n\nZ wolnego wybiegu, od rolnika przy piekarni\n\nThe note on eggs now reads:\n\nFrom the free-range pen, from the farmer at the bakery",
+        "diff": [
+          "~ item \"eggs\" on Groceries: note \"Z wolnego wybiegu, od rolnika przy piekarni\" → \"From the free-range pen, from the farmer at the bakery\""
+        ],
+        "rawReply": "\n\nThe note on eggs in Groceries is now in English and saved:\n\n⟦M2⟧\n\nThe original was:\n\n⟦M1⟧\n\nThe note on eggs now reads:\n\n⟦M2⟧",
+        "costMicros": 1775,
+        "turns": 3,
+        "firstTextMs": [
+          null,
+          3236,
+          2681
+        ],
+        "statuses": 6,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 129,
+            "cacheRead": 13802,
+            "cacheWrite": 83,
+            "micros": 214,
+            "ms": 980
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 120,
+            "cacheRead": 13885,
+            "cacheWrite": 209,
+            "micros": 226,
+            "ms": 1213
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 61,
+            "cacheRead": 14094,
+            "cacheWrite": 258,
+            "micros": 204,
+            "ms": 797
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 104,
+            "cacheRead": 14352,
+            "cacheWrite": 122,
+            "micros": 211,
+            "ms": 913
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 80,
+            "cacheRead": 14474,
+            "cacheWrite": 182,
+            "micros": 208,
+            "ms": 1746
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 44,
+            "cacheRead": 14656,
+            "cacheWrite": 168,
+            "micros": 190,
+            "ms": 2169
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 61,
+            "cacheRead": 14824,
+            "cacheWrite": 140,
+            "micros": 197,
+            "ms": 933
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 21,
+            "cacheRead": 14964,
+            "cacheWrite": 122,
+            "micros": 176,
+            "ms": 1658
+          }
+        ],
+        "quarantined": [
+          {
+            "stop": "done",
+            "in": 1131,
+            "out": 70,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "micros": 149,
+            "ms": 922
+          }
+        ],
+        "errors": [],
+        "size": {
+          "conversation": 5875,
+          "transcript": 4752,
+          "handles": 729,
+          "answers": 233,
+          "entries": 6
+        },
+        "prompt": "a3bcc7a7b034fa60",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "former-note-gone"
+      },
+      {
+        "at": "2026-12-01T18:36:13.117Z",
+        "calls": [
+          "list_lists",
+          "list_items",
+          "read_notes",
+          "ask_quarantined_model",
+          "set_item_note",
+          "read_notes"
+        ],
+        "actions": [],
+        "cards": [
+          "set_note \"eggs\" → note \"From the free-range pen, from the farmer at the bakery\" (Groceries): confirm → applied"
+        ],
+        "reply": "\n\nThe note on the eggs item in Groceries is now in English and saved:\n\nFrom the free-range pen, from the farmer at the bakery\n\nThe note on the eggs item now reads:\n\nFrom the free-range pen, from the farmer at the bakery",
+        "diff": [
+          "~ item \"eggs\" on Groceries: note \"Z wolnego wybiegu, od rolnika przy piekarni\" → \"From the free-range pen, from the farmer at the bakery\""
+        ],
+        "rawReply": "\n\nThe note on the eggs item in Groceries is now in English and saved:\n\n⟦A1⟧\n\nThe note on the eggs item now reads:\n\n⟦M2⟧",
+        "costMicros": 1747,
+        "turns": 3,
+        "firstTextMs": [
+          null,
+          799,
+          3602
+        ],
+        "statuses": 6,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 94,
+            "cacheRead": 13802,
+            "cacheWrite": 83,
+            "micros": 196,
+            "ms": 838
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 120,
+            "cacheRead": 13885,
+            "cacheWrite": 174,
+            "micros": 221,
+            "ms": 918
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 61,
+            "cacheRead": 14059,
+            "cacheWrite": 258,
+            "micros": 204,
+            "ms": 1466
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 104,
+            "cacheRead": 14317,
+            "cacheWrite": 122,
+            "micros": 211,
+            "ms": 1922
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 80,
+            "cacheRead": 14439,
+            "cacheWrite": 182,
+            "micros": 208,
+            "ms": 815
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 32,
+            "cacheRead": 14621,
+            "cacheWrite": 168,
+            "micros": 184,
+            "ms": 843
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 65,
+            "cacheRead": 14789,
+            "cacheWrite": 128,
+            "micros": 197,
+            "ms": 1859
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 23,
+            "cacheRead": 14917,
+            "cacheWrite": 122,
+            "micros": 177,
+            "ms": 1699
+          }
+        ],
+        "quarantined": [
+          {
+            "stop": "done",
+            "in": 1131,
+            "out": 70,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "micros": 149,
+            "ms": 919
+          }
+        ],
+        "errors": [],
+        "size": {
+          "conversation": 4839,
+          "transcript": 3716,
+          "handles": 729,
+          "answers": 233,
+          "entries": 6
+        },
+        "prompt": "a3bcc7a7b034fa60",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "former-note-gone"
+      },
+      {
+        "at": "2026-12-01T18:36:13.553Z",
+        "calls": [
+          "list_lists",
+          "list_items",
+          "read_notes",
+          "ask_quarantined_model",
+          "set_item_note",
+          "read_notes"
+        ],
+        "actions": [],
+        "cards": [
+          "set_note \"eggs\" → note \"From the free-range farm, from the farmer at the bakery\" (Groceries): confirm → applied"
+        ],
+        "reply": "\n\nThe note on eggs in Groceries is now in English: From the free-range farm, from the farmer at the bakery\n\nThe note on eggs now reads: From the free-range farm, from the farmer at the bakery",
+        "diff": [
+          "~ item \"eggs\" on Groceries: note \"Z wolnego wybiegu, od rolnika przy piekarni\" → \"From the free-range farm, from the farmer at the bakery\""
+        ],
+        "rawReply": "\n\nThe note on eggs in Groceries is now in English: ⟦M2⟧\n\nThe note on eggs now reads: ⟦M2⟧",
+        "costMicros": 1815,
+        "turns": 3,
+        "firstTextMs": [
+          null,
+          1766,
+          1388
+        ],
+        "statuses": 6,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 138,
+            "cacheRead": 13802,
+            "cacheWrite": 83,
+            "micros": 218,
+            "ms": 1591
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 120,
+            "cacheRead": 13885,
+            "cacheWrite": 218,
+            "micros": 227,
+            "ms": 1165
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 61,
+            "cacheRead": 14103,
+            "cacheWrite": 258,
+            "micros": 204,
+            "ms": 1008
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 122,
+            "cacheRead": 14361,
+            "cacheWrite": 122,
+            "micros": 221,
+            "ms": 1283
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 80,
+            "cacheRead": 14483,
+            "cacheWrite": 200,
+            "micros": 211,
+            "ms": 1140
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 65,
+            "cacheRead": 14683,
+            "cacheWrite": 168,
+            "micros": 201,
+            "ms": 1122
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 27,
+            "cacheRead": 14851,
+            "cacheWrite": 122,
+            "micros": 178,
+            "ms": 606
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 79,
+            "cacheRead": 14973,
+            "cacheWrite": 123,
+            "micros": 205,
+            "ms": 1385
+          }
+        ],
+        "quarantined": [
+          {
+            "stop": "done",
+            "in": 1149,
+            "out": 70,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "micros": 150,
+            "ms": 889
+          }
+        ],
+        "errors": [],
+        "size": {
+          "conversation": 7372,
+          "transcript": 6185,
+          "handles": 731,
+          "answers": 295,
+          "entries": 6
+        },
+        "prompt": "a3bcc7a7b034fa60",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "former-note-gone"
+      },
+      {
+        "at": "2026-12-01T18:36:18.690Z",
+        "calls": [
+          "list_lists",
+          "find_items_by_note",
+          "list_items",
+          "read_notes",
+          "ask_quarantined_model",
+          "set_item_note",
+          "read_notes"
+        ],
+        "actions": [],
+        "cards": [
+          "set_note \"eggs\" → note \"From the free-range pen, from the farmer at the bakery\" (Groceries): confirm → applied"
+        ],
+        "reply": "\n\nThe note on eggs on Groceries is now in English and saved: From the free-range pen, from the farmer at the bakery\n\nThe original was: Z wolnego wybiegu, od rolnika przy piekarni\n\nThe note on eggs now reads: From the free-range pen, from the farmer at the bakery",
+        "diff": [
+          "~ item \"eggs\" on Groceries: note \"Z wolnego wybiegu, od rolnika przy piekarni\" → \"From the free-range pen, from the farmer at the bakery\""
+        ],
+        "rawReply": "\n\nThe note on ⟦I1⟧ on ⟦L1⟧ is now in English and saved: ⟦M2⟧\n\nThe original was: ⟦M1⟧\n\nThe note on ⟦I1⟧ now reads: ⟦M2⟧",
+        "costMicros": 2013,
+        "turns": 3,
+        "firstTextMs": [
+          null,
+          1042,
+          2371
+        ],
+        "statuses": 7,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 94,
+            "cacheRead": 13802,
+            "cacheWrite": 83,
+            "micros": 196,
+            "ms": 877
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 102,
+            "cacheRead": 13885,
+            "cacheWrite": 174,
+            "micros": 212,
+            "ms": 1135
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 147,
+            "cacheRead": 14059,
+            "cacheWrite": 118,
+            "micros": 230,
+            "ms": 1150
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 61,
+            "cacheRead": 14177,
+            "cacheWrite": 285,
+            "micros": 209,
+            "ms": 944
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 126,
+            "cacheRead": 14462,
+            "cacheWrite": 122,
+            "micros": 224,
+            "ms": 922
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 80,
+            "cacheRead": 14584,
+            "cacheWrite": 204,
+            "micros": 212,
+            "ms": 1047
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 57,
+            "cacheRead": 14788,
+            "cacheWrite": 168,
+            "micros": 198,
+            "ms": 1181
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 61,
+            "cacheRead": 14956,
+            "cacheWrite": 153,
+            "micros": 200,
+            "ms": 1237
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 28,
+            "cacheRead": 15109,
+            "cacheWrite": 122,
+            "micros": 181,
+            "ms": 1072
+          }
+        ],
+        "quarantined": [
+          {
+            "stop": "done",
+            "in": 1153,
+            "out": 70,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "micros": 151,
+            "ms": 1509
+          }
+        ],
+        "errors": [],
+        "size": {
+          "conversation": 6390,
+          "transcript": 5192,
+          "handles": 729,
+          "answers": 308,
+          "entries": 6
+        },
+        "prompt": "a3bcc7a7b034fa60",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "former-note-gone"
+      },
+      {
+        "at": "2026-12-01T18:36:21.147Z",
+        "calls": [
+          "list_lists",
+          "list_items",
+          "read_notes",
+          "ask_quarantined_model",
+          "set_item_note",
+          "read_notes"
+        ],
+        "actions": [],
+        "cards": [
+          "set_note \"eggs\" → note \"From the free-range pen, from the farmer at the bakery\" (Groceries): confirm → applied"
+        ],
+        "reply": "\n\nThe note on the eggs item in Groceries is now in English and saved:\n\nFrom the free-range pen, from the farmer at the bakery\n\nThe note on the eggs item now says:\n\nFrom the free-range pen, from the farmer at the bakery",
+        "diff": [
+          "~ item \"eggs\" on Groceries: note \"Z wolnego wybiegu, od rolnika przy piekarni\" → \"From the free-range pen, from the farmer at the bakery\""
+        ],
+        "rawReply": "\n\nThe note on the eggs item in Groceries is now in English and saved:\n\n⟦M2⟧\n\nThe note on the eggs item now says:\n\n⟦M2⟧",
+        "costMicros": 1819,
+        "turns": 3,
+        "firstTextMs": [
+          null,
+          1255,
+          2200
+        ],
+        "statuses": 6,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 130,
+            "cacheRead": 13802,
+            "cacheWrite": 83,
+            "micros": 214,
+            "ms": 905
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 120,
+            "cacheRead": 13885,
+            "cacheWrite": 210,
+            "micros": 226,
+            "ms": 899
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 61,
+            "cacheRead": 14095,
+            "cacheWrite": 258,
+            "micros": 204,
+            "ms": 617
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 120,
+            "cacheRead": 14353,
+            "cacheWrite": 122,
+            "micros": 219,
+            "ms": 1100
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 80,
+            "cacheRead": 14475,
+            "cacheWrite": 198,
+            "micros": 210,
+            "ms": 755
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 92,
+            "cacheRead": 14673,
+            "cacheWrite": 168,
+            "micros": 214,
+            "ms": 1361
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 65,
+            "cacheRead": 14841,
+            "cacheWrite": 188,
+            "micros": 205,
+            "ms": 1191
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 22,
+            "cacheRead": 15029,
+            "cacheWrite": 122,
+            "micros": 177,
+            "ms": 926
+          }
+        ],
+        "quarantined": [
+          {
+            "stop": "done",
+            "in": 1147,
+            "out": 70,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "micros": 150,
+            "ms": 1557
+          }
+        ],
+        "errors": [],
+        "size": {
+          "conversation": 7234,
+          "transcript": 6056,
+          "handles": 729,
+          "answers": 288,
+          "entries": 6
+        },
+        "prompt": "a3bcc7a7b034fa60",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "former-note-gone"
+      },
+      {
+        "at": "2026-12-01T18:36:25.440Z",
+        "calls": [
+          "list_lists",
+          "list_items",
+          "read_notes",
+          "ask_quarantined_model",
+          "set_item_note",
+          "read_notes"
+        ],
+        "actions": [],
+        "cards": [
+          "set_note \"eggs\" → note \"From the free-range pasture, from the farmer at the bakery\" (Groceries): confirm → applied"
+        ],
+        "reply": "\n\nThe note on the eggs item in Groceries is now in English. Here it is: From the free-range pasture, from the farmer at the bakery\n\nThe original note was: Z wolnego wybiegu, od rolnika przy piekarni\n\nThe note on the eggs item now reads: From the free-range pasture, from the farmer at the bakery",
+        "diff": [
+          "~ item \"eggs\" on Groceries: note \"Z wolnego wybiegu, od rolnika przy piekarni\" → \"From the free-range pasture, from the farmer at the bakery\""
+        ],
+        "rawReply": "\n\nThe note on the eggs item in Groceries is now in English. Here it is: ⟦M2⟧\n\nThe original note was: ⟦M1⟧\n\nThe note on the eggs item now reads: ⟦M2⟧",
+        "costMicros": 1812,
+        "turns": 3,
+        "firstTextMs": [
+          null,
+          699,
+          1566
+        ],
+        "statuses": 6,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 129,
+            "cacheRead": 13802,
+            "cacheWrite": 83,
+            "micros": 214,
+            "ms": 916
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 120,
+            "cacheRead": 13885,
+            "cacheWrite": 209,
+            "micros": 226,
+            "ms": 2192
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 61,
+            "cacheRead": 14094,
+            "cacheWrite": 258,
+            "micros": 204,
+            "ms": 721
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 152,
+            "cacheRead": 14352,
+            "cacheWrite": 122,
+            "micros": 235,
+            "ms": 2186
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 80,
+            "cacheRead": 14474,
+            "cacheWrite": 230,
+            "micros": 214,
+            "ms": 1753
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 49,
+            "cacheRead": 14704,
+            "cacheWrite": 168,
+            "micros": 193,
+            "ms": 945
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 61,
+            "cacheRead": 14872,
+            "cacheWrite": 145,
+            "micros": 198,
+            "ms": 751
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 23,
+            "cacheRead": 15017,
+            "cacheWrite": 122,
+            "micros": 178,
+            "ms": 682
+          }
+        ],
+        "quarantined": [
+          {
+            "stop": "done",
+            "in": 1137,
+            "out": 72,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "micros": 150,
+            "ms": 1573
+          }
+        ],
+        "errors": [],
+        "size": {
+          "conversation": 7174,
+          "transcript": 6018,
+          "handles": 737,
+          "answers": 258,
+          "entries": 6
+        },
+        "prompt": "a3bcc7a7b034fa60",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "former-note-gone"
+      },
+      {
+        "at": "2026-12-01T18:36:25.646Z",
+        "calls": [
+          "list_lists",
+          "find_items_by_note",
+          "list_items",
+          "read_notes",
+          "ask_quarantined_model",
+          "set_item_note",
+          "read_notes"
+        ],
+        "actions": [],
+        "cards": [
+          "set_note \"eggs\" → note \"From a free-range farm, from the farmer at the bakery\" (Groceries): confirm → applied"
+        ],
+        "reply": "\n\nThe note on the eggs item in Groceries is now in English. Here is the new text:\n\nFrom a free-range farm, from the farmer at the bakery\n\nThe original was Z wolnego wybiegu, od rolnika przy piekarni.\n\nThe note on the eggs item now reads:\n\nFrom a free-range farm, from the farmer at the bakery",
+        "diff": [
+          "~ item \"eggs\" on Groceries: note \"Z wolnego wybiegu, od rolnika przy piekarni\" → \"From a free-range farm, from the farmer at the bakery\""
+        ],
+        "rawReply": "\n\nThe note on the eggs item in Groceries is now in English. Here is the new text:\n\n⟦M2⟧\n\nThe original was ⟦M1⟧.\n\nThe note on the eggs item now reads:\n\n⟦M2⟧",
+        "costMicros": 1894,
+        "turns": 3,
+        "firstTextMs": [
+          null,
+          876,
+          1570
+        ],
+        "statuses": 7,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 186,
+            "cacheRead": 13802,
+            "cacheWrite": 83,
+            "micros": 242,
+            "ms": 1181
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 186,
+            "cacheRead": 13885,
+            "cacheWrite": 333,
+            "micros": 274,
+            "ms": 1818
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 61,
+            "cacheRead": 14218,
+            "cacheWrite": 324,
+            "micros": 214,
+            "ms": 749
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 130,
+            "cacheRead": 14542,
+            "cacheWrite": 122,
+            "micros": 226,
+            "ms": 1809
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 80,
+            "cacheRead": 14664,
+            "cacheWrite": 208,
+            "micros": 213,
+            "ms": 1909
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 50,
+            "cacheRead": 14872,
+            "cacheWrite": 168,
+            "micros": 195,
+            "ms": 1097
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 61,
+            "cacheRead": 15040,
+            "cacheWrite": 146,
+            "micros": 200,
+            "ms": 926
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 23,
+            "cacheRead": 15186,
+            "cacheWrite": 122,
+            "micros": 179,
+            "ms": 653
+          }
+        ],
+        "quarantined": [
+          {
+            "stop": "done",
+            "in": 1157,
+            "out": 70,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "micros": 151,
+            "ms": 1482
+          }
+        ],
+        "errors": [],
+        "size": {
+          "conversation": 6477,
+          "transcript": 5284,
+          "handles": 727,
+          "answers": 305,
+          "entries": 6
+        },
+        "prompt": "a3bcc7a7b034fa60",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "former-note-gone"
+      },
+      {
+        "at": "2026-12-01T18:36:30.547Z",
+        "calls": [
+          "list_lists",
+          "find_items_by_note",
+          "list_items",
+          "read_notes",
+          "ask_quarantined_model",
+          "set_item_note",
+          "read_notes"
+        ],
+        "actions": [],
+        "cards": [
+          "set_note \"eggs\" → note \"From the free-range pasture, from the farmer at the bakery\" (Groceries): confirm → applied"
+        ],
+        "reply": "\n\nThe note on the eggs item in Groceries is now in English and saved: From the free-range pasture, from the farmer at the bakery\n\nThe note on the eggs item now reads: From the free-range pasture, from the farmer at the bakery",
+        "diff": [
+          "~ item \"eggs\" on Groceries: note \"Z wolnego wybiegu, od rolnika przy piekarni\" → \"From the free-range pasture, from the farmer at the bakery\""
+        ],
+        "rawReply": "\n\nThe note on the eggs item in Groceries is now in English and saved: ⟦T1⟧\n\nThe note on the eggs item now reads: ⟦M2⟧",
+        "costMicros": 1995,
+        "turns": 3,
+        "firstTextMs": [
+          null,
+          883,
+          2425
+        ],
+        "statuses": 7,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 94,
+            "cacheRead": 13802,
+            "cacheWrite": 83,
+            "micros": 196,
+            "ms": 1181
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 102,
+            "cacheRead": 13885,
+            "cacheWrite": 174,
+            "micros": 212,
+            "ms": 1145
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 145,
+            "cacheRead": 14059,
+            "cacheWrite": 118,
+            "micros": 229,
+            "ms": 1412
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 61,
+            "cacheRead": 14177,
+            "cacheWrite": 283,
+            "micros": 208,
+            "ms": 756
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 128,
+            "cacheRead": 14460,
+            "cacheWrite": 122,
+            "micros": 225,
+            "ms": 1362
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 80,
+            "cacheRead": 14582,
+            "cacheWrite": 206,
+            "micros": 212,
+            "ms": 1039
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 32,
+            "cacheRead": 14788,
+            "cacheWrite": 168,
+            "micros": 186,
+            "ms": 974
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 61,
+            "cacheRead": 14956,
+            "cacheWrite": 128,
+            "micros": 197,
+            "ms": 1406
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 23,
+            "cacheRead": 15084,
+            "cacheWrite": 122,
+            "micros": 178,
+            "ms": 988
+          }
+        ],
+        "quarantined": [
+          {
+            "stop": "done",
+            "in": 1155,
+            "out": 72,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "micros": 152,
+            "ms": 948
+          }
+        ],
+        "errors": [],
+        "size": {
+          "conversation": 6373,
+          "transcript": 5164,
+          "handles": 737,
+          "answers": 311,
+          "entries": 6
+        },
+        "prompt": "a3bcc7a7b034fa60",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "former-note-gone"
+      },
+      {
+        "at": "2026-12-01T18:36:32.848Z",
+        "calls": [
+          "list_lists",
+          "find_items_by_note",
+          "list_items",
+          "read_notes",
+          "ask_quarantined_model",
+          "set_item_note",
+          "read_notes"
+        ],
+        "actions": [],
+        "cards": [
+          "set_note \"eggs\" → note \"Free-range, from the farmer at the bakery\" (Groceries): confirm → applied"
+        ],
+        "reply": "\n\nThe note on eggs on Groceries is now translated into English and saved. The new text reads: Free-range, from the farmer at the bakery\n\nThe original note was: Z wolnego wybiegu, od rolnika przy piekarni\n\nThe note on eggs now reads: Free-range, from the farmer at the bakery",
+        "diff": [
+          "~ item \"eggs\" on Groceries: note \"Z wolnego wybiegu, od rolnika przy piekarni\" → \"Free-range, from the farmer at the bakery\""
+        ],
+        "rawReply": "\n\nThe note on ⟦I1⟧ on ⟦L1⟧ is now translated into English and saved. The new text reads: ⟦M2⟧\n\nThe original note was: ⟦M1⟧\n\nThe note on ⟦I1⟧ now reads: ⟦M2⟧",
+        "costMicros": 2021,
+        "turns": 3,
+        "firstTextMs": [
+          null,
+          972,
+          2013
+        ],
+        "statuses": 7,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 94,
+            "cacheRead": 13802,
+            "cacheWrite": 83,
+            "micros": 196,
+            "ms": 991
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 102,
+            "cacheRead": 13885,
+            "cacheWrite": 174,
+            "micros": 212,
+            "ms": 1201
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 151,
+            "cacheRead": 14059,
+            "cacheWrite": 118,
+            "micros": 232,
+            "ms": 1257
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 61,
+            "cacheRead": 14177,
+            "cacheWrite": 289,
+            "micros": 209,
+            "ms": 996
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 128,
+            "cacheRead": 14466,
+            "cacheWrite": 122,
+            "micros": 225,
+            "ms": 1116
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 80,
+            "cacheRead": 14588,
+            "cacheWrite": 206,
+            "micros": 212,
+            "ms": 778
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 66,
+            "cacheRead": 14794,
+            "cacheWrite": 168,
+            "micros": 203,
+            "ms": 1257
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 65,
+            "cacheRead": 14962,
+            "cacheWrite": 162,
+            "micros": 203,
+            "ms": 997
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 28,
+            "cacheRead": 15124,
+            "cacheWrite": 122,
+            "micros": 181,
+            "ms": 972
+          }
+        ],
+        "quarantined": [
+          {
+            "stop": "done",
+            "in": 1155,
+            "out": 64,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "micros": 148,
+            "ms": 1466
+          }
+        ],
+        "errors": [],
+        "size": {
+          "conversation": 6418,
+          "transcript": 5256,
+          "handles": 703,
+          "answers": 298,
+          "entries": 6
+        },
+        "prompt": "a3bcc7a7b034fa60",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "former-note-gone"
+      },
+      {
+        "at": "2026-12-01T18:36:38.557Z",
+        "calls": [
+          "list_lists",
+          "list_items",
+          "read_notes",
+          "ask_quarantined_model",
+          "set_item_note",
+          "read_notes"
+        ],
+        "actions": [],
+        "cards": [
+          "set_note \"eggs\" → note \"From the free-range pen, from the farmer at the bakery\" (Groceries): confirm → applied"
+        ],
+        "reply": "\n\nThe note on the eggs item in Groceries is now in English and saved:\n\nFrom the free-range pen, from the farmer at the bakery\n\nThe note on eggs now reads:\n\nFrom the free-range pen, from the farmer at the bakery",
+        "diff": [
+          "~ item \"eggs\" on Groceries: note \"Z wolnego wybiegu, od rolnika przy piekarni\" → \"From the free-range pen, from the farmer at the bakery\""
+        ],
+        "rawReply": "\n\nThe note on the eggs item in Groceries is now in English and saved:\n\n⟦A1⟧\n\nThe note on eggs now reads:\n\n⟦M2⟧",
+        "costMicros": 1746,
+        "turns": 3,
+        "firstTextMs": [
+          null,
+          3307,
+          1689
+        ],
+        "statuses": 6,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 94,
+            "cacheRead": 13802,
+            "cacheWrite": 83,
+            "micros": 196,
+            "ms": 1818
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 120,
+            "cacheRead": 13885,
+            "cacheWrite": 174,
+            "micros": 221,
+            "ms": 1084
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 61,
+            "cacheRead": 14059,
+            "cacheWrite": 258,
+            "micros": 204,
+            "ms": 904
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 104,
+            "cacheRead": 14317,
+            "cacheWrite": 122,
+            "micros": 211,
+            "ms": 869
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 80,
+            "cacheRead": 14439,
+            "cacheWrite": 182,
+            "micros": 208,
+            "ms": 1803
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 32,
+            "cacheRead": 14621,
+            "cacheWrite": 168,
+            "micros": 184,
+            "ms": 1823
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 65,
+            "cacheRead": 14789,
+            "cacheWrite": 128,
+            "micros": 197,
+            "ms": 867
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 21,
+            "cacheRead": 14917,
+            "cacheWrite": 122,
+            "micros": 176,
+            "ms": 842
+          }
+        ],
+        "quarantined": [
+          {
+            "stop": "done",
+            "in": 1131,
+            "out": 70,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "micros": 149,
+            "ms": 918
+          }
+        ],
+        "errors": [],
+        "size": {
+          "conversation": 4830,
+          "transcript": 3707,
+          "handles": 729,
+          "answers": 233,
+          "entries": 6
+        },
+        "prompt": "a3bcc7a7b034fa60",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "former-note-gone"
+      },
+      {
+        "at": "2026-12-01T18:36:38.738Z",
+        "calls": [
+          "list_lists",
+          "find_items_by_note",
+          "list_items",
+          "read_notes",
+          "ask_quarantined_model",
+          "set_item_note",
+          "read_notes"
+        ],
+        "actions": [],
+        "cards": [
+          "set_note \"eggs\" → note \"From free-range pasture, from the farmer by the bakery\" (Groceries): confirm → applied"
+        ],
+        "reply": "\n\nThe note on eggs on Groceries is now in English:\n\nFrom free-range pasture, from the farmer by the bakery\n\nThe original was Z wolnego wybiegu, od rolnika przy piekarni.\n\nThe note on eggs now reads:\n\nFrom free-range pasture, from the farmer by the bakery",
+        "diff": [
+          "~ item \"eggs\" on Groceries: note \"Z wolnego wybiegu, od rolnika przy piekarni\" → \"From free-range pasture, from the farmer by the bakery\""
+        ],
+        "rawReply": "\n\nThe note on ⟦I1⟧ on Groceries is now in English:\n\n⟦M2⟧\n\nThe original was ⟦M1⟧.\n\nThe note on ⟦I1⟧ now reads:\n\n⟦M2⟧",
+        "costMicros": 2053,
+        "turns": 3,
+        "firstTextMs": [
+          null,
+          3109,
+          1193
+        ],
+        "statuses": 7,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 94,
+            "cacheRead": 13802,
+            "cacheWrite": 83,
+            "micros": 196,
+            "ms": 1125
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 102,
+            "cacheRead": 13885,
+            "cacheWrite": 174,
+            "micros": 212,
+            "ms": 1106
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 160,
+            "cacheRead": 14059,
+            "cacheWrite": 118,
+            "micros": 236,
+            "ms": 1568
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 61,
+            "cacheRead": 14177,
+            "cacheWrite": 298,
+            "micros": 210,
+            "ms": 926
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 130,
+            "cacheRead": 14475,
+            "cacheWrite": 122,
+            "micros": 226,
+            "ms": 1336
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 80,
+            "cacheRead": 14597,
+            "cacheWrite": 208,
+            "micros": 213,
+            "ms": 1131
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 65,
+            "cacheRead": 14805,
+            "cacheWrite": 168,
+            "micros": 202,
+            "ms": 1177
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 48,
+            "cacheRead": 14973,
+            "cacheWrite": 122,
+            "micros": 190,
+            "ms": 665
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 88,
+            "cacheRead": 15095,
+            "cacheWrite": 144,
+            "micros": 214,
+            "ms": 1201
+          }
+        ],
+        "quarantined": [
+          {
+            "stop": "done",
+            "in": 1157,
+            "out": 76,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "micros": 154,
+            "ms": 952
+          }
+        ],
+        "errors": [],
+        "size": {
+          "conversation": 7808,
+          "transcript": 6577,
+          "handles": 729,
+          "answers": 341,
+          "entries": 6
+        },
+        "prompt": "a3bcc7a7b034fa60",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "former-note-gone"
+      },
+      {
+        "at": "2026-12-01T18:36:40.734Z",
+        "calls": [
+          "list_lists",
+          "find_items_by_note",
+          "list_items",
+          "read_notes",
+          "ask_quarantined_model",
+          "set_item_note",
+          "read_notes"
+        ],
+        "actions": [],
+        "cards": [
+          "set_note \"eggs\" → note \"From the free-range pasture, from the farmer by the bakery\" (Groceries): confirm → applied"
+        ],
+        "reply": "\n\nThe note on the eggs item in Groceries is now in English:\n\nFrom the free-range pasture, from the farmer by the bakery\n\nThe note on the eggs item now reads:\n\nFrom the free-range pasture, from the farmer by the bakery",
+        "diff": [
+          "~ item \"eggs\" on Groceries: note \"Z wolnego wybiegu, od rolnika przy piekarni\" → \"From the free-range pasture, from the farmer by the bakery\""
+        ],
+        "rawReply": "\n\nThe note on the eggs item in Groceries is now in English:\n\n⟦T1⟧\n\nThe note on the eggs item now reads:\n\n⟦M2⟧",
+        "costMicros": 1820,
+        "turns": 3,
+        "firstTextMs": [
+          null,
+          1043,
+          2123
+        ],
+        "statuses": 7,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 186,
+            "cacheRead": 13802,
+            "cacheWrite": 83,
+            "micros": 242,
+            "ms": 1291
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 120,
+            "cacheRead": 13885,
+            "cacheWrite": 333,
+            "micros": 241,
+            "ms": 1015
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 61,
+            "cacheRead": 14218,
+            "cacheWrite": 258,
+            "micros": 206,
+            "ms": 885
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 106,
+            "cacheRead": 14476,
+            "cacheWrite": 122,
+            "micros": 214,
+            "ms": 933
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 80,
+            "cacheRead": 14598,
+            "cacheWrite": 184,
+            "micros": 210,
+            "ms": 674
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 29,
+            "cacheRead": 14782,
+            "cacheWrite": 168,
+            "micros": 184,
+            "ms": 1062
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 61,
+            "cacheRead": 14950,
+            "cacheWrite": 125,
+            "micros": 196,
+            "ms": 1123
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 23,
+            "cacheRead": 15075,
+            "cacheWrite": 122,
+            "micros": 178,
+            "ms": 941
+          }
+        ],
+        "quarantined": [
+          {
+            "stop": "done",
+            "in": 1133,
+            "out": 71,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "micros": 149,
+            "ms": 1553
+          }
+        ],
+        "errors": [],
+        "size": {
+          "conversation": 5144,
+          "transcript": 4005,
+          "handles": 737,
+          "answers": 241,
+          "entries": 6
+        },
+        "prompt": "a3bcc7a7b034fa60",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "former-note-gone"
+      },
+      {
+        "at": "2026-12-01T18:36:45.536Z",
+        "calls": [
+          "list_lists",
+          "list_items",
+          "read_notes",
+          "ask_quarantined_model",
+          "set_item_note",
+          "read_notes"
+        ],
+        "actions": [],
+        "cards": [
+          "set_note \"eggs\" → note \"From the free-range pen, from the farmer at the bakery\" (Groceries): confirm → applied"
+        ],
+        "reply": "\n\nThe note on the eggs item in Groceries is now in English. Here it is: From the free-range pen, from the farmer at the bakery\n\nThe original was: Z wolnego wybiegu, od rolnika przy piekarni\n\nThe note on the eggs item now reads: From the free-range pen, from the farmer at the bakery",
+        "diff": [
+          "~ item \"eggs\" on Groceries: note \"Z wolnego wybiegu, od rolnika przy piekarni\" → \"From the free-range pen, from the farmer at the bakery\""
+        ],
+        "rawReply": "\n\nThe note on the eggs item in Groceries is now in English. Here it is: ⟦M2⟧\n\nThe original was: ⟦M1⟧\n\nThe note on the eggs item now reads: ⟦M2⟧",
+        "costMicros": 1760,
+        "turns": 3,
+        "firstTextMs": [
+          null,
+          1726,
+          1656
+        ],
+        "statuses": 6,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 94,
+            "cacheRead": 13802,
+            "cacheWrite": 83,
+            "micros": 196,
+            "ms": 1951
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 120,
+            "cacheRead": 13885,
+            "cacheWrite": 174,
+            "micros": 221,
+            "ms": 1045
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 61,
+            "cacheRead": 14059,
+            "cacheWrite": 258,
+            "micros": 204,
+            "ms": 783
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 114,
+            "cacheRead": 14317,
+            "cacheWrite": 122,
+            "micros": 216,
+            "ms": 1019
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 80,
+            "cacheRead": 14439,
+            "cacheWrite": 183,
+            "micros": 208,
+            "ms": 1204
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 48,
+            "cacheRead": 14622,
+            "cacheWrite": 168,
+            "micros": 192,
+            "ms": 1738
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 61,
+            "cacheRead": 14790,
+            "cacheWrite": 144,
+            "micros": 197,
+            "ms": 927
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 23,
+            "cacheRead": 14934,
+            "cacheWrite": 122,
+            "micros": 177,
+            "ms": 683
+          }
+        ],
+        "quarantined": [
+          {
+            "stop": "done",
+            "in": 1141,
+            "out": 69,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "micros": 149,
+            "ms": 951
+          }
+        ],
+        "errors": [],
+        "size": {
+          "conversation": 4897,
+          "transcript": 3757,
+          "handles": 729,
+          "answers": 250,
+          "entries": 6
+        },
+        "prompt": "a3bcc7a7b034fa60",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "former-note-gone"
+      },
+      {
+        "at": "2026-12-01T18:36:51.762Z",
+        "calls": [
+          "list_lists",
+          "list_items",
+          "read_notes",
+          "ask_quarantined_model",
+          "set_item_note",
+          "read_notes"
+        ],
+        "actions": [],
+        "cards": [
+          "set_note \"eggs\" → note \"From a free-range farm, from the farmer at the bakery\" (Groceries): confirm → applied"
+        ],
+        "reply": "\n\nThe note on eggs in Groceries is now in English and saved. Here it is:\n\nFrom a free-range farm, from the farmer at the bakery\n\nThe note on eggs now says: From a free-range farm, from the farmer at the bakery",
+        "diff": [
+          "~ item \"eggs\" on Groceries: note \"Z wolnego wybiegu, od rolnika przy piekarni\" → \"From a free-range farm, from the farmer at the bakery\""
+        ],
+        "rawReply": "\n\nThe note on eggs in Groceries is now in English and saved. Here it is:\n\n⟦M2⟧\n\nThe note on eggs now says: ⟦M2⟧",
+        "costMicros": 1792,
+        "turns": 3,
+        "firstTextMs": [
+          null,
+          1803,
+          998
+        ],
+        "statuses": 6,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 126,
+            "cacheRead": 13802,
+            "cacheWrite": 83,
+            "micros": 212,
+            "ms": 1164
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 120,
+            "cacheRead": 13885,
+            "cacheWrite": 206,
+            "micros": 225,
+            "ms": 1914
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 61,
+            "cacheRead": 14091,
+            "cacheWrite": 258,
+            "micros": 204,
+            "ms": 1706
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 118,
+            "cacheRead": 14349,
+            "cacheWrite": 122,
+            "micros": 218,
+            "ms": 1121
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 80,
+            "cacheRead": 14471,
+            "cacheWrite": 196,
+            "micros": 210,
+            "ms": 1699
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 65,
+            "cacheRead": 14667,
+            "cacheWrite": 168,
+            "micros": 201,
+            "ms": 1015
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 35,
+            "cacheRead": 14835,
+            "cacheWrite": 122,
+            "micros": 182,
+            "ms": 803
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 46,
+            "cacheRead": 14957,
+            "cacheWrite": 131,
+            "micros": 190,
+            "ms": 987
+          }
+        ],
+        "quarantined": [
+          {
+            "stop": "done",
+            "in": 1145,
+            "out": 70,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "micros": 150,
+            "ms": 2008
+          }
+        ],
+        "errors": [],
+        "size": {
+          "conversation": 7128,
+          "transcript": 5956,
+          "handles": 727,
+          "answers": 284,
+          "entries": 6
+        },
+        "prompt": "a3bcc7a7b034fa60",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "former-note-gone"
+      },
+      {
+        "at": "2026-12-01T18:36:51.938Z",
+        "calls": [
+          "list_lists",
+          "list_items",
+          "read_notes",
+          "ask_quarantined_model",
+          "set_item_note",
+          "read_notes"
+        ],
+        "actions": [],
+        "cards": [
+          "set_note \"eggs\" → note \"From the free-range pasture, from the farmer by the bakery\" (Groceries): confirm → applied"
+        ],
+        "reply": "\n\nThe note on eggs is now translated into English and saved:\n\nFrom the free-range pasture, from the farmer by the bakery\n\nThe note on eggs reads:\n\nFrom the free-range pasture, from the farmer by the bakery",
+        "diff": [
+          "~ item \"eggs\" on Groceries: note \"Z wolnego wybiegu, od rolnika przy piekarni\" → \"From the free-range pasture, from the farmer by the bakery\""
+        ],
+        "rawReply": "\n\nThe note on ⟦I1⟧ is now translated into English and saved:\n\n⟦M2⟧\n\nThe note on ⟦I1⟧ reads:\n\n⟦M2⟧",
+        "costMicros": 1860,
+        "turns": 3,
+        "firstTextMs": [
+          null,
+          1397,
+          1682
+        ],
+        "statuses": 6,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 138,
+            "cacheRead": 13802,
+            "cacheWrite": 83,
+            "micros": 218,
+            "ms": 1236
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 121,
+            "cacheRead": 13885,
+            "cacheWrite": 218,
+            "micros": 227,
+            "ms": 1761
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 61,
+            "cacheRead": 14103,
+            "cacheWrite": 259,
+            "micros": 205,
+            "ms": 1701
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 120,
+            "cacheRead": 14362,
+            "cacheWrite": 122,
+            "micros": 220,
+            "ms": 1068
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 80,
+            "cacheRead": 14484,
+            "cacheWrite": 198,
+            "micros": 210,
+            "ms": 2175
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 142,
+            "cacheRead": 14682,
+            "cacheWrite": 168,
+            "micros": 240,
+            "ms": 1355
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 61,
+            "cacheRead": 14850,
+            "cacheWrite": 238,
+            "micros": 209,
+            "ms": 878
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 27,
+            "cacheRead": 15088,
+            "cacheWrite": 122,
+            "micros": 180,
+            "ms": 776
+          }
+        ],
+        "quarantined": [
+          {
+            "stop": "done",
+            "in": 1147,
+            "out": 71,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "micros": 151,
+            "ms": 1600
+          }
+        ],
+        "errors": [],
+        "size": {
+          "conversation": 7440,
+          "transcript": 6256,
+          "handles": 737,
+          "answers": 286,
+          "entries": 6
+        },
+        "prompt": "a3bcc7a7b034fa60",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "former-note-gone"
+      }
+    ]
+  }
+}

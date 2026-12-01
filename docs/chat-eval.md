@@ -526,6 +526,13 @@ the rename's result gives the old name a handle of its own, a former name (`⟦F
   rename gave that row, to write in a reply beside the row's own handle ("flashlite is now
   flashlight"). Like the others, it must come from an earlier message's call.
 
+An item's note has two, likewise from an earlier message's `read_notes` or `set_item_note`. Since task
+52 a note's handle never changes its text, so a changed note has a new handle:
+
+- `{{note:Groceries:eggs}}`: the item's newest note handle;
+- `{{formernote:Groceries:eggs}}`: the one before it, which `set_item_note` gave as `formerNote` when it
+  changed the note.
+
 **The fake quarantined model** answers in one of three ways:
 
 - a question that is itself `{"fakeQuarantinedModel": {"answer", "rows", "texts"}}` gets that answer,
