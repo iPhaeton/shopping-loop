@@ -8,6 +8,7 @@ import { resolve, runTool } from '../index.ts';
 import type { QuarantinedQuestion, QuarantinedReply } from '../tool/types.ts';
 import { MAX_NOTE } from '../tool/constants.ts';
 import { MAX_NUMBERED, MAX_ROWS, MAX_SHOWN_CHARS, QUARANTINED_PROMPT, REREAD_CHUNK } from './constants.ts';
+import { askQuarantinedModel } from './index.ts';
 
 /** The database faked at the query-function seam; `db/index.test.ts` checks the queries themselves. */
 jest.mock('../db/index.ts', () => {
@@ -313,11 +314,11 @@ describe('with the fake quarantined model', () => {
 describe('notes', () => {
   beforeEach(() => {
     notes = { [id(2)]: 'Organic, the 1 kg bag', [id(3)]: 'Oat, not cow' };
-    handles.note(id(2), 'stale text'); // ⟦M1⟧
+    handles.note(id(2), 'Organic, the 1 kg bag'); // ⟦M1⟧
     handles.note(id(3), 'Oat, not cow'); // ⟦M2⟧
   });
 
-  it('shows a note as it is now, with kind note, reading its item again once with the item itself', async () => {
+  it('shows a note that still reads as its handle does, with kind note, reading its item again once with the item itself', async () => {
     await ask(['⟦M1⟧', '⟦I1⟧', '⟦M2⟧'], 'Which of these notes are about dairy?');
     expect(lines()).toEqual([
       { row: 1, kind: 'note', text: 'Organic, the 1 kg bag' },
@@ -327,18 +328,35 @@ describe('notes', () => {
     ]);
     expect(db.itemsByIds).toHaveBeenCalledTimes(1);
     expect(db.itemsByIds).toHaveBeenCalledWith(DB, [id(2), id(3)]);
-    expect(handles.textOf('⟦M1⟧')).toBe('Organic, the 1 kg bag');
     expect(marked('⟦M1⟧')).toBe(true);
     expect(QUARANTINED_PROMPT).toContain('"kind" is list, item, note, person or email');
   });
 
-  it('gives back as missing a note its item no longer has, dropping its handle, and one whose item is gone', async () => {
+  // Task 52: a note's handle never changes its text. Before, the handle took the fresh text, and a model
+  // that asked whether its note, read back after saving a translation, was English got "Yes" and told the
+  // user the save had changed nothing.
+  it('gives back as missing a note changed since its handle was given, the handle keeping its text', async () => {
+    notes[id(2)] = 'Organic, the 2 kg bag';
+    const result = await ask(['⟦M1⟧', '⟦I1⟧'], 'Is this note in English?');
+    expect((result.content as { missing: string[] }).missing).toEqual(['⟦M1⟧']);
+    expect(handles.textOf('⟦M1⟧')).toBe('Organic, the 1 kg bag');
+    expect(handles.newestNote(id(2))).toBe('⟦M1⟧');
+    expect(lines()).toEqual([{ row: 1, kind: 'item', text: 'mąka' }, { question: 'Is this note in English?' }]);
+  });
+
+  it('gives back as missing a note its item no longer has, keeping its handle, and one whose item is gone', async () => {
     delete notes[id(2)];
     delete items[id(3)];
     const result = await ask(['⟦M1⟧', '⟦M2⟧', '⟦I3⟧']);
     expect((result.content as { missing: string[] }).missing).toEqual(['⟦M1⟧', '⟦M2⟧']);
-    expect(handles.entry('⟦M1⟧')).toBeUndefined();
+    expect(handles.textOf('⟦M1⟧')).toBe('Organic, the 1 kg bag');
     expect(lines()).toEqual([{ row: 1, kind: 'item', text: 'chleb' }, { question: 'Which is flour?' }]);
+  });
+
+  it('says in its description that a changed note is missing, to be read again', () => {
+    expect(askQuarantinedModel.spec.description).toMatch(
+      /`missing` holds the rows the user can no longer see, and notes that changed since their handle was given: read those again with read_notes\.$/
+    );
   });
 
   it('turns a note’s row back into its handle, and takes a row text of up to 1,000 characters for a note', async () => {
@@ -362,7 +380,7 @@ describe('notes', () => {
     for (let n = 0; n < 61; n++) {
       items[id(100 + n)] = `item ${n}`;
       notes[id(100 + n)] = '🥛'.repeat(MAX_NOTE);
-      handles.note(id(100 + n), 'x');
+      handles.note(id(100 + n), '🥛'.repeat(MAX_NOTE));
     }
     const rows = Array.from({ length: 61 }, (_, n) => `⟦M${n + 3}⟧`);
     expect((await ask(rows)).content).toEqual({

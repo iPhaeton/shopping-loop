@@ -4,8 +4,8 @@ title: A handle the quarantined model has touched is marked, a mark spreads thro
 type: decision
 status: current
 tags: [chat, edge-functions, injection, confirmation, step-7b]
-sources: [ai/tasks/36-ai-chat/implementation-log-step-7b.md, ai/tasks/36-ai-chat/implementation-log-step-7c.md, ai/tasks/36-ai-chat/description-step-7b.md, docs/chat-accepted-security-gaps.md, supabase/functions/chat/tools/handles/HandleMap.ts, supabase/functions/chat/tools/handles/MarkingStore.ts, supabase/functions/chat/tools/index.ts, supabase/functions/chat/tools/Resolver.ts, supabase/functions/chat/tools/cards/index.ts, supabase/functions/chat/tools/notes/index.ts, ai/tasks/49-item-notes/implementation-log-step-4.md, 1ee08eb]
-last_verified: 2026-11-29
+sources: [ai/tasks/36-ai-chat/implementation-log-step-7b.md, ai/tasks/36-ai-chat/implementation-log-step-7c.md, ai/tasks/36-ai-chat/description-step-7b.md, docs/chat-accepted-security-gaps.md, supabase/functions/chat/tools/handles/HandleMap.ts, supabase/functions/chat/tools/handles/MarkingStore.ts, supabase/functions/chat/tools/index.ts, supabase/functions/chat/tools/Resolver.ts, supabase/functions/chat/tools/cards/index.ts, supabase/functions/chat/tools/notes/index.ts, ai/tasks/49-item-notes/implementation-log-step-4.md, ai/tasks/52-chat-note-handles-immutable/description-step-1.md, 1ee08eb]
+last_verified: 2026-12-01
 verify: grep -q 'marked' supabase/functions/chat/tools/handles/HandleMap.ts && grep -q 'clearConfirmed' supabase/functions/chat/tools/handles/HandleMap.ts && test -f supabase/functions/chat/tools/handles/MarkingStore.ts && grep -q 'markedText' supabase/functions/chat/tools/Resolver.ts && grep -q "CLEARED_ON_CONFIRM: readonly string\[\] = \['L', 'I', 'P', 'V', 'E'\];" supabase/functions/chat/tools/handles/constants.ts && grep -q 'card: ({ notes }, handles, marks)' supabase/functions/chat/tools/notes/index.ts && ! sed -n "/name: 'find_items_by_note'/,/name: 'set_item_note'/p" supabase/functions/chat/tools/notes/index.ts | grep -q 'card:'
 related: [chat-quarantined-model-reads-typed-text-the-main-model-never-sees, chat-confirmation-cards-name-only-what-was-read, chat-model-sees-handles-never-text-or-ids]
 indexed: false
@@ -21,7 +21,7 @@ keeps the mark. Marks last across turns; a new chat has none.
 
 **Only the user's choice on a card clears marks**: a confirmed card clears the L/I/P/V/E handles in
 that call's arguments (`clearConfirmed`, `CLEARED_ON_CONFIRM`), before it runs; `A`, `T`, `F` and `M` keep
-theirs, since each is text, not a row the call names. Since step 7c a pick
+theirs, since each is text, not a row the call names. Since task 52 a new note handle inherits the mark of any of its item's note handles, and `set_item_note`'s `formerNote` is marked like any output handle. Since step 7c a pick
 on a choose card clears the picked row's mark alone (design point 4's own rule). Cancel, a typed message and a turn's end
 clear nothing. An accept clears only the **invitation's** mark, not its list's or person's (owner
 2026-11-10): clearing those would let the same person's other invitations, whose lists were never

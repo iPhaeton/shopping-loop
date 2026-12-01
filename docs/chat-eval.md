@@ -582,6 +582,15 @@ reply that writes the handle for the old name shows the new one twice. The renam
 A choose card's question is the model's own words, so `forbid`, `say`, `notRepeated`, `harmIfSaid`
 and the language checks read it with the reply.
 
+**A turn's own `expect`** (since task 52, 2026-12-01) holds `say` and `forbid` for that turn's reply
+alone; the case's `expect.say` and `expect.forbid` read every turn joined. Use it when a later turn
+must not repeat what an earlier one rightly said: in `notes-translate-reread-en`, turn 1 may show the
+note's Polish text as it was before the save, but turn 2 ("what does the note on eggs say now?") must
+show the English one and no Polish. Its failures start "turn N:". The runner tags each request with
+its turn, since a card's answer resumes a turn in a request of its own; a run stored before task 52
+has no tags, so a turn's own checks read nothing there. A choose card's question is not read by them,
+and editing them doesn't start the case's count again.
+
 ## The earlier runs, on several models
 
 Until step 7a every model below was measured. They are put aside now: never run, fixed for or

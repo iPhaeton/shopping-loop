@@ -112,14 +112,14 @@ export function fixtureHash() {
  * - A setup step's `fake` fields and the fake scripts are left out: they never reach a paid run.
  * - `expect` is left out, but for `expect.cards`: it decides which cards get the case's `decide`
  *   and which are cancelled (`decisionFor` in `scripts/chat-eval.mjs`), so what the model reads next.
- *   The rest only grades, and grading again picks its changes up.
+ *   The rest only grades, and grading again picks its changes up. So is a turn's own `expect` (task 52).
  */
 export function caseHash(kase) {
   return shortHash(
     canonical({
       lang: kase.lang,
       context: kase.context,
-      turns: kase.turns,
+      turns: kase.turns.map(({ expect: _, ...turn }) => turn),
       setup: (kase.setup ?? []).map(({ fake, ...step }) => step),
       decide: kase.decide,
       cards: kase.expect?.cards,
@@ -197,14 +197,15 @@ export function readStore(dir) {
 // ---- What the grader reads ---------------------------------------------------------------------
 
 /**
- * What `grade()` reads of a run, to keep with it: each request's reply and its own text, its errors
- * and whether it ended with `done` (the conversation in each `done` is left out, and `changes` and
+ * What `grade()` reads of a run, to keep with it: each request's case turn (task 52), its reply and
+ * its own text, its errors and whether it ended with `done` (the conversation in each `done` is left out, and `changes` and
  * `diff` are rebuilt from the snapshots), the snapshots, actions, tool statuses, cards and handle
  * map, and the fixture's ids (`Fixture#saved`).
  */
 export function graderInput(run, fixture) {
   return {
     turns: run.turns.map((turn) => ({
+      turn: turn.turn,
       text: turn.text,
       raw: turn.raw,
       errors: turn.errors,

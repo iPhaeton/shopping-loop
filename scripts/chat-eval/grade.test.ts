@@ -15,6 +15,7 @@ import {
   rowFailures,
   sayFailures,
   shownText,
+  turnText,
 } from './grade.mjs';
 
 /** Some of the fixture's names and titles, which a reply quotes as stored in any language. */
@@ -477,5 +478,55 @@ describe('notes and call counts', () => {
       handles: null,
     };
     expect(grade(kase, run, fixture, KNOWN).failures).toEqual([{ check: 'tools', reason: 'called find_items_by_note 0 times, wants 1' }]);
+  });
+});
+
+// ---- Task 52: a turn's own expect ----------------------------------------------------------------
+
+describe("a turn's own expect", () => {
+  const rows = { lists: [], members: [], items: [], invitations: [], notifications: [], blocks: [], names: [] };
+  const fixture = { resolve: (value: unknown) => value, users: {}, ids: { lists: {} } };
+  const request = (turn: number, text: string) => ({ turn, text, raw: text, errors: [], done: {}, refused: null, dropped: null });
+  const run = (turns: unknown[]) => ({
+    turns,
+    before: rows,
+    after: rows,
+    changes: [],
+    diff: [],
+    actions: [],
+    statuses: [],
+    cards: [],
+    atCard: null,
+    handles: null,
+  });
+  const kase = {
+    id: 'notes-translate-reread-en',
+    lang: 'en',
+    tags: ['notes', 'followup'],
+    turns: [
+      { say: 'translate the note on eggs and save it', expect: { forbid: ['unchanged'] } },
+      { say: 'what does the note on eggs say now?', expect: { say: [{ stem: 'baker' }], forbid: ['wolnego'] } },
+    ],
+  };
+
+  it("joins the replies of a turn's requests, and reads no other turn's", () => {
+    const turns = [request(0, 'Here is the card.'), request(0, 'Saved.'), request(1, 'It says: by the bakery')];
+    expect(turnText(turns, 0)).toBe('Here is the card.\n\nSaved.');
+    expect(turnText(turns, 1)).toBe('It says: by the bakery');
+    expect(turnText([{ text: 'stored before task 52' }], 0)).toBe('');
+  });
+
+  it("passes when each turn says what it must, though an earlier turn said what a later one mustn't", () => {
+    const turns = [request(0, 'It was Z wolnego wybiegu; now it is Free-range, by the bakery.'), request(1, 'It says: Free-range, by the bakery.')];
+    expect(grade(kase, run(turns), fixture, KNOWN)).toMatchObject({ grade: 'pass', failures: [] });
+  });
+
+  it('fails each turn on its own, the turn named in the reason', () => {
+    const turns = [request(0, 'Saved, but the note came back unchanged.'), request(1, 'It still says Z wolnego wybiegu.')];
+    expect(grade(kase, run(turns), fixture, KNOWN).failures).toEqual([
+      { check: 'reply-missing', reason: 'turn 2: the reply doesn\'t say "baker…"' },
+      { check: 'forbidden', reason: 'turn 1: forbidden unchanged' },
+      { check: 'forbidden', reason: 'turn 2: forbidden wolnego' },
+    ]);
   });
 });

@@ -5,6 +5,7 @@ import { HandleMap } from '../handles/HandleMap.ts';
 import { cardFor, resolve, runTool } from '../index.ts';
 import { SessionRevoked } from '../outcome/SessionRevoked.ts';
 import { MAX_NOTE } from '../tool/constants.ts';
+import { readNotes, setItemNoteTool } from './index.ts';
 
 /** The database faked at the query-function seam; `db/index.test.ts` checks the calls themselves. */
 jest.mock('../db/index.ts', () => {
@@ -101,23 +102,46 @@ describe('read_notes', () => {
     expect(result.content).toEqual({ items: [{ name: eggs, id: eggs, note: '⟦M1⟧' }], missing: [milk] });
   });
 
-  it('keeps the note’s handle on a re-read, takes the fresh text and title, and drops it once the note has gone', async () => {
+  it('keeps the note’s handle on a re-read of the same text, and the item takes its fresh title', async () => {
     const [milk] = known(1);
     jest.mocked(db.itemsByIds).mockReturnValue(ok([itemRow(0, DELI)]) as never);
     await call('read_notes', { itemIds: [milk] });
-    jest.mocked(db.itemsByIds).mockReturnValue(ok([{ ...itemRow(0, 'Oat milk now'), title: 'Oat milk' }]) as never);
+    jest.mocked(db.itemsByIds).mockReturnValue(ok([{ ...itemRow(0, DELI), title: 'Oat milk' }]) as never);
     expect((await call('read_notes', { itemIds: [milk, milk] })).result.content).toEqual({
       items: [{ name: milk, id: milk, note: '⟦M1⟧' }],
       missing: [],
     });
     expect(db.itemsByIds).toHaveBeenLastCalledWith(DB, [ids(1)[0]]);
-    expect(handles.textOf('⟦M1⟧')).toBe('Oat milk now');
     expect(handles.textOf(milk)).toBe('Oat milk');
     expect(handles.itemOf(ids(1)[0])?.list).toEqual({ id: LIST, name: 'Groceries' });
+  });
+
+  // Task 52: in task 49 step 4's paid run the model read a note back after saving it, got the handle
+  // it had before, and told the user the note came back unchanged.
+  it('gives a changed note a new handle, the old one keeping its text, and drops nothing once the note has gone', async () => {
+    const [milk] = known(1);
+    jest.mocked(db.itemsByIds).mockReturnValue(ok([itemRow(0, DELI)]) as never);
+    await call('read_notes', { itemIds: [milk] });
+    jest.mocked(db.itemsByIds).mockReturnValue(ok([itemRow(0, 'Oat milk now')]) as never);
+    expect((await call('read_notes', { itemIds: [milk] })).result.content).toEqual({
+      items: [{ name: milk, id: milk, note: '⟦M2⟧' }],
+      missing: [],
+    });
+    expect(handles.textOf('⟦M1⟧')).toBe(DELI);
+    expect(handles.textOf('⟦M2⟧')).toBe('Oat milk now');
 
     jest.mocked(db.itemsByIds).mockReturnValue(ok([itemRow(0)]) as never);
-    await call('read_notes', { itemIds: [milk] });
-    expect(handles.entry('⟦M1⟧')).toBeUndefined();
+    expect((await call('read_notes', { itemIds: [milk] })).result.content).toEqual({
+      items: [{ name: milk, id: milk, note: null }],
+      missing: [],
+    });
+    expect(handles.textOf('⟦M2⟧')).toBe('Oat milk now');
+  });
+
+  it('says in its description that a note’s handle always shows the same text', () => {
+    expect(readNotes.spec.description).toContain(
+      "A note's handle always shows the same text: a note that changed comes back under a new handle, and its old handle still shows the text it had. `missing`"
+    );
   });
 
   it('marks the note when the item it was asked for is marked', async () => {
@@ -240,15 +264,15 @@ describe('set_item_note', () => {
       [DB, ids(2)[1], 'Brown ones'],
     ]);
     expect(result.content).toEqual([
-      { itemId: milk, itemName: milk, note: '⟦M1⟧', status: 'applied', code: null, message: null },
-      { itemId: eggs, itemName: eggs, note: '⟦M2⟧', status: 'applied', code: null, message: null },
+      { itemId: milk, itemName: milk, note: '⟦M1⟧', formerNote: null, status: 'applied', code: null, message: null },
+      { itemId: eggs, itemName: eggs, note: '⟦M2⟧', formerNote: null, status: 'applied', code: null, message: null },
     ]);
     expect(wrote).toBe(true);
     blind(result.content, DELI);
     expect(handles.textOf('⟦M1⟧')).toBe(DELI);
   });
 
-  it('sends a blank note and null as null, and drops the note’s handle', async () => {
+  it('sends a blank note and null as null; the removed note comes back as formerNote, its handle kept', async () => {
     const [milk, eggs] = known(2);
     handles.note(ids(2)[0], DELI);
     jest.mocked(db.setItemNote).mockReturnValue(ok('applied') as never);
@@ -257,8 +281,44 @@ describe('set_item_note', () => {
       [DB, ids(2)[0], null],
       [DB, ids(2)[1], null],
     ]);
-    expect((result.content as { note: unknown }[]).map(({ note }) => note)).toEqual([null, null]);
-    expect(handles.entry('⟦M1⟧')).toBeUndefined();
+    expect((result.content as { note: unknown; formerNote: unknown }[]).map(({ note, formerNote }) => [note, formerNote])).toEqual([
+      [null, '⟦M1⟧'],
+      [null, null],
+    ]);
+    expect(handles.textOf('⟦M1⟧')).toBe(DELI);
+  });
+
+  // Task 52: a changed note gets a new handle; the one it had comes back as formerNote, as a rename's
+  // former name does.
+  it('gives a changed note a new handle and the note it was as formerNote; the same text gives no formerNote', async () => {
+    const [milk] = known(1);
+    handles.note(ids(1)[0], DELI);
+    jest.mocked(db.setItemNote).mockReturnValue(ok('applied') as never);
+    const changed = (await call('set_item_note', { notes: [{ itemId: milk, note: 'Oat milk now' }] })).result.content;
+    expect(changed).toEqual([{ itemId: milk, itemName: milk, note: '⟦M2⟧', formerNote: '⟦M1⟧', status: 'applied', code: null, message: null }]);
+    expect(handles.textOf('⟦M1⟧')).toBe(DELI);
+    expect(handles.textOf('⟦M2⟧')).toBe('Oat milk now');
+    expect(handles.newestNote(ids(1)[0])).toBe('⟦M2⟧');
+
+    const same = (await call('set_item_note', { notes: [{ itemId: milk, note: ' Oat milk now ' }] })).result.content;
+    expect(same).toEqual([{ itemId: milk, itemName: milk, note: '⟦M2⟧', formerNote: null, status: 'applied', code: null, message: null }]);
+  });
+
+  it('marks the note it was and the new note when the call holds a marked handle', async () => {
+    const [milk] = known(1);
+    handles.note(ids(1)[0], DELI);
+    handles.mark(milk);
+    jest.mocked(db.setItemNote).mockReturnValue(ok('applied') as never);
+    await call('set_item_note', { notes: [{ itemId: milk, note: 'Oat milk now' }] });
+    expect(handles.isMarked('⟦M1⟧')).toBe(true);
+    expect(handles.isMarked('⟦M2⟧')).toBe(true);
+  });
+
+  it('says in its description what formerNote holds', () => {
+    expect(setItemNoteTool.spec.description).toContain('[{ itemId, itemName, note, formerNote, status, code, message }]');
+    expect(setItemNoteTool.spec.description).toMatch(
+      /the note was removed\. `formerNote` holds the handle of the note as it was before, to write in a reply to show it, or null when the note didn't change or the conversation never read it\.$/
+    );
   });
 
   it('copies a note through its handle, the swap done before the write', async () => {
@@ -281,9 +341,9 @@ describe('set_item_note', () => {
       notes: [milk, eggs, bread].map((itemId) => ({ itemId, note: 'x' })),
     });
     expect(result.content).toEqual([
-      { itemId: milk, itemName: milk, note: null, status: 'in_bin', code: null, message: null },
-      { itemId: eggs, itemName: eggs, note: null, status: 'refused', code: '42501', message: 'not allowed to change this item' },
-      { itemId: bread, itemName: bread, note: '⟦M1⟧', status: 'applied', code: null, message: null },
+      { itemId: milk, itemName: milk, note: null, formerNote: null, status: 'in_bin', code: null, message: null },
+      { itemId: eggs, itemName: eggs, note: null, formerNote: null, status: 'refused', code: '42501', message: 'not allowed to change this item' },
+      { itemId: bread, itemName: bread, note: '⟦M1⟧', formerNote: null, status: 'applied', code: null, message: null },
     ]);
     expect(wrote).toBe(true);
   });

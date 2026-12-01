@@ -64,9 +64,19 @@ import type {
  * a marked handle (the owner: "like any handle").
  *
  * **Task 49 step 4:** an item's **note** (`⟦M…⟧`, `note`) is an entry like a row's name: its text,
- * kept and counted against the caps, under one handle per item, swapped like a row text in replies
- * and text arguments. A note is up to 1,000 characters, so `read_notes` takes at most 40 items: a
- * call's own notes then fit the byte cap together, whatever they hold (its constants say why).
+ * kept and counted against the caps, swapped like a row text in replies and text arguments. A note
+ * is up to 1,000 characters, so `read_notes` takes at most 40 items: a call's own notes then fit the
+ * byte cap together, whatever they hold (its constants say why).
+ *
+ * **Task 52: a note's handle never changes its text.** One item may hold several, one per text it
+ * had: the reverse lookup keys a note by its item and its text. Up to task 52 an item kept one note
+ * handle whose text was rewritten in place, and in task 49 step 4's paid run (`notes-translate-en`,
+ * run `— / 6201 ms`) the model read the note back after saving a translation, got the handle it had
+ * before, and told the user the note came back unchanged. Lists, items and people keep one handle
+ * that follows the row: the model uses that handle as the row's identity and keeps writing it, so a
+ * frozen one would show a stale name in every later reply (the owner dropped a new handle per rename
+ * on 2026-11-17, issue 7 of docs/chat-known-issues.md). A note is reached through its item's handle,
+ * never its own, so its handle can be a text.
  *
  * The phone could edit the map, as it could `seen`: only the signed-in user holds the conversation,
  * and every tool runs as the caller. Clearing a mark only skips the user's own card (accepted gap 4).
@@ -168,18 +178,30 @@ export class HandleMap implements HandleStore {
   }
 
   /**
-   * An item's note (task 49 step 4): the item keeps one note handle, which takes the fresh text and
-   * becomes the newest entry; `null` drops it, since the item has no note now.
+   * An item's note (task 49 step 4), whose handle never changes its text (task 52). A text the map
+   * holds for the item keeps its handle and its mark, and becomes the newest entry. Any other text gets
+   * a new handle, marked when any note handle the map holds for the item is: one handle used to keep
+   * its mark across every change, so no call waits for fewer cards than it did. The old handles keep
+   * their texts until they age out. `null` gives `null` and drops nothing: the item has no note now,
+   * and a reply may still show what it was.
    */
   note(item: string, text: string | null): string | null {
-    const held = this.reverse.get(`note:${item}`);
-    if (text === null) {
-      if (held !== undefined) this.drop(held);
-      return null;
+    if (text === null) return null;
+    const entry: Entry = { kind: 'note', item, text };
+    const held = this.reverse.get(reverseKey(entry) as string);
+    if (held !== undefined) {
+      this.put(held, this.keepingMark(held, entry));
+      return held;
     }
-    const handle = held ?? this.mint('note');
-    this.put(handle, this.keepingMark(handle, { kind: 'note', item, text }));
+    const marked = this.notesOf(item).some((handle) => this.isMarked(handle));
+    const handle = this.mint('note');
+    this.put(handle, marked ? { ...entry, marked: true } : entry);
     return handle;
+  }
+
+  /** The newest note handle the map holds for an item, by its real id, or `null` (task 52). */
+  newestNote(item: string): string | null {
+    return this.notesOf(item).at(-1) ?? null;
   }
 
   entry(handle: string): Entry | undefined {
@@ -379,6 +401,13 @@ export class HandleMap implements HandleStore {
     for (const text of Object.values(answer.texts)) this.drop(text);
   }
 
+  /** An item's note handles, oldest first. */
+  private notesOf(item: string): string[] {
+    const held: string[] = [];
+    for (const [handle, entry] of this.entries) if (entry.kind === 'note' && entry.item === item) held.push(handle);
+    return held;
+  }
+
   private touch(handle: string): void {
     const entry = this.entries.get(handle);
     if (entry) this.put(handle, entry);
@@ -430,14 +459,15 @@ function handlesIn(value: unknown): [string, Letter][] {
 
 /**
  * The reverse lookup's key: a row by its kind and id, a page by its stream and keyset, a note by its
- * item's id. An answer, a row text or a former name has none: nothing looks one up by id.
+ * item's id and its text (task 52: one handle per text, never rewritten). An answer, a row text or a
+ * former name has none: nothing looks one up by id.
  */
 function reverseKey(entry: Entry): string | null {
   switch (entry.kind) {
     case 'page':
       return `page:${entry.stream}:${entry.at}:${entry.id}`;
     case 'note':
-      return `note:${entry.item}`;
+      return `note:${entry.item}:${entry.text}`;
     case 'answer':
     case 'text':
     case 'former':

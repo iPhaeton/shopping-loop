@@ -28,6 +28,10 @@ import { MAX_NOTE_QUERY, MAX_NOTE_READS, MAX_NOTE_WRITES, MIN_NOTE_QUERY, NOTE_Q
  * - `set_item_note` writes notes, as `rename_item` writes titles (D7): a batch, run one by one, each the
  *   app's own single-row call. A note holding a marked handle waits for a card, and so does clearing a
  *   marked item's note, as binning one does.
+ *
+ * **A note's handle never changes its text** (task 52, `HandleMap.note`): a changed note gets a new
+ * handle and the old one keeps the old text, so a reply can say what a note was and is, and a note
+ * read back after a write is never taken for the old one.
  */
 
 export const readNotes: Tool<{ itemIds: string[] }> = {
@@ -41,8 +45,9 @@ export const readNotes: Tool<{ itemIds: string[] }> = {
       'words may have typos. `id` should never be used in the reply - it is useless for the user, `id` is ' +
       "only for passing to other tools. `note` holds a handle for the item's note, or null when it has " +
       "none: write `note` in a reply to show the note's text, pass it in a write tool's text to copy " +
-      'the note, or pass it in `rows` to ask_quarantined_model to ask what notes say. `missing` holds the ' +
-      'items the user can no longer see.',
+      'the note, or pass it in `rows` to ask_quarantined_model to ask what notes say. A note\'s handle ' +
+      'always shows the same text: a note that changed comes back under a new handle, and its old handle ' +
+      'still shows the text it had. `missing` holds the items the user can no longer see.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -60,8 +65,8 @@ export const readNotes: Tool<{ itemIds: string[] }> = {
     itemIds.length < 1 || itemIds.length > MAX_NOTE_READS ? `itemIds must hold 1 to ${MAX_NOTE_READS} handles` : null,
   // Each item read again by its real id, as the caller, rooted at `items` (`itemsByIds`): one it can no
   // longer see is missing. A binned item gives its note, as the app shows it. The item keeps its
-  // handle and its list and takes its fresh title; its note's handle takes the fresh text, or drops
-  // when the note has gone.
+  // handle and its list and takes its fresh title; its note gets the handle the map holds for that
+  // text, or a new one when the note changed (task 52), and the old handle keeps the old text.
   async run({ itemIds }, { db, handles }, raw) {
     const said = (raw as { itemIds: string[] }).itemIds;
     const asked = [...new Map(itemIds.map((id, index) => [id, said[index]])).entries()];
@@ -168,13 +173,14 @@ export const setItemNoteTool: Tool<{ notes: { itemId: string; note: string | nul
     description:
       `Sets or removes the notes of 1 to ${MAX_NOTE_WRITES} items, in the order given: change several ` +
       'notes in one call. A note may hold handles: a note handle becomes that note, so a note handle ' +
-      'copies the note. Returns one result per item: [{ itemId, itemName, note, status, code, message }]; ' +
+      'copies the note. Returns one result per item: [{ itemId, itemName, note, formerNote, status, code, message }]; ' +
       "`itemId` and `itemName` each hold the item's handle: write `itemName` in a reply to show the " +
       "item's title. Always use `itemName` to refer to the item in your reply, instead of the user's " +
       "words, because user's words may have typos. `itemId` should never be used in the reply - it is " +
       'useless for the user, `itemId` is only for passing to other tools. When `status` is applied, ' +
       '`note` holds a handle for the note as it is now, to write in a reply to show it, or null when ' +
-      'the note was removed.',
+      'the note was removed. `formerNote` holds the handle of the note as it was before, to write in a ' +
+      "reply to show it, or null when the note didn't change or the conversation never read it.",
     inputSchema: {
       type: 'object',
       properties: {
@@ -219,16 +225,26 @@ export const setItemNoteTool: Tool<{ notes: { itemId: string; note: string | nul
     if ('lookUp' in listed) return listed;
     return waitFor('set_note', { items: listed.items, texts: notes.map(({ note }) => noteOf(note) ?? '') });
   },
-  // Trimmed, a blank note sent as null, as the app sends it. An applied write gives the note's handle
-  // its new text, or drops it, so a reply shows the note as it is now.
+  // Trimmed, a blank note sent as null, as the app sends it. An applied write gives the note as it is
+  // now its own handle, and the note as the conversation last had it comes back as `formerNote`, its
+  // old handle unchanged (task 52), as a rename gives `formerName`. Both pass through `note`, so a
+  // marking view marks them as it marks any handle in an output; the former goes first, so the new
+  // note is the item's newest.
   async run({ notes }, { db, handles }, raw) {
     const said = (raw as { notes: { itemId: string }[] }).notes;
     const results = [];
     for (const [index, { itemId, note }] of notes.entries()) {
       const text = noteOf(note);
+      const held = handles.newestNote(itemId);
+      const before = held === null ? null : handles.textOf(held);
       const outcome = writeStatus(await setItemNote(db, itemId, text));
-      const handle = outcome.status === 'applied' ? handles.note(itemId, text) : null;
-      results.push({ itemId: said[index].itemId, itemName: said[index].itemId, note: handle, ...outcome });
+      let formerNote: string | null = null;
+      let handle: string | null = null;
+      if (outcome.status === 'applied') {
+        if (before !== null && before !== text) formerNote = handles.note(itemId, before);
+        handle = handles.note(itemId, text);
+      }
+      results.push({ itemId: said[index].itemId, itemName: said[index].itemId, note: handle, formerNote, ...outcome });
     }
     return { content: results, wrote: results.some(({ status }) => status === 'applied') };
   },

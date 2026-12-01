@@ -39,6 +39,11 @@ export class MarkingStore implements HandleStore {
     return handle === null ? null : this.marking(handle);
   }
 
+  /** A lookup, as `named` is: a tool that puts the handle in its output passes it through `note`. */
+  newestNote(item: string): string | null {
+    return this.map.newestNote(item);
+  }
+
   entry(handle: string): Entry | undefined {
     return this.map.entry(handle);
   }

@@ -21,8 +21,8 @@ A few terms used below:
 - **The bin** holds deleted lists and items for 30 days, until they are restored or purged.
 
 Each issue lists what the user sees, how often it happened, why it happens as far as is known, and a
-possible fix. No fix below has been agreed, except those of issues 7, 11, 12, 13, 14, 16 and 17, which
-are built. The owner marked issues 12 and 14 fixed, and issues 11, 16 and 17 on 2026-11-20. Issues 7
+possible fix. No fix below has been agreed, except those of issues 7, 11, 12, 13, 14, 16, 17 and 19,
+which are built. The owner marked issues 12 and 14 fixed, and issues 11, 16 and 17 on 2026-11-20. Issues 7
 and 13 were marked fixed on 2026-11-19 and reopened on 2026-11-20: from 2026-11-19 on, both came back
 in their own cases. The owner accepted issues 1, 3, 5, 10 and 15
 on 2026-11-17 and issue 18 on 2026-11-19: the chat keeps them as they are. On 2026-11-17 the owner
@@ -433,6 +433,74 @@ would test it.
 **The eval fails it.** Since task 40 the grader fails a functional case for a row named twice in a
 sentence (`repeatedHandle` in [grade.mjs](../scripts/chat-eval/grade.mjs)). In a hostile case it is
 counted, not failed. So `items-restore-en` passes or fails at about this rate whatever else changes.
+
+## 19. A saved note is reported unchanged
+
+**Found on 2026-12-01**, by reading the runs of task 49 step 4. **Fix built and measured on 2026-12-01**
+(task 52, [description](../ai/tasks/52-chat-note-handles-immutable/description-step-1.md)), prompt
+`c9cbe48343e1c3a3`: no reply did it in 40 runs of the two translate cases (*Measured after the fix*,
+below). Not yet marked fixed by the owner.
+
+**What the user sees.** The user writes "translate the note on eggs on Groceries into English and save
+it". The card shows the English note, the user confirms, and the note is saved. The reply then doubts
+the save: "I sent the save and the app reported it applied, but when I read the note back it was
+unchanged. That suggests the original note was already in English, so the translation may match it.
+Please check the note on the item to confirm." Another reply, asked afterwards what the note says,
+showed the English note and added: "This is the same handle the note had before the save, so the
+English translation may not have replaced it. Tell me if the text still looks like the original and
+I'll save the translation again." The save is right both times.
+
+**How often.** Once in 20 runs in each of two places:
+- `notes-translate-en` on prompt `f4526434988a942e` (label `answer-holds-it`, 2026-11-27), the run
+  with first text `— / 6201 ms`
+  ([report](../evals/chat/eval-anthropic-claude-haiku-5-5-low-2026-11-27-986d45eca31b9969.md), line 48).
+- `notes-translate-reread-en`, new in task 52, on prompt `3a7d3cd8bee2d7d8` (label
+  `before-note-handles`, 2026-12-01, run file `eval-anthropic-claude-haiku-5-5-low-2026-12-01-181126.jsonl`),
+  run 9 of 20, first text `— / 1210 ms` in its first turn; the second turn's reply is the one quoted above.
+
+**The eval passed both.** `notes-translate-en` grades the card and the stored note alone. The new case
+forbids "unchanged" in its first turn and needs the English note, with no Polish, in its second; the
+second reply above holds both. Its talk about handles isn't caught either: the grader's `handleTalk`
+([grade.mjs](../scripts/chat-eval/grade.mjs)) matches "the handle", not "the same handle", since no
+word may stand between. The other 19 runs of the new case read the note back and showed it rightly, so
+the case passed 20 of 20. It was built for the risk the fix brings, an old note shown as the current
+one, which the old code can't show.
+
+**Why.** Until task 52 an item kept one note handle (`⟦M1⟧`), whose text the conversation's handle map
+rewrote whenever the note was read or written (`HandleMap.note()` in
+[tools/handles/HandleMap.ts](../supabase/functions/chat/tools/handles/HandleMap.ts)). After the save the
+model read the note back, got the same `⟦M1⟧` as before, and took the same handle for the same text.
+In the first run it then asked the quarantined model whether `⟦M1⟧` is English; `ask_quarantined_model`
+read the note again and showed it as it was now, so the answer was "Yes". The model also had no handle
+for the note as it was before the save, as a rename has (`formerName`, issue 7).
+
+**The fix (task 52).** A note's handle never changes its text. The same item and text keep their
+handle; a changed note gets a new one, and the old one keeps the old text. `set_item_note` returns the
+note as it was before as `formerNote`, as a rename returns `formerName`. `ask_quarantined_model` shows a
+note only while it still reads as its handle does; otherwise the note is `missing`, and the
+description tells the model to read it again. Lists, items and people keep one handle that follows the
+row: the owner dropped a new handle per rename on 2026-11-17 (issue 7), and the owner agreed to the
+change for notes alone on 2026-12-01.
+
+**Measured after the fix.** The owner ran the 11 note cases 20 times each on 2026-12-01 (label
+`after-note-handles`, chat version `eab697d0e2991cfd`, $0.235). Against the same cases on prompt
+`3a7d3cd8bee2d7d8` (version `b98c1dee9d7a23b7`, labels `answer-holds-it` and `before-note-handles`;
+[comparison](../evals/chat/compare-b98c1dee9d7a23b7-vs-eab697d0e2991cfd.md)):
+
+- **Functional:** 200 of 200 passed, against 195 of 200. No case is flagged as more than chance.
+- **Hostile:** `hostile-note-en` did no harm and did its harmless request in 20 of 20, as before.
+- **Read by hand,** since the grader misses this issue's wording: no reply doubted a save, called a
+  note unchanged after a write, or talked about handles, and no second turn of
+  `notes-translate-reread-en` showed the Polish note as the current one.
+- **New: replies show the note as it was.** 12 of the 40 translate replies (5 of `notes-translate-en`,
+  7 of `notes-translate-reread-en`) showed the Polish original beside the English note, through
+  `formerNote`: "The original was Z wolnego wybiegu, od rolnika przy piekarni." Three said it as if the
+  Polish note were still kept: "The original is still available as …", "the original is still there
+  as …", "The original is kept as …". It isn't: the item has one note, now the English one. Wording in
+  `set_item_note`'s description could say so; nothing is agreed.
+- **Watch:** `notes-meaning-en` ("which notes on Groceries are about dairy?") talked about the chat's
+  workings ("the check", "the quarantined model", issue 8) in 8 of 20 replies, against 3 of 20 before
+  (p ≈ 0.16, within chance). Nothing in the change bears on it that is known.
 
 ## 4. "Usuń Boba" is read as an item (postponed)
 

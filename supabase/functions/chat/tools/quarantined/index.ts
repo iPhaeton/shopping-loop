@@ -49,9 +49,13 @@ import type { CheckedAnswer, RefusedAnswer, Reread, ShownRow } from './types.ts'
  *   every part of a question. "Which list is Birthday, and which items name alcohol?" got "no alcohol"
  *   with Birthday as its row, and the main model, which reads only the rows, offered to bin Birthday.
  *
- * **Notes** (task 49 step 4): a note's handle is a row like any other. Its item is read again, and
- * the note shown as it is now, `kind` "note"; a row text given for it may hold a whole note, 1,000
- * characters. A question may show at most 60,000 characters of row text (`MAX_SHOWN_CHARS`).
+ * **Notes** (task 49 step 4): a note's handle is a row like any other, `kind` "note"; a row text given
+ * for it may hold a whole note, 1,000 characters. A question may show at most 60,000 characters of
+ * row text (`MAX_SHOWN_CHARS`). Its item is read again, and since task 52, when a note's handle never
+ * changes its text, the note is shown only while it still reads as its handle does; otherwise it is
+ * `missing`, and the description tells the main model to read it again. Before, the handle took the
+ * fresh text: in task 49 step 4's paid run a model asked whether its note, read back after saving a
+ * translation, was English, got "Yes", and told the user the save had changed nothing.
  *
  * The call goes through the turn's own accounting (`ToolContext.quarantinedModel`, design point 9).
  * **Never log** the rows, the question, the answer or the row texts, except through `CHAT_VERBOSE` on
@@ -82,7 +86,8 @@ export const askQuarantinedModel: Tool<{ question: string; rows: string[] }> = {
       'only the condition and pass only the rows it is about: no rows back means the condition is not ' +
       'met. `texts` is [{ row, text }]: a new text the question asked for, for one row, such as a ' +
       'corrected or translated title or note; `text` holds its handle, to pass to a write tool as a ' +
-      'title, a name or a note. `missing` holds the rows the user can no longer see.',
+      'title, a name or a note. `missing` holds the rows the user can no longer see, and notes that ' +
+      'changed since their handle was given: read those again with read_notes.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -192,9 +197,9 @@ function unique(handles: string[]): string[] {
 /**
  * Every row to show, in the order asked: lists and items read again by id as the caller, in chunks,
  * keeping their handles and taking the fresh names; a note by its item, read the same way (task 49
- * step 4), its handle taking the fresh text; people and email addresses from the map. A row not read
- * back, or whose handle has dropped, is missing, and so is a note its item no longer has, whose
- * handle drops.
+ * step 4), shown with its handle's own text while the item's note still reads so (task 52); people
+ * and email addresses from the map. A row not read back, or whose handle has dropped, is missing, and
+ * so is a note its item no longer has or has changed since; its handle stays.
  */
 async function readAgain(context: ToolContext, asked: string[]): Promise<Reread | ToolOutput> {
   const { db, handles } = context;
@@ -230,14 +235,15 @@ async function readAgain(context: ToolContext, asked: string[]): Promise<Reread 
       continue;
     }
     if (entry?.kind === 'note') {
-      const note = notes.get(entry.item) ?? null;
-      if (note === null) {
-        if (notes.has(entry.item)) handles.note(entry.item, null);
+      // A note's handle never changes its text (task 52), so it is shown only while the item's note
+      // still reads the same: an old handle can't be asked about as if it were the note. A changed or
+      // removed note is missing, its handle kept with its text.
+      if (notes.get(entry.item) !== entry.text) {
         missing.push(handle);
         continue;
       }
-      handles.note(entry.item, note);
-      shown.push({ handle, kind: 'note', text: note });
+      handles.note(entry.item, entry.text);
+      shown.push({ handle, kind: 'note', text: entry.text });
       continue;
     }
     const name = entry?.kind === 'list' || entry?.kind === 'item' ? fresh.get(`${entry.kind}:${entry.id}`) : undefined;

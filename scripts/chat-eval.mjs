@@ -806,6 +806,8 @@ async function runOnce(fixture, kase, index, script, model, headers, shared) {
       }
       for (let resume = 0; resume <= MAX_RESUMES; resume++) {
         const result = await send(fixture, input, conversation, await contextFor(fixture, kase), headers);
+        // The case's turn this request belongs to (task 52), for a turn's own `expect`.
+        result.turn = position;
         turns.push(result);
         for (const outcome of result.outcomes) {
           const shown = cards.find((card) => card.id === outcome.id);

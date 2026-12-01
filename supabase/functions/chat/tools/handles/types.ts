@@ -102,12 +102,17 @@ export interface HandleStore {
    */
   former(row: string, name: string): string;
   /**
-   * The handle of an item's note (task 49 step 4), by the item's real id: its own when the map holds
-   * one, else a new one, taking `text` as the note's text. `null` drops the entry the map holds for
-   * the item's note, if any, and gives `null`: the item has no note now. It carries a mark as any
-   * minted handle does.
+   * The handle of an item's note (task 49 step 4), by the item's real id. A note handle never changes
+   * its text (task 52): the handle the map holds for that item and text, else a new one, marked when
+   * any of the item's note handles is. `null` gives `null` and drops nothing: the item has no note
+   * now. It carries a mark as any minted handle does.
    */
   note(item: string, text: string | null): string | null;
+  /**
+   * The newest note handle the map holds for an item, by its real id, or `null` (task 52): the note
+   * as the conversation last read or wrote it. A lookup: it marks nothing.
+   */
+  newestNote(item: string): string | null;
   entry(handle: string): Entry | undefined;
   handleOf(kind: RowKind, id: string): string | null;
   named(kind: NamedKind, id: string): Named | null;

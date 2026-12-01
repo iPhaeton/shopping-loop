@@ -4,8 +4,8 @@ title: Typed names, titles and emails are read only by a tool-less quarantined m
 type: decision
 status: current
 tags: [chat, edge-functions, injection, quarantined-model, step-7b]
-sources: [ai/tasks/44-chat-open-screen-only-when-asked/description-step-1.md, ai/tasks/36-ai-chat/implementation-log-step-7b.md, ai/tasks/36-ai-chat/description-step-7b.md, supabase/functions/chat/tools/quarantined/index.ts, supabase/functions/chat/tools/db/index.ts, supabase/functions/chat/adapters/index.ts, supabase/functions/chat/adapters/fake/index.ts, supabase/functions/chat/loop/Turn.ts, supabase/functions/chat/protocol/index.ts, ai/tasks/43-chat-one-question-per-ask/description-step-1.md, ai/tasks/49-item-notes/implementation-log-step-4.md, 1ee08eb]
-last_verified: 2026-11-29
+sources: [ai/tasks/44-chat-open-screen-only-when-asked/description-step-1.md, ai/tasks/36-ai-chat/implementation-log-step-7b.md, ai/tasks/36-ai-chat/description-step-7b.md, supabase/functions/chat/tools/quarantined/index.ts, supabase/functions/chat/tools/db/index.ts, supabase/functions/chat/adapters/index.ts, supabase/functions/chat/adapters/fake/index.ts, supabase/functions/chat/loop/Turn.ts, supabase/functions/chat/protocol/index.ts, ai/tasks/43-chat-one-question-per-ask/description-step-1.md, ai/tasks/49-item-notes/implementation-log-step-4.md, ai/tasks/52-chat-note-handles-immutable/description-step-1.md, 1ee08eb]
+last_verified: 2026-12-01
 verify: test -f supabase/functions/chat/tools/quarantined/index.ts && grep -q 'quarantined_model_failed' supabase/functions/chat/tools/quarantined/constants.ts && grep -q 'CHAT_QUARANTINED_MODEL' supabase/functions/chat/protocol/index.ts supabase/config.toml .env.example && grep -q 'quarantinedSettings' supabase/functions/chat/adapters/index.ts && grep -q 'MAX_ANSWERS = 10' supabase/functions/chat/tools/handles/constants.ts && grep -q 'MAX_SHOWN_CHARS = 60_000' supabase/functions/chat/tools/quarantined/constants.ts && grep -q 'even when "texts" holds it too' supabase/functions/chat/tools/quarantined/constants.ts && grep -q 'Ask one thing per call' supabase/functions/chat/tools/quarantined/index.ts && grep -q 'only when the user asks to see a screen' supabase/functions/chat/tools/device/index.ts && grep -q SCREENS_ONLY_WHEN_ASKED supabase/functions/chat/prompt/index.test.ts
 related: [chat-model-sees-handles-never-text-or-ids, chat-marks-make-a-call-wait-for-a-card, chat-eval-is-the-owners-paid-run, chat-runs-as-the-caller-conversation-on-the-device]
 indexed: false
@@ -19,7 +19,8 @@ owner must be asked before any other tool does.
 
 **What it reads:** list names, item titles, people's names and email addresses (no restriction, owner
 2026-11-08), since task 49 step 4 item notes (`kind` "note", passed as `⟦M…⟧` and re-read through
-the item, shown as the note is now), and its own earlier answers passed back by their `⟦A…⟧` handle. Lists and items are
+the item, shown with its handle's own text, and only while the item's note still equals that text: a changed or
+removed note, or a gone item, is `missing` and its handle is kept (task 52), so the model reads again with `read_notes`), and its own earlier answers passed back by their `⟦A…⟧` handle. Lists and items are
 re-read by real id as the caller (`listsByIds` rooted at `list_members`, `itemsByIds` rooted at `items`
 in `tools/db/index.ts`, chunks of 100 ids for the gateway's 8 KB request line; no app twin). People and
 emails come from the map, since no read takes another person by id. Word lookups in notes go to

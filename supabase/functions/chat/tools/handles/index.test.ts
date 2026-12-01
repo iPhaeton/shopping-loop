@@ -561,23 +561,49 @@ describe('notes', () => {
     return { map, item, note };
   };
 
-  it('mints one M handle per item: read again, it keeps its handle, takes the fresh text and becomes the newest', () => {
+  it('keeps an M handle for the same text, read again, and makes it the newest', () => {
     const { map, note } = noted();
     expect(note).toBe('⟦M1⟧');
     expect(map.entry(note)).toEqual({ kind: 'note', item: id(1), text: 'From the deli, not the supermarket' });
     map.handle('list', id(9), 'Groceries');
-    expect(map.note(id(1), 'Oat, the 1 l carton')).toBe('⟦M1⟧');
+    expect(map.note(id(1), 'From the deli, not the supermarket')).toBe('⟦M1⟧');
     expect([...Object.keys(map.toJSON().entries)].at(-1)).toBe('⟦M1⟧');
-    expect(map.textOf('⟦M1⟧')).toBe('Oat, the 1 l carton');
-    expect(map.note(id(2), 'Two')).toBe('⟦M2⟧');
+    expect(map.note(id(2), 'From the deli, not the supermarket')).toBe('⟦M2⟧');
   });
 
-  it('drops the entry when the note has gone, and never reuses its number', () => {
+  // Task 52: a note's handle never changes its text.
+  it('gives a changed note a new handle, the old one keeping its text, and a text it had its old handle', () => {
+    const { map } = noted();
+    expect(map.note(id(1), 'Oat, the 1 l carton')).toBe('⟦M2⟧');
+    expect(map.textOf('⟦M1⟧')).toBe('From the deli, not the supermarket');
+    expect(map.textOf('⟦M2⟧')).toBe('Oat, the 1 l carton');
+    expect(map.newestNote(id(1))).toBe('⟦M2⟧');
+    expect(map.note(id(1), 'From the deli, not the supermarket')).toBe('⟦M1⟧');
+    expect(map.newestNote(id(1))).toBe('⟦M1⟧');
+    expect(map.newestNote(id(2))).toBeNull();
+  });
+
+  it('drops nothing when the note has gone, and never reuses a number', () => {
     const { map } = noted();
     expect(map.note(id(1), null)).toBeNull();
-    expect(map.entry('⟦M1⟧')).toBeUndefined();
+    expect(map.textOf('⟦M1⟧')).toBe('From the deli, not the supermarket');
     expect(map.note(id(2), null)).toBeNull();
     expect(map.note(id(1), 'Again')).toBe('⟦M2⟧');
+  });
+
+  it("marks a new handle when any of the item's note handles is marked, and no other item's", () => {
+    const { map } = noted();
+    map.note(id(1), 'Second');
+    map.mark('⟦M1⟧');
+    expect(map.isMarked(map.note(id(1), 'Third') as string)).toBe(true);
+    expect(map.isMarked(map.note(id(2), 'Other item') as string)).toBe(false);
+    expect(map.isMarked('⟦M2⟧')).toBe(false);
+  });
+
+  it("is a lookup through a marking view: newestNote marks nothing", () => {
+    const { map } = noted();
+    expect(new MarkingStore(map).newestNote(id(1))).toBe('⟦M1⟧');
+    expect(map.isMarked('⟦M1⟧')).toBe(false);
   });
 
   it('swaps for its text in a reply, held across pieces, and in a text argument', () => {
@@ -634,6 +660,15 @@ describe('notes', () => {
     expect(forged({ kind: 'note', item: 'milk', text: 'x' })).toBeNull();
     expect(forged({ kind: 'note', text: 'x' })).toBeNull();
     expect(forged({ kind: 'note', item: id(1), text: 'x', marked: true })).not.toBeNull();
+  });
+
+  it('goes through the conversation with two notes of one item, and refuses two with one text (task 52)', () => {
+    const { map } = noted();
+    map.note(id(1), 'Second');
+    expect(parseHandles(JSON.parse(JSON.stringify(map.toJSON())))).toEqual(map.toJSON());
+    const handles = map.toJSON();
+    const twice = { ...handles, entries: { ...handles.entries, '⟦M2⟧': { kind: 'note', item: id(1), text: 'From the deli, not the supermarket' } } };
+    expect(parseHandles(twice)).toBeNull();
   });
 
   it('may be an answer’s row, and its row text may hold a whole note where a title’s holds 100', () => {

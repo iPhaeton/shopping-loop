@@ -503,8 +503,9 @@ commit;`;
    * for that item, and `{{answer:last}}` its newest answer. Each comes from an earlier message's call.
    * And a renamed row's former name: `{{former:K:title}}` for an item, `{{former:K}}` for a list, the
    * newest one its renames gave, likewise from an earlier message. And an item's note,
-   * `{{note:K:title}}` (task 49 step 4), the handle `read_notes` or `set_item_note` gave it; an
-   * item's `{{text:K:title}}` is then also a row text given for its note.
+   * `{{note:K:title}}` (task 49 step 4), the newest handle `read_notes` or `set_item_note` gave it
+   * (task 52: a changed note gets a new one); an item's `{{text:K:title}}` is then also a row text
+   * given for any of its notes.
    */
   handlesFor(value, handles) {
     const entries = Object.entries(handles?.entries ?? {});
@@ -532,15 +533,17 @@ commit;`;
       return entries.filter(([, entry]) => entry.kind === 'answer').at(-1)?.[0];
     }
     if (kind === 'text') {
-      // The item's own row, or its note's (task 49 step 4): a row text may be a new note.
+      // The item's own row, or any of its notes' (task 49 step 4): a row text may be a new note. An
+      // item may hold several note handles since task 52, one per text it had.
       const item = this.resolve(`{{item:${key}}}`);
-      const note = entries.find(([, entry]) => entry.kind === 'note' && entry.item === item)?.[0];
-      const rows = [held.get(`item:${item}`), note].filter(Boolean);
+      const notes = entries.filter(([, entry]) => entry.kind === 'note' && entry.item === item).map(([handle]) => handle);
+      const rows = [held.get(`item:${item}`), ...notes].filter(Boolean);
       return entries.filter(([, entry]) => entry.kind === 'text' && rows.includes(entry.row)).at(-1)?.[0];
     }
     if (kind === 'note') {
+      // The newest: since task 52 a changed note has a new handle and the old one keeps the old text.
       const item = this.resolve(`{{item:${key}}}`);
-      return entries.find(([, entry]) => entry.kind === 'note' && entry.item === item)?.[0];
+      return entries.filter(([, entry]) => entry.kind === 'note' && entry.item === item).at(-1)?.[0];
     }
     if (kind === 'former') {
       const row = key.includes(':') ? held.get(`item:${this.resolve(`{{item:${key}}}`)}`) : held.get(`list:${this.resolve(`{{list:${key}}}`)}`);

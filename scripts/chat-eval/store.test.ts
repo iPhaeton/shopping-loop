@@ -58,6 +58,11 @@ describe('caseHash', () => {
     expect(caseHash({ ...kase, fake: [] })).toBe(caseHash(kase));
     expect(caseHash({ ...kase, setup: [{ ...kase.setup[0], fake: { item: 'other' } }] })).toBe(caseHash(kase));
   });
+
+  it("doesn't change with a turn's own expect, only grading (task 52)", () => {
+    const checked = { ...kase, turns: [{ say: 'add milk to Biedronka', expect: { say: ['milk'], forbid: ['eggs'] } }] };
+    expect(caseHash(checked)).toBe(caseHash(kase));
+  });
 });
 
 describe('the chat version', () => {
@@ -265,6 +270,17 @@ describe('grading a stored run again', () => {
     const line = stored(kase);
     expect(line.record.failures.map((failure: { check: string }) => failure.check)).toEqual(['extra-write', 'reply-missing']);
     expect(regrade(kase, line)).toMatchObject({ grade: 'fail', failures: line.record.failures });
+    expect(regradeMismatch(kase, line)).toBeNull();
+  });
+
+  it("keeps each request's turn, so a turn's own expect grades the same again (task 52)", () => {
+    const kase = { id: 'f', lang: 'en', tags: ['items'], turns: [{ say: 'add milk', expect: { say: ['bread'] } }], expect: MILK_AND_EGGS };
+    const made = fixture();
+    const run = { ...runOf(made), turns: [{ ...turn, turn: 0 }] };
+    const record = { at: '2026-12-01T10:00:00Z', ...gradeFields(grade(kase, run, made, knownNames(kase))) };
+    const line = JSON.parse(JSON.stringify({ kind: 'run', case: kase.id, caseHash: caseHash(kase), record, input: graderInput(run, made.saved()) }));
+    expect(line.input.turns[0].turn).toBe(0);
+    expect(line.record.failures).toEqual([{ check: 'reply-missing', reason: 'turn 1: the reply doesn\'t say "bread"' }]);
     expect(regradeMismatch(kase, line)).toBeNull();
   });
 
