@@ -5,7 +5,7 @@ type: environment
 status: current
 tags: [supabase, edge-functions, deno, local, cloud, cors, secrets, deploy, mailpit]
 sources: [ai/tasks/26-apple-sign-in/implementation-log-step-3.md, ai/tasks/26-apple-sign-in/implementation-log-step-4.md, 9421c3c, 42cd547, ops-2026-10-20, ai/tasks/35-testflight-staging/implementation-log-step-1.md, ai/tasks/36-ai-chat/description-step-1.md, supabase/functions/chat/adapters/types.ts, ai/tasks/36-ai-chat/implementation-log-step-1.md, ai/tasks/36-ai-chat/implementation-log-step-4.md, ai/tasks/37-coding-rules/implementation-log-step-9.md, ai/tasks/47-invite-by-email/implementation-log-step-3.md, ai/tasks/47-invite-by-email/implementation-log-step-5.md, ai/tasks/36-ai-chat/implementation-log-step-10.md]
-last_verified: 2026-11-25
+last_verified: 2026-12-02
 verify: grep -q '^\[edge_runtime.secrets\]' supabase/config.toml && grep -q '^APPLE_SIGN_IN_KEY_ID = "env(APPLE_SIGN_IN_KEY_ID)"' supabase/config.toml && grep -q '^APPLE_SIGN_IN_PRIVATE_KEY = "env(APPLE_SIGN_IN_PRIVATE_KEY)"' supabase/config.toml && test "$(awk '/^\[edge_runtime.secrets\]/{f=1;next} /^\[/{f=0} f && /^[A-Z_]+ = /' supabase/config.toml | grep -vc '= "env(')" = 0 && grep -q "^export const LOCAL_SUPABASE_URL = 'http://kong:8000';$" supabase/functions/_shared/inviteSettings/constants.ts && ! grep -q 'Deno.env' supabase/functions/invite-by-email/index.ts supabase/functions/invite-email-opt-out/index.ts && ! grep -qE '^(APPLE_SIGN_IN_[A-Z_]*|RESEND_INVITE_API_KEY|INVITE_OPT_OUT_SECRET)=' .env.example && grep -q corsHeaders supabase/functions/delete-account/index.ts && grep -q corsHeaders supabase/functions/chat/index.ts && grep -q corsHeaders supabase/functions/invite-by-email/index.ts && grep -q '^CHAT_PROVIDER = "env(CHAT_PROVIDER)"' supabase/config.toml && grep -q "LOCAL_SUPABASE_URL = 'http://kong:8000'" supabase/functions/chat/adapters/constants.ts && ! grep -q corsHeaders supabase/functions/store-apple-token/index.ts supabase/functions/reset-apple-sign-in/index.ts supabase/functions/invite-email-opt-out/index.ts && test -z "$(find supabase/functions -name 'deno.json*' -o -name package.json)" && grep -A1 '^\[functions.reset-apple-sign-in\]' supabase/config.toml | grep -q '^verify_jwt = false' && grep -A1 '^\[functions.invite-email-opt-out\]' supabase/config.toml | grep -q '^verify_jwt = false' && test "$(grep -c '^\[functions\.' supabase/config.toml)" = 2 && grep -q 'auth.getUser(' supabase/functions/_shared/supabase.ts && grep -q 'await callerOf(request)' supabase/functions/delete-account/index.ts && grep -q 'await callerOf(request)' supabase/functions/store-apple-token/index.ts && grep -q 'await callerOf(request)' supabase/functions/invite-by-email/index.ts && grep -q '^npx supabase functions deploy --project-ref squnmieznquwjqchhxrc$' README.md
 related: [chat-verbose-log-is-local-only, chat-eval-is-the-owners-paid-run, chat-open-models-run-on-scaleway-only, chat-runs-as-the-caller-conversation-on-the-device, apple-refresh-token-revoked-before-account-deletion, supabase-local-stack, supabase-target-picked-at-runtime, supabase-config-push-sends-the-whole-root, invite-by-email-hides-its-send-decision]
 indexed: false
@@ -20,6 +20,15 @@ Six functions live in `supabase/functions/` — `delete-account`, `store-apple-t
   `SUPABASE_INTERNAL_FUNCTIONS_CONFIG` at `supabase start`; an unknown name gets **404**. A code
   edit to an existing function needs only `docker restart supabase_edge_runtime_shopping-list`. A
   `supabase start` straight after `stop` once came back with no containers; a second `start` worked.
+- **A cold-started Docker can leave a "started" stack with no edge runtime, and chat is then
+  down.** Seen once (2026-12-02, CLI 2.116.0): the first `CHAT_PROVIDER=fake npx supabase start` after
+  Docker Desktop's cold start failed its status check with `LegacyStatusDbNotReadyError`
+  (`supabase_db_shopping-list container is not ready: starting`). `supabase status` then listed
+  `supabase_edge_runtime_shopping-list` under "Stopped services" (imgproxy and pooler always are);
+  `docker inspect` showed that container still the one created the day before, exited 255. A second
+  `start` only reprinted the status; `npx supabase stop && CHAT_PROVIDER=fake npx supabase start`
+  brought it up. The cause (a start-up race) is inferred from the error, not proven. Check
+  `status` for the edge runtime before a chat run or `scripts/chat-eval.mjs`, which both need it.
 - **`[edge_runtime.secrets]` feeds the local runtime — and `secrets set` uploads it to cloud.**
   CLI 2.116.0 resolves it in [supabase/config.toml](../../../supabase/config.toml) at
   `supabase start` — an `env()` value from `.env` (or the shell, which wins) — and puts it in the
