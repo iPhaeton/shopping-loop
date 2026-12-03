@@ -5,9 +5,9 @@ type: decision
 status: current
 tags: [chat, edge-functions, supabase, rls, ai_usage, ilike]
 sources: [ai/tasks/44-chat-open-screen-only-when-asked/description-step-1.md, ai/tasks/36-ai-chat/implementation-log-step-7c.md, supabase/functions/chat/adapters/anthropicMessages/index.ts, supabase/functions/chat/adapters/anthropic.ts, https://platform.claude.com/docs/en/build-with-claude/structured-outputs.md, supabase/functions/chat/tools/device/index.ts, supabase/functions/chat/tools/index.ts, supabase/functions/chat/tools/people/index.ts, supabase/functions/chat/tools/notifications/index.ts, ai/tasks/36-ai-chat/description-step-3.md, ai/tasks/36-ai-chat/description-step-1.md, supabase/functions/chat/index.ts, supabase/functions/chat/protocol/index.ts, supabase/functions/chat/prompt/index.ts, supabase/functions/chat/tools/db/index.test.ts, supabase/migrations/20261027000000_ai_usage.sql, ai/tasks/36-ai-chat/implementation-log-step-1.md, ai/tasks/49-item-notes/implementation-log-step-4.md, 1ee08eb]
-last_verified: 2026-11-29
+last_verified: 2026-12-03
 verify: test -f supabase/functions/chat/tools/db/index.test.ts && grep -q 'conversation_outdated' supabase/functions/chat/protocol/index.ts && grep -q 'promptVersion' supabase/functions/chat/prompt/index.ts && grep -q '^alter table public.ai_usage enable row level security;' supabase/migrations/20261027000000_ai_usage.sql && grep -q '^revoke all on public.ai_usage from anon, authenticated;' supabase/migrations/20261027000000_ai_usage.sql && test "$(grep -c '^grant execute on function public\.[a-z_]*(.*) to service_role;' supabase/migrations/20261027000000_ai_usage.sql)" = 2 && ! grep -q 'postgres_changes' supabase/functions/chat/index.ts && grep -q 'strict: tool.strict' supabase/functions/chat/adapters/anthropicMessages/index.ts && grep -q 'makes exactly the database writes strict' supabase/functions/chat/tools/index.test.ts && test "$(cat supabase/functions/chat/tools/*/index.ts | grep -c 'strict: true')" -le 20 && grep -q 'only when the user asks to see a screen' supabase/functions/chat/tools/device/index.ts && grep -q SCREENS_ONLY_WHEN_ASKED supabase/functions/chat/prompt/index.test.ts
-related: [anthropic-is-the-chats-processor, chat-quarantined-model-reads-typed-text-the-main-model-never-sees, chat-confirmation-cards-name-only-what-was-read, chat-phone-side-streams-and-keeps-the-conversation-in-memory, chat-eval-is-the-owners-paid-run, edge-functions-local-dev-loop, writes-retry-from-an-outbox, deletion-is-a-tombstone, session-still-valid-guards-writes, supabase-default-grants-defeat-revokes, list-data-scoped-by-rls]
+related: [chat-tools-are-deferred-behind-find-tools-and-call-tool, anthropic-is-the-chats-processor, chat-quarantined-model-reads-typed-text-the-main-model-never-sees, chat-confirmation-cards-name-only-what-was-read, chat-phone-side-streams-and-keeps-the-conversation-in-memory, chat-eval-is-the-owners-paid-run, edge-functions-local-dev-loop, writes-retry-from-an-outbox, deletion-is-a-tombstone, session-still-valid-guards-writes, supabase-default-grants-defeat-revokes, list-data-scoped-by-rls]
 indexed: false
 ---
 
@@ -92,14 +92,14 @@ exemption is the owner's call.
 ignored, proven by `adapters/types.test.ts` alone. Text the model writes before a tool call reaches
 the app as part of the reply (`onText`); step 5's chat screen decides how it shows (decision 24).
 
-**Other details.** 30 tools since task 49 step 4's `read_notes`, `find_items_by_note` and `set_item_note`, names asserted in order. `find_people` is capped at 5 searches a turn
+**Other details.** 30 tools (7 sent, the rest deferred: [see](chat-tools-are-deferred-behind-find-tools-and-call-tool.md)) since task 49 step 4's `read_notes`, `find_items_by_note` and `set_item_note`, names asserted in order. `find_people` is capped at 5 searches a turn
 (a query under 3 characters after trim is `invalid_input`, uncounted). A member's `name` is
 `name ?? email`, never the email otherwise. `list_members` reads `pending_invitations_of` only when
 the caller is owner; a list the caller is not on is `not_found`. `withdraw_invitation` takes
 `listId` but sends only `p_invitation_id`. A chat write nudges the same realtime topics as the app's
 direct RPC (measured with `set_member_role`).
 
-**Only the 15 database writes are `strict: true`; the reads and device actions are not.** Anthropic
+**Only the 15 database writes are `strict: true`; the reads and device actions are not.** Since task 53 only `add_items` of those is sent strict (the other 14 are deferred). Anthropic
 caps strict tools per request, across all strict schemas: at most 20 strict tools, 16 parameters
 using `anyOf`/type arrays (how `orNull`/`nullable` in `chat/tools/schema/index.ts` declare nullable
 inputs), and 24 optional parameters; past any, the API answers 400 "Schema is too complex for
@@ -110,7 +110,8 @@ paid smoke (`chat-smoke.mjs people`) failed all 4 turns as `error invalid_reques
 cause inferred (the 20-tool cap was the only limit exceeded), not read from the error. `ToolSpec.strict`
 is required on every spec and `buildParams` sends it; `runTool` validates every input anyway, so a
 non-strict tool cannot run on malformed input. No strict tool has an `anyOf` parameter. 15 strict
-tools since task 49 step 4's `set_item_note` (14 before), so 5 slots are left: **a new tool must fit the limits.** `tools/index.test.ts` pins the strict
+tools since task 49 step 4's `set_item_note` (14 before). The limits count only what one request sends, so since task 53
+they bind a new core tool, never a deferred one: one of the 7 sent is strict. `tools/index.test.ts` pins the strict
 set; `anthropicMessages/index.test.ts` asserts the three limits. `strict` is hashed into `promptVersion()`.
 `failureOf` (`adapters/anthropic.ts`) logs a 400/422 as status, error type, the API's message (first
 300 chars) and request id — they describe the request's shape, not the user's words; other errors

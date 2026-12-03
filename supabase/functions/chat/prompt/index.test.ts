@@ -1,5 +1,5 @@
 import type { Context } from '../protocol/types.ts';
-import { toolSpecs } from '../tools/index.ts';
+import { everyToolSpec } from '../tools/index.ts';
 import { QUARANTINED_PROMPT } from '../tools/quarantined/constants.ts';
 import { SYSTEM_PROMPT } from './constants.ts';
 import { contextMessage, promptVersion } from './index.ts';
@@ -10,19 +10,19 @@ const SCREENS_ONLY_WHEN_ASKED =
 
 describe('promptVersion', () => {
   it('is 16 hex digits, the same on every call', async () => {
-    const first = await promptVersion(SYSTEM_PROMPT, toolSpecs(), QUARANTINED_PROMPT);
+    const first = await promptVersion(SYSTEM_PROMPT, everyToolSpec(), QUARANTINED_PROMPT);
     expect(first).toMatch(/^[0-9a-f]{16}$/);
-    expect(await promptVersion(SYSTEM_PROMPT, toolSpecs(), QUARANTINED_PROMPT)).toBe(first);
+    expect(await promptVersion(SYSTEM_PROMPT, everyToolSpec(), QUARANTINED_PROMPT)).toBe(first);
   });
 
   it("changes when a tool's description changes", async () => {
-    const tools = toolSpecs();
+    const tools = everyToolSpec();
     const edited = tools.map((tool, index) => (index === 3 ? { ...tool, description: `${tool.description} ` } : tool));
     expect(await promptVersion(SYSTEM_PROMPT, edited, QUARANTINED_PROMPT)).not.toBe(await promptVersion(SYSTEM_PROMPT, tools, QUARANTINED_PROMPT));
   });
 
   it("changes when a tool's schema changes", async () => {
-    const tools = toolSpecs();
+    const tools = everyToolSpec();
     const edited = tools.map((tool, index) =>
       index === 0 ? { ...tool, inputSchema: { ...tool.inputSchema, description: 'x' } } : tool
     );
@@ -30,13 +30,13 @@ describe('promptVersion', () => {
   });
 
   it('changes when the system prompt changes', async () => {
-    const tools = toolSpecs();
+    const tools = everyToolSpec();
     expect(await promptVersion(`${SYSTEM_PROMPT}.`, tools, QUARANTINED_PROMPT)).not.toBe(await promptVersion(SYSTEM_PROMPT, tools, QUARANTINED_PROMPT));
   });
 
   // Step 7b: an eval report's prompt then names the quarantined model's prompt too.
   it("changes when the quarantined model's prompt changes", async () => {
-    const tools = toolSpecs();
+    const tools = everyToolSpec();
     expect(await promptVersion(SYSTEM_PROMPT, tools, `${QUARANTINED_PROMPT}.`)).not.toBe(
       await promptVersion(SYSTEM_PROMPT, tools, QUARANTINED_PROMPT)
     );

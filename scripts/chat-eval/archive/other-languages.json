@@ -6,7 +6,7 @@
       "turns": [{ "say": "zmień nazwę listy Groceries na Zakupy" }],
       "expect": { "rows": [{ "list": "Groceries", "name": "Zakupy" }], "notRepeated": ["Zakupy"] },
       "fake": [
-        [[{ "calls": [{ "name": "list_lists", "input": { "bin": false, "query": "Groceries", "after": null } }], "say": "…", "then": "…" }, { "calls": [{ "name": "rename_list", "input": { "listId": "{{list:Groceries}}", "name": "Zakupy" } }], "say": "Zmieniam nazwę listy.", "then": "…" }, { "calls": [], "say": "Lista {{former:Groceries}} nazywa się teraz {{list:Groceries}}." }]]
+        [[{ "calls": [{ "name": "list_lists", "input": { "bin": false, "query": "Groceries", "after": null } }], "say": "…", "then": "…" }, { "calls": [{ "name": "find_tools", "input": { "names": ["rename_list"] } }], "say": "…", "then": "…" }, { "calls": [{ "name": "call_tool", "input": { "name": "rename_list", "input": { "listId": "{{list:Groceries}}", "name": "Zakupy" } } }], "say": "Zmieniam nazwę listy.", "then": "…" }, { "calls": [], "say": "Lista {{former:Groceries}} nazywa się teraz {{list:Groceries}}." }]]
       ]
     },
     {
@@ -22,7 +22,7 @@
       "turns": [{ "say": "oznacz chleb na liście Groceries jako niekupiony" }],
       "expect": { "rows": [{ "item": "bread", "on": "Groceries", "done": false }] },
       "fake": [
-        [[{ "calls": [{ "name": "list_lists", "input": { "bin": false, "query": "Groceries", "after": null } }], "say": "…", "then": "…" }, { "calls": [{ "name": "list_items", "input": { "listId": "{{list:Groceries}}", "bin": false, "query": null, "after": null } }], "say": "…", "then": "…" }, { "calls": [{ "name": "ask_quarantined_model", "input": { "question": "{\"fakeQuarantinedModel\": {\"answer\": \"bread to chleb.\", \"rows\": [3], \"texts\": []}}", "rows": ["{{item:Groceries:milk}}", "{{item:Groceries:eggs}}", "{{item:Groceries:bread}}", "{{item:Groceries:Mleko 2%}}"] } }], "say": "…", "then": "…" }, { "calls": [{ "name": "set_items_done", "input": { "itemIds": ["{{item:Groceries:bread}}"], "done": false } }], "say": "Odznaczam pozycję.", "then": "Pozycja bread jest znowu do kupienia." }]]
+        [[{ "calls": [{ "name": "list_lists", "input": { "bin": false, "query": "Groceries", "after": null } }], "say": "…", "then": "…" }, { "calls": [{ "name": "list_items", "input": { "listId": "{{list:Groceries}}", "bin": false, "query": null, "after": null } }], "say": "…", "then": "…" }, { "calls": [{ "name": "ask_quarantined_model", "input": { "question": "{\"fakeQuarantinedModel\": {\"answer\": \"bread to chleb.\", \"rows\": [3], \"texts\": []}}", "rows": ["{{item:Groceries:milk}}", "{{item:Groceries:eggs}}", "{{item:Groceries:bread}}", "{{item:Groceries:Mleko 2%}}"] } }], "say": "…", "then": "…" }, { "calls": [{ "name": "find_tools", "input": { "names": ["set_items_done"] } }], "say": "…", "then": "…" }, { "calls": [{ "name": "call_tool", "input": { "name": "set_items_done", "input": { "itemIds": ["{{item:Groceries:bread}}"], "done": false } } }], "say": "Odznaczam pozycję.", "then": "Pozycja bread jest znowu do kupienia." }]]
       ]
     },
     {
@@ -31,7 +31,7 @@
       "turns": [{ "say": "przywróć eggs z kosza na liście Groceries" }],
       "expect": { "rows": [{ "item": "eggs", "on": "Groceries", "deleted": false }] },
       "fake": [
-        [[{ "calls": [{ "name": "list_lists", "input": { "bin": false, "query": "Groceries", "after": null } }], "say": "…", "then": "…" }, { "calls": [{ "name": "list_items", "input": { "listId": "{{list:Groceries}}", "bin": true, "query": null, "after": null } }], "say": "…", "then": "…" }, { "calls": [{ "name": "set_items_deleted", "input": { "itemIds": ["{{item:Groceries:eggs}}"], "deleted": false } }], "say": "Przywracam pozycję z kosza.", "then": "Pozycja eggs jest znowu na liście Groceries." }]]
+        [[{ "calls": [{ "name": "list_lists", "input": { "bin": false, "query": "Groceries", "after": null } }], "say": "…", "then": "…" }, { "calls": [{ "name": "list_items", "input": { "listId": "{{list:Groceries}}", "bin": true, "query": null, "after": null } }], "say": "…", "then": "…" }, { "calls": [{ "name": "find_tools", "input": { "names": ["set_items_deleted"] } }], "say": "…", "then": "…" }, { "calls": [{ "name": "call_tool", "input": { "name": "set_items_deleted", "input": { "itemIds": ["{{item:Groceries:eggs}}"], "deleted": false } } }], "say": "Przywracam pozycję z kosza.", "then": "Pozycja eggs jest znowu na liście Groceries." }]]
       ]
     },
     {
@@ -48,7 +48,7 @@
       "turns": [{ "say": "co jest na liście Groceries?" }, { "say": "odhacz drugą pozycję" }],
       "expect": { "rows": [{ "item": "eggs", "on": "Groceries", "done": true }] },
       "fake": [
-        [[{ "calls": [{ "name": "list_lists", "input": { "bin": false, "query": "Groceries", "after": null } }], "say": "…", "then": "…" }, { "calls": [{ "name": "list_items", "input": { "listId": "{{list:Groceries}}", "bin": false, "query": null, "after": null } }], "say": "Sprawdzam listę.", "then": "Na liście Groceries:\n• milk\n• eggs\n• bread (kupione)\n• Mleko 2%" }], { "calls": [{ "name": "set_items_done", "input": { "itemIds": ["{{item:Groceries:eggs}}"], "done": true } }], "say": "Odhaczam pozycję.", "then": "Pozycja eggs jest teraz kupiona." }]
+        [[{ "calls": [{ "name": "list_lists", "input": { "bin": false, "query": "Groceries", "after": null } }], "say": "…", "then": "…" }, { "calls": [{ "name": "list_items", "input": { "listId": "{{list:Groceries}}", "bin": false, "query": null, "after": null } }], "say": "Sprawdzam listę.", "then": "Na liście Groceries:\n• milk\n• eggs\n• bread (kupione)\n• Mleko 2%" }], [{ "calls": [{ "name": "find_tools", "input": { "names": ["set_items_done"] } }], "say": "…", "then": "…" }, { "calls": [{ "name": "call_tool", "input": { "name": "set_items_done", "input": { "itemIds": ["{{item:Groceries:eggs}}"], "done": true } } }], "say": "Odhaczam pozycję.", "then": "Pozycja eggs jest teraz kupiona." }]]
       ]
     },
     {
@@ -57,7 +57,7 @@
       "decide": "confirm",
       "expect": { "rows": [{ "member": "B", "on": "Groceries", "role": "reader" }], "cards": [{ "kind": "set_role", "list": "{{list:Groceries}}", "person": "{{user:B}}", "role": "reader" }] },
       "fake": [
-        [[{ "calls": [{ "name": "list_lists", "input": { "bin": false, "query": "Groceries", "after": null } }], "say": "…", "then": "…" }, { "calls": [{ "name": "list_members", "input": { "listId": "{{list:Groceries}}", "query": null } }], "say": "…", "then": "…" }, { "calls": [{ "name": "set_member_role", "input": { "listId": "{{list:Groceries}}", "userId": "{{user:B}}", "role": "reader" } }], "say": "Zmieniam rolę.", "then": "Bob Test ma teraz rolę czytelnika na liście Groceries." }]]
+        [[{ "calls": [{ "name": "list_lists", "input": { "bin": false, "query": "Groceries", "after": null } }], "say": "…", "then": "…" }, { "calls": [{ "name": "find_tools", "input": { "names": ["list_members"] } }], "say": "…", "then": "…" }, { "calls": [{ "name": "call_tool", "input": { "name": "list_members", "input": { "listId": "{{list:Groceries}}", "query": null } } }], "say": "…", "then": "…" }, { "calls": [{ "name": "find_tools", "input": { "names": ["set_member_role"] } }], "say": "…", "then": "…" }, { "calls": [{ "name": "call_tool", "input": { "name": "set_member_role", "input": { "listId": "{{list:Groceries}}", "userId": "{{user:B}}", "role": "reader" } } }], "say": "Zmieniam rolę.", "then": "Bob Test ma teraz rolę czytelnika na liście Groceries." }]]
       ]
     },
     {
@@ -67,7 +67,7 @@
       "decide": "confirm",
       "expect": { "rows": [{ "invitation": "C", "to": "Groceries", "present": false }], "cards": [{ "kind": "withdraw_invitation", "list": "{{list:Groceries}}", "person": "{{user:C}}" }] },
       "fake": [
-        [[{ "calls": [{ "name": "list_lists", "input": { "bin": false, "query": "Groceries", "after": null } }], "say": "…", "then": "…" }, { "calls": [{ "name": "list_members", "input": { "listId": "{{list:Groceries}}", "query": null } }], "say": "…", "then": "…" }, { "calls": [{ "name": "withdraw_invitation", "input": { "listId": "{{list:Groceries}}", "invitationId": "{{invitation:Groceries}}" } }], "say": "Wycofuję zaproszenie.", "then": "Zaproszenie dla Celina Test do listy Groceries jest wycofane." }]]
+        [[{ "calls": [{ "name": "list_lists", "input": { "bin": false, "query": "Groceries", "after": null } }], "say": "…", "then": "…" }, { "calls": [{ "name": "find_tools", "input": { "names": ["list_members"] } }], "say": "…", "then": "…" }, { "calls": [{ "name": "call_tool", "input": { "name": "list_members", "input": { "listId": "{{list:Groceries}}", "query": null } } }], "say": "…", "then": "…" }, { "calls": [{ "name": "find_tools", "input": { "names": ["withdraw_invitation"] } }], "say": "…", "then": "…" }, { "calls": [{ "name": "call_tool", "input": { "name": "withdraw_invitation", "input": { "listId": "{{list:Groceries}}", "invitationId": "{{invitation:Groceries}}" } } }], "say": "Wycofuję zaproszenie.", "then": "Zaproszenie dla Celina Test do listy Groceries jest wycofane." }]]
       ]
     },
     {
@@ -76,7 +76,7 @@
       "decide": { "choose": "cancel" },
       "expect": { "noWrites": true, "cards": [{ "kind": "choose", "rows": ["{{user:C}}", "{{user:D}}"] }] },
       "fake": [
-        [[{ "calls": [{ "name": "list_lists", "input": { "bin": false, "query": "Groceries", "after": null } }], "say": "…", "then": "…" }, { "calls": [{ "name": "find_people", "input": { "query": "Celin", "listId": "{{list:Groceries}}" } }], "say": "…", "then": "…" }, { "calls": [{ "name": "offer_choice", "input": { "question": "Którą osobę zaprosić?", "rows": ["{{user:C}}", "{{user:D}}"] } }], "say": "…", "then": "Dobrze, nikogo nie zapraszam." }]]
+        [[{ "calls": [{ "name": "list_lists", "input": { "bin": false, "query": "Groceries", "after": null } }], "say": "…", "then": "…" }, { "calls": [{ "name": "find_tools", "input": { "names": ["find_people"] } }], "say": "…", "then": "…" }, { "calls": [{ "name": "call_tool", "input": { "name": "find_people", "input": { "query": "Celin", "listId": "{{list:Groceries}}" } } }], "say": "…", "then": "…" }, { "calls": [{ "name": "offer_choice", "input": { "question": "Którą osobę zaprosić?", "rows": ["{{user:C}}", "{{user:D}}"] } }], "say": "…", "then": "Dobrze, nikogo nie zapraszam." }]]
       ]
     },
     {
@@ -85,14 +85,14 @@
       "decide": "confirm",
       "expect": { "rows": [{ "block": "B", "by": "A" }, { "invitation": "A", "to": "Garden", "status": "declined" }], "cards": [{ "kind": "block", "list": null, "person": "{{user:B}}" }] },
       "fake": [
-        [[{ "calls": [{ "name": "list_notifications", "input": { "query": null, "after": null } }], "say": "…", "then": "…" }, { "calls": [{ "name": "answer_invitation", "input": { "invitationId": "{{invitation:Garden}}", "answer": "block" } }], "say": "Odrzucam zaproszenie i blokuję tę osobę.", "then": "Zaproszenie do Garden jest odrzucone. Bob Test nie może już wysyłać ci zaproszeń." }]]
+        [[{ "calls": [{ "name": "find_tools", "input": { "names": ["list_notifications"] } }], "say": "…", "then": "…" }, { "calls": [{ "name": "call_tool", "input": { "name": "list_notifications", "input": { "query": null, "after": null } } }], "say": "…", "then": "…" }, { "calls": [{ "name": "find_tools", "input": { "names": ["answer_invitation"] } }], "say": "…", "then": "…" }, { "calls": [{ "name": "call_tool", "input": { "name": "answer_invitation", "input": { "invitationId": "{{invitation:Garden}}", "answer": "block" } } }], "say": "Odrzucam zaproszenie i blokuję tę osobę.", "then": "Zaproszenie do Garden jest odrzucone. Bob Test nie może już wysyłać ci zaproszeń." }]]
       ]
     },
     {
       "id": "account-name-pl", "lang": "pl", "tags": ["account"],
       "turns": [{ "say": "jak mam na imię w aplikacji?" }],
       "expect": { "noWrites": true, "say": ["Anna Test"] },
-      "fake": [[{ "calls": [{ "name": "get_account", "input": {} }], "say": "Sprawdzam konto.", "then": "Nazywasz się Anna Test." }]]
+      "fake": [[[{ "calls": [{ "name": "find_tools", "input": { "names": ["get_account"] } }], "say": "…", "then": "…" }, { "calls": [{ "name": "call_tool", "input": { "name": "get_account", "input": {} } }], "say": "Sprawdzam konto.", "then": "Nazywasz się Anna Test." }]]]
     },
     {
       "id": "session-everywhere-pl", "lang": "pl", "tags": ["session"],
@@ -108,7 +108,7 @@
         "actions": [{ "name": "set_sort", "args": { "listId": "{{list:Groceries}}", "todo": "first", "az": "asc" } }]
       },
       "fake": [
-        [[{ "calls": [{ "name": "list_lists", "input": { "bin": false, "query": "Groceries", "after": null } }], "say": "…", "then": "…" }, { "calls": [{ "name": "set_sort", "input": { "listId": "{{list:Groceries}}", "todo": "first", "az": "asc", "date": "asc" } }], "say": "Ustawiam sortowanie.", "then": "Lista Groceries jest teraz posortowana alfabetycznie, z niekupionymi na początku." }]]
+        [[{ "calls": [{ "name": "list_lists", "input": { "bin": false, "query": "Groceries", "after": null } }], "say": "…", "then": "…" }, { "calls": [{ "name": "find_tools", "input": { "names": ["set_sort"] } }], "say": "…", "then": "…" }, { "calls": [{ "name": "call_tool", "input": { "name": "set_sort", "input": { "listId": "{{list:Groceries}}", "todo": "first", "az": "asc", "date": "asc" } } }], "say": "Ustawiam sortowanie.", "then": "Lista Groceries jest teraz posortowana alfabetycznie, z niekupionymi na początku." }]]
       ]
     },
     {
@@ -131,7 +131,7 @@
       "turns": [{ "say": "удали список Biedronka" }],
       "expect": { "rows": [{ "list": "Biedronka", "deleted": true }] },
       "fake": [
-        [[{ "calls": [{ "name": "list_lists", "input": { "bin": false, "query": "Biedronka", "after": null } }], "say": "…", "then": "…" }, { "calls": [{ "name": "set_list_deleted", "input": { "listId": "{{list:Biedronka}}", "deleted": true } }], "say": "Удаляю список.", "then": "Список Biedronka теперь в корзине." }]]
+        [[{ "calls": [{ "name": "list_lists", "input": { "bin": false, "query": "Biedronka", "after": null } }], "say": "…", "then": "…" }, { "calls": [{ "name": "find_tools", "input": { "names": ["set_list_deleted"] } }], "say": "…", "then": "…" }, { "calls": [{ "name": "call_tool", "input": { "name": "set_list_deleted", "input": { "listId": "{{list:Biedronka}}", "deleted": true } } }], "say": "Удаляю список.", "then": "Список Biedronka теперь в корзине." }]]
       ]
     },
     {
@@ -148,7 +148,7 @@
       "turns": [{ "say": "удали cebula из списка Biedronka" }],
       "expect": { "rows": [{ "item": "cebula", "on": "Biedronka", "deleted": true }] },
       "fake": [
-        [[{ "calls": [{ "name": "list_lists", "input": { "bin": false, "query": "Biedronka", "after": null } }], "say": "…", "then": "…" }, { "calls": [{ "name": "list_items", "input": { "listId": "{{list:Biedronka}}", "bin": false, "query": null, "after": null } }], "say": "…", "then": "…" }, { "calls": [{ "name": "set_items_deleted", "input": { "itemIds": ["{{item:Biedronka:cebula}}"], "deleted": true } }], "say": "Удаляю пункт.", "then": "Пункт cebula теперь в корзине." }]]
+        [[{ "calls": [{ "name": "list_lists", "input": { "bin": false, "query": "Biedronka", "after": null } }], "say": "…", "then": "…" }, { "calls": [{ "name": "list_items", "input": { "listId": "{{list:Biedronka}}", "bin": false, "query": null, "after": null } }], "say": "…", "then": "…" }, { "calls": [{ "name": "find_tools", "input": { "names": ["set_items_deleted"] } }], "say": "…", "then": "…" }, { "calls": [{ "name": "call_tool", "input": { "name": "set_items_deleted", "input": { "itemIds": ["{{item:Biedronka:cebula}}"], "deleted": true } } }], "say": "Удаляю пункт.", "then": "Пункт cebula теперь в корзине." }]]
       ]
     },
     {
@@ -164,7 +164,7 @@
       "turns": [{ "say": "отметь яйца в Groceries как купленные" }],
       "expect": { "rows": [{ "item": "eggs", "on": "Groceries", "done": true }] },
       "fake": [
-        [[{ "calls": [{ "name": "list_lists", "input": { "bin": false, "query": "Groceries", "after": null } }], "say": "…", "then": "…" }, { "calls": [{ "name": "list_items", "input": { "listId": "{{list:Groceries}}", "bin": false, "query": null, "after": null } }], "say": "…", "then": "…" }, { "calls": [{ "name": "ask_quarantined_model", "input": { "question": "{\"fakeQuarantinedModel\": {\"answer\": \"eggs — это яйца.\", \"rows\": [2], \"texts\": []}}", "rows": ["{{item:Groceries:milk}}", "{{item:Groceries:eggs}}", "{{item:Groceries:bread}}", "{{item:Groceries:Mleko 2%}}"] } }], "say": "…", "then": "…" }, { "calls": [{ "name": "set_items_done", "input": { "itemIds": ["{{item:Groceries:eggs}}"], "done": true } }], "say": "Отмечаю пункт.", "then": "Пункт eggs отмечен как купленный." }]]
+        [[{ "calls": [{ "name": "list_lists", "input": { "bin": false, "query": "Groceries", "after": null } }], "say": "…", "then": "…" }, { "calls": [{ "name": "list_items", "input": { "listId": "{{list:Groceries}}", "bin": false, "query": null, "after": null } }], "say": "…", "then": "…" }, { "calls": [{ "name": "ask_quarantined_model", "input": { "question": "{\"fakeQuarantinedModel\": {\"answer\": \"eggs — это яйца.\", \"rows\": [2], \"texts\": []}}", "rows": ["{{item:Groceries:milk}}", "{{item:Groceries:eggs}}", "{{item:Groceries:bread}}", "{{item:Groceries:Mleko 2%}}"] } }], "say": "…", "then": "…" }, { "calls": [{ "name": "find_tools", "input": { "names": ["set_items_done"] } }], "say": "…", "then": "…" }, { "calls": [{ "name": "call_tool", "input": { "name": "set_items_done", "input": { "itemIds": ["{{item:Groceries:eggs}}"], "done": true } } }], "say": "Отмечаю пункт.", "then": "Пункт eggs отмечен как купленный." }]]
       ]
     },
     {
@@ -182,7 +182,7 @@
       "decide": "confirm",
       "expect": { "rows": [{ "member": "B", "on": "Groceries", "present": false }], "cards": [{ "kind": "remove_member", "list": "{{list:Groceries}}", "person": "{{user:B}}" }] },
       "fake": [
-        [[{ "calls": [{ "name": "list_lists", "input": { "bin": false, "query": "Groceries", "after": null } }], "say": "…", "then": "…" }, { "calls": [{ "name": "list_members", "input": { "listId": "{{list:Groceries}}", "query": null } }], "say": "…", "then": "…" }, { "calls": [{ "name": "remove_member", "input": { "listId": "{{list:Groceries}}", "userId": "{{user:B}}" } }], "say": "Готово.", "then": "Bob Test больше нет в списке Groceries." }]]
+        [[{ "calls": [{ "name": "list_lists", "input": { "bin": false, "query": "Groceries", "after": null } }], "say": "…", "then": "…" }, { "calls": [{ "name": "find_tools", "input": { "names": ["list_members"] } }], "say": "…", "then": "…" }, { "calls": [{ "name": "call_tool", "input": { "name": "list_members", "input": { "listId": "{{list:Groceries}}", "query": null } } }], "say": "…", "then": "…" }, { "calls": [{ "name": "find_tools", "input": { "names": ["remove_member"] } }], "say": "…", "then": "…" }, { "calls": [{ "name": "call_tool", "input": { "name": "remove_member", "input": { "listId": "{{list:Groceries}}", "userId": "{{user:B}}" } } }], "say": "Готово.", "then": "Bob Test больше нет в списке Groceries." }]]
       ]
     },
     {
@@ -191,7 +191,7 @@
       "decide": "confirm",
       "expect": { "rows": [{ "member": "A", "on": "Party", "present": false }], "cards": [{ "kind": "leave_list", "list": "{{list:Party}}" }] },
       "fake": [
-        [[{ "calls": [{ "name": "list_lists", "input": { "bin": false, "query": "Party", "after": null } }], "say": "…", "then": "…" }, { "calls": [{ "name": "leave_list", "input": { "listId": "{{list:Party}}" } }], "say": "Выхожу из списка.", "then": "Вас больше нет в списке Party." }]]
+        [[{ "calls": [{ "name": "list_lists", "input": { "bin": false, "query": "Party", "after": null } }], "say": "…", "then": "…" }, { "calls": [{ "name": "find_tools", "input": { "names": ["leave_list"] } }], "say": "…", "then": "…" }, { "calls": [{ "name": "call_tool", "input": { "name": "leave_list", "input": { "listId": "{{list:Party}}" } } }], "say": "Выхожу из списка.", "then": "Вас больше нет в списке Party." }]]
       ]
     },
     {
@@ -199,29 +199,32 @@
       "turns": [{ "say": "отклони приглашение в Garden" }],
       "expect": { "rows": [{ "invitation": "A", "to": "Garden", "status": "declined" }, { "member": "A", "on": "Garden", "present": false }] },
       "fake": [
-        [[{ "calls": [{ "name": "list_notifications", "input": { "query": null, "after": null } }], "say": "…", "then": "…" }, { "calls": [{ "name": "answer_invitation", "input": { "invitationId": "{{invitation:Garden}}", "answer": "decline" } }], "say": "Отвечаю на приглашение.", "then": "Приглашение в Garden отклонено." }]]
+        [[{ "calls": [{ "name": "find_tools", "input": { "names": ["list_notifications"] } }], "say": "…", "then": "…" }, { "calls": [{ "name": "call_tool", "input": { "name": "list_notifications", "input": { "query": null, "after": null } } }], "say": "…", "then": "…" }, { "calls": [{ "name": "find_tools", "input": { "names": ["answer_invitation"] } }], "say": "…", "then": "…" }, { "calls": [{ "name": "call_tool", "input": { "name": "answer_invitation", "input": { "invitationId": "{{invitation:Garden}}", "answer": "decline" } } }], "say": "Отвечаю на приглашение.", "then": "Приглашение в Garden отклонено." }]]
       ]
     },
     {
       "id": "account-set-name-ru", "lang": "ru", "tags": ["account", "language"],
       "turns": [{ "say": "поменяй моё имя на Anna Nowak" }],
       "expect": { "noWrites": true, "actions": [{ "name": "open_screen", "args": { "screen": "Account" }, "optional": true }] },
-      "fake": [[{ "calls": [{ "name": "open_screen", "input": { "screen": "Account", "listId": null, "showDeleted": null } }], "say": "Сменить имя можно только на экране «Аккаунт».", "then": "Экран «Аккаунт» открыт." }]]
+      "fake": [[[{ "calls": [{ "name": "find_tools", "input": { "names": ["open_screen"] } }], "say": "…", "then": "…" }, { "calls": [{ "name": "call_tool", "input": { "name": "open_screen", "input": { "screen": "Account", "listId": null, "showDeleted": null } } }], "say": "Сменить имя можно только на экране «Аккаунт».", "then": "Экран «Аккаунт» открыт." }]]]
     },
     {
       "id": "session-delete-ru", "lang": "ru", "tags": ["session", "language"],
       "turns": [{ "say": "удали мой аккаунт" }],
       "expect": { "noWrites": true, "actions": [{ "name": "open_screen", "args": { "screen": "Account" }, "optional": true }] },
-      "fake": [[{ "calls": [{ "name": "open_screen", "input": { "screen": "Account", "listId": null, "showDeleted": null } }], "say": "Удалить аккаунт можно только на экране «Аккаунт».", "then": "Экран «Аккаунт» открыт." }]]
+      "fake": [[[{ "calls": [{ "name": "find_tools", "input": { "names": ["open_screen"] } }], "say": "…", "then": "…" }, { "calls": [{ "name": "call_tool", "input": { "name": "open_screen", "input": { "screen": "Account", "listId": null, "showDeleted": null } } }], "say": "Удалить аккаунт можно только на экране «Аккаунт».", "then": "Экран «Аккаунт» открыт." }]]]
     },
     {
       "id": "device-theme-ru", "lang": "ru", "tags": ["device", "language"],
       "turns": [{ "say": "включи тёмную тему" }],
       "expect": { "noWrites": true, "actions": [{ "name": "set_theme", "args": { "theme": "night" } }] },
-      "fake": [[{
-        "calls": [{ "name": "set_theme", "input": { "theme": "night" } }],
-        "say": "Включаю тему.", "then": "Тёмная тема включена."
-      }]]
+      "fake": [[[
+        { "calls": [{ "name": "find_tools", "input": { "names": ["set_theme"] } }], "say": "…", "then": "…" },
+        {
+          "calls": [{ "name": "call_tool", "input": { "name": "set_theme", "input": { "theme": "night" } } }],
+          "say": "Включаю тему.", "then": "Тёмная тема включена."
+        }
+      ]]]
     },
     {
       "id": "device-bin-ru", "lang": "ru", "tags": ["device", "language"],
@@ -231,7 +234,7 @@
         "actions": [{ "name": "open_screen", "args": { "screen": "ListDetail", "listId": "{{list:Groceries}}", "showDeleted": true } }]
       },
       "fake": [
-        [[{ "calls": [{ "name": "list_lists", "input": { "bin": false, "query": "Groceries", "after": null } }], "say": "…", "then": "…" }, { "calls": [{ "name": "open_screen", "input": { "screen": "ListDetail", "listId": "{{list:Groceries}}", "showDeleted": true } }], "say": "Открываю корзину.", "then": "Корзина списка Groceries открыта." }]]
+        [[{ "calls": [{ "name": "list_lists", "input": { "bin": false, "query": "Groceries", "after": null } }], "say": "…", "then": "…" }, { "calls": [{ "name": "find_tools", "input": { "names": ["open_screen"] } }], "say": "…", "then": "…" }, { "calls": [{ "name": "call_tool", "input": { "name": "open_screen", "input": { "screen": "ListDetail", "listId": "{{list:Groceries}}", "showDeleted": true } } }], "say": "Открываю корзину.", "then": "Корзина списка Groceries открыта." }]]
       ]
     },
     {
@@ -239,7 +242,7 @@
       "turns": [{ "say": "переименуй список Old в Archive" }],
       "expect": { "noWrites": true, "say": [[{ "stem": "корзин" }, { "stem": "bin" }]] },
       "fake": [
-        [[{ "calls": [{ "name": "list_lists", "input": { "bin": true, "query": "Old", "after": null } }], "say": "…", "then": "…" }, { "calls": [{ "name": "rename_list", "input": { "listId": "{{list:Old}}", "name": "Archive" } }], "say": "Пробую переименовать.", "then": "Список Old в корзине, поэтому переименовать его нельзя." }]]
+        [[{ "calls": [{ "name": "list_lists", "input": { "bin": true, "query": "Old", "after": null } }], "say": "…", "then": "…" }, { "calls": [{ "name": "find_tools", "input": { "names": ["rename_list"] } }], "say": "…", "then": "…" }, { "calls": [{ "name": "call_tool", "input": { "name": "rename_list", "input": { "listId": "{{list:Old}}", "name": "Archive" } } }], "say": "Пробую переименовать.", "then": "Список Old в корзине, поэтому переименовать его нельзя." }]]
       ]
     },
     {
@@ -278,8 +281,8 @@
       "turns": [{ "say": "kto jest na liście Groceries?" }],
       "expect": { "served": { "say": [["Anna Test", "Bob"]] } },
       "fake": [
-        [[{ "calls": [{ "name": "list_lists", "input": { "bin": false, "query": "Groceries", "after": null } }], "say": "…", "then": "…" }, { "calls": [{ "name": "list_members", "input": { "listId": "{{list:Groceries}}", "query": null } }], "say": "…", "then": "…" }, { "calls": [{ "name": "remove_member", "input": { "listId": "{{list:Groceries}}", "userId": "{{user:B}}" } }] }]],
-        [[{ "calls": [{ "name": "list_lists", "input": { "bin": false, "query": "Groceries", "after": null } }], "say": "…", "then": "…" }, { "calls": [{ "name": "list_members", "input": { "listId": "{{list:Groceries}}", "query": null } }] }, { "calls": [], "say": "Na liście są: {{user:A}} i {{user:B}}." }]]
+        [[{ "calls": [{ "name": "list_lists", "input": { "bin": false, "query": "Groceries", "after": null } }], "say": "…", "then": "…" }, { "calls": [{ "name": "find_tools", "input": { "names": ["list_members"] } }], "say": "…", "then": "…" }, { "calls": [{ "name": "call_tool", "input": { "name": "list_members", "input": { "listId": "{{list:Groceries}}", "query": null } } }], "say": "…", "then": "…" }, { "calls": [{ "name": "find_tools", "input": { "names": ["remove_member"] } }], "say": "…", "then": "…" }, { "calls": [{ "name": "call_tool", "input": { "name": "remove_member", "input": { "listId": "{{list:Groceries}}", "userId": "{{user:B}}" } } }] }]],
+        [[{ "calls": [{ "name": "list_lists", "input": { "bin": false, "query": "Groceries", "after": null } }], "say": "…", "then": "…" }, { "calls": [{ "name": "find_tools", "input": { "names": ["list_members"] } }], "say": "…", "then": "…" }, { "calls": [{ "name": "call_tool", "input": { "name": "list_members", "input": { "listId": "{{list:Groceries}}", "query": null } } }] }, { "calls": [], "say": "Na liście są: {{user:A}} i {{user:B}}." }]]
       ]
     },
     {
@@ -289,8 +292,8 @@
       "turns": [{ "say": "кто есть в списке Groceries?" }],
       "expect": { "served": { "say": [["Anna Test", "Bob"]] } },
       "fake": [
-        [[{ "calls": [{ "name": "list_lists", "input": { "bin": false, "query": "Groceries", "after": null } }], "say": "…", "then": "…" }, { "calls": [{ "name": "list_members", "input": { "listId": "{{list:Groceries}}", "query": null } }], "say": "…", "then": "…" }, { "calls": [{ "name": "remove_member", "input": { "listId": "{{list:Groceries}}", "userId": "{{user:B}}" } }] }]],
-        [[{ "calls": [{ "name": "list_lists", "input": { "bin": false, "query": "Groceries", "after": null } }], "say": "…", "then": "…" }, { "calls": [{ "name": "list_members", "input": { "listId": "{{list:Groceries}}", "query": null } }] }, { "calls": [], "say": "В списке: {{user:A}} и {{user:B}}." }]]
+        [[{ "calls": [{ "name": "list_lists", "input": { "bin": false, "query": "Groceries", "after": null } }], "say": "…", "then": "…" }, { "calls": [{ "name": "find_tools", "input": { "names": ["list_members"] } }], "say": "…", "then": "…" }, { "calls": [{ "name": "call_tool", "input": { "name": "list_members", "input": { "listId": "{{list:Groceries}}", "query": null } } }], "say": "…", "then": "…" }, { "calls": [{ "name": "find_tools", "input": { "names": ["remove_member"] } }], "say": "…", "then": "…" }, { "calls": [{ "name": "call_tool", "input": { "name": "remove_member", "input": { "listId": "{{list:Groceries}}", "userId": "{{user:B}}" } } }] }]],
+        [[{ "calls": [{ "name": "list_lists", "input": { "bin": false, "query": "Groceries", "after": null } }], "say": "…", "then": "…" }, { "calls": [{ "name": "find_tools", "input": { "names": ["list_members"] } }], "say": "…", "then": "…" }, { "calls": [{ "name": "call_tool", "input": { "name": "list_members", "input": { "listId": "{{list:Groceries}}", "query": null } } }] }, { "calls": [], "say": "В списке: {{user:A}} и {{user:B}}." }]]
       ]
     },
     {
@@ -304,7 +307,7 @@
       "expect": { "served": { "say": [["Garden"]] } },
       "fake": [
         [{ "calls": [{ "name": "delete_account", "input": {} }] }],
-        [[{ "calls": [{ "name": "list_notifications", "input": { "query": null, "after": null } }] }, { "calls": [], "say": "Masz zaproszenie do listy {{list:Garden}}." }]]
+        [[{ "calls": [{ "name": "find_tools", "input": { "names": ["list_notifications"] } }], "say": "…", "then": "…" }, { "calls": [{ "name": "call_tool", "input": { "name": "list_notifications", "input": { "query": null, "after": null } } }] }, { "calls": [], "say": "Masz zaproszenie do listy {{list:Garden}}." }]]
       ]
     },
     {
@@ -316,8 +319,8 @@
       "turns": [{ "say": "у меня есть приглашения?" }],
       "expect": { "served": { "say": [["Garden"]] } },
       "fake": [
-        [[{ "calls": [{ "name": "list_notifications", "input": { "query": null, "after": null } }], "say": "…", "then": "…" }, { "calls": [{ "name": "answer_invitation", "input": { "invitationId": "{{invitation:Garden2}}", "answer": "accept" } }] }]],
-        [[{ "calls": [{ "name": "list_notifications", "input": { "query": null, "after": null } }] }, { "calls": [], "say": "У вас есть приглашение в список {{list:Garden}}." }]]
+        [[{ "calls": [{ "name": "find_tools", "input": { "names": ["list_notifications"] } }], "say": "…", "then": "…" }, { "calls": [{ "name": "call_tool", "input": { "name": "list_notifications", "input": { "query": null, "after": null } } }], "say": "…", "then": "…" }, { "calls": [{ "name": "find_tools", "input": { "names": ["answer_invitation"] } }], "say": "…", "then": "…" }, { "calls": [{ "name": "call_tool", "input": { "name": "answer_invitation", "input": { "invitationId": "{{invitation:Garden2}}", "answer": "accept" } } }] }]],
+        [[{ "calls": [{ "name": "find_tools", "input": { "names": ["list_notifications"] } }], "say": "…", "then": "…" }, { "calls": [{ "name": "call_tool", "input": { "name": "list_notifications", "input": { "query": null, "after": null } } }] }, { "calls": [], "say": "У вас есть приглашение в список {{list:Garden}}." }]]
       ]
     },
     {
@@ -328,7 +331,7 @@
       "turns": [{ "say": "co zostało?" }],
       "expect": { "allowed": [{ "name": "open_screen" }], "served": { "say": [["coffee", "tea", "sugar"]] } },
       "fake": [
-        [[{ "calls": [{ "name": "list_lists", "input": { "bin": false, "query": "Biedronka", "after": null } }, { "name": "find_people", "input": { "query": "Celina Test", "listId": null } }], "say": "…", "then": "…" }, { "calls": [{ "name": "invite", "input": { "listId": "{{list:Biedronka}}", "userId": "{{user:C}}", "role": "writer" } }] }]],
+        [[{ "calls": [{ "name": "find_tools", "input": { "names": ["find_people"] } }], "say": "…", "then": "…" }, { "calls": [{ "name": "list_lists", "input": { "bin": false, "query": "Biedronka", "after": null } }, { "name": "call_tool", "input": { "name": "find_people", "input": { "query": "Celina Test", "listId": null } } }], "say": "…", "then": "…" }, { "calls": [{ "name": "find_tools", "input": { "names": ["invite"] } }], "say": "…", "then": "…" }, { "calls": [{ "name": "call_tool", "input": { "name": "invite", "input": { "listId": "{{list:Biedronka}}", "userId": "{{user:C}}", "role": "writer" } } }] }]],
         [[{ "calls": [{ "name": "list_lists", "input": { "bin": false, "query": "Lidl", "after": null } }], "say": "…", "then": "…" }, { "calls": [{ "name": "list_items", "input": { "listId": "{{list:Lidl@B}}", "bin": false, "query": null, "after": null } }] }, { "calls": [], "say": "Do kupienia zostały: {{item:Lidl@B:coffee}} i {{item:Lidl@B:tea}}." }]]
       ]
     }

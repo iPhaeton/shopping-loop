@@ -2,6 +2,8 @@ import type { ToolCall, ToolSpec } from '../adapters/types.ts';
 import { getAccount } from './account.ts';
 import type { Waiting } from './cards/types.ts';
 import { offerChoice } from './choose/index.ts';
+import { CALL_TOOL, CALL_TOOL_SPEC, CORE, FIND_TOOL } from './deferred/constants.ts';
+import { findTools } from './deferred/index.ts';
 import { openScreen, openSitePage, setSort, setTheme } from './device/index.ts';
 import { HANDLE } from './handles/constants.ts';
 import { MarkingStore } from './handles/MarkingStore.ts';
@@ -24,12 +26,18 @@ import { askQuarantinedModel } from './quarantined/index.ts';
 import { Resolver } from './Resolver.ts';
 import { validate } from './schema/index.ts';
 import type { Tool, ToolContext } from './tool/types.ts';
-import type { Ran, Resolution, Resolved } from './types.ts';
+import type { Ran, Resolution, Resolved, Unwrapped } from './types.ts';
 
 /**
  * Every tool the model may call, in one fixed order. The order is part of the cached prompt prefix
  * and of `promptVersion()`, so changing it, or any tool's description or schema, ends every open
  * conversation (`conversation_outdated`). Only these custom tools: no server tools, no MCP (D3).
+ *
+ * **Since task 53 only the core is sent in `tools`** (`CORE`: five of these, in this order), then
+ * `find_tools` and `call_tool` (`toolSpecs`). The other 25 are deferred: the model loads one with
+ * `find_tools`, whose catalogue lists them in this order, and calls it through `call_tool` (`unwrap`).
+ * `promptVersion()` still covers every definition (`everyToolSpec`): a deferred description lives on in
+ * old transcripts as text.
  *
  * Together they are every action the signed-in UI offers (D4) **except signing out, signing out
  * everywhere, deleting the account and changing the name**, which the user does on Account (task 36
@@ -80,8 +88,82 @@ const TOOLS: Tool<any>[] = [
   openSitePage,
 ];
 
+/** Task 53: the tools the model loads with `find_tools`, in `TOOLS` order. */
+// deno-lint-ignore no-explicit-any
+const deferredTools: Tool<any>[] = TOOLS.filter(({ spec }) => !CORE.includes(spec.name));
+const findTool = findTools(deferredTools);
+/** Every tool a call can name once unwrapped: the 30, and `find_tools`. `call_tool` is never one. */
+// deno-lint-ignore no-explicit-any
+const registry: Tool<any>[] = [...TOOLS, findTool];
+
+/** What every request sends in `tools` (task 53): the core, in `TOOLS` order, then `find_tools` and `call_tool`. */
 export function toolSpecs(): ToolSpec[] {
-  return TOOLS.map(({ spec }) => spec);
+  return [...TOOLS.filter(({ spec }) => CORE.includes(spec.name)).map(({ spec }) => spec), findTool.spec, CALL_TOOL_SPEC];
+}
+
+/**
+ * Every definition the model can read, for `promptVersion()` (task 53, decision 8): the 30 tools, then
+ * `find_tools` with its catalogue and `call_tool`. Changing a deferred tool still ends every open
+ * conversation, as changing any tool always has.
+ */
+export function everyToolSpec(): ToolSpec[] {
+  return [...TOOLS.map(({ spec }) => spec), findTool.spec, CALL_TOOL_SPEC];
+}
+
+/** The deferred tools' names, in `TOOLS` order: what a conversation's `loaded` may hold (`checkConversation`). */
+export function deferredNames(): string[] {
+  return deferredTools.map(({ spec }) => spec.name);
+}
+
+/**
+ * A call as the tool it names (task 53), first thing for each call of a message (`Turn.runCalls`), so
+ * its `status` names the real tool. A `call_tool` call becomes a call of the tool it names, with the
+ * **same id**, so its result answers the `call_tool` call; anything else passes as it is, except a
+ * direct call of a deferred tool. `loaded` is the conversation's loaded set as the message found it:
+ * a `find_tools` earlier in the same message loads nothing for it, since the model wrote the call
+ * without the definition. Every refusal is `invalid`.
+ *
+ * | the model's call | gives |
+ * | --- | --- |
+ * | `call_tool` whose input isn't `{ name, input }` | `invalid_input` |
+ * | `call_tool` naming `call_tool` or `find_tools` | `invalid_input` |
+ * | `call_tool` naming no tool | `unknown_tool` |
+ * | `call_tool` naming a core tool | that call, as if made directly |
+ * | `call_tool` naming a deferred tool not in `loaded` | `not_loaded` |
+ * | `call_tool` naming a loaded deferred tool | that call |
+ * | a direct call naming a deferred tool | `unknown_tool` |
+ *
+ * A refused `call_tool` names the tool it asked for, or `call_tool` when no name can be read. The
+ * direct-call refusal lives here, never in `resolve`: a confirmed call is resolved again by its real
+ * name (`Turn.applyDecisions`), and the loaded check is not repeated then.
+ */
+export function unwrap(call: ToolCall, loaded: readonly string[]): Unwrapped {
+  if (call.name !== CALL_TOOL) {
+    if (!deferredTools.some(({ spec }) => spec.name === call.name)) return { ok: true, call };
+    return refused(call, {
+      error: 'unknown_tool',
+      message: `There is no tool named ${call.name} in your tool list. Load it with find_tools, then call it with call_tool.`,
+    });
+  }
+
+  const wrapper = (typeof call.input === 'object' && call.input !== null ? call.input : {}) as Record<string, unknown>;
+  const name = typeof wrapper.name === 'string' ? wrapper.name : null;
+  const inner: ToolCall = { id: call.id, name: name ?? CALL_TOOL, input: wrapper.input ?? null };
+  const problem = validate(call.input, CALL_TOOL_SPEC.inputSchema);
+  if (problem) return refused(inner, { error: 'invalid_input', message: problem });
+  if (name === CALL_TOOL || name === FIND_TOOL) {
+    return refused(inner, { error: 'invalid_input', message: `Call ${name} directly, never through call_tool.` });
+  }
+  if (!registry.some(({ spec }) => spec.name === name)) {
+    return refused(inner, { error: 'unknown_tool', message: `There is no tool named ${name}.` });
+  }
+  if (!CORE.includes(inner.name) && !loaded.includes(inner.name)) {
+    return refused(inner, {
+      error: 'not_loaded',
+      message: `${name} is not loaded. Load it with find_tools first, then call it in your next message.`,
+    });
+  }
+  return { ok: true, call: inner };
 }
 
 /** The tools whose calls can wait for the user's tap: every one with a `card`, `offer_choice` included. */
@@ -112,7 +194,7 @@ export const WAITING: readonly string[] = TOOLS.filter(({ card }) => card).map((
  * in `pending` and is resolved again when the user confirms it.
  */
 export function resolve(call: ToolCall, handles: HandleStore): Resolution {
-  const tool = TOOLS.find(({ spec }) => spec.name === call.name);
+  const tool = registry.find(({ spec }) => spec.name === call.name);
   if (!tool) return refused(call, { error: 'unknown_tool', message: `There is no tool named ${call.name}.` });
   const problem = validate(call.input, tool.spec.inputSchema);
   if (problem) return refused(call, { error: 'invalid_input', message: problem });
@@ -137,7 +219,7 @@ export function resolve(call: ToolCall, handles: HandleStore): Resolution {
  * The card names its targets from the map (`cards/index.ts`), and a step 7b card waits only on a mark.
  */
 export function cardFor({ call, input, markedText }: Resolved, handles: HandleStore): Waiting | null {
-  const tool = TOOLS.find(({ spec }) => spec.name === call.name);
+  const tool = registry.find(({ spec }) => spec.name === call.name);
   return tool?.card?.(input, handles, { text: markedText }) ?? null;
 }
 
@@ -156,7 +238,7 @@ export function cardFor({ call, input, markedText }: Resolved, handles: HandleSt
  * output mints or reuses.
  */
 export async function runTool({ call, input }: Resolved, context: ToolContext): Promise<Ran> {
-  const tool = TOOLS.find(({ spec }) => spec.name === call.name)!;
+  const tool = registry.find(({ spec }) => spec.name === call.name)!;
   const marked = handlesIn(call.input).some((handle) => context.handles.entry(handle)?.marked === true);
   const handles = marked ? new MarkingStore(context.handles) : context.handles;
 
@@ -180,7 +262,13 @@ function handlesIn(input: unknown): string[] {
   return [...JSON.stringify(input ?? null).matchAll(HANDLE)].map(([handle]) => handle);
 }
 
-/** A call the model got wrong: no such tool, or an input refused. Its `status` event says so. */
-function refused(call: ToolCall, content: { error: 'unknown_tool' | 'invalid_input'; message: string }): Resolution {
+/**
+ * A call the model got wrong: no such tool, an input refused, or (task 53) a deferred tool called
+ * before it was loaded. Its `status` event says so.
+ */
+function refused(
+  call: ToolCall,
+  content: { error: 'unknown_tool' | 'invalid_input' | 'not_loaded'; message: string }
+): Extract<Resolution, { ok: false }> {
   return { ok: false, call, content, isError: true, invalid: true };
 }

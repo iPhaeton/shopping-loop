@@ -8,14 +8,14 @@ import { adapterFor, overrideFor, quarantinedSettings } from './adapters/index.t
 import { openaiCompatibleAdapter } from './adapters/openai-compatible.ts';
 import { verboseAdapter, verboseOn } from './adapters/verbose/index.ts';
 import { admit, runTurn } from './loop/index.ts';
-import type { UsageStore } from './loop/types.ts';
+import type { TurnTools, UsageStore } from './loop/types.ts';
 import { SYSTEM_PROMPT } from './prompt/constants.ts';
 import { promptVersion } from './prompt/index.ts';
 import { MAX_BODY_BYTES } from './protocol/constants.ts';
 import { checkConversation, checkInput, fail, parseRequest, readSettings } from './protocol/index.ts';
 import { eventStream } from './sse/index.ts';
 import type { Db } from './tools/db/types.ts';
-import { cardFor, resolve, runTool, toolSpecs, WAITING } from './tools/index.ts';
+import { cardFor, deferredNames, everyToolSpec, resolve, runTool, toolSpecs, unwrap, WAITING } from './tools/index.ts';
 import { QUARANTINED_PROMPT } from './tools/quarantined/constants.ts';
 import type { ToolContext } from './tools/tool/types.ts';
 import { limitMicros } from './usage/index.ts';
@@ -36,8 +36,9 @@ import { limitMicros } from './usage/index.ts';
  * `x-chat-effort` pick another priced model and effort for one request (`overrideFor`). On a cloud
  * project both headers are ignored.
  */
+// Task 53: `tools` carries the core, `find_tools` and `call_tool`; the version covers every definition.
 const TOOLS = toolSpecs();
-const PROMPT = promptVersion(SYSTEM_PROMPT, TOOLS, QUARANTINED_PROMPT);
+const PROMPT = promptVersion(SYSTEM_PROMPT, everyToolSpec(), QUARANTINED_PROMPT);
 const ADAPTERS = {
   anthropic: anthropicAdapter,
   fake: fakeAdapter,
@@ -91,6 +92,7 @@ async function chat(request: Request): Promise<Response> {
       prompt,
       maxContextTokens: settings.maxContextTokens,
       validTranscript: adapter.validateTranscript,
+      deferred: deferredNames(),
       resuming,
     }) ?? checkInput(parsed, WAITING);
   if (refused) return fail(refused);
@@ -107,9 +109,9 @@ async function chat(request: Request): Promise<Response> {
   if ('code' in admitted) return fail(admitted.code);
 
   // One per request, so the turn's counters (`find_people`'s searches) last exactly one turn. The
-  // loop owns the conversation's handles map and the quarantined model's accounting, and hands both
-  // to each call.
-  const context: Omit<ToolContext, 'handles' | 'quarantinedModel'> = {
+  // loop owns the conversation's handles map, the quarantined model's accounting and the loaded tools
+  // (task 53), and hands them to each call.
+  const context: Omit<ToolContext, keyof TurnTools> = {
     db: supabase as unknown as Db,
     newId: () => crypto.randomUUID(),
     userId: user.id,
@@ -128,6 +130,7 @@ async function chat(request: Request): Promise<Response> {
       quarantined: verbose ? verboseAdapter(quarantined, 'quarantined', (block) => console.log(block)) : quarantined,
       system: SYSTEM_PROMPT,
       tools: TOOLS,
+      unwrap,
       resolve,
       cardFor,
       runTool: (resolved, turn) => runTool(resolved, { ...context, ...turn }),

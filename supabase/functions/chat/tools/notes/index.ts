@@ -35,6 +35,7 @@ import { MAX_NOTE_QUERY, MAX_NOTE_READS, MAX_NOTE_WRITES, MIN_NOTE_QUERY, NOTE_Q
  */
 
 export const readNotes: Tool<{ itemIds: string[] }> = {
+  summary: 'Reads the notes of items.',
   spec: {
     name: 'read_notes',
     strict: false,
@@ -90,6 +91,7 @@ export const readNotes: Tool<{ itemIds: string[] }> = {
 };
 
 export const findItemsByNoteTool: Tool<{ listId: string | null; query: string; after: Page | null }> = {
+  summary: 'Finds items whose note contains a text, in one list or in every list.',
   spec: {
     name: 'find_items_by_note',
     strict: false,
@@ -167,6 +169,7 @@ export const findItemsByNoteTool: Tool<{ listId: string | null; query: string; a
 };
 
 export const setItemNoteTool: Tool<{ notes: { itemId: string; note: string | null }[] }> = {
+  summary: 'Sets or removes the notes of items.',
   spec: {
     name: 'set_item_note',
     strict: true,

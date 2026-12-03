@@ -1,6 +1,14 @@
 import type { ToolCall } from '../adapters/types.ts';
+import { SYSTEM_PROMPT } from '../prompt/constants.ts';
+import { promptVersion } from '../prompt/index.ts';
+import { offerChoice } from './choose/index.ts';
+import { CORE, FIND_INTRO } from './deferred/constants.ts';
 import { HandleMap } from './handles/HandleMap.ts';
-import { cardFor, resolve, runTool, toolSpecs, WAITING } from './index.ts';
+import { cardFor, deferredNames, everyToolSpec, resolve, runTool, toolSpecs, unwrap, WAITING } from './index.ts';
+import { addItems, listItems } from './items/index.ts';
+import { listLists } from './lists/index.ts';
+import { askQuarantinedModel } from './quarantined/index.ts';
+import { QUARANTINED_PROMPT } from './quarantined/constants.ts';
 import { QUERY_HOLDS_HANDLES } from './schema/constants.ts';
 import type { Resolution, Resolved } from './types.ts';
 
@@ -37,10 +45,10 @@ function refused(name: string, input: unknown, handles = map()) {
 
 describe('the catalogue', () => {
   // Every action the signed-in UI offers (D4) but the three session ones and the name (step 6), in
-  // registry order. A change here is a change to what the model can do, and to `promptVersion()`:
-  // step 7's split should show up as a deliberate edit to this list.
+  // registry order, then task 53's two. A change here is a change to what the model can do, and to
+  // `promptVersion()`: step 7's split should show up as a deliberate edit to this list.
   it('holds exactly these tools, in this order', () => {
-    expect(toolSpecs().map(({ name }) => name)).toEqual([
+    expect(everyToolSpec().map(({ name }) => name)).toEqual([
       'list_lists',
       'list_items',
       'create_list',
@@ -71,7 +79,82 @@ describe('the catalogue', () => {
       'set_sort',
       'open_screen',
       'open_site_page',
+      'find_tools',
+      'call_tool',
     ]);
+  });
+
+  // Task 53: every request carries the core alone, then the two tools that reach the rest.
+  it('sends the five core tools in registry order, then find_tools and call_tool', () => {
+    expect(toolSpecs().map(({ name }) => name)).toEqual([
+      'list_lists',
+      'list_items',
+      'add_items',
+      'ask_quarantined_model',
+      'offer_choice',
+      'find_tools',
+      'call_tool',
+    ]);
+    expect(deferredNames()).toEqual(
+      everyToolSpec()
+        .map(({ name }) => name)
+        .filter((name) => !CORE.includes(name) && name !== 'find_tools' && name !== 'call_tool')
+    );
+    expect(deferredNames()).toHaveLength(25);
+  });
+
+  // The catalogue in find_tools' description is generated from the registry: one line per deferred
+  // tool, in registry order, each its summary.
+  it("lists every deferred tool once, in order, in find_tools' description", () => {
+    const find = toolSpecs().find(({ name }) => name === 'find_tools')!;
+    expect(find.strict).toBe(false);
+    const [intro, ...lines] = find.description.split('\n');
+    expect(intro).toBe(FIND_INTRO);
+    expect(lines.map((line) => /^- ([a-z_]+): /.exec(line)?.[1])).toEqual(deferredNames());
+    for (const line of lines) {
+      const summary = line.replace(/^- [a-z_]+: /, '');
+      expect(summary).not.toBe('undefined');
+      expect(summary.length).toBeGreaterThan(0);
+      expect(summary.length).toBeLessThanOrEqual(100);
+    }
+    expect(find.inputSchema).toEqual(
+      expect.objectContaining({
+        properties: { names: expect.objectContaining({ items: { type: 'string', enum: deferredNames() } }) },
+      })
+    );
+  });
+
+  it('gives no core tool a summary', () => {
+    expect([listLists, listItems, addItems, askQuarantinedModel, offerChoice].map(({ spec }) => spec.name)).toEqual(CORE);
+    for (const tool of [listLists, listItems, addItems, askQuarantinedModel, offerChoice]) {
+      expect(tool.summary).toBeUndefined();
+    }
+  });
+
+  // Decision 8: a deferred description lives on in old transcripts as text, so changing it must end
+  // every open conversation, as changing a core tool does.
+  it("changes promptVersion() when a deferred tool's description changes", async () => {
+    const every = everyToolSpec();
+    const edited = every.map((tool) => (tool.name === 'invite' ? { ...tool, description: `${tool.description} ` } : tool));
+    expect(toolSpecs().map(({ name }) => name)).not.toContain('invite');
+    expect(await promptVersion(SYSTEM_PROMPT, edited, QUARANTINED_PROMPT)).not.toBe(
+      await promptVersion(SYSTEM_PROMPT, every, QUARANTINED_PROMPT)
+    );
+  });
+
+  // The open object, call_tool's `input` alone, reaches the provider as `{ "type": "object" }`.
+  it('declares call_tool with a name and an open input object', () => {
+    const callTool = toolSpecs().find(({ name }) => name === 'call_tool')!;
+    expect(callTool.strict).toBe(false);
+    expect(callTool.inputSchema).toEqual({
+      type: 'object',
+      properties: {
+        name: { type: 'string', description: expect.any(String) },
+        input: { type: 'object', description: expect.any(String) },
+      },
+      required: ['name', 'input'],
+      additionalProperties: false,
+    });
   });
 
   // The calls that can wait behind a confirmation card (step 6): the four the UI confirms first, and
@@ -99,9 +182,11 @@ describe('the catalogue', () => {
   });
 
   // At most 20 strict tools fit in one request (`ToolSpec`), so only the writes are strict. A new
-  // write is strict too, and has to fit.
+  // write is strict too, and has to fit. Since task 53 only the core's reach the provider as strict:
+  // a deferred write's definition is a `find_tools` result, and `resolve` checks its input.
   it('makes exactly the database writes strict', () => {
-    expect(toolSpecs().filter(({ strict }) => strict).map(({ name }) => name)).toEqual([
+    expect(toolSpecs().filter(({ strict }) => strict).map(({ name }) => name)).toEqual(['add_items']);
+    expect(everyToolSpec().filter(({ strict }) => strict).map(({ name }) => name)).toEqual([
       'create_list',
       'rename_list',
       'set_list_deleted',
@@ -121,7 +206,7 @@ describe('the catalogue', () => {
   });
 
   it('declares every input required, as strict tool use needs', () => {
-    for (const { inputSchema } of toolSpecs()) {
+    for (const { inputSchema } of everyToolSpec()) {
       const { properties, required } = inputSchema as { properties: object; required: string[] };
       expect([...required].sort()).toEqual(Object.keys(properties).sort());
     }
@@ -129,7 +214,7 @@ describe('the catalogue', () => {
 
   // Step 7a: an id property takes the handle pattern of its kind, never `format: uuid`.
   it('takes no real id anywhere: every id property is a handle', () => {
-    const text = JSON.stringify(toolSpecs().map(({ inputSchema }) => inputSchema));
+    const text = JSON.stringify(everyToolSpec().map(({ inputSchema }) => inputSchema));
     expect(text).not.toMatch(/uuid/);
     expect(text).toMatch(/\^⟦L\[1-9\]\[0-9\]\*⟧\$/);
   });
@@ -143,7 +228,7 @@ describe('the catalogue', () => {
       'Call it only when the user asks to see a screen, or says yes when you offer one: it hides the chat.',
       'write `formerNote` in a reply only when the user asks what the note said before, and present it as the old note.',
     ];
-    const text = toolSpecs()
+    const text = everyToolSpec()
       .map(({ description }) => description)
       .join('\n');
     let rest = text;
@@ -156,7 +241,7 @@ describe('the catalogue', () => {
 
   // 2026-11-13: told nowhere that a `query` takes handles, Haiku would not search with the user's own.
   it('says in every search query that it may hold handles', () => {
-    const queries = toolSpecs().flatMap(({ name, inputSchema }) => {
+    const queries = everyToolSpec().flatMap(({ name, inputSchema }) => {
       const query = (inputSchema as { properties: Record<string, { description?: string }> }).properties.query;
       return query ? [[name, query.description]] : [];
     });
@@ -169,6 +254,79 @@ describe('the catalogue', () => {
       'list_notifications',
     ]);
     for (const [, description] of queries) expect(description).toContain(QUERY_HOLDS_HANDLES);
+  });
+});
+
+// Task 53: each row of `unwrap`'s table.
+describe('unwrap', () => {
+  const via = (input: unknown): ToolCall => ({ id: 'c9', name: 'call_tool', input });
+  const refusal = (result: ReturnType<typeof unwrap>) => {
+    if (result.ok) throw new Error('unwrapped');
+    expect(result.invalid).toBe(true);
+    expect(result.isError).toBe(true);
+    return { name: result.call.name, id: result.call.id, ...(result.content as { error: string; message: string }) };
+  };
+
+  it('refuses a call_tool whose input is not { name, input }, naming call_tool when no name can be read', () => {
+    expect(refusal(unwrap(via({ input: {} }), []))).toEqual(
+      expect.objectContaining({ name: 'call_tool', id: 'c9', error: 'invalid_input', message: 'input.name is missing' })
+    );
+    expect(refusal(unwrap(via({ name: 'invite', input: 'x' }), ['invite']))).toEqual(
+      expect.objectContaining({ name: 'invite', error: 'invalid_input', message: 'input.input must be an object' })
+    );
+    expect(refusal(unwrap(via({ name: 'invite', input: [] }), ['invite'])).error).toBe('invalid_input');
+    expect(refusal(unwrap(via({ name: 'invite', input: {}, extra: 1 }), ['invite'])).error).toBe('invalid_input');
+    expect(refusal(unwrap(via(null), [])).name).toBe('call_tool');
+  });
+
+  it('refuses a call_tool naming call_tool or find_tools', () => {
+    for (const name of ['call_tool', 'find_tools']) {
+      expect(refusal(unwrap(via({ name, input: {} }), []))).toEqual(expect.objectContaining({ name, error: 'invalid_input' }));
+    }
+  });
+
+  it('refuses a call_tool naming no tool as unknown_tool', () => {
+    expect(refusal(unwrap(via({ name: 'delete_account', input: {} }), []))).toEqual(
+      expect.objectContaining({ name: 'delete_account', error: 'unknown_tool', message: 'There is no tool named delete_account.' })
+    );
+  });
+
+  it('unwraps a call_tool naming a core tool, loaded or not, under the same id', () => {
+    expect(unwrap(via({ name: 'list_lists', input: { bin: false } }), [])).toEqual({
+      ok: true,
+      call: { id: 'c9', name: 'list_lists', input: { bin: false } },
+    });
+  });
+
+  it('refuses a call_tool naming a deferred tool not loaded yet as not_loaded', () => {
+    expect(refusal(unwrap(via({ name: 'invite', input: {} }), ['find_people']))).toEqual({
+      name: 'invite',
+      id: 'c9',
+      error: 'not_loaded',
+      message: 'invite is not loaded. Load it with find_tools first, then call it in your next message.',
+    });
+  });
+
+  it('unwraps a call_tool naming a loaded deferred tool, its input as the model wrote it', () => {
+    const input = { listId: '⟦L1⟧', userId: '⟦P1⟧', role: 'writer' };
+    expect(unwrap(via({ name: 'invite', input }), ['invite'])).toEqual({ ok: true, call: { id: 'c9', name: 'invite', input } });
+  });
+
+  it('refuses a direct call of a deferred tool, loaded or not, as unknown_tool', () => {
+    for (const loaded of [[], ['invite']]) {
+      expect(refusal(unwrap(call('invite', {}), loaded))).toEqual({
+        name: 'invite',
+        id: 'c1',
+        error: 'unknown_tool',
+        message: 'There is no tool named invite in your tool list. Load it with find_tools, then call it with call_tool.',
+      });
+    }
+  });
+
+  it('passes a direct call of a core tool, find_tools or an unknown tool as it came', () => {
+    for (const name of ['list_lists', 'find_tools', 'sign_out']) {
+      expect(unwrap(call(name, { a: 1 }), [])).toEqual({ ok: true, call: call(name, { a: 1 }) });
+    }
   });
 });
 
@@ -334,7 +492,7 @@ describe('cardFor', () => {
 });
 
 describe('runTool', () => {
-  const context = { db: {} as never, newId: () => 'x', userId: 'u1', email: null, turn: { searches: 0 }, handles: map(), quarantinedModel: jest.fn() };
+  const context = { db: {} as never, newId: () => 'x', userId: 'u1', email: null, turn: { searches: 0 }, handles: map(), quarantinedModel: jest.fn(), loaded: [] };
 
   it('passes a device action out with its arguments as given', async () => {
     const ran = await runTool(resolved('set_theme', { theme: 'night' }), context);
@@ -386,6 +544,7 @@ describe('marks', () => {
         turn: { searches: 0 },
         handles,
         quarantinedModel: jest.fn(),
+        loaded: [],
       });
 
     it('to every handle the output mints or reuses, when an id in the input is marked', async () => {

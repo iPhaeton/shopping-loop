@@ -244,8 +244,9 @@ describe('a turn', () => {
     expect(AccessibilityInfo.announceForAccessibility).toHaveBeenLastCalledWith('Added milk.');
   });
 
-  // Step 7c: asking the quarantined model and offering a choice change nothing.
-  it.each(['ask_quarantined_model', 'offer_choice'])('says it is looking things up while %s runs', async (tool) => {
+  // Step 7c: asking the quarantined model and offering a choice change nothing; nor, since task 53,
+  // does loading a tool.
+  it.each(['ask_quarantined_model', 'offer_choice', 'find_tools'])('says it is looking things up while %s runs', async (tool) => {
     let emit!: (event: ChatEvent) => void;
     jest.mocked(streamChat).mockImplementationOnce(
       (_request, { onEvent }) =>

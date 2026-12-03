@@ -15,8 +15,17 @@ import { DIRECTION, LIST_HANDLE, NEEDS_LIST, SCREENS, SENT } from './constants.t
  * text can start one. The user does them on Account; a call to one gets `unknown_tool`.
  */
 
-function deviceTool<Input>(spec: ToolSpec, options: { check?: (input: Input) => string | null } = {}): Tool<Input> {
-  return { spec, check: options.check, run: async () => ({ content: SENT, wrote: false, device: true }) };
+/** A device tool: its spec, its catalogue line for `find_tools` (every device tool is deferred, task 53), and its check. */
+function deviceTool<Input>(
+  spec: ToolSpec,
+  options: { summary: string; check?: (input: Input) => string | null }
+): Tool<Input> {
+  return {
+    spec,
+    summary: options.summary,
+    check: options.check,
+    run: async () => ({ content: SENT, wrote: false, device: true }),
+  };
 }
 
 export const setTheme = deviceTool<{ theme: 'day' | 'night' | 'auto' }>({
@@ -33,7 +42,7 @@ export const setTheme = deviceTool<{ theme: 'day' | 'night' | 'auto' }>({
     required: ['theme'],
     additionalProperties: false,
   },
-});
+}, { summary: "Sets the app's theme on this phone: day, night or auto." });
 
 /**
  * Sets the lists' sort or one list's item sort on the phone.
@@ -73,6 +82,7 @@ export const setSort = deviceTool<{
     },
   },
   {
+    summary: "Sets how this phone sorts the lists or a list's items.",
     check: ({ listId, todo }) =>
       listId === null && todo !== null
         ? 'todo must be null when listId is null: the lists have no to-do sort'
@@ -115,6 +125,7 @@ export const openScreen = deviceTool<{
     },
   },
   {
+    summary: 'Opens a screen of the app on this phone.',
     check: ({ screen, listId }) =>
       NEEDS_LIST.includes(screen) && listId === null ? `listId is required for ${screen}` : null,
   }
@@ -135,4 +146,4 @@ export const openSitePage = deviceTool<{ page: 'privacy' | 'terms' | 'support' }
     required: ['page'],
     additionalProperties: false,
   },
-});
+}, { summary: "Opens a page of ShoppingLoop's website: the privacy policy, the terms of use or support." });

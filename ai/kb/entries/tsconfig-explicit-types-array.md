@@ -5,7 +5,7 @@ type: gotcha
 status: current
 tags: [typescript, testing, config, deno]
 sources: [ai/tasks/1/implementation-log-step-1.md, 6ef87a2, ai/tasks/26-apple-sign-in/implementation-log-step-3.md, 9421c3c]
-last_verified: 2026-10-07
+last_verified: 2026-12-03
 verify: tr -d '[:space:]' < tsconfig.json | grep -qE '"types":\[[^]]*"jest"' && x="$(tr -d '[:space:]' < tsconfig.json | grep -oE '"exclude":\[[^]]*\]')" && for d in node_modules babel.config.js metro.config.js jest.config.js android ios supabase/functions; do echo "$x" | grep -q "\"$d\"" || exit 1; done
 related: [rntl-14-api-changes]
 indexed: false
@@ -37,6 +37,14 @@ The `verify:` command asserts `"jest"` is still *inside* the `types` array, not 
 exists — emptying it to `"types": []` is the regression that would otherwise slip through — and
 that `exclude` still holds the base's six plus `supabase/functions`. Whitespace is stripped first,
 so reformatting either array across several lines does not trip it.
+
+**Nothing type-checks the chat function.** Because of that `exclude`, `npm run typecheck` skips
+`supabase/functions`, and Jest strips types. At task 53 step 1, 14 type errors (test contexts missing
+a new required `ToolContext.loaded`, a `.properties` read on the `JsonSchema` union) passed both. A
+scratch tsconfig found them: strict, `allowImportingTsExtensions`, `moduleResolution: bundler`,
+`types: ["jest"]`, include `supabase/functions/chat/**/*.ts`. At cc93c39 it reports 32 errors, all
+baseline (Deno globals, `process` in `src/lib/supabaseTarget`, `npm:` imports, `unknown` catch
+variables in `adapters/anthropic.ts` and `openai-compatible.ts`), so tell a new one apart from those.
 
 **Demoted out of `INDEX.md` at step 8** (`indexed: false`), not retired: still true, still checked
 every audit, and still found by `/librarian ask`. It left the shortlist because it is a one-file

@@ -56,6 +56,14 @@ export type Conversation = {
   pending: Pending | null;
   /** Step 6: the paused turn's model calls so far, so the call cap counts both sides of the pause. */
   turnCalls: number;
+  /**
+   * Task 53: the deferred tools `find_tools` has loaded, in load order; empty in a new conversation.
+   * A loaded tool may be called through `call_tool` and stays loaded. Kept here because it can't be
+   * read back from the transcript, which is each adapter's own format. A device that edits it gains
+   * nothing: at worst the model calls a tool whose description it hasn't read, and `resolve()` still
+   * checks the input.
+   */
+  loaded: string[];
 };
 
 export type ToolResult = { callId: string; content: unknown; isError: boolean };

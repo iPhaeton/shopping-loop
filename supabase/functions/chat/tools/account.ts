@@ -11,6 +11,7 @@ import type { Tool } from './tool/types.ts';
  */
 
 export const getAccount: Tool<Record<string, never>> = {
+  summary: "Reads the user's own name and sign-in email address.",
   spec: {
     name: 'get_account',
     strict: false,

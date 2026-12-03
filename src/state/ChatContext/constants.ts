@@ -14,8 +14,9 @@ export const CONSENT_VERSION = 4;
 
 /**
  * The tools that change nothing: the reads, the notes' two reads (task 49 step 4), the quarantined
- * model's question (step 7b) and the choose card's offer (step 7c). Any other tool, device actions
- * included, makes changes.
+ * model's question (step 7b), the choose card's offer (step 7c) and `find_tools` (task 53), which only
+ * loads a tool's definition for the model. Any other tool, device actions included, makes changes.
+ * `call_tool` never reaches the app: the server names the tool it calls.
  */
 export const READS: ReadonlySet<string> = new Set([
   'list_lists',
@@ -29,6 +30,7 @@ export const READS: ReadonlySet<string> = new Set([
   'get_account',
   'ask_quarantined_model',
   'offer_choice',
+  'find_tools',
 ]);
 
 export const SCREENS: readonly string[] = ['Lists', 'ListDetail', 'Sharing', 'Account', 'Notifications', 'BlockedPeople'];

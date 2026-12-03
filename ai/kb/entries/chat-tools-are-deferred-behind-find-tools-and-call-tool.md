@@ -1,0 +1,75 @@
+---
+id: chat-tools-are-deferred-behind-find-tools-and-call-tool
+title: The AI chat sends 7 tool specs, not 32 — 25 tools are deferred behind find_tools and call_tool, one mechanism on every provider, and the loaded set rides in the conversation
+type: decision
+status: current
+tags: [chat, tools, edge-functions, cost, prompt-version]
+sources: [ai/tasks/53-chat-deferred-tools/description-step-1.md, ai/tasks/53-chat-deferred-tools/implementation-log-step-1.md, supabase/functions/chat/tools/index.ts, supabase/functions/chat/tools/deferred/constants.ts, supabase/functions/chat/loop/Turn.ts, supabase/functions/chat/protocol/index.ts]
+last_verified: 2026-12-03
+verify: grep -q "export const CORE" supabase/functions/chat/tools/deferred/constants.ts && grep -q 'everyToolSpec' supabase/functions/chat/index.ts && grep -q 'loadedBefore' supabase/functions/chat/loop/Turn.ts && grep -q 'deferred' supabase/functions/chat/protocol/index.ts
+related: [chat-runs-as-the-caller-conversation-on-the-device, chat-eval-is-the-owners-paid-run, chat-confirmation-cards-name-only-what-was-read, anthropic-is-the-chats-processor]
+indexed: false
+---
+
+**What a request carries.** `toolSpecs()` ([tools/index.ts](../../../supabase/functions/chat/tools/index.ts))
+returns 7 specs: the five core tools `list_lists`, `list_items`, `add_items`, `ask_quarantined_model`,
+`offer_choice` (`CORE`, [tools/deferred/constants.ts](../../../supabase/functions/chat/tools/deferred/constants.ts)),
+then `find_tools` and `call_tool`. The other 25 are deferred: the model loads one with
+`find_tools({names})` (result `{tools:[{name, description, inputSchema}]}`, or `{name,
+status:'already_loaded'}`) and calls it with `call_tool({name, input})`. `tools` went from 30,811 to
+11,226 characters. The loop unwraps a `call_tool` into the real call, same id, first thing in
+`Turn.runCalls`, so statuses, cards, `PendingCall` and device `action` events all name the real tool;
+the result answers the `call_tool` call by its id. A direct call of a deferred tool is `unknown_tool`;
+`call_tool` naming one not loaded is `not_loaded` (invalid).
+
+**`everyToolSpec()` (32 specs), not `toolSpecs()`, feeds `promptVersion()`** in `chat/index.ts`, so
+editing a deferred tool's description still ends open conversations (`conversation_outdated`).
+`tools/index.test.ts` asserts all 32 names in order and the 7 sent.
+
+**Why one `call_tool` mechanism (owner's decision 1, 2026-12-02, reconfirmed 2026-12-03).** Rejected:
+(a) a router call choosing `tools` per turn — Anthropic's cache prefix is tools, system, messages, so a
+changed set rewrites everything since the last call with that set at the 1.25x write price, a changed
+`tools` invalidates Haiku 5.5's preserved thinking blocks, and it costs a call of latency a turn;
+(b) Anthropic's `defer_loading` plus `tool_reference` — Anthropic only, and the owner wants one
+mechanism across `adapters/anthropicMessages` and `adapters/openaiMessages` (Mistral, Scaleway);
+(c) adding a loaded tool to `tools` — native calls, but every load pays (a)'s cost. **Deferred by the
+owner, not rejected (2026-12-03):** Anthropic's beta mid-conversation tool changes (a
+`{"role":"system"}` message with `tool_addition`/`tool_reference`, beta headers
+`mid-conversation-tool-changes-2026-07-01` and `inline-tools-2026-09-15`, Haiku 5.5 supported): native
+calls and `strict` kept; a later step could switch Anthropic to it and keep `find_tools`, the
+catalogue and the loaded set. **Accepted cost:** a deferred tool's input is never held by the
+provider's `strict` mode, since its definition is a tool result; `resolve()` still validates it.
+
+**The loaded set lives in the conversation**: `Conversation.loaded: string[]`
+([protocol/types.ts](../../../supabase/functions/chat/protocol/types.ts)), load order, `[]` when
+absent. The server stores no conversation and the transcript is each adapter's own format, so the set
+cannot be read back from it. `checkConversation` takes `deferred` (`deferredNames()`, wired in
+`chat/index.ts`) and answers `invalid_request` for a name outside the deferred tools or a repeat;
+`protocol/` does not import the registry. A device that edits the set gains nothing: the model might
+call a tool whose description it has not read, and `resolve()` still checks the input. Nothing unloads.
+
+**A tool counts as loaded only from the message after its `find_tools`.** `Turn.runCalls` snapshots the
+set once per model message (`loadedBefore`), so a `call_tool` in the same message is `not_loaded`: the
+model wrote it without the definition, and a description carries behaviour the prompt does not (e.g.
+`rename_item`'s `formerName` sentence, issue 7 in `docs/chat-known-issues.md`). On a resumed paused
+turn `applyDecisions` resolves a confirmed call by its real name and does not repeat the check.
+
+**The core list is eval-derived, not measured.** The chat runs only locally and on staging and the
+server logs no tool names. In the widest run (`evals/chat/runs/eval-anthropic-claude-haiku-5-5-low-2026-11-27-142916.jsonl`,
+86 cases) `list_lists` was called in 50 cases, `list_items` 42, `ask_quarantined_model` 21,
+`add_items` 16, every other tool 10 or fewer; `offer_choice` is the ambiguity path for every kind of
+row. Changing the core is the owner's call.
+
+**Strict tools.** Only `add_items` among the 7 sent is `strict: true`. The 15 database writes keep
+`strict: true` on their specs (hashed into `promptVersion()`), but the 14 deferred ones never reach a
+provider as strict, so the 20-strict-tool cap applies to the 7 sent. `tools/index.test.ts`'s
+"makes exactly the database writes strict" keeps its name and also asserts `toolSpecs()` strict is
+`['add_items']`.
+
+**Eval fake scripts must load before calling.** A deferred tool is loaded in a message of its own,
+`{ "calls": [{ "name": "find_tools", "input": { "names": [...] } }], "say": "…", "then": "…" }` (the
+`"…"` keeps the default `Fake results` text, the tool descriptions, out of the reply the language
+and handle-talk checks read), then called as `call_tool`. `expect.calls` counts statuses, so real
+names; stored run `calls` (`modelCalls`, `transcript.mjs`) keep `call_tool`. **Open for the owner at
+step 2:** `expect.noTools` (`grade.mjs`, only case `scope-essay-en`) counts a `find_tools` call, so a
+paid run that loads a tool there fails. See `docs/chat-eval.md`, *Writing a case*.

@@ -16,6 +16,12 @@ import type { JsonSchema } from '../schema/types.ts';
 export type Tool<Input = never> = {
   spec: ToolSpec;
   /**
+   * Task 53: the tool's line in `find_tools`' catalogue, set on every deferred tool and on none of the
+   * core (`CORE` in `tools/deferred/constants.ts`). One line, at most 100 characters, saying what the
+   * tool does: no rules, no handle syntax, property names in backticks.
+   */
+  summary?: string;
+  /**
    * Set on `ask_quarantined_model` alone (step 7b): `resolve` checks the input against the schema and
    * `check`, but swaps no handle, since the tool turns its handles into the quarantined model's row
    * numbers itself, never into names the main model's call could carry.
@@ -73,6 +79,11 @@ export type ToolContext = {
   handles: HandleStore;
   /** The quarantined model (step 7b): only `ask_quarantined_model` calls it. */
   quarantinedModel: (question: QuarantinedQuestion) => Promise<QuarantinedReply>;
+  /**
+   * Task 53: the deferred tools `find_tools` has loaded in this conversation, in load order. The turn
+   * owns the list and saves it in the conversation; `find_tools` adds to it.
+   */
+  loaded: string[];
 };
 
 /** `device` marks a device action: nothing ran here, and the loop sends the call to the app to apply. */

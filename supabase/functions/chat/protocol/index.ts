@@ -134,6 +134,8 @@ export function parseRequest(body: Uint8Array): ChatRequest | null {
  * Why an otherwise well-formed conversation cannot be continued, or `null` when it can.
  *
  * - **Outdated:** made before step 7a (no handles map), on another model, or under another prompt.
+ * - **Invalid:** a transcript the adapter can't read, or (task 53) a `loaded` that names anything but
+ *   the registry's deferred tools (`deferred`, `deferredNames()`), or one twice.
  * - **Full:** over the token count the conversation carries, or over `MAX_CONVERSATION_BYTES`. Both
  *   need no server state: the turn that went over still finishes, and the *next* request is the one
  *   refused. A decisions request (`resuming`) is that same turn going on, so it is never `full`: the
@@ -146,6 +148,7 @@ export function checkConversation(
     prompt: string;
     maxContextTokens: number;
     validTranscript: (transcript: unknown) => boolean;
+    deferred: readonly string[];
     resuming?: boolean;
   }
 ): 'conversation_outdated' | 'conversation_full' | 'invalid_request' | null {
@@ -153,6 +156,10 @@ export function checkConversation(
   if (conversation.handles === null) return 'conversation_outdated';
   if (conversation.model !== expected.model || conversation.prompt !== expected.prompt) {
     return 'conversation_outdated';
+  }
+  const { loaded } = conversation;
+  if (loaded.some((name, index) => !expected.deferred.includes(name) || loaded.indexOf(name) !== index)) {
+    return 'invalid_request';
   }
   if (!expected.validTranscript(conversation.transcript)) return 'invalid_request';
   if (expected.resuming) return null;
@@ -199,7 +206,8 @@ export function checkInput(request: ChatRequest, waiting: readonly string[]): 'i
  * reaches `checkConversation` and is refused as `conversation_outdated`, which the app answers with a
  * new chat, rather than as `invalid_request`, which it answers with "update the app". Step 6's `seen`
  * is ignored. A handles map that is there must pass `parseMemory`, with step 7b's answers, which read
- * as none when absent.
+ * as none when absent. Task 53's `loaded` reads as none when absent; when there, it is a list of names,
+ * which `checkConversation` holds to the deferred tools.
  */
 function conversationOf(value: unknown): Conversation | undefined {
   if (!isRecord(value) || value.v !== 1) return undefined;
@@ -210,8 +218,10 @@ function conversationOf(value: unknown): Conversation | undefined {
   const memory = value.handles === undefined ? null : parseMemory(value.handles, value.answers);
   const pending = value.pending === undefined || value.pending === null ? null : pendingOf(value.pending);
   const turnCalls = value.turnCalls ?? 0;
+  const loaded = value.loaded ?? [];
   if ((value.handles !== undefined && !memory) || pending === undefined) return undefined;
   if (!Number.isSafeInteger(turnCalls) || (turnCalls as number) < 0) return undefined;
+  if (!Array.isArray(loaded) || !loaded.every((name) => isText(name, 64))) return undefined;
   return {
     v: 1,
     model,
@@ -222,6 +232,7 @@ function conversationOf(value: unknown): Conversation | undefined {
     answers: memory?.answers ?? [],
     pending,
     turnCalls: turnCalls as number,
+    loaded: [...(loaded as string[])],
   };
 }
 

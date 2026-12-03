@@ -58,7 +58,7 @@ function known(count: number): string[] {
 async function call(name: string, input: unknown) {
   const resolution = resolve({ id: 'call_1', name, input }, handles);
   if (!resolution.ok) return { result: { callId: 'call_1', content: resolution.content, isError: resolution.isError }, wrote: false };
-  return runTool(resolution, { db: DB, newId: () => 'x', userId: 'u1', email: null, turn: { searches: 0 }, handles, quarantinedModel: jest.fn() });
+  return runTool(resolution, { db: DB, newId: () => 'x', userId: 'u1', email: null, turn: { searches: 0 }, handles, quarantinedModel: jest.fn(), loaded: [] });
 }
 
 /** The card a call would wait for, or null. */

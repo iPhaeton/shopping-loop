@@ -6,6 +6,12 @@ export type JsonSchema =
       additionalProperties: false;
       description?: string;
     }
+  /**
+   * Task 53: an object of any shape, `call_tool`'s `input` alone. `validate` reads one only when
+   * `unwrap` checks a `call_tool` call's own input; `Resolver` never walks one, since a call is
+   * unwrapped before it is resolved.
+   */
+  | { type: 'object'; description?: string }
   /** `pattern`: a handle of one kind (`HANDLE_PATTERN` in `tools/handles/constants.ts`), never a real id. */
   | { type: 'string'; pattern?: string; enum?: readonly string[]; description?: string }
   | { type: 'boolean'; description?: string }

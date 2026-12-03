@@ -69,6 +69,7 @@ export function validate(value: unknown, schema: JsonSchema, path = 'input'): st
       if (typeof value !== 'object' || value === null || Array.isArray(value)) {
         return `${path} must be an object`;
       }
+      if (!('properties' in schema)) return null;
       const record = value as Record<string, unknown>;
       for (const key of Object.keys(record)) {
         if (!(key in schema.properties)) return `${path}.${key} is not an input of this tool`;

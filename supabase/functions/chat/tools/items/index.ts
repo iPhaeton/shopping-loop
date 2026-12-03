@@ -194,6 +194,7 @@ export const addItems: Tool<{ listId: string; titles: string[] }> = {
 };
 
 export const renameItemTool: Tool<{ renames: { itemId: string; name: string }[] }> = {
+  summary: 'Renames items.',
   spec: {
     name: 'rename_item',
     strict: true,
@@ -269,6 +270,7 @@ export const renameItemTool: Tool<{ renames: { itemId: string; name: string }[] 
 };
 
 export const setItemsDone: Tool<{ itemIds: string[]; done: boolean }> = {
+  summary: 'Ticks items off as bought, or puts them back to buy.',
   spec: {
     name: 'set_items_done',
     strict: true,
@@ -295,6 +297,7 @@ export const setItemsDone: Tool<{ itemIds: string[]; done: boolean }> = {
 };
 
 export const setItemsDeleted: Tool<{ itemIds: string[]; deleted: boolean }> = {
+  summary: "Puts items in their list's bin, or restores them.",
   spec: {
     name: 'set_items_deleted',
     strict: true,

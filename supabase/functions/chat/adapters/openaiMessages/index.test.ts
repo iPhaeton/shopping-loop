@@ -60,6 +60,16 @@ describe('buildParams', () => {
     });
   });
 
+  // Task 53: call_tool's `input`, the one open object, reaches the host as declared, and not strict.
+  it("passes call_tool's open input object through as declared", () => {
+    const callTool = params().tools.find(({ function: fn }) => fn.name === 'call_tool')!;
+    expect(callTool.function.strict).toBe(false);
+    expect((callTool.function.parameters as { properties: Record<string, unknown> }).properties.input).toEqual({
+      type: 'object',
+      description: expect.any(String),
+    });
+  });
+
   it('drops strict for a host that rejects it', () => {
     const { tools } = params([], { ...PART, strict: false });
     expect(tools.some(({ function: fn }) => 'strict' in fn)).toBe(false);

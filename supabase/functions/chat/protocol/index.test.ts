@@ -82,7 +82,7 @@ describe('parseRequest', () => {
   });
 
   it('keeps a conversation that has the right shape', () => {
-    const conversation = { ...CONVERSATION, handles: HANDLES, answers: [], pending: PENDING, turnCalls: 2 };
+    const conversation = { ...CONVERSATION, handles: HANDLES, answers: [], pending: PENDING, turnCalls: 2, loaded: ['invite', 'set_theme'] };
     expect(parseRequest(body(withPath(['conversation'], conversation)))?.conversation).toEqual(conversation);
   });
 
@@ -98,7 +98,7 @@ describe('parseRequest', () => {
       next: { ...HANDLES.next, A: 2, T: 2 },
     };
     const answers = [{ handle: '⟦A1⟧', question: 'Translate ⟦L1⟧', text: 'Zakupy', rows: ['⟦L1⟧'], texts: { '⟦L1⟧': '⟦T1⟧' } }];
-    const conversation = { ...CONVERSATION, handles, answers, pending: null, turnCalls: 0 };
+    const conversation = { ...CONVERSATION, handles, answers, pending: null, turnCalls: 0, loaded: [] };
     expect(parseRequest(body(withPath(['conversation'], conversation)))?.conversation).toEqual(conversation);
   });
 
@@ -112,6 +112,7 @@ describe('parseRequest', () => {
       ...conversation,
       answers: [],
       pending: PENDING,
+      loaded: [],
     });
   });
 
@@ -167,6 +168,7 @@ describe('parseRequest', () => {
       answers: [],
       pending: null,
       turnCalls: 0,
+      loaded: [],
     });
   });
 
@@ -178,6 +180,7 @@ describe('parseRequest', () => {
       answers: [],
       pending: null,
       turnCalls: 0,
+      loaded: [],
     });
   });
 
@@ -219,6 +222,9 @@ describe('parseRequest', () => {
     ['a row text over 100 characters', body(withPath(['conversation'], { ...CONVERSATION, handles: { entries: { ...HANDLES.entries, '⟦A1⟧': { kind: 'answer' }, '⟦T1⟧': { kind: 'text', row: '⟦L1⟧', text: 'x'.repeat(101) } }, next: { ...HANDLES.next, A: 2, T: 2 } }, answers: [{ handle: '⟦A1⟧', question: 'q', text: 'a', rows: [], texts: { '⟦L1⟧': '⟦T1⟧' } }] }))],
     ['a mark that is not true', body(withPath(['conversation'], { ...CONVERSATION, handles: { ...HANDLES, entries: { ...HANDLES.entries, '⟦L1⟧': { ...HANDLES.entries['⟦L1⟧'], marked: false } } } }))],
     ['a negative call count', body(withPath(['conversation'], { ...CONVERSATION, turnCalls: -1 }))],
+    ['loaded tools that are not a list (task 53)', body(withPath(['conversation'], { ...CONVERSATION, loaded: 'invite' }))],
+    ['a loaded tool that is not a name', body(withPath(['conversation'], { ...CONVERSATION, loaded: [5] }))],
+    ['a loaded tool named over 64 characters', body(withPath(['conversation'], { ...CONVERSATION, loaded: ['x'.repeat(65)] }))],
     ['a text that is not a string', body(withPath(['input', 'text'], 5))],
     ['a conversation of another version', body(withPath(['conversation'], { v: 2, model: 'm', prompt: 'p', transcript: [], lastInputTokens: 0 }))],
     ['a conversation without a transcript', body(withPath(['conversation'], { v: 1, model: 'm', prompt: 'p', lastInputTokens: 0 }))],
@@ -247,7 +253,13 @@ describe('parseRequest', () => {
 });
 
 describe('checkConversation', () => {
-  const expected = { model: 'anthropic:claude-sonnet-5-5', prompt: 'p1', maxContextTokens: 60_000, validTranscript: () => true };
+  const expected = {
+    model: 'anthropic:claude-sonnet-5-5',
+    prompt: 'p1',
+    maxContextTokens: 60_000,
+    validTranscript: () => true,
+    deferred: ['invite', 'set_theme'],
+  };
   const conversation = {
     v: 1 as const,
     model: expected.model,
@@ -258,6 +270,7 @@ describe('checkConversation', () => {
     answers: [],
     pending: null,
     turnCalls: 0,
+    loaded: ['set_theme'],
   };
   /** The conversation padded to `bytes` of JSON, in its transcript. */
   const sized = (bytes: number) => {
@@ -286,6 +299,15 @@ describe('checkConversation', () => {
 
   it("refuses a transcript the adapter can't read", () => {
     expect(checkConversation(conversation, { ...expected, validTranscript: () => false })).toBe('invalid_request');
+  });
+
+  // Task 53: `loaded` may name the registry's deferred tools alone, each once.
+  it('refuses loaded tools that are not deferred, or named twice', () => {
+    expect(checkConversation({ ...conversation, loaded: ['invite', 'set_theme'] }, expected)).toBeNull();
+    expect(checkConversation({ ...conversation, loaded: ['list_lists'] }, expected)).toBe('invalid_request');
+    expect(checkConversation({ ...conversation, loaded: ['call_tool'] }, expected)).toBe('invalid_request');
+    expect(checkConversation({ ...conversation, loaded: ['invite', 'invite'] }, expected)).toBe('invalid_request');
+    expect(checkConversation({ ...conversation, loaded: ['delete_account'] }, { ...expected, resuming: true })).toBe('invalid_request');
   });
 
   it(`refuses a conversation over ${MAX_CONVERSATION_BYTES} bytes of JSON`, () => {

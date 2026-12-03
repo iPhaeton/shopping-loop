@@ -19,5 +19,11 @@ export type Resolution =
 
 export type Resolved = Extract<Resolution, { ok: true }>;
 
+/**
+ * A call as the tool it names (`unwrap`, task 53): a `call_tool` call made into a call of the tool it
+ * names, under the same id, any other call as it came; or why it cannot be, as a refused `Resolution`.
+ */
+export type Unwrapped = { ok: true; call: ToolCall } | Extract<Resolution, { ok: false }>;
+
 /** Why `resolve` refused a call: the content the model reads, and whether the call was the model's mistake. */
 export type Refusal = { content: unknown; isError: boolean; invalid: boolean };

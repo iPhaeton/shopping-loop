@@ -76,6 +76,7 @@ async function ask(rows: string[], question = 'Which is flour?') {
       asked.push(question);
       return answer(question);
     },
+    loaded: [],
   });
   return ran.result;
 }
@@ -305,6 +306,7 @@ describe('with the fake quarantined model', () => {
       turn: { searches: 0 },
       handles,
       quarantinedModel: viaFake,
+      loaded: [],
     });
     expect(ran.result.content).toEqual({ answer: '⟦A1⟧', rows: ['⟦I2⟧', '⟦I3⟧'], texts: [], missing: [] });
   });

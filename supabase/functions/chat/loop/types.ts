@@ -4,7 +4,7 @@ import type { Waiting } from '../tools/cards/types.ts';
 import type { ReplySwap } from '../tools/handles/ReplySwap.ts';
 import type { HandleStore } from '../tools/handles/types.ts';
 import type { ToolContext } from '../tools/tool/types.ts';
-import type { Ran, Resolution, Resolved } from '../tools/types.ts';
+import type { Ran, Resolution, Resolved, Unwrapped } from '../tools/types.ts';
 
 /** `ai_usage`, through its two service-only functions. Amounts are millionths of a US dollar. */
 export type UsageStore = {
@@ -17,11 +17,13 @@ export type UsageStore = {
 };
 
 /**
- * What a call gets from the turn: the conversation's map, and the quarantined model behind the turn's
- * own accounting (step 7b).
+ * What a call gets from the turn: the conversation's map, the quarantined model behind the turn's
+ * own accounting (step 7b), and the conversation's loaded tools, which `find_tools` adds to (task 53).
  */
-export type TurnTools = Pick<ToolContext, 'handles' | 'quarantinedModel'>;
+export type TurnTools = Pick<ToolContext, 'handles' | 'quarantinedModel' | 'loaded'>;
 
+/** `unwrap` in `tools/index.ts` (task 53): a call as the tool it names, given the tools loaded before its message. */
+export type Unwrap = (call: ToolCall, loaded: readonly string[]) => Unwrapped;
 /** `resolve`, `cardFor` and `runTool` in `tools/index.ts`, each given the turn's map. */
 export type Resolve = (call: ToolCall, handles: HandleStore) => Resolution;
 export type CardFor = (resolved: Resolved, handles: HandleStore) => Waiting | null;
@@ -34,6 +36,8 @@ export type TurnArgs = {
   quarantined: ModelAdapter;
   system: string;
   tools: ToolSpec[];
+  /** A `call_tool` call made into the call it names, or refused (`unwrap`, task 53): before `resolve`. */
+  unwrap: Unwrap;
   /** A call's input made real against the map, or why it cannot run (`resolve`). */
   resolve: Resolve;
   /** A resolved call's card, the read it needs first, or `null` when it runs at once (`cardFor`). */

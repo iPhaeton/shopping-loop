@@ -9,7 +9,7 @@ const handles = new HandleMap();
 handles.handle('list', LIST, 'Groceries');
 
 /** Device tools run nothing here: no database at all, so a context with none proves it. */
-const context = { db: {} as never, newId: () => 'unused', userId: 'u1', email: null, turn: { searches: 0 }, handles, quarantinedModel: jest.fn() };
+const context = { db: {} as never, newId: () => 'unused', userId: 'u1', email: null, turn: { searches: 0 }, handles, quarantinedModel: jest.fn(), loaded: [] };
 
 async function call(name: string, input: unknown) {
   const resolution = resolve({ id: 'call_9', name, input }, handles);
@@ -65,7 +65,7 @@ describe('set_sort', () => {
   it('never says a null key is off, and says date is never off', () => {
     const { description, inputSchema } = setSort.spec;
     expect(description).not.toContain('A null key is off');
-    expect(inputSchema.properties?.date).toEqual({ type: 'string', enum: ['asc', 'desc'], description: 'asc or desc; never off.' });
+    expect('properties' in inputSchema && inputSchema.properties.date).toEqual({ type: 'string', enum: ['asc', 'desc'], description: 'asc or desc; never off.' });
   });
 
   it('still refuses a date that is off, and sends nothing', async () => {

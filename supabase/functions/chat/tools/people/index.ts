@@ -29,6 +29,7 @@ import type { InvitationRow, MemberRow } from './types.ts';
  */
 
 export const listMembers: Tool<{ listId: string; query: string | null }> = {
+  summary: 'Reads who is on a list, and who has been invited to it.',
   spec: {
     name: 'list_members',
     strict: false,
@@ -112,6 +113,7 @@ export const listMembers: Tool<{ listId: string; query: string | null }> = {
 };
 
 export const findPeople: Tool<{ query: string; listId: string | null }> = {
+  summary: 'Finds other people by name.',
   spec: {
     name: 'find_people',
     strict: false,
@@ -199,6 +201,7 @@ function listAndPerson(
 const roleOf = (role: string) => role as 'reader' | 'writer' | 'owner';
 
 export const invite: Tool<{ listId: string; userId: string; role: string }> = {
+  summary: 'Invites a person to a list with a role.',
   spec: {
     name: 'invite',
     strict: true,
@@ -221,6 +224,7 @@ export const invite: Tool<{ listId: string; userId: string; role: string }> = {
 };
 
 export const setMemberRoleTool: Tool<{ listId: string; userId: string; role: string }> = {
+  summary: "Changes a member's role on a list.",
   spec: {
     name: 'set_member_role',
     strict: true,
@@ -242,6 +246,7 @@ export const setMemberRoleTool: Tool<{ listId: string; userId: string; role: str
 };
 
 export const removeMemberTool: Tool<{ listId: string; userId: string }> = {
+  summary: 'Removes a person from a list.',
   spec: {
     name: 'remove_member',
     strict: true,
@@ -261,6 +266,7 @@ export const removeMemberTool: Tool<{ listId: string; userId: string }> = {
 };
 
 export const leaveListTool: Tool<{ listId: string }> = {
+  summary: 'Takes the user off a list.',
   spec: {
     name: 'leave_list',
     strict: true,
@@ -282,6 +288,7 @@ export const leaveListTool: Tool<{ listId: string }> = {
 };
 
 export const withdrawInvitationTool: Tool<{ listId: string; invitationId: string }> = {
+  summary: 'Withdraws an invitation to a list that has not been answered yet.',
   spec: {
     name: 'withdraw_invitation',
     strict: true,

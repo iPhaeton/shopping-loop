@@ -85,6 +85,7 @@ export const listLists: Tool<{ bin: boolean; query: string | null; after: Page |
 };
 
 export const createList: Tool<{ name: string }> = {
+  summary: 'Creates a new list the user owns.',
   spec: {
     name: 'create_list',
     strict: true,
@@ -118,6 +119,7 @@ export const createList: Tool<{ name: string }> = {
 };
 
 export const renameListTool: Tool<{ listId: string; name: string }> = {
+  summary: 'Renames a list.',
   spec: {
     name: 'rename_list',
     strict: true,
@@ -156,6 +158,7 @@ export const renameListTool: Tool<{ listId: string; name: string }> = {
 };
 
 export const setListDeletedTool: Tool<{ listId: string; deleted: boolean }> = {
+  summary: 'Puts a list in the bin, or restores it from the bin.',
   spec: {
     name: 'set_list_deleted',
     strict: true,

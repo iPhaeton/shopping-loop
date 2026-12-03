@@ -32,6 +32,7 @@ export class Resolver {
       case 'array':
         return (value as unknown[]).map((each, index) => this.value(each, schema.items, `${path}[${index}]`));
       case 'object':
+        if (!('properties' in schema)) return value;
         return Object.fromEntries(
           Object.entries(value as Record<string, unknown>).map(([key, each]) => [
             key,

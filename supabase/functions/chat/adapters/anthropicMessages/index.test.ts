@@ -40,6 +40,16 @@ describe('buildParams', () => {
     expect(properties.filter(({ optional }) => optional).length).toBeLessThanOrEqual(24);
   });
 
+  // Task 53: call_tool's `input`, the one open object, reaches the API as declared, and not strict.
+  it("passes call_tool's open input object through as declared", () => {
+    const callTool = params().tools.find(({ name }) => name === 'call_tool')!;
+    expect(callTool.strict).toBe(false);
+    expect((callTool.input_schema as { properties: Record<string, unknown> }).properties.input).toEqual({
+      type: 'object',
+      description: expect.any(String),
+    });
+  });
+
   // `pattern` is allowed since task 36 step 7a (the owner, 2026-11-09): each id property takes its
   // handle's pattern, as the step's spec asks, and Anthropic's structured-outputs docs list simple
   // regexes as supported (full matching, character classes, simple quantifiers). The keywords the

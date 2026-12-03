@@ -6,11 +6,11 @@ import { MAX_CONVERSATION_BYTES } from '../protocol/constants.ts';
 import { conversationBytes, readSettings } from '../protocol/index.ts';
 import type { ChatEvent, ChatRequest, Conversation } from '../protocol/types.ts';
 import { HandleMap } from '../tools/handles/HandleMap.ts';
-import { cardFor, resolve as registryResolve, runTool as registryTool } from '../tools/index.ts';
+import { cardFor, resolve as registryResolve, runTool as registryTool, unwrap as registryUnwrap } from '../tools/index.ts';
 import { SessionRevoked } from '../tools/outcome/SessionRevoked.ts';
 import type { Resolved } from '../tools/types.ts';
 import { admit, runTurn } from './index.ts';
-import type { CardFor, Resolve, RunTool, TurnTools, UsageStore } from './types.ts';
+import type { CardFor, Resolve, RunTool, TurnTools, Unwrap, UsageStore } from './types.ts';
 
 const SETTINGS = readSettings((name) => ({ CHAT_PROVIDER: 'fake', SUPABASE_URL: 'http://kong:8000' })[name])!;
 
@@ -66,6 +66,9 @@ function tools(writes = false) {
 /** Every call through as the model wrote it: the loop's own tests need no handles. */
 const passThrough: Resolve = (call) => ({ ok: true, call, input: call.input, markedText: false });
 
+/** Every call as the model named it: the loop's own tests call every tool directly (task 53's tests use `unwrap`). */
+const direct: Unwrap = (call) => ({ ok: true, call });
+
 /** A conversation as the server hands it back, from the fields a test cares about. */
 function conversationOf(fields: Partial<Conversation> & { transcript: unknown[] }): Conversation {
   return {
@@ -77,6 +80,7 @@ function conversationOf(fields: Partial<Conversation> & { transcript: unknown[] 
     answers: [],
     pending: null,
     turnCalls: 0,
+    loaded: [],
     ...fields,
   };
 }
@@ -97,6 +101,7 @@ async function turn(options: {
   decisions?: Record<string, 'confirm' | 'cancel'>;
   openList?: ChatRequest['context']['openList'];
   conversation?: Conversation | null;
+  unwrap?: Unwrap;
   resolve?: Resolve;
   cardFor?: CardFor;
   runTool?: RunTool;
@@ -114,6 +119,7 @@ async function turn(options: {
     quarantined: options.quarantined ?? fakeAdapter(SETTINGS, async () => {}),
     system: 'system',
     tools: [],
+    unwrap: options.unwrap ?? direct,
     resolve: options.resolve ?? passThrough,
     cardFor: options.cardFor ?? (() => null),
     runTool: options.runTool ?? tools(),
@@ -188,6 +194,7 @@ describe('runTurn', () => {
         answers: [],
         pending: null,
         turnCalls: 0,
+        loaded: [],
       },
       wrote: false,
       usage: { todayUsd: 0.01, limitUsd: 0.25 },
@@ -1305,5 +1312,166 @@ describe('a batch card', () => {
       data: { id: 'c1', status: 'partly_applied', code: null, message: null, counts: { done: 1, total: 2 } },
     });
     expect(second.done?.wrote).toBe(true);
+  });
+});
+
+// Task 53: deferred tools, loaded with find_tools and called through call_tool, with the registry's
+// own `unwrap`, `resolve` and `runTool`.
+describe('deferred tools', () => {
+  const ME = 'aaaaaaaa-0000-4000-8000-000000000001';
+  const LIST = '0b6f6d3e-6a43-4a8c-9a59-1f1f6f1f6f1f';
+  const BOB = 'aaaaaaaa-0000-4000-8000-000000000002';
+  /** The map as earlier reads left it: ⟦L1⟧ Groceries, ⟦P1⟧ Bob. */
+  const HANDLES = (() => {
+    const map = new HandleMap();
+    map.handle('list', LIST, 'Groceries');
+    map.handle('person', BOB, 'Bob');
+    return map.toJSON();
+  })();
+  const at = (id: string, name: string, input: unknown): ToolCall => ({ id, name, input });
+  const load = (id: string, ...names: string[]) => at(id, 'find_tools', { names });
+  const via = (id: string, name: string, input: unknown) => at(id, 'call_tool', { name, input });
+  const INVITE = { listId: '⟦L1⟧', userId: '⟦P1⟧', role: 'reader' };
+
+  /** The real registry over a database that applies every write. */
+  function database() {
+    const rpc = jest.fn(async () => ({ data: null, error: null, status: 204 }));
+    return { ...registryOver({ rpc, from: jest.fn() }, ME), rpc, unwrap: registryUnwrap, cardFor };
+  }
+
+  const called = (rpc: jest.Mock, fn: string) => rpc.mock.calls.filter(([name]) => name === fn).length;
+  const statuses = (events: ChatEvent[]) => events.flatMap((event) => (event.type === 'status' ? [event.data] : []));
+  const resultsOf = (add: Add[]) => (add[0] as Extract<Add, { kind: 'results' }>).results;
+
+  it('loads a tool, then runs a write and a device action through call_tool, each named as the real tool', async () => {
+    const { adapter, seen } = scripted([
+      { stop: 'tools', calls: [load('c1', 'rename_list', 'set_theme')] },
+      { stop: 'tools', calls: [via('c2', 'rename_list', { listId: '⟦L1⟧', name: 'Shop' }), via('c3', 'set_theme', { theme: 'night' })] },
+      { stop: 'done', text: 'Done.' },
+    ]);
+    const db = database();
+    const { events, done } = await turn({ adapter, ...db, conversation: conversationOf({ transcript: [], handles: HANDLES }) });
+
+    expect(statuses(events)).toEqual([{ tool: 'find_tools' }, { tool: 'rename_list' }, { tool: 'set_theme' }]);
+    expect(events.filter(({ type }) => type === 'action')).toEqual([
+      { type: 'action', data: { id: 'c3', name: 'set_theme', args: { theme: 'night' } } },
+    ]);
+    expect(resultsOf(seen[1])).toEqual([
+      {
+        callId: 'c1',
+        content: {
+          tools: [
+            expect.objectContaining({ name: 'rename_list', inputSchema: expect.any(Object) }),
+            expect.objectContaining({ name: 'set_theme', inputSchema: expect.any(Object) }),
+          ],
+        },
+        isError: false,
+      },
+    ]);
+    // Each result answers the `call_tool` call by its id.
+    expect(resultsOf(seen[2])).toEqual([
+      { callId: 'c2', content: expect.objectContaining({ status: 'applied' }), isError: false },
+      { callId: 'c3', content: { status: 'sent_to_device' }, isError: false },
+    ]);
+    expect(called(db.rpc, 'rename_list')).toBe(1);
+    expect(done?.wrote).toBe(true);
+    expect(done?.conversation.loaded).toEqual(['rename_list', 'set_theme']);
+  });
+
+  it('refuses a tool loaded in the same message, and one never loaded, as not_loaded', async () => {
+    const { adapter, seen } = scripted([
+      { stop: 'tools', calls: [load('c1', 'invite'), via('c2', 'invite', INVITE), via('c3', 'remove_member', { listId: '⟦L1⟧', userId: '⟦P1⟧' })] },
+      { stop: 'done', text: 'Loaded.' },
+    ]);
+    const db = database();
+    const { events, done } = await turn({ adapter, ...db, conversation: conversationOf({ transcript: [], handles: HANDLES }) });
+
+    expect(statuses(events)).toEqual([
+      { tool: 'find_tools' },
+      { tool: 'invite', invalid: true },
+      { tool: 'remove_member', invalid: true },
+    ]);
+    expect(resultsOf(seen[1]).slice(1)).toEqual([
+      {
+        callId: 'c2',
+        content: { error: 'not_loaded', message: 'invite is not loaded. Load it with find_tools first, then call it in your next message.' },
+        isError: true,
+      },
+      {
+        callId: 'c3',
+        content: {
+          error: 'not_loaded',
+          message: 'remove_member is not loaded. Load it with find_tools first, then call it in your next message.',
+        },
+        isError: true,
+      },
+    ]);
+    expect(called(db.rpc, 'invite_to_list')).toBe(0);
+    expect(events.some(({ type }) => type === 'confirm')).toBe(false);
+    expect(done?.conversation.loaded).toEqual(['invite']);
+  });
+
+  it('refuses a direct call of a deferred tool, loaded or not', async () => {
+    const { adapter, seen } = scripted([{ stop: 'tools', calls: [at('c1', 'invite', INVITE)] }, { stop: 'done', text: 'No.' }]);
+    const db = database();
+    const { events } = await turn({ adapter, ...db, conversation: conversationOf({ transcript: [], handles: HANDLES, loaded: ['invite'] }) });
+
+    expect(statuses(events)).toEqual([{ tool: 'invite', invalid: true }]);
+    expect(resultsOf(seen[1])).toEqual([
+      {
+        callId: 'c1',
+        content: {
+          error: 'unknown_tool',
+          message: 'There is no tool named invite in your tool list. Load it with find_tools, then call it with call_tool.',
+        },
+        isError: true,
+      },
+    ]);
+    expect(called(db.rpc, 'invite_to_list')).toBe(0);
+  });
+
+  it('pauses a call through call_tool on its card as the real tool, and runs it once confirmed', async () => {
+    const { adapter, seen } = scripted([
+      { stop: 'tools', calls: [via('c1', 'invite', INVITE)] },
+      { stop: 'done', text: 'Invited.' },
+    ]);
+    const db = database();
+    const first = await turn({ adapter, ...db, conversation: conversationOf({ transcript: [], handles: HANDLES, loaded: ['invite'] }) });
+
+    expect(statuses(first.events)).toEqual([{ tool: 'invite' }]);
+    expect(first.events.find(({ type }) => type === 'confirm')).toEqual({
+      type: 'confirm',
+      data: { calls: [expect.objectContaining({ id: 'c1', kind: 'invite', person: { id: BOB, name: 'Bob' } })] },
+    });
+    const paused = first.done!.conversation;
+    expect(paused.pending?.calls).toEqual([expect.objectContaining({ id: 'c1', name: 'invite', input: INVITE })]);
+    // A paused conversation keeps its loaded tools.
+    expect(paused.loaded).toEqual(['invite']);
+    expect(called(db.rpc, 'invite_to_list')).toBe(0);
+
+    const second = await turn({ adapter, ...db, conversation: paused, decisions: { c1: 'confirm' } });
+    expect(second.events[0]).toEqual({ type: 'outcome', data: { id: 'c1', status: 'applied', code: null, message: null } });
+    expect(called(db.rpc, 'invite_to_list')).toBe(1);
+    expect(resultsOf(seen[1])).toEqual([{ callId: 'c1', content: { status: 'applied', code: null, message: null }, isError: false }]);
+    expect(second.done?.conversation.loaded).toEqual(['invite']);
+  });
+
+  it('reads the loaded tools back on the next request, and answers a second load already_loaded', async () => {
+    const one = scripted([{ stop: 'tools', calls: [load('c1', 'set_theme')] }, { stop: 'done', text: 'Loaded.' }]);
+    const db = database();
+    const first = await turn({ adapter: one.adapter, ...db, conversation: conversationOf({ transcript: [], handles: HANDLES }) });
+    expect(first.done?.conversation.loaded).toEqual(['set_theme']);
+
+    const two = scripted([
+      { stop: 'tools', calls: [load('c2', 'set_theme', 'set_sort'), via('c3', 'set_theme', { theme: 'day' })] },
+      { stop: 'done', text: 'Day.' },
+    ]);
+    const second = await turn({ adapter: two.adapter, ...db, conversation: first.done!.conversation, text: 'day theme' });
+
+    expect(statuses(second.events)).toEqual([{ tool: 'find_tools' }, { tool: 'set_theme' }]);
+    expect(resultsOf(two.seen[1])[0].content).toEqual({
+      tools: [{ name: 'set_theme', status: 'already_loaded' }, expect.objectContaining({ name: 'set_sort' })],
+    });
+    expect(second.done?.conversation.loaded).toEqual(['set_theme', 'set_sort']);
   });
 });

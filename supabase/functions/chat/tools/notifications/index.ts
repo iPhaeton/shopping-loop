@@ -30,6 +30,7 @@ import type { Answer, NotificationRow } from './types.ts';
  */
 
 export const listNotifications: Tool<{ query: string | null; after: Page | null }> = {
+  summary: "Reads the user's notifications: invitations to lists, and others' answers to the user's invitations.",
   spec: {
     name: 'list_notifications',
     strict: false,
@@ -116,6 +117,7 @@ function notification(row: NotificationRow, handles: HandleStore) {
 }
 
 export const answerInvitation: Tool<{ invitationId: string; answer: Answer }> = {
+  summary: 'Accepts or declines an invitation to a list, or declines it and blocks its sender.',
   spec: {
     name: 'answer_invitation',
     strict: true,
@@ -165,6 +167,7 @@ export const answerInvitation: Tool<{ invitationId: string; answer: Answer }> = 
  * owner, 2026-11-12).
  */
 export const listBlockedPeople: Tool<{ after: Page | null }> = {
+  summary: 'Reads the people the user has blocked.',
   spec: {
     name: 'list_blocked_people',
     strict: false,
@@ -207,6 +210,7 @@ export const listBlockedPeople: Tool<{ after: Page | null }> = {
 };
 
 export const unblockPerson: Tool<{ userId: string }> = {
+  summary: 'Unblocks a person.',
   spec: {
     name: 'unblock_person',
     strict: true,

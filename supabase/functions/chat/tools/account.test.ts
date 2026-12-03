@@ -25,7 +25,7 @@ async function call(name: string, input: unknown, email: string | null = 'anna@e
   if (!resolution.ok) {
     return { result: { callId: 'call_1', content: resolution.content, isError: resolution.isError }, wrote: false };
   }
-  return runTool(resolution, { db: DB, newId: () => 'unused', userId: ME, email, turn: { searches: 0 }, handles, quarantinedModel: jest.fn() });
+  return runTool(resolution, { db: DB, newId: () => 'unused', userId: ME, email, turn: { searches: 0 }, handles, quarantinedModel: jest.fn(), loaded: [] });
 }
 
 describe('get_account', () => {

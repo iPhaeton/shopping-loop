@@ -44,7 +44,7 @@ beforeEach(() => {
   handles.handle('person', BOB, 'Bob');
   handles.handle('person', CAROL, 'Carol');
   handles.invitation(INVITATION, '⟦L1⟧', '⟦P2⟧');
-  context = { db: DB, newId: () => 'unused', userId: ME, email: 'me@example.com', turn: { searches: 0 }, handles, quarantinedModel: jest.fn() };
+  context = { db: DB, newId: () => 'unused', userId: ME, email: 'me@example.com', turn: { searches: 0 }, handles, quarantinedModel: jest.fn(), loaded: [] };
 });
 
 const ok = (data: unknown) => Promise.resolve({ data, error: null, status: 200 });

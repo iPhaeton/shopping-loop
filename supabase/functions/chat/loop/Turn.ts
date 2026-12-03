@@ -57,6 +57,12 @@ import type { TextStream, TurnArgs, TurnTools } from './types.ts';
  *
  * **Size:** before `done`, a conversation over `MAX_CONVERSATION_BYTES` adds `error
  * conversation_full`, and the next message is refused (`checkConversation`).
+ *
+ * **Deferred tools** (task 53): each call is unwrapped first (`unwrap`), so a `call_tool` call is the
+ * call it names from there on — its `status`, its card, its waiting call and its device action all
+ * name the real tool — and its result answers the `call_tool` call by its id. The conversation's
+ * loaded tools (`loaded`) come in with it, `find_tools` adds to them, and every `done` carries them,
+ * a paused turn's too. A message's calls are checked against the set as the message found it.
  */
 export class Turn {
   private readonly args: TurnArgs;
@@ -84,6 +90,8 @@ export class Turn {
   private kept = 0;
   private usageLost = false;
   private readonly turnTools: TurnTools;
+  /** Task 53: the deferred tools loaded so far in the conversation, in load order; `find_tools` adds to it. */
+  private readonly loaded: string[];
   private readonly pending: Pending | null;
   private transcript: unknown[] = [];
   private add: Add[] = [];
@@ -106,7 +114,12 @@ export class Turn {
     this.calls = this.resuming ? (this.conversation?.turnCalls ?? 0) : 0;
     this.today = args.todayMicros;
 
-    this.turnTools = { handles: this.handles, quarantinedModel: (question) => this.askQuarantinedModel(question) };
+    this.loaded = [...(this.conversation?.loaded ?? [])];
+    this.turnTools = {
+      handles: this.handles,
+      quarantinedModel: (question) => this.askQuarantinedModel(question),
+      loaded: this.loaded,
+    };
     this.pending = this.conversation?.pending ?? null;
   }
 
@@ -282,13 +295,18 @@ export class Turn {
 
   /** The model's calls: each refused, made to wait on a card, or run. */
   private async runCalls(calls: ToolCall[]): Promise<{ results: ToolResult[]; waiting: PendingCall[] }> {
-    // In order, so a read earlier in the message counts for a waiting call after it.
+    // In order, so a read earlier in the message counts for a waiting call after it. A tool loaded by
+    // this message counts only from the next one: the model wrote these calls without its definition.
     const results: ToolResult[] = [];
     const waiting: PendingCall[] = [];
+    const loadedBefore = [...this.loaded];
     for (const call of calls) {
-      const resolution = this.args.resolve(call, this.handles);
+      const unwrapped = this.args.unwrap(call, loadedBefore);
+      const resolution = unwrapped.ok ? this.args.resolve(unwrapped.call, this.handles) : unwrapped;
+      // From here on the call is the one it names: its real tool, and the model's own input to it.
+      const { name, input } = resolution.call;
       const invalid = !resolution.ok && resolution.invalid;
-      this.emit({ type: 'status', data: invalid ? { tool: call.name, invalid } : { tool: call.name } });
+      this.emit({ type: 'status', data: invalid ? { tool: name, invalid } : { tool: name } });
       if (!resolution.ok) {
         results.push(refusal(resolution));
         continue;
@@ -296,7 +314,7 @@ export class Turn {
 
       const waits = this.args.cardFor(resolution, this.handles);
       if (waits && 'card' in waits) {
-        waiting.push({ id: call.id, name: call.name, input: call.input, card: { id: call.id, ...waits.card } });
+        waiting.push({ id: call.id, name, input, card: { id: call.id, ...waits.card } });
         results.push({ callId: call.id, content: null, isError: false });
         continue;
       }
@@ -351,6 +369,7 @@ export class Turn {
       answers: this.handles.answersJSON(),
       pending: paused,
       turnCalls: paused ? this.calls : 0,
+      loaded: [...this.loaded],
     };
     // Measured before it goes back to the phone, which would send it with the next request.
     if (conversationBytes(saved) > MAX_CONVERSATION_BYTES) {

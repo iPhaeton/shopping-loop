@@ -513,6 +513,16 @@ is fixed, and the reason goes in the step's log.
 `{{item:Groceries:milk}}`, `{{user:C}}` or `{{invitation:Garden}}` becomes the handle the
 conversation already holds for that row, so a script reads a row before it names it. A turn's script
 may be a list of messages sent in order, which is how it reads in one message and acts in the next.
+
+**Fake scripts load a tool before they call it** (task 53). The model's own tool list holds only
+`list_lists`, `list_items`, `add_items`, `ask_quarantined_model` and `offer_choice`, then `find_tools`
+and `call_tool`. Any other tool is loaded in a message of its own, `{ "calls": [{ "name":
+"find_tools", "input": { "names": ["rename_list"] } }], "say": "…", "then": "…" }`, before the first
+message that calls it. It is then called as `{ "name": "call_tool", "input": { "name": "rename_list",
+"input": { … } } }`. A direct call of it is refused as `unknown_tool`, and so is a call in the same
+message as its load (as `not_loaded`). `expect.calls` and the report count each call under the tool
+it names.
+
 Two placeholders name what the quarantined model gave:
 
 - `{{text:Weekend:bannanas}}`: the newest corrected title it gave for that item, to pass to
