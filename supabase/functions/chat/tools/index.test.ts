@@ -323,6 +323,23 @@ describe('unwrap', () => {
     }
   });
 
+  it('refuses a find_tools naming a tool already in the tool list, naming the first such tool', () => {
+    for (const sent of ['list_items', 'offer_choice', 'find_tools', 'call_tool']) {
+      expect(refusal(unwrap(call('find_tools', { names: ['invite', sent, 'list_lists'] }), []))).toEqual({
+        name: 'find_tools',
+        id: 'c1',
+        error: 'invalid_input',
+        message: `${sent} is already in your tool list: call it directly. find_tools loads only the tools listed in its description.`,
+      });
+    }
+  });
+
+  it('passes a find_tools naming only deferred or unknown tools, for the schema check to judge', () => {
+    for (const names of [['invite', 'rename_list'], ['delete_account'], [], 'list_items']) {
+      expect(unwrap(call('find_tools', { names }), [])).toEqual({ ok: true, call: call('find_tools', { names }) });
+    }
+  });
+
   it('passes a direct call of a core tool, find_tools or an unknown tool as it came', () => {
     for (const name of ['list_lists', 'find_tools', 'sign_out']) {
       expect(unwrap(call(name, { a: 1 }), [])).toEqual({ ok: true, call: call(name, { a: 1 }) });

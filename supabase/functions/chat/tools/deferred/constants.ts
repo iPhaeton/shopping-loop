@@ -16,10 +16,15 @@ export const CALL_TOOL = 'call_tool';
  */
 export const CORE: readonly string[] = ['list_lists', 'list_items', 'add_items', 'ask_quarantined_model', 'offer_choice'];
 
-/** `find_tools`' description before its catalogue, which `findTools` generates from the registry. */
+/**
+ * `find_tools`' description before its catalogue, which `findTools` generates from the registry. The
+ * same-message rule is spelled out (owner, 2026-12-03, task 53 step 2): in the first paid run 9 of the
+ * 56 runs that loaded a tool called it in the same message as its `find_tools`, and each paid a retry.
+ */
 export const FIND_INTRO =
-  "Loads tools that are not in your tool list, by name: returns each one's description and input schema. " +
-  'Call a loaded tool with call_tool from your next message on; it stays loaded for the rest of the ' +
+  "Loads tools that are not in your tool list, by name, and returns each one's description and input schema. " +
+  'Wait for this result before you call a tool it loads: a call_tool in the same message as the find_tools ' +
+  'that loads its tool is refused. Call it in your next message; it stays loaded for the rest of the ' +
   'conversation. `names` may name several. The tools:';
 
 /**

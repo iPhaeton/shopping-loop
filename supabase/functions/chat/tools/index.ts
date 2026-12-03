@@ -110,6 +110,9 @@ export function everyToolSpec(): ToolSpec[] {
   return [...TOOLS.map(({ spec }) => spec), findTool.spec, CALL_TOOL_SPEC];
 }
 
+/** The names every request sends in `tools`: a `find_tools` call naming one is refused (`unwrap`). */
+const sentNames: readonly string[] = toolSpecs().map(({ name }) => name);
+
 /** The deferred tools' names, in `TOOLS` order: what a conversation's `loaded` may hold (`checkConversation`). */
 export function deferredNames(): string[] {
   return deferredTools.map(({ spec }) => spec.name);
@@ -119,7 +122,7 @@ export function deferredNames(): string[] {
  * A call as the tool it names (task 53), first thing for each call of a message (`Turn.runCalls`), so
  * its `status` names the real tool. A `call_tool` call becomes a call of the tool it names, with the
  * **same id**, so its result answers the `call_tool` call; anything else passes as it is, except a
- * direct call of a deferred tool. `loaded` is the conversation's loaded set as the message found it:
+ * direct call of a deferred tool and a `find_tools` call naming a tool already in `tools`. `loaded` is the conversation's loaded set as the message found it:
  * a `find_tools` earlier in the same message loads nothing for it, since the model wrote the call
  * without the definition. Every refusal is `invalid`.
  *
@@ -132,12 +135,24 @@ export function deferredNames(): string[] {
  * | `call_tool` naming a deferred tool not in `loaded` | `not_loaded` |
  * | `call_tool` naming a loaded deferred tool | that call |
  * | a direct call naming a deferred tool | `unknown_tool` |
+ * | `find_tools` naming a tool in `tools` (a core tool, `find_tools`, `call_tool`) | `invalid_input` |
  *
  * A refused `call_tool` names the tool it asked for, or `call_tool` when no name can be read. The
  * direct-call refusal lives here, never in `resolve`: a confirmed call is resolved again by its real
  * name (`Turn.applyDecisions`), and the loaded check is not repeated then.
  */
 export function unwrap(call: ToolCall, loaded: readonly string[]): Unwrapped {
+  if (call.name === FIND_TOOL) {
+    // Before the schema check, whose enum refusal lists only the deferred names: in the first paid run
+    // (task 53 step 2) the model asked for `list_items` four times over on that answer.
+    const names = (call.input as { names?: unknown } | null)?.names;
+    const sent = Array.isArray(names) ? names.find((name) => typeof name === 'string' && sentNames.includes(name)) : undefined;
+    if (sent === undefined) return { ok: true, call };
+    return refused(call, {
+      error: 'invalid_input',
+      message: `${sent} is already in your tool list: call it directly. find_tools loads only the tools listed in its description.`,
+    });
+  }
   if (call.name !== CALL_TOOL) {
     if (!deferredTools.some(({ spec }) => spec.name === call.name)) return { ok: true, call };
     return refused(call, {
