@@ -5,9 +5,9 @@ type: decision
 status: current
 tags: [chat, tools, edge-functions, cost, prompt-version]
 sources: [ai/tasks/53-chat-deferred-tools/description-step-1.md, ai/tasks/53-chat-deferred-tools/description-step-2.md, ai/tasks/53-chat-deferred-tools/implementation-log-step-1.md, supabase/functions/chat/tools/index.ts, supabase/functions/chat/tools/deferred/constants.ts, supabase/functions/chat/loop/Turn.ts, supabase/functions/chat/protocol/index.ts]
-last_verified: 2026-12-03
+last_verified: 2026-12-04
 verify: grep -q "export const CORE" supabase/functions/chat/tools/deferred/constants.ts && grep -q 'everyToolSpec' supabase/functions/chat/index.ts && grep -q 'loadedBefore' supabase/functions/chat/loop/Turn.ts && grep -q 'deferred' supabase/functions/chat/protocol/index.ts
-related: [chat-runs-as-the-caller-conversation-on-the-device, chat-eval-is-the-owners-paid-run, chat-confirmation-cards-name-only-what-was-read, anthropic-is-the-chats-processor]
+related: [chat-runs-as-the-caller-conversation-on-the-device, chat-eval-is-the-owners-paid-run, chat-confirmation-cards-name-only-what-was-read, anthropic-is-the-chats-processor, chat-deferred-tools-measured]
 indexed: false
 ---
 
@@ -63,7 +63,8 @@ turn `applyDecisions` resolves a confirmed call by its real name and does not re
 server logs no tool names. In the widest run (`evals/chat/runs/eval-anthropic-claude-haiku-5-5-low-2026-11-27-142916.jsonl`,
 86 cases) `list_lists` was called in 50 cases, `list_items` 42, `ask_quarantined_model` 21,
 `add_items` 16, every other tool 10 or fewer; `offer_choice` is the ambiguity path for every kind of
-row. Changing the core is the owner's call.
+row. Changing the core is the owner's call; step 2's measured effect of the 5-tool core, with
+the candidates to add, is in [chat-deferred-tools-measured](chat-deferred-tools-measured.md).
 
 **Strict tools.** Only `add_items` among the 7 sent is `strict: true`. The 15 database writes keep
 `strict: true` on their specs (hashed into `promptVersion()`), but the 14 deferred ones never reach a

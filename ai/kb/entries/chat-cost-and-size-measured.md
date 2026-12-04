@@ -7,12 +7,13 @@ tags: [chat, cost, limits, eval]
 sources: [ai/tasks/36-ai-chat/implementation-log-step-7d.md, ai/tasks/36-ai-chat/eval/injection-dual-2026-11-12.md, supabase/functions/chat/protocol/index.ts, supabase/functions/chat/loop/Turn.ts, docs/chat-accepted-security-gaps.md]
 last_verified: 2026-11-26
 verify: grep -q "'CHAT_MAX_CALLS_PER_TURN', 12" supabase/functions/chat/protocol/index.ts && grep -q "'CHAT_MAX_CONTEXT_TOKENS', 60_000" supabase/functions/chat/protocol/index.ts && grep -q "'CHAT_DAILY_LIMIT_USD', 0.25" supabase/functions/chat/protocol/index.ts && grep -q 'turnCalls' supabase/functions/chat/loop/Turn.ts
-related: [chat-eval-is-the-owners-paid-run, chat-quarantined-model-reads-typed-text-the-main-model-never-sees, chat-runs-as-the-caller-conversation-on-the-device]
+related: [chat-eval-is-the-owners-paid-run, chat-quarantined-model-reads-typed-text-the-main-model-never-sees, chat-runs-as-the-caller-conversation-on-the-device, chat-deferred-tools-measured]
 indexed: false
 ---
 
 All figures: Haiku 5.5 as main and quarantined model, effort low, prompt `9667acccfd54be2d`,
-2026-11-12, local stack. They go stale with the model and the prompt; re-measure before relying on
+2026-11-12, local stack, before tools were deferred (the prompt is now about 6,600 tokens: see
+[chat-deferred-tools-measured](chat-deferred-tools-measured.md)). They go stale with the model and the prompt; re-measure before relying on
 them.
 
 - **Cost a typed turn:** functional and gender $0.00064, hostile $0.00066 (step 6's hostile on

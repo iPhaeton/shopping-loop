@@ -5,7 +5,7 @@ type: constraint
 status: current
 tags: [chat, eval]
 sources: [ai/tasks/41-chat-eval-store/description-step-5.md, ai/tasks/41-chat-eval-store/description-step-4.md, ai/tasks/41-chat-eval-store/description-step-3.md, docs/chat-eval.md, scripts/chat-eval/history.mjs, ai/tasks/41-chat-eval-store/description-step-1.md, ai/tasks/41-chat-eval-store/description-step-2.md, ai/suggestions/chat-eval-comparable-runs.md, ai/tasks/49-item-notes/implementation-log-step-4.md, 8fc17e2]
-last_verified: 2026-11-29
+last_verified: 2026-12-04
 verify: grep -q 'export function recordsOn' scripts/chat-eval/report.mjs && grep -q 'recordsOn(' scripts/chat-eval/compare.mjs && grep -q 'export function fisher' scripts/chat-eval/stats.mjs && grep -q 'code = null' scripts/chat-eval/report.mjs && grep -q 'export function codeHashOf' scripts/chat-eval/store.mjs && grep -q 'codeHashOf' scripts/chat-eval/history.mjs && grep -q 'export function reportOf' scripts/chat-eval/report.mjs && grep -q 'export function versionOf' scripts/chat-eval/store.mjs && grep -q 'export function caseHash' scripts/chat-eval/store.mjs && grep -q 'export function regradeMismatch' scripts/chat-eval/store.mjs && grep -q 'export function regradedRecord' scripts/chat-eval/store.mjs && grep -q 'regradedRecord(' scripts/chat-eval/report.mjs && grep -q '^    hash.update(content);$' scripts/chat-eval/store.mjs
 related: [chat-eval-is-the-owners-paid-run]
 indexed: false
@@ -31,6 +31,16 @@ Task 41 (2026-11-14). The folder and what stayed in the old one are in
   14 of `docs/chat-known-issues.md` and the handles entry until corrected on 2026-11-19. `recordsOn`
   (`report.mjs`) returns regraded records (`record` plus `label`), never `line.calls`: a script that
   needs inputs reads the lines with `readStore` (`store.mjs`, `{ invocation, line }`).
+- **Gotcha: a refused call's code (`not_loaded` vs `invalid_input`) and the same-message boundary are
+  not in the store.** It keeps no tool results, and `line.calls` flattens each request's calls across
+  its model messages. Task 53 step 2 rebuilt them in an uncommitted scratch script: `line.calls.flat()`
+  aligns one to one with `input.statuses` (its `invalid` flag marks refusals; 1 of 2,268 runs did not);
+  replay the loaded set from valid `find_tools` calls; run each invalid `call_tool` through the real
+  `unwrap` with the names loaded before that turn; settle a tool first loaded earlier in the same turn
+  by `resolve()` against `HandleMap.parse` of the stored handle map (`input.handles` holds `entries`
+  only: rebuild `next` from the highest number per letter) and, if the input is refused too, by the
+  model's next call of the same tool (same input: `not_loaded`; changed input: input error). Storing
+  the codes needs a runner change: the owner's call.
 - **`versionOf`**: `code` (16-hex sha256 of path and content of every non-test `.ts` in
   `supabase/functions/chat` and `_shared`, via `chatFiles(root)`, which the restart check shares),
   `fixture` (hash of `PEOPLE` and `SEED`), `migrations` (applied list from
