@@ -27,6 +27,7 @@ Fixes:
 Tests:
 - `dictated-correction-bin-en` - turn limits, names repeated
 - `dictated-implied-if-en` - main model talks to quarantined model as if it can read the answer, asks quarantined model several things at once, add test with eggplant, repeated names
+- `hard-tidy-merge-en` - asks quarantined model many things at once
 
 Fixes:
 - change quarantined model output so that when main model asks several questions, it gets answers to each separately
