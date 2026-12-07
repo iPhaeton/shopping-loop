@@ -300,6 +300,7 @@ export class HandleMap implements HandleStore {
     this.answers.push({
       handle,
       question: firstChars(answer.question, MAX_QUESTION_CHARS),
+      ...(answer.part === undefined ? {} : { part: firstChars(answer.part, MAX_QUESTION_CHARS) }),
       text: firstChars(answer.text, MAX_ANSWER_CHARS),
       rows: [...answer.rows],
       texts,
@@ -545,12 +546,21 @@ function isName(value: unknown): value is string {
 /** A forged answer's own fields, checked and copied, or `null`. */
 function answerOf(raw: unknown): Answer | null {
   if (!isRecord(raw) || typeof raw.handle !== 'string') return null;
-  const { question, text, rows, texts } = raw;
+  const { question, part, text, rows, texts } = raw;
   if (typeof question !== 'string' || Array.from(question).length > MAX_QUESTION_CHARS) return null;
+  // Task 43 step 4: an answer kept before it has no part.
+  if (part !== undefined && (typeof part !== 'string' || Array.from(part).length > MAX_QUESTION_CHARS)) return null;
   if (typeof text !== 'string' || Array.from(text).length > MAX_ANSWER_CHARS) return null;
   if (!Array.isArray(rows) || !rows.every(isRowHandle) || !isRecord(texts)) return null;
   if (!Object.entries(texts).every(([row, handle]) => isRowHandle(row) && typeof handle === 'string')) return null;
-  return { handle: raw.handle, question, text, rows: [...rows], texts: { ...(texts as Record<string, string>) } };
+  return {
+    handle: raw.handle,
+    question,
+    ...(part === undefined ? {} : { part }),
+    text,
+    rows: [...rows],
+    texts: { ...(texts as Record<string, string>) },
+  };
 }
 
 function copyAnswer(answer: Answer): Answer {

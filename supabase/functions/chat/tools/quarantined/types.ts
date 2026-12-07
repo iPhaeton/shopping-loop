@@ -1,27 +1,35 @@
-import type { Answer, NewAnswer } from '../handles/types.ts';
-
 /** A row as the quarantined model is shown it, with the handle it stands for. */
 export type ShownRow = { handle: string; kind: 'list' | 'item' | 'note' | 'person' | 'email'; text: string };
 
-/** The quarantined model's answer once checked: row numbers from 1, each at most once. */
-export type CheckedAnswer = { answer: string; rows: number[]; texts: { row: number; text: string }[] };
+/**
+ * A stretch of the question (task 43 step 4): as the quarantined model reads it and as the main model
+ * wrote it. Plain words read the same; a handle reads as `row N`, `answer K` or words saying it is not
+ * shown.
+ */
+export type Piece = { shown: string; written: string; handle: boolean };
+
+/** One part of an answer once checked: the main model's own words naming it, and its row numbers from 1. */
+export type CheckedPart = { key: string; answer: string; rows: number[]; texts: { row: number; text: string }[] };
+
+/** The quarantined model's answer once checked: its parts, in order, each key once. */
+export type CheckedAnswer = { parts: CheckedPart[] };
 
 /** Why an answer was refused, as the log line names it. */
-export type RefusedAnswer = { refused: 'parse' | 'shape' | 'row_range' | 'text_blank' | 'text_length' | 'stop' };
+export type RefusedAnswer = {
+  refused:
+    | 'parse'
+    | 'shape'
+    | 'parts'
+    | 'part_missing'
+    | 'part_repeated'
+    | 'row_range'
+    | 'text_blank'
+    | 'text_length'
+    | 'stop';
+};
 
 /** The rows a call shows once re-read, and the handles that could not be. */
 export type Reread = { shown: ShownRow[]; missing: string[] };
 
-/** One question as the main model asks it (task 43 step 3): its words, and the handles it is about. */
-export type Question = { question: string; rows: string[] };
-
-/** One question ready to ask: its rows read again, and the earlier answers it passes back. */
-export type Prepared = Reread & { question: string; answers: Answer[] };
-
-/** One question answered, before its answer is kept: the answer to keep, and the rows not shown. */
-export type Asked = { kept: NewAnswer; missing: string[] };
-
-/** What one question gets back: the answer's handles, or why it got none. */
-export type AnswerSlot =
-  | { answer: string; rows: string[]; texts: { row: string; text: string }[]; missing: string[] }
-  | { error: 'over_quota' | 'turn_limit' | 'quarantined_model_failed'; message: string };
+/** One part as the main model reads it: the handles of its answer, its rows and its row texts. */
+export type PartOut = { answer: string; rows: string[]; texts: { row: string; text: string }[] };

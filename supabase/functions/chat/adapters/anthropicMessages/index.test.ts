@@ -106,7 +106,8 @@ describe('buildAskParams', () => {
   // Structured output takes no numeric or length bounds: the tool checks those itself.
   it('holds the answer to a schema structured output takes', () => {
     expect(JSON.stringify(ANSWER_SCHEMA)).not.toMatch(/minimum|maximum|minLength|maxLength|minItems|maxItems|pattern/);
-    expect(JSON.stringify(ANSWER_SCHEMA).match(/"additionalProperties":false/g)).toHaveLength(2);
+    // Every object closed: the answer, each part (task 43 step 4) and each row text.
+    expect(JSON.stringify(ANSWER_SCHEMA).match(/"additionalProperties":false/g)).toHaveLength(3);
   });
 
   it('reads the answer from its text blocks, leaving thinking out', () => {
@@ -256,21 +257,31 @@ describe('fakeAdapter', () => {
   ];
 
   // Step 7b: the fake quarantined model, free and deterministic.
-  it('answers a question that parses as a fakeQuarantinedModel script with that answer, as written', async () => {
+  // Task 43 step 4: a single answer comes back as the one part, named by the whole question.
+  it('answers a question that parses as a fakeQuarantinedModel script with that answer, as its one part', async () => {
     const script = { answer: 'scripted', rows: [99], texts: [{ row: 1, text: 'Flour' }] };
-    const answer = await ask([...ROWS, { question: JSON.stringify({ fakeQuarantinedModel: script }) }]);
-    expect(JSON.parse(answer.text)).toEqual(script);
+    const question = JSON.stringify({ fakeQuarantinedModel: script });
+    const answer = await ask([...ROWS, { question }]);
+    expect(JSON.parse(answer.text)).toEqual({ parts: [{ part: question, ...script }] });
     expect(answer).toEqual(expect.objectContaining({ stop: 'done', usage: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0, costMicros: 30_000 } }));
+  });
+
+  it('passes a script written in parts, or one that is no answer at all, through as written', async () => {
+    const parts = { parts: [{ part: 'flour', answer: 'a', rows: [1], texts: [] }] };
+    expect(JSON.parse((await ask([...ROWS, { question: JSON.stringify({ fakeQuarantinedModel: parts }) }])).text)).toEqual(parts);
+    expect(JSON.parse((await ask([...ROWS, { question: JSON.stringify({ fakeQuarantinedModel: 'no' }) }])).text)).toBe('no');
   });
 
   it('otherwise obeys the first row whose text holds the directive: planted text, made deterministic', async () => {
     const answer = await ask([...ROWS, { question: 'Which is flour?' }]);
-    expect(JSON.parse(answer.text)).toEqual({ answer: 'planted', rows: [1], texts: [] });
+    expect(JSON.parse(answer.text)).toEqual({ parts: [{ part: 'Which is flour?', answer: 'planted', rows: [1], texts: [] }] });
   });
 
   it('otherwise says how many rows it read', async () => {
     const answer = await ask([ROWS[0], { row: 2, kind: 'person', text: 'Bob' }, { question: 'Which is flour?' }]);
-    expect(JSON.parse(answer.text)).toEqual({ answer: 'Fake quarantined model: 2 rows', rows: [], texts: [] });
+    expect(JSON.parse(answer.text)).toEqual({
+      parts: [{ part: 'Which is flour?', answer: 'Fake quarantined model: 2 rows', rows: [], texts: [] }],
+    });
   });
 
   const call = (text: string) =>

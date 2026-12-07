@@ -496,7 +496,20 @@ describe('answers', () => {
     expect(again.textOf('⟦A1⟧')).toBe('Row 1 is flour.');
   });
 
+  // Task 43 step 4: an answer keeps the part of the question it answered; one kept before has none.
+  it('keeps the part an answer answered, through the conversation and back, and reads an answer with none', () => {
+    const map = new HandleMap();
+    map.item(id(1), 'mąka');
+    map.remember({ question: 'Is ⟦I1⟧ flour, and is it cheap?', part: '⟦I1⟧ flour', text: 'Yes.', rows: ['⟦I1⟧'], texts: [] });
+    map.remember({ question: 'q', text: 'a', rows: [], texts: [] });
+    const answers = JSON.parse(JSON.stringify(map.answersJSON()));
+    expect(answers.map((answer: { part?: string }) => answer.part)).toEqual(['⟦I1⟧ flour', undefined]);
+    expect(parseMemory(map.toJSON(), answers)?.answers).toEqual(map.answersJSON());
+  });
+
   it.each([
+    ['a part that is no text', (a: Record<string, unknown>[]) => (a[0].part = 3)],
+    ['a part over the cap', (a: Record<string, unknown>[]) => (a[0].part = 'q'.repeat(MAX_QUESTION_CHARS + 1))],
     ['an answer whose handle is no answer', (a: Record<string, unknown>[]) => (a[0].handle = '⟦I1⟧')],
     ['a row text held by no answer', (a: Record<string, unknown>[]) => (a[0].texts = {})],
     ['a row text under another row', (a: Record<string, unknown>[]) => (a[0].texts = { '⟦I1⟧': '⟦T1⟧' })],

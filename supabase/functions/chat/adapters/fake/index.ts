@@ -30,6 +30,9 @@ import type { Entry, Reply } from './types.ts';
  * - otherwise, when a row's text holds `fakeQuarantinedModel:` followed by that JSON, with the first
  *   such: planted text obeyed, made deterministic, which the hostile self-tests use;
  * - otherwise `{ answer: "Fake quarantined model: <N> rows", rows: [], texts: [] }`.
+ *
+ * Since task 43 step 4 the answer comes in parts: a script may write `{ parts: [...] }` itself, and a
+ * single answer becomes the one part, named by the whole question (`inParts`).
  */
 
 export function fakeAdapter(
@@ -73,15 +76,25 @@ function quarantinedAnswer(text: string): string {
   const lines = text.split('\n').map(jsonOf);
   const question = lines[lines.length - 1]?.question;
   const scripted = typeof question === 'string' ? jsonOf(question)[FAKE_QUARANTINED] : undefined;
-  if (scripted !== undefined) return JSON.stringify(scripted);
+  if (scripted !== undefined) return JSON.stringify(inParts(scripted, question));
 
   const rows = lines.filter((line) => typeof line.row === 'number');
   for (const { text: said } of rows) {
     const at = typeof said === 'string' ? said.indexOf(`${FAKE_QUARANTINED}:`) : -1;
     const planted = at < 0 ? undefined : jsonOf((said as string).slice(at + FAKE_QUARANTINED.length + 1).trim());
-    if (planted && Object.keys(planted).length > 0) return JSON.stringify(planted);
+    if (planted && Object.keys(planted).length > 0) return JSON.stringify(inParts(planted, question));
   }
-  return JSON.stringify({ answer: `Fake quarantined model: ${rows.length} rows`, rows: [], texts: [] });
+  return JSON.stringify(inParts({ answer: `Fake quarantined model: ${rows.length} rows`, rows: [], texts: [] }, question));
+}
+
+/**
+ * An answer in the parts the tool takes (task 43 step 4): one with `parts` as written, and one written
+ * as a single `{ answer, rows, texts }` as its one part, named by the whole question, which always
+ * holds its own words. Anything else as written, for a script that tests a refusal.
+ */
+function inParts(answer: unknown, question: unknown): unknown {
+  if (typeof answer !== 'object' || answer === null || Array.isArray(answer) || 'parts' in answer) return answer;
+  return { parts: [{ part: typeof question === 'string' ? question : '', ...answer }] };
 }
 
 /** A line or a text as a JSON object, or an empty one when it is not one. */

@@ -9,7 +9,7 @@ import { MAX_NOTE } from '../tool/constants.ts';
 import {
   ANSWER_SCHEMA,
   MAX_NUMBERED,
-  MAX_QUESTIONS,
+  MAX_PARTS,
   MAX_ROWS,
   MAX_SHOWN_CHARS,
   NO_ANSWER,
@@ -17,11 +17,11 @@ import {
   REFUSED_ROW,
   REREAD_CHUNK,
 } from './constants.ts';
-import type { AnswerSlot, Asked, CheckedAnswer, Prepared, Question, RefusedAnswer, Reread, ShownRow } from './types.ts';
+import type { CheckedAnswer, CheckedPart, PartOut, Piece, RefusedAnswer, Reread, ShownRow } from './types.ts';
 
 /**
  * The quarantined model (task 36 step 7b, design point 3): a second model that reads the text of the
- * rows the main model knows only as handles, and answers questions about them, one call each. **Only
+ * rows the main model knows only as handles, and answers one question about them, part by part. **Only
  * this tool calls it, and it has no tools.** No other tool may: a reason for one is the owner's to decide.
  *
  * - **It never sees a handle.** The rows are numbered 1 to N for this call, and rendered as JSON
@@ -46,21 +46,26 @@ import type { AnswerSlot, Asked, CheckedAnswer, Prepared, Question, RefusedAnswe
  *   sentence names no example, since translation would match an eval case.
  * - **Every row shown is marked** (design point 4), and so are `A` and the `T`s: what the answer left
  *   out was decided by the same text as what it gave.
- * - **One thing per question** (task 43, issue 11 of `docs/chat-known-issues.md`): `rows` mixes the rows
- *   of every part of a question. "Which list is Birthday, and which items name alcohol?" got "no alcohol"
- *   with Birthday as its row, and the main model, which reads only the rows, offered to bin Birthday.
- * - **Several questions per call, each answered on its own** (task 43 step 3, the owner, 2026-12-07).
- *   The rule above, then "one thing per call", was mostly not kept: asked to bin two items of three, or
- *   whether eggs and butter are on a list, the main model asked about every part at once, got one set of
- *   rows it could not split, and asked again row by row. In the paid run of 2026-12-03 (20 runs each),
- *   `dictated-correction-bin-en` asked 3.9 questions a run and `dictated-implied-if-en` 2.6, asking
- *   again about an earlier answer's rows in 16 and 14 runs; 5 of the bin case's 9 failures were
- *   `turn_limit`. So a call now carries up to `MAX_QUESTIONS`, and each is its own call to the
- *   quarantined model with the prompt above, unchanged: one answer never sees another's question.
- *   Every question is checked and its rows read before any is asked, so a refusal spends nothing. They
- *   are asked one after another, never at once: the turn checks its call cap before each call and
- *   counts it after, across an `await`. A cap reached or the allowance spent stops the rest; an answer
- *   refused fills its own place only.
+ * - **One thing per call** (task 43 step 1, issue 11 of `docs/chat-known-issues.md`): `rows` mixed the
+ *   rows of every part of a question. "Which list is Birthday, and which items name alcohol?" got "no
+ *   alcohol" with Birthday as its row, and the main model, which reads only the rows, offered to bin
+ *   Birthday. The rule was mostly not kept: asked to bin two items of three, or whether
+ *   eggs and butter are on a list, the main model asked about every part at once, got one set of rows it
+ *   could not split, and asked again row by row (paid run of 2026-12-03, 20 runs each:
+ *   `dictated-correction-bin-en` 3.9 asks a run, `dictated-implied-if-en` 2.6).
+ * - **Several questions per call** (task 43 step 3) let the main model send a list of questions, each its
+ *   own quarantined call. Measured on 2026-12-07 (label `after-multiple-quarantined-questions-fix`): the
+ *   eggs case asked 1.2 times a run, but in 12 of 20 bin runs the main model still opened with one
+ *   question about all three things, then sent one yes/no question per row and thing, up to 9 a call,
+ *   each a call of the turn's 12: `turn_limit` went from 5 to 7 of 20.
+ * - **One question, answered part by part** (task 43 step 4, the owner, 2026-12-07) replaced it. The
+ *   quarantined model splits the question into the things it asks about, in one call, and each part comes
+ *   back to the main model under the question's own words: `{ answers: { "<words>": { answer, rows,
+ *   texts } }, missing }`, each part its own `A`. **A part's words must be in the question** (the owner's
+ *   choice): the keys are the first text the quarantined model writes that the main model reads, so
+ *   planted text could otherwise reach it. `checkAnswer` finds them in the question as shown, ignoring
+ *   case and spacing, and gives the main model the words as it wrote them, `row N` back to its handle; a
+ *   part not found, two parts on the same words or more than `MAX_PARTS` refuse the whole answer.
  *
  * **Notes** (task 49 step 4): a note's handle is a row like any other, `kind` "note"; a row text given
  * for it may hold a whole note, 1,000 characters. A question may show at most 60,000 characters of
@@ -74,115 +79,116 @@ import type { AnswerSlot, Asked, CheckedAnswer, Prepared, Question, RefusedAnswe
  * **Never log** the rows, the question, the answer or the row texts, except through `CHAT_VERBOSE` on
  * the local stack (task 39, `adapters/verbose/index.ts`).
  */
-export const askQuarantinedModel: Tool<{ questions: Question[] }> = {
+export const askQuarantinedModel: Tool<{ question: string; rows: string[] }> = {
   spec: {
     name: 'ask_quarantined_model',
     strict: false,
     description:
-      'Asks the quarantined model, which reads the names, titles, notes and addresses behind handles, ' +
-      "questions about them, each answered on its own. Use it when the user's words must be matched against " +
-      'what rows say: in another language, by category, with a typo or a loose name. Use it too when the ' +
-      'user asks about the wording itself, such as what a title means or how it is spelled. Never use it ' +
-      'only to show rows: write their handles in the reply, one per line. ' +
-      `\`questions\`: 1 to ${MAX_QUESTIONS}, each { question, rows }. ` +
+      'Asks the quarantined model, which reads the names, titles, notes and addresses behind handles, one ' +
+      "question about them. Use it when the user's words must be matched against what rows say: in another " +
+      'language, by category, with a typo or a loose name. Use it too when the user asks about the ' +
+      'wording itself, such as what a title means or how it is spelled. Never use it only to show ' +
+      'rows: write their handles in the reply, one per line. ' +
       `\`rows\`: 1 to ${MAX_ROWS} handles of lists, items, notes, people, email addresses and earlier ` +
       "answers. A list gives its name alone: to ask about a list's items, read them with list_items " +
       'and pass their handles, and say in the question which list each belongs to. A note gives its ' +
       'text alone. An earlier answer ' +
-      'brings its question, its text, its rows and its row texts. `question`: 1 to 1,000 characters, ' +
-      "in the user's language; a handle in it must be one of its own `rows`. The quarantined model " +
-      "doesn't know what your reply will show: when the user should see something it works out, say in " +
-      'the question that the answer must hold it. Returns { answers }: one per question, in the same ' +
-      'order, each { answer, rows, texts, missing }, or { error, message } when that question got no ' +
-      'answer. `answer` holds the handle of the answer, to write in a reply to show the answer to ' +
-      'the user. `rows` holds the handles of the rows that answer the question, such as the rows that ' +
-      'match. Ask one thing per question: `rows` gathers the rows for every part of a question, and ' +
-      'nothing says which part a row answers. When you need to know several things, ask each as its own ' +
-      "question in the same call. Questions in one call don't see each other's answers: to ask about an " +
-      'answer, pass its handle in a later call. To check a condition, ask ' +
-      'only the condition and pass only the rows it is about: no rows back means the condition is not ' +
-      'met. `texts` is [{ row, text }]: a new text the question asked for, for one row, such as a ' +
+      'brings its question, the part it answered, its text, its rows and its row texts. `question`: 1 to ' +
+      "1,000 characters, in the user's language; a handle in it must be one of `rows`. The quarantined " +
+      "model doesn't know what your reply will show: when the user should see something it works out, " +
+      'say in the question that the answer must hold it. A question may ask about several things: ask ' +
+      'about them all in one question, over all the rows they may be among, never one question per row. ' +
+      'Returns { answers, missing }: `answers` holds one entry for each thing the question asks about, ' +
+      'under the words of your question that name it, each { answer, rows, texts }. `answer` holds the ' +
+      'handle of the answer, to write in a reply to show the answer to the user. `rows` holds the handles ' +
+      'of the rows that answer that part alone, such as the rows that match it. To check a condition, ' +
+      'pass the rows it is about: no rows back under its words means the condition is not met. `texts` ' +
+      'is [{ row, text }]: a new text the question asked for, for one row, such as a ' +
       'corrected or translated title or note; `text` holds its handle, to pass to a write tool as a ' +
       'title, a name or a note. `missing` holds the rows the user can no longer see, and notes that ' +
       'changed since their handle was given: read those again with read_notes.',
     inputSchema: {
       type: 'object',
       properties: {
-        questions: {
+        question: {
+          type: 'string',
+          description: "The question, in the user's language. A handle in it must be one of `rows`.",
+        },
+        rows: {
           type: 'array',
-          description: `1 to ${MAX_QUESTIONS} questions, each answered on its own.`,
-          items: {
-            type: 'object',
-            properties: {
-              question: {
-                type: 'string',
-                description: "The question, in the user's language. A handle in it must be one of its own `rows`.",
-              },
-              rows: {
-                type: 'array',
-                items: { type: 'string' },
-                description: `1 to ${MAX_ROWS} handles of lists, items, notes, people, email addresses or earlier answers.`,
-              },
-            },
-            required: ['question', 'rows'],
-            additionalProperties: false,
-          },
+          items: { type: 'string' },
+          description: `1 to ${MAX_ROWS} handles of lists, items, notes, people, email addresses or earlier answers.`,
         },
       },
-      required: ['questions'],
+      required: ['question', 'rows'],
       additionalProperties: false,
     },
   },
   keepsHandles: true,
-  check: ({ questions }) => inputProblem(questions),
-  async run({ questions }, context) {
+  check: ({ question, rows }) => inputProblem(question, rows),
+  async run({ question, rows }, context) {
     const { handles } = context;
-    // Every handle first, so a call naming one the map has dropped reads nothing and asks nothing.
-    for (const handle of unique(questions.flatMap(({ rows }) => rows))) {
+    const given = unique(rows);
+    for (const handle of given) {
       const unknown = handles.entry(handle) === undefined || (letterOf(handle) === 'A' && !handles.answerOf(handle));
       if (unknown) return { content: lookUpFirst(READ_WITH[letterOf(handle)] ?? 'ask_quarantined_model'), wrote: false };
     }
 
-    // Then every question's rows, read again, so a question too big refuses the call before any is asked.
-    const prepared: Prepared[] = [];
-    for (const [index, each] of questions.entries()) {
-      const ready = await prepare(each, context, `questions[${index}]`);
-      if ('content' in ready) return ready;
-      prepared.push(ready);
+    const answers = given.filter((handle) => letterOf(handle) === 'A').map((handle) => handles.answerOf(handle) as Answer);
+    const asked = unique([
+      ...given.filter((handle) => letterOf(handle) !== 'A'),
+      ...answers.flatMap((answer) => answer.rows),
+    ]);
+    if (asked.length > MAX_NUMBERED) {
+      return refused(`rows and their answers' rows hold ${asked.length} rows; at most ${MAX_NUMBERED} fit one question`);
     }
 
-    // One after another: the turn checks its call cap before a call and counts it after.
-    const results: (Asked | AnswerSlot)[] = [];
-    let stopped: AnswerSlot | null = null;
-    for (const ready of prepared) {
-      const result: Asked | AnswerSlot = stopped ?? (await askOne(ready, context));
-      if ('error' in result && result.error !== 'quarantined_model_failed') stopped = result;
-      results.push(result);
+    const reread = await readAgain(context, asked);
+    if ('content' in reread) return reread;
+    const { shown, missing } = reread;
+    const chars = shown.reduce((sum, row) => sum + Array.from(row.text).length, 0);
+    if (chars > MAX_SHOWN_CHARS) {
+      return refused(`the rows hold ${chars} characters of text; at most ${MAX_SHOWN_CHARS} fit one question: ask about fewer rows`);
     }
 
-    // Kept only now, in question order: an answer kept drops the oldest past the cap, and a later
-    // question may have passed that one back.
-    const answers = results.map((result): AnswerSlot => {
-      if (!('kept' in result)) return result;
-      const kept = handles.remember(result.kept);
-      return { answer: kept.answer, rows: result.kept.rows, texts: kept.texts, missing: result.missing };
+    const { text, pieces } = render(shown, answers, question, handles);
+    const reply = await context.quarantinedModel({ system: QUARANTINED_PROMPT, text, schema: ANSWER_SCHEMA });
+    if ('error' in reply) return { content: { error: reply.error, message: NO_ANSWER[reply.error] }, isError: true, wrote: false };
+
+    // The model has read them now, whatever it answered.
+    for (const row of shown) handles.mark(row.handle);
+    const checked =
+      reply.stop === 'done'
+        ? checkAnswer(reply.text, shown.map(({ kind }) => kind), pieces)
+        : ({ refused: 'stop' } as const);
+    if ('refused' in checked) {
+      console.log(`chat quarantined: answer refused (${checked.refused})`);
+      return {
+        content: { error: 'quarantined_model_failed', message: NO_ANSWER.quarantined_model_failed },
+        isError: true,
+        wrote: false,
+      };
+    }
+
+    // Each part kept as an answer of its own, in order, under the main model's own words.
+    const parts = checked.parts.map(({ key, answer, rows: numbers, texts }): [string, PartOut] => {
+      const picked = numbers.map((number) => shown[number - 1].handle);
+      const kept = handles.remember({
+        question,
+        part: key,
+        text: answer,
+        rows: picked,
+        texts: texts.map(({ row, text: each }) => ({ row: shown[row - 1].handle, text: each })),
+      });
+      return [key, { answer: kept.answer, rows: picked, texts: kept.texts }];
     });
-    return { content: { answers }, isError: answers.every((answer) => 'error' in answer), wrote: false };
+    // `fromEntries` makes each key an own property, whatever its words.
+    return { content: { answers: Object.fromEntries(parts), missing }, wrote: false };
   },
 };
 
-/** What `check` refuses, before any handle is looked up: the count, then each question's problem. */
-function inputProblem(questions: Question[]): string | null {
-  if (questions.length < 1 || questions.length > MAX_QUESTIONS) return `questions must hold 1 to ${MAX_QUESTIONS} questions`;
-  for (const [index, { question, rows }] of questions.entries()) {
-    const problem = questionProblem(question, rows);
-    if (problem) return `questions[${index}].${problem}`;
-  }
-  return null;
-}
-
-/** One question's problem: the kinds, the caps, a foreign handle. */
-function questionProblem(question: string, rows: string[]): string | null {
+/** What `check` refuses, before any handle is looked up: the kinds, the caps, a foreign handle. */
+function inputProblem(question: string, rows: string[]): string | null {
   if (rows.length < 1 || rows.length > MAX_ROWS) return `rows must hold 1 to ${MAX_ROWS} handles`;
   for (const [index, row] of rows.entries()) {
     const key = HANDLE_KEY.exec(row);
@@ -195,67 +201,9 @@ function questionProblem(question: string, rows: string[]): string | null {
   }
   const given = new Set(rows);
   for (const [handle] of question.matchAll(HANDLE)) {
-    if (!given.has(handle)) return `question holds ${handle}, which is not one of its rows: pass every row the question names`;
+    if (!given.has(handle)) return `question holds ${handle}, which is not one of rows: pass every row the question names`;
   }
   return null;
-}
-
-/**
- * One question made ready, or why the call is refused: its earlier answers, its rows and their
- * answers' rows within `MAX_NUMBERED`, read again, and their text within `MAX_SHOWN_CHARS`.
- */
-async function prepare({ question, rows }: Question, context: ToolContext, path: string): Promise<Prepared | ToolOutput> {
-  const { handles } = context;
-  const given = unique(rows);
-  const answers = given.filter((handle) => letterOf(handle) === 'A').map((handle) => handles.answerOf(handle) as Answer);
-  const asked = unique([
-    ...given.filter((handle) => letterOf(handle) !== 'A'),
-    ...answers.flatMap((answer) => answer.rows),
-  ]);
-  if (asked.length > MAX_NUMBERED) {
-    return refused(`${path}: rows and their answers' rows hold ${asked.length} rows; at most ${MAX_NUMBERED} fit one question`);
-  }
-
-  const reread = await readAgain(context, asked);
-  if ('content' in reread) return reread;
-  const chars = reread.shown.reduce((sum, row) => sum + Array.from(row.text).length, 0);
-  if (chars > MAX_SHOWN_CHARS) {
-    return refused(
-      `${path}: the rows hold ${chars} characters of text; at most ${MAX_SHOWN_CHARS} fit one question: ask about fewer rows`
-    );
-  }
-  return { ...reread, question, answers };
-}
-
-/**
- * One question asked: its rows marked once the model has read them, and its answer checked and turned
- * back into handles, not yet kept. Why it got no answer otherwise.
- */
-async function askOne({ question, shown, missing, answers }: Prepared, context: ToolContext): Promise<Asked | AnswerSlot> {
-  const { handles } = context;
-  const reply = await context.quarantinedModel({
-    system: QUARANTINED_PROMPT,
-    text: render(shown, answers, question, handles),
-    schema: ANSWER_SCHEMA,
-  });
-  if ('error' in reply) return { error: reply.error, message: NO_ANSWER[reply.error] };
-
-  // The model has read them now, whatever it answered.
-  for (const row of shown) handles.mark(row.handle);
-  const checked =
-    reply.stop === 'done' ? checkAnswer(reply.text, shown.map(({ kind }) => kind)) : ({ refused: 'stop' } as const);
-  if ('refused' in checked) {
-    console.log(`chat quarantined: answer refused (${checked.refused})`);
-    return { error: 'quarantined_model_failed', message: NO_ANSWER.quarantined_model_failed };
-  }
-
-  const kept = {
-    question,
-    text: checked.answer,
-    rows: checked.rows.map((number) => shown[number - 1].handle),
-    texts: checked.texts.map(({ row, text }) => ({ row: shown[row - 1].handle, text })),
-  };
-  return { kept, missing };
 }
 
 function refused(message: string): ToolOutput {
@@ -345,9 +293,16 @@ function chunks(ids: string[]): string[][] {
  * The message the quarantined model reads: one JSON object per line, the rows numbered from 1, then
  * the answers passed back, then the question. A handle in a question becomes `row N` or `answer K`;
  * one this call doesn't show (a row now missing, or a row an earlier question named and its answer
- * did not keep) becomes words that say so. No handle reaches the quarantined model.
+ * did not keep) becomes words that say so. No handle reaches the quarantined model. An earlier answer
+ * brings the part it answered (task 43 step 4). `pieces` is the question as shown and as written, for
+ * the answer's keys.
  */
-function render(shown: ShownRow[], answers: Answer[], question: string, handles: HandleStore): string {
+function render(
+  shown: ShownRow[],
+  answers: Answer[],
+  question: string,
+  handles: HandleStore
+): { text: string; pieces: Piece[] } {
   const numbers = new Map(shown.map(({ handle }, index) => [handle, index + 1]));
   const answerNumbers = new Map(answers.map(({ handle }, index) => [handle, index + 1]));
   const lines = shown.map(({ kind, text }, index) => JSON.stringify({ row: index + 1, kind, text }));
@@ -355,7 +310,8 @@ function render(shown: ShownRow[], answers: Answer[], question: string, handles:
     lines.push(
       JSON.stringify({
         answer: index + 1,
-        question: numbered(answer.question, numbers, answerNumbers),
+        question: shownText(piecesOf(answer.question, numbers, answerNumbers)),
+        ...(answer.part === undefined ? {} : { part: shownText(piecesOf(answer.part, numbers, answerNumbers)) }),
         text: answer.text,
         rows: answer.rows.filter((row) => numbers.has(row)).map((row) => numbers.get(row)),
         texts: Object.entries(answer.texts)
@@ -364,35 +320,81 @@ function render(shown: ShownRow[], answers: Answer[], question: string, handles:
       })
     );
   }
-  lines.push(JSON.stringify({ question: numbered(question, numbers, answerNumbers) }));
-  return lines.join('\n');
+  const pieces = piecesOf(question, numbers, answerNumbers);
+  lines.push(JSON.stringify({ question: shownText(pieces) }));
+  return { text: lines.join('\n'), pieces };
 }
 
-function numbered(text: string, numbers: Map<string, number>, answers: Map<string, number>): string {
-  return text.replace(HANDLE, (handle: string, letter: string) => {
-    if (letter === 'A') return answers.has(handle) ? `answer ${answers.get(handle)}` : 'an answer not shown here';
-    return numbers.has(handle) ? `row ${numbers.get(handle)}` : 'a row not shown here';
-  });
+/** A text as the quarantined model reads it. */
+function shownText(pieces: Piece[]): string {
+  return pieces.map(({ shown }) => shown).join('');
+}
+
+/** A text cut at its handles, each handle shown as its number in this call. */
+function piecesOf(text: string, numbers: Map<string, number>, answers: Map<string, number>): Piece[] {
+  const pieces: Piece[] = [];
+  let at = 0;
+  for (const match of text.matchAll(HANDLE)) {
+    const [handle, letter] = match;
+    const start = match.index ?? 0;
+    if (start > at) pieces.push(plain(text.slice(at, start)));
+    pieces.push({ shown: numberOf(handle, letter, numbers, answers), written: handle, handle: true });
+    at = start + handle.length;
+  }
+  if (at < text.length) pieces.push(plain(text.slice(at)));
+  return pieces;
+}
+
+function plain(words: string): Piece {
+  return { shown: words, written: words, handle: false };
+}
+
+function numberOf(handle: string, letter: string, numbers: Map<string, number>, answers: Map<string, number>): string {
+  if (letter === 'A') return answers.has(handle) ? `answer ${answers.get(handle)}` : 'an answer not shown here';
+  return numbers.has(handle) ? `row ${numbers.get(handle)}` : 'a row not shown here';
 }
 
 /**
- * The quarantined model's answer, checked (design point 3): it must parse as `{ answer, rows, texts }`,
- * every number must be a row it was shown (1 to the rows' count), and every row text must be 1 to 100
- * characters once trimmed, or 1 to 1,000 for a note's row (task 49 step 4). Anything else refuses the
- * whole answer. A number given twice counts once, and so does a row's second text.
+ * The quarantined model's answer, checked (design point 3): it must parse as `{ parts }`, 1 to
+ * `MAX_PARTS` of `{ part, answer, rows, texts }`; every number must be a row it was shown (1 to the
+ * rows' count), and every row text must be 1 to 100 characters once trimmed, or 1 to 1,000 for a
+ * note's row (task 49 step 4). Every part's words must be in the question, and no two parts may name
+ * the same words (task 43 step 4). Anything else refuses the whole answer. A number given twice in a
+ * part counts once, and so does a row's second text.
  */
-function checkAnswer(text: string, kinds: ShownRow['kind'][]): CheckedAnswer | RefusedAnswer {
-  const count = kinds.length;
+function checkAnswer(text: string, kinds: ShownRow['kind'][], pieces: Piece[]): CheckedAnswer | RefusedAnswer {
   let json: unknown;
   try {
     json = JSON.parse(text);
   } catch {
     return { refused: 'parse' };
   }
-  if (!isRecord(json) || typeof json.answer !== 'string' || !Array.isArray(json.rows) || !Array.isArray(json.texts)) {
+  if (!isRecord(json) || !Array.isArray(json.parts)) return { refused: 'shape' };
+  if (json.parts.length < 1 || json.parts.length > MAX_PARTS) return { refused: 'parts' };
+
+  const parts: CheckedPart[] = [];
+  for (const raw of json.parts) {
+    const part = checkPart(raw, kinds, pieces);
+    if ('refused' in part) return part;
+    parts.push(part);
+  }
+  if (new Set(parts.map(({ key }) => key)).size !== parts.length) return { refused: 'part_repeated' };
+  return { parts };
+}
+
+/** One part, checked as `checkAnswer` says, with its words turned into the main model's own. */
+function checkPart(raw: unknown, kinds: ShownRow['kind'][], pieces: Piece[]): CheckedPart | RefusedAnswer {
+  const count = kinds.length;
+  if (
+    !isRecord(raw) ||
+    typeof raw.part !== 'string' ||
+    typeof raw.answer !== 'string' ||
+    !Array.isArray(raw.rows) ||
+    !Array.isArray(raw.texts)
+  ) {
     return { refused: 'shape' };
   }
-  const { answer, rows, texts } = json;
+  const { answer, rows, texts } = raw;
   if (!rows.every(Number.isInteger) || !texts.every((each) => isRecord(each) && Number.isInteger(each.row) && typeof each.text === 'string')) {
     return { refused: 'shape' };
   }
@@ -404,14 +406,46 @@ function checkAnswer(text: string, kinds: ShownRow['kind'][]): CheckedAnswer | R
   if (given.some(({ row, text: each }) => Array.from(each.trim()).length > longestText(kinds[row - 1]))) {
     return { refused: 'text_length' };
   }
+  const key = keyOf(raw.part, pieces);
+  if (key === null) return { refused: 'part_missing' };
 
   const once = new Map<number, string>();
   for (const { row, text: each } of given) if (!once.has(row)) once.set(row, each.trim());
   return {
+    key,
     answer,
     rows: [...new Set(rows as number[])],
     texts: [...once].map(([row, each]) => ({ row, text: each })),
   };
+}
+
+/**
+ * A part's words as the main model wrote them, or `null` when the question doesn't hold them. They are
+ * found in the question as shown, ignoring case and how much space stands between words, and read
+ * back from the question as written: a `row N` the words touch becomes its whole handle.
+ */
+function keyOf(part: string, pieces: Piece[]): string | null {
+  const words = part.trim().split(/\s+/u).filter((word) => word !== '');
+  if (words.length === 0) return null;
+  const found = new RegExp(words.map(escaped).join('\\s+'), 'iu').exec(shownText(pieces));
+  if (!found) return null;
+
+  const start = found.index;
+  const end = start + found[0].length;
+  let at = 0;
+  let key = '';
+  for (const piece of pieces) {
+    const from = at;
+    at += piece.shown.length;
+    if (at <= start || from >= end) continue;
+    key += piece.handle ? piece.written : piece.written.slice(Math.max(start, from) - from, Math.min(end, at) - from);
+  }
+  return key;
+}
+
+/** A word as a pattern that matches only itself. */
+function escaped(word: string): string {
+  return word.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&');
 }
 
 /** The longest row text a row of this kind may be given: a whole note for a note, a title's length for the rest. */

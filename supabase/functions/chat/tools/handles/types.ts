@@ -61,18 +61,26 @@ export type Handles = { entries: Record<string, Entry>; next: Partial<Record<Let
  * One answer of the quarantined model as the conversation keeps it (task 36 step 7b, design point 6):
  * its `A` handle, the question as the main model wrote it (handles and all), the answer's text, the
  * handles of the rows it gave, and its row texts, from each row's handle to its `T` handle. The `T`
- * entries hold the texts.
+ * entries hold the texts. `part` (task 43 step 4) is the question's words for the part it answered,
+ * handles and all; an answer kept before step 4 has none.
  */
 export type Answer = {
   handle: string;
   question: string;
+  part?: string;
   text: string;
   rows: string[];
   texts: Record<string, string>;
 };
 
 /** An answer to keep: what `remember` takes, before any handle of its own. */
-export type NewAnswer = { question: string; text: string; rows: string[]; texts: { row: string; text: string }[] };
+export type NewAnswer = {
+  question: string;
+  part?: string;
+  text: string;
+  rows: string[];
+  texts: { row: string; text: string }[];
+};
 
 /** A page entry's keyset, as a paging tool takes its `after`. */
 export type Page = { stream: CursorStream; at: string; id: string };
