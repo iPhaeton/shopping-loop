@@ -81,6 +81,13 @@ export const ANSWER_SCHEMA: JsonSchema = {
 /** `rows` as the main model passes them: 1 to 200 handles (design point 3). */
 export const MAX_ROWS = 200;
 
+/**
+ * The questions one call may carry (task 43 step 3, the owner, 2026-12-07). Each is its own call to the
+ * quarantined model, and each counts toward the turn's cap (`CHAT_MAX_CALLS_PER_TURN`, 12 by default),
+ * so five leave the turn room to act on the answers. The eval's requests needed two or three.
+ */
+export const MAX_QUESTIONS = 5;
+
 /** The rows the quarantined model may be shown in one call, once the answers' rows are added. */
 export const MAX_NUMBERED = 300;
 
