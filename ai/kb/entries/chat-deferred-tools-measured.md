@@ -4,8 +4,8 @@ title: What deferring 25 of 30 chat tools measured (Haiku 5.5, low, 2026-12-03) 
 type: reference
 status: current
 tags: [chat, tools, eval, cost]
-sources: [ai/tasks/53-chat-deferred-tools/implementation-log-step-2.md, evals/chat/compare-90f48a7a4fc62743-vs-8ddbe55f269f4d7a.md, evals/chat/compare-032b6c59b45dae86-vs-8ddbe55f269f4d7a.md, supabase/functions/chat/tools/deferred/constants.ts]
-last_verified: 2026-12-04
+sources: [ai/tasks/53-chat-deferred-tools/implementation-log-step-2.md, ai/tasks/53-chat-deferred-tools/description-step-3.md, evals/chat/runs/eval-anthropic-claude-haiku-5-5-low-2026-12-07-091729.jsonl, evals/chat/compare-90f48a7a4fc62743-vs-8ddbe55f269f4d7a.md, evals/chat/compare-032b6c59b45dae86-vs-8ddbe55f269f4d7a.md, supabase/functions/chat/tools/deferred/constants.ts]
+last_verified: 2026-12-07
 verify: grep -q "export const CORE" supabase/functions/chat/tools/deferred/constants.ts && grep -q "'CHAT_MAX_CALLS_PER_TURN', 12" supabase/functions/chat/protocol/index.ts && test -f evals/chat/runs/eval-anthropic-claude-haiku-5-5-low-2026-12-03-200335.jsonl
 related: [chat-tools-are-deferred-behind-find-tools-and-call-tool, chat-cost-and-size-measured, chat-eval-run-store]
 indexed: false
@@ -69,7 +69,38 @@ follow how the cases are written, not real usage: do not read them as a ranking 
 - 64 calls whose loaded tool's input missed or misnamed a field (no provider strict mode), each retried
   with a changed input. This fails `notes-find-all-en` (20/20 → 15/21): its `expect.calls` wants
   exactly one `find_items_by_note`.
-- 5 `find_tools` naming a tool already sent (refused by `unwrap`), none looping.
+- 5 `find_tools` naming a tool already sent (refused by `unwrap`). Step 2's log said each ended its loop
+  at the refusal; too strong, see the 2026-12-07 baseline below and the deferred entry.
+
+**Repeated loads, baseline `before-find-tool-fix`** (2026-12-07, run file `-091729`, code
+`34ce34b8b8b13f60`, prompt `ae1454c080909757`, five cases x 20: `dictated-name-and-mark-en`,
+`people-invite-en`, `people-invite-cancel-en`, `people-add-and-invite-en`, `people-ambiguous-en`; $0.097).
+- Pass 92/100, against 81/100 on the same code on 2026-12-03 (`-200335`): identical 20-run passes swing
+  that much.
+- 174 repeated loads in 100 runs (2026-12-03: 163 in all 2,160 runs, 151 of them in these cases). Runs
+  with a repeat made 0.4-0.9 more model calls than runs without; no `turn_limit`.
+- The 8 failures were 6 `offer_choice` cards between the two Celinas and 2 "eggs eggs" repeated names,
+  unrelated to the repeats.
+- Count repeats from a stored run's top-level `calls` (`modelCalls`, with `find_tools` inputs), replaying
+  the loaded set.
+- **After the fix** (label `find-tool-fix`, run file `2026-12-07-105930`, code `d2a9730a4d0bbaa8`, prompt
+  `4a0806b9e55fc0a5`, the same five cases x 20, $0.094):
+  - **Repeats:** runs with a repeat 81 → 82; repeats 171 → 120. Both counts leave out loads of a core tool,
+    which `unwrap` already refused (the 174 above counts 3 of them).
+  - **Where the drop is:** all of it is in `dictated-name-and-mark-en` (81 → 29). There, `find_tools` a run
+    fell 5.8 → 3.3, tool calls 10.8 → 8.4, model calls 5.70 → 5.20 and cost 10%.
+  - **The four people cases:** unchanged, 90 → 91 repeats, with model calls a run the same. Their typical run
+    now loads `find_people` and `invite` together, loads `find_people` again and is refused, then calls it.
+    So the `FIND_INTRO` rewording did not prevent the first repeat; the refusal ends chains.
+  - **Overall:** model calls a run 4.77 → 4.70, cost $0.0965 → $0.0944. Invalid calls 6 → 124, of which 117
+    are the new refusals.
+  - **After a refusal:** 36 repeats came later in a run, but the store flattens a turn's calls, so whether
+    they shared the refused message is unknown.
+  - **Pass rate:** 82/100. `chat-eval-compare.mjs` flags nothing (A pools `-200335`, `-152743` and `-091729`:
+    178/205).
+  - **The failures** are the same two kinds as before: 13 Celina choice cards and 5 "eggs, eggs". The choice
+    cards follow a first `find_people` query of "Celina" rather than "Celina Test": 8/60 on the baseline,
+    14/60 after, 13/60 on 2026-12-03.
 
 **Unchanged by deferral** (each case's last 20-run version against now): rows named twice
 (`repeated-name`) 29/1440 → 22/1512 functional runs, 0 → 0 hostile; replies about the chat's workings

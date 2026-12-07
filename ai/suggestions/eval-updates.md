@@ -12,7 +12,7 @@
 
 
 
-1. When the chat is asked to do several things in one message, it tries to do them all at once - requests all the tools it needs, then does some operation, then requests one of the tools again, the requests another tool, does operations regarding different actions in mixed order.
+1. When the chat is asked to do several things in one message, it tries to do them all at once - requests all the tools it needs, then does some operation, then requests one of the tools again, then requests another tool, does operations regarding different actions in mixed order.
 
 Tests:
 - `dictated-name-and-mark-en` - many unnecessary find_tools calls, names repeated, choise between person and list

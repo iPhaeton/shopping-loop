@@ -4,8 +4,8 @@ title: The AI chat sends 7 tool specs, not 32 — 25 tools are deferred behind f
 type: decision
 status: current
 tags: [chat, tools, edge-functions, cost, prompt-version]
-sources: [ai/tasks/53-chat-deferred-tools/description-step-1.md, ai/tasks/53-chat-deferred-tools/description-step-2.md, ai/tasks/53-chat-deferred-tools/implementation-log-step-1.md, supabase/functions/chat/tools/index.ts, supabase/functions/chat/tools/deferred/constants.ts, supabase/functions/chat/loop/Turn.ts, supabase/functions/chat/protocol/index.ts]
-last_verified: 2026-12-04
+sources: [ai/tasks/53-chat-deferred-tools/description-step-1.md, ai/tasks/53-chat-deferred-tools/description-step-2.md, ai/tasks/53-chat-deferred-tools/description-step-3.md, ai/tasks/53-chat-deferred-tools/implementation-log-step-1.md, supabase/functions/chat/tools/index.ts, supabase/functions/chat/tools/deferred/constants.ts, supabase/functions/chat/loop/Turn.ts, supabase/functions/chat/protocol/index.ts]
+last_verified: 2026-12-07
 verify: grep -q "export const CORE" supabase/functions/chat/tools/deferred/constants.ts && grep -q 'everyToolSpec' supabase/functions/chat/index.ts && grep -q 'loadedBefore' supabase/functions/chat/loop/Turn.ts && grep -q 'deferred' supabase/functions/chat/protocol/index.ts
 related: [chat-runs-as-the-caller-conversation-on-the-device, chat-eval-is-the-owners-paid-run, chat-confirmation-cards-name-only-what-was-read, anthropic-is-the-chats-processor, chat-deferred-tools-measured]
 indexed: false
@@ -17,13 +17,34 @@ returns 7 specs: the five core tools `list_lists`, `list_items`, `add_items`, `a
 then `find_tools` and `call_tool`. The other 25 are deferred: the model loads one with
 `find_tools({names})` (result `{tools:[{name, description, inputSchema}]}`, or `{name,
 status:'already_loaded'}`) and calls it with `call_tool({name, input})`. `tools` went from 30,811 to
-11,335 characters (prompt `ae1454c080909757`, after step 2's two wording fixes). The loop unwraps a `call_tool` into the real call, same id, first thing in
+11,418 characters (prompt `4a0806b9e55fc0a5`, after step 2's two wording fixes and step 3's `FIND_INTRO` rewording; 11,335 and `ae1454c080909757` before it). The loop unwraps a `call_tool` into the real call, same id, first thing in
 `Turn.runCalls`, so statuses, cards, `PendingCall` and device `action` events all name the real tool;
 the result answers the `call_tool` call by its id. A direct call of a deferred tool is `unknown_tool`;
 `call_tool` naming one not loaded is `not_loaded` (invalid). A `find_tools` naming a tool already sent
 (a core tool, `find_tools`, `call_tool`) is refused in `unwrap`, before the schema check, with "X is
 already in your tool list: call it directly" (owner, 2026-12-03): the schema's enum refusal lists only
 the 25 deferred names, and in the first paid run Haiku asked for `list_items` four times over on it.
+That refusal does not stop every loop: on 2026-12-07 one `dictated-name-and-mark-en` run still asked for
+`list_items` four times in a row, and two runs once each (the run store flattens a turn's calls, so
+whether the four shared one message, sent before any refusal was read, is unknown). Afterwards the
+model called `list_items` directly but kept repeating other loads (`list_members` x3, `find_people`,
+`invite`): a refusal naming one tool does not teach the general rule.
+
+**`unwrap` also refuses a `find_tools` whose non-empty `names` are all already in `loaded`** (the set as
+the message found it; owner, 2026-12-07). Same code `invalid_input`, after the sent-tool refusal and
+before the schema check, message "X is already loaded: its definition is in an earlier find_tools
+result. Every tool you loaded stays loaded for the whole conversation, so call it with call_tool now and
+never load a tool twice." It names every name given, each once, joined with `, `, and turns plural for
+several ("X, Y are already loaded: their definitions are …, so call them …"). A call that also names an unloaded or unknown tool
+still runs, and `load()` answers `already_loaded` for the loaded names; an empty list reaches
+`find_tools`' own check. Why: Haiku 5.5 at low effort loads every tool a request needs in one
+`find_tools`, then loads each again, one name at a time, before using it, as if a load lasted one
+message. In the 2026-12-07 baseline 81 of 100 runs repeated a load (174 repeats, each a single loaded
+name), and in 30 runs `already_loaded` did not stop it: the model asked again, up to 5 times. Tests:
+`tools/index.test.ts` (unwrap) and `loop/index.test.ts` ("refuses a load of only tools loaded earlier,
+and still runs the call beside it"). `FIND_INTRO` now says "A tool's definition never changes: once
+loaded, it stays valid for the whole conversation, so call it with call_tool whenever you need it and
+never load it again." Measured effect: see [chat-deferred-tools-measured](chat-deferred-tools-measured.md).
 
 **`everyToolSpec()` (32 specs), not `toolSpecs()`, feeds `promptVersion()`** in `chat/index.ts`, so
 editing a deferred tool's description still ends open conversations (`conversation_outdated`).

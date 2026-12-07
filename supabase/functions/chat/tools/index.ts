@@ -122,7 +122,8 @@ export function deferredNames(): string[] {
  * A call as the tool it names (task 53), first thing for each call of a message (`Turn.runCalls`), so
  * its `status` names the real tool. A `call_tool` call becomes a call of the tool it names, with the
  * **same id**, so its result answers the `call_tool` call; anything else passes as it is, except a
- * direct call of a deferred tool and a `find_tools` call naming a tool already in `tools`. `loaded` is the conversation's loaded set as the message found it:
+ * direct call of a deferred tool, a `find_tools` call naming a tool already in `tools`, and one naming
+ * only tools already loaded. `loaded` is the conversation's loaded set as the message found it:
  * a `find_tools` earlier in the same message loads nothing for it, since the model wrote the call
  * without the definition. Every refusal is `invalid`.
  *
@@ -136,6 +137,8 @@ export function deferredNames(): string[] {
  * | `call_tool` naming a loaded deferred tool | that call |
  * | a direct call naming a deferred tool | `unknown_tool` |
  * | `find_tools` naming a tool in `tools` (a core tool, `find_tools`, `call_tool`) | `invalid_input` |
+ * | `find_tools` naming only tools in `loaded` | `invalid_input` |
+ * | `find_tools` naming a tool in `loaded` and one not loaded | that call: it answers `already_loaded` for the first |
  *
  * A refused `call_tool` names the tool it asked for, or `call_tool` when no name can be read. The
  * direct-call refusal lives here, never in `resolve`: a confirmed call is resolved again by its real
@@ -147,10 +150,28 @@ export function unwrap(call: ToolCall, loaded: readonly string[]): Unwrapped {
     // (task 53 step 2) the model asked for `list_items` four times over on that answer.
     const names = (call.input as { names?: unknown } | null)?.names;
     const sent = Array.isArray(names) ? names.find((name) => typeof name === 'string' && sentNames.includes(name)) : undefined;
-    if (sent === undefined) return { ok: true, call };
+    if (sent !== undefined) {
+      return refused(call, {
+        error: 'invalid_input',
+        message: `${sent} is already in your tool list: call it directly. find_tools loads only the tools listed in its description.`,
+      });
+    }
+    // Owner, 2026-12-07 (task 53 step 3): in 100 runs of five cases that load two or three tools, 81
+    // loaded a tool again, one name at a time, 174 times; in 30 the `already_loaded` answer did not stop
+    // it. A call that also loads a new tool runs, and answers `already_loaded` for the rest.
+    const again =
+      Array.isArray(names) && names.length > 0 && names.every((name) => typeof name === 'string' && loaded.includes(name));
+    if (!again) return { ok: true, call };
+    // Every name the call gave, each once: the model asked for all of them.
+    const named = [...new Set(names as string[])];
+    const one = named.length === 1;
     return refused(call, {
       error: 'invalid_input',
-      message: `${sent} is already in your tool list: call it directly. find_tools loads only the tools listed in its description.`,
+      message:
+        `${named.join(', ')} ${one ? 'is' : 'are'} already loaded: ` +
+        `${one ? 'its definition is in an earlier find_tools result' : 'their definitions are in earlier find_tools results'}. ` +
+        `Every tool you loaded stays loaded for the whole conversation, so call ${one ? 'it' : 'them'} with call_tool now ` +
+        'and never load a tool twice.',
     });
   }
   if (call.name !== CALL_TOOL) {

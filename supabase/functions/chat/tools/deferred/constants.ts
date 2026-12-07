@@ -20,12 +20,16 @@ export const CORE: readonly string[] = ['list_lists', 'list_items', 'add_items',
  * `find_tools`' description before its catalogue, which `findTools` generates from the registry. The
  * same-message rule is spelled out (owner, 2026-12-03, task 53 step 2): in the first paid run 9 of the
  * 56 runs that loaded a tool called it in the same message as its `find_tools`, and each paid a retry.
+ * The never-changes sentence (owner, 2026-12-07, task 53 step 3) replaced "Call it in your next
+ * message; it stays loaded …": in 100 runs of five cases that load two or three tools, 81 loaded a tool
+ * again, one name at a time, 174 times, as if a load lasted one message. `unwrap` refuses a repeat.
  */
 export const FIND_INTRO =
   "Loads tools that are not in your tool list, by name, and returns each one's description and input schema. " +
   'Wait for this result before you call a tool it loads: a call_tool in the same message as the find_tools ' +
-  'that loads its tool is refused. Call it in your next message; it stays loaded for the rest of the ' +
-  'conversation. `names` may name several. The tools:';
+  "that loads its tool is refused. A tool's definition never changes: once loaded, it stays valid for the " +
+  'whole conversation, so call it with call_tool whenever you need it and never load it again. ' +
+  '`names` may name several. The tools:';
 
 /**
  * `call_tool`: a spec only. No tool runs under this name: the loop unwraps each call into the tool it

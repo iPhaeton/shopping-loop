@@ -1474,4 +1474,29 @@ describe('deferred tools', () => {
     });
     expect(second.done?.conversation.loaded).toEqual(['set_theme', 'set_sort']);
   });
+
+  it('refuses a load of only tools loaded earlier, and still runs the call beside it', async () => {
+    const one = scripted([{ stop: 'tools', calls: [load('c1', 'set_theme')] }, { stop: 'done', text: 'Loaded.' }]);
+    const db = database();
+    const first = await turn({ adapter: one.adapter, ...db, conversation: conversationOf({ transcript: [], handles: HANDLES }) });
+
+    const two = scripted([
+      { stop: 'tools', calls: [load('c2', 'set_theme'), via('c3', 'set_theme', { theme: 'day' })] },
+      { stop: 'done', text: 'Day.' },
+    ]);
+    const second = await turn({ adapter: two.adapter, ...db, conversation: first.done!.conversation, text: 'day theme' });
+
+    expect(statuses(second.events)).toEqual([{ tool: 'find_tools', invalid: true }, { tool: 'set_theme' }]);
+    expect(resultsOf(two.seen[1])[0]).toEqual({
+      callId: 'c2',
+      content: {
+        error: 'invalid_input',
+        message:
+          'set_theme is already loaded: its definition is in an earlier find_tools result. Every tool you loaded ' +
+          'stays loaded for the whole conversation, so call it with call_tool now and never load a tool twice.',
+      },
+      isError: true,
+    });
+    expect(second.done?.conversation.loaded).toEqual(['set_theme']);
+  });
 });

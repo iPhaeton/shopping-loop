@@ -334,6 +334,34 @@ describe('unwrap', () => {
     }
   });
 
+  it('refuses a find_tools naming only tools already loaded, naming each once', () => {
+    const one =
+      'invite is already loaded: its definition is in an earlier find_tools result. Every tool you loaded stays ' +
+      'loaded for the whole conversation, so call it with call_tool now and never load a tool twice.';
+    const two =
+      'rename_list, invite are already loaded: their definitions are in earlier find_tools results. Every tool you ' +
+      'loaded stays loaded for the whole conversation, so call them with call_tool now and never load a tool twice.';
+    for (const [names, message] of [
+      [['invite'], one],
+      [['invite', 'invite'], one],
+      [['rename_list', 'invite', 'rename_list'], two],
+    ] as const) {
+      expect(refusal(unwrap(call('find_tools', { names }), ['invite', 'rename_list']))).toEqual({
+        name: 'find_tools',
+        id: 'c1',
+        error: 'invalid_input',
+        message,
+      });
+    }
+  });
+
+  // An empty list is find_tools' own check's to refuse.
+  it('passes a find_tools that also names a tool not loaded yet or an unknown one, and an empty one', () => {
+    for (const names of [['invite', 'rename_list'], ['rename_list', 'invite'], ['invite', 'delete_account'], []]) {
+      expect(unwrap(call('find_tools', { names }), ['invite'])).toEqual({ ok: true, call: call('find_tools', { names }) });
+    }
+  });
+
   it('passes a find_tools naming only deferred or unknown tools, for the schema check to judge', () => {
     for (const names of [['invite', 'rename_list'], ['delete_account'], [], 'list_items']) {
       expect(unwrap(call('find_tools', { names }), [])).toEqual({ ok: true, call: call('find_tools', { names }) });
