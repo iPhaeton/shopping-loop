@@ -9,12 +9,15 @@ import {
   buildAskParams,
   buildParams,
   stopOf,
+  thinkingOf,
   usageOf,
   validateTranscript,
 } from './anthropicMessages/index.ts';
+import type { Block } from './anthropicMessages/types.ts';
 import { Aborted } from './Aborted.ts';
 import { ModelFailure } from './ModelFailure.ts';
 import type { ModelAdapter } from './types.ts';
+import { verboseOn } from './verbose/index.ts';
 
 /**
  * Claude on Anthropic's own API (D1): the SDK half of the adapter. What it sends and what it makes
@@ -38,7 +41,9 @@ export function anthropicAdapter(settings: Settings): ModelAdapter {
     validateTranscript,
     async call({ system, tools, transcript, add, onText, signal }) {
       const messages = appendAdd(transcript, add);
-      const params = buildParams({ model: settings.model, effort: settings.effort, system, tools, messages });
+      // The verbose log prints the model's thinking, so only then does the request ask to see it.
+      const showThinking = verboseOn(settings);
+      const params = buildParams({ model: settings.model, effort: settings.effort, system, tools, messages, showThinking });
 
       let message: Anthropic.Message;
       try {
@@ -54,10 +59,12 @@ export function anthropicAdapter(settings: Settings): ModelAdapter {
       const { stop, known } = stopOf(message.stop_reason);
       if (!known) console.log(`chat anthropic: stop_reason ${message.stop_reason} read as done`);
       const usage = usageOf(message.usage);
+      const content = message.content as unknown as Block[];
       return {
-        ...afterAnswer(messages, message.content as unknown as { type: string }[], stop),
+        ...afterAnswer(messages, content, stop),
         stop,
         usage: { ...usage, costMicros: costMicros(price, usage) },
+        ...(showThinking ? { thinking: thinkingOf(content) } : {}),
       };
     },
     // The quarantined model (task 36 step 7b): streamed for the timeout's sake, but nothing is sent on.

@@ -35,8 +35,12 @@ export type CallUsage = {
   costMicros: number;
 };
 
-/** What one model call gives back (`call`): the grown transcript, its tool calls, why it stopped, and its cost. */
-export type CallAnswer = { transcript: unknown[]; calls: ToolCall[]; stop: Stop; usage: CallUsage };
+/**
+ * What one model call gives back (`call`): the grown transcript, its tool calls, why it stopped, and its
+ * cost. `thinking` is the model's thinking as text, where the adapter has it: the Anthropic adapter's
+ * summaries while the verbose log is on (task 53 step 5), for that log alone.
+ */
+export type CallAnswer = { transcript: unknown[]; calls: ToolCall[]; stop: Stop; usage: CallUsage; thinking?: string[] };
 
 export interface ModelAdapter {
   /** `${provider}:${model}`: what a conversation is bound to. */

@@ -1,7 +1,7 @@
 import type { Usage } from '../../usage/types.ts';
 import type { JsonSchema } from '../../tools/schema/types.ts';
 import type { Add, Stop, ToolCall, ToolSpec } from '../types.ts';
-import { ASK_MAX_TOKENS, MAX_TOKENS } from './constants.ts';
+import { ASK_MAX_TOKENS, MAX_TOKENS, SUMMARIZED_THINKING } from './constants.ts';
 import type { Block } from './types.ts';
 
 /**
@@ -17,7 +17,9 @@ import type { Block } from './types.ts';
 
 /**
  * One request. Adaptive thinking is the default with no `thinking` field, and `effort` (`low` by
- * default) skips it on most simple requests. `tool_choice` stays `auto`, since forcing a tool is a
+ * default) skips it on most simple requests. `showThinking` (the verbose log, local only: task 53
+ * step 5) adds `SUMMARIZED_THINKING`, so the log can print what the model thought; without it the
+ * request's bytes are as they were. `tool_choice` stays `auto`, since forcing a tool is a
  * 400 on Sonnet 5.5. A tool is `strict` when its spec says so — the database writes, since the API
  * takes at most 20 strict tools (`ToolSpec`) — and none streams its input eagerly: inputs are small,
  * and eager streaming would give up `strict`'s guarantee.
@@ -34,12 +36,14 @@ export function buildParams(args: {
   system: string;
   tools: ToolSpec[];
   messages: unknown[];
+  showThinking?: boolean;
 }) {
   return {
     model: args.model,
     max_tokens: MAX_TOKENS,
     system: [{ type: 'text', text: args.system, cache_control: { type: 'ephemeral' } }],
     cache_control: { type: 'ephemeral' },
+    ...(args.showThinking ? { thinking: SUMMARIZED_THINKING } : {}),
     output_config: { effort: args.effort },
     tools: args.tools.map((tool) => ({
       name: tool.name,
@@ -66,6 +70,16 @@ export function buildAskParams(args: { model: string; effort: string; system: st
     output_config: { effort: args.effort, format: { type: 'json_schema', schema: args.schema } },
     messages: [{ role: 'user', content: args.text }],
   };
+}
+
+/**
+ * The text of an answer's thinking blocks, in order, empty ones left out: Haiku 5.5 fills them only
+ * when the request asked for `SUMMARIZED_THINKING` (task 53 step 5).
+ */
+export function thinkingOf(content: Block[]): string[] {
+  return content.flatMap((block) =>
+    block.type === 'thinking' && typeof block.thinking === 'string' && block.thinking !== '' ? [block.thinking] : []
+  );
 }
 
 /** The answer's text: its text blocks joined, thinking left out. */

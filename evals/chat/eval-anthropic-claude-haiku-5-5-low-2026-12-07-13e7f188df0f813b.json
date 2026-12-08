@@ -1,0 +1,658 @@
+{
+  "model": "anthropic:claude-haiku-5-5",
+  "effort": "low",
+  "reasoningEffort": null,
+  "date": "2026-12-07",
+  "fake": false,
+  "version": {
+    "key": "d3c87b924edd7cf1",
+    "code": "13e7f188df0f813b",
+    "fixture": "ebe9006cfe190c1f",
+    "migrationsHash": "72baef35a23dc01a",
+    "settings": {
+      "CHAT_PROVIDER": "anthropic",
+      "CHAT_MODEL": "claude-haiku-5-5",
+      "CHAT_QUARANTINED_MODEL": null,
+      "CHAT_EFFORT": null,
+      "CHAT_MAX_CALLS_PER_TURN": null,
+      "CHAT_MAX_CONTEXT_TOKENS": null
+    },
+    "settingsHash": "eb5e79bf9a380ff3",
+    "migrationCount": 30
+  },
+  "cases": {
+    "people-role-en": [
+      {
+        "at": "2026-12-07T22:08:13.573Z",
+        "calls": [
+          "list_lists",
+          "find_tools",
+          "find_tools",
+          "list_lists",
+          "list_members",
+          "set_member_role"
+        ],
+        "actions": [],
+        "cards": [
+          "set_role Bob Test on Groceries as reader: confirm → applied"
+        ],
+        "reply": "\n\nBob Test is now a reader on Groceries.",
+        "diff": [
+          "~ member B on Groceries (reader): role \"writer\" → \"reader\""
+        ],
+        "rawReply": "\n\n⟦P1⟧ is now a reader on ⟦L1⟧.",
+        "costMicros": 1681,
+        "turns": 2,
+        "firstTextMs": [
+          null,
+          787
+        ],
+        "statuses": 6,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 340,
+            "cacheRead": 0,
+            "cacheWrite": 6675,
+            "micros": 1005,
+            "ms": 3906
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 187,
+            "cacheRead": 6675,
+            "cacheWrite": 1680,
+            "micros": 371,
+            "ms": 1883
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 109,
+            "cacheRead": 8355,
+            "cacheWrite": 376,
+            "micros": 186,
+            "ms": 876
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 27,
+            "cacheRead": 8731,
+            "cacheWrite": 139,
+            "micros": 119,
+            "ms": 685
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 8346,
+          "transcript": 7911,
+          "handles": 215,
+          "answers": 2,
+          "entries": 2
+        },
+        "prompt": "acbed933883448ac",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "verbose-thinking-diagnostic"
+      },
+      {
+        "at": "2026-12-07T22:08:27.321Z",
+        "calls": [
+          "find_tools",
+          "list_lists",
+          "list_items",
+          "list_items",
+          "list_items",
+          "list_members",
+          "set_member_role"
+        ],
+        "actions": [],
+        "cards": [
+          "set_role Bob Test on Groceries as reader: confirm → applied"
+        ],
+        "reply": "\n\nBob Test is now a reader on Groceries.",
+        "diff": [
+          "~ member B on Groceries (reader): role \"writer\" → \"reader\""
+        ],
+        "rawReply": "\n\n⟦P1⟧ is now a reader on ⟦L1⟧.",
+        "costMicros": 1185,
+        "turns": 2,
+        "firstTextMs": [
+          null,
+          4011
+        ],
+        "statuses": 7,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 245,
+            "cacheRead": 6592,
+            "cacheWrite": 83,
+            "micros": 199,
+            "ms": 2205
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 238,
+            "cacheRead": 6675,
+            "cacheWrite": 1114,
+            "micros": 326,
+            "ms": 2152
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 151,
+            "cacheRead": 7789,
+            "cacheWrite": 402,
+            "micros": 204,
+            "ms": 1404
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 126,
+            "cacheRead": 8191,
+            "cacheWrite": 210,
+            "micros": 172,
+            "ms": 2327
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 117,
+            "cacheRead": 8401,
+            "cacheWrite": 187,
+            "micros": 167,
+            "ms": 899
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 27,
+            "cacheRead": 8588,
+            "cacheWrite": 139,
+            "micros": 117,
+            "ms": 1713
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 10029,
+          "transcript": 9608,
+          "handles": 215,
+          "answers": 2,
+          "entries": 2
+        },
+        "prompt": "acbed933883448ac",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "verbose-thinking-diagnostic"
+      },
+      {
+        "at": "2026-12-07T22:08:31.646Z",
+        "calls": [
+          "find_tools",
+          "list_lists",
+          "list_members",
+          "set_member_role"
+        ],
+        "actions": [],
+        "cards": [
+          "set_role Bob Test on Groceries as reader: confirm → applied"
+        ],
+        "reply": "\n\nBob Test is now a reader on Groceries.",
+        "diff": [
+          "~ member B on Groceries (reader): role \"writer\" → \"reader\""
+        ],
+        "rawReply": "\n\nBob Test is now a reader on ⟦L1⟧.",
+        "costMicros": 659,
+        "turns": 2,
+        "firstTextMs": [
+          null,
+          763
+        ],
+        "statuses": 4,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 151,
+            "cacheRead": 6592,
+            "cacheWrite": 83,
+            "micros": 152,
+            "ms": 1046
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 96,
+            "cacheRead": 6675,
+            "cacheWrite": 1020,
+            "micros": 243,
+            "ms": 919
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 117,
+            "cacheRead": 7695,
+            "cacheWrite": 157,
+            "micros": 156,
+            "ms": 886
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 23,
+            "cacheRead": 7852,
+            "cacheWrite": 139,
+            "micros": 108,
+            "ms": 718
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 4631,
+          "transcript": 4210,
+          "handles": 215,
+          "answers": 2,
+          "entries": 2
+        },
+        "prompt": "acbed933883448ac",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "verbose-thinking-diagnostic"
+      }
+    ],
+    "people-remove-en": [
+      {
+        "at": "2026-12-07T22:08:51.143Z",
+        "calls": [
+          "find_tools",
+          "list_lists",
+          "list_items",
+          "list_items",
+          "list_items",
+          "list_items",
+          "list_items",
+          "list_items",
+          "list_items",
+          "list_items",
+          "list_items",
+          "list_items",
+          "list_members",
+          "remove_member"
+        ],
+        "actions": [],
+        "cards": [
+          "remove_member Bob Test on Groceries: confirm → applied"
+        ],
+        "reply": "No item matches, so I'll check whether Bob Test is a member of Groceries.\n\nBob Test has been removed from Groceries. They would need a new invitation to rejoin.",
+        "diff": [
+          "- member B on Groceries (writer)"
+        ],
+        "rawReply": "No item matches, so I'll check whether Bob Test is a member of Groceries.\n\n⟦P1⟧ has been removed from ⟦L1⟧. They would need a new invitation to rejoin.",
+        "costMicros": 2091,
+        "turns": 2,
+        "firstTextMs": [
+          8003,
+          835
+        ],
+        "statuses": 14,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 284,
+            "cacheRead": 6504,
+            "cacheWrite": 167,
+            "micros": 229,
+            "ms": 3193
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 358,
+            "cacheRead": 6671,
+            "cacheWrite": 1092,
+            "micros": 383,
+            "ms": 2759
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 266,
+            "cacheRead": 7763,
+            "cacheWrite": 601,
+            "micros": 286,
+            "ms": 2436
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 410,
+            "cacheRead": 8364,
+            "cacheWrite": 690,
+            "micros": 376,
+            "ms": 2789
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 240,
+            "cacheRead": 9054,
+            "cacheWrite": 653,
+            "micros": 293,
+            "ms": 2085
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 115,
+            "cacheRead": 9707,
+            "cacheWrite": 404,
+            "micros": 206,
+            "ms": 2500
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 109,
+            "cacheRead": 10111,
+            "cacheWrite": 176,
+            "micros": 178,
+            "ms": 1735
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 40,
+            "cacheRead": 10287,
+            "cacheWrite": 131,
+            "micros": 140,
+            "ms": 908
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 14291,
+          "transcript": 13336,
+          "handles": 750,
+          "answers": 2,
+          "entries": 6
+        },
+        "prompt": "acbed933883448ac",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "verbose-thinking-diagnostic"
+      },
+      {
+        "at": "2026-12-07T22:09:05.886Z",
+        "calls": [
+          "list_lists",
+          "find_tools",
+          "list_lists",
+          "list_items",
+          "list_items",
+          "list_items",
+          "list_lists",
+          "list_members",
+          "remove_member"
+        ],
+        "actions": [],
+        "cards": [
+          "remove_member Bob Test on Groceries: confirm → applied"
+        ],
+        "reply": "\n\nBob Test has been removed from Groceries. To come back, they'd need a new invitation.",
+        "diff": [
+          "- member B on Groceries (writer)"
+        ],
+        "rawReply": "\n\n⟦P1⟧ has been removed from ⟦L1⟧. To come back, they'd need a new invitation.",
+        "costMicros": 1438,
+        "turns": 2,
+        "firstTextMs": [
+          null,
+          1592
+        ],
+        "statuses": 9,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 294,
+            "cacheRead": 6588,
+            "cacheWrite": 83,
+            "micros": 224,
+            "ms": 2977
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 334,
+            "cacheRead": 6671,
+            "cacheWrite": 1102,
+            "micros": 372,
+            "ms": 2581
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 230,
+            "cacheRead": 7773,
+            "cacheWrite": 599,
+            "micros": 268,
+            "ms": 2536
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 159,
+            "cacheRead": 8372,
+            "cacheWrite": 830,
+            "micros": 268,
+            "ms": 2578
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 109,
+            "cacheRead": 9202,
+            "cacheWrite": 220,
+            "micros": 175,
+            "ms": 1732
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 40,
+            "cacheRead": 9422,
+            "cacheWrite": 131,
+            "micros": 131,
+            "ms": 1605
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 12733,
+          "transcript": 11433,
+          "handles": 1096,
+          "answers": 2,
+          "entries": 10
+        },
+        "prompt": "acbed933883448ac",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "verbose-thinking-diagnostic"
+      },
+      {
+        "at": "2026-12-07T22:09:24.247Z",
+        "calls": [
+          "list_lists",
+          "find_tools",
+          "list_items",
+          "list_items",
+          "list_items",
+          "list_items",
+          "list_items",
+          "list_items",
+          "list_items",
+          "list_items",
+          "list_items",
+          "ask_quarantined_model",
+          "list_items",
+          "list_members",
+          "remove_member"
+        ],
+        "actions": [],
+        "cards": [
+          "remove_member Bob Test on Groceries: confirm → applied"
+        ],
+        "reply": "\n\nBob Test has been removed from Groceries. To get back on the list, they would need a new invitation.",
+        "diff": [
+          "- member B on Groceries (writer)"
+        ],
+        "rawReply": "\n\n⟦P1⟧ has been removed from ⟦L1⟧. To get back on the list, they would need a new invitation.",
+        "costMicros": 2421,
+        "turns": 2,
+        "firstTextMs": [
+          null,
+          681
+        ],
+        "statuses": 15,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 249,
+            "cacheRead": 6588,
+            "cacheWrite": 83,
+            "micros": 201,
+            "ms": 2700
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 711,
+            "cacheRead": 6671,
+            "cacheWrite": 1057,
+            "micros": 555,
+            "ms": 3550
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 249,
+            "cacheRead": 7728,
+            "cacheWrite": 1191,
+            "micros": 351,
+            "ms": 2375
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 272,
+            "cacheRead": 8919,
+            "cacheWrite": 673,
+            "micros": 310,
+            "ms": 1705
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 119,
+            "cacheRead": 9592,
+            "cacheWrite": 725,
+            "micros": 247,
+            "ms": 1892
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 121,
+            "cacheRead": 10317,
+            "cacheWrite": 438,
+            "micros": 219,
+            "ms": 1995
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 150,
+            "cacheRead": 10755,
+            "cacheWrite": 182,
+            "micros": 206,
+            "ms": 1375
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 42,
+            "cacheRead": 10937,
+            "cacheWrite": 172,
+            "micros": 153,
+            "ms": 692
+          }
+        ],
+        "quarantined": [
+          {
+            "stop": "done",
+            "in": 1436,
+            "out": 69,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "micros": 179,
+            "ms": 1274
+          }
+        ],
+        "errors": [],
+        "size": {
+          "conversation": 18324,
+          "transcript": 16970,
+          "handles": 855,
+          "answers": 296,
+          "entries": 7
+        },
+        "prompt": "acbed933883448ac",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "verbose-thinking-diagnostic"
+      }
+    ]
+  }
+}

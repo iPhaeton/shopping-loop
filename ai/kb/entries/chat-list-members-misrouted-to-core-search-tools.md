@@ -4,8 +4,8 @@ title: After loading the deferred list_members, Haiku 5.5 often searches items o
 type: gotcha
 status: current
 tags: [chat, tools, eval, deferred-tools]
-sources: [ai/tasks/53-chat-deferred-tools/description-step-4.md, ai/tasks/53-chat-deferred-tools/implementation-log-step-4.md, evals/chat/runs/eval-anthropic-claude-haiku-5-5-low-2026-11-27-142916.jsonl, evals/chat/runs/eval-anthropic-claude-haiku-5-5-low-2026-12-03-200335.jsonl, evals/chat/runs/eval-anthropic-claude-haiku-5-5-low-2026-12-07-215029.jsonl, evals/chat/compare-8ddbe55f269f4d7a-vs-4786cb3d774b7765.md]
-last_verified: 2026-12-07
+sources: [ai/tasks/53-chat-deferred-tools/description-step-4.md, ai/tasks/53-chat-deferred-tools/implementation-log-step-4.md, evals/chat/runs/eval-anthropic-claude-haiku-5-5-low-2026-11-27-142916.jsonl, evals/chat/runs/eval-anthropic-claude-haiku-5-5-low-2026-12-03-200335.jsonl, evals/chat/runs/eval-anthropic-claude-haiku-5-5-low-2026-12-07-215029.jsonl, evals/chat/compare-8ddbe55f269f4d7a-vs-4786cb3d774b7765.md, ai/tasks/53-chat-deferred-tools/implementation-log-step-5.md, evals/chat/eval-anthropic-claude-haiku-5-5-low-2026-12-07-13e7f188df0f813b.md]
+last_verified: 2026-12-08
 verify: ! grep -rq 'QUERY_HOLDS_HANDLES' supabase && grep -q 'says in every search query that it may hold handles' supabase/functions/chat/tools/index.test.ts
 related: [chat-deferred-tools-measured, chat-tools-are-deferred-behind-find-tools-and-call-tool]
 indexed: false
@@ -29,7 +29,12 @@ Item searches a run, last 20-run pass before deferral (`-2026-11-27-142916`) aga
 - **Only the four cases that use `list_members` rose.** Cases loading other deferred tools barely changed.
   Pass rates barely moved: the cost is calls and money.
 - **The burst is in the model message right after `find_tools`' result** (the 70-search run: 7,678 output
-  tokens in that one message; others 94-326).
+  tokens in that one message; others 94-326). **Big bursts are one call copied within that message:**
+  after "Bob Test", "Bob", "Test" it repeats one of them, word for word — "Bob Test" 63×, 49× and, after
+  step 4, 37×; one run alternated "Bob"/"Test" ~33× each until the 8,000-token cap, and a capped message is
+  read as done, so none ran and no card came. Only `people-remove-en` (4/20 runs on 12-03, 1/20 on 12-07)
+  shows provable same-message copies. The loop runs every copy (`runCalls`, `loop/Turn.ts`), but the
+  output tokens are spent before it sees them.
 - **The model names the mistake and repeats it:** "I keep re-reading the list's items by mistake … so I'll
   look up the members of Groceries directly", then more item searches and no card.
 - **"Bob Test" → "Bob" → "Test" chains** follow `list_items`' query text "try another spelling if nothing
@@ -38,7 +43,7 @@ Item searches a run, last 20-run pass before deferral (`-2026-11-27-142916`) aga
   runs did one before deferral too).
 - **`list_lists` was searched for a person's name 10 times in 8 of these 80 runs.**
 - The run store keeps calls with inputs and reply text, not transcript or thinking: intent is read from
-  calls and words.
+  calls and words. Step 5 read the thinking itself (below).
 
 **Step 4's change** (owner, 2026-12-07). The shared `QUERY_HOLDS_HANDLES` sentence (it named "⟦P3⟧ for that
 person's name" in the two core search tools) is deleted. Each of the six search tools' `query`
@@ -71,6 +76,20 @@ cases plus `hostile-name-remove-en`, 20 runs each, $0.1229), against `-2026-12-0
 - **Failures left:** one `people-role-en` run stuck repeating item searches and ended with no card;
   `misspelled-person-en`: 5 runs `forbidden Tset` (the reply typed the user's "Bob Tset" though the card
   named Bob Test) and one asked which Bob was meant, no card.
+
+**What the thinking showed** (step 5: label `verbose-thinking-diagnostic`, `people-role-en` and
+`people-remove-en` × 3, verbose log on, $0.0095, `evals/chat/eval-anthropic-claude-haiku-5-5-low-2026-12-07-13e7f188df0f813b.md`;
+four of the six runs searched items first).
+- **The model knows it needs members:** every run loaded `list_members` in its first message.
+- **The first wrong message never thinks** (4 of 4 runs): right after the load it sent 2-6 `list_items`
+  searches at once.
+- **When it thinks, the thought names members and the call still goes to `list_items`/`list_lists`**
+  (5 of 11 such messages). "I searched for items when I meant members, so I'll switch to list_members
+  …" was followed by `list_items`; "next I'll list the members …" by `list_items` and `list_lists`, both
+  with null queries.
+- **It gets out when a thought names the route:** "… so I'll call it through call_tool".
+- **Reading:** the intent is right, but the action lands on a directly callable tool whose name starts
+  the same way; the empty results give no correction.
 
 **Conclusion.** The per-tool sentences cut the slip by about 60% but did not end it; item searches stay far
 above the pre-deferral level. The further options wait on the owner, to be measured apart: "it never finds

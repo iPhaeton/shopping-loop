@@ -76,6 +76,30 @@ describe('verboseAdapter', () => {
     ]);
   });
 
+  // Task 53 step 5: the Anthropic adapter gives the thinking summaries while the log is on.
+  it('prints the thinking an adapter gives before the text, its blocks a blank line apart', async () => {
+    const thinking = ['Bob is a person, not an item.', 'list_members reads who is on the list.'];
+    const { adapter, printed } = wrap(stub({ call: async () => ({ ...ANSWER, thinking }) }));
+
+    await callWith(adapter, [{ kind: 'user', text: 'remove Bob' }]);
+
+    expect(printed[0].split('\n').slice(3, 8)).toEqual([
+      '┃ ◂ thinking',
+      '┃   Bob is a person, not an item.',
+      '┃   ',
+      '┃   list_members reads who is on the list.',
+      '┃ ◂ tool call add_items #abcdef',
+    ]);
+  });
+
+  it('prints no thinking section when the adapter gives none or an empty list', async () => {
+    for (const answer of [ANSWER, { ...ANSWER, thinking: [] }]) {
+      const { adapter, printed } = wrap(stub({ call: async () => answer }));
+      await callWith(adapter, [{ kind: 'user', text: 'remove Bob' }]);
+      expect(printed[0]).not.toContain('thinking');
+    }
+  });
+
   it('names the tool a later result answers, or shows its id alone, and marks an error', async () => {
     const { adapter, printed } = wrap(stub());
     await callWith(adapter, [{ kind: 'user', text: 'Add milk' }]);

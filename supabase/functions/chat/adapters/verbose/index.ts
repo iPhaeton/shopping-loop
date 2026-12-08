@@ -36,8 +36,9 @@ export function verboseOn(settings: Settings): boolean {
 /**
  * `inner`, unchanged, printing a block for each exchange:
  *
- * - `call`: what the call adds (the user's message, the context block, tool results), the text the
- *   model streamed, each tool call it made, and how it stopped, with its tokens, cost and time;
+ * - `call`: what the call adds (the user's message, the context block, tool results), the model's
+ *   thinking where its adapter gives it (task 53 step 5), the text it streamed, each tool call it
+ *   made, and how it stopped, with its tokens, cost and time;
  * - `ask`: the rows and question the quarantined model was shown, and its answer;
  * - `append`: results added to the transcript without a model call.
  *
@@ -79,7 +80,7 @@ export function verboseAdapter(
         throw error;
       }
       for (const call of answer.calls) names.set(call.id, call.name);
-      const lines = [...given, ...textLines(text), ...answer.calls.flatMap(callLines)];
+      const lines = [...given, ...thinkingLines(answer.thinking), ...textLines(text), ...answer.calls.flatMap(callLines)];
       print(block(role, inner.id, lines, ended(answer.stop, answer.usage, now() - started)));
       return answer;
     },
@@ -131,6 +132,11 @@ function callLines(call: ToolCall): string[] {
 
 function textLines(text: string): string[] {
   return text ? section('◂', 'text', text) : [];
+}
+
+/** The model's thinking, its blocks a blank line apart: nothing when the adapter gave none. */
+function thinkingLines(thinking: string[] | undefined): string[] {
+  return thinking && thinking.length > 0 ? section('◂', 'thinking', thinking.join('\n\n')) : [];
 }
 
 /**

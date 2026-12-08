@@ -4,9 +4,9 @@ title: CHAT_VERBOSE prints every model call's input and output to the edge runti
 type: decision
 status: current
 tags: [chat, logging, privacy, edge-functions, local]
-sources: [ai/tasks/39-chat-verbose-log/description-step-1.md, supabase/functions/chat/adapters/verbose/index.ts, supabase/functions/chat/index.ts]
-last_verified: 2026-11-13
-verify: grep -q 'settings.supabaseUrl === LOCAL_SUPABASE_URL' supabase/functions/chat/adapters/verbose/index.ts && grep -q '^CHAT_VERBOSE = "env(CHAT_VERBOSE)"' supabase/config.toml && grep -q 'verboseOn(settings)' supabase/functions/chat/index.ts
+sources: [ai/tasks/39-chat-verbose-log/description-step-1.md, ai/tasks/53-chat-deferred-tools/description-step-5.md, ai/tasks/53-chat-deferred-tools/implementation-log-step-5.md, supabase/functions/chat/adapters/verbose/index.ts, supabase/functions/chat/index.ts]
+last_verified: 2026-12-07
+verify: grep -q 'settings.supabaseUrl === LOCAL_SUPABASE_URL' supabase/functions/chat/adapters/verbose/index.ts && grep -q '^CHAT_VERBOSE = "env(CHAT_VERBOSE)"' supabase/config.toml && grep -q 'verboseOn(settings)' supabase/functions/chat/index.ts && grep -q 'SUMMARIZED_THINKING' supabase/functions/chat/adapters/anthropicMessages/constants.ts && grep -q 'verboseOn(settings)' supabase/functions/chat/adapters/anthropic.ts
 related: [edge-functions-local-dev-loop, chat-eval-is-the-owners-paid-run, chat-quarantined-model-reads-typed-text-the-main-model-never-sees, chat-model-sees-handles-never-text-or-ids]
 indexed: false
 ---
@@ -32,6 +32,18 @@ echoes `verbose=…`; the variable reaches `supabase start` through `[edge_runti
 `start` without the variable. Measured 2026-11-13: the runtime passes ANSI colour through, prefixes
 `[Info] ` to the first line of each `console.log` only and adds a blank line after it; each block is
 one `console.log`, so it stays whole.
+
+**Thinking summaries (task 53 step 5, 2026-12-07).** With the log on, the Anthropic adapter's
+main-model request also carries `thinking: {type:'adaptive', display:'summarized'}`
+(`SUMMARIZED_THINKING`, `adapters/anthropicMessages/constants.ts`), because Haiku 5.5 returns thinking
+blocks with empty text by default. `display` changes only what comes back (Claude API docs), not the
+thinking or the billing; the raw reasoning is never returned. The block prints the summaries as a
+`◂ thinking` section before the streamed text (`CallAnswer.thinking`, `thinkingOf`). Every other
+request is byte-identical to before, and the quarantined model's ask is unchanged. Side effects: with
+the log on, the device's transcript holds the summaries (more bytes), and `CHAT_VERBOSE` is not in the
+eval's settings hash, so verbose runs pool with non-verbose runs of the same code. Measured
+2026-12-07: 15 of 36 main-model calls at effort low carried a summary; the model often does not think
+at low effort.
 
 **The eval and smoke scrapers.** `scripts/chat-eval.mjs` (`logLines`) and `scripts/chat-smoke.mjs`
 read the same `docker logs`. No block header or closing line contains `chat call N:`, `chat

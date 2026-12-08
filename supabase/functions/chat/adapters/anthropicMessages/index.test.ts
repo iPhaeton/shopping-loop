@@ -4,8 +4,18 @@ import { fakeAdapter } from '../fake/index.ts';
 import { adapterFor } from '../index.ts';
 import type { ModelAdapter } from '../types.ts';
 import { ANSWER_SCHEMA } from '../../tools/quarantined/constants.ts';
-import { ASK_MAX_TOKENS, MAX_TOKENS } from './constants.ts';
-import { afterAnswer, answerText, appendAdd, buildAskParams, buildParams, stopOf, usageOf, validateTranscript } from './index.ts';
+import { ASK_MAX_TOKENS, MAX_TOKENS, SUMMARIZED_THINKING } from './constants.ts';
+import {
+  afterAnswer,
+  answerText,
+  appendAdd,
+  buildAskParams,
+  buildParams,
+  stopOf,
+  thinkingOf,
+  usageOf,
+  validateTranscript,
+} from './index.ts';
 
 const TOOLS = toolSpecs();
 
@@ -84,6 +94,32 @@ describe('buildParams', () => {
     expect(request).not.toHaveProperty('thinking');
     expect(request).not.toHaveProperty('tool_choice');
     expect(JSON.stringify(request.tools)).not.toContain('eager_input_streaming');
+  });
+
+  // Task 53 step 5: the verbose log asks to see the thinking; every other request stays as it was.
+  it('asks for summarized thinking only when told to show it, and changes nothing else', () => {
+    const shown = buildParams({ model: 'claude-haiku-5-5', effort: 'low', system: 'You are…', tools: TOOLS, messages: [], showThinking: true });
+    const plain = buildParams({ model: 'claude-haiku-5-5', effort: 'low', system: 'You are…', tools: TOOLS, messages: [], showThinking: false });
+    expect(shown.thinking).toEqual({ type: 'adaptive', display: 'summarized' });
+    expect(shown.thinking).toBe(SUMMARIZED_THINKING);
+    expect(plain).not.toHaveProperty('thinking');
+    const { thinking: _, ...rest } = shown;
+    expect(JSON.stringify(rest)).toBe(JSON.stringify(plain));
+  });
+});
+
+describe('thinkingOf', () => {
+  it("gives the thinking blocks' text in order, leaving out empty ones and every other block", () => {
+    const content = [
+      { type: 'thinking', thinking: 'The user wants Bob off the list.', signature: 's1' },
+      { type: 'text', text: 'Removing Bob.' },
+      { type: 'thinking', thinking: '', signature: 's2' },
+      { type: 'redacted_thinking', data: 'x' },
+      { type: 'thinking', thinking: 'list_members reads who is on it.', signature: 's3' },
+      { type: 'tool_use', id: 't1', name: 'call_tool', input: {} },
+    ];
+    expect(thinkingOf(content)).toEqual(['The user wants Bob off the list.', 'list_members reads who is on it.']);
+    expect(thinkingOf([{ type: 'thinking', thinking: '', signature: 's' }])).toEqual([]);
   });
 });
 
