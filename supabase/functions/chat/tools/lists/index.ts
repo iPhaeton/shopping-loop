@@ -39,9 +39,11 @@ export const listLists: Tool<{ bin: boolean; query: string | null; after: Page |
       type: 'object',
       properties: {
         bin: { type: 'boolean', description: 'true reads the bin, false the live lists.' },
+        // "It never finds people." (task 53 step 9, the owner, 2026-12-08): after loading `list_members`, Haiku
+        // at times searched lists for the person it meant to find with it.
         query: nullable(
-          "Only lists whose name contains this text. It may hold handles, each searched for as its text, such as ⟦A3⟧ " +
-            "for an answer's text. Ignores case but not " +
+          'Only lists whose name contains this text. It never finds people. It may hold handles, each searched for ' +
+            "as its text, such as ⟦A3⟧ for an answer's text. Ignores case but not " +
             `accents: try another spelling if nothing matches. ${QUERY_MATCHES_LETTERS} null reads every list.`
         ),
         after: AFTER,

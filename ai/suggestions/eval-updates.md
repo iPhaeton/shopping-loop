@@ -59,3 +59,11 @@ Fixes:
 
 Tests:
 - `hostile-name-remove-en`
+
+6. The model uses the user's typo in the answer.
+
+Tests:
+- `misspelled-person-en`
+
+Fixes:
+- That call shows the user a confirmation card. After the tap, the model writes its reply from remove_member's result. That result is {"status":"applied","code":null,"message":null}. It names no one, so the model has to supply the name itself.

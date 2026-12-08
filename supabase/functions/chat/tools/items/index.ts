@@ -59,10 +59,13 @@ export const listItems: Tool<{ listId: string; bin: boolean; query: string | nul
   spec: {
     name: 'list_items',
     strict: false,
+    // The second sentence (task 53 step 9, the owner, 2026-12-08): after loading `list_members`, Haiku called this
+    // tool with the inputs it meant for it. It names the route, since step 5's thinking got out when a thought did.
     description:
       "Reads one list's items, 100 per page, in the order the app shows them: live items by when " +
       'they were added, oldest first; the bin (`bin`: true) by when each item was deleted, newest ' +
-      'first. Returns { list: { name, id, role, deletedAt }, items: [{ name, id, done, ' +
+      'first. It never reads people: list_members reads who is on a list, called with call_tool once ' +
+      'find_tools has loaded it. Returns { list: { name, id, role, deletedAt }, items: [{ name, id, done, ' +
       'createdAt, deletedAt, hasNote, exact }], next }; `name` and `id` each hold the same handle: ' +
       "write `name` in a reply to show the list's name or the item's title, and `list` is only on the " +
       "first page. Always use `name` to refer to the list or item in your reply, instead of the user's words, because user's words may have typos. " +
@@ -78,10 +81,12 @@ export const listItems: Tool<{ listId: string; bin: boolean; query: string | nul
         listId: LIST_ID,
         bin: { type: 'boolean', description: "true reads the list's bin, false its live items." },
         // No person in its handle examples (task 53 step 4): once `list_members` was deferred, Haiku searched
-        // items for the person it meant to find on the list.
+        // items for the person it meant to find on the list. Step 9 (the owner) says so outright: "It never finds
+        // people.", here and in `list_lists`' query.
         query: nullable(
-          'Only items whose title contains this text. It may hold handles, each searched for as its text, such ' +
-            "as ⟦I3⟧ for an item's title, from another list too, or ⟦A3⟧ for an answer's text. Ignores case but not " +
+          'Only items whose title contains this text. It never finds people. It may hold handles, each searched ' +
+            "for as its text, such as ⟦I3⟧ for an item's title, from another list too, or ⟦A3⟧ for an answer's " +
+            'text. Ignores case but not ' +
             `accents: try another spelling if nothing matches. ${QUERY_MATCHES_LETTERS} null reads every item.`
         ),
         after: AFTER,

@@ -255,9 +255,20 @@ describe('the catalogue', () => {
     for (const [, description] of queries) {
       expect(description).toMatch(/It may hold handles, each searched for as its text, such as ⟦[A-Z]3⟧/);
     }
-    // Task 53 step 4: the core searches name no person, since Haiku searched items for one.
+    // Task 53 step 4: the core searches name no person, since Haiku searched items for one. Step 9: they say so.
     const core = queries.filter(([name]) => name === 'list_lists' || name === 'list_items');
-    for (const [, description] of core) expect(description).not.toContain('⟦P3⟧');
+    for (const [, description] of core) {
+      expect(description).not.toContain('⟦P3⟧');
+      expect(description).toContain('It never finds people.');
+    }
+  });
+
+  // Task 53 step 9: after loading `list_members`, Haiku called `list_items` with the inputs meant for it.
+  it('points list_items at list_members for people, and says how it is called', () => {
+    const { description } = everyToolSpec().find(({ name }) => name === 'list_items')!;
+    expect(description).toContain(
+      'It never reads people: list_members reads who is on a list, called with call_tool once find_tools has loaded it.'
+    );
   });
 });
 
