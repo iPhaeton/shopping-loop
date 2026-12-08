@@ -63,6 +63,10 @@ import type { TextStream, TurnArgs, TurnTools } from './types.ts';
  * name the real tool — and its result answers the `call_tool` call by its id. The conversation's
  * loaded tools (`loaded`) come in with it, `find_tools` adds to them, and every `done` carries them,
  * a paused turn's too. A message's calls are checked against the set as the message found it.
+ *
+ * **A copied call** (task 53 step 7): a call whose tool, once unwrapped, and input equal an earlier
+ * call's in the same message does not run, wait or resolve. It gets `duplicate_call`, and its `status` is
+ * `invalid`. The first call goes on as any other, and the same call in a later message runs again.
  */
 export class Turn {
   private readonly args: TurnArgs;
@@ -293,15 +297,26 @@ export class Turn {
     return false;
   }
 
-  /** The model's calls: each refused, made to wait on a card, or run. */
+  /** The model's calls: each refused, made to wait on a card, or run; a copy of an earlier one refused unrun. */
   private async runCalls(calls: ToolCall[]): Promise<{ results: ToolResult[]; waiting: PendingCall[] }> {
     // In order, so a read earlier in the message counts for a waiting call after it. A tool loaded by
     // this message counts only from the next one: the model wrote these calls without its definition.
     const results: ToolResult[] = [];
     const waiting: PendingCall[] = [];
     const loadedBefore = [...this.loaded];
+    // Owner, 2026-12-08 (task 53 step 7): asked about a person on a list, Haiku sent one call up to 63
+    // times in a message, and each copy ran. Compared after `unwrap`, so a `call_tool` call is the call
+    // it names.
+    const made = new Set<string>();
     for (const call of calls) {
       const unwrapped = this.args.unwrap(call, loadedBefore);
+      const key = callKey(unwrapped.call);
+      if (made.has(key)) {
+        this.emit({ type: 'status', data: { tool: unwrapped.call.name, invalid: true } });
+        results.push(copied(call.id));
+        continue;
+      }
+      made.add(key);
       const resolution = unwrapped.ok ? this.args.resolve(unwrapped.call, this.handles) : unwrapped;
       // From here on the call is the one it names: its real tool, and the model's own input to it.
       const { name, input } = resolution.call;
@@ -441,6 +456,30 @@ export class Turn {
 /** What a call `resolve` refused answers with: the result the model reads. */
 function refusal({ call, content, isError }: Extract<Resolution, { ok: false }>): ToolResult {
   return { callId: call.id, content, isError };
+}
+
+/** A call's tool and input as one string, the same whatever order the model wrote the input's keys in. */
+function callKey({ name, input }: ToolCall): string {
+  return JSON.stringify([name, sortedKeys(input)]);
+}
+
+function sortedKeys(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(sortedKeys);
+  if (typeof value !== 'object' || value === null) return value;
+  const record = value as Record<string, unknown>;
+  return Object.fromEntries(Object.keys(record).sort().map((key) => [key, sortedKeys(record[key])]));
+}
+
+/** The answer to a copy of a call made earlier in the same message, which does not run (task 53 step 7). */
+function copied(callId: string): ToolResult {
+  return {
+    callId,
+    content: {
+      error: 'duplicate_call',
+      message: "This call is the same as an earlier one in this message, so it did not run: that call's result is the answer. Send each call once.",
+    },
+    isError: true,
+  };
 }
 
 function outcome(emit: Emit, { callId, content, isError }: ToolResult) {

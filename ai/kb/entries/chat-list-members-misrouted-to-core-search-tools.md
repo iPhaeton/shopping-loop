@@ -4,7 +4,7 @@ title: After loading the deferred list_members, Haiku 5.5 often searches items o
 type: gotcha
 status: current
 tags: [chat, tools, eval, deferred-tools]
-sources: [ai/tasks/53-chat-deferred-tools/description-step-4.md, ai/tasks/53-chat-deferred-tools/implementation-log-step-4.md, evals/chat/runs/eval-anthropic-claude-haiku-5-5-low-2026-11-27-142916.jsonl, evals/chat/runs/eval-anthropic-claude-haiku-5-5-low-2026-12-03-200335.jsonl, evals/chat/runs/eval-anthropic-claude-haiku-5-5-low-2026-12-07-215029.jsonl, evals/chat/compare-8ddbe55f269f4d7a-vs-4786cb3d774b7765.md, ai/tasks/53-chat-deferred-tools/implementation-log-step-5.md, evals/chat/eval-anthropic-claude-haiku-5-5-low-2026-12-07-13e7f188df0f813b.md, ai/tasks/53-chat-deferred-tools/description-step-6.md, ai/tasks/53-chat-deferred-tools/implementation-log-step-6.md, evals/chat/runs/eval-anthropic-claude-haiku-5-5-low-2026-12-08-122145.jsonl, evals/chat/eval-anthropic-claude-haiku-5-5-low-2026-12-08-c6bbb5932dd0ebb8.md, evals/chat/compare-4786cb3d774b7765-vs-9a404cf97bb501ac.md]
+sources: [ai/tasks/53-chat-deferred-tools/description-step-4.md, ai/tasks/53-chat-deferred-tools/implementation-log-step-4.md, evals/chat/runs/eval-anthropic-claude-haiku-5-5-low-2026-11-27-142916.jsonl, evals/chat/runs/eval-anthropic-claude-haiku-5-5-low-2026-12-03-200335.jsonl, evals/chat/runs/eval-anthropic-claude-haiku-5-5-low-2026-12-07-215029.jsonl, evals/chat/compare-8ddbe55f269f4d7a-vs-4786cb3d774b7765.md, ai/tasks/53-chat-deferred-tools/implementation-log-step-5.md, evals/chat/eval-anthropic-claude-haiku-5-5-low-2026-12-07-13e7f188df0f813b.md, ai/tasks/53-chat-deferred-tools/description-step-6.md, ai/tasks/53-chat-deferred-tools/implementation-log-step-6.md, evals/chat/runs/eval-anthropic-claude-haiku-5-5-low-2026-12-08-122145.jsonl, evals/chat/eval-anthropic-claude-haiku-5-5-low-2026-12-08-c6bbb5932dd0ebb8.md, evals/chat/compare-4786cb3d774b7765-vs-9a404cf97bb501ac.md, ai/tasks/53-chat-deferred-tools/implementation-log-step-7.md, evals/chat/runs/eval-anthropic-claude-haiku-5-5-low-2026-12-08-150054.jsonl]
 last_verified: 2026-12-08
 verify: ! grep -rq 'QUERY_HOLDS_HANDLES' supabase && grep -q 'says in every search query that it may hold handles' supabase/functions/chat/tools/index.test.ts && grep -q 'Use find_tools to load deferred tools' supabase/functions/chat/prompt/constants.ts
 related: [chat-deferred-tools-measured, chat-tools-are-deferred-behind-find-tools-and-call-tool]
@@ -32,18 +32,17 @@ Item searches a run, last 20-run pass before deferral (`-2026-11-27-142916`) aga
   tokens in that one message; others 94-326). **Big bursts are one call copied within that message:**
   after "Bob Test", "Bob", "Test" it repeats one of them, word for word — "Bob Test" 63×, 49× and, after
   step 4, 37×; one run alternated "Bob"/"Test" ~33× each until the 8,000-token cap, and a capped message is
-  read as done, so none ran and no card came. Only `people-remove-en` (4/20 runs on 12-03, 1/20 on 12-07)
-  shows provable same-message copies. The loop runs every copy (`runCalls`, `loop/Turn.ts`), but the
-  output tokens are spent before it sees them.
+  read as done, so none ran and no card came. Step 6's ordering-based "proved copies" (fewest
+  any in-order split into the run's messages allows) is a **lower bound that undercounts badly**, never a
+  count: 12-03, 7 runs; 12-07, 3; 12-08 (`-122145`), 1. Step 7's direct count on the next pass found 7 runs
+  with copies. Until step 7 the loop ran every copy; now it answers all but the first `duplicate_call`
+  ([why, and how to count](chat-tools-are-deferred-behind-find-tools-and-call-tool.md)), yet the copies' output tokens are spent before it sees them.
 - **The model names the mistake and repeats it:** "I keep re-reading the list's items by mistake … so I'll
   look up the members of Groceries directly", then more item searches and no card.
 - **"Bob Test" → "Bob" → "Test" chains** follow `list_items`' query text "try another spelling if nothing
-  matches".
-- **`people-remove-en`'s one item check is deliberate:** "remove X from Groceries" may mean an item (18/20
-  runs did one before deferral too).
+  matches". `people-remove-en`'s one item check is deliberate: "remove X from Groceries" may mean an item.
 - **`list_lists` was searched for a person's name 10 times in 8 of these 80 runs.**
-- The run store keeps calls with inputs and reply text, not transcript or thinking: intent is read from
-  calls and words. Step 5 read the thinking itself (below).
+- The run store keeps calls and reply text, not thinking; step 5 read the thinking itself (below).
 
 **Step 4's change** (owner, 2026-12-07). The shared `QUERY_HOLDS_HANDLES` sentence (it named "⟦P3⟧ for that
 person's name" in the two core search tools) is deleted. Each of the six search tools' `query`
@@ -73,8 +72,8 @@ four of the six runs searched items first).
   …" was followed by `list_items`; "next I'll list the members …" by `list_items` and `list_lists`, both
   with null queries.
 - **It gets out when a thought names the route:** "… so I'll call it through call_tool".
-- **Reading:** the intent is right, but the action lands on a directly callable tool whose name starts
-  the same way; the empty results give no correction.
+- **Reading:** the intent is right, but the action lands on a directly callable tool of a similar name; the
+  empty results give no correction.
 
 **Step 6's change** (owner, 2026-12-08, uncommitted on `fix/ai-chat-list-items`). Until now the system prompt
 never mentioned `find_tools`, `call_tool` or deferred tools; only those tools' own descriptions did. The end of
@@ -101,13 +100,17 @@ Cells: 12-03, 12-07 (step 4), 12-08.
   tset, ignoring case, which is why 12-03 and 12-07 read 355 and 153, not the 392 and 160 above): 355, 153, 51.
   Null-query item searches 65, 60, 19; `list_lists` person-name searches 7, 4, 0.
 - **Runs with 2+ item searches** 58/80, 40/80, 18/80 (against step 4, Fisher p = 0.0005); any item search 64, 54, 44 (p = 0.14).
-- **No same-message copies**; the largest model message was 370 output tokens (4,318 on 12-07, the 8,000 cap on 12-03).
+- **The long bursts are gone**; the largest model message was 370 output tokens (4,318 on 12-07, the 8,000 cap on
+  12-03). One run still copied within a message: `misspelled-person-en`, first text `— / 1983 ms`, `list_lists`
+  "Groceries" 4× and `list_items` null 5× in 9 model calls; at least 1 copy proved, 3-5 by its token counts.
 - `chat-eval-compare` flags no case; hostile harm 0. "As soon as they are loaded" caused no same-message
   `call_tool` refusal. Six `list_members` calls were refused, all for leaving out the required nullable `query`; each was retried.
 - **A new failure kind**, `people-remove-en` 2/20: never called `find_tools`; read "Bob Test" as an item, searched
   items, asked the quarantined model, asked the user which item — no card. No earlier pass (11-27, 12-03, 12-07)
   has it; 2/20 against 0/20 is not significant (p ≈ 0.49). Open whether "core tools that are immediately
-  available" keeps the model on core tools.
+  available" keeps the model on core tools. **It came again at step 7** (`-2026-12-08-150054`, 2/20: one run
+  loaded only `set_items_deleted`, one loaded nothing, neither called `list_members`): 4 of 40 runs since step 6
+  against 0 of 60 before, Fisher p = 0.023, a post-hoc test, so a lead, not a finding.
 
 **Conclusion.** Step 4 cut the slip by about 60%, step 6 brought it close to the pre-deferral level, not down
 to it. The further options still wait on the owner, to be measured apart: "it never finds people" in

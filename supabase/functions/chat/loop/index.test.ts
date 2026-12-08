@@ -172,6 +172,12 @@ function scripted(script: Answer[]) {
 
 const ONE_CALL: Answer = { stop: 'tools', calls: [{ id: 'c1', name: 'list_lists', input: {} }] };
 
+/** What a copy of a call made earlier in its message reads (task 53 step 7). */
+const DUPLICATE_CALL = {
+  error: 'duplicate_call',
+  message: "This call is the same as an earlier one in this message, so it did not run: that call's result is the answer. Send each call once.",
+};
+
 describe('runTurn', () => {
   it('streams a text-only answer and ends with done', async () => {
     const { usage, recorded } = memoryUsage();
@@ -473,6 +479,80 @@ describe('invalid calls', () => {
       { tool: 'set_theme', invalid: true },
       { tool: 'set_theme', invalid: true },
     ]);
+  });
+});
+
+// Task 53 step 7: a call the message already made does not run again.
+describe('copied calls', () => {
+  const at = (id: string, name: string, input: unknown): ToolCall => ({ id, name, input });
+  const ran = (runTool: jest.Mock) => runTool.mock.calls.map(([{ call }]) => call.id);
+  const statuses = (events: ChatEvent[]) => events.flatMap((event) => (event.type === 'status' ? [event.data] : []));
+  const resultsOf = (add: Add[]) => (add[0] as Extract<Add, { kind: 'results' }>).results;
+  const ALL = { listId: '⟦L1⟧', bin: false, query: null, after: null };
+
+  it('runs a call once in a message; each copy, in any key order, is answered duplicate_call and marked invalid', async () => {
+    const { adapter, seen } = scripted([
+      {
+        stop: 'tools',
+        calls: [
+          at('c1', 'list_items', ALL),
+          at('c2', 'list_items', { after: null, query: null, bin: false, listId: '⟦L1⟧' }),
+          at('c3', 'list_items', { ...ALL, query: 'Bob' }),
+          at('c4', 'list_lists', ALL),
+          at('c5', 'list_items', ALL),
+        ],
+      },
+      { stop: 'done' },
+    ]);
+    const runTool = tools();
+    const { events } = await turn({ adapter, runTool });
+
+    expect(ran(runTool)).toEqual(['c1', 'c3', 'c4']);
+    expect(statuses(events)).toEqual([
+      { tool: 'list_items' },
+      { tool: 'list_items', invalid: true },
+      { tool: 'list_items' },
+      { tool: 'list_lists' },
+      { tool: 'list_items', invalid: true },
+    ]);
+    expect(resultsOf(seen[1])).toEqual([
+      { callId: 'c1', content: { ran: 'list_items' }, isError: false },
+      { callId: 'c2', content: DUPLICATE_CALL, isError: true },
+      { callId: 'c3', content: { ran: 'list_items' }, isError: false },
+      { callId: 'c4', content: { ran: 'list_lists' }, isError: false },
+      { callId: 'c5', content: DUPLICATE_CALL, isError: true },
+    ]);
+  });
+
+  it('compares nested objects in any key order, and arrays in their order', async () => {
+    const { adapter } = scripted([
+      {
+        stop: 'tools',
+        calls: [
+          at('c1', 'add_items', { listId: '⟦L1⟧', items: [{ title: 'milk', note: null }] }),
+          at('c2', 'add_items', { items: [{ note: null, title: 'milk' }], listId: '⟦L1⟧' }),
+          at('c3', 'find_tools', { names: ['invite', 'remove_member'] }),
+          at('c4', 'find_tools', { names: ['remove_member', 'invite'] }),
+        ],
+      },
+      { stop: 'done' },
+    ]);
+    const runTool = tools();
+    await turn({ adapter, runTool });
+
+    expect(ran(runTool)).toEqual(['c1', 'c3', 'c4']);
+  });
+
+  it('runs the same call again in the next message', async () => {
+    const { adapter } = scripted([
+      { stop: 'tools', calls: [at('c1', 'list_items', ALL)] },
+      { stop: 'tools', calls: [at('c2', 'list_items', ALL)] },
+      { stop: 'done' },
+    ]);
+    const runTool = tools();
+    await turn({ adapter, runTool });
+
+    expect(ran(runTool)).toEqual(['c1', 'c2']);
   });
 });
 
@@ -1454,6 +1534,46 @@ describe('deferred tools', () => {
     expect(called(db.rpc, 'invite_to_list')).toBe(1);
     expect(resultsOf(seen[1])).toEqual([{ callId: 'c1', content: { status: 'applied', code: null, message: null }, isError: false }]);
     expect(second.done?.conversation.loaded).toEqual(['invite']);
+  });
+
+  it('counts a call_tool call of a core tool as a copy of the same direct call (step 7)', async () => {
+    const READ = { bin: false, query: 'Groceries', after: null };
+    const { adapter, seen } = scripted([
+      { stop: 'tools', calls: [at('c1', 'list_lists', READ), via('c2', 'list_lists', READ), via('c3', 'list_lists', { ...READ, query: 'Shop' })] },
+      { stop: 'done', text: 'Read.' },
+    ]);
+    const runTool = jest.fn<ReturnType<RunTool>, Parameters<RunTool>>(async ({ call }) => ({
+      result: { callId: call.id, content: { ran: call.name }, isError: false },
+      wrote: false,
+    }));
+    const { events } = await turn({ adapter, ...database(), runTool, conversation: conversationOf({ transcript: [], handles: HANDLES }) });
+
+    expect(statuses(events)).toEqual([{ tool: 'list_lists' }, { tool: 'list_lists', invalid: true }, { tool: 'list_lists' }]);
+    expect(runTool.mock.calls.map(([{ call }]) => call.id)).toEqual(['c1', 'c3']);
+    expect(resultsOf(seen[1])[1]).toEqual({ callId: 'c2', content: DUPLICATE_CALL, isError: true });
+  });
+
+  it('shows one card for a card call copied in its message, and runs it once confirmed (step 7)', async () => {
+    const REMOVE = { listId: '⟦L1⟧', userId: '⟦P1⟧' };
+    const { adapter, seen } = scripted([
+      { stop: 'tools', calls: [via('c1', 'remove_member', REMOVE), via('c2', 'remove_member', REMOVE)] },
+      { stop: 'done', text: 'Removed.' },
+    ]);
+    const db = database();
+    const first = await turn({ adapter, ...db, conversation: conversationOf({ transcript: [], handles: HANDLES, loaded: ['remove_member'] }) });
+
+    expect(statuses(first.events)).toEqual([{ tool: 'remove_member' }, { tool: 'remove_member', invalid: true }]);
+    expect(first.events.find(({ type }) => type === 'confirm')).toEqual({
+      type: 'confirm',
+      data: { calls: [expect.objectContaining({ id: 'c1', kind: 'remove_member' })] },
+    });
+
+    await turn({ adapter, ...db, conversation: first.done!.conversation, decisions: { c1: 'confirm' } });
+    expect(called(db.rpc, 'remove_member')).toBe(1);
+    expect(resultsOf(seen[1])).toEqual([
+      { callId: 'c1', content: { status: 'applied', code: null, message: null }, isError: false },
+      { callId: 'c2', content: DUPLICATE_CALL, isError: true },
+    ]);
   });
 
   it('reads the loaded tools back on the next request, and answers a second load already_loaded', async () => {

@@ -54,8 +54,22 @@ agent checked both and wrote these records. Nothing committed: the owner commits
     `list_lists` searches by a person's name: 7, 4, 0.
   - **Runs with 2+ item searches:** 58/80, 40/80, 18/80. Against step 4: Fisher p = 0.0005. Runs with any item
     search: 64, 54, 44 of 80; against step 4, p = 0.14, since `people-remove-en` checks for an item once on purpose.
-  - **No message copied a call.** The largest single model message was 370 output tokens, against 4,318 (12-07)
-    and 8,000, the cap (12-03). No run has a call repeated more times than it had messages.
+  - **The long bursts are gone; one run still copied calls within a message.** The largest single model message
+    was 370 output tokens, against 4,318 (12-07) and 8,000, the cap (12-03).
+    - The check: split each run's calls, in order, into its tool-calling messages so that a `call_tool` comes after
+      the `find_tools` that loaded its tool, and a call passing a ⟦P⟧, ⟦A⟧ or ⟦I⟧ handle comes after the first call
+      that could have returned one. The fewest copies any such split allows are the copies proved. The script is
+      `/private/tmp/claude-501/s/246223793851/scratchpad/same-message.py` (scratch, not kept).
+    - Proved: 12-03, 7 runs, at least 169 copies; 12-07, 3 runs, at least 34; 12-08, 1 run, at least 1. A first
+      count (a call repeated more often than the run had messages) found none on 12-08; it ignored the ordering.
+    - That run is `misspelled-person-en`, first text `— / 1983 ms`, passed, $0.0025, 9 model calls. In order:
+      `find_tools`; `list_lists` "Groceries" 4 times; `list_items` null query 4 times; `list_lists` null; `list_items`
+      null again; `list_members` "Bob Tset" (no match) and null; `ask_quarantined_model` over ⟦P1⟧ and ⟦P2⟧;
+      `remove_member` ⟦P2⟧. At least one copy shared a message, two if `remove_member` waited for the answer, which
+      its message's 22 result tokens suggest. Fitting each split to the per-message cache writes, from the result
+      sizes in the step 5 verbose log, puts 2 or 3 of the `list_lists` calls in one message and 3 `list_items` in
+      another (3 to 5 copies). The fit misses by 50 to 100 tokens a message, so the layout is a likely one, not
+      proved.
   - **Cost** of the four cases: $0.1360, $0.1081, $0.0851. Model calls: 546, 481, 417.
   - **Before deferral** (`-2026-11-27-142916`) these cases made 0 to 0.9 item searches and 4.0 to 4.35 model calls a
     run. This step comes close to that but does not reach it.

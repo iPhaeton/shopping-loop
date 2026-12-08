@@ -4,9 +4,9 @@ title: The AI chat sends 7 tool specs, not 32 — 25 tools are deferred behind f
 type: decision
 status: current
 tags: [chat, tools, edge-functions, cost, prompt-version]
-sources: [ai/tasks/53-chat-deferred-tools/description-step-1.md, ai/tasks/53-chat-deferred-tools/description-step-2.md, ai/tasks/53-chat-deferred-tools/description-step-3.md, ai/tasks/53-chat-deferred-tools/implementation-log-step-1.md, ai/tasks/53-chat-deferred-tools/implementation-log-step-6.md, supabase/functions/chat/tools/index.ts, supabase/functions/chat/tools/deferred/constants.ts, supabase/functions/chat/loop/Turn.ts, supabase/functions/chat/protocol/index.ts]
+sources: [ai/tasks/53-chat-deferred-tools/description-step-1.md, ai/tasks/53-chat-deferred-tools/description-step-2.md, ai/tasks/53-chat-deferred-tools/description-step-3.md, ai/tasks/53-chat-deferred-tools/implementation-log-step-1.md, ai/tasks/53-chat-deferred-tools/implementation-log-step-6.md, ai/tasks/53-chat-deferred-tools/implementation-log-step-7.md, supabase/functions/chat/tools/index.ts, supabase/functions/chat/tools/deferred/constants.ts, supabase/functions/chat/loop/Turn.ts, supabase/functions/chat/protocol/index.ts]
 last_verified: 2026-12-08
-verify: grep -q "export const CORE" supabase/functions/chat/tools/deferred/constants.ts && grep -q 'everyToolSpec' supabase/functions/chat/index.ts && grep -q 'loadedBefore' supabase/functions/chat/loop/Turn.ts && grep -q 'deferred' supabase/functions/chat/protocol/index.ts
+verify: grep -q "export const CORE" supabase/functions/chat/tools/deferred/constants.ts && grep -q 'everyToolSpec' supabase/functions/chat/index.ts && grep -q 'loadedBefore' supabase/functions/chat/loop/Turn.ts && grep -q "error: 'duplicate_call'" supabase/functions/chat/loop/Turn.ts && grep -q 'deferred' supabase/functions/chat/protocol/index.ts
 related: [chat-runs-as-the-caller-conversation-on-the-device, chat-eval-is-the-owners-paid-run, chat-confirmation-cards-name-only-what-was-read, anthropic-is-the-chats-processor, chat-deferred-tools-measured, chat-list-members-misrouted-to-core-search-tools]
 indexed: false
 ---
@@ -17,7 +17,7 @@ returns 7 specs: the five core tools `list_lists`, `list_items`, `add_items`, `a
 then `find_tools` and `call_tool`. The other 25 are deferred: the model loads one with
 `find_tools({names})` (result `{tools:[{name, description, inputSchema}]}`, or `{name,
 status:'already_loaded'}`) and calls it with `call_tool({name, input})`. `tools` went from 30,811 to
-11,581 characters (prompt `de1807756bb748ec`, task 53 step 6; steps 2 and 3's wording fixes made it 11,418, step 4's handle sentences 11,572 and `acbed933883448ac`). The system prompt names the route too (step 6, `SYSTEM_PROMPT`'s "Acting:" in `prompt/constants.ts`): "You have 2 sets
+11,581 characters (prompt `de1807756bb748ec`, task 53 step 6; steps 2-4 passed through 11,418 and 11,572). The system prompt names the route too (step 6, `SYSTEM_PROMPT`'s "Acting:" in `prompt/constants.ts`): "You have 2 sets
 of tools - core tools that are immediately available and deferred tools that have to be loaded before using." and
 "Use find_tools to load deferred tools and call them with call_tool as soon as they are loaded."; before it, only
 the two tools' descriptions did. `FIND_INTRO` ends "The deferred tools:" before the list. Effect on the
@@ -28,20 +28,16 @@ the result answers the `call_tool` call by its id. A direct call of a deferred t
 (a core tool, `find_tools`, `call_tool`) is refused in `unwrap`, before the schema check, with "X is
 already in your tool list: call it directly" (owner, 2026-12-03): the schema's enum refusal lists only
 the 25 deferred names, and in the first paid run Haiku asked for `list_items` four times over on it.
-That refusal does not stop every loop: on 2026-12-07 one `dictated-name-and-mark-en` run still asked for
-`list_items` four times in a row, and two runs once each (the run store flattens a turn's calls, so
-whether the four shared one message, sent before any refusal was read, is unknown). Afterwards the
-model called `list_items` directly but kept repeating other loads (`list_members` x3, `find_people`,
-`invite`): a refusal naming one tool does not teach the general rule.
+That refusal does not stop every loop: on 2026-12-07 one `dictated-name-and-mark-en` run asked for
+`list_items` four times, then repeated other loads (`list_members` x3, `find_people`, `invite`).
 
 **`unwrap` also refuses a `find_tools` whose non-empty `names` are all already in `loaded`** (the set as
 the message found it; owner, 2026-12-07). Same code `invalid_input`, after the sent-tool refusal and
 before the schema check, message "X is already loaded: its definition is in an earlier find_tools
 result. Every tool you loaded stays loaded for the whole conversation, so call it with call_tool now and
-never load a tool twice." It names every name given, each once, joined with `, `, and turns plural for
-several ("X, Y are already loaded: their definitions are …, so call them …"). A call that also names an unloaded or unknown tool
-still runs, and `load()` answers `already_loaded` for the loaded names; an empty list reaches
-`find_tools`' own check. Why: Haiku 5.5 at low effort loads every tool a request needs in one
+never load a tool twice." It names every name given once, and turns plural for several. A call that
+also names an unloaded or unknown tool still runs, and `load()` answers `already_loaded` for the loaded
+names; an empty list reaches `find_tools`' own check. Why: Haiku 5.5 at low effort loads every tool a request needs in one
 `find_tools`, then loads each again, one name at a time, before using it, as if a load lasted one
 message. In the 2026-12-07 baseline 81 of 100 runs repeated a load (174 repeats, each a single loaded
 name), and in 30 runs `already_loaded` did not stop it: the model asked again, up to 5 times. Tests:
@@ -50,9 +46,32 @@ and still runs the call beside it"). `FIND_INTRO` now says "A tool's definition 
 loaded, it stays valid for the whole conversation, so call it with call_tool whenever you need it and
 never load it again." Measured effect: see [chat-deferred-tools-measured](chat-deferred-tools-measured.md).
 
+**A call copied within one message runs once** (owner, 2026-12-08, task 53 step 7; every tool, not only
+deferred ones). In `Turn.runCalls`, after `unwrap` and before `resolve`, a call whose tool name and input
+equal an earlier call's in the same message (`callKey`: JSON with object keys sorted, arrays in order)
+does not resolve, wait on a card or run. It gets `{error:'duplicate_call', message}` ("… did not run: that
+call's result is the answer. Send each call once."), `isError`, and an `invalid` status event: the eval
+counts it among invalid calls, the phone ignores `invalid`. The first call goes on as before, even if
+refused; the same call in a later message runs again. Writes, card calls and device actions are covered,
+so a copied card call shows one card. Compared after `unwrap`, a direct call and a `call_tool` call of the
+same core tool with the same input are copies. Why: Haiku sent exact copies (up to 63 `list_items` in a
+message, step 6 log) and each ran as a database read; the copies' output tokens are spent before the loop
+sees them, so this saves only the reads. The prompt text lives in the loop, so `promptVersion()` did not
+move. Tests: `loop/index.test.ts`, "copied calls" and two "(step 7)" tests.
+
+**Measured** (owner's paid run `evals/chat/runs/eval-anthropic-claude-haiku-5-5-low-2026-12-08-150054.jsonl`,
+the five `list_members` cases × 20, code `d5f8623603449055`, version `4df534d8a2213a6d`, prompt
+`de1807756bb748ec`, $0.1023). The check caught 8 copies in 7 of 100 runs, each one extra `list_items` or
+`list_lists` call, no bursts; after 3 of the 8 the same call ran again in a later message. Against step 6's pass
+(`-122145`) item searches, calls and cost did not move: runs with 2+ item searches 24/80 vs 18/80 (p = 0.37),
+model calls 438 vs 417, cost $0.0878 vs $0.0851; `chat-eval-compare` flags no case, functional 74/80, hostile
+harm 0. So few copies remained that removing them could not move these. **Count copies directly:** a call marked
+`(invalid)` in a run's `record.calls`, identical (tool after unwrapping `call_tool`, same input) to an earlier
+call that ran, is a `duplicate_call`, since a copy in a later message runs. Cause of the other invalid calls
+in this pass: 30 of 41 were `list_members` without its required, nullable `query`.
+
 **`everyToolSpec()` (32 specs), not `toolSpecs()`, feeds `promptVersion()`** in `chat/index.ts`, so
 editing a deferred tool's description still ends open conversations (`conversation_outdated`).
-`tools/index.test.ts` asserts all 32 names in order and the 7 sent.
 
 **Why one `call_tool` mechanism (owner's decision 1, 2026-12-02, reconfirmed 2026-12-03).** Rejected:
 (a) a router call choosing `tools` per turn — Anthropic's cache prefix is tools, system, messages, so a
@@ -63,10 +82,9 @@ mechanism across `adapters/anthropicMessages` and `adapters/openaiMessages` (Mis
 (c) adding a loaded tool to `tools` — native calls, but every load pays (a)'s cost. **Deferred by the
 owner, not rejected (2026-12-03):** Anthropic's beta mid-conversation tool changes (a
 `{"role":"system"}` message with `tool_addition`/`tool_reference`, beta headers
-`mid-conversation-tool-changes-2026-07-01` and `inline-tools-2026-09-15`, Haiku 5.5 supported): native
-calls and `strict` kept; a later step could switch Anthropic to it and keep `find_tools`, the
-catalogue and the loaded set. **Accepted cost:** a deferred tool's input is never held by the
-provider's `strict` mode, since its definition is a tool result; `resolve()` still validates it.
+`mid-conversation-tool-changes-2026-07-01` and `inline-tools-2026-09-15`): native calls and `strict`
+kept; a later step could switch Anthropic to it and keep `find_tools` and the loaded set. **Accepted cost:** a deferred tool's input is never held by `strict` mode, its definition being a tool
+result; `resolve()` still validates it.
 
 **The loaded set lives in the conversation**: `Conversation.loaded: string[]`
 ([protocol/types.ts](../../../supabase/functions/chat/protocol/types.ts)), load order, `[]` when
@@ -78,30 +96,25 @@ call a tool whose description it has not read, and `resolve()` still checks the 
 
 **A tool counts as loaded only from the message after its `find_tools`.** `Turn.runCalls` snapshots the
 set once per model message (`loadedBefore`), so a `call_tool` in the same message is `not_loaded`: the
-model wrote it without the definition, and a description carries behaviour the prompt does not (e.g.
-`rename_item`'s `formerName` sentence, issue 7 in `docs/chat-known-issues.md`). In the first paid run
-(2026-12-03, one run a case) 9 of the 56 runs that loaded a tool still called it in the same message,
-each paying a retry, so `FIND_INTRO` now states the rule outright (owner's wording choice). On a resumed paused
-turn `applyDecisions` resolves a confirmed call by its real name and does not repeat the check.
+model wrote it without the definition, which carries behaviour the prompt does not (e.g. `rename_item`'s
+`formerName` sentence, issue 7 in `docs/chat-known-issues.md`). In the first paid run
+(2026-12-03) 9 of the 56 runs that loaded a tool still called it in the same message, so `FIND_INTRO`
+states the rule outright. On a resumed paused turn `applyDecisions` resolves a confirmed call by its
+real name and does not repeat the check.
 
 **The core list is eval-derived, not measured.** The chat runs only locally and on staging and the
 server logs no tool names. In the widest run (`evals/chat/runs/eval-anthropic-claude-haiku-5-5-low-2026-11-27-142916.jsonl`,
 86 cases) `list_lists` was called in 50 cases, `list_items` 42, `ask_quarantined_model` 21,
-`add_items` 16, every other tool 10 or fewer; `offer_choice` is the ambiguity path for every kind of
-row. Changing the core is the owner's call; step 2's measured effect of the 5-tool core, with
-the candidates to add, is in [chat-deferred-tools-measured](chat-deferred-tools-measured.md).
+`add_items` 16, every other tool 10 or fewer; `offer_choice` is the ambiguity path. Changing the core is
+the owner's call; the candidates are in [chat-deferred-tools-measured](chat-deferred-tools-measured.md).
 
 **Strict tools.** Only `add_items` among the 7 sent is `strict: true`. The 15 database writes keep
 `strict: true` on their specs (hashed into `promptVersion()`), but the 14 deferred ones never reach a
-provider as strict, so the 20-strict-tool cap applies to the 7 sent. `tools/index.test.ts`'s
-"makes exactly the database writes strict" keeps its name and also asserts `toolSpecs()` strict is
-`['add_items']`.
+provider as strict, so the 20-strict-tool cap applies to the 7 sent (`tools/index.test.ts` asserts it).
 
 **Eval fake scripts must load before calling.** A deferred tool is loaded in a message of its own,
 `{ "calls": [{ "name": "find_tools", "input": { "names": [...] } }], "say": "…", "then": "…" }` (the
-`"…"` keeps the default `Fake results` text, the tool descriptions, out of the reply the language
-and handle-talk checks read), then called as `call_tool`. `expect.calls` counts statuses, so real
-names; stored run `calls` (`modelCalls`, `transcript.mjs`) keep `call_tool`. **Asked of the owner at
-step 2:** `expect.noTools` (`grade.mjs`, only case `scope-essay-en`) counts a `find_tools` call, so a
-paid run that loads a tool there fails. The first paid run (2026-12-03) loaded nothing there, so
-the check stays. See `docs/chat-eval.md`, *Writing a case*.
+`"…"` keeps the tool descriptions out of the reply the language and handle-talk checks read), then
+called as `call_tool`. `expect.calls` counts statuses, so real names; stored run `calls` keep
+`call_tool`. `expect.noTools` (`grade.mjs`, only `scope-essay-en`) counts a `find_tools` call; the first
+paid run loaded nothing there, so it stays. See `docs/chat-eval.md`, *Writing a case*.

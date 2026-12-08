@@ -88,7 +88,10 @@ export type ChatRequest = {
 
 export type ChatEvent =
   | { type: 'text'; data: { delta: string } }
-  /** A tool call starts. `invalid` marks a call to no known tool, or with an input its schema refuses. */
+  /**
+   * A tool call starts. `invalid` marks a call refused as the model's mistake: to no known tool, with an input
+   * its schema refuses, or (task 53) a deferred tool misused, or a copy of an earlier call in its message.
+   */
   | { type: 'status'; data: { tool: string; invalid?: true } }
   /**
    * A device action for the app to apply now: the tool's name and its arguments, resolved, so a list
