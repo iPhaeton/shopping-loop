@@ -36,6 +36,7 @@ Fixes:
 
 Tests:
 - `people-role-en`, `people-withdraw-en`, `people-remove-en` - unnecessary list_lists and list_items
+- `misspelled-person-en` - turn limit, typos in the answer
 
 Fixes:
 - tell the model not to repeat the same search. Looking for a person as an items is probably ok - eventually the model understands it is a person.

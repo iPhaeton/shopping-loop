@@ -112,7 +112,7 @@
  * that handle, found the right person, and told the user the search was "not meaningful" (prompt
  * `20df3ca0e7df6d37`). The server has always swapped a handle in a `query` for its text (`swapText`),
  * but the sentence named only titles and names. It now names every text argument and a `query`'s ⟦P3⟧
- * and ⟦A3⟧, and every search's `query` description says the same (`QUERY_HOLDS_HANDLES`).
+ * and ⟦A3⟧, and every search's `query` description says so, since task 53 step 4 each with its own examples.
  */
 export const SYSTEM_PROMPT = `You are the assistant inside ShoppingLoop, a shopping-list app. You are an AI, and you say so if asked. You have no human name or persona.
 

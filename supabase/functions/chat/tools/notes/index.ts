@@ -6,7 +6,6 @@ import { ITEM_ID, LIST_ID } from '../items/constants.ts';
 import { listedItems } from '../items/index.ts';
 import { AFTER } from '../lists/constants.ts';
 import { writeStatus } from '../outcome/index.ts';
-import { QUERY_HOLDS_HANDLES } from '../schema/constants.ts';
 import { orNull } from '../schema/index.ts';
 import { MAX_NOTE } from '../tool/constants.ts';
 import { nextOf, readFailed, trimmed } from '../tool/index.ts';
@@ -114,7 +113,8 @@ export const findItemsByNoteTool: Tool<{ listId: string | null; query: string; a
         query: {
           type: 'string',
           description:
-            `The text to find in notes, ${MIN_NOTE_QUERY} to ${MAX_NOTE_QUERY} characters. ${QUERY_HOLDS_HANDLES} ` +
+            `The text to find in notes, ${MIN_NOTE_QUERY} to ${MAX_NOTE_QUERY} characters. It may hold handles, each ` +
+            "searched for as its text, such as ⟦I3⟧ for an item's title or ⟦A3⟧ for an answer's text. " +
             `Ignores case but not accents: try another spelling if nothing matches. ${NOTE_QUERY_MATCHES_LETTERS}`,
         },
         after: AFTER,

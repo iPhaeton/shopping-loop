@@ -9,7 +9,6 @@ import { addItems, listItems } from './items/index.ts';
 import { listLists } from './lists/index.ts';
 import { askQuarantinedModel } from './quarantined/index.ts';
 import { QUARANTINED_PROMPT } from './quarantined/constants.ts';
-import { QUERY_HOLDS_HANDLES } from './schema/constants.ts';
 import type { Resolution, Resolved } from './types.ts';
 
 const id = (n: number) => `aaaaaaaa-0000-4000-8000-${String(n).padStart(12, '0')}`;
@@ -253,7 +252,12 @@ describe('the catalogue', () => {
       'find_people',
       'list_notifications',
     ]);
-    for (const [, description] of queries) expect(description).toContain(QUERY_HOLDS_HANDLES);
+    for (const [, description] of queries) {
+      expect(description).toMatch(/It may hold handles, each searched for as its text, such as ⟦[A-Z]3⟧/);
+    }
+    // Task 53 step 4: the core searches name no person, since Haiku searched items for one.
+    const core = queries.filter(([name]) => name === 'list_lists' || name === 'list_items');
+    for (const [, description] of core) expect(description).not.toContain('⟦P3⟧');
   });
 });
 

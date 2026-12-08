@@ -12,7 +12,6 @@ import type { DbResult } from '../db/types.ts';
 import type { HandleStore, Page } from '../handles/types.ts';
 import { AFTER } from '../lists/constants.ts';
 import { writeStatus } from '../outcome/index.ts';
-import { QUERY_HOLDS_HANDLES } from '../schema/constants.ts';
 import { nullable } from '../schema/index.ts';
 import { handleFields, holds, listFields, nextOf, readFailed, trimmed, userFields, written } from '../tool/index.ts';
 import type { Tool, ToolOutput } from '../tool/types.ts';
@@ -54,7 +53,8 @@ export const listNotifications: Tool<{ query: string | null; after: Page | null 
       properties: {
         query: nullable(
           "Only notifications whose list's name or sender's name contains this text: the way to find an " +
-            `invitation to a list the user is not on yet, which list_lists can't. ${QUERY_HOLDS_HANDLES} ` +
+            "invitation to a list the user is not on yet, which list_lists can't. It may hold handles, each searched " +
+            "for as its text, such as ⟦P3⟧ for a sender's name or ⟦L3⟧ for a list's name. " +
             'Ignores case but not accents. The page is searched, so a page may match nothing while `next` ' +
             'is not null. null reads them all.'
         ),

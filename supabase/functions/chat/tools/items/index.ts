@@ -7,7 +7,7 @@ import { AFTER } from '../lists/constants.ts';
 import { badCursor } from '../lists/index.ts';
 import { writeStatus } from '../outcome/index.ts';
 import type { WriteStatus } from '../outcome/types.ts';
-import { QUERY_HOLDS_HANDLES, QUERY_MATCHES_LETTERS } from '../schema/constants.ts';
+import { QUERY_MATCHES_LETTERS } from '../schema/constants.ts';
 import { nullable } from '../schema/index.ts';
 import { item, list, nameProblem, nextOf, readFailed, trimmed, wholeMatch } from '../tool/index.ts';
 import type { Tool, ToolOutput } from '../tool/types.ts';
@@ -77,8 +77,11 @@ export const listItems: Tool<{ listId: string; bin: boolean; query: string | nul
       properties: {
         listId: LIST_ID,
         bin: { type: 'boolean', description: "true reads the list's bin, false its live items." },
+        // No person in its handle examples (task 53 step 4): once `list_members` was deferred, Haiku searched
+        // items for the person it meant to find on the list.
         query: nullable(
-          `Only items whose title contains this text. ${QUERY_HOLDS_HANDLES} Ignores case but not ` +
+          'Only items whose title contains this text. It may hold handles, each searched for as its text, such ' +
+            "as ⟦I3⟧ for an item's title, from another list too, or ⟦A3⟧ for an answer's text. Ignores case but not " +
             `accents: try another spelling if nothing matches. ${QUERY_MATCHES_LETTERS} null reads every item.`
         ),
         after: AFTER,

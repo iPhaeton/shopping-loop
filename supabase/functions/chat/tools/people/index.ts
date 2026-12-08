@@ -11,7 +11,6 @@ import {
   withdrawInvitation,
 } from '../db/index.ts';
 import type { HandleStore } from '../handles/types.ts';
-import { QUERY_HOLDS_HANDLES } from '../schema/constants.ts';
 import { nullable, orNull } from '../schema/index.ts';
 import { holds, readFailed, trimmed, userFields, written } from '../tool/index.ts';
 import type { Tool } from '../tool/types.ts';
@@ -49,7 +48,9 @@ export const listMembers: Tool<{ listId: string; query: string | null }> = {
       properties: {
         listId: LIST_ID,
         query: nullable(
-          `Only people whose name contains this text, members and invitations alike. ${QUERY_HOLDS_HANDLES} ` +
+          'Only people whose name contains this text, members and invitations alike. It may hold handles, each ' +
+            "searched for as its text, such as ⟦P3⟧ for a person's name from find_people or another list, or ⟦A3⟧ " +
+            "for an answer's text. " +
             'Ignores case but not accents: try another spelling if nothing matches. null reads everyone.'
         ),
       },
@@ -132,9 +133,16 @@ export const findPeople: Tool<{ query: string; listId: string | null }> = {
     inputSchema: {
       type: 'object',
       properties: {
+        // The user's own handle (2026-11-13, the owner): `swapText` has always turned a handle in a `query`
+        // into its text, but nothing told the model so. Asked for people with a name like the user's, Haiku
+        // held the user's handle from `get_account` and asked the user to type the name instead, or searched
+        // with it and then called the search meaningless (`people-like-mine-en`, 3 of 3 runs, prompt
+        // `20df3ca0e7df6d37`). Every search's `query` said so in one shared sentence until task 53 step 4.
         query: {
           type: 'string',
-          description: `Part of the name, at least ${MIN_QUERY} characters. ${QUERY_HOLDS_HANDLES}`,
+          description:
+            `Part of the name, at least ${MIN_QUERY} characters. It may hold handles, each searched for as its ` +
+            "text, such as ⟦P3⟧ for a person's name, the user's own from get_account too.",
         },
         listId: orNull(
           { type: 'string', pattern: LIST_ID.pattern },
