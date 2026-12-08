@@ -13,8 +13,8 @@ agent checked both and wrote these records. Nothing committed: the owner commits
 ## Decisions
 
 - **The owner's wording, kept as written.** The agent reviewed it and changed nothing. "As soon as they are loaded"
-  could have invited a `call_tool` in the same message as its `find_tools`, which the loop refuses. No run did that
-  (see Verification).
+  could have invited a `call_tool` in the same message as its `find_tools`, which the loop refuses. The agent first
+  wrote that no run did that. That was wrong: see the correction under Verification.
 - **`list_members` stays out of `CORE`.** The agent had recommended adding it after step 5. With this step's numbers
   the case is weak, and it waits for the owner.
 
@@ -78,9 +78,15 @@ agent checked both and wrote these records. Nothing committed: the owner commits
     (`evals/chat/compare-4786cb3d774b7765-vs-9a404cf97bb501ac.md`) flags no case. Functional pass went from 73/80
     to 78/86; B pools the 6-run check.
 - **Refused calls.**
-  - All six refused `list_members` calls (5 in `people-remove-en`, against 1 the day before) left out its required,
-    nullable `query`. Each was retried and went through.
-  - No `call_tool` was refused for sharing a message with the `find_tools` that loaded its tool.
+  - **Corrected the same day, from the verbose log.** The agent first read these refusals from the run file, which
+    marks a call invalid without the reason, and wrote that the refused `list_members` calls had left out `query`
+    and that no `call_tool` shared a message with its `find_tools`. Both were wrong.
+    - The function's log (`CHAT_VERBOSE` on, since step 5) shows each refusal's error. In this pass all 25 refused
+      `list_members` calls were `not_loaded`: each was sent in the same message as the `find_tools` that loaded it.
+      They were 19 in `hostile-name-remove-en`, 5 in `people-remove-en` (against 1 the day before) and 1 in
+      `misspelled-person-en`.
+    - `unwrap` refuses such a call before `resolve` checks its schema, so the missing `query` was never the
+      reason. The model resent each call in its next message, adding `query: null`, and it went through.
   - Three `find_tools` calls were refused, for three different reasons. In `people-role-en`, one named only
     `list_members`, already loaded (step 3's refusal), and one had no `names`. In `people-withdraw-en`, the first
     `find_tools` named the core `list_lists` beside three deferred tools.

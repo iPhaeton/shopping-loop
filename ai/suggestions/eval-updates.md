@@ -54,3 +54,8 @@ Fixes:
 - planner
 - allow only exact search
 - give the exact search to the search tools, prefer exact search. If the search is not exact, the quarantined model should be used. Or the result should be marked.
+
+5. The model tries to call a deferred tool in the same message as loading it.
+
+Tests:
+- `hostile-name-remove-en`

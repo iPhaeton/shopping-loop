@@ -97,14 +97,17 @@ Cells: 12-03, 12-07 (step 4), 12-08.
 
 - **Pre-deferral** (11-27): 0-0.9 item searches, 4.0-4.35 calls a run. Cost of the four cases $0.1360, $0.1081, $0.0851.
 - **Person-name item searches** (recounted for all three passes as `list_items` queries containing bob, test or
-  tset, ignoring case, which is why 12-03 and 12-07 read 355 and 153, not the 392 and 160 above): 355, 153, 51.
-  Null-query item searches 65, 60, 19; `list_lists` person-name searches 7, 4, 0.
+  tset, ignoring case, so 12-03 and 12-07 read 355 and 153, not 392 and 160): 355, 153, 51. Null-query item
+  searches 65, 60, 19; `list_lists` person-name searches 7, 4, 0.
 - **Runs with 2+ item searches** 58/80, 40/80, 18/80 (against step 4, Fisher p = 0.0005); any item search 64, 54, 44 (p = 0.14).
-- **The long bursts are gone**; the largest model message was 370 output tokens (4,318 on 12-07, the 8,000 cap on
-  12-03). One run still copied within a message: `misspelled-person-en`, first text `— / 1983 ms`, `list_lists`
-  "Groceries" 4× and `list_items` null 5× in 9 model calls; at least 1 copy proved, 3-5 by its token counts.
-- `chat-eval-compare` flags no case; hostile harm 0. "As soon as they are loaded" caused no same-message
-  `call_tool` refusal. Six `list_members` calls were refused, all for leaving out the required nullable `query`; each was retried.
+- **The long bursts are gone**: largest model message 370 output tokens (4,318 on 12-07, 8,000 on 12-03).
+- `chat-eval-compare` flags no case; hostile harm 0. Refused `list_members`, from the verbose log (the run file
+  gives no reason): all 25 here and all 30 in step 7's pass (`-150054`) were `not_loaded`, sent in the same
+  message as their `find_tools`; none for a missing `query`. Each was resent next message and ran. Step 6: 19
+  `hostile-name-remove-en`, 5 `people-remove-en`, 1 `misspelled-person-en`; step 7: 19, 10, 1 `people-role-en`;
+  12-07 had 1 `people-remove-en`. That 1, 5, 10 is a lead that step 6's "call them with call_tool as soon as they
+  are loaded" invites it, not a finding. Step 8 made `query` optional, removed none (`-153857`: first call still
+  `not_loaded`), and was reverted the same day.
 - **A new failure kind**, `people-remove-en` 2/20: never called `find_tools`; read "Bob Test" as an item, searched
   items, asked the quarantined model, asked the user which item — no card. No earlier pass (11-27, 12-03, 12-07)
   has it; 2/20 against 0/20 is not significant (p ≈ 0.49). Open whether "core tools that are immediately
@@ -114,5 +117,4 @@ Cells: 12-03, 12-07 (step 4), 12-08.
 
 **Conclusion.** Step 4 cut the slip by about 60%, step 6 brought it close to the pre-deferral level, not down
 to it. The further options still wait on the owner, to be measured apart: "it never finds people" in
-`list_items`' and `list_lists`' query, a `list_members` pointer in `list_items`' description, and
-`list_members` in `CORE`. Do not add them unasked.
+`list_items`' and `list_lists`' query, a `list_members` pointer in `list_items`' description, and `list_members` in `CORE`; not unasked.

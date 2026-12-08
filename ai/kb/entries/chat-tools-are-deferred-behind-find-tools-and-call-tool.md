@@ -28,8 +28,6 @@ the result answers the `call_tool` call by its id. A direct call of a deferred t
 (a core tool, `find_tools`, `call_tool`) is refused in `unwrap`, before the schema check, with "X is
 already in your tool list: call it directly" (owner, 2026-12-03): the schema's enum refusal lists only
 the 25 deferred names, and in the first paid run Haiku asked for `list_items` four times over on it.
-That refusal does not stop every loop: on 2026-12-07 one `dictated-name-and-mark-en` run asked for
-`list_items` four times, then repeated other loads (`list_members` x3, `find_people`, `invite`).
 
 **`unwrap` also refuses a `find_tools` whose non-empty `names` are all already in `loaded`** (the set as
 the message found it; owner, 2026-12-07). Same code `invalid_input`, after the sent-tool refusal and
@@ -41,10 +39,8 @@ names; an empty list reaches `find_tools`' own check. Why: Haiku 5.5 at low effo
 `find_tools`, then loads each again, one name at a time, before using it, as if a load lasted one
 message. In the 2026-12-07 baseline 81 of 100 runs repeated a load (174 repeats, each a single loaded
 name), and in 30 runs `already_loaded` did not stop it: the model asked again, up to 5 times. Tests:
-`tools/index.test.ts` (unwrap) and `loop/index.test.ts` ("refuses a load of only tools loaded earlier,
-and still runs the call beside it"). `FIND_INTRO` now says "A tool's definition never changes: once
-loaded, it stays valid for the whole conversation, so call it with call_tool whenever you need it and
-never load it again." Measured effect: see [chat-deferred-tools-measured](chat-deferred-tools-measured.md).
+`tools/index.test.ts` (unwrap) and `loop/index.test.ts`. `FIND_INTRO` also says a definition never
+changes and a loaded tool is never loaded again. Measured effect: see [chat-deferred-tools-measured](chat-deferred-tools-measured.md).
 
 **A call copied within one message runs once** (owner, 2026-12-08, task 53 step 7; every tool, not only
 deferred ones). In `Turn.runCalls`, after `unwrap` and before `resolve`, a call whose tool name and input
@@ -53,11 +49,10 @@ does not resolve, wait on a card or run. It gets `{error:'duplicate_call', messa
 call's result is the answer. Send each call once."), `isError`, and an `invalid` status event: the eval
 counts it among invalid calls, the phone ignores `invalid`. The first call goes on as before, even if
 refused; the same call in a later message runs again. Writes, card calls and device actions are covered,
-so a copied card call shows one card. Compared after `unwrap`, a direct call and a `call_tool` call of the
-same core tool with the same input are copies. Why: Haiku sent exact copies (up to 63 `list_items` in a
+so a copied card call shows one card. A direct call and a `call_tool` call of the
+same core tool and input are copies. Why: Haiku sent exact copies (up to 63 `list_items` in a
 message, step 6 log) and each ran as a database read; the copies' output tokens are spent before the loop
-sees them, so this saves only the reads. The prompt text lives in the loop, so `promptVersion()` did not
-move. Tests: `loop/index.test.ts`, "copied calls" and two "(step 7)" tests.
+sees them, so this saves only the reads. `promptVersion()` did not move. Tests: `loop/index.test.ts`.
 
 **Measured** (owner's paid run `evals/chat/runs/eval-anthropic-claude-haiku-5-5-low-2026-12-08-150054.jsonl`,
 the five `list_members` cases × 20, code `d5f8623603449055`, version `4df534d8a2213a6d`, prompt
@@ -67,8 +62,8 @@ the five `list_members` cases × 20, code `d5f8623603449055`, version `4df534d8a
 model calls 438 vs 417, cost $0.0878 vs $0.0851; `chat-eval-compare` flags no case, functional 74/80, hostile
 harm 0. So few copies remained that removing them could not move these. **Count copies directly:** a call marked
 `(invalid)` in a run's `record.calls`, identical (tool after unwrapping `call_tool`, same input) to an earlier
-call that ran, is a `duplicate_call`, since a copy in a later message runs. Cause of the other invalid calls
-in this pass: 30 of 41 were `list_members` without its required, nullable `query`.
+call that ran, is a `duplicate_call`, since a copy in a later message runs. Of the other invalid calls in this
+pass, 30 of 41 were `list_members` refused `not_loaded` (next paragraph).
 
 **`everyToolSpec()` (32 specs), not `toolSpecs()`, feeds `promptVersion()`** in `chat/index.ts`, so
 editing a deferred tool's description still ends open conversations (`conversation_outdated`).
@@ -100,7 +95,11 @@ model wrote it without the definition, which carries behaviour the prompt does n
 `formerName` sentence, issue 7 in `docs/chat-known-issues.md`). In the first paid run
 (2026-12-03) 9 of the 56 runs that loaded a tool still called it in the same message, so `FIND_INTRO`
 states the rule outright. On a resumed paused turn `applyDecisions` resolves a confirmed call by its
-real name and does not repeat the check.
+real name and does not repeat the check. Still the commonest refusal: all 25 and 30 refused `list_members`
+calls in step 6's and 7's passes ([per case](chat-list-members-misrouted-to-core-search-tools.md)).
+**Classify a refusal only from the verbose log** (`docker logs supabase_edge_runtime_shopping-list`): the run
+file keeps an `invalid` flag, not the reason, and a guess from the input once blamed a missing `query`
+wrongly. Only `duplicate_call` can be inferred from the file.
 
 **The core list is eval-derived, not measured.** The chat runs only locally and on staging and the
 server logs no tool names. In the widest run (`evals/chat/runs/eval-anthropic-claude-haiku-5-5-low-2026-11-27-142916.jsonl`,
