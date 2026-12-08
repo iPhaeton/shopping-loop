@@ -29,7 +29,7 @@ export const FIND_INTRO =
   'Wait for this result before you call a tool it loads: a call_tool in the same message as the find_tools ' +
   "that loads its tool is refused. A tool's definition never changes: once loaded, it stays valid for the " +
   'whole conversation, so call it with call_tool whenever you need it and never load it again. ' +
-  '`names` may name several. The tools:';
+  '`names` may name several. The deferred tools:';
 
 /**
  * `call_tool`: a spec only. No tool runs under this name: the loop unwraps each call into the tool it

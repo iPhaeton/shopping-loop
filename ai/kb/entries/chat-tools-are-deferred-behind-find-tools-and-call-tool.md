@@ -4,10 +4,10 @@ title: The AI chat sends 7 tool specs, not 32 — 25 tools are deferred behind f
 type: decision
 status: current
 tags: [chat, tools, edge-functions, cost, prompt-version]
-sources: [ai/tasks/53-chat-deferred-tools/description-step-1.md, ai/tasks/53-chat-deferred-tools/description-step-2.md, ai/tasks/53-chat-deferred-tools/description-step-3.md, ai/tasks/53-chat-deferred-tools/implementation-log-step-1.md, supabase/functions/chat/tools/index.ts, supabase/functions/chat/tools/deferred/constants.ts, supabase/functions/chat/loop/Turn.ts, supabase/functions/chat/protocol/index.ts]
-last_verified: 2026-12-07
+sources: [ai/tasks/53-chat-deferred-tools/description-step-1.md, ai/tasks/53-chat-deferred-tools/description-step-2.md, ai/tasks/53-chat-deferred-tools/description-step-3.md, ai/tasks/53-chat-deferred-tools/implementation-log-step-1.md, ai/tasks/53-chat-deferred-tools/implementation-log-step-6.md, supabase/functions/chat/tools/index.ts, supabase/functions/chat/tools/deferred/constants.ts, supabase/functions/chat/loop/Turn.ts, supabase/functions/chat/protocol/index.ts]
+last_verified: 2026-12-08
 verify: grep -q "export const CORE" supabase/functions/chat/tools/deferred/constants.ts && grep -q 'everyToolSpec' supabase/functions/chat/index.ts && grep -q 'loadedBefore' supabase/functions/chat/loop/Turn.ts && grep -q 'deferred' supabase/functions/chat/protocol/index.ts
-related: [chat-runs-as-the-caller-conversation-on-the-device, chat-eval-is-the-owners-paid-run, chat-confirmation-cards-name-only-what-was-read, anthropic-is-the-chats-processor, chat-deferred-tools-measured]
+related: [chat-runs-as-the-caller-conversation-on-the-device, chat-eval-is-the-owners-paid-run, chat-confirmation-cards-name-only-what-was-read, anthropic-is-the-chats-processor, chat-deferred-tools-measured, chat-list-members-misrouted-to-core-search-tools]
 indexed: false
 ---
 
@@ -17,7 +17,11 @@ returns 7 specs: the five core tools `list_lists`, `list_items`, `add_items`, `a
 then `find_tools` and `call_tool`. The other 25 are deferred: the model loads one with
 `find_tools({names})` (result `{tools:[{name, description, inputSchema}]}`, or `{name,
 status:'already_loaded'}`) and calls it with `call_tool({name, input})`. `tools` went from 30,811 to
-11,418 characters (prompt `4a0806b9e55fc0a5`, after step 2's two wording fixes and step 3's `FIND_INTRO` rewording; 11,335 and `ae1454c080909757` before it). The loop unwraps a `call_tool` into the real call, same id, first thing in
+11,581 characters (prompt `de1807756bb748ec`, task 53 step 6; steps 2 and 3's wording fixes made it 11,418, step 4's handle sentences 11,572 and `acbed933883448ac`). The system prompt names the route too (step 6, `SYSTEM_PROMPT`'s "Acting:" in `prompt/constants.ts`): "You have 2 sets
+of tools - core tools that are immediately available and deferred tools that have to be loaded before using." and
+"Use find_tools to load deferred tools and call them with call_tool as soon as they are loaded."; before it, only
+the two tools' descriptions did. `FIND_INTRO` ends "The deferred tools:" before the list. Effect on the
+`list_members` slip: [chat-list-members-misrouted-to-core-search-tools](chat-list-members-misrouted-to-core-search-tools.md). The loop unwraps a `call_tool` into the real call, same id, first thing in
 `Turn.runCalls`, so statuses, cards, `PendingCall` and device `action` events all name the real tool;
 the result answers the `call_tool` call by its id. A direct call of a deferred tool is `unknown_tool`;
 `call_tool` naming one not loaded is `not_loaded` (invalid). A `find_tools` naming a tool already sent

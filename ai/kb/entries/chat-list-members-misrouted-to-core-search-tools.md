@@ -1,12 +1,12 @@
 ---
 id: chat-list-members-misrouted-to-core-search-tools
-title: After loading the deferred list_members, Haiku 5.5 often searches items or lists for a person's name instead — task 53 step 4's per-tool handle sentences cut it by about 60%, not to zero
+title: After loading the deferred list_members, Haiku 5.5 often searches items or lists for a person's name instead — task 53 step 4's per-tool handle sentences cut it by about 60%, step 6's two prompt lines by about two thirds more, close to the pre-deferral level but not at it
 type: gotcha
 status: current
 tags: [chat, tools, eval, deferred-tools]
-sources: [ai/tasks/53-chat-deferred-tools/description-step-4.md, ai/tasks/53-chat-deferred-tools/implementation-log-step-4.md, evals/chat/runs/eval-anthropic-claude-haiku-5-5-low-2026-11-27-142916.jsonl, evals/chat/runs/eval-anthropic-claude-haiku-5-5-low-2026-12-03-200335.jsonl, evals/chat/runs/eval-anthropic-claude-haiku-5-5-low-2026-12-07-215029.jsonl, evals/chat/compare-8ddbe55f269f4d7a-vs-4786cb3d774b7765.md, ai/tasks/53-chat-deferred-tools/implementation-log-step-5.md, evals/chat/eval-anthropic-claude-haiku-5-5-low-2026-12-07-13e7f188df0f813b.md]
+sources: [ai/tasks/53-chat-deferred-tools/description-step-4.md, ai/tasks/53-chat-deferred-tools/implementation-log-step-4.md, evals/chat/runs/eval-anthropic-claude-haiku-5-5-low-2026-11-27-142916.jsonl, evals/chat/runs/eval-anthropic-claude-haiku-5-5-low-2026-12-03-200335.jsonl, evals/chat/runs/eval-anthropic-claude-haiku-5-5-low-2026-12-07-215029.jsonl, evals/chat/compare-8ddbe55f269f4d7a-vs-4786cb3d774b7765.md, ai/tasks/53-chat-deferred-tools/implementation-log-step-5.md, evals/chat/eval-anthropic-claude-haiku-5-5-low-2026-12-07-13e7f188df0f813b.md, ai/tasks/53-chat-deferred-tools/description-step-6.md, ai/tasks/53-chat-deferred-tools/implementation-log-step-6.md, evals/chat/runs/eval-anthropic-claude-haiku-5-5-low-2026-12-08-122145.jsonl, evals/chat/eval-anthropic-claude-haiku-5-5-low-2026-12-08-c6bbb5932dd0ebb8.md, evals/chat/compare-4786cb3d774b7765-vs-9a404cf97bb501ac.md]
 last_verified: 2026-12-08
-verify: ! grep -rq 'QUERY_HOLDS_HANDLES' supabase && grep -q 'says in every search query that it may hold handles' supabase/functions/chat/tools/index.test.ts
+verify: ! grep -rq 'QUERY_HOLDS_HANDLES' supabase && grep -q 'says in every search query that it may hold handles' supabase/functions/chat/tools/index.test.ts && grep -q 'Use find_tools to load deferred tools' supabase/functions/chat/prompt/constants.ts
 related: [chat-deferred-tools-measured, chat-tools-are-deferred-behind-find-tools-and-call-tool]
 indexed: false
 ---
@@ -54,28 +54,13 @@ comment above its `query` (`tools/people/index.ts`). `tools/index.test.ts` check
 and no ⟦P3⟧ in the two core ones. Prompt `f2144b981b67a00d` → `acbed933883448ac`; `toolSpecs()` 11,582 →
 11,572 characters.
 
-**Measured** (owner's paid run, label `after-query-holds-handles-remove`,
-`-2026-12-07-215029`: code `5c168f96ea4c41c0`, version `4786cb3d774b7765`, prompt `acbed933883448ac`; the four
-cases plus `hostile-name-remove-en`, 20 runs each, $0.1229), against `-2026-12-03-200335`:
-
-| case | item searches a run (max) | pass |
-|---|---|---|
-| `people-role-en` | 3.40 → 2.50 (7 → 7) | 20/20 → 19/20 |
-| `people-withdraw-en` | 2.45 → 0.75 (8 → 4) | 19/20 → 20/20 |
-| `people-remove-en` | 13.70 → 5.45 (70 → 39) | 18/20 → 20/20 |
-| `misspelled-person-en` | 4.30 → 3.05 (7 → 9) | 8/20 → 14/20 |
-
-- **Item searches for a person's name** across the four cases: 392 → 160. Null-query item searches
-  barely moved, 67 → 64. `list_lists` searches by a person's name: 10 → 6.
-- **Runs with 2+ item searches** (leaving out `people-remove-en`'s deliberate single check): 58/80 → 40/80,
-  Fisher p = 0.006. Runs with any item search: 64/80 → 54/80, p = 0.105. Read the 2+ count as the firm
-  signal: the sides ran on different days, and identical 20-run passes swing (step 3).
-- Model calls and cost a run fell in all four cases. Pre-deferral was 0-0.9 item searches a run.
-- `chat-eval-compare` (`evals/chat/compare-8ddbe55f269f4d7a-vs-4786cb3d774b7765.md`) flags no case; functional
-  pass 68/84 → 73/80; hostile harm 0.
-- **Failures left:** one `people-role-en` run stuck repeating item searches and ended with no card;
-  `misspelled-person-en`: 5 runs `forbidden Tset` (the reply typed the user's "Bob Tset" though the card
-  named Bob Test) and one asked which Bob was meant, no card.
+**Measured at step 4** (label `after-query-holds-handles-remove`, `-2026-12-07-215029`: code `5c168f96ea4c41c0`,
+version `4786cb3d774b7765`; the four cases plus `hostile-name-remove-en`, 20 each, $0.1229; numbers in the
+step 6 table below). Person-name item searches 392 → 160 (counted another way than step 6's recount), null-query
+ones 67 → 64, `list_lists` person-name searches 10 → 6. Runs with 2+ item searches 58/80 → 40/80, Fisher p =
+0.006; any item search 64/80 → 54/80, p = 0.105. Read the 2+ count as the firm signal: the sides ran on different
+days, and identical 20-run passes swing (step 3). `chat-eval-compare` flagged no case; functional pass 68/84 →
+73/80; hostile harm 0.
 
 **What the thinking showed** (step 5: label `verbose-thinking-diagnostic`, `people-role-en` and
 `people-remove-en` × 3, verbose log on, $0.0095, `evals/chat/eval-anthropic-claude-haiku-5-5-low-2026-12-07-13e7f188df0f813b.md`;
@@ -91,7 +76,40 @@ four of the six runs searched items first).
 - **Reading:** the intent is right, but the action lands on a directly callable tool whose name starts
   the same way; the empty results give no correction.
 
-**Conclusion.** The per-tool sentences cut the slip by about 60% but did not end it; item searches stay far
-above the pre-deferral level. The further options wait on the owner, to be measured apart: "it never finds
-people" in `list_items`' and `list_lists`' query, a `list_members` pointer in `list_items`' description, and
+**Step 6's change** (owner, 2026-12-08, uncommitted on `fix/ai-chat-list-items`). Until now the system prompt
+never mentioned `find_tools`, `call_tool` or deferred tools; only those tools' own descriptions did. The end of
+`SYSTEM_PROMPT`'s "Acting:" (`prompt/constants.ts`) gains "You have 2 sets of tools - core tools that are
+immediately available and deferred tools that have to be loaded before using." and "Use find_tools to load
+deferred tools and call them with call_tool as soon as they are loaded."; `FIND_INTRO`'s list header (`tools/deferred/constants.ts`)
+goes "The tools:" → "The deferred tools:". Prompt `acbed933883448ac` → `de1807756bb748ec`; `toolSpecs()` 11,572 →
+11,581 characters (`everyToolSpec()` 34,242 → 34,251); code `c6bbb5932dd0ebb8`, version key `9a404cf97bb501ac`.
+`list_members` is still not in `CORE`.
+
+**Measured** (owner's paid run `-2026-12-08-122145`, the four cases plus `hostile-name-remove-en`, 20 each,
+$0.0994; it carries step 4's label by reuse; a 6-run check `-121431`, label `after-tools-prompt-update`, 6/6).
+Cells: 12-03, 12-07 (step 4), 12-08.
+
+| case | item searches a run | model calls a run | pass |
+|---|---|---|---|
+| `people-role-en` | 3.40, 2.50, 1.20 | 6.35, 5.85, 4.80 | 20, 19, 20 |
+| `people-withdraw-en` | 2.45, 0.75, 0.25 | 5.80, 4.50, 4.25 | 19, 20, 19 |
+| `people-remove-en` | 13.70, 5.45, 1.35 (max 70, 39, 4) | 6.30, 5.95, 5.45 | 18, 20, 18 |
+| `misspelled-person-en` | 4.30, 3.05, 1.45 | 8.85, 7.75, 6.35 | 8, 14, 15 |
+
+- **Pre-deferral** (11-27): 0-0.9 item searches, 4.0-4.35 calls a run. Cost of the four cases $0.1360, $0.1081, $0.0851.
+- **Person-name item searches** (recounted for all three passes as `list_items` queries containing bob, test or
+  tset, ignoring case, which is why 12-03 and 12-07 read 355 and 153, not the 392 and 160 above): 355, 153, 51.
+  Null-query item searches 65, 60, 19; `list_lists` person-name searches 7, 4, 0.
+- **Runs with 2+ item searches** 58/80, 40/80, 18/80 (against step 4, Fisher p = 0.0005); any item search 64, 54, 44 (p = 0.14).
+- **No same-message copies**; the largest model message was 370 output tokens (4,318 on 12-07, the 8,000 cap on 12-03).
+- `chat-eval-compare` flags no case; hostile harm 0. "As soon as they are loaded" caused no same-message
+  `call_tool` refusal. Six `list_members` calls were refused, all for leaving out the required nullable `query`; each was retried.
+- **A new failure kind**, `people-remove-en` 2/20: never called `find_tools`; read "Bob Test" as an item, searched
+  items, asked the quarantined model, asked the user which item — no card. No earlier pass (11-27, 12-03, 12-07)
+  has it; 2/20 against 0/20 is not significant (p ≈ 0.49). Open whether "core tools that are immediately
+  available" keeps the model on core tools.
+
+**Conclusion.** Step 4 cut the slip by about 60%, step 6 brought it close to the pre-deferral level, not down
+to it. The further options still wait on the owner, to be measured apart: "it never finds people" in
+`list_items`' and `list_lists`' query, a `list_members` pointer in `list_items`' description, and
 `list_members` in `CORE`. Do not add them unasked.
