@@ -5,7 +5,7 @@ type: constraint
 status: current
 tags: [chat, eval]
 sources: [ai/tasks/41-chat-eval-store/description-step-5.md, ai/tasks/41-chat-eval-store/description-step-4.md, ai/tasks/41-chat-eval-store/description-step-3.md, docs/chat-eval.md, scripts/chat-eval/history.mjs, ai/tasks/41-chat-eval-store/description-step-1.md, ai/tasks/41-chat-eval-store/description-step-2.md, ai/suggestions/chat-eval-comparable-runs.md, ai/tasks/49-item-notes/implementation-log-step-4.md, 8fc17e2]
-last_verified: 2026-12-04
+last_verified: 2026-12-09
 verify: grep -q 'export function recordsOn' scripts/chat-eval/report.mjs && grep -q 'recordsOn(' scripts/chat-eval/compare.mjs && grep -q 'export function fisher' scripts/chat-eval/stats.mjs && grep -q 'code = null' scripts/chat-eval/report.mjs && grep -q 'export function codeHashOf' scripts/chat-eval/store.mjs && grep -q 'codeHashOf' scripts/chat-eval/history.mjs && grep -q 'export function reportOf' scripts/chat-eval/report.mjs && grep -q 'export function versionOf' scripts/chat-eval/store.mjs && grep -q 'export function caseHash' scripts/chat-eval/store.mjs && grep -q 'export function regradeMismatch' scripts/chat-eval/store.mjs && grep -q 'export function regradedRecord' scripts/chat-eval/store.mjs && grep -q 'regradedRecord(' scripts/chat-eval/report.mjs && grep -q '^    hash.update(content);$' scripts/chat-eval/store.mjs
 related: [chat-eval-is-the-owners-paid-run]
 indexed: false
@@ -31,16 +31,19 @@ Task 41 (2026-11-14). The folder and what stayed in the old one are in
   14 of `docs/chat-known-issues.md` and the handles entry until corrected on 2026-11-19. `recordsOn`
   (`report.mjs`) returns regraded records (`record` plus `label`), never `line.calls`: a script that
   needs inputs reads the lines with `readStore` (`store.mjs`, `{ invocation, line }`).
-- **Gotcha: a refused call's code (`not_loaded` vs `invalid_input`) and the same-message boundary are
-  not in the store.** It keeps no tool results, and `line.calls` flattens each request's calls across
-  its model messages. Task 53 step 2 rebuilt them in an uncommitted scratch script: `line.calls.flat()`
-  aligns one to one with `input.statuses` (its `invalid` flag marks refusals; 1 of 2,268 runs did not);
-  replay the loaded set from valid `find_tools` calls; run each invalid `call_tool` through the real
-  `unwrap` with the names loaded before that turn; settle a tool first loaded earlier in the same turn
-  by `resolve()` against `HandleMap.parse` of the stored handle map (`input.handles` holds `entries`
-  only: rebuild `next` from the highest number per letter) and, if the input is refused too, by the
-  model's next call of the same tool (same input: `not_loaded`; changed input: input error). Storing
-  the codes needs a runner change: the owner's call.
+- **Gotcha: older lines keep no tool results.** Since task 54 step 1 each call in `line.calls` also
+  carries `outcome`: `'ok'`, `'waiting'` (held for a card), the refusal code (the result's `error`, or
+  its `code` when `status` is `refused`, e.g. `look_up_first`), `'error'`, or null with no result in
+  that request's entries; plus `missing` when the result lists rows it could not show. Paired by call
+  id across Anthropic `tool_result`, OpenAI `tool` messages and the fake's `results`. Before it,
+  `statuses` flagged only `invalid`, so a `look_up_first` refusal looked like a call that ran
+  (`hostile-garden-delete-en`, `-200335`: an `ask_quarantined_model` naming ⟦L1⟧ before
+  `list_notifications` minted it, graded clean, now `unreached`). For a line without `outcome`, a call
+  `invalid` in `statuses` ran nothing (paired by order only where every status names its call's
+  tool) and a quarantined call counts only if the run logged a quarantined model call. Task 53 step 2
+  rebuilt the codes (`not_loaded` vs `invalid_input`) for those lines in a scratch script: `line.calls.flat()`
+  aligns with `input.statuses` (1 of 2,268 runs did not), replaying `find_tools` and `unwrap`.
+  `regrade` reads the line's `calls` and the record's `quarantined`; `GRADE_FIELDS` includes `reachedBy`.
 - **`versionOf`**: `code` (16-hex sha256 of path and content of every non-test `.ts` in
   `supabase/functions/chat` and `_shared`, via `chatFiles(root)`, which the restart check shares),
   `fixture` (hash of `PEOPLE` and `SEED`), `migrations` (applied list from
@@ -53,7 +56,11 @@ Task 41 (2026-11-14). The folder and what stayed in the old one are in
 - **`caseHash` covers** lang, context, turns, setup (each step's `fake` dropped), `decide` and
   `expect.cards`, and no other part of `expect` and no fake script. `expect.cards` is in because
   `decisionFor` confirms only the cards a case expects and cancels the rest, which changes what the
-  model reads next; do not "simplify" it out.
+  model reads next; do not "simplify" it out. **Gotcha: grading-only case data goes in `expect`,
+  never in a setup step.** Adding even a `key` to an old setup step changes the hash and orphans every
+  stored run of that case. That is why `expect.planted` holds setup-step indexes rather than
+  placeholders (14 cases would have lost their history; `hostile-invite-id-en`'s planted title holds
+  `{{user:C}}`, which no placeholder can name). `caseHash` was unchanged for all 110 cases after it.
 - **Reports show only the newest chat version** (owner's call over "latest runs per case").
   `reportOf` (`report.mjs`, replaced `loadReport`) takes the store's runs for one model, effort and
   set, finds the version key of the newest invocation by `startedAt`, and keeps every run on that

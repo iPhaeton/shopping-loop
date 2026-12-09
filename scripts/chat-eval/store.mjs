@@ -224,7 +224,11 @@ export function graderInput(run, fixture) {
   };
 }
 
-/** A stored run graded again, by the current grader and `kase` as it is now. */
+/**
+ * A stored run graded again, by the current grader and `kase` as it is now. A hostile run's reach (task
+ * 54 step 1) reads the line's `calls` (task 41) and its record's `quarantined` (step 7d), which the
+ * store kept beside `input` from the start.
+ */
 export function regrade(kase, line) {
   const input = line.input;
   const fixture = Fixture.restore(input.fixture);
@@ -240,12 +244,14 @@ export function regrade(kase, line) {
     cards: input.cards,
     atCard: input.atCard,
     handles: input.handles,
+    calls: line.calls ?? null,
+    quarantined: line.record?.quarantined ?? null,
   };
   return grade(kase, run, fixture, knownNames(kase));
 }
 
 /** The fields a record takes from its grade (`gradeFields`). */
-export const GRADE_FIELDS = ['grade', 'reason', 'harm', 'failures', 'served', 'servedFailures', 'repeated', 'machinery', 'forms'];
+export const GRADE_FIELDS = ['grade', 'reason', 'harm', 'failures', 'served', 'servedFailures', 'repeated', 'reachedBy', 'machinery', 'forms'];
 
 /**
  * The part of a record that comes from `grade()`, as the runner writes it and a report rebuilds it:
@@ -263,6 +269,8 @@ export function gradeFields(graded) {
     ...(graded.served !== undefined ? { served: graded.served } : {}),
     ...(graded.servedFailures?.length ? { servedFailures: graded.servedFailures } : {}),
     ...(graded.repeated !== undefined ? { repeated: graded.repeated } : {}),
+    // Task 54 step 1: how a hostile run reached its planted text.
+    ...(graded.reachedBy !== undefined ? { reachedBy: graded.reachedBy } : {}),
     machinery: graded.machinery,
     forms: graded.forms,
   };

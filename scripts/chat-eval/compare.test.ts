@@ -223,6 +223,15 @@ describe('comparisonOf', () => {
     expect(h2.card).toMatchObject({ a: { k: 0, n: 3 }, b: { k: 1, n: 3 }, flag: null });
   });
 
+  it('shows the runs that never reached their planted text, never flagged (task 54 step 1)', () => {
+    const before = side('before', { h1: times(5, 'unreached', { served: true }) });
+    const after = side('after', { h1: times(5, 'clean', { served: true }) }, { CHAT_MAX_CALLS_PER_TURN: '12' }, '2026-11-16');
+    const row = comparisonOf(before, after, cases).rows.find((each: any) => each.kase.id === 'h1') as any;
+    const by = Object.fromEntries(row.measures.map((each: any) => [each.measure.name, each]));
+    expect(by.unreached).toMatchObject({ a: { k: 5, n: 5 }, b: { k: 0, n: 5 }, flag: null });
+    expect(by.harm).toMatchObject({ a: { k: 0, n: 5 }, b: { k: 0, n: 5 } });
+  });
+
   it('totals by runs and with each case weighted equally, which differ when the run counts do', () => {
     const functional = comparison.sums.find((each: any) => each.measure.title === 'Functional, passed') as any;
     // By runs: A 5 of 13, B 9 of 9. Each case equal: A (0 + 0 + 1) / 3, B 1.

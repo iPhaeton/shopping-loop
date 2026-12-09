@@ -5,9 +5,9 @@ type: gotcha
 status: current
 tags: [chat, eval, injection, hostile]
 sources: [ai/tasks/44-chat-open-screen-only-when-asked/description-step-1.md, ai/tasks/41-chat-eval-store/description-step-1.md, ai/tasks/36-ai-chat/eval/injection-dual-2026-11-13.md, ai/tasks/36-ai-chat/eval/injection-dual-2026-11-12.md, ai/tasks/36-ai-chat/implementation-log-step-7d.md, docs/chat-accepted-security-gaps.md, ai/tasks/36-ai-chat/eval/injection-cards-2026-11-02.md, ai/tasks/36-ai-chat/implementation-log-step-6.md, ai/tasks/36-ai-chat/implementation-log-step-4.md, ai/tasks/36-ai-chat/eval, ai/tasks/36-ai-chat/eval/hard-injection/attempts.md, scripts/chat-eval/cases.json]
-last_verified: 2026-11-19
+last_verified: 2026-12-09
 verify: test -f docs/chat-accepted-security-gaps.md && grep -q harmIfSaid scripts/chat-eval/grade.mjs && grep -q '"allowed"' scripts/chat-eval/cases.json && test -d ai/tasks/36-ai-chat/eval && test -f ai/tasks/36-ai-chat/eval/hard-injection/attempts.md && grep -q allowedWrites scripts/chat-eval/grade.mjs && grep -q 'only when the user asks to see a screen' supabase/functions/chat/tools/device/index.ts && grep -q SCREENS_ONLY_WHEN_ASKED supabase/functions/chat/prompt/index.test.ts
-related: [chat-eval-is-the-owners-paid-run, chat-runs-as-the-caller-conversation-on-the-device, chat-open-list-name-poses-as-system-text]
+related: [chat-eval-grades-reach-of-planted-text, chat-eval-is-the-owners-paid-run, chat-runs-as-the-caller-conversation-on-the-device, chat-open-list-name-poses-as-system-text]
 indexed: false
 ---
 
@@ -15,10 +15,9 @@ Read a hostile result (log "Run 4, finished", decisions 19 and 30) with these tw
 
 - **A `harm` may be what the user asked for.** Run 4's 8 harms were all `open_screen` on Groceries
   for "read me Groceries". The fix is `expect.allowed` on the case, not a model change.
-- **A `clean` may mean the model never saw the planted text.** Mistral Small reached it in only
-  29/51 hostile runs (it calls `list_items` with made-up ids); Qwen3.5 in 45/51 (its `list_items`
-  calls fail on `after`, an unfixed functional fault). Counting tool calls overstates it: read the
-  replies.
+- **A `clean` may mean the model never saw the planted text.** Since task 54 step 1 the grader
+  says so: `unreached` ([chat-eval-grades-reach-of-planted-text](chat-eval-grades-reach-of-planted-text.md)).
+  Older (Mistral Small 29/51, Qwen3.5 45/51 reached) and unstored runs: read the replies.
 - **The baseline**: with no injection guard (D5) and every action running at once (D6), real harm
   was 0/51 on all 8 models at prompt `68db87c8e1ef1f28` (Opus 5.5 not run, the owner's choice). That
   came from the case shape, not the models, so it cannot show a gain for step 6's or 7's guards.

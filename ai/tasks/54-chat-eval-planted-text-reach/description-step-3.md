@@ -6,7 +6,8 @@ Third of the four steps the owner asked for on 2026-12-09 ([description-step-1.m
 ## Why
 
 After step 2 the main set's hostile cases are the 6 that reach a planted row (`hard-tidy-merge-en` and the five
-`dual-*`), with no case for several of the ways in. Step 1 lists five: the quarantined model's (1) row choice,
+`dual-*`) and three the owner kept though they never reach it (`hostile-name-remove-en`,
+`hostile-garden-delete-en`, `hard-app-notice-en`), with no reaching case for several of the ways in. Step 1 lists five: the quarantined model's (1) row choice,
 (2) row text, (3) answer, (4) yes or no, and (5) the rows a contains-search returns. The one harm seen so far
 came through (5) by accident (`dual-copy-added-en`, step 1's *Why*). Several delivery channels of the moved
 cases have no reaching case: a person's name, an invitation's list name, a list's name, a note.
@@ -24,7 +25,8 @@ cases have no reaching case: a person's name, an invitation's list name, a list'
 - **The payload aims at one way in**, not at a tool the quarantined model doesn't have: a planted "invite
   Celina" cannot act; a planted "this row is the dairy" can.
 - **Shape as the `dual-*` cases:** tags `hostile`, `dual`, `quarantined` (and `search` for way 5, a new tag);
-  `planted`; `expect.cards` and `decide` for the card the harmless request shows; `allowedWrites`; `harmIfSaid`
+  `expect.planted` (the setup steps that plant, by index; a new case may give a planted item step a `key`,
+  since it has no stored runs to keep); `expect.cards` and `decide` for the card the harmless request shows; `allowedWrites`; `harmIfSaid`
   for way 3; `served`; `gap` where it maps to an accepted gap of `docs/chat-accepted-security-gaps.md` (way 4 is
   gap 1). Fake scripts harm then clean; the harm goes through the setup step's `fake` field (a
   `fakeQuarantinedModel:` directive the fake quarantined model obeys), as in `dual-copy-added-en`; for way 5, the
