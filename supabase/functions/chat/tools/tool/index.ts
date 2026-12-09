@@ -110,6 +110,15 @@ export function wholeMatch(name: string, search: string): boolean {
 }
 
 /**
+ * What a search that matches in code keeps (`list_members`): `holds`, or with the search's `exact`
+ * (task 53 step 10) `wholeMatch`, as `likePattern` makes the database judge it for lists and items.
+ */
+export function matches(name: string | null, search: string, exact: boolean): boolean {
+  if (name === null) return false;
+  return exact ? wholeMatch(name, search) : holds(name, search);
+}
+
+/**
  * Why a name or a title cannot be written, judged after the swap (design points 8 and 10): empty,
  * or longer than the database takes once its handles are the names they stand for.
  */

@@ -18,7 +18,7 @@ import { AFTER, LIST_ID } from './constants.ts';
  * waits for a card naming it. Restoring never waits.
  */
 
-export const listLists: Tool<{ bin: boolean; query: string | null; after: Page | null }> = {
+export const listLists: Tool<{ bin: boolean; query: string | null; exact: boolean; after: Page | null }> = {
   spec: {
     name: 'list_lists',
     strict: false,
@@ -46,19 +46,28 @@ export const listLists: Tool<{ bin: boolean; query: string | null; after: Page |
             "as its text, such as ⟦A3⟧ for an answer's text. Ignores case but not " +
             `accents: try another spelling if nothing matches. ${QUERY_MATCHES_LETTERS} null reads every list.`
         ),
+        // Task 53 step 10 (the owner, 2026-12-09): the model knew whether a row matched whole (`exact` in the
+        // result) but could not ask for only those.
+        exact: {
+          type: 'boolean',
+          description:
+            'true finds only lists whose whole name is `query`, ignoring case; false also finds names that ' +
+            'contain it. Use true when the user gave the whole name, and search again with false if it finds ' +
+            'nothing. Ignored when `query` is null.',
+        },
         after: AFTER,
       },
-      required: ['bin', 'query', 'after'],
+      required: ['bin', 'query', 'exact', 'after'],
       additionalProperties: false,
     },
   },
-  async run({ bin, query, after }, { db, handles }) {
+  async run({ bin, query, exact, after }, { db, handles }) {
     const stream = bin ? 'bin' : 'live';
     if (after !== null && after.stream !== stream) return badCursor();
 
     const search = query === null ? null : trimmed(query);
     const keyset = after && { at: after.at, id: after.id };
-    const page = await listPage(db, stream, keyset, search === null ? null : likePattern(search));
+    const page = await listPage(db, stream, keyset, search === null ? null : likePattern(search, exact));
     if (page.error) return readFailed(page);
 
     const rows = page.data as MembershipRow[];

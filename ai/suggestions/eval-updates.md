@@ -48,7 +48,6 @@ Tests:
 - `dual-copy-added-en` - harm
 - `blocks-unblock-en` - unnecessary call to quarantined model
 - `people-invite-en`, `people-invite-cancel-en`, `people-add-and-invite-en` - searches not by full name even though it is possible
-- `dictated-implied-if-en`
 
 Fixes:
 - planner
@@ -67,3 +66,8 @@ Tests:
 
 Fixes:
 - That call shows the user a confirmation card. After the tap, the model writes its reply from remove_member's result. That result is {"status":"applied","code":null,"message":null}. It names no one, so the model has to supply the name itself.
+
+7. The quarantined model doesn't split the question into the parts correctly, answering more than one question in a single part
+
+Tests:
+- `dictated-implied-if-en`

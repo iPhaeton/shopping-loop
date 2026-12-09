@@ -7,7 +7,7 @@ tags: [chat, tools, eval, cost]
 sources: [ai/tasks/53-chat-deferred-tools/implementation-log-step-2.md, ai/tasks/53-chat-deferred-tools/description-step-3.md, evals/chat/runs/eval-anthropic-claude-haiku-5-5-low-2026-12-07-091729.jsonl, evals/chat/compare-90f48a7a4fc62743-vs-8ddbe55f269f4d7a.md, evals/chat/compare-032b6c59b45dae86-vs-8ddbe55f269f4d7a.md, supabase/functions/chat/tools/deferred/constants.ts]
 last_verified: 2026-12-07
 verify: grep -q "export const CORE" supabase/functions/chat/tools/deferred/constants.ts && grep -q "'CHAT_MAX_CALLS_PER_TURN', 12" supabase/functions/chat/protocol/index.ts && test -f evals/chat/runs/eval-anthropic-claude-haiku-5-5-low-2026-12-03-200335.jsonl
-related: [chat-tools-are-deferred-behind-find-tools-and-call-tool, chat-cost-and-size-measured, chat-eval-run-store, chat-list-members-misrouted-to-core-search-tools]
+related: [chat-tools-are-deferred-behind-find-tools-and-call-tool, chat-cost-and-size-measured, chat-eval-run-store, chat-list-members-misrouted-to-core-search-tools, chat-deferred-search-picks-rows-by-substring]
 indexed: false
 ---
 

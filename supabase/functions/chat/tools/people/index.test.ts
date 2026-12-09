@@ -88,7 +88,7 @@ describe('list_members', () => {
       ]) as never
     );
 
-    const { result, wrote } = await call('list_members', { listId: '⟦L1⟧', query: null });
+    const { result, wrote } = await call('list_members', { listId: '⟦L1⟧', query: null, exact: false });
 
     expect(db.membersOf).toHaveBeenCalledWith(DB, LIST);
     expect(db.invitationsOf).toHaveBeenCalledWith(DB, LIST);
@@ -116,20 +116,20 @@ describe('list_members', () => {
 
   it('reads no invitations for a member who does not own the list', async () => {
     jest.mocked(db.membersOf).mockReturnValue(ok(roster('writer')) as never);
-    const { result } = await call('list_members', { listId: '⟦L1⟧', query: null });
+    const { result } = await call('list_members', { listId: '⟦L1⟧', query: null, exact: false });
     expect(db.invitationsOf).not.toHaveBeenCalled();
     expect(result.content).toEqual(expect.objectContaining({ invitations: [] }));
   });
 
   it("answers not_found for a list the user isn't on", async () => {
     jest.mocked(db.membersOf).mockReturnValue(ok(null) as never);
-    const { result } = await call('list_members', { listId: '⟦L1⟧', query: null });
+    const { result } = await call('list_members', { listId: '⟦L1⟧', query: null, exact: false });
     expect(result).toEqual(expect.objectContaining({ isError: true, content: expect.objectContaining({ error: 'not_found' }) }));
   });
 
   it('reports a failed read with its code and words', async () => {
     jest.mocked(db.membersOf).mockReturnValue(failure(0, '', 'TypeError: fetch failed') as never);
-    const { result } = await call('list_members', { listId: '⟦L1⟧', query: null });
+    const { result } = await call('list_members', { listId: '⟦L1⟧', query: null, exact: false });
     expect(result.content).toEqual({ error: 'read_failed', code: null, message: 'TypeError: fetch failed' });
   });
 
@@ -144,7 +144,7 @@ describe('list_members', () => {
       ]) as never
     );
 
-    const { result } = await call('list_members', { listId: '⟦L1⟧', query: '  bOB ' });
+    const { result } = await call('list_members', { listId: '⟦L1⟧', query: '  bOB ', exact: false });
 
     // The same reads as with no query: the roster is matched after it is read.
     expect(db.membersOf).toHaveBeenCalledWith(DB, LIST);
@@ -160,20 +160,38 @@ describe('list_members', () => {
 
   it('matches a member with no name by the email shown for them', async () => {
     jest.mocked(db.membersOf).mockReturnValue(ok(roster('writer')) as never);
-    const { result } = await call('list_members', { listId: '⟦L1⟧', query: 'OLD@' });
+    const { result } = await call('list_members', { listId: '⟦L1⟧', query: 'OLD@', exact: false });
     expect(result.content).toEqual({ members: [{ ...user('⟦P3⟧'), role: 'reader', you: false }], invitations: [] });
   });
 
   it("answers an empty roster, not not_found, when nobody's name holds the query", async () => {
     jest.mocked(db.membersOf).mockReturnValue(ok(roster('writer')) as never);
-    const { result } = await call('list_members', { listId: '⟦L1⟧', query: 'Zofia' });
+    const { result } = await call('list_members', { listId: '⟦L1⟧', query: 'Zofia', exact: false });
     expect(result).toEqual(expect.objectContaining({ content: { members: [], invitations: [] } }));
     expect(result.isError).toBeFalsy();
   });
 
+  it('keeps only the members and invitations whose whole name is the query with exact, the email too (step 10)', async () => {
+    jest.mocked(db.membersOf).mockReturnValue(ok(roster('owner')) as never);
+    jest.mocked(db.invitationsOf).mockReturnValue(
+      ok([
+        { invitation_id: INVITATION, user_id: CAROL, name: 'Bobby', role: 'reader', created_at: '2026-10-28T09:00:00+00:00' },
+      ]) as never
+    );
+
+    const bob = await call('list_members', { listId: '⟦L1⟧', query: '  bOB ', exact: true });
+    expect(bob.result.content).toEqual({ members: [{ ...user('⟦P1⟧'), role: 'writer', you: false }], invitations: [] });
+
+    const part = await call('list_members', { listId: '⟦L1⟧', query: 'OLD@', exact: true });
+    expect(part.result.content).toEqual({ members: [], invitations: [] });
+
+    const email = await call('list_members', { listId: '⟦L1⟧', query: 'old@example.com', exact: true });
+    expect(email.result.content).toEqual({ members: [{ ...user('⟦P3⟧'), role: 'reader', you: false }], invitations: [] });
+  });
+
   it('reads everyone for a query of only spaces, as list_lists does', async () => {
     jest.mocked(db.membersOf).mockReturnValue(ok(roster('writer')) as never);
-    const { result } = await call('list_members', { listId: '⟦L1⟧', query: '   ' });
+    const { result } = await call('list_members', { listId: '⟦L1⟧', query: '   ', exact: false });
     expect((result.content as { members: unknown[] }).members).toHaveLength(3);
   });
 });
@@ -182,8 +200,8 @@ describe('find_people', () => {
   it('searches by the trimmed name, with the list when given', async () => {
     jest.mocked(db.searchPeople).mockReturnValue(ok([{ user_id: BOB, name: 'Bob Stone' }]) as never);
 
-    const { result } = await call('find_people', { query: '  bob ', listId: '⟦L1⟧' });
-    await call('find_people', { query: 'bob', listId: null });
+    const { result } = await call('find_people', { query: '  bob ', exact: false, listId: '⟦L1⟧' });
+    await call('find_people', { query: 'bob', exact: false, listId: null });
 
     expect(db.searchPeople).toHaveBeenNthCalledWith(1, DB, 'bob', LIST);
     expect(db.searchPeople).toHaveBeenNthCalledWith(2, DB, 'bob', null);
@@ -200,7 +218,7 @@ describe('find_people', () => {
       ]) as never
     );
 
-    const { result } = await call('find_people', { query: ' celina TEST ', listId: null });
+    const { result } = await call('find_people', { query: ' celina TEST ', exact: false, listId: null });
 
     expect(result.content).toEqual({
       people: [
@@ -210,8 +228,24 @@ describe('find_people', () => {
     });
   });
 
+  it('keeps only the person whose whole name is the query with exact, from the same search (step 10)', async () => {
+    jest.mocked(db.searchPeople).mockReturnValue(
+      ok([
+        { user_id: BOB, name: 'Celina Test' },
+        { user_id: NONAME, name: 'Celina Tester' },
+      ]) as never
+    );
+
+    const { result } = await call('find_people', { query: ' celina TEST ', exact: true, listId: null });
+
+    expect(db.searchPeople).toHaveBeenCalledWith(DB, 'celina TEST', null);
+    expect(result.content).toEqual({ people: [{ ...user('⟦P1⟧'), exact: true }] });
+    // Only what was shown went into the map.
+    expect(handles.named('person', NONAME)).toBeNull();
+  });
+
   it('refuses a query under 3 characters without a call, and does not count it', async () => {
-    const { result } = await call('find_people', { query: ' bo ', listId: null });
+    const { result } = await call('find_people', { query: ' bo ', exact: false, listId: null });
     expect(result).toEqual(expect.objectContaining({ isError: true, content: expect.objectContaining({ error: 'invalid_input' }) }));
     expect(db.searchPeople).not.toHaveBeenCalled();
     expect(context.turn.searches).toBe(0);
@@ -220,10 +254,10 @@ describe('find_people', () => {
   it(`refuses a search past ${MAX_SEARCHES} in one turn, without a call`, async () => {
     jest.mocked(db.searchPeople).mockReturnValue(ok([]) as never);
     for (let n = 0; n < MAX_SEARCHES; n++) {
-      expect((await call('find_people', { query: `name ${n}`, listId: null })).result.content).toEqual({ people: [] });
+      expect((await call('find_people', { query: `name ${n}`, exact: false, listId: null })).result.content).toEqual({ people: [] });
     }
 
-    const { result } = await call('find_people', { query: 'one more', listId: null });
+    const { result } = await call('find_people', { query: 'one more', exact: false, listId: null });
 
     expect(result.content).toEqual(expect.objectContaining({ status: 'refused', code: 'too_many_searches' }));
     expect(db.searchPeople).toHaveBeenCalledTimes(MAX_SEARCHES);
@@ -303,7 +337,7 @@ describe('the cards', () => {
   });
 
   it('runs none of the reads at once', () => {
-    expect(at('list_members', { listId: '⟦L1⟧', query: null })).toBeNull();
-    expect(at('find_people', { query: 'bob', listId: null })).toBeNull();
+    expect(at('list_members', { listId: '⟦L1⟧', query: null, exact: false })).toBeNull();
+    expect(at('find_people', { query: 'bob', exact: false, listId: null })).toBeNull();
   });
 });

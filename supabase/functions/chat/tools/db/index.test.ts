@@ -239,15 +239,21 @@ describe('the note search has no twin, and is the database function alone', () =
 
 describe('likePattern', () => {
   it('matches the text anywhere', () => {
-    expect(db.likePattern('milk')).toBe('%milk%');
+    expect(db.likePattern('milk', false)).toBe('%milk%');
+  });
+
+  // Task 53 step 10: `ilike` with no wildcard is an equality that ignores case.
+  it('with exact, matches the whole name: no wildcard around it', () => {
+    expect(db.likePattern('milk', true)).toBe('milk');
   });
 
   it('escapes the LIKE wildcards and the escape character, so they match themselves', () => {
-    expect(db.likePattern('50%_off')).toBe('%50\\%\\_off%');
-    expect(db.likePattern('a\\b')).toBe('%a\\\\b%');
+    expect(db.likePattern('50%_off', false)).toBe('%50\\%\\_off%');
+    expect(db.likePattern('a\\b', false)).toBe('%a\\\\b%');
+    expect(db.likePattern('50%_off', true)).toBe('50\\%\\_off');
   });
 
   it('leaves a comma and a parenthesis alone: a plain filter value is not a logic tree', () => {
-    expect(db.likePattern('a,b)')).toBe('%a,b)%');
+    expect(db.likePattern('a,b)', false)).toBe('%a,b)%');
   });
 });

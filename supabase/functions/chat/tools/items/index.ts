@@ -55,7 +55,13 @@ import { ITEM_ID, LIST_ID, MAX_IDS, MAX_TITLES } from './constants.ts';
  * included: the list and each item now give the handle as `name` and `id`, in that order. Neither
  * step is measured yet; the three labels above are the measured shape.
  */
-export const listItems: Tool<{ listId: string; bin: boolean; query: string | null; after: Page | null }> = {
+export const listItems: Tool<{
+  listId: string;
+  bin: boolean;
+  query: string | null;
+  exact: boolean;
+  after: Page | null;
+}> = {
   spec: {
     name: 'list_items',
     strict: false,
@@ -89,13 +95,22 @@ export const listItems: Tool<{ listId: string; bin: boolean; query: string | nul
             'text. Ignores case but not ' +
             `accents: try another spelling if nothing matches. ${QUERY_MATCHES_LETTERS} null reads every item.`
         ),
+        // Task 53 step 10 (the owner, 2026-12-09): the model knew whether a row matched whole (`exact` in the
+        // result) but could not ask for only those.
+        exact: {
+          type: 'boolean',
+          description:
+            'true finds only items whose whole title is `query`, ignoring case; false also finds titles that ' +
+            'contain it. Use true when the user gave the whole title, and search again with false if it finds ' +
+            'nothing. Ignored when `query` is null.',
+        },
         after: AFTER,
       },
-      required: ['listId', 'bin', 'query', 'after'],
+      required: ['listId', 'bin', 'query', 'exact', 'after'],
       additionalProperties: false,
     },
   },
-  async run({ listId, bin, query, after }, { db, handles }) {
+  async run({ listId, bin, query, exact, after }, { db, handles }) {
     const stream = bin ? 'bin' : 'live';
     if (after !== null && after.stream !== stream) return badCursor();
     const keyset = after && { at: after.at, id: after.id };
@@ -116,7 +131,7 @@ export const listItems: Tool<{ listId: string; bin: boolean; query: string | nul
     }
 
     const search = query === null ? null : trimmed(query);
-    const page = await itemPage(db, listId, stream, keyset, search === null ? null : likePattern(search));
+    const page = await itemPage(db, listId, stream, keyset, search === null ? null : likePattern(search, exact));
     if (page.error) return readFailed(page);
 
     const rows = page.data as ItemRow[];

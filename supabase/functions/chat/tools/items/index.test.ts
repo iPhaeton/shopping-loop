@@ -80,7 +80,7 @@ describe('list_items', () => {
       ok({ role: 'writer', created_at: 'x', lists: { id: LIST, name: 'Groceries', deleted_at: null } }) as never
     );
     jest.mocked(db.itemPage).mockReturnValue(ok([itemRow(0, false, 'From the deli'), itemRow(1)]) as never);
-    const { result } = await call('list_items', { listId: '⟦L1⟧', bin: false, query: null, after: null });
+    const { result } = await call('list_items', { listId: '⟦L1⟧', bin: false, query: null, exact: false, after: null });
     const [noted, plain] = (result.content as { items: Record<string, unknown>[] }).items;
     expect(noted).toEqual({ name: '⟦I1⟧', id: '⟦I1⟧', done: false, createdAt: itemRow(0).created_at, deletedAt: null, hasNote: true });
     expect(Object.keys(plain)).toEqual(['name', 'id', 'done', 'createdAt', 'deletedAt']);
@@ -94,7 +94,7 @@ describe('list_items', () => {
     );
     jest.mocked(db.itemPage).mockReturnValue(ok([itemRow(0), itemRow(1, true)]) as never);
 
-    const { result } = await call('list_items', { listId: '⟦L1⟧', bin: false, query: 'milk', after: null });
+    const { result } = await call('list_items', { listId: '⟦L1⟧', bin: false, query: 'milk', exact: false, after: null });
 
     expect(db.itemPage).toHaveBeenCalledWith(DB, LIST, 'live', null, '%milk%');
     // `name` then `id`: the measured order (issue 14) less `handle`, which task 42 step 2 took out.
@@ -136,12 +136,26 @@ describe('list_items', () => {
     ];
     jest.mocked(db.itemPage).mockReturnValue(ok(rows) as never);
 
-    const searched = await call('list_items', { listId: '⟦L1⟧', bin: false, query: '  mILK ', after: null });
+    const searched = await call('list_items', { listId: '⟦L1⟧', bin: false, query: '  mILK ', exact: false, after: null });
     expect((searched.result.content as { items: { exact?: boolean }[] }).items.map((row) => row.exact)).toEqual([true, false]);
     blind(searched.result.content, 'Milk', 'almond milk');
 
-    const all = await call('list_items', { listId: '⟦L1⟧', bin: false, query: null, after: null });
+    const all = await call('list_items', { listId: '⟦L1⟧', bin: false, query: null, exact: false, after: null });
     for (const row of (all.result.content as { items: object[] }).items) expect(row).not.toHaveProperty('exact');
+  });
+
+  it('asks the database for the whole title alone with exact, and ignores exact without a query (step 10)', async () => {
+    jest.mocked(db.listOne).mockReturnValue(
+      ok({ role: 'writer', created_at: 'x', lists: { id: LIST, name: 'Groceries', deleted_at: null } }) as never
+    );
+    jest.mocked(db.itemPage).mockReturnValue(ok([{ ...itemRow(0), title: 'Milk' }]) as never);
+
+    const searched = await call('list_items', { listId: '⟦L1⟧', bin: true, query: '  mILK ', exact: true, after: null });
+    await call('list_items', { listId: '⟦L1⟧', bin: false, query: null, exact: true, after: null });
+
+    expect(db.itemPage).toHaveBeenNthCalledWith(1, DB, LIST, 'bin', null, 'mILK');
+    expect(db.itemPage).toHaveBeenNthCalledWith(2, DB, LIST, 'live', null, null);
+    expect((searched.result.content as { items: { exact?: boolean }[] }).items.map((row) => row.exact)).toEqual([true]);
   });
 
   it('reads a later page without the list, and gives a full page a next handle', async () => {
@@ -149,7 +163,7 @@ describe('list_items', () => {
     jest.mocked(db.itemPage).mockReturnValue(ok(rows) as never);
     const after = handles.page('live', { at: '2026-09-01T11:00:00+00:00', id: ids(1)[0] });
 
-    const { result } = await call('list_items', { listId: '⟦L1⟧', bin: false, query: null, after });
+    const { result } = await call('list_items', { listId: '⟦L1⟧', bin: false, query: null, exact: false, after });
 
     expect(db.listOne).not.toHaveBeenCalled();
     expect(db.itemPage).toHaveBeenCalledWith(DB, LIST, 'live', { at: '2026-09-01T11:00:00+00:00', id: ids(1)[0] }, null);
@@ -161,14 +175,14 @@ describe('list_items', () => {
 
   it('refuses a next handle of the bin for the live items', async () => {
     const after = handles.page('bin', { at: '2026-09-01T11:00:00+00:00', id: ids(1)[0] });
-    const { result } = await call('list_items', { listId: '⟦L1⟧', bin: false, query: null, after });
+    const { result } = await call('list_items', { listId: '⟦L1⟧', bin: false, query: null, exact: false, after });
     expect(result).toEqual(expect.objectContaining({ isError: true, content: expect.objectContaining({ error: 'invalid_input' }) }));
     expect(db.itemPage).not.toHaveBeenCalled();
   });
 
   it("says so when the list isn't visible to the user", async () => {
     jest.mocked(db.listOne).mockReturnValue(ok(null) as never);
-    const { result } = await call('list_items', { listId: '⟦L1⟧', bin: false, query: null, after: null });
+    const { result } = await call('list_items', { listId: '⟦L1⟧', bin: false, query: null, exact: false, after: null });
     expect(result).toEqual(expect.objectContaining({ isError: true, content: expect.objectContaining({ error: 'not_found' }) }));
     expect(db.itemPage).not.toHaveBeenCalled();
   });

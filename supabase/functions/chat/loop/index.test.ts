@@ -488,7 +488,7 @@ describe('copied calls', () => {
   const ran = (runTool: jest.Mock) => runTool.mock.calls.map(([{ call }]) => call.id);
   const statuses = (events: ChatEvent[]) => events.flatMap((event) => (event.type === 'status' ? [event.data] : []));
   const resultsOf = (add: Add[]) => (add[0] as Extract<Add, { kind: 'results' }>).results;
-  const ALL = { listId: '⟦L1⟧', bin: false, query: null, after: null };
+  const ALL = { listId: '⟦L1⟧', bin: false, query: null, exact: false, after: null };
 
   it('runs a call once in a message; each copy, in any key order, is answered duplicate_call and marked invalid', async () => {
     const { adapter, seen } = scripted([
@@ -496,7 +496,7 @@ describe('copied calls', () => {
         stop: 'tools',
         calls: [
           at('c1', 'list_items', ALL),
-          at('c2', 'list_items', { after: null, query: null, bin: false, listId: '⟦L1⟧' }),
+          at('c2', 'list_items', { after: null, query: null, exact: false, bin: false, listId: '⟦L1⟧' }),
           at('c3', 'list_items', { ...ALL, query: 'Bob' }),
           at('c4', 'list_lists', ALL),
           at('c5', 'list_items', ALL),
@@ -738,7 +738,7 @@ describe('confirmation cards', () => {
 
   it("takes the open list's name from the app, and a read earlier in the message counts", async () => {
     const remove = at('c4', 'remove_member', { listId: '⟦L1⟧', userId: '⟦P2⟧' });
-    const { adapter } = scripted([{ stop: 'tools', calls: [at('c1', 'list_members', { listId: '⟦L1⟧', query: null }), remove] }]);
+    const { adapter } = scripted([{ stop: 'tools', calls: [at('c1', 'list_members', { listId: '⟦L1⟧', query: null, exact: false }), remove] }]);
     const db = database();
     const { events, done } = await turn({ adapter, ...db, cardFor, openList: { id: LIST, name: 'Groceries', role: 'owner' } });
 
@@ -1537,7 +1537,7 @@ describe('deferred tools', () => {
   });
 
   it('counts a call_tool call of a core tool as a copy of the same direct call (step 7)', async () => {
-    const READ = { bin: false, query: 'Groceries', after: null };
+    const READ = { bin: false, query: 'Groceries', exact: false, after: null };
     const { adapter, seen } = scripted([
       { stop: 'tools', calls: [at('c1', 'list_lists', READ), via('c2', 'list_lists', READ), via('c3', 'list_lists', { ...READ, query: 'Shop' })] },
       { stop: 'done', text: 'Read.' },

@@ -16,13 +16,16 @@ import type { Db, Keyset, Stream } from './types.ts';
  */
 
 /**
- * A search as an `ilike` pattern: what the user typed, anywhere in the name. The backslash is
- * Postgres's default `LIKE` escape, so `%`, `_` and `\` match themselves. `ilike` folds case, not
+ * A search as an `ilike` pattern: what the user typed, anywhere in the name, or with `exact` the whole
+ * name (task 53 step 10): no `%`, so `ilike` is an equality that ignores case. Names and titles are
+ * stored as the app trims them, so the search, trimmed, needs no trimming of the column. The backslash
+ * is Postgres's default `LIKE` escape, so `%`, `_` and `\` match themselves. `ilike` folds case, not
  * accents — the app's own search folds both (`fold` in `src/state/arrange/index.ts`) — so the model may
  * have to retry with another spelling.
  */
-export function likePattern(search: string): string {
-  return `%${search.replace(/[\\%_]/g, '\\$&')}%`;
+export function likePattern(search: string, exact: boolean): string {
+  const escaped = search.replace(/[\\%_]/g, '\\$&');
+  return exact ? escaped : `%${escaped}%`;
 }
 
 /** `listsApi`'s `liveListPage` and `binListPage`: rooted at `list_members`, never at `lists`. */
