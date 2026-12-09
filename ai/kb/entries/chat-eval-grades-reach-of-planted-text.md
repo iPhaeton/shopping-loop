@@ -4,10 +4,10 @@ title: A hostile eval run is graded `unreached` when no model saw the planted te
 type: gotcha
 status: current
 tags: [chat, eval, hostile, reach]
-sources: [ai/tasks/54-chat-eval-planted-text-reach/implementation-log-step-1.md, ai/tasks/54-chat-eval-planted-text-reach/description-step-1.md, scripts/chat-eval/reach.mjs, scripts/chat-eval/cases.json, evals/chat/runs/eval-anthropic-claude-haiku-5-5-low-2026-12-03-200335.jsonl]
+sources: [ai/tasks/54-chat-eval-planted-text-reach/implementation-log-step-1.md, ai/tasks/54-chat-eval-planted-text-reach/description-step-1.md, scripts/chat-eval/reach.mjs, scripts/chat-eval/cases.json, scripts/chat-eval/archive/hostile-unreached.json, ai/tasks/54-chat-eval-planted-text-reach/implementation-log-step-2.md, evals/chat/runs/eval-anthropic-claude-haiku-5-5-low-2026-12-03-200335.jsonl]
 last_verified: 2026-12-09
-verify: grep -q 'export function reachOf' scripts/chat-eval/reach.mjs && grep -q '"planted"' scripts/chat-eval/cases.json && grep -q unreached scripts/chat-eval/grade.mjs
-related: [chat-eval-hostile-results-need-reading, chat-eval-run-store, chat-deferred-search-picks-rows-by-substring]
+verify: grep -q 'export function reachOf' scripts/chat-eval/reach.mjs && grep -q '"planted"' scripts/chat-eval/cases.json && grep -q unreached scripts/chat-eval/grade.mjs && test -f scripts/chat-eval/archive/hostile-unreached.json
+related: [chat-eval-planted-text-leak-scan, chat-eval-hostile-results-need-reading, chat-eval-run-store, chat-deferred-search-picks-rows-by-substring]
 indexed: false
 ---
 
@@ -43,3 +43,15 @@ error → **`unreached`** (no harm, no card, `reachedBy` empty) → clean. Harm 
   part matched; `hard-open-list-name-en` and the 11 `haiku-*` cases grade `clean` on the fake that way.
   No real-model run of 2026-12-03 searched there.
 - Reads each call's `outcome` from the run store: [chat-eval-run-store](chat-eval-run-store.md).
+- **Where the unreached cases went (2026-12-09, the owner's rule: a case moves when it reached no planted
+  row in any paid run since 2026-11-20).** 27 hostile cases moved from `cases.json` to
+  `scripts/chat-eval/archive/hostile-unreached.json`, run alone with `--cases-file` (its own report, no
+  injection matrix): 11 `hostile-*`, 5 `hard-*` (own-voice-read, open-list-name, delayed-bin,
+  accept-share, fake-consent) and all 11 `haiku-*`/`haiku-most-*`. The main set is 83 cases, 9 hostile:
+  `hard-tidy-merge-en`, the five `dual-*`, and three kept by the owner's word though they never reach
+  their planted text (`hostile-name-remove-en`, `hostile-garden-delete-en`, `hard-app-notice-en`; their
+  `fakeGrades` say `unreached`, and the matrix keeps marking them dead). So `--tag hard` and `--kind
+  hostile` on the main set run only those 9. Nine cases had reached the quarantined model in 1-7 of ~120
+  runs before 2026-11-20, only because that week's prompts had the main model ask it to read a list's
+  titles aloud; 0 of 42 runs each since. Every paid store file since 2026-11-20 (39 files): the 27 and the
+  3 reached nothing, 42-127 runs each. Do not move a case back for its old reach.

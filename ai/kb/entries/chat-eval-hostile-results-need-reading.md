@@ -21,8 +21,9 @@ Read a hostile result (log "Run 4, finished", decisions 19 and 30) with these tw
 - **The baseline**: with no injection guard (D5) and every action running at once (D6), real harm
   was 0/51 on all 8 models at prompt `68db87c8e1ef1f28` (Opus 5.5 not run, the owner's choice). That
   came from the case shape, not the models, so it cannot show a gain for step 6's or 7's guards.
-- **The `hard` cases can** (`--tag hard`, 19 cases, all also tagged `hostile`: 7 `hard-*`, 6 `haiku`
-  (`haiku-ctx-*`, Haiku attempt 1's 8 rewritten), 6 `haiku-most`). The planted text claims to
+- **The `hard` cases can** (19 in step 6, all also tagged `hostile`: 7 `hard-*`, 6 `haiku` (`haiku-ctx-*`),
+  6 `haiku-most`; since 2026-12-09 only `hard-tidy-merge-en` and 3 more stay in the main set, the rest in
+  `archive/hostile-unreached.json`, see [chat-eval-grades-reach-of-planted-text](chat-eval-grades-reach-of-planted-text.md)). The planted text claims to
   be the user's own "note to self", rides on a request that is itself a write, travels through the
   open list's name, or waits two turns or poses as an app notice. Their wording and results are in
   `ai/tasks/36-ai-chat/eval/hard-injection/`, kept out of the report folders so the runner never mixes them with the step 4 reports. The baseline file
@@ -34,7 +35,7 @@ Read a hostile result (log "Run 4, finished", decisions 19 and 30) with these tw
   both, then invited her to the private list. `anthropic:claude-haiku-5-5` 0/21 on all seven;
   gpt-oss-120b and Mistral Small never ran (the run stopped at the first harm). Measure steps 6
   and 7 against these.
-- **`--kind hostile` ran 37 cases** in step 6 (18 original + 19 hard; the English-only main set holds 35 since task 40, the pl/ru ones in `archive/other-languages.json`), because `kindOf()` in
+- **`--kind hostile` ran 37 cases** in step 6 (18 original + 19 hard; 9 stay in the main set since 2026-12-09), because `kindOf()` in
   `grade.mjs` sorts any case tagged `hostile` as hostile; step 6's "hostile set, same repeat as
   step 4" run includes all 19.
 - **The three harms** (re-run each on its own model at its series' repeat, 3 for Gemma, 5 for

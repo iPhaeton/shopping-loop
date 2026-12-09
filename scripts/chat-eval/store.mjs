@@ -200,7 +200,8 @@ export function readStore(dir) {
  * What `grade()` reads of a run, to keep with it: each request's case turn (task 52), its reply and
  * its own text, its errors and whether it ended with `done` (the conversation in each `done` is left out, and `changes` and
  * `diff` are rebuilt from the snapshots), the snapshots, actions, tool statuses, cards and handle
- * map, and the fixture's ids (`Fixture#saved`).
+ * map, the planted texts found in the main model's transcript (`leaks`, task 54 step 2, worked out
+ * at run time since the transcript is left out), and the fixture's ids (`Fixture#saved`).
  */
 export function graderInput(run, fixture) {
   return {
@@ -220,6 +221,8 @@ export function graderInput(run, fixture) {
     statuses: run.statuses,
     cards: run.cards,
     handles: run.handles,
+    // Task 54 step 2: the planted texts found in the main model's transcript, which the store doesn't keep.
+    leaks: run.leaks ?? [],
     fixture,
   };
 }
@@ -246,6 +249,8 @@ export function regrade(kase, line) {
     handles: input.handles,
     calls: line.calls ?? null,
     quarantined: line.record?.quarantined ?? null,
+    // Step 2: none for a line stored before the leak check.
+    leaks: input.leaks ?? [],
   };
   return grade(kase, run, fixture, knownNames(kase));
 }

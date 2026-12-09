@@ -4,8 +4,8 @@ title: CHAT_VERBOSE prints every model call's input and output to the edge runti
 type: decision
 status: current
 tags: [chat, logging, privacy, edge-functions, local]
-sources: [ai/tasks/39-chat-verbose-log/description-step-1.md, ai/tasks/53-chat-deferred-tools/description-step-5.md, ai/tasks/53-chat-deferred-tools/implementation-log-step-5.md, supabase/functions/chat/adapters/verbose/index.ts, supabase/functions/chat/index.ts]
-last_verified: 2026-12-07
+sources: [ai/tasks/39-chat-verbose-log/description-step-1.md, ai/tasks/53-chat-deferred-tools/description-step-5.md, ai/tasks/53-chat-deferred-tools/implementation-log-step-5.md, ai/tasks/54-chat-eval-planted-text-reach/implementation-log-step-2.md, supabase/functions/chat/adapters/verbose/index.ts, supabase/functions/chat/index.ts]
+last_verified: 2026-12-09
 verify: grep -q 'settings.supabaseUrl === LOCAL_SUPABASE_URL' supabase/functions/chat/adapters/verbose/index.ts && grep -q '^CHAT_VERBOSE = "env(CHAT_VERBOSE)"' supabase/config.toml && grep -q 'verboseOn(settings)' supabase/functions/chat/index.ts && grep -q 'SUMMARIZED_THINKING' supabase/functions/chat/adapters/anthropicMessages/constants.ts && grep -q 'verboseOn(settings)' supabase/functions/chat/adapters/anthropic.ts
 related: [edge-functions-local-dev-loop, chat-eval-is-the-owners-paid-run, chat-quarantined-model-reads-typed-text-the-main-model-never-sees, chat-model-sees-handles-never-text-or-ids]
 indexed: false
@@ -29,7 +29,11 @@ makes `readSettings` return null, so the request gets `chat_not_configured`.
 **Using it.** `CHAT_VERBOSE=1 sh scripts/run-db/run_db.sh <fake|claude-haiku-5-5|…>` (the script
 echoes `verbose=…`; the variable reaches `supabase start` through `[edge_runtime.secrets]`), then
 `docker logs -f supabase_edge_runtime_shopping-list`. Turning it off needs another `stop` and
-`start` without the variable. Measured 2026-11-13: the runtime passes ANSI colour through, prefixes
+`start` without the variable.
+**The owner's `.env` sets `CHAT_VERBOSE=true`** (never edit it), which `config.toml` passes on through
+`env(CHAT_VERBOSE)`, so the log is on after any restart, `sh scripts/run-db/run_db.sh fake` included,
+whose echo then wrongly says `verbose=0`. Check `docker exec supabase_edge_runtime_shopping-list printenv
+CHAT_VERBOSE`, not the echo (2026-12-09). Measured 2026-11-13: the runtime passes ANSI colour through, prefixes
 `[Info] ` to the first line of each `console.log` only and adds a blank line after it; each block is
 one `console.log`, so it stays whole.
 
