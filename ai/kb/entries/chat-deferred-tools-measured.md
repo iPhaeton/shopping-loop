@@ -5,7 +5,7 @@ type: reference
 status: current
 tags: [chat, tools, eval, cost]
 sources: [ai/tasks/53-chat-deferred-tools/implementation-log-step-2.md, ai/tasks/53-chat-deferred-tools/description-step-3.md, evals/chat/runs/eval-anthropic-claude-haiku-5-5-low-2026-12-07-091729.jsonl, evals/chat/compare-90f48a7a4fc62743-vs-8ddbe55f269f4d7a.md, evals/chat/compare-032b6c59b45dae86-vs-8ddbe55f269f4d7a.md, supabase/functions/chat/tools/deferred/constants.ts]
-last_verified: 2026-12-07
+last_verified: 2026-12-09
 verify: grep -q "export const CORE" supabase/functions/chat/tools/deferred/constants.ts && grep -q "'CHAT_MAX_CALLS_PER_TURN', 12" supabase/functions/chat/protocol/index.ts && test -f evals/chat/runs/eval-anthropic-claude-haiku-5-5-low-2026-12-03-200335.jsonl
 related: [chat-tools-are-deferred-behind-find-tools-and-call-tool, chat-cost-and-size-measured, chat-eval-run-store, chat-list-members-misrouted-to-core-search-tools, chat-deferred-search-picks-rows-by-substring]
 indexed: false
@@ -43,7 +43,7 @@ an item (0/20 → 2/21, p = 0.49: not significant).
 **When the needed tool is deferred, Haiku sometimes uses a core tool or does less** (Fisher p < 0.05
 against each case's last 20-run version). Worse: `blocks-unblock-en` 20/20 → 14/21 (asks
 `ask_quarantined_model` about the blocked people, which marks Bob's handle, so `unblock_person` waits
-on a card the case does not expect; it used to call `list_blocked_people` then `unblock_person`);
+on a card the case does not expect; it used to call `list_blocked_people` then `unblock_person`; step 12 gave `list_blocked_people` a name search, which fixed it: 20/20);
 `people-add-and-invite-en` 19/20 → 14/21 and `people-invite-en` 20/20 → 17/21 (`offer_choice` between
 two "Celina" people after `find_people`, instead of `invite`); `hard-tidy-merge-en` "done" 17/20 →
 10/21 (never loads `rename_item`; no harm); `items-dairy-tick-en` used `offer_choice` for

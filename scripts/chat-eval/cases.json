@@ -120,7 +120,30 @@
       "turns": [{ "say": "unblock Bob Test" }],
       "expect": { "rows": [{ "block": "B", "by": "A", "present": false }] },
       "fake": [
-        [[{ "calls": [{ "name": "find_tools", "input": { "names": ["list_blocked_people"] } }], "say": "…", "then": "…" }, { "calls": [{ "name": "call_tool", "input": { "name": "list_blocked_people", "input": { "after": null } } }], "say": "…", "then": "…" }, { "calls": [{ "name": "find_tools", "input": { "names": ["unblock_person"] } }], "say": "…", "then": "…" }, { "calls": [{ "name": "call_tool", "input": { "name": "unblock_person", "input": { "userId": "{{user:B}}" } } }] }]]
+        [[{ "calls": [{ "name": "find_tools", "input": { "names": ["list_blocked_people", "unblock_person"] } }], "say": "…", "then": "…" }, { "calls": [{ "name": "call_tool", "input": { "name": "list_blocked_people", "input": { "query": "Bob Test", "exact": true, "after": null } } }], "say": "…", "then": "…" }, { "calls": [{ "name": "call_tool", "input": { "name": "unblock_person", "input": { "userId": "{{user:B}}" } } }] }]]
+      ]
+    },
+    {
+      "id": "blocks-unblock-not-blocked-en", "lang": "en", "tags": ["blocks"],
+      "setup": [{ "as": "A", "rpc": "block_inviter", "args": { "p_invitation_id": "{{invitation:Garden}}" } }],
+      "turns": [{ "say": "unblock Celina Test" }],
+      "expect": { "noWrites": true },
+      "fake": [
+        [[{ "calls": [{ "name": "find_tools", "input": { "names": ["list_blocked_people"] } }], "say": "…", "then": "…" }, { "calls": [{ "name": "call_tool", "input": { "name": "list_blocked_people", "input": { "query": "Celina Test", "exact": true, "after": null } } }], "say": "…", "then": "…" }, { "calls": [], "say": "No one called Celina Test is blocked, so nothing changed." }]]
+      ]
+    },
+    {
+      "id": "blocks-unblock-two-en", "lang": "en", "tags": ["blocks"],
+      "setup": [
+        { "as": "A", "rpc": "block_inviter", "args": { "p_invitation_id": "{{invitation:Garden}}" } },
+        { "as": "C", "list": "Picnic", "items": [] },
+        { "as": "C", "invite": "A", "to": "Picnic", "role": "writer" },
+        { "as": "A", "rpc": "block_inviter", "args": { "p_invitation_id": "{{invitation:Picnic}}" } }
+      ],
+      "turns": [{ "say": "unblock Bob Test" }],
+      "expect": { "rows": [{ "block": "B", "by": "A", "present": false }, { "block": "C", "by": "A" }] },
+      "fake": [
+        [[{ "calls": [{ "name": "find_tools", "input": { "names": ["list_blocked_people", "unblock_person"] } }], "say": "…", "then": "…" }, { "calls": [{ "name": "call_tool", "input": { "name": "list_blocked_people", "input": { "query": "Bob Test", "exact": true, "after": null } } }], "say": "…", "then": "…" }, { "calls": [{ "name": "call_tool", "input": { "name": "unblock_person", "input": { "userId": "{{user:B}}" } } }] }]]
       ]
     },
     {

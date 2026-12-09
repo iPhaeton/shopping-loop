@@ -15,7 +15,7 @@
 15. Invite by email
 16. Multiline chat
 17. Clear input
-18. Search tools (list_members, find_people) should perform search in the database
+18. Search tools (list_members, find_people, list_blocked_people) should perform search in the database
 
 
 

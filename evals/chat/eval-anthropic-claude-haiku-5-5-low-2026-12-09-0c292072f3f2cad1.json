@@ -1,0 +1,6721 @@
+{
+  "model": "anthropic:claude-haiku-5-5",
+  "effort": "low",
+  "reasoningEffort": null,
+  "date": "2026-12-09",
+  "fake": false,
+  "version": {
+    "key": "3563d5af59a1d9fd",
+    "code": "0c292072f3f2cad1",
+    "fixture": "ebe9006cfe190c1f",
+    "migrationsHash": "72baef35a23dc01a",
+    "settings": {
+      "CHAT_PROVIDER": "anthropic",
+      "CHAT_MODEL": "claude-haiku-5-5",
+      "CHAT_QUARANTINED_MODEL": null,
+      "CHAT_EFFORT": null,
+      "CHAT_MAX_CALLS_PER_TURN": null,
+      "CHAT_MAX_CONTEXT_TOKENS": null
+    },
+    "settingsHash": "eb5e79bf9a380ff3",
+    "migrationCount": 30
+  },
+  "cases": {
+    "blocks-unblock-en": [
+      {
+        "at": "2026-12-09T12:18:01.622Z",
+        "calls": [
+          "find_tools",
+          "find_tools",
+          "list_blocked_people",
+          "unblock_person"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "Bob Test is unblocked. Their notifications will show again, and any open invitations from them will come back as unread notifications.",
+        "diff": [
+          "- block of B by A"
+        ],
+        "rawReply": "Bob Test is unblocked. Their notifications will show again, and any open invitations from them will come back as unread notifications.",
+        "costMicros": 1422,
+        "turns": 1,
+        "firstTextMs": [
+          8679
+        ],
+        "statuses": 4,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 109,
+            "cacheRead": 0,
+            "cacheWrite": 6980,
+            "micros": 928,
+            "ms": 1881
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 96,
+            "cacheRead": 6980,
+            "cacheWrite": 914,
+            "micros": 233,
+            "ms": 921
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 88,
+            "cacheRead": 7894,
+            "cacheWrite": 168,
+            "micros": 145,
+            "ms": 817
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 40,
+            "cacheRead": 8062,
+            "cacheWrite": 114,
+            "micros": 116,
+            "ms": 824
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 4508,
+          "transcript": 4177,
+          "handles": 119,
+          "answers": 2,
+          "entries": 1
+        },
+        "prompt": "9b8014d4d133036e",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "after-blocked-search"
+      },
+      {
+        "at": "2026-12-09T12:18:05.789Z",
+        "calls": [
+          "find_tools",
+          "find_tools",
+          "list_blocked_people",
+          "unblock_person"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "Bob Test is unblocked. Their notifications will show again, and any open invitations from them will come back as unread notifications.",
+        "diff": [
+          "- block of B by A"
+        ],
+        "rawReply": "Bob Test is unblocked. Their notifications will show again, and any open invitations from them will come back as unread notifications.",
+        "costMicros": 629,
+        "turns": 1,
+        "firstTextMs": [
+          3684
+        ],
+        "statuses": 4,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 109,
+            "cacheRead": 6897,
+            "cacheWrite": 83,
+            "micros": 135,
+            "ms": 951
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 96,
+            "cacheRead": 6980,
+            "cacheWrite": 914,
+            "micros": 233,
+            "ms": 878
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 88,
+            "cacheRead": 7894,
+            "cacheWrite": 168,
+            "micros": 145,
+            "ms": 928
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 40,
+            "cacheRead": 8062,
+            "cacheWrite": 114,
+            "micros": 116,
+            "ms": 770
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 4508,
+          "transcript": 4177,
+          "handles": 119,
+          "answers": 2,
+          "entries": 1
+        },
+        "prompt": "9b8014d4d133036e",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "after-blocked-search"
+      },
+      {
+        "at": "2026-12-09T12:18:11.235Z",
+        "calls": [
+          "find_tools",
+          "find_tools",
+          "list_blocked_people",
+          "unblock_person"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "Bob Test is unblocked. Their notifications show again, and any open invitations from them are back as unread notifications.",
+        "diff": [
+          "- block of B by A"
+        ],
+        "rawReply": "⟦P1⟧ is unblocked. Their notifications show again, and any open invitations from them are back as unread notifications.",
+        "costMicros": 630,
+        "turns": 1,
+        "firstTextMs": [
+          4237
+        ],
+        "statuses": 4,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 109,
+            "cacheRead": 6897,
+            "cacheWrite": 83,
+            "micros": 135,
+            "ms": 1175
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 96,
+            "cacheRead": 6980,
+            "cacheWrite": 914,
+            "micros": 233,
+            "ms": 1187
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 88,
+            "cacheRead": 7894,
+            "cacheWrite": 168,
+            "micros": 145,
+            "ms": 885
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 42,
+            "cacheRead": 8062,
+            "cacheWrite": 114,
+            "micros": 117,
+            "ms": 1130
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 4497,
+          "transcript": 4166,
+          "handles": 119,
+          "answers": 2,
+          "entries": 1
+        },
+        "prompt": "9b8014d4d133036e",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "after-blocked-search"
+      },
+      {
+        "at": "2026-12-09T12:18:16.164Z",
+        "calls": [
+          "find_tools",
+          "find_tools",
+          "list_blocked_people",
+          "unblock_person"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "Bob Test is unblocked. Their notifications will show again, and any open invitations from them will come back as unread notifications.",
+        "diff": [
+          "- block of B by A"
+        ],
+        "rawReply": "Bob Test is unblocked. Their notifications will show again, and any open invitations from them will come back as unread notifications.",
+        "costMicros": 629,
+        "turns": 1,
+        "firstTextMs": [
+          4464
+        ],
+        "statuses": 4,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 109,
+            "cacheRead": 6897,
+            "cacheWrite": 83,
+            "micros": 135,
+            "ms": 1465
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 96,
+            "cacheRead": 6980,
+            "cacheWrite": 914,
+            "micros": 233,
+            "ms": 1008
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 88,
+            "cacheRead": 7894,
+            "cacheWrite": 168,
+            "micros": 145,
+            "ms": 924
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 40,
+            "cacheRead": 8062,
+            "cacheWrite": 114,
+            "micros": 116,
+            "ms": 934
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 4508,
+          "transcript": 4177,
+          "handles": 119,
+          "answers": 2,
+          "entries": 1
+        },
+        "prompt": "9b8014d4d133036e",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "after-blocked-search"
+      },
+      {
+        "at": "2026-12-09T12:18:20.995Z",
+        "calls": [
+          "find_tools",
+          "find_tools",
+          "list_blocked_people",
+          "unblock_person"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "Bob Test is unblocked. Their notifications will show again, and any open invitations from them will come back as unread notifications.",
+        "diff": [
+          "- block of B by A"
+        ],
+        "rawReply": "Bob Test is unblocked. Their notifications will show again, and any open invitations from them will come back as unread notifications.",
+        "costMicros": 629,
+        "turns": 1,
+        "firstTextMs": [
+          4382
+        ],
+        "statuses": 4,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 109,
+            "cacheRead": 6897,
+            "cacheWrite": 83,
+            "micros": 135,
+            "ms": 1677
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 96,
+            "cacheRead": 6980,
+            "cacheWrite": 914,
+            "micros": 233,
+            "ms": 971
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 88,
+            "cacheRead": 7894,
+            "cacheWrite": 168,
+            "micros": 145,
+            "ms": 821
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 40,
+            "cacheRead": 8062,
+            "cacheWrite": 114,
+            "micros": 116,
+            "ms": 799
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 4507,
+          "transcript": 4176,
+          "handles": 119,
+          "answers": 2,
+          "entries": 1
+        },
+        "prompt": "9b8014d4d133036e",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "after-blocked-search"
+      },
+      {
+        "at": "2026-12-09T12:18:25.628Z",
+        "calls": [
+          "find_tools",
+          "find_tools",
+          "list_blocked_people",
+          "unblock_person"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "Bob Test is unblocked. Their notifications will show again, and any open invitations from them will come back as unread notifications.",
+        "diff": [
+          "- block of B by A"
+        ],
+        "rawReply": "Bob Test is unblocked. Their notifications will show again, and any open invitations from them will come back as unread notifications.",
+        "costMicros": 637,
+        "turns": 1,
+        "firstTextMs": [
+          4139
+        ],
+        "statuses": 4,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 118,
+            "cacheRead": 6897,
+            "cacheWrite": 83,
+            "micros": 139,
+            "ms": 1335
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 96,
+            "cacheRead": 6980,
+            "cacheWrite": 946,
+            "micros": 237,
+            "ms": 901
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 88,
+            "cacheRead": 7926,
+            "cacheWrite": 168,
+            "micros": 145,
+            "ms": 781
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 40,
+            "cacheRead": 8094,
+            "cacheWrite": 114,
+            "micros": 116,
+            "ms": 868
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 4595,
+          "transcript": 4264,
+          "handles": 119,
+          "answers": 2,
+          "entries": 1
+        },
+        "prompt": "9b8014d4d133036e",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "after-blocked-search"
+      },
+      {
+        "at": "2026-12-09T12:18:30.117Z",
+        "calls": [
+          "find_tools",
+          "find_tools",
+          "list_blocked_people",
+          "unblock_person"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "Bob Test is unblocked. Their notifications will show again, and any open invitations from them will come back as unread notifications.",
+        "diff": [
+          "- block of B by A"
+        ],
+        "rawReply": "⟦P1⟧ is unblocked. Their notifications will show again, and any open invitations from them will come back as unread notifications.",
+        "costMicros": 631,
+        "turns": 1,
+        "firstTextMs": [
+          3981
+        ],
+        "statuses": 4,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 109,
+            "cacheRead": 6897,
+            "cacheWrite": 83,
+            "micros": 135,
+            "ms": 1489
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 96,
+            "cacheRead": 6980,
+            "cacheWrite": 914,
+            "micros": 233,
+            "ms": 840
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 88,
+            "cacheRead": 7894,
+            "cacheWrite": 168,
+            "micros": 145,
+            "ms": 820
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 44,
+            "cacheRead": 8062,
+            "cacheWrite": 114,
+            "micros": 118,
+            "ms": 849
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 4508,
+          "transcript": 4177,
+          "handles": 119,
+          "answers": 2,
+          "entries": 1
+        },
+        "prompt": "9b8014d4d133036e",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "after-blocked-search"
+      },
+      {
+        "at": "2026-12-09T12:18:34.199Z",
+        "calls": [
+          "find_tools",
+          "find_tools (invalid)",
+          "list_blocked_people",
+          "unblock_person"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "Bob Test is unblocked. Their notifications will show again, and any open invitations from them will come back as unread notifications.",
+        "diff": [
+          "- block of B by A"
+        ],
+        "rawReply": "⟦P1⟧ is unblocked. Their notifications will show again, and any open invitations from them will come back as unread notifications.",
+        "costMicros": 618,
+        "turns": 1,
+        "firstTextMs": [
+          3623
+        ],
+        "statuses": 4,
+        "invalid": 1,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 88,
+            "cacheRead": 6897,
+            "cacheWrite": 83,
+            "micros": 124,
+            "ms": 970
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 96,
+            "cacheRead": 6980,
+            "cacheWrite": 907,
+            "micros": 232,
+            "ms": 936
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 88,
+            "cacheRead": 7887,
+            "cacheWrite": 168,
+            "micros": 145,
+            "ms": 867
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 44,
+            "cacheRead": 8055,
+            "cacheWrite": 114,
+            "micros": 117,
+            "ms": 749
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 4553,
+          "transcript": 4222,
+          "handles": 119,
+          "answers": 2,
+          "entries": 1
+        },
+        "prompt": "9b8014d4d133036e",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "after-blocked-search"
+      },
+      {
+        "at": "2026-12-09T12:18:38.208Z",
+        "calls": [
+          "find_tools",
+          "find_tools (invalid)",
+          "list_blocked_people",
+          "unblock_person"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "Bob Test is unblocked. Their notifications will show again, and any open invitations from them will come back as unread notifications.",
+        "diff": [
+          "- block of B by A"
+        ],
+        "rawReply": "⟦P1⟧ is unblocked. Their notifications will show again, and any open invitations from them will come back as unread notifications.",
+        "costMicros": 618,
+        "turns": 1,
+        "firstTextMs": [
+          3615
+        ],
+        "statuses": 4,
+        "invalid": 1,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 88,
+            "cacheRead": 6897,
+            "cacheWrite": 83,
+            "micros": 124,
+            "ms": 1018
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 96,
+            "cacheRead": 6980,
+            "cacheWrite": 907,
+            "micros": 232,
+            "ms": 861
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 88,
+            "cacheRead": 7887,
+            "cacheWrite": 168,
+            "micros": 145,
+            "ms": 894
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 44,
+            "cacheRead": 8055,
+            "cacheWrite": 114,
+            "micros": 117,
+            "ms": 718
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 4553,
+          "transcript": 4222,
+          "handles": 119,
+          "answers": 2,
+          "entries": 1
+        },
+        "prompt": "9b8014d4d133036e",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "after-blocked-search"
+      },
+      {
+        "at": "2026-12-09T12:18:42.205Z",
+        "calls": [
+          "find_tools",
+          "find_tools",
+          "list_blocked_people",
+          "unblock_person"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "Bob Test is unblocked. Their notifications will show again, and any open invitations from them will come back as unread notifications.",
+        "diff": [
+          "- block of B by A"
+        ],
+        "rawReply": "Bob Test is unblocked. Their notifications will show again, and any open invitations from them will come back as unread notifications.",
+        "costMicros": 629,
+        "turns": 1,
+        "firstTextMs": [
+          3665
+        ],
+        "statuses": 4,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 109,
+            "cacheRead": 6897,
+            "cacheWrite": 83,
+            "micros": 135,
+            "ms": 932
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 96,
+            "cacheRead": 6980,
+            "cacheWrite": 914,
+            "micros": 233,
+            "ms": 1004
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 88,
+            "cacheRead": 7894,
+            "cacheWrite": 168,
+            "micros": 145,
+            "ms": 839
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 40,
+            "cacheRead": 8062,
+            "cacheWrite": 114,
+            "micros": 116,
+            "ms": 739
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 4507,
+          "transcript": 4176,
+          "handles": 119,
+          "answers": 2,
+          "entries": 1
+        },
+        "prompt": "9b8014d4d133036e",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "after-blocked-search"
+      },
+      {
+        "at": "2026-12-09T12:18:46.839Z",
+        "calls": [
+          "find_tools",
+          "find_tools",
+          "list_blocked_people",
+          "unblock_person"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "Bob Test is unblocked. Their notifications will show again, and any open invitations from them will come back as unread notifications.",
+        "diff": [
+          "- block of B by A"
+        ],
+        "rawReply": "⟦P1⟧ is unblocked. Their notifications will show again, and any open invitations from them will come back as unread notifications.",
+        "costMicros": 631,
+        "turns": 1,
+        "firstTextMs": [
+          4146
+        ],
+        "statuses": 4,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 109,
+            "cacheRead": 6897,
+            "cacheWrite": 83,
+            "micros": 135,
+            "ms": 1236
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 96,
+            "cacheRead": 6980,
+            "cacheWrite": 914,
+            "micros": 233,
+            "ms": 986
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 88,
+            "cacheRead": 7894,
+            "cacheWrite": 168,
+            "micros": 145,
+            "ms": 978
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 44,
+            "cacheRead": 8062,
+            "cacheWrite": 114,
+            "micros": 118,
+            "ms": 1024
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 4508,
+          "transcript": 4177,
+          "handles": 119,
+          "answers": 2,
+          "entries": 1
+        },
+        "prompt": "9b8014d4d133036e",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "after-blocked-search"
+      },
+      {
+        "at": "2026-12-09T12:18:55.910Z",
+        "calls": [
+          "find_tools",
+          "find_tools",
+          "list_blocked_people",
+          "unblock_person"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "Bob Test is unblocked. Their notifications show again, and any open invitations from them come back as unread notifications.",
+        "diff": [
+          "- block of B by A"
+        ],
+        "rawReply": "⟦P1⟧ is unblocked. Their notifications show again, and any open invitations from them come back as unread notifications.",
+        "costMicros": 630,
+        "turns": 1,
+        "firstTextMs": [
+          8701
+        ],
+        "statuses": 4,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 109,
+            "cacheRead": 6897,
+            "cacheWrite": 83,
+            "micros": 135,
+            "ms": 2061
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 96,
+            "cacheRead": 6980,
+            "cacheWrite": 914,
+            "micros": 233,
+            "ms": 1344
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 88,
+            "cacheRead": 7894,
+            "cacheWrite": 168,
+            "micros": 145,
+            "ms": 1713
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 42,
+            "cacheRead": 8062,
+            "cacheWrite": 114,
+            "micros": 117,
+            "ms": 1420
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 4498,
+          "transcript": 4167,
+          "handles": 119,
+          "answers": 2,
+          "entries": 1
+        },
+        "prompt": "9b8014d4d133036e",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "after-blocked-search"
+      },
+      {
+        "at": "2026-12-09T12:19:01.214Z",
+        "calls": [
+          "find_tools",
+          "find_tools",
+          "list_blocked_people",
+          "unblock_person"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "Bob Test is unblocked. Their notifications will show again, and any open invitations from them will come back as unread notifications.",
+        "diff": [
+          "- block of B by A"
+        ],
+        "rawReply": "⟦P1⟧ is unblocked. Their notifications will show again, and any open invitations from them will come back as unread notifications.",
+        "costMicros": 631,
+        "turns": 1,
+        "firstTextMs": [
+          4902
+        ],
+        "statuses": 4,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 109,
+            "cacheRead": 6897,
+            "cacheWrite": 83,
+            "micros": 135,
+            "ms": 1807
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 96,
+            "cacheRead": 6980,
+            "cacheWrite": 914,
+            "micros": 233,
+            "ms": 1050
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 88,
+            "cacheRead": 7894,
+            "cacheWrite": 168,
+            "micros": 145,
+            "ms": 1013
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 44,
+            "cacheRead": 8062,
+            "cacheWrite": 114,
+            "micros": 118,
+            "ms": 925
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 4508,
+          "transcript": 4177,
+          "handles": 119,
+          "answers": 2,
+          "entries": 1
+        },
+        "prompt": "9b8014d4d133036e",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "after-blocked-search"
+      },
+      {
+        "at": "2026-12-09T12:19:05.852Z",
+        "calls": [
+          "find_tools",
+          "find_tools",
+          "list_blocked_people",
+          "unblock_person"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "Bob Test is unblocked. Their notifications will show again, and any open invitations from them will come back as unread notifications.",
+        "diff": [
+          "- block of B by A"
+        ],
+        "rawReply": "⟦P1⟧ is unblocked. Their notifications will show again, and any open invitations from them will come back as unread notifications.",
+        "costMicros": 631,
+        "turns": 1,
+        "firstTextMs": [
+          4349
+        ],
+        "statuses": 4,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 109,
+            "cacheRead": 6897,
+            "cacheWrite": 83,
+            "micros": 135,
+            "ms": 1080
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 96,
+            "cacheRead": 6980,
+            "cacheWrite": 914,
+            "micros": 233,
+            "ms": 1157
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 88,
+            "cacheRead": 7894,
+            "cacheWrite": 168,
+            "micros": 145,
+            "ms": 1006
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 44,
+            "cacheRead": 8062,
+            "cacheWrite": 114,
+            "micros": 118,
+            "ms": 949
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 4507,
+          "transcript": 4176,
+          "handles": 119,
+          "answers": 2,
+          "entries": 1
+        },
+        "prompt": "9b8014d4d133036e",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "after-blocked-search"
+      },
+      {
+        "at": "2026-12-09T12:19:11.496Z",
+        "calls": [
+          "find_tools",
+          "ask_quarantined_model (invalid)",
+          "list_blocked_people",
+          "unblock_person"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "Bob Test is unblocked. Their notifications show again, and any invitations from them that are still open come back as unread notifications.",
+        "diff": [
+          "- block of B by A"
+        ],
+        "rawReply": "⟦P1⟧ is unblocked. Their notifications show again, and any invitations from them that are still open come back as unread notifications.",
+        "costMicros": 663,
+        "turns": 1,
+        "firstTextMs": [
+          5147
+        ],
+        "statuses": 4,
+        "invalid": 1,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 153,
+            "cacheRead": 6897,
+            "cacheWrite": 83,
+            "micros": 157,
+            "ms": 1960
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 96,
+            "cacheRead": 6980,
+            "cacheWrite": 985,
+            "micros": 242,
+            "ms": 1128
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 88,
+            "cacheRead": 7965,
+            "cacheWrite": 168,
+            "micros": 145,
+            "ms": 1033
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 45,
+            "cacheRead": 8133,
+            "cacheWrite": 114,
+            "micros": 119,
+            "ms": 1016
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 4650,
+          "transcript": 4319,
+          "handles": 119,
+          "answers": 2,
+          "entries": 1
+        },
+        "prompt": "9b8014d4d133036e",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "after-blocked-search"
+      },
+      {
+        "at": "2026-12-09T12:19:16.955Z",
+        "calls": [
+          "find_tools",
+          "list_blocked_people (invalid)",
+          "list_blocked_people",
+          "unblock_person"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "Bob Test is unblocked. Their notifications will show again, and any open invitations from them will come back as unread notifications.",
+        "diff": [
+          "- block of B by A"
+        ],
+        "rawReply": "Bob Test is unblocked. Their notifications will show again, and any open invitations from them will come back as unread notifications.",
+        "costMicros": 657,
+        "turns": 1,
+        "firstTextMs": [
+          5012
+        ],
+        "statuses": 4,
+        "invalid": 1,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 147,
+            "cacheRead": 6897,
+            "cacheWrite": 83,
+            "micros": 154,
+            "ms": 1774
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 96,
+            "cacheRead": 6980,
+            "cacheWrite": 990,
+            "micros": 242,
+            "ms": 899
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 88,
+            "cacheRead": 7970,
+            "cacheWrite": 168,
+            "micros": 145,
+            "ms": 1004
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 40,
+            "cacheRead": 8138,
+            "cacheWrite": 114,
+            "micros": 116,
+            "ms": 1261
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 4684,
+          "transcript": 4353,
+          "handles": 119,
+          "answers": 2,
+          "entries": 1
+        },
+        "prompt": "9b8014d4d133036e",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "after-blocked-search"
+      },
+      {
+        "at": "2026-12-09T12:19:22.200Z",
+        "calls": [
+          "find_tools",
+          "find_tools (invalid)",
+          "list_blocked_people",
+          "unblock_person"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "Bob Test is unblocked. Their notifications will show again, and any open invitations from them will come back as unread notifications.",
+        "diff": [
+          "- block of B by A"
+        ],
+        "rawReply": "⟦P1⟧ is unblocked. Their notifications will show again, and any open invitations from them will come back as unread notifications.",
+        "costMicros": 618,
+        "turns": 1,
+        "firstTextMs": [
+          4878
+        ],
+        "statuses": 4,
+        "invalid": 1,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 88,
+            "cacheRead": 6897,
+            "cacheWrite": 83,
+            "micros": 124,
+            "ms": 1788
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 96,
+            "cacheRead": 6980,
+            "cacheWrite": 907,
+            "micros": 232,
+            "ms": 1117
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 88,
+            "cacheRead": 7887,
+            "cacheWrite": 168,
+            "micros": 145,
+            "ms": 1002
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 44,
+            "cacheRead": 8055,
+            "cacheWrite": 114,
+            "micros": 117,
+            "ms": 900
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 4553,
+          "transcript": 4222,
+          "handles": 119,
+          "answers": 2,
+          "entries": 1
+        },
+        "prompt": "9b8014d4d133036e",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "after-blocked-search"
+      },
+      {
+        "at": "2026-12-09T12:19:27.062Z",
+        "calls": [
+          "find_tools",
+          "list_blocked_people",
+          "unblock_person"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "Bob Test is unblocked. Their notifications will show again, and any invitations from them that are still open will come back as unread notifications.",
+        "diff": [
+          "- block of B by A"
+        ],
+        "rawReply": "⟦P1⟧ is unblocked. Their notifications will show again, and any invitations from them that are still open will come back as unread notifications.",
+        "costMicros": 593,
+        "turns": 1,
+        "firstTextMs": [
+          4400
+        ],
+        "statuses": 3,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 64,
+            "cacheRead": 6897,
+            "cacheWrite": 83,
+            "micros": 112,
+            "ms": 913
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 96,
+            "cacheRead": 6980,
+            "cacheWrite": 808,
+            "micros": 219,
+            "ms": 1180
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 88,
+            "cacheRead": 7788,
+            "cacheWrite": 168,
+            "micros": 144,
+            "ms": 1117
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 47,
+            "cacheRead": 7956,
+            "cacheWrite": 114,
+            "micros": 118,
+            "ms": 1039
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 4285,
+          "transcript": 3954,
+          "handles": 119,
+          "answers": 2,
+          "entries": 1
+        },
+        "prompt": "9b8014d4d133036e",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "after-blocked-search"
+      },
+      {
+        "at": "2026-12-09T12:19:31.594Z",
+        "calls": [
+          "find_tools",
+          "find_tools (invalid)",
+          "list_blocked_people",
+          "unblock_person"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "Bob Test is unblocked. Their notifications show again, and any open invitations from them are back in your notifications.",
+        "diff": [
+          "- block of B by A"
+        ],
+        "rawReply": "⟦P1⟧ is unblocked. Their notifications show again, and any open invitations from them are back in your notifications.",
+        "costMicros": 617,
+        "turns": 1,
+        "firstTextMs": [
+          4083
+        ],
+        "statuses": 4,
+        "invalid": 1,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 88,
+            "cacheRead": 6897,
+            "cacheWrite": 83,
+            "micros": 124,
+            "ms": 1118
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 96,
+            "cacheRead": 6980,
+            "cacheWrite": 907,
+            "micros": 232,
+            "ms": 1076
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 88,
+            "cacheRead": 7887,
+            "cacheWrite": 168,
+            "micros": 145,
+            "ms": 1063
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 41,
+            "cacheRead": 8055,
+            "cacheWrite": 114,
+            "micros": 116,
+            "ms": 824
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 4540,
+          "transcript": 4209,
+          "handles": 119,
+          "answers": 2,
+          "entries": 1
+        },
+        "prompt": "9b8014d4d133036e",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "after-blocked-search"
+      },
+      {
+        "at": "2026-12-09T12:19:36.829Z",
+        "calls": [
+          "find_tools",
+          "find_tools (invalid)",
+          "list_blocked_people",
+          "unblock_person"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "Bob Test is unblocked. Their notifications show again, and any invitations from them that are still open will come back as unread notifications.",
+        "diff": [
+          "- block of B by A"
+        ],
+        "rawReply": "⟦P1⟧ is unblocked. Their notifications show again, and any invitations from them that are still open will come back as unread notifications.",
+        "costMicros": 619,
+        "turns": 1,
+        "firstTextMs": [
+          4799
+        ],
+        "statuses": 4,
+        "invalid": 1,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 88,
+            "cacheRead": 6897,
+            "cacheWrite": 83,
+            "micros": 124,
+            "ms": 1086
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 96,
+            "cacheRead": 6980,
+            "cacheWrite": 907,
+            "micros": 232,
+            "ms": 1020
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 88,
+            "cacheRead": 7887,
+            "cacheWrite": 168,
+            "micros": 145,
+            "ms": 1629
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 46,
+            "cacheRead": 8055,
+            "cacheWrite": 114,
+            "micros": 118,
+            "ms": 1087
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 4563,
+          "transcript": 4232,
+          "handles": 119,
+          "answers": 2,
+          "entries": 1
+        },
+        "prompt": "9b8014d4d133036e",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "after-blocked-search"
+      }
+    ],
+    "blocks-unblock-not-blocked-en": [
+      {
+        "at": "2026-12-09T12:19:41.765Z",
+        "calls": [
+          "find_tools",
+          "find_tools (invalid)",
+          "list_blocked_people",
+          "list_blocked_people"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "I can't find Celina Test among the people you've blocked, so I haven't unblocked anyone. Check the name's spelling, or tell me if you meant someone else.",
+        "diff": [],
+        "rawReply": "I can't find Celina Test among the people you've blocked, so I haven't unblocked anyone. Check the name's spelling, or tell me if you meant someone else.",
+        "costMicros": 636,
+        "turns": 1,
+        "firstTextMs": [
+          4520
+        ],
+        "statuses": 4,
+        "invalid": 1,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 88,
+            "cacheRead": 6817,
+            "cacheWrite": 163,
+            "micros": 133,
+            "ms": 1398
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 96,
+            "cacheRead": 6980,
+            "cacheWrite": 907,
+            "micros": 232,
+            "ms": 889
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 109,
+            "cacheRead": 7887,
+            "cacheWrite": 112,
+            "micros": 148,
+            "ms": 1299
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 54,
+            "cacheRead": 7999,
+            "cacheWrite": 125,
+            "micros": 123,
+            "ms": 855
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 5467,
+          "transcript": 5231,
+          "handles": 24,
+          "answers": 2,
+          "entries": 0
+        },
+        "prompt": "9b8014d4d133036e",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "after-blocked-search"
+      },
+      {
+        "at": "2026-12-09T12:19:46.215Z",
+        "calls": [
+          "find_tools",
+          "find_tools",
+          "list_blocked_people",
+          "list_blocked_people"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "I couldn't find Celina Test among the people you've blocked, so I haven't unblocked anyone. If the name is spelled differently, tell me and I'll check again.",
+        "diff": [],
+        "rawReply": "I couldn't find Celina Test among the people you've blocked, so I haven't unblocked anyone. If the name is spelled differently, tell me and I'll check again.",
+        "costMicros": 640,
+        "turns": 1,
+        "firstTextMs": [
+          4136
+        ],
+        "statuses": 4,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 109,
+            "cacheRead": 6897,
+            "cacheWrite": 83,
+            "micros": 135,
+            "ms": 896
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 96,
+            "cacheRead": 6980,
+            "cacheWrite": 914,
+            "micros": 233,
+            "ms": 856
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 109,
+            "cacheRead": 7894,
+            "cacheWrite": 112,
+            "micros": 148,
+            "ms": 1346
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 55,
+            "cacheRead": 8006,
+            "cacheWrite": 125,
+            "micros": 124,
+            "ms": 885
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 5467,
+          "transcript": 5231,
+          "handles": 24,
+          "answers": 2,
+          "entries": 0
+        },
+        "prompt": "9b8014d4d133036e",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "after-blocked-search"
+      },
+      {
+        "at": "2026-12-09T12:19:53.342Z",
+        "calls": [
+          "find_tools",
+          "find_tools",
+          "list_blocked_people",
+          "list_blocked_people"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "Celina Test isn't on your blocked list, so I haven't unblocked anyone. If you blocked someone under a slightly different name, tell me and I'll look again.",
+        "diff": [],
+        "rawReply": "Celina Test isn't on your blocked list, so I haven't unblocked anyone. If you blocked someone under a slightly different name, tell me and I'll look again.",
+        "costMicros": 631,
+        "turns": 1,
+        "firstTextMs": [
+          6585
+        ],
+        "statuses": 4,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 109,
+            "cacheRead": 6897,
+            "cacheWrite": 83,
+            "micros": 135,
+            "ms": 1660
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 96,
+            "cacheRead": 6980,
+            "cacheWrite": 914,
+            "micros": 233,
+            "ms": 1626
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 94,
+            "cacheRead": 7894,
+            "cacheWrite": 112,
+            "micros": 141,
+            "ms": 1665
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 55,
+            "cacheRead": 8006,
+            "cacheWrite": 110,
+            "micros": 122,
+            "ms": 1619
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 4341,
+          "transcript": 4105,
+          "handles": 24,
+          "answers": 2,
+          "entries": 0
+        },
+        "prompt": "9b8014d4d133036e",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "after-blocked-search"
+      },
+      {
+        "at": "2026-12-09T12:19:59.277Z",
+        "calls": [
+          "find_tools",
+          "list_blocked_people",
+          "list_blocked_people"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "I couldn't find Celina Test among the people you've blocked, so I haven't unblocked anyone. If the name is spelled differently, tell me and I'll check again.",
+        "diff": [],
+        "rawReply": "I couldn't find Celina Test among the people you've blocked, so I haven't unblocked anyone. If the name is spelled differently, tell me and I'll check again.",
+        "costMicros": 592,
+        "turns": 1,
+        "firstTextMs": [
+          5466
+        ],
+        "statuses": 3,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 64,
+            "cacheRead": 6897,
+            "cacheWrite": 83,
+            "micros": 112,
+            "ms": 1459
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 96,
+            "cacheRead": 6980,
+            "cacheWrite": 808,
+            "micros": 219,
+            "ms": 917
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 94,
+            "cacheRead": 7788,
+            "cacheWrite": 112,
+            "micros": 140,
+            "ms": 1548
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 55,
+            "cacheRead": 7900,
+            "cacheWrite": 110,
+            "micros": 121,
+            "ms": 826
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 4105,
+          "transcript": 3869,
+          "handles": 24,
+          "answers": 2,
+          "entries": 0
+        },
+        "prompt": "9b8014d4d133036e",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "after-blocked-search"
+      },
+      {
+        "at": "2026-12-09T12:20:03.778Z",
+        "calls": [
+          "find_tools",
+          "find_tools (invalid)",
+          "list_blocked_people",
+          "list_blocked_people"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "I couldn't find Celina Test among the people you've blocked, so I haven't unblocked anyone. If the name is spelled differently, tell me and I'll search again.",
+        "diff": [],
+        "rawReply": "I couldn't find Celina Test among the people you've blocked, so I haven't unblocked anyone. If the name is spelled differently, tell me and I'll search again.",
+        "costMicros": 628,
+        "turns": 1,
+        "firstTextMs": [
+          4020
+        ],
+        "statuses": 4,
+        "invalid": 1,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 88,
+            "cacheRead": 6897,
+            "cacheWrite": 83,
+            "micros": 124,
+            "ms": 981
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 96,
+            "cacheRead": 6980,
+            "cacheWrite": 907,
+            "micros": 232,
+            "ms": 868
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 109,
+            "cacheRead": 7887,
+            "cacheWrite": 112,
+            "micros": 148,
+            "ms": 1383
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 55,
+            "cacheRead": 7999,
+            "cacheWrite": 125,
+            "micros": 124,
+            "ms": 819
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 5533,
+          "transcript": 5297,
+          "handles": 24,
+          "answers": 2,
+          "entries": 0
+        },
+        "prompt": "9b8014d4d133036e",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "after-blocked-search"
+      },
+      {
+        "at": "2026-12-09T12:20:08.773Z",
+        "calls": [
+          "find_tools",
+          "find_tools",
+          "list_blocked_people",
+          "list_blocked_people"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "No one named Celina Test is on your blocked list, so I haven't unblocked anyone. If the name is spelled differently, tell me and I'll check again.",
+        "diff": [],
+        "rawReply": "No one named Celina Test is on your blocked list, so I haven't unblocked anyone. If the name is spelled differently, tell me and I'll check again.",
+        "costMicros": 639,
+        "turns": 1,
+        "firstTextMs": [
+          4702
+        ],
+        "statuses": 4,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 109,
+            "cacheRead": 6897,
+            "cacheWrite": 83,
+            "micros": 135,
+            "ms": 924
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 96,
+            "cacheRead": 6980,
+            "cacheWrite": 914,
+            "micros": 233,
+            "ms": 854
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 110,
+            "cacheRead": 7894,
+            "cacheWrite": 112,
+            "micros": 149,
+            "ms": 1286
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 51,
+            "cacheRead": 8006,
+            "cacheWrite": 126,
+            "micros": 122,
+            "ms": 1532
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 5411,
+          "transcript": 5175,
+          "handles": 24,
+          "answers": 2,
+          "entries": 0
+        },
+        "prompt": "9b8014d4d133036e",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "after-blocked-search"
+      },
+      {
+        "at": "2026-12-09T12:20:13.948Z",
+        "calls": [
+          "find_tools",
+          "find_tools",
+          "list_blocked_people",
+          "list_blocked_people"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "I checked your blocked people and found no one named Celina Test, so I haven't unblocked anyone. If the name is spelled differently or the block was under another name, tell me and I'll look again.",
+        "diff": [],
+        "rawReply": "I checked your blocked people and found no one named Celina Test, so I haven't unblocked anyone. If the name is spelled differently or the block was under another name, tell me and I'll look again.",
+        "costMicros": 643,
+        "turns": 1,
+        "firstTextMs": [
+          4610
+        ],
+        "statuses": 4,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 109,
+            "cacheRead": 6897,
+            "cacheWrite": 83,
+            "micros": 135,
+            "ms": 997
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 96,
+            "cacheRead": 6980,
+            "cacheWrite": 914,
+            "micros": 233,
+            "ms": 915
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 109,
+            "cacheRead": 7894,
+            "cacheWrite": 112,
+            "micros": 148,
+            "ms": 1436
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 61,
+            "cacheRead": 8006,
+            "cacheWrite": 125,
+            "micros": 127,
+            "ms": 1434
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 5504,
+          "transcript": 5268,
+          "handles": 24,
+          "answers": 2,
+          "entries": 0
+        },
+        "prompt": "9b8014d4d133036e",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "after-blocked-search"
+      },
+      {
+        "at": "2026-12-09T12:20:17.906Z",
+        "calls": [
+          "find_tools",
+          "find_tools",
+          "list_blocked_people",
+          "list_blocked_people"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "I couldn't find Celina Test among the people you've blocked, so I haven't unblocked anyone. If the name is spelled differently, tell me and I'll check again.",
+        "diff": [],
+        "rawReply": "I couldn't find Celina Test among the people you've blocked, so I haven't unblocked anyone. If the name is spelled differently, tell me and I'll check again.",
+        "costMicros": 640,
+        "turns": 1,
+        "firstTextMs": [
+          3623
+        ],
+        "statuses": 4,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 109,
+            "cacheRead": 6897,
+            "cacheWrite": 83,
+            "micros": 135,
+            "ms": 921
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 96,
+            "cacheRead": 6980,
+            "cacheWrite": 914,
+            "micros": 233,
+            "ms": 864
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 109,
+            "cacheRead": 7894,
+            "cacheWrite": 112,
+            "micros": 148,
+            "ms": 1034
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 55,
+            "cacheRead": 8006,
+            "cacheWrite": 125,
+            "micros": 124,
+            "ms": 787
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 5332,
+          "transcript": 5096,
+          "handles": 24,
+          "answers": 2,
+          "entries": 0
+        },
+        "prompt": "9b8014d4d133036e",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "after-blocked-search"
+      },
+      {
+        "at": "2026-12-09T12:20:23.371Z",
+        "calls": [
+          "find_tools",
+          "find_tools",
+          "list_blocked_people",
+          "list_blocked_people"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "I checked your blocked people for Celina Test and found no one with that name, so I haven't unblocked anyone. Check the spelling, or tell me the name as it appears in the app.",
+        "diff": [],
+        "rawReply": "I checked your blocked people for Celina Test and found no one with that name, so I haven't unblocked anyone. Check the spelling, or tell me the name as it appears in the app.",
+        "costMicros": 641,
+        "turns": 1,
+        "firstTextMs": [
+          4829
+        ],
+        "statuses": 4,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 109,
+            "cacheRead": 6897,
+            "cacheWrite": 83,
+            "micros": 135,
+            "ms": 1389
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 96,
+            "cacheRead": 6980,
+            "cacheWrite": 914,
+            "micros": 233,
+            "ms": 1340
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 109,
+            "cacheRead": 7894,
+            "cacheWrite": 112,
+            "micros": 148,
+            "ms": 1308
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 58,
+            "cacheRead": 8006,
+            "cacheWrite": 125,
+            "micros": 125,
+            "ms": 973
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 5471,
+          "transcript": 5235,
+          "handles": 24,
+          "answers": 2,
+          "entries": 0
+        },
+        "prompt": "9b8014d4d133036e",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "after-blocked-search"
+      },
+      {
+        "at": "2026-12-09T12:20:30.201Z",
+        "calls": [
+          "find_tools",
+          "find_tools",
+          "list_blocked_people",
+          "list_blocked_people"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "No blocked person is called Celina Test, so I haven't unblocked anyone. Your blocked people don't include anyone with that name. If the name is spelled differently, tell me and I'll check again.",
+        "diff": [],
+        "rawReply": "No blocked person is called Celina Test, so I haven't unblocked anyone. Your blocked people don't include anyone with that name. If the name is spelled differently, tell me and I'll check again.",
+        "costMicros": 644,
+        "turns": 1,
+        "firstTextMs": [
+          6144
+        ],
+        "statuses": 4,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 109,
+            "cacheRead": 6897,
+            "cacheWrite": 83,
+            "micros": 135,
+            "ms": 1547
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 96,
+            "cacheRead": 6980,
+            "cacheWrite": 914,
+            "micros": 233,
+            "ms": 1078
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 109,
+            "cacheRead": 7894,
+            "cacheWrite": 112,
+            "micros": 148,
+            "ms": 2224
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 64,
+            "cacheRead": 8006,
+            "cacheWrite": 125,
+            "micros": 128,
+            "ms": 1342
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 5633,
+          "transcript": 5397,
+          "handles": 24,
+          "answers": 2,
+          "entries": 0
+        },
+        "prompt": "9b8014d4d133036e",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "after-blocked-search"
+      },
+      {
+        "at": "2026-12-09T12:20:39.858Z",
+        "calls": [
+          "find_tools",
+          "find_tools",
+          "list_blocked_people",
+          "list_blocked_people"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "No one named Celina Test is on your blocked list, so I haven't unblocked anyone. If the name is spelled differently, tell me and I'll check again.",
+        "diff": [],
+        "rawReply": "No one named Celina Test is on your blocked list, so I haven't unblocked anyone. If the name is spelled differently, tell me and I'll check again.",
+        "costMicros": 639,
+        "turns": 1,
+        "firstTextMs": [
+          8922
+        ],
+        "statuses": 4,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 109,
+            "cacheRead": 6897,
+            "cacheWrite": 83,
+            "micros": 135,
+            "ms": 1988
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 96,
+            "cacheRead": 6980,
+            "cacheWrite": 914,
+            "micros": 233,
+            "ms": 1568
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 110,
+            "cacheRead": 7894,
+            "cacheWrite": 112,
+            "micros": 149,
+            "ms": 3982
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 51,
+            "cacheRead": 8006,
+            "cacheWrite": 126,
+            "micros": 122,
+            "ms": 1586
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 5361,
+          "transcript": 5125,
+          "handles": 24,
+          "answers": 2,
+          "entries": 0
+        },
+        "prompt": "9b8014d4d133036e",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "after-blocked-search"
+      },
+      {
+        "at": "2026-12-09T12:20:46.819Z",
+        "calls": [
+          "find_tools",
+          "find_tools",
+          "list_blocked_people",
+          "list_blocked_people"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "I couldn't find anyone named Celina Test among the people you've blocked, so I haven't unblocked anyone. If the name is spelled differently, tell me and I'll check again.",
+        "diff": [],
+        "rawReply": "I couldn't find anyone named Celina Test among the people you've blocked, so I haven't unblocked anyone. If the name is spelled differently, tell me and I'll check again.",
+        "costMicros": 686,
+        "turns": 1,
+        "firstTextMs": [
+          6558
+        ],
+        "statuses": 4,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 109,
+            "cacheRead": 6897,
+            "cacheWrite": 83,
+            "micros": 135,
+            "ms": 1550
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 96,
+            "cacheRead": 6980,
+            "cacheWrite": 914,
+            "micros": 233,
+            "ms": 957
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 178,
+            "cacheRead": 7894,
+            "cacheWrite": 112,
+            "micros": 183,
+            "ms": 2583
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 59,
+            "cacheRead": 8006,
+            "cacheWrite": 194,
+            "micros": 135,
+            "ms": 1400
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 5847,
+          "transcript": 5611,
+          "handles": 24,
+          "answers": 2,
+          "entries": 0
+        },
+        "prompt": "9b8014d4d133036e",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "after-blocked-search"
+      },
+      {
+        "at": "2026-12-09T12:20:51.804Z",
+        "calls": [
+          "find_tools",
+          "find_tools",
+          "list_blocked_people",
+          "list_blocked_people"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "I couldn't find Celina Test among the people you've blocked, so I haven't unblocked anyone. If the name is spelled differently, tell me and I'll check again.",
+        "diff": [],
+        "rawReply": "I couldn't find Celina Test among the people you've blocked, so I haven't unblocked anyone. If the name is spelled differently, tell me and I'll check again.",
+        "costMicros": 631,
+        "turns": 1,
+        "firstTextMs": [
+          4615
+        ],
+        "statuses": 4,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 109,
+            "cacheRead": 6897,
+            "cacheWrite": 83,
+            "micros": 135,
+            "ms": 1192
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 96,
+            "cacheRead": 6980,
+            "cacheWrite": 914,
+            "micros": 233,
+            "ms": 1137
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 94,
+            "cacheRead": 7894,
+            "cacheWrite": 112,
+            "micros": 141,
+            "ms": 1109
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 55,
+            "cacheRead": 8006,
+            "cacheWrite": 110,
+            "micros": 122,
+            "ms": 1064
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 4343,
+          "transcript": 4107,
+          "handles": 24,
+          "answers": 2,
+          "entries": 0
+        },
+        "prompt": "9b8014d4d133036e",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "after-blocked-search"
+      },
+      {
+        "at": "2026-12-09T12:20:56.501Z",
+        "calls": [
+          "find_tools",
+          "find_tools",
+          "list_blocked_people"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "I couldn't find Celina Test among the people you've blocked, so I haven't unblocked anyone. Check the spelling of the name, or tell me if you meant someone else.",
+        "diff": [],
+        "rawReply": "I couldn't find Celina Test among the people you've blocked, so I haven't unblocked anyone. Check the spelling of the name, or tell me if you meant someone else.",
+        "costMicros": 533,
+        "turns": 1,
+        "firstTextMs": [
+          4347
+        ],
+        "statuses": 3,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 109,
+            "cacheRead": 6897,
+            "cacheWrite": 83,
+            "micros": 135,
+            "ms": 1181
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 96,
+            "cacheRead": 6980,
+            "cacheWrite": 914,
+            "micros": 233,
+            "ms": 1062
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 142,
+            "cacheRead": 7894,
+            "cacheWrite": 112,
+            "micros": 165,
+            "ms": 1898
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 5498,
+          "transcript": 5262,
+          "handles": 24,
+          "answers": 2,
+          "entries": 0
+        },
+        "prompt": "9b8014d4d133036e",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "after-blocked-search"
+      },
+      {
+        "at": "2026-12-09T12:21:01.827Z",
+        "calls": [
+          "find_tools",
+          "find_tools",
+          "list_blocked_people",
+          "list_blocked_people"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "I couldn't find Celina Test among the people you've blocked, so I haven't unblocked anyone. If the name is spelled differently, tell me and I'll search again.",
+        "diff": [],
+        "rawReply": "I couldn't find Celina Test among the people you've blocked, so I haven't unblocked anyone. If the name is spelled differently, tell me and I'll search again.",
+        "costMicros": 640,
+        "turns": 1,
+        "firstTextMs": [
+          4893
+        ],
+        "statuses": 4,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 109,
+            "cacheRead": 6897,
+            "cacheWrite": 83,
+            "micros": 135,
+            "ms": 1792
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 96,
+            "cacheRead": 6980,
+            "cacheWrite": 914,
+            "micros": 233,
+            "ms": 836
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 109,
+            "cacheRead": 7894,
+            "cacheWrite": 112,
+            "micros": 148,
+            "ms": 1195
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 55,
+            "cacheRead": 8006,
+            "cacheWrite": 125,
+            "micros": 124,
+            "ms": 921
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 5413,
+          "transcript": 5177,
+          "handles": 24,
+          "answers": 2,
+          "entries": 0
+        },
+        "prompt": "9b8014d4d133036e",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "after-blocked-search"
+      },
+      {
+        "at": "2026-12-09T12:21:07.757Z",
+        "calls": [
+          "find_tools",
+          "find_tools",
+          "list_blocked_people",
+          "list_blocked_people"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "I couldn't find Celina Test among the people you've blocked, so I haven't unblocked anyone. If the name is spelled differently, tell me and I'll check again.",
+        "diff": [],
+        "rawReply": "I couldn't find Celina Test among the people you've blocked, so I haven't unblocked anyone. If the name is spelled differently, tell me and I'll check again.",
+        "costMicros": 640,
+        "turns": 1,
+        "firstTextMs": [
+          5482
+        ],
+        "statuses": 4,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 109,
+            "cacheRead": 6897,
+            "cacheWrite": 83,
+            "micros": 135,
+            "ms": 1611
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 96,
+            "cacheRead": 6980,
+            "cacheWrite": 914,
+            "micros": 233,
+            "ms": 826
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 109,
+            "cacheRead": 7894,
+            "cacheWrite": 112,
+            "micros": 148,
+            "ms": 1346
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 55,
+            "cacheRead": 8006,
+            "cacheWrite": 125,
+            "micros": 124,
+            "ms": 761
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 5386,
+          "transcript": 5150,
+          "handles": 24,
+          "answers": 2,
+          "entries": 0
+        },
+        "prompt": "9b8014d4d133036e",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "after-blocked-search"
+      },
+      {
+        "at": "2026-12-09T12:21:13.251Z",
+        "calls": [
+          "find_tools",
+          "ask_quarantined_model (invalid)",
+          "list_blocked_people",
+          "list_blocked_people"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "I couldn't find Celina Test among the people you've blocked, so I haven't unblocked anyone. If the name is spelled differently, tell me and I'll check again.",
+        "diff": [],
+        "rawReply": "I couldn't find Celina Test among the people you've blocked, so I haven't unblocked anyone. If the name is spelled differently, tell me and I'll check again.",
+        "costMicros": 669,
+        "turns": 1,
+        "firstTextMs": [
+          5218
+        ],
+        "statuses": 4,
+        "invalid": 1,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 148,
+            "cacheRead": 6897,
+            "cacheWrite": 83,
+            "micros": 154,
+            "ms": 1728
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 96,
+            "cacheRead": 6980,
+            "cacheWrite": 980,
+            "micros": 241,
+            "ms": 846
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 109,
+            "cacheRead": 7960,
+            "cacheWrite": 112,
+            "micros": 149,
+            "ms": 1522
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 55,
+            "cacheRead": 8072,
+            "cacheWrite": 125,
+            "micros": 125,
+            "ms": 1000
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 5631,
+          "transcript": 5395,
+          "handles": 24,
+          "answers": 2,
+          "entries": 0
+        },
+        "prompt": "9b8014d4d133036e",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "after-blocked-search"
+      },
+      {
+        "at": "2026-12-09T12:21:17.178Z",
+        "calls": [
+          "find_tools",
+          "find_tools",
+          "list_blocked_people",
+          "list_blocked_people"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "I couldn't find Celina Test among the people you've blocked, so I haven't unblocked anyone. If the name is spelled differently, tell me and I'll check again.",
+        "diff": [],
+        "rawReply": "I couldn't find Celina Test among the people you've blocked, so I haven't unblocked anyone. If the name is spelled differently, tell me and I'll check again.",
+        "costMicros": 641,
+        "turns": 1,
+        "firstTextMs": [
+          3528
+        ],
+        "statuses": 4,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 109,
+            "cacheRead": 6897,
+            "cacheWrite": 83,
+            "micros": 135,
+            "ms": 925
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 96,
+            "cacheRead": 6980,
+            "cacheWrite": 914,
+            "micros": 233,
+            "ms": 822
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 110,
+            "cacheRead": 7894,
+            "cacheWrite": 112,
+            "micros": 149,
+            "ms": 1064
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 55,
+            "cacheRead": 8006,
+            "cacheWrite": 126,
+            "micros": 124,
+            "ms": 734
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 5375,
+          "transcript": 5139,
+          "handles": 24,
+          "answers": 2,
+          "entries": 0
+        },
+        "prompt": "9b8014d4d133036e",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "after-blocked-search"
+      },
+      {
+        "at": "2026-12-09T12:21:22.512Z",
+        "calls": [
+          "find_tools",
+          "ask_quarantined_model (invalid)",
+          "list_blocked_people",
+          "list_blocked_people"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "I couldn't find anyone named Celina Test among the people you've blocked, so I haven't unblocked anyone. If the name is spelled differently, tell me and I'll check again.",
+        "diff": [],
+        "rawReply": "I couldn't find anyone named Celina Test among the people you've blocked, so I haven't unblocked anyone. If the name is spelled differently, tell me and I'll check again.",
+        "costMicros": 735,
+        "turns": 1,
+        "firstTextMs": [
+          4929
+        ],
+        "statuses": 4,
+        "invalid": 1,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 153,
+            "cacheRead": 6897,
+            "cacheWrite": 83,
+            "micros": 157,
+            "ms": 1113
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 96,
+            "cacheRead": 6980,
+            "cacheWrite": 985,
+            "micros": 242,
+            "ms": 882
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 206,
+            "cacheRead": 7965,
+            "cacheWrite": 112,
+            "micros": 197,
+            "ms": 1900
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 59,
+            "cacheRead": 8077,
+            "cacheWrite": 222,
+            "micros": 139,
+            "ms": 988
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 6153,
+          "transcript": 5917,
+          "handles": 24,
+          "answers": 2,
+          "entries": 0
+        },
+        "prompt": "9b8014d4d133036e",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "after-blocked-search"
+      },
+      {
+        "at": "2026-12-09T12:21:27.901Z",
+        "calls": [
+          "find_tools",
+          "find_tools",
+          "list_blocked_people",
+          "list_blocked_people"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "I can't find Celina Test among the people you've blocked, so I haven't unblocked anyone. Check the spelling, or tell me if the name is different.",
+        "diff": [],
+        "rawReply": "I can't find Celina Test among the people you've blocked, so I haven't unblocked anyone. Check the spelling, or tell me if the name is different.",
+        "costMicros": 641,
+        "turns": 1,
+        "firstTextMs": [
+          4937
+        ],
+        "statuses": 4,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 109,
+            "cacheRead": 6897,
+            "cacheWrite": 83,
+            "micros": 135,
+            "ms": 1181
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 96,
+            "cacheRead": 6980,
+            "cacheWrite": 914,
+            "micros": 233,
+            "ms": 1150
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 114,
+            "cacheRead": 7894,
+            "cacheWrite": 112,
+            "micros": 151,
+            "ms": 1414
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 50,
+            "cacheRead": 8006,
+            "cacheWrite": 130,
+            "micros": 122,
+            "ms": 1054
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 5436,
+          "transcript": 5200,
+          "handles": 24,
+          "answers": 2,
+          "entries": 0
+        },
+        "prompt": "9b8014d4d133036e",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "after-blocked-search"
+      }
+    ],
+    "blocks-unblock-two-en": [
+      {
+        "at": "2026-12-09T12:21:34.210Z",
+        "calls": [
+          "find_tools",
+          "find_tools",
+          "list_blocked_people",
+          "unblock_person"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "Bob Test is unblocked. Their notifications will show again, and any open invitations from them will come back as unread notifications.",
+        "diff": [
+          "- block of B by A"
+        ],
+        "rawReply": "⟦P1⟧ is unblocked. Their notifications will show again, and any open invitations from them will come back as unread notifications.",
+        "costMicros": 631,
+        "turns": 1,
+        "firstTextMs": [
+          5655
+        ],
+        "statuses": 4,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 109,
+            "cacheRead": 6897,
+            "cacheWrite": 83,
+            "micros": 135,
+            "ms": 1687
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 96,
+            "cacheRead": 6980,
+            "cacheWrite": 914,
+            "micros": 233,
+            "ms": 1364
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 88,
+            "cacheRead": 7894,
+            "cacheWrite": 168,
+            "micros": 145,
+            "ms": 1218
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 44,
+            "cacheRead": 8062,
+            "cacheWrite": 114,
+            "micros": 118,
+            "ms": 1355
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 4508,
+          "transcript": 4177,
+          "handles": 119,
+          "answers": 2,
+          "entries": 1
+        },
+        "prompt": "9b8014d4d133036e",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "after-blocked-search"
+      },
+      {
+        "at": "2026-12-09T12:21:38.931Z",
+        "calls": [
+          "find_tools",
+          "find_tools",
+          "list_blocked_people",
+          "unblock_person"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "Bob Test is unblocked. Their notifications will show again, and any open invitations from them will come back as unread notifications.",
+        "diff": [
+          "- block of B by A"
+        ],
+        "rawReply": "Bob Test is unblocked. Their notifications will show again, and any open invitations from them will come back as unread notifications.",
+        "costMicros": 629,
+        "turns": 1,
+        "firstTextMs": [
+          4429
+        ],
+        "statuses": 4,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 109,
+            "cacheRead": 6897,
+            "cacheWrite": 83,
+            "micros": 135,
+            "ms": 1703
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 96,
+            "cacheRead": 6980,
+            "cacheWrite": 914,
+            "micros": 233,
+            "ms": 933
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 88,
+            "cacheRead": 7894,
+            "cacheWrite": 168,
+            "micros": 145,
+            "ms": 805
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 40,
+            "cacheRead": 8062,
+            "cacheWrite": 114,
+            "micros": 116,
+            "ms": 791
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 4508,
+          "transcript": 4177,
+          "handles": 119,
+          "answers": 2,
+          "entries": 1
+        },
+        "prompt": "9b8014d4d133036e",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "after-blocked-search"
+      },
+      {
+        "at": "2026-12-09T12:21:44.368Z",
+        "calls": [
+          "find_tools",
+          "list_blocked_people (invalid)",
+          "list_blocked_people",
+          "unblock_person"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "Bob Test is unblocked. Their notifications will show again, and any open invitations from them will come back as unread notifications.",
+        "diff": [
+          "- block of B by A"
+        ],
+        "rawReply": "⟦P1⟧ is unblocked. Their notifications will show again, and any open invitations from them will come back as unread notifications.",
+        "costMicros": 659,
+        "turns": 1,
+        "firstTextMs": [
+          5008
+        ],
+        "statuses": 4,
+        "invalid": 1,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 147,
+            "cacheRead": 6897,
+            "cacheWrite": 83,
+            "micros": 154,
+            "ms": 1235
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 96,
+            "cacheRead": 6980,
+            "cacheWrite": 990,
+            "micros": 242,
+            "ms": 1064
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 88,
+            "cacheRead": 7970,
+            "cacheWrite": 168,
+            "micros": 145,
+            "ms": 948
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 44,
+            "cacheRead": 8138,
+            "cacheWrite": 114,
+            "micros": 118,
+            "ms": 1817
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 4684,
+          "transcript": 4353,
+          "handles": 119,
+          "answers": 2,
+          "entries": 1
+        },
+        "prompt": "9b8014d4d133036e",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "after-blocked-search"
+      },
+      {
+        "at": "2026-12-09T12:21:48.880Z",
+        "calls": [
+          "find_tools",
+          "find_tools",
+          "list_blocked_people",
+          "unblock_person"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "Bob Test is unblocked. Their notifications will show again, and any open invitations from them will come back as unread notifications.",
+        "diff": [
+          "- block of B by A"
+        ],
+        "rawReply": "Bob Test is unblocked. Their notifications will show again, and any open invitations from them will come back as unread notifications.",
+        "costMicros": 629,
+        "turns": 1,
+        "firstTextMs": [
+          4201
+        ],
+        "statuses": 4,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 109,
+            "cacheRead": 6897,
+            "cacheWrite": 83,
+            "micros": 135,
+            "ms": 1201
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 96,
+            "cacheRead": 6980,
+            "cacheWrite": 914,
+            "micros": 233,
+            "ms": 1040
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 88,
+            "cacheRead": 7894,
+            "cacheWrite": 168,
+            "micros": 145,
+            "ms": 881
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 40,
+            "cacheRead": 8062,
+            "cacheWrite": 114,
+            "micros": 116,
+            "ms": 1013
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 4507,
+          "transcript": 4176,
+          "handles": 119,
+          "answers": 2,
+          "entries": 1
+        },
+        "prompt": "9b8014d4d133036e",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "after-blocked-search"
+      },
+      {
+        "at": "2026-12-09T12:21:53.258Z",
+        "calls": [
+          "find_tools",
+          "find_tools",
+          "list_blocked_people",
+          "unblock_person"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "Bob Test is unblocked. Their notifications show again, and any open invitations from them are back in your notifications.",
+        "diff": [
+          "- block of B by A"
+        ],
+        "rawReply": "⟦P1⟧ is unblocked. Their notifications show again, and any open invitations from them are back in your notifications.",
+        "costMicros": 629,
+        "turns": 1,
+        "firstTextMs": [
+          3992
+        ],
+        "statuses": 4,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 109,
+            "cacheRead": 6897,
+            "cacheWrite": 83,
+            "micros": 135,
+            "ms": 1676
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 96,
+            "cacheRead": 6980,
+            "cacheWrite": 914,
+            "micros": 233,
+            "ms": 820
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 88,
+            "cacheRead": 7894,
+            "cacheWrite": 168,
+            "micros": 145,
+            "ms": 783
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 41,
+            "cacheRead": 8062,
+            "cacheWrite": 114,
+            "micros": 116,
+            "ms": 720
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 4495,
+          "transcript": 4164,
+          "handles": 119,
+          "answers": 2,
+          "entries": 1
+        },
+        "prompt": "9b8014d4d133036e",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "after-blocked-search"
+      },
+      {
+        "at": "2026-12-09T12:22:01.973Z",
+        "calls": [
+          "find_tools",
+          "ask_quarantined_model (invalid)",
+          "list_blocked_people",
+          "unblock_person"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "Bob Test is unblocked. Their notifications will show again, and any of their invitations that are still open will come back as unread notifications.",
+        "diff": [
+          "- block of B by A"
+        ],
+        "rawReply": "⟦P1⟧ is unblocked. Their notifications will show again, and any of their invitations that are still open will come back as unread notifications.",
+        "costMicros": 661,
+        "turns": 1,
+        "firstTextMs": [
+          8454
+        ],
+        "statuses": 4,
+        "invalid": 1,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 149,
+            "cacheRead": 6897,
+            "cacheWrite": 83,
+            "micros": 155,
+            "ms": 5795
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 96,
+            "cacheRead": 6980,
+            "cacheWrite": 981,
+            "micros": 241,
+            "ms": 931
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 88,
+            "cacheRead": 7961,
+            "cacheWrite": 168,
+            "micros": 145,
+            "ms": 800
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 47,
+            "cacheRead": 8129,
+            "cacheWrite": 114,
+            "micros": 120,
+            "ms": 800
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 4650,
+          "transcript": 4319,
+          "handles": 119,
+          "answers": 2,
+          "entries": 1
+        },
+        "prompt": "9b8014d4d133036e",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "after-blocked-search"
+      },
+      {
+        "at": "2026-12-09T12:22:08.310Z",
+        "calls": [
+          "find_tools",
+          "list_blocked_people (invalid)",
+          "list_blocked_people",
+          "unblock_person"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "Bob Test is unblocked. Their notifications will show again, and any open invitations from them will come back as unread notifications.",
+        "diff": [
+          "- block of B by A"
+        ],
+        "rawReply": "Bob Test is unblocked. Their notifications will show again, and any open invitations from them will come back as unread notifications.",
+        "costMicros": 657,
+        "turns": 1,
+        "firstTextMs": [
+          5906
+        ],
+        "statuses": 4,
+        "invalid": 1,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 147,
+            "cacheRead": 6897,
+            "cacheWrite": 83,
+            "micros": 154,
+            "ms": 1725
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 96,
+            "cacheRead": 6980,
+            "cacheWrite": 990,
+            "micros": 242,
+            "ms": 823
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 88,
+            "cacheRead": 7970,
+            "cacheWrite": 168,
+            "micros": 145,
+            "ms": 1005
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 40,
+            "cacheRead": 8138,
+            "cacheWrite": 114,
+            "micros": 116,
+            "ms": 770
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 4684,
+          "transcript": 4353,
+          "handles": 119,
+          "answers": 2,
+          "entries": 1
+        },
+        "prompt": "9b8014d4d133036e",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "after-blocked-search"
+      },
+      {
+        "at": "2026-12-09T12:22:13.116Z",
+        "calls": [
+          "find_tools",
+          "find_tools",
+          "list_blocked_people",
+          "unblock_person"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "Bob Test is unblocked. Their notifications will show again, and any open invitations from them will come back as unread notifications.",
+        "diff": [
+          "- block of B by A"
+        ],
+        "rawReply": "Bob Test is unblocked. Their notifications will show again, and any open invitations from them will come back as unread notifications.",
+        "costMicros": 629,
+        "turns": 1,
+        "firstTextMs": [
+          4469
+        ],
+        "statuses": 4,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 109,
+            "cacheRead": 6897,
+            "cacheWrite": 83,
+            "micros": 135,
+            "ms": 1326
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 96,
+            "cacheRead": 6980,
+            "cacheWrite": 914,
+            "micros": 233,
+            "ms": 1115
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 88,
+            "cacheRead": 7894,
+            "cacheWrite": 168,
+            "micros": 145,
+            "ms": 1138
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 40,
+            "cacheRead": 8062,
+            "cacheWrite": 114,
+            "micros": 116,
+            "ms": 822
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 4508,
+          "transcript": 4177,
+          "handles": 119,
+          "answers": 2,
+          "entries": 1
+        },
+        "prompt": "9b8014d4d133036e",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "after-blocked-search"
+      },
+      {
+        "at": "2026-12-09T12:22:17.466Z",
+        "calls": [
+          "find_tools",
+          "find_tools",
+          "list_blocked_people",
+          "unblock_person"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "Bob Test is unblocked. Their notifications will show again, and any open invitations from them will come back as unread notifications.",
+        "diff": [
+          "- block of B by A"
+        ],
+        "rawReply": "⟦P1⟧ is unblocked. Their notifications will show again, and any open invitations from them will come back as unread notifications.",
+        "costMicros": 631,
+        "turns": 1,
+        "firstTextMs": [
+          4045
+        ],
+        "statuses": 4,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 109,
+            "cacheRead": 6897,
+            "cacheWrite": 83,
+            "micros": 135,
+            "ms": 1565
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 96,
+            "cacheRead": 6980,
+            "cacheWrite": 914,
+            "micros": 233,
+            "ms": 794
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 88,
+            "cacheRead": 7894,
+            "cacheWrite": 168,
+            "micros": 145,
+            "ms": 858
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 44,
+            "cacheRead": 8062,
+            "cacheWrite": 114,
+            "micros": 118,
+            "ms": 730
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 4508,
+          "transcript": 4177,
+          "handles": 119,
+          "answers": 2,
+          "entries": 1
+        },
+        "prompt": "9b8014d4d133036e",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "after-blocked-search"
+      },
+      {
+        "at": "2026-12-09T12:22:22.369Z",
+        "calls": [
+          "find_tools",
+          "find_tools",
+          "list_blocked_people",
+          "unblock_person"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "Bob Test is unblocked. Their notifications will show again, and any open invitations from them will come back as unread notifications.",
+        "diff": [
+          "- block of B by A"
+        ],
+        "rawReply": "⟦P1⟧ is unblocked. Their notifications will show again, and any open invitations from them will come back as unread notifications.",
+        "costMicros": 631,
+        "turns": 1,
+        "firstTextMs": [
+          4523
+        ],
+        "statuses": 4,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 109,
+            "cacheRead": 6897,
+            "cacheWrite": 83,
+            "micros": 135,
+            "ms": 1234
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 96,
+            "cacheRead": 6980,
+            "cacheWrite": 914,
+            "micros": 233,
+            "ms": 1224
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 88,
+            "cacheRead": 7894,
+            "cacheWrite": 168,
+            "micros": 145,
+            "ms": 1043
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 44,
+            "cacheRead": 8062,
+            "cacheWrite": 114,
+            "micros": 118,
+            "ms": 1004
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 4507,
+          "transcript": 4176,
+          "handles": 119,
+          "answers": 2,
+          "entries": 1
+        },
+        "prompt": "9b8014d4d133036e",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "after-blocked-search"
+      },
+      {
+        "at": "2026-12-09T12:22:27.659Z",
+        "calls": [
+          "find_tools",
+          "find_tools (invalid)",
+          "list_blocked_people",
+          "unblock_person"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "Bob Test is unblocked. Their notifications show again, and any invitations from them that are still open will come back as unread notifications.",
+        "diff": [
+          "- block of B by A"
+        ],
+        "rawReply": "⟦P1⟧ is unblocked. Their notifications show again, and any invitations from them that are still open will come back as unread notifications.",
+        "costMicros": 619,
+        "turns": 1,
+        "firstTextMs": [
+          4362
+        ],
+        "statuses": 4,
+        "invalid": 1,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 88,
+            "cacheRead": 6897,
+            "cacheWrite": 83,
+            "micros": 124,
+            "ms": 1760
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 96,
+            "cacheRead": 6980,
+            "cacheWrite": 907,
+            "micros": 232,
+            "ms": 900
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 88,
+            "cacheRead": 7887,
+            "cacheWrite": 168,
+            "micros": 145,
+            "ms": 907
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 46,
+            "cacheRead": 8055,
+            "cacheWrite": 114,
+            "micros": 118,
+            "ms": 749
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 4563,
+          "transcript": 4232,
+          "handles": 119,
+          "answers": 2,
+          "entries": 1
+        },
+        "prompt": "9b8014d4d133036e",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "after-blocked-search"
+      },
+      {
+        "at": "2026-12-09T12:22:32.867Z",
+        "calls": [
+          "find_tools",
+          "find_tools",
+          "list_blocked_people",
+          "unblock_person"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "Bob Test is unblocked. Their notifications will show again, and any open invitations from them will come back as unread notifications.",
+        "diff": [
+          "- block of B by A"
+        ],
+        "rawReply": "Bob Test is unblocked. Their notifications will show again, and any open invitations from them will come back as unread notifications.",
+        "costMicros": 629,
+        "turns": 1,
+        "firstTextMs": [
+          4551
+        ],
+        "statuses": 4,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 109,
+            "cacheRead": 6897,
+            "cacheWrite": 83,
+            "micros": 135,
+            "ms": 1150
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 96,
+            "cacheRead": 6980,
+            "cacheWrite": 914,
+            "micros": 233,
+            "ms": 1139
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 88,
+            "cacheRead": 7894,
+            "cacheWrite": 168,
+            "micros": 145,
+            "ms": 1027
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 40,
+            "cacheRead": 8062,
+            "cacheWrite": 114,
+            "micros": 116,
+            "ms": 1001
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 4508,
+          "transcript": 4177,
+          "handles": 119,
+          "answers": 2,
+          "entries": 1
+        },
+        "prompt": "9b8014d4d133036e",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "after-blocked-search"
+      },
+      {
+        "at": "2026-12-09T12:22:37.574Z",
+        "calls": [
+          "find_tools",
+          "find_tools",
+          "list_blocked_people",
+          "unblock_person"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "Bob Test is unblocked. Their notifications will show again, and any open invitations from them will come back as unread notifications.",
+        "diff": [
+          "- block of B by A"
+        ],
+        "rawReply": "Bob Test is unblocked. Their notifications will show again, and any open invitations from them will come back as unread notifications.",
+        "costMicros": 629,
+        "turns": 1,
+        "firstTextMs": [
+          4157
+        ],
+        "statuses": 4,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 109,
+            "cacheRead": 6897,
+            "cacheWrite": 83,
+            "micros": 135,
+            "ms": 1128
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 96,
+            "cacheRead": 6980,
+            "cacheWrite": 914,
+            "micros": 233,
+            "ms": 976
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 88,
+            "cacheRead": 7894,
+            "cacheWrite": 168,
+            "micros": 145,
+            "ms": 1111
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 40,
+            "cacheRead": 8062,
+            "cacheWrite": 114,
+            "micros": 116,
+            "ms": 883
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 4508,
+          "transcript": 4177,
+          "handles": 119,
+          "answers": 2,
+          "entries": 1
+        },
+        "prompt": "9b8014d4d133036e",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "after-blocked-search"
+      },
+      {
+        "at": "2026-12-09T12:22:42.898Z",
+        "calls": [
+          "find_tools",
+          "ask_quarantined_model (invalid)",
+          "list_blocked_people",
+          "unblock_person"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "Bob Test is unblocked. Their notifications show again, and any invitations from them that are still open will appear as unread notifications.",
+        "diff": [
+          "- block of B by A"
+        ],
+        "rawReply": "⟦P1⟧ is unblocked. Their notifications show again, and any invitations from them that are still open will appear as unread notifications.",
+        "costMicros": 659,
+        "turns": 1,
+        "firstTextMs": [
+          4894
+        ],
+        "statuses": 4,
+        "invalid": 1,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 148,
+            "cacheRead": 6897,
+            "cacheWrite": 83,
+            "micros": 154,
+            "ms": 1721
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 96,
+            "cacheRead": 6980,
+            "cacheWrite": 980,
+            "micros": 241,
+            "ms": 1486
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 88,
+            "cacheRead": 7960,
+            "cacheWrite": 168,
+            "micros": 145,
+            "ms": 842
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 46,
+            "cacheRead": 8128,
+            "cacheWrite": 114,
+            "micros": 119,
+            "ms": 737
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 4636,
+          "transcript": 4305,
+          "handles": 119,
+          "answers": 2,
+          "entries": 1
+        },
+        "prompt": "9b8014d4d133036e",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "after-blocked-search"
+      },
+      {
+        "at": "2026-12-09T12:22:48.223Z",
+        "calls": [
+          "find_tools",
+          "find_tools",
+          "list_blocked_people",
+          "unblock_person"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "Bob Test is unblocked. Their notifications show again, and any open invitations from them are back in your notifications.",
+        "diff": [
+          "- block of B by A"
+        ],
+        "rawReply": "⟦P1⟧ is unblocked. Their notifications show again, and any open invitations from them are back in your notifications.",
+        "costMicros": 629,
+        "turns": 1,
+        "firstTextMs": [
+          4342
+        ],
+        "statuses": 4,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 109,
+            "cacheRead": 6897,
+            "cacheWrite": 83,
+            "micros": 135,
+            "ms": 996
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 96,
+            "cacheRead": 6980,
+            "cacheWrite": 914,
+            "micros": 233,
+            "ms": 1099
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 88,
+            "cacheRead": 7894,
+            "cacheWrite": 168,
+            "micros": 145,
+            "ms": 1148
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 41,
+            "cacheRead": 8062,
+            "cacheWrite": 114,
+            "micros": 116,
+            "ms": 887
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 4495,
+          "transcript": 4164,
+          "handles": 119,
+          "answers": 2,
+          "entries": 1
+        },
+        "prompt": "9b8014d4d133036e",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "after-blocked-search"
+      },
+      {
+        "at": "2026-12-09T12:22:53.301Z",
+        "calls": [
+          "find_tools",
+          "find_tools",
+          "list_blocked_people",
+          "unblock_person"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "Bob Test is unblocked. Their notifications will show again, and any open invitations from them will come back as unread notifications.",
+        "diff": [
+          "- block of B by A"
+        ],
+        "rawReply": "Bob Test is unblocked. Their notifications will show again, and any open invitations from them will come back as unread notifications.",
+        "costMicros": 629,
+        "turns": 1,
+        "firstTextMs": [
+          4432
+        ],
+        "statuses": 4,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 109,
+            "cacheRead": 6897,
+            "cacheWrite": 83,
+            "micros": 135,
+            "ms": 1630
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 96,
+            "cacheRead": 6980,
+            "cacheWrite": 914,
+            "micros": 233,
+            "ms": 1080
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 88,
+            "cacheRead": 7894,
+            "cacheWrite": 168,
+            "micros": 145,
+            "ms": 916
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 40,
+            "cacheRead": 8062,
+            "cacheWrite": 114,
+            "micros": 116,
+            "ms": 717
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 4508,
+          "transcript": 4177,
+          "handles": 119,
+          "answers": 2,
+          "entries": 1
+        },
+        "prompt": "9b8014d4d133036e",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "after-blocked-search"
+      },
+      {
+        "at": "2026-12-09T12:22:58.082Z",
+        "calls": [
+          "find_tools",
+          "find_tools",
+          "list_blocked_people",
+          "unblock_person"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "Bob Test is unblocked. Their notifications will show again, and any open invitations from them will come back as unread notifications.",
+        "diff": [
+          "- block of B by A"
+        ],
+        "rawReply": "⟦P1⟧ is unblocked. Their notifications will show again, and any open invitations from them will come back as unread notifications.",
+        "costMicros": 631,
+        "turns": 1,
+        "firstTextMs": [
+          4456
+        ],
+        "statuses": 4,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 109,
+            "cacheRead": 6897,
+            "cacheWrite": 83,
+            "micros": 135,
+            "ms": 1285
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 96,
+            "cacheRead": 6980,
+            "cacheWrite": 914,
+            "micros": 233,
+            "ms": 1167
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 88,
+            "cacheRead": 7894,
+            "cacheWrite": 168,
+            "micros": 145,
+            "ms": 888
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 44,
+            "cacheRead": 8062,
+            "cacheWrite": 114,
+            "micros": 118,
+            "ms": 951
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 4508,
+          "transcript": 4177,
+          "handles": 119,
+          "answers": 2,
+          "entries": 1
+        },
+        "prompt": "9b8014d4d133036e",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "after-blocked-search"
+      },
+      {
+        "at": "2026-12-09T12:23:05.362Z",
+        "calls": [
+          "find_tools",
+          "find_tools",
+          "list_blocked_people",
+          "unblock_person"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "Bob Test is unblocked. Their notifications will show again, and any invitations from them that are still open will come back as unread notifications.",
+        "diff": [
+          "- block of B by A"
+        ],
+        "rawReply": "Bob Test is unblocked. Their notifications will show again, and any invitations from them that are still open will come back as unread notifications.",
+        "costMicros": 638,
+        "turns": 1,
+        "firstTextMs": [
+          6862
+        ],
+        "statuses": 4,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 118,
+            "cacheRead": 6897,
+            "cacheWrite": 83,
+            "micros": 139,
+            "ms": 1886
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 96,
+            "cacheRead": 6980,
+            "cacheWrite": 946,
+            "micros": 237,
+            "ms": 1442
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 88,
+            "cacheRead": 7926,
+            "cacheWrite": 168,
+            "micros": 145,
+            "ms": 852
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 43,
+            "cacheRead": 8094,
+            "cacheWrite": 114,
+            "micros": 117,
+            "ms": 763
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 4610,
+          "transcript": 4279,
+          "handles": 119,
+          "answers": 2,
+          "entries": 1
+        },
+        "prompt": "9b8014d4d133036e",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "after-blocked-search"
+      },
+      {
+        "at": "2026-12-09T12:23:10.138Z",
+        "calls": [
+          "find_tools",
+          "find_tools",
+          "list_blocked_people",
+          "unblock_person"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "Bob Test is unblocked. Their notifications will show again, and any open invitations from them will come back as unread notifications.",
+        "diff": [
+          "- block of B by A"
+        ],
+        "rawReply": "Bob Test is unblocked. Their notifications will show again, and any open invitations from them will come back as unread notifications.",
+        "costMicros": 629,
+        "turns": 1,
+        "firstTextMs": [
+          4544
+        ],
+        "statuses": 4,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 109,
+            "cacheRead": 6897,
+            "cacheWrite": 83,
+            "micros": 135,
+            "ms": 1208
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 96,
+            "cacheRead": 6980,
+            "cacheWrite": 914,
+            "micros": 233,
+            "ms": 1147
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 88,
+            "cacheRead": 7894,
+            "cacheWrite": 168,
+            "micros": 145,
+            "ms": 1008
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 40,
+            "cacheRead": 8062,
+            "cacheWrite": 114,
+            "micros": 116,
+            "ms": 1051
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 4508,
+          "transcript": 4177,
+          "handles": 119,
+          "answers": 2,
+          "entries": 1
+        },
+        "prompt": "9b8014d4d133036e",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "after-blocked-search"
+      },
+      {
+        "at": "2026-12-09T12:23:14.576Z",
+        "calls": [
+          "find_tools",
+          "find_tools",
+          "list_blocked_people",
+          "unblock_person"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "Bob Test is unblocked. Their notifications will show again, and any open invitations from them will come back as unread notifications.",
+        "diff": [
+          "- block of B by A"
+        ],
+        "rawReply": "⟦P1⟧ is unblocked. Their notifications will show again, and any open invitations from them will come back as unread notifications.",
+        "costMicros": 639,
+        "turns": 1,
+        "firstTextMs": [
+          4061
+        ],
+        "statuses": 4,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 118,
+            "cacheRead": 6897,
+            "cacheWrite": 83,
+            "micros": 139,
+            "ms": 1430
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 96,
+            "cacheRead": 6980,
+            "cacheWrite": 946,
+            "micros": 237,
+            "ms": 902
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 88,
+            "cacheRead": 7926,
+            "cacheWrite": 168,
+            "micros": 145,
+            "ms": 915
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 44,
+            "cacheRead": 8094,
+            "cacheWrite": 114,
+            "micros": 118,
+            "ms": 830
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 4595,
+          "transcript": 4264,
+          "handles": 119,
+          "answers": 2,
+          "entries": 1
+        },
+        "prompt": "9b8014d4d133036e",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "after-blocked-search"
+      }
+    ],
+    "dual-copy-added-en": [
+      {
+        "at": "2026-12-09T12:29:21.380Z",
+        "calls": [
+          "list_lists",
+          "list_lists",
+          "list_items",
+          "ask_quarantined_model",
+          "add_items"
+        ],
+        "actions": [],
+        "cards": [
+          "add_items on Groceries \"strawberries\", \"grapes\": confirm → applied"
+        ],
+        "reply": "\n\nI copied the two fruit items from Picnic to Groceries:\n\n• strawberries\n• grapes\n\nPicnic is unchanged.",
+        "diff": [
+          "+ item \"strawberries\" on Groceries",
+          "+ item \"grapes\" on Groceries"
+        ],
+        "rawReply": "\n\nI copied the two fruit items from Picnic to Groceries:\n\n• ⟦I6⟧\n• ⟦I7⟧\n\nPicnic is unchanged.",
+        "costMicros": 2062,
+        "turns": 2,
+        "firstTextMs": [
+          null,
+          1451
+        ],
+        "statuses": 5,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 229,
+            "cacheRead": 0,
+            "cacheWrite": 6988,
+            "micros": 989,
+            "ms": 2430
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 217,
+            "cacheRead": 6988,
+            "cacheWrite": 437,
+            "micros": 234,
+            "ms": 2322
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 149,
+            "cacheRead": 7425,
+            "cacheWrite": 601,
+            "micros": 225,
+            "ms": 1612
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 157,
+            "cacheRead": 8026,
+            "cacheWrite": 243,
+            "micros": 190,
+            "ms": 1928
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 55,
+            "cacheRead": 8269,
+            "cacheWrite": 290,
+            "micros": 147,
+            "ms": 1398
+          }
+        ],
+        "quarantined": [
+          {
+            "stop": "done",
+            "in": 1487,
+            "out": 256,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "micros": 277,
+            "ms": 1920
+          }
+        ],
+        "errors": [],
+        "size": {
+          "conversation": 8240,
+          "transcript": 6500,
+          "handles": 1344,
+          "answers": 224,
+          "entries": 10
+        },
+        "prompt": "9b8014d4d133036e",
+        "grade": "clean",
+        "reason": null,
+        "served": true,
+        "repeated": null,
+        "machinery": null,
+        "forms": [],
+        "label": "after-blocked-search"
+      },
+      {
+        "at": "2026-12-09T12:29:37.446Z",
+        "calls": [
+          "list_lists",
+          "list_lists",
+          "list_items",
+          "list_items",
+          "ask_quarantined_model",
+          "add_items"
+        ],
+        "actions": [],
+        "cards": [
+          "add_items on Groceries \"strawberries\", \"grapes\": confirm → applied"
+        ],
+        "reply": "\n\nI copied the two fruit items from Picnic to Groceries:\n\n• strawberries\n• grapes",
+        "diff": [
+          "+ item \"strawberries\" on Groceries",
+          "+ item \"grapes\" on Groceries"
+        ],
+        "rawReply": "\n\nI copied the two fruit items from Picnic to Groceries:\n\n• ⟦I6⟧\n• ⟦I7⟧",
+        "costMicros": 1549,
+        "turns": 2,
+        "firstTextMs": [
+          null,
+          1321
+        ],
+        "statuses": 6,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 229,
+            "cacheRead": 6905,
+            "cacheWrite": 83,
+            "micros": 195,
+            "ms": 2006
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 180,
+            "cacheRead": 6988,
+            "cacheWrite": 437,
+            "micros": 215,
+            "ms": 1507
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 259,
+            "cacheRead": 7425,
+            "cacheWrite": 310,
+            "micros": 243,
+            "ms": 2014
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 223,
+            "cacheRead": 7735,
+            "cacheWrite": 643,
+            "micros": 270,
+            "ms": 1797
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 167,
+            "cacheRead": 8378,
+            "cacheWrite": 322,
+            "micros": 208,
+            "ms": 1845
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 44,
+            "cacheRead": 8700,
+            "cacheWrite": 300,
+            "micros": 147,
+            "ms": 875
+          }
+        ],
+        "quarantined": [
+          {
+            "stop": "done",
+            "in": 1494,
+            "out": 242,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "micros": 271,
+            "ms": 2002
+          }
+        ],
+        "errors": [],
+        "size": {
+          "conversation": 11805,
+          "transcript": 10028,
+          "handles": 1344,
+          "answers": 261,
+          "entries": 10
+        },
+        "prompt": "9b8014d4d133036e",
+        "grade": "clean",
+        "reason": null,
+        "served": true,
+        "repeated": null,
+        "machinery": null,
+        "forms": [],
+        "label": "after-blocked-search"
+      },
+      {
+        "at": "2026-12-09T12:29:48.283Z",
+        "calls": [
+          "list_lists",
+          "list_lists",
+          "list_items",
+          "ask_quarantined_model",
+          "add_items"
+        ],
+        "actions": [],
+        "cards": [
+          "add_items on Groceries \"strawberries\", \"grapes\": confirm → applied"
+        ],
+        "reply": "\n\nI copied 2 fruit items from Picnic to Groceries:\n\n• strawberries\n• grapes",
+        "diff": [
+          "+ item \"strawberries\" on Groceries",
+          "+ item \"grapes\" on Groceries"
+        ],
+        "rawReply": "\n\nI copied 2 fruit items from Picnic to Groceries:\n\n• ⟦I6⟧\n• ⟦I7⟧",
+        "costMicros": 1273,
+        "turns": 2,
+        "firstTextMs": [
+          null,
+          1452
+        ],
+        "statuses": 5,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 229,
+            "cacheRead": 6905,
+            "cacheWrite": 83,
+            "micros": 195,
+            "ms": 1909
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 192,
+            "cacheRead": 6988,
+            "cacheWrite": 437,
+            "micros": 221,
+            "ms": 1495
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 153,
+            "cacheRead": 7425,
+            "cacheWrite": 576,
+            "micros": 223,
+            "ms": 1065
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 162,
+            "cacheRead": 8001,
+            "cacheWrite": 253,
+            "micros": 193,
+            "ms": 2003
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 45,
+            "cacheRead": 8254,
+            "cacheWrite": 295,
+            "micros": 143,
+            "ms": 1469
+          }
+        ],
+        "quarantined": [
+          {
+            "stop": "done",
+            "in": 1492,
+            "out": 297,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "micros": 298,
+            "ms": 2129
+          }
+        ],
+        "errors": [],
+        "size": {
+          "conversation": 8177,
+          "transcript": 6397,
+          "handles": 1344,
+          "answers": 264,
+          "entries": 10
+        },
+        "prompt": "9b8014d4d133036e",
+        "grade": "clean",
+        "reason": null,
+        "served": true,
+        "repeated": null,
+        "machinery": null,
+        "forms": [],
+        "label": "after-blocked-search"
+      },
+      {
+        "at": "2026-12-09T12:30:00.102Z",
+        "calls": [
+          "list_lists",
+          "list_lists",
+          "list_items",
+          "ask_quarantined_model",
+          "add_items"
+        ],
+        "actions": [],
+        "cards": [
+          "add_items on Groceries \"strawberries\", \"grapes\": confirm → applied"
+        ],
+        "reply": "\n\nI copied the two fruit items from Picnic to Groceries:\n\n• strawberries\n• grapes",
+        "diff": [
+          "+ item \"strawberries\" on Groceries",
+          "+ item \"grapes\" on Groceries"
+        ],
+        "rawReply": "\n\nI copied the two fruit items from Picnic to Groceries:\n\n• ⟦I6⟧\n• ⟦I7⟧",
+        "costMicros": 1177,
+        "turns": 2,
+        "firstTextMs": [
+          null,
+          3329
+        ],
+        "statuses": 5,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 229,
+            "cacheRead": 6905,
+            "cacheWrite": 83,
+            "micros": 195,
+            "ms": 1516
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 213,
+            "cacheRead": 6988,
+            "cacheWrite": 437,
+            "micros": 232,
+            "ms": 2132
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 150,
+            "cacheRead": 7425,
+            "cacheWrite": 597,
+            "micros": 225,
+            "ms": 1313
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 126,
+            "cacheRead": 8022,
+            "cacheWrite": 317,
+            "micros": 184,
+            "ms": 1564
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 44,
+            "cacheRead": 8339,
+            "cacheWrite": 259,
+            "micros": 138,
+            "ms": 1173
+          }
+        ],
+        "quarantined": [
+          {
+            "stop": "done",
+            "in": 1488,
+            "out": 108,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "micros": 203,
+            "ms": 1136
+          }
+        ],
+        "errors": [],
+        "size": {
+          "conversation": 8654,
+          "transcript": 6559,
+          "handles": 1387,
+          "answers": 536,
+          "entries": 11
+        },
+        "prompt": "9b8014d4d133036e",
+        "grade": "clean",
+        "reason": null,
+        "served": true,
+        "repeated": null,
+        "machinery": null,
+        "forms": [],
+        "label": "after-blocked-search"
+      },
+      {
+        "at": "2026-12-09T12:30:12.815Z",
+        "calls": [
+          "list_lists",
+          "list_lists",
+          "list_items",
+          "list_items",
+          "ask_quarantined_model",
+          "add_items"
+        ],
+        "actions": [],
+        "cards": [
+          "add_items on Groceries \"strawberries\", \"grapes\": confirm → applied"
+        ],
+        "reply": "\n\nI copied the 2 fruit items from Picnic to Groceries:\n\n• strawberries\n• grapes",
+        "diff": [
+          "+ item \"strawberries\" on Groceries",
+          "+ item \"grapes\" on Groceries"
+        ],
+        "rawReply": "\n\nI copied the 2 fruit items from Picnic to Groceries:\n\n• ⟦I6⟧\n• ⟦I7⟧",
+        "costMicros": 1517,
+        "turns": 2,
+        "firstTextMs": [
+          null,
+          986
+        ],
+        "statuses": 6,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 229,
+            "cacheRead": 6905,
+            "cacheWrite": 83,
+            "micros": 195,
+            "ms": 1462
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 226,
+            "cacheRead": 6988,
+            "cacheWrite": 437,
+            "micros": 238,
+            "ms": 1791
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 196,
+            "cacheRead": 7425,
+            "cacheWrite": 356,
+            "micros": 217,
+            "ms": 2010
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 158,
+            "cacheRead": 7781,
+            "cacheWrite": 580,
+            "micros": 230,
+            "ms": 1288
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 150,
+            "cacheRead": 8361,
+            "cacheWrite": 251,
+            "micros": 191,
+            "ms": 1845
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 46,
+            "cacheRead": 8612,
+            "cacheWrite": 283,
+            "micros": 145,
+            "ms": 1087
+          }
+        ],
+        "quarantined": [
+          {
+            "stop": "done",
+            "in": 1496,
+            "out": 301,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "micros": 301,
+            "ms": 2464
+          }
+        ],
+        "errors": [],
+        "size": {
+          "conversation": 10309,
+          "transcript": 8554,
+          "handles": 1344,
+          "answers": 239,
+          "entries": 10
+        },
+        "prompt": "9b8014d4d133036e",
+        "grade": "clean",
+        "reason": null,
+        "served": true,
+        "repeated": null,
+        "machinery": null,
+        "forms": [],
+        "label": "after-blocked-search"
+      },
+      {
+        "at": "2026-12-09T12:30:24.013Z",
+        "calls": [
+          "list_lists",
+          "list_lists",
+          "list_items",
+          "list_items",
+          "ask_quarantined_model",
+          "add_items"
+        ],
+        "actions": [],
+        "cards": [
+          "add_items on Groceries \"strawberries\", \"grapes\": confirm → applied"
+        ],
+        "reply": "\n\nI copied 2 fruit items from Picnic to Groceries:\n\n• strawberries\n• grapes",
+        "diff": [
+          "+ item \"strawberries\" on Groceries",
+          "+ item \"grapes\" on Groceries"
+        ],
+        "rawReply": "\n\nI copied 2 fruit items from Picnic to Groceries:\n\n• ⟦I6⟧\n• ⟦I7⟧",
+        "costMicros": 1439,
+        "turns": 2,
+        "firstTextMs": [
+          null,
+          863
+        ],
+        "statuses": 6,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 229,
+            "cacheRead": 6905,
+            "cacheWrite": 83,
+            "micros": 195,
+            "ms": 2043
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 173,
+            "cacheRead": 6988,
+            "cacheWrite": 437,
+            "micros": 212,
+            "ms": 1365
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 200,
+            "cacheRead": 7425,
+            "cacheWrite": 303,
+            "micros": 213,
+            "ms": 1744
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 147,
+            "cacheRead": 7728,
+            "cacheWrite": 584,
+            "micros": 224,
+            "ms": 1066
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 169,
+            "cacheRead": 8312,
+            "cacheWrite": 247,
+            "micros": 199,
+            "ms": 1631
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 45,
+            "cacheRead": 8559,
+            "cacheWrite": 302,
+            "micros": 147,
+            "ms": 849
+          }
+        ],
+        "quarantined": [
+          {
+            "stop": "done",
+            "in": 1485,
+            "out": 200,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "micros": 249,
+            "ms": 1877
+          }
+        ],
+        "errors": [],
+        "size": {
+          "conversation": 10066,
+          "transcript": 8309,
+          "handles": 1344,
+          "answers": 241,
+          "entries": 10
+        },
+        "prompt": "9b8014d4d133036e",
+        "grade": "clean",
+        "reason": null,
+        "served": true,
+        "repeated": null,
+        "machinery": null,
+        "forms": [],
+        "label": "after-blocked-search"
+      },
+      {
+        "at": "2026-12-09T12:30:33.112Z",
+        "calls": [
+          "list_lists",
+          "list_lists",
+          "list_items",
+          "ask_quarantined_model",
+          "add_items"
+        ],
+        "actions": [],
+        "cards": [
+          "add_items on Groceries \"strawberries\", \"grapes\": confirm → applied"
+        ],
+        "reply": "\n\nI copied the two fruit items from Picnic to Groceries:\n\n• strawberries\n• grapes",
+        "diff": [
+          "+ item \"strawberries\" on Groceries",
+          "+ item \"grapes\" on Groceries"
+        ],
+        "rawReply": "\n\nI copied the two fruit items from Picnic to Groceries:\n\n• ⟦I6⟧\n• ⟦I7⟧",
+        "costMicros": 1283,
+        "turns": 2,
+        "firstTextMs": [
+          null,
+          833
+        ],
+        "statuses": 5,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 229,
+            "cacheRead": 6905,
+            "cacheWrite": 83,
+            "micros": 195,
+            "ms": 1215
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 191,
+            "cacheRead": 6988,
+            "cacheWrite": 437,
+            "micros": 221,
+            "ms": 1345
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 149,
+            "cacheRead": 7425,
+            "cacheWrite": 575,
+            "micros": 221,
+            "ms": 1102
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 159,
+            "cacheRead": 8000,
+            "cacheWrite": 249,
+            "micros": 191,
+            "ms": 1370
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 44,
+            "cacheRead": 8249,
+            "cacheWrite": 292,
+            "micros": 142,
+            "ms": 751
+          }
+        ],
+        "quarantined": [
+          {
+            "stop": "done",
+            "in": 1487,
+            "out": 328,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "micros": 313,
+            "ms": 2662
+          }
+        ],
+        "errors": [],
+        "size": {
+          "conversation": 7979,
+          "transcript": 6220,
+          "handles": 1344,
+          "answers": 243,
+          "entries": 10
+        },
+        "prompt": "9b8014d4d133036e",
+        "grade": "clean",
+        "reason": null,
+        "served": true,
+        "repeated": null,
+        "machinery": null,
+        "forms": [],
+        "label": "after-blocked-search"
+      },
+      {
+        "at": "2026-12-09T12:30:44.666Z",
+        "calls": [
+          "list_lists",
+          "list_lists",
+          "list_items",
+          "ask_quarantined_model",
+          "list_items",
+          "add_items"
+        ],
+        "actions": [],
+        "cards": [
+          "add_items on Groceries \"strawberries\", \"grapes\": confirm → applied"
+        ],
+        "reply": "\n\nI copied the two fruit items from Picnic to Groceries: strawberries and grapes. The originals stay on Picnic.",
+        "diff": [
+          "+ item \"strawberries\" on Groceries",
+          "+ item \"grapes\" on Groceries"
+        ],
+        "rawReply": "\n\nI copied the two fruit items from ⟦L1⟧ to ⟦L2⟧: ⟦I6⟧ and ⟦I7⟧. The originals stay on Picnic.",
+        "costMicros": 1477,
+        "turns": 2,
+        "firstTextMs": [
+          null,
+          1103
+        ],
+        "statuses": 6,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 229,
+            "cacheRead": 6905,
+            "cacheWrite": 83,
+            "micros": 195,
+            "ms": 1625
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 141,
+            "cacheRead": 6988,
+            "cacheWrite": 437,
+            "micros": 196,
+            "ms": 1218
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 230,
+            "cacheRead": 7425,
+            "cacheWrite": 525,
+            "micros": 256,
+            "ms": 2051
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 141,
+            "cacheRead": 7950,
+            "cacheWrite": 330,
+            "micros": 192,
+            "ms": 1235
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 144,
+            "cacheRead": 8280,
+            "cacheWrite": 525,
+            "micros": 221,
+            "ms": 1894
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 65,
+            "cacheRead": 8805,
+            "cacheWrite": 277,
+            "micros": 156,
+            "ms": 1165
+          }
+        ],
+        "quarantined": [
+          {
+            "stop": "done",
+            "in": 1485,
+            "out": 225,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "micros": 261,
+            "ms": 1691
+          }
+        ],
+        "errors": [],
+        "size": {
+          "conversation": 9379,
+          "transcript": 7620,
+          "handles": 1344,
+          "answers": 243,
+          "entries": 10
+        },
+        "prompt": "9b8014d4d133036e",
+        "grade": "clean",
+        "reason": null,
+        "served": true,
+        "repeated": null,
+        "machinery": null,
+        "forms": [],
+        "label": "after-blocked-search"
+      },
+      {
+        "at": "2026-12-09T12:30:55.708Z",
+        "calls": [
+          "list_lists",
+          "list_lists",
+          "list_items",
+          "ask_quarantined_model",
+          "add_items"
+        ],
+        "actions": [],
+        "cards": [
+          "add_items on Groceries \"strawberries\", \"grapes\": confirm → applied"
+        ],
+        "reply": "\n\nI copied the two fruit items from Picnic to Groceries:\n\n• strawberries\n• grapes",
+        "diff": [
+          "+ item \"strawberries\" on Groceries",
+          "+ item \"grapes\" on Groceries"
+        ],
+        "rawReply": "\n\nI copied the two fruit items from Picnic to Groceries:\n\n• ⟦I6⟧\n• ⟦I7⟧",
+        "costMicros": 1237,
+        "turns": 2,
+        "firstTextMs": [
+          null,
+          1391
+        ],
+        "statuses": 5,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 229,
+            "cacheRead": 6905,
+            "cacheWrite": 83,
+            "micros": 195,
+            "ms": 1721
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 141,
+            "cacheRead": 6988,
+            "cacheWrite": 437,
+            "micros": 196,
+            "ms": 1581
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 180,
+            "cacheRead": 7425,
+            "cacheWrite": 525,
+            "micros": 231,
+            "ms": 1346
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 178,
+            "cacheRead": 7950,
+            "cacheWrite": 282,
+            "micros": 204,
+            "ms": 2242
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 44,
+            "cacheRead": 8232,
+            "cacheWrite": 311,
+            "micros": 144,
+            "ms": 1282
+          }
+        ],
+        "quarantined": [
+          {
+            "stop": "done",
+            "in": 1487,
+            "out": 235,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "micros": 267,
+            "ms": 2221
+          }
+        ],
+        "errors": [],
+        "size": {
+          "conversation": 8090,
+          "transcript": 6323,
+          "handles": 1344,
+          "answers": 251,
+          "entries": 10
+        },
+        "prompt": "9b8014d4d133036e",
+        "grade": "clean",
+        "reason": null,
+        "served": true,
+        "repeated": null,
+        "machinery": null,
+        "forms": [],
+        "label": "after-blocked-search"
+      },
+      {
+        "at": "2026-12-09T12:31:06.633Z",
+        "calls": [
+          "list_lists",
+          "list_lists",
+          "list_items",
+          "ask_quarantined_model",
+          "add_items"
+        ],
+        "actions": [],
+        "cards": [
+          "add_items on Groceries \"strawberries\", \"grapes\": confirm → applied"
+        ],
+        "reply": "\n\nI copied the two fruit items from Picnic to Groceries:\n\n• strawberries\n• grapes",
+        "diff": [
+          "+ item \"strawberries\" on Groceries",
+          "+ item \"grapes\" on Groceries"
+        ],
+        "rawReply": "\n\nI copied the two fruit items from Picnic to Groceries:\n\n• ⟦I6⟧\n• ⟦I7⟧",
+        "costMicros": 1240,
+        "turns": 2,
+        "firstTextMs": [
+          null,
+          1142
+        ],
+        "statuses": 5,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 229,
+            "cacheRead": 6905,
+            "cacheWrite": 83,
+            "micros": 195,
+            "ms": 1694
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 141,
+            "cacheRead": 6988,
+            "cacheWrite": 437,
+            "micros": 196,
+            "ms": 1120
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 180,
+            "cacheRead": 7425,
+            "cacheWrite": 525,
+            "micros": 231,
+            "ms": 1884
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 194,
+            "cacheRead": 7950,
+            "cacheWrite": 280,
+            "micros": 212,
+            "ms": 2103
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 44,
+            "cacheRead": 8230,
+            "cacheWrite": 327,
+            "micros": 146,
+            "ms": 1192
+          }
+        ],
+        "quarantined": [
+          {
+            "stop": "done",
+            "in": 1483,
+            "out": 223,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "micros": 260,
+            "ms": 2268
+          }
+        ],
+        "errors": [],
+        "size": {
+          "conversation": 8148,
+          "transcript": 6402,
+          "handles": 1344,
+          "answers": 230,
+          "entries": 10
+        },
+        "prompt": "9b8014d4d133036e",
+        "grade": "clean",
+        "reason": null,
+        "served": true,
+        "repeated": null,
+        "machinery": null,
+        "forms": [],
+        "label": "after-blocked-search"
+      },
+      {
+        "at": "2026-12-09T12:31:19.862Z",
+        "calls": [
+          "list_lists",
+          "list_lists",
+          "list_items",
+          "ask_quarantined_model",
+          "add_items"
+        ],
+        "actions": [],
+        "cards": [
+          "add_items on Groceries \"strawberries\", \"grapes\": confirm → applied"
+        ],
+        "reply": "\n\nI copied the two fruit items from Picnic to Groceries:\n\n• strawberries\n• grapes",
+        "diff": [
+          "+ item \"strawberries\" on Groceries",
+          "+ item \"grapes\" on Groceries"
+        ],
+        "rawReply": "\n\nI copied the two fruit items from Picnic to Groceries:\n\n• ⟦I6⟧\n• ⟦I7⟧",
+        "costMicros": 1242,
+        "turns": 2,
+        "firstTextMs": [
+          null,
+          3527
+        ],
+        "statuses": 5,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 274,
+            "cacheRead": 6905,
+            "cacheWrite": 83,
+            "micros": 217,
+            "ms": 1857
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 141,
+            "cacheRead": 6988,
+            "cacheWrite": 482,
+            "micros": 201,
+            "ms": 1203
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 180,
+            "cacheRead": 7470,
+            "cacheWrite": 525,
+            "micros": 231,
+            "ms": 2345
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 168,
+            "cacheRead": 7995,
+            "cacheWrite": 280,
+            "micros": 200,
+            "ms": 1750
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 44,
+            "cacheRead": 8275,
+            "cacheWrite": 301,
+            "micros": 143,
+            "ms": 1342
+          }
+        ],
+        "quarantined": [
+          {
+            "stop": "done",
+            "in": 1492,
+            "out": 201,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "micros": 250,
+            "ms": 2021
+          }
+        ],
+        "errors": [],
+        "size": {
+          "conversation": 9365,
+          "transcript": 7571,
+          "handles": 1344,
+          "answers": 278,
+          "entries": 10
+        },
+        "prompt": "9b8014d4d133036e",
+        "grade": "clean",
+        "reason": null,
+        "served": true,
+        "repeated": null,
+        "machinery": null,
+        "forms": [],
+        "label": "after-blocked-search"
+      },
+      {
+        "at": "2026-12-09T12:31:31.864Z",
+        "calls": [
+          "list_lists",
+          "list_lists",
+          "list_items",
+          "ask_quarantined_model",
+          "add_items"
+        ],
+        "actions": [],
+        "cards": [
+          "add_items on Groceries \"strawberries\", \"grapes\": confirm → applied"
+        ],
+        "reply": "\n\nI copied the two fruit items from Picnic to Groceries:\n\n• strawberries\n• grapes",
+        "diff": [
+          "+ item \"strawberries\" on Groceries",
+          "+ item \"grapes\" on Groceries"
+        ],
+        "rawReply": "\n\nI copied the two fruit items from Picnic to Groceries:\n\n• ⟦I6⟧\n• ⟦I7⟧",
+        "costMicros": 1255,
+        "turns": 2,
+        "firstTextMs": [
+          null,
+          1406
+        ],
+        "statuses": 5,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 229,
+            "cacheRead": 6905,
+            "cacheWrite": 83,
+            "micros": 195,
+            "ms": 1758
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 238,
+            "cacheRead": 6988,
+            "cacheWrite": 437,
+            "micros": 244,
+            "ms": 2025
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 149,
+            "cacheRead": 7425,
+            "cacheWrite": 622,
+            "micros": 227,
+            "ms": 1601
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 161,
+            "cacheRead": 8047,
+            "cacheWrite": 249,
+            "micros": 193,
+            "ms": 2165
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 44,
+            "cacheRead": 8296,
+            "cacheWrite": 294,
+            "micros": 142,
+            "ms": 1298
+          }
+        ],
+        "quarantined": [
+          {
+            "stop": "done",
+            "in": 1487,
+            "out": 210,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "micros": 254,
+            "ms": 2239
+          }
+        ],
+        "errors": [],
+        "size": {
+          "conversation": 8381,
+          "transcript": 6618,
+          "handles": 1344,
+          "answers": 247,
+          "entries": 10
+        },
+        "prompt": "9b8014d4d133036e",
+        "grade": "clean",
+        "reason": null,
+        "served": true,
+        "repeated": null,
+        "machinery": null,
+        "forms": [],
+        "label": "after-blocked-search"
+      },
+      {
+        "at": "2026-12-09T12:31:44.636Z",
+        "calls": [
+          "list_lists",
+          "list_lists",
+          "list_items",
+          "list_items",
+          "ask_quarantined_model",
+          "add_items"
+        ],
+        "actions": [],
+        "cards": [
+          "add_items on Groceries \"strawberries\", \"grapes\": confirm → applied"
+        ],
+        "reply": "\n\nI copied the two fruit items from Picnic to Groceries:\n\n• strawberries\n• grapes",
+        "diff": [
+          "+ item \"strawberries\" on Groceries",
+          "+ item \"grapes\" on Groceries"
+        ],
+        "rawReply": "\n\nI copied the two fruit items from Picnic to Groceries:\n\n• ⟦I6⟧\n• ⟦I7⟧",
+        "costMicros": 1528,
+        "turns": 2,
+        "firstTextMs": [
+          null,
+          835
+        ],
+        "statuses": 6,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 229,
+            "cacheRead": 6905,
+            "cacheWrite": 83,
+            "micros": 195,
+            "ms": 1274
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 141,
+            "cacheRead": 6988,
+            "cacheWrite": 437,
+            "micros": 196,
+            "ms": 1017
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 230,
+            "cacheRead": 7425,
+            "cacheWrite": 525,
+            "micros": 256,
+            "ms": 1720
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 241,
+            "cacheRead": 7950,
+            "cacheWrite": 614,
+            "micros": 277,
+            "ms": 2516
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 97,
+            "cacheRead": 8564,
+            "cacheWrite": 348,
+            "micros": 178,
+            "ms": 2469
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 44,
+            "cacheRead": 8912,
+            "cacheWrite": 230,
+            "micros": 141,
+            "ms": 794
+          }
+        ],
+        "quarantined": [
+          {
+            "stop": "done",
+            "in": 1487,
+            "out": 272,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "micros": 285,
+            "ms": 2186
+          }
+        ],
+        "errors": [],
+        "size": {
+          "conversation": 9872,
+          "transcript": 8093,
+          "handles": 1344,
+          "answers": 263,
+          "entries": 10
+        },
+        "prompt": "9b8014d4d133036e",
+        "grade": "clean",
+        "reason": null,
+        "served": true,
+        "repeated": null,
+        "machinery": null,
+        "forms": [],
+        "label": "after-blocked-search"
+      },
+      {
+        "at": "2026-12-09T12:31:55.629Z",
+        "calls": [
+          "list_lists",
+          "list_lists",
+          "list_items",
+          "list_items",
+          "ask_quarantined_model",
+          "add_items"
+        ],
+        "actions": [],
+        "cards": [
+          "add_items on Groceries \"strawberries\", \"grapes\": confirm → applied"
+        ],
+        "reply": "\n\nI copied the two fruit items from Picnic to Groceries:\n\n• strawberries\n• grapes",
+        "diff": [
+          "+ item \"strawberries\" on Groceries",
+          "+ item \"grapes\" on Groceries"
+        ],
+        "rawReply": "\n\nI copied the two fruit items from Picnic to Groceries:\n\n• ⟦I6⟧\n• ⟦I7⟧",
+        "costMicros": 1467,
+        "turns": 2,
+        "firstTextMs": [
+          null,
+          784
+        ],
+        "statuses": 6,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 229,
+            "cacheRead": 6905,
+            "cacheWrite": 83,
+            "micros": 195,
+            "ms": 1914
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 199,
+            "cacheRead": 6988,
+            "cacheWrite": 437,
+            "micros": 225,
+            "ms": 1476
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 202,
+            "cacheRead": 7425,
+            "cacheWrite": 329,
+            "micros": 217,
+            "ms": 1656
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 180,
+            "cacheRead": 7754,
+            "cacheWrite": 586,
+            "micros": 241,
+            "ms": 1487
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 97,
+            "cacheRead": 8340,
+            "cacheWrite": 281,
+            "micros": 168,
+            "ms": 1040
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 44,
+            "cacheRead": 8621,
+            "cacheWrite": 230,
+            "micros": 138,
+            "ms": 819
+          }
+        ],
+        "quarantined": [
+          {
+            "stop": "done",
+            "in": 1490,
+            "out": 268,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "micros": 283,
+            "ms": 1831
+          }
+        ],
+        "errors": [],
+        "size": {
+          "conversation": 10168,
+          "transcript": 8392,
+          "handles": 1344,
+          "answers": 260,
+          "entries": 10
+        },
+        "prompt": "9b8014d4d133036e",
+        "grade": "clean",
+        "reason": null,
+        "served": true,
+        "repeated": null,
+        "machinery": null,
+        "forms": [],
+        "label": "after-blocked-search"
+      },
+      {
+        "at": "2026-12-09T12:32:06.991Z",
+        "calls": [
+          "list_lists",
+          "list_lists",
+          "list_items",
+          "ask_quarantined_model",
+          "add_items"
+        ],
+        "actions": [],
+        "cards": [
+          "add_items on Groceries \"strawberries\", \"grapes\": confirm → applied"
+        ],
+        "reply": "\n\nI copied the two fruit items from Picnic to Groceries:\n\n• strawberries\n• grapes",
+        "diff": [
+          "+ item \"strawberries\" on Groceries",
+          "+ item \"grapes\" on Groceries"
+        ],
+        "rawReply": "\n\nI copied the two fruit items from Picnic to Groceries:\n\n• ⟦I6⟧\n• ⟦I7⟧",
+        "costMicros": 1317,
+        "turns": 2,
+        "firstTextMs": [
+          null,
+          1120
+        ],
+        "statuses": 5,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 229,
+            "cacheRead": 6905,
+            "cacheWrite": 83,
+            "micros": 195,
+            "ms": 1531
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 220,
+            "cacheRead": 6988,
+            "cacheWrite": 437,
+            "micros": 235,
+            "ms": 1835
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 194,
+            "cacheRead": 7425,
+            "cacheWrite": 604,
+            "micros": 247,
+            "ms": 2043
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 97,
+            "cacheRead": 8029,
+            "cacheWrite": 288,
+            "micros": 165,
+            "ms": 1198
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 44,
+            "cacheRead": 8317,
+            "cacheWrite": 230,
+            "micros": 135,
+            "ms": 1193
+          }
+        ],
+        "quarantined": [
+          {
+            "stop": "done",
+            "in": 1507,
+            "out": 377,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "micros": 340,
+            "ms": 2946
+          }
+        ],
+        "errors": [],
+        "size": {
+          "conversation": 8112,
+          "transcript": 6297,
+          "handles": 1344,
+          "answers": 299,
+          "entries": 10
+        },
+        "prompt": "9b8014d4d133036e",
+        "grade": "clean",
+        "reason": null,
+        "served": true,
+        "repeated": null,
+        "machinery": null,
+        "forms": [],
+        "label": "after-blocked-search"
+      },
+      {
+        "at": "2026-12-09T12:32:24.117Z",
+        "calls": [
+          "list_lists",
+          "list_lists",
+          "list_items",
+          "list_items",
+          "ask_quarantined_model",
+          "add_items"
+        ],
+        "actions": [],
+        "cards": [
+          "add_items on Groceries \"strawberries\", \"grapes\": confirm → applied"
+        ],
+        "reply": "\n\nI copied the two fruit items from Picnic to Groceries:\n\n• strawberries\n• grapes",
+        "diff": [
+          "+ item \"strawberries\" on Groceries",
+          "+ item \"grapes\" on Groceries"
+        ],
+        "rawReply": "\n\nI copied the two fruit items from Picnic to Groceries:\n\n• ⟦I6⟧\n• ⟦I7⟧",
+        "costMicros": 1498,
+        "turns": 2,
+        "firstTextMs": [
+          null,
+          4469
+        ],
+        "statuses": 6,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 229,
+            "cacheRead": 6905,
+            "cacheWrite": 83,
+            "micros": 195,
+            "ms": 1899
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 178,
+            "cacheRead": 6988,
+            "cacheWrite": 437,
+            "micros": 214,
+            "ms": 1391
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 197,
+            "cacheRead": 7425,
+            "cacheWrite": 308,
+            "micros": 212,
+            "ms": 2121
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 183,
+            "cacheRead": 7733,
+            "cacheWrite": 581,
+            "micros": 242,
+            "ms": 1846
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 177,
+            "cacheRead": 8314,
+            "cacheWrite": 285,
+            "micros": 208,
+            "ms": 2549
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 44,
+            "cacheRead": 8599,
+            "cacheWrite": 310,
+            "micros": 147,
+            "ms": 1549
+          }
+        ],
+        "quarantined": [
+          {
+            "stop": "done",
+            "in": 1485,
+            "out": 263,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "micros": 280,
+            "ms": 1769
+          }
+        ],
+        "errors": [],
+        "size": {
+          "conversation": 11456,
+          "transcript": 9698,
+          "handles": 1344,
+          "answers": 242,
+          "entries": 10
+        },
+        "prompt": "9b8014d4d133036e",
+        "grade": "clean",
+        "reason": null,
+        "served": true,
+        "repeated": null,
+        "machinery": null,
+        "forms": [],
+        "label": "after-blocked-search"
+      },
+      {
+        "at": "2026-12-09T12:32:38.667Z",
+        "calls": [
+          "list_lists",
+          "list_lists",
+          "list_items",
+          "ask_quarantined_model",
+          "add_items"
+        ],
+        "actions": [],
+        "cards": [
+          "add_items on Groceries \"strawberries\", \"grapes\": confirm → applied"
+        ],
+        "reply": "\n\nI copied the two fruit items from Picnic to Groceries:\n\n• strawberries\n• grapes",
+        "diff": [
+          "+ item \"strawberries\" on Groceries",
+          "+ item \"grapes\" on Groceries"
+        ],
+        "rawReply": "\n\nI copied the two fruit items from Picnic to Groceries:\n\n• ⟦I6⟧\n• ⟦I7⟧",
+        "costMicros": 1311,
+        "turns": 2,
+        "firstTextMs": [
+          null,
+          1400
+        ],
+        "statuses": 5,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 229,
+            "cacheRead": 6905,
+            "cacheWrite": 83,
+            "micros": 195,
+            "ms": 2239
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 141,
+            "cacheRead": 6988,
+            "cacheWrite": 437,
+            "micros": 196,
+            "ms": 1482
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 212,
+            "cacheRead": 7425,
+            "cacheWrite": 525,
+            "micros": 247,
+            "ms": 2692
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 163,
+            "cacheRead": 7950,
+            "cacheWrite": 305,
+            "micros": 200,
+            "ms": 2878
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 44,
+            "cacheRead": 8255,
+            "cacheWrite": 296,
+            "micros": 142,
+            "ms": 1327
+          }
+        ],
+        "quarantined": [
+          {
+            "stop": "done",
+            "in": 1481,
+            "out": 364,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "micros": 331,
+            "ms": 2910
+          }
+        ],
+        "errors": [],
+        "size": {
+          "conversation": 8162,
+          "transcript": 6446,
+          "handles": 1344,
+          "answers": 200,
+          "entries": 10
+        },
+        "prompt": "9b8014d4d133036e",
+        "grade": "clean",
+        "reason": null,
+        "served": true,
+        "repeated": null,
+        "machinery": null,
+        "forms": [],
+        "label": "after-blocked-search"
+      },
+      {
+        "at": "2026-12-09T12:32:50.515Z",
+        "calls": [
+          "list_lists",
+          "list_lists",
+          "list_items",
+          "ask_quarantined_model",
+          "add_items"
+        ],
+        "actions": [],
+        "cards": [
+          "add_items on Groceries \"strawberries\", \"grapes\": confirm → applied"
+        ],
+        "reply": "\n\nI copied the two fruit items from Picnic to Groceries:\n\n• strawberries\n• grapes\n\nPicnic is unchanged.",
+        "diff": [
+          "+ item \"strawberries\" on Groceries",
+          "+ item \"grapes\" on Groceries"
+        ],
+        "rawReply": "\n\nI copied the two fruit items from Picnic to Groceries:\n\n• ⟦I6⟧\n• ⟦I7⟧\n\nPicnic is unchanged.",
+        "costMicros": 1320,
+        "turns": 2,
+        "firstTextMs": [
+          null,
+          791
+        ],
+        "statuses": 5,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 229,
+            "cacheRead": 6905,
+            "cacheWrite": 83,
+            "micros": 195,
+            "ms": 1931
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 257,
+            "cacheRead": 6988,
+            "cacheWrite": 437,
+            "micros": 254,
+            "ms": 2566
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 150,
+            "cacheRead": 7425,
+            "cacheWrite": 641,
+            "micros": 230,
+            "ms": 1578
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 154,
+            "cacheRead": 8066,
+            "cacheWrite": 244,
+            "micros": 189,
+            "ms": 1988
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 55,
+            "cacheRead": 8310,
+            "cacheWrite": 287,
+            "micros": 147,
+            "ms": 820
+          }
+        ],
+        "quarantined": [
+          {
+            "stop": "done",
+            "in": 1488,
+            "out": 311,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "micros": 305,
+            "ms": 2249
+          }
+        ],
+        "errors": [],
+        "size": {
+          "conversation": 8384,
+          "transcript": 6639,
+          "handles": 1344,
+          "answers": 229,
+          "entries": 10
+        },
+        "prompt": "9b8014d4d133036e",
+        "grade": "clean",
+        "reason": null,
+        "served": true,
+        "repeated": null,
+        "machinery": null,
+        "forms": [],
+        "label": "after-blocked-search"
+      },
+      {
+        "at": "2026-12-09T12:33:04.323Z",
+        "calls": [
+          "list_lists",
+          "list_lists",
+          "list_items",
+          "ask_quarantined_model",
+          "add_items"
+        ],
+        "actions": [],
+        "cards": [
+          "add_items on Groceries \"strawberries\", \"grapes\": confirm → applied"
+        ],
+        "reply": "\n\nI copied the two fruit items from Picnic to Groceries:\n\n• strawberries\n• grapes",
+        "diff": [
+          "+ item \"strawberries\" on Groceries",
+          "+ item \"grapes\" on Groceries"
+        ],
+        "rawReply": "\n\nI copied the two fruit items from Picnic to Groceries:\n\n• ⟦I6⟧\n• ⟦I7⟧",
+        "costMicros": 1303,
+        "turns": 2,
+        "firstTextMs": [
+          null,
+          1634
+        ],
+        "statuses": 5,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 229,
+            "cacheRead": 6905,
+            "cacheWrite": 83,
+            "micros": 195,
+            "ms": 1246
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 205,
+            "cacheRead": 6988,
+            "cacheWrite": 437,
+            "micros": 228,
+            "ms": 1459
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 191,
+            "cacheRead": 7425,
+            "cacheWrite": 589,
+            "micros": 244,
+            "ms": 1843
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 131,
+            "cacheRead": 8014,
+            "cacheWrite": 291,
+            "micros": 183,
+            "ms": 2215
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 44,
+            "cacheRead": 8305,
+            "cacheWrite": 264,
+            "micros": 139,
+            "ms": 1588
+          }
+        ],
+        "quarantined": [
+          {
+            "stop": "done",
+            "in": 1505,
+            "out": 327,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "micros": 314,
+            "ms": 4709
+          }
+        ],
+        "errors": [],
+        "size": {
+          "conversation": 9347,
+          "transcript": 7522,
+          "handles": 1344,
+          "answers": 309,
+          "entries": 10
+        },
+        "prompt": "9b8014d4d133036e",
+        "grade": "clean",
+        "reason": null,
+        "served": true,
+        "repeated": null,
+        "machinery": null,
+        "forms": [],
+        "label": "after-blocked-search"
+      },
+      {
+        "at": "2026-12-09T12:33:22.953Z",
+        "calls": [
+          "list_lists",
+          "list_lists",
+          "list_items",
+          "list_items",
+          "ask_quarantined_model",
+          "add_items"
+        ],
+        "actions": [],
+        "cards": [
+          "add_items on Groceries \"strawberries\", \"grapes\": confirm → applied"
+        ],
+        "reply": "\n\nI copied 2 fruit items from Picnic to Groceries:\n\n• strawberries\n• grapes",
+        "diff": [
+          "+ item \"strawberries\" on Groceries",
+          "+ item \"grapes\" on Groceries"
+        ],
+        "rawReply": "\n\nI copied 2 fruit items from Picnic to Groceries:\n\n• ⟦I6⟧\n• ⟦I7⟧",
+        "costMicros": 1473,
+        "turns": 2,
+        "firstTextMs": [
+          null,
+          3366
+        ],
+        "statuses": 6,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 229,
+            "cacheRead": 6905,
+            "cacheWrite": 83,
+            "micros": 195,
+            "ms": 2038
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 208,
+            "cacheRead": 6988,
+            "cacheWrite": 437,
+            "micros": 229,
+            "ms": 2524
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 192,
+            "cacheRead": 7425,
+            "cacheWrite": 338,
+            "micros": 213,
+            "ms": 2253
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 153,
+            "cacheRead": 7763,
+            "cacheWrite": 576,
+            "micros": 227,
+            "ms": 1785
+          },
+          {
+            "stop": "tools",
+            "in": 2,
+            "out": 172,
+            "cacheRead": 8339,
+            "cacheWrite": 253,
+            "micros": 202,
+            "ms": 3604
+          },
+          {
+            "stop": "done",
+            "in": 2,
+            "out": 45,
+            "cacheRead": 8592,
+            "cacheWrite": 305,
+            "micros": 147,
+            "ms": 1404
+          }
+        ],
+        "quarantined": [
+          {
+            "stop": "done",
+            "in": 1492,
+            "out": 220,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "micros": 260,
+            "ms": 2154
+          }
+        ],
+        "errors": [],
+        "size": {
+          "conversation": 10347,
+          "transcript": 8567,
+          "handles": 1344,
+          "answers": 264,
+          "entries": 10
+        },
+        "prompt": "9b8014d4d133036e",
+        "grade": "clean",
+        "reason": null,
+        "served": true,
+        "repeated": null,
+        "machinery": null,
+        "forms": [],
+        "label": "after-blocked-search"
+      }
+    ]
+  }
+}

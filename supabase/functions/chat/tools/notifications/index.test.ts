@@ -282,13 +282,77 @@ describe('list_blocked_people and unblock_person', () => {
     }));
     jest.mocked(db.blockedPage).mockReturnValue(ok(rows) as never);
 
-    const { result } = await call('list_blocked_people', { after: null });
+    const { result } = await call('list_blocked_people', { query: null, exact: false, after: null });
     const content = result.content as { people: unknown[]; next: string };
 
     expect(db.blockedPage).toHaveBeenCalledWith(DB, null);
     expect(content.people[0]).toEqual({ ...user('⟦P1⟧'), blockedAt: AT });
     expect(handles.entry(content.next)).toEqual({ kind: 'page', stream: 'blocked', at: AT, id: rows[PAGE - 1].user_id });
     blind(content, 'Person');
+  });
+
+  // Task 53 step 12: with two people blocked, Haiku asked the quarantined model which one the user named.
+  describe('with a query', () => {
+    const BOB = 'aaaaaaaa-0000-4000-8000-000000000011';
+    const TESTER = 'aaaaaaaa-0000-4000-8000-000000000012';
+    const CELINA = 'aaaaaaaa-0000-4000-8000-000000000013';
+    const page = () =>
+      ok([
+        { user_id: CELINA, name: 'Celina Test', blocked_at: AT },
+        { user_id: TESTER, name: 'Bob Tester', blocked_at: AT },
+        { user_id: BOB, name: 'Bob Test', blocked_at: AT },
+      ]);
+
+    it('keeps the people whose name holds the trimmed query, ignoring case', async () => {
+      jest.mocked(db.blockedPage).mockReturnValue(page() as never);
+
+      const { result } = await call('list_blocked_people', { query: ' bob TEST ', exact: false, after: null });
+
+      // The same call as with no query: the page is matched after it is read.
+      expect(db.blockedPage).toHaveBeenCalledWith(DB, null);
+      expect(result.content).toEqual({
+        people: [
+          { ...user('⟦P1⟧'), blockedAt: AT },
+          { ...user('⟦P2⟧'), blockedAt: AT },
+        ],
+        next: null,
+      });
+      expect(handles.named('person', TESTER)).toEqual({ id: TESTER, name: 'Bob Tester' });
+      expect(handles.named('person', BOB)).toEqual({ id: BOB, name: 'Bob Test' });
+      // Only what was shown went into the map.
+      expect(handles.named('person', CELINA)).toBeNull();
+    });
+
+    it('keeps only the whole name with exact', async () => {
+      jest.mocked(db.blockedPage).mockReturnValue(page() as never);
+
+      const { result } = await call('list_blocked_people', { query: 'bob test', exact: true, after: null });
+
+      expect(result.content).toEqual({ people: [{ ...user('⟦P1⟧'), blockedAt: AT }], next: null });
+      expect(handles.handleOf('person', BOB)).toBe('⟦P1⟧');
+      expect(handles.named('person', TESTER)).toBeNull();
+    });
+
+    it('finds no one when no blocked person has the name', async () => {
+      jest.mocked(db.blockedPage).mockReturnValue(page() as never);
+      const { result } = await call('list_blocked_people', { query: 'Anna Test', exact: true, after: null });
+      expect(result.content).toEqual({ people: [], next: null });
+    });
+
+    it('still pages on from the last row read when nothing on a full page matches', async () => {
+      const rows = Array.from({ length: PAGE }, (_, n) => ({
+        user_id: `aaaaaaaa-0000-4000-8000-${String(n).padStart(12, '0')}`,
+        name: `Person ${n}`,
+        blocked_at: AT,
+      }));
+      jest.mocked(db.blockedPage).mockReturnValue(ok(rows) as never);
+
+      const { result } = await call('list_blocked_people', { query: 'Bob Test', exact: true, after: null });
+      const { people, next } = result.content as { people: unknown[]; next: string };
+
+      expect(people).toEqual([]);
+      expect(handles.entry(next)).toEqual({ kind: 'page', stream: 'blocked', at: AT, id: rows[PAGE - 1].user_id });
+    });
   });
 
   it('unblocks by the person’s handle', async () => {

@@ -13,7 +13,7 @@ import type { HandleStore, Page } from '../handles/types.ts';
 import { AFTER } from '../lists/constants.ts';
 import { writeStatus } from '../outcome/index.ts';
 import { nullable } from '../schema/index.ts';
-import { handleFields, holds, listFields, nextOf, readFailed, trimmed, userFields, written } from '../tool/index.ts';
+import { handleFields, holds, listFields, matches, nextOf, readFailed, trimmed, userFields, written } from '../tool/index.ts';
 import type { Tool, ToolOutput } from '../tool/types.ts';
 import { ANSWERS, INVITATION_ID, KINDS, USER_ID } from './constants.ts';
 import type { Answer, NotificationRow } from './types.ts';
@@ -161,47 +161,72 @@ export const answerInvitation: Tool<{ invitationId: string; answer: Answer }> = 
 };
 
 /**
- * It has no name search, and in step 7d's paid run Haiku matched "unblock Bob Test" against it by
- * asking the quarantined model, which marked Bob and made the unblock wait for a card. `find_people`
- * marks no one and gives the same handle, so the description sends a search by name there (the
- * owner, 2026-11-12).
+ * A search by name (task 53 step 12, the owner, 2026-12-09). Until then it had none: in task 36 step
+ * 7d's paid run Haiku matched "unblock Bob Test" by asking the quarantined model, which marked Bob and
+ * made the unblock wait for a card, so the description sent a search by name to `find_people` (the
+ * owner, 2026-11-12). Run `-2026-12-09-123625` showed that was not enough. With Bob and Celina
+ * blocked, 14 of 20 runs still asked the quarantined model which one was Bob, and 1 offered a choice.
+ * With only Bob blocked, "unblock Celina Test" made 3 of 20 runs unblock Bob. 15 others found Celina
+ * with `find_people` and "unblocked" her, though she was never blocked: `find_people` can't tell who
+ * is blocked, and `unblock_user` succeeds for anyone. The page is matched here, as
+ * `list_notifications` matches its own.
  */
-export const listBlockedPeople: Tool<{ after: Page | null }> = {
-  summary: 'Reads the people the user has blocked.',
+export const listBlockedPeople: Tool<{ query: string | null; exact: boolean; after: Page | null }> = {
+  summary: 'Reads the people the user has blocked, or finds them by name.',
   spec: {
     name: 'list_blocked_people',
     strict: false,
     description:
-      'Reads the people the user has blocked, 100 per page, newest block first. Returns { people: [{ ' +
-      'userId, userName, blockedAt }], next }; `userId` and `userName` each ' +
+      'Reads the people the user has blocked, 100 per page, newest block first, or finds them by name. ' +
+      'Returns { people: [{ userId, userName, blockedAt }], next }; `userId` and `userName` each ' +
       "hold the person's handle: write `userName` in a reply to show the person's name. Always use " +
       "`userName` to refer to the person in your reply, instead of the user's words, because user's " +
       'words may have typos. `userId` ' +
       'should never be used in the reply - it is useless for the user, `userId` is only for passing ' +
       'to other tools. ' +
-      '`next` is null on the last page; otherwise pass it as `after` to read the next page. It has no ' +
-      'name search: to find a blocked person by name, call find_people with `listId` null, which ' +
-      'returns the same handle.',
+      '`next` is null on the last page; otherwise pass it as `after` to read the next page, with the ' +
+      'same `query` and `exact`. To unblock a person the user names, search here by their name: no ' +
+      'match on the last page means no blocked person has that name, so unblock no one and say so.',
     inputSchema: {
       type: 'object',
-      properties: { after: AFTER },
-      required: ['after'],
+      properties: {
+        query: nullable(
+          'Only blocked people whose name contains this text. It may hold handles, each searched for as its ' +
+            "text, such as ⟦P3⟧ for a person's name from find_people. Ignores case but not accents. The page " +
+            'is searched, so a page may match nothing while `next` is not null. null reads them all.'
+        ),
+        // Task 53 step 12: the whole-name search step 10 gave the other name searches, in their words.
+        exact: {
+          type: 'boolean',
+          description:
+            'true finds only people whose whole name is `query`, ignoring case; false also finds names that ' +
+            'contain it. Use true when the user gave the whole name, and search again with false if it finds ' +
+            'no one. Ignored when `query` is null.',
+        },
+        after: AFTER,
+      },
+      required: ['query', 'exact', 'after'],
       additionalProperties: false,
     },
   },
-  async run({ after }, { db, handles }) {
+  async run({ query, exact, after }, { db, handles }) {
     if (after !== null && after.stream !== 'blocked') return badCursor();
 
     const page = await blockedPage(db, after && { at: after.at, id: after.id });
     if (page.error) return readFailed(page);
 
+    // `my_blocked_users` takes no search, as `fetchBlockedUsers` calls it, so the page is matched here.
+    // Only what matches gets a handle: the map holds what the model was shown.
     const rows = (page.data ?? []) as { user_id: string; name: string; blocked_at: string }[];
+    const search = query === null ? null : trimmed(query);
+    const shown = search === null ? rows : rows.filter((row) => matches(row.name, search, exact));
     return {
       content: {
-        people: rows.map((row) => ({
+        people: shown.map((row) => ({
           ...userFields(handles.handle('person', row.user_id, row.name)),
           blockedAt: row.blocked_at,
         })),
+        // From the rows as read, before any is dropped, so the model can search the next page.
         next: nextOf(rows, 'blocked', (row) => ({ at: row.blocked_at, id: row.user_id }), handles),
       },
       wrote: false,

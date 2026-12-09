@@ -251,6 +251,7 @@ describe('the catalogue', () => {
       'list_members',
       'find_people',
       'list_notifications',
+      'list_blocked_people',
     ]);
     for (const [, description] of queries) {
       expect(description).toMatch(/It may hold handles, each searched for as its text, such as ⟦[A-Z]3⟧/);
@@ -264,12 +265,19 @@ describe('the catalogue', () => {
   });
 
   // Task 53 step 10: each search by name lets the model ask for whole names; the note search finds words.
+  // Step 12 gave `list_blocked_people` a search by name, and with it `exact`.
   it('gives every name search a required boolean exact, right after query', () => {
     const searches = everyToolSpec().flatMap(({ name, inputSchema }) => {
       const schema = inputSchema as { properties: Record<string, { type?: string }>; required: string[] };
       return schema.properties.exact ? [{ name, schema }] : [];
     });
-    expect(searches.map(({ name }) => name)).toEqual(['list_lists', 'list_items', 'list_members', 'find_people']);
+    expect(searches.map(({ name }) => name)).toEqual([
+      'list_lists',
+      'list_items',
+      'list_members',
+      'find_people',
+      'list_blocked_people',
+    ]);
     for (const { schema } of searches) {
       expect(schema.properties.exact.type).toBe('boolean');
       expect(schema.required).toContain('exact');
@@ -644,7 +652,7 @@ describe('marks', () => {
       const handles = map();
       const page = handles.page('blocked', { at: AT, id: id(4) });
       handles.mark(page);
-      await run('list_blocked_people', { after: page }, handles);
+      await run('list_blocked_people', { query: null, exact: false, after: page }, handles);
       expect(handles.entry(handles.handleOf('person', id(9))!)?.marked).toBe(true);
     });
 

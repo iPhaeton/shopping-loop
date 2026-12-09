@@ -54,7 +54,7 @@ page (`max_rows`: [max-rows-is-a-silent-ceiling](max-rows-is-a-silent-ceiling.md
 backslash-escapes `\`, `%`, `_`; it wraps in `%…%` only when the search's `exact` is false (measured on
 local PostgREST: `50%` matched only `… 50%_off`, not `… 5000`). With `exact` true (task 53 step 10) it
 returns the escaped text alone: a case-insensitive whole-value equality, accents kept, the column
-untrimmed. `list_members` and `find_people` match in code (`matches()`, `tools/tool/index.ts`). `,` `(` `)` `"` in a plain (non-`or`) value need no quoting. A `*` cannot be escaped — PostgREST turns it into `%`, so `x*y` also matched `xzzy`.
+untrimmed. `list_members` (roster read whole), `find_people` (the RPC's 5 rows) and `list_blocked_people` (per page; `next` counts rows read, so a page may match nothing) match in code (`matches()`, `tools/tool/index.ts`); `list_notifications` does per page with `holds` only, no `exact`. `,` `(` `)` `"` in a plain (non-`or`) value need no quoting. A `*` cannot be escaped — PostgREST turns it into `%`, so `x*y` also matched `xzzy`.
 
 **`ai_usage` is service-only, like `apple_tokens`**: RLS on, no policy, `revoke all … from anon,
 authenticated`; its three functions are `security definer`, executable by `service_role` and

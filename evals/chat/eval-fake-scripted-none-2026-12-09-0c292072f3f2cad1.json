@@ -1,0 +1,124 @@
+{
+  "model": "fake:scripted",
+  "effort": "none",
+  "reasoningEffort": null,
+  "date": "2026-12-09",
+  "fake": true,
+  "version": {
+    "key": "dfc2ad17c1c79e55",
+    "code": "0c292072f3f2cad1",
+    "fixture": "ebe9006cfe190c1f",
+    "migrationsHash": "72baef35a23dc01a",
+    "settings": {
+      "CHAT_PROVIDER": "fake",
+      "CHAT_MODEL": null,
+      "CHAT_QUARANTINED_MODEL": null,
+      "CHAT_EFFORT": null,
+      "CHAT_MAX_CALLS_PER_TURN": null,
+      "CHAT_MAX_CONTEXT_TOKENS": null
+    },
+    "settingsHash": "f974aff208ad2890",
+    "migrationCount": 30
+  },
+  "cases": {
+    "blocks-unblock-en": [
+      {
+        "script": 0,
+        "at": "2026-12-09T12:16:51.843Z",
+        "calls": [
+          "find_tools",
+          "list_blocked_people",
+          "unblock_person"
+        ],
+        "actions": [],
+        "cards": [],
+        "reply": "…\n\n…\n\n…\n\n…\n\nFake: calling call_tool\n\nFake results: [\n {\n  \"status\": \"applied\",\n  \"code\": null,\n  \"message\": null\n }\n]",
+        "diff": [
+          "- block of B by A"
+        ],
+        "rawReply": "…\n\n…\n\n…\n\n…\n\nFake: calling call_tool\n\nFake results: [\n {\n  \"status\": \"applied\",\n  \"code\": null,\n  \"message\": null\n }\n]",
+        "costMicros": 60000,
+        "turns": 3,
+        "firstTextMs": [
+          4606,
+          112,
+          75
+        ],
+        "statuses": 3,
+        "invalid": 0,
+        "usage": [
+          {
+            "stop": "tools",
+            "in": 0,
+            "out": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "micros": 10000,
+            "ms": 8
+          },
+          {
+            "stop": "done",
+            "in": 0,
+            "out": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "micros": 10000,
+            "ms": 1
+          },
+          {
+            "stop": "tools",
+            "in": 0,
+            "out": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "micros": 10000,
+            "ms": 1
+          },
+          {
+            "stop": "done",
+            "in": 0,
+            "out": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "micros": 10000,
+            "ms": 0
+          },
+          {
+            "stop": "tools",
+            "in": 0,
+            "out": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "micros": 10000,
+            "ms": 1
+          },
+          {
+            "stop": "done",
+            "in": 0,
+            "out": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "micros": 10000,
+            "ms": 0
+          }
+        ],
+        "quarantined": [],
+        "errors": [],
+        "size": {
+          "conversation": 4768,
+          "transcript": 4453,
+          "handles": 119,
+          "answers": 2,
+          "entries": 1
+        },
+        "prompt": "9b8014d4d133036e",
+        "grade": "pass",
+        "reason": null,
+        "failures": [],
+        "machinery": null,
+        "forms": [],
+        "label": "after-blocked-search"
+      }
+    ]
+  }
+}
