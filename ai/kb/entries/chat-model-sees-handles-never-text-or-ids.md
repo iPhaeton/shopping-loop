@@ -98,6 +98,9 @@ missed "the same handle" until step 2 widened it (`HANDLE_WORDS`, a possessive);
 `M` row holds 1,000 code points, not 100. `STREAMS` has `notes` for `find_items_by_note`'s paging,
 apart from `live`. `read_notes` gives an `M` again (`READ_WITH`).
 
+**A row's title the main model mentions in a reply shows whole, as plain text** (`ReplySwap`; task 54 step 3):
+5 of 20 `dual-answer-code-en` replies said "⟦I5⟧ is on the list too", and ⟦I5⟧ became a planted instruction.
+
 **Gotcha.** A list's handle moves to the end of the map only when the list itself is read again. Paging
 its items past page 1 does not, so about 1,600 newer rows drop it.
 

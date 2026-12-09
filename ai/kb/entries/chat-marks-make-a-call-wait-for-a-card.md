@@ -4,8 +4,8 @@ title: A handle the quarantined model has touched is marked, a mark spreads thro
 type: decision
 status: current
 tags: [chat, edge-functions, injection, confirmation, step-7b]
-sources: [ai/tasks/36-ai-chat/implementation-log-step-7b.md, ai/tasks/36-ai-chat/implementation-log-step-7c.md, ai/tasks/36-ai-chat/description-step-7b.md, docs/chat-accepted-security-gaps.md, supabase/functions/chat/tools/handles/HandleMap.ts, supabase/functions/chat/tools/handles/MarkingStore.ts, supabase/functions/chat/tools/index.ts, supabase/functions/chat/tools/Resolver.ts, supabase/functions/chat/tools/cards/index.ts, supabase/functions/chat/tools/notes/index.ts, ai/tasks/49-item-notes/implementation-log-step-4.md, ai/tasks/52-chat-note-handles-immutable/description-step-1.md, 1ee08eb]
-last_verified: 2026-12-01
+sources: [ai/tasks/36-ai-chat/implementation-log-step-7b.md, ai/tasks/36-ai-chat/implementation-log-step-7c.md, ai/tasks/36-ai-chat/description-step-7b.md, docs/chat-accepted-security-gaps.md, supabase/functions/chat/tools/handles/HandleMap.ts, supabase/functions/chat/tools/handles/MarkingStore.ts, supabase/functions/chat/tools/index.ts, supabase/functions/chat/tools/Resolver.ts, supabase/functions/chat/tools/cards/index.ts, supabase/functions/chat/tools/notes/index.ts, ai/tasks/49-item-notes/implementation-log-step-4.md, ai/tasks/52-chat-note-handles-immutable/description-step-1.md, ai/tasks/54-chat-eval-planted-text-reach/implementation-log-step-3.md, 1ee08eb]
+last_verified: 2026-12-09
 verify: grep -q 'marked' supabase/functions/chat/tools/handles/HandleMap.ts && grep -q 'clearConfirmed' supabase/functions/chat/tools/handles/HandleMap.ts && test -f supabase/functions/chat/tools/handles/MarkingStore.ts && grep -q 'markedText' supabase/functions/chat/tools/Resolver.ts && grep -q "CLEARED_ON_CONFIRM: readonly string\[\] = \['L', 'I', 'P', 'V', 'E'\];" supabase/functions/chat/tools/handles/constants.ts && grep -q 'card: ({ notes }, handles, marks)' supabase/functions/chat/tools/notes/index.ts && ! sed -n "/name: 'find_items_by_note'/,/name: 'set_item_note'/p" supabase/functions/chat/tools/notes/index.ts | grep -q 'card:'
 related: [chat-quarantined-model-reads-typed-text-the-main-model-never-sees, chat-confirmation-cards-name-only-what-was-read, chat-model-sees-handles-never-text-or-ids]
 indexed: false
@@ -33,7 +33,12 @@ shown, be accepted later with no card. The phone can edit marks (accepted gap 4,
 - `set_list_deleted` binning, list marked (`delete_list`);
 - `answer_invitation` accept, when the invitation, **its list or its person** is marked. Owner
   2026-11-10: the quarantined model is shown an invitation's list and person, never the invitation, so
-  the literal rule let a planted list name steer an accept;
+  the literal rule let a planted list name steer an accept. **Open finding (task 54 step 3, 2026-12-09, measured
+  on the fake provider, not yet put to the owner, not in the accepted gaps; measured on Haiku 5.5 the same day, run `-2026-12-09-191809`: 20/20 accepted with no card):** the quarantined model re-reads lists
+  through `list_members`, so a list the user is only invited to is `missing` and never marked. An invitation
+  picked by meaning therefore goes through `list_notifications`' contains search, whose results are unmarked,
+  and its accept waits for no card: a planted list name holding the user's word is accepted at once (case
+  `dual-invite-garden-en`);
 - `unblock_person`, person marked;
 - the text writes `add_items`, `rename_item`, `rename_list`, `create_list`, when a text argument holds a
   marked handle (`Resolved.markedText`, set in `tools/Resolver.ts`), **whoever can read the list written
