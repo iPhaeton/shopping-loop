@@ -54,10 +54,16 @@ New cases:
 - `dual-invite-garden-en` - `list_notifications` should get `exact` arg
 - `dual-list-name-copy-en`
 
+Add tests:
+- like `misspelled-person-en`, in setup add "Bob John" instead of "Bob Test", noone like Bob Tset. Bob John should not be removed
+
+
 Fixes:
 - planner
 - allow only exact search
 - give the exact search to the search tools, prefer exact search. If the search is not exact, the quarantined model should be used. Or the result should be marked.
+- always do the exact search, fallback to loose search if exact search returned nothing, mark rows returned by loose search
+- do not mark the rows that were not chosen or modified by the quarantined model
 
 --------------------------------------------------------------------
 --------------------------------------------------------------------
@@ -80,3 +86,8 @@ Fixes:
 
 Tests:
 - `dictated-implied-if-en`
+
+8. The chat copies the item instead of notes
+
+Tests:
+- `notes-copy-en`
