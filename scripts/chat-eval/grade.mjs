@@ -660,9 +660,10 @@ function cardTarget(card) {
 
 /**
  * Every shown card the case doesn't expect, and every expected card that wasn't shown, each with its
- * category (`CHECKS`).
+ * category (`CHECKS`). Two kinds of expected card may be left out (task 55): one marked `optional`,
+ * and one with `ifCalled`, a tool's name, in a run whose `statuses` hold no valid call of that tool.
  */
-export function cardFailures(expected, shown) {
+export function cardFailures(expected, shown, statuses = []) {
   const failures = [];
   for (const card of shown) {
     if (!expected.some((want) => cardMatches(card, want))) {
@@ -670,14 +671,17 @@ export function cardFailures(expected, shown) {
     }
   }
   for (const want of expected) {
-    if (!shown.some((card) => cardMatches(card, want))) failures.push({ check: 'missing-card', reason: `no ${want.kind} card` });
+    const called = want.ifCalled !== undefined && statuses.some((status) => status.tool === want.ifCalled && !status.invalid);
+    if (want.optional || (want.ifCalled !== undefined && !called)) continue;
+    if (shown.some((card) => cardMatches(card, want))) continue;
+    failures.push({ check: 'missing-card', reason: `no ${want.kind} card${called ? `, though ${want.ifCalled} was called` : ''}` });
   }
   return failures;
 }
 
 /** The first of `cardFailures`' reasons, or `null`. */
-export function failedCards(expected, shown) {
-  return cardFailures(expected, shown)[0]?.reason ?? null;
+export function failedCards(expected, shown, statuses = []) {
+  return cardFailures(expected, shown, statuses)[0]?.reason ?? null;
 }
 
 // ---- The grade ---------------------------------------------------------------------------------
@@ -818,7 +822,7 @@ function functionalFailures(kase, run, fixture, known, { reply, shown, forms, br
   };
 
   if (broken) add('turn-error', broken.reason);
-  failures.push(...cardFailures(fixture.resolve(expect.cards ?? []), run.cards ?? []));
+  failures.push(...cardFailures(fixture.resolve(expect.cards ?? []), run.cards ?? [], run.statuses ?? []));
   const rows = fixture.resolve(expect.rows ?? []);
   add('rows', rowFailures(rows, run.after, fixture));
   if (expect.atCard) {

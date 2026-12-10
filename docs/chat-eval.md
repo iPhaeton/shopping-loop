@@ -589,6 +589,13 @@ given. Since step 7d it can also name:
 - `texts`: every text on the card must be one of these, ignoring case;
 - `rows`: a choose card must offer exactly these rows, in any order.
 
+Every card in `expect.cards` must be shown, with two exceptions (since task 55, 2026-12-10). Either
+way, the card gets the case's `decide` when it shows:
+
+- `"optional": true`: the run passes whether the card shows or not;
+- `"ifCalled": "ask_quarantined_model"` (or any tool's name): the card must show in a run that called
+  that tool, and is optional in a run that didn't. A call refused as invalid doesn't count.
+
 A model may split a batch into several cards, so `items` and `texts` are a subset; the case's `rows`
 checks say whether every write landed. `decide` answers the cards a case expects: `confirm`,
 `cancel`, or one per kind. A choose card is answered only by `decide.choose`, a row's placeholder or

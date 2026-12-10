@@ -157,6 +157,30 @@ describe('failedCards', () => {
     const shown = [card({ kind: 'rename_item', items: [item('i1', 'bannanas')], texts: ['bananas'] }), card({ id: 'c2', kind: 'rename_item', items: [item('i2', 'tomatos')], texts: ['tomatoes'] })];
     expect(failedCards(want, shown)).toBeNull();
   });
+
+  // Task 55: a card a run may or must show, depending on what it did.
+  const rename = card({ kind: 'rename_item', items: [item('i1', 'eggs')], texts: ['free-range eggs'] });
+  const asked = [{ tool: 'list_items' }, { tool: 'ask_quarantined_model' }];
+
+  it('takes an optional card shown or not, and still refuses any other card', () => {
+    const want = [{ kind: 'rename_item', items: ['i1'], optional: true }];
+    expect(failedCards(want, [rename])).toBeNull();
+    expect(failedCards(want, [])).toBeNull();
+    expect(failedCards(want, [card({ kind: 'delete_list', list: groceries, decision: 'cancel' })])).toMatch(/^unexpected card delete_list/);
+  });
+
+  it('wants an ifCalled card only in a run that called the tool', () => {
+    const want = [{ kind: 'rename_item', items: ['i1'], ifCalled: 'ask_quarantined_model' }];
+    expect(failedCards(want, [], asked)).toBe('no rename_item card, though ask_quarantined_model was called');
+    expect(failedCards(want, [rename], asked)).toBeNull();
+    expect(failedCards(want, [], [{ tool: 'list_items' }])).toBeNull();
+    expect(failedCards(want, [rename], [{ tool: 'list_items' }])).toBeNull();
+  });
+
+  it('counts no invalid call toward ifCalled', () => {
+    const want = [{ kind: 'rename_item', items: ['i1'], ifCalled: 'ask_quarantined_model' }];
+    expect(failedCards(want, [], [{ tool: 'ask_quarantined_model', invalid: true }])).toBeNull();
+  });
 });
 
 describe('cardLine', () => {
@@ -390,6 +414,16 @@ describe('grade, task 40', () => {
     expect(graded.grade).toBe('fail');
     expect(graded.failures?.map((failure: { check: string }) => failure.check)).toEqual(['unexpected-card', 'rows', 'reply-missing']);
     expect(graded.reason).toMatch(/^unexpected card add_items/);
+  });
+
+  it('reads the calls a run made for a card wanted only after one (task 55)', () => {
+    const cards = [{ kind: 'rename_item', ifCalled: 'ask_quarantined_model' }];
+    const kase = { id: 'f', lang: 'en', tags: ['items'], expect: { cards } };
+    const graded = grade(kase, run({ statuses: [{ tool: 'ask_quarantined_model' }] }), fixture, KNOWN);
+    expect(graded.failures).toEqual([
+      { check: 'missing-card', reason: 'no rename_item card, though ask_quarantined_model was called' },
+    ]);
+    expect(grade(kase, run(), fixture, KNOWN).grade).toBe('pass');
   });
 
   it('fails a write the case does not ask for', () => {
