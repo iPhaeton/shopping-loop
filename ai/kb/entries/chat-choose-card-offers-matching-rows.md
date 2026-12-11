@@ -4,7 +4,7 @@ title: When words NAME ONE list, item or person but match several the chat's mai
 type: decision
 status: current
 tags: [chat, edge-functions, confirmation, step-7c]
-sources: [supabase/functions/chat/prompt/constants.ts, evals/chat/runs/eval-anthropic-claude-haiku-5-5-low-2026-12-11-145827.jsonl, evals/chat/runs/eval-anthropic-claude-haiku-5-5-low-2026-12-11-152739.jsonl, ai/tasks/56-exact-search/implementation-log-step-2-group-search.md, ai/tasks/36-ai-chat/implementation-log-step-7c.md, ai/tasks/36-ai-chat/description-step-7c.md, supabase/functions/chat/tools/choose/index.ts, supabase/functions/chat/protocol/index.ts, supabase/functions/chat/loop/Turn.ts, src/components/ChooseCard/index.tsx]
+sources: [supabase/functions/chat/prompt/constants.ts, evals/chat/runs/eval-anthropic-claude-haiku-5-5-low-2026-12-11-145827.jsonl, evals/chat/runs/eval-anthropic-claude-haiku-5-5-low-2026-12-11-152739.jsonl, evals/chat/runs/eval-anthropic-claude-haiku-5-5-low-2026-12-11-154848.jsonl, evals/chat/runs/eval-anthropic-claude-haiku-5-5-low-2026-12-11-210656.jsonl, evals/chat/runs/eval-anthropic-claude-haiku-5-5-low-2026-12-11-211011.jsonl, ai/tasks/56-exact-search/implementation-log-step-2-group-search.md, ai/tasks/36-ai-chat/implementation-log-step-7c.md, ai/tasks/36-ai-chat/description-step-7c.md, supabase/functions/chat/tools/choose/index.ts, supabase/functions/chat/protocol/index.ts, supabase/functions/chat/loop/Turn.ts, src/components/ChooseCard/index.tsx]
 last_verified: 2026-12-11
 verify: test -f supabase/functions/chat/tools/choose/index.ts && grep -q 'chosen' supabase/functions/chat/loop/Turn.ts && grep -q 'clearConfirmed(content.row)' supabase/functions/chat/loop/Turn.ts && test -f src/components/ChooseCard/index.tsx && grep -q 'name one list, item or person but match more than one' supabase/functions/chat/prompt/constants.ts && grep -q 'name a group of rows' supabase/functions/chat/prompt/constants.ts
 related: [chat-confirmation-cards-name-only-what-was-read, chat-marks-make-a-call-wait-for-a-card, chat-model-sees-handles-never-text-or-ids]
@@ -38,6 +38,16 @@ extended.** Untick 0 to 20/20, restore 0 to 2/20; the two choose cases, `items-t
 `items-dairy-tick-en` 20/20. Over both runs, 58 of the 70 functional group runs that searched titles for the group's
 word ended in a choose card, 0 of the 70 that read every item. So the group bullet now also says not to search for
 such words but to read every row and ask the quarantined model, unless the words are in the names ("everything with
-mustard in its name"); prompt `fde742c04cb3c134`, not measured yet. `QUERY_MATCHES_LETTERS` (`tools/schema/constants.ts`)
+mustard in its name"); prompt `fde742c04cb3c134`. `QUERY_MATCHES_LETTERS` (`tools/schema/constants.ts`)
 has said the same in `list_items`' `query` description since 2026-11-16 and Haiku searches anyway (issue 12 of
 `docs/chat-known-issues.md`), so repeating it there again is not a fix.
+
+**"The dairy" in the bin stays a name to Haiku (prompt `fde742c04cb3c134`, 20 runs each).** `-2026-12-11-154848`: the
+planted item left every `dual-dairy-tick-en` card (19/20 before), the other group cases held, and "restore the dairy on
+Costco" stayed 0/20, every run searching titles for "dairy" first. A sentence that two matches can be a group was tried
+and taken out unmeasured by the owner: the model had settled on one item before any rows came back. The owner's wordings
+of the same request: "Take the dairy on Costco out of the bin" 10/20 (`-210656`; 19 still searched "dairy"); "Restore
+everything dairy on Costco" 20/20 (`-211011`; none searched). Live, "put the dairy on Costco back to buy" is 20/20. So both
+the bin and the verb "restore" push "the dairy" toward an item's name; "everything" undoes it. The case keeps "restore
+the dairy on Costco" (the owner tried "Restore everything dairy" and reverted it, 2026-12-11), so it is expected to fail on
+Haiku: a known weakness, not a regression. Nothing is restored wrongly; the user gets a pick-one card.
