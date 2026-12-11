@@ -191,6 +191,12 @@ describe('the cards of step 7c', () => {
     { ...blank, id: 'c9', kind: 'choose', question: 'Which Lidl?', rows: [{ id: 'l3', name: 'Lidl' }, { id: 'l4', name: 'Lidl' }] },
     // Task 49 step 4: a note set and a note removed, `''`.
     { ...blank, id: 'c10', kind: 'set_note', items: ITEMS, texts: ['From the deli\nthe aged one', ''] },
+    // Task 56 step 2's five.
+    { ...blank, id: 'c11', kind: 'tick_items', items: ITEMS },
+    { ...blank, id: 'c12', kind: 'untick_items', items: ITEMS },
+    { ...blank, id: 'c13', kind: 'restore_items', items: ITEMS },
+    { ...blank, id: 'c14', kind: 'restore_list', list: BBQ },
+    { ...blank, id: 'c15', kind: 'decline', list: BBQ, person: { id: 'p2', name: 'Maya' } },
   ];
 
   it('reads each kind with its items, each with its list, its texts, and a choose card’s question and rows', async () => {
@@ -213,6 +219,11 @@ describe('the cards of step 7c', () => {
     ['accept without its person', { ...blank, kind: 'accept', list: BBQ }],
     ['unblock without its person', { ...blank, kind: 'unblock' }],
     ['delete_list without its list', { ...blank, kind: 'delete_list' }],
+    ['tick_items without items', { ...blank, kind: 'tick_items' }],
+    ['untick_items with none', { ...blank, kind: 'untick_items', items: [] }],
+    ['restore_items without items', { ...blank, kind: 'restore_items' }],
+    ['restore_list without its list', { ...blank, kind: 'restore_list' }],
+    ['decline without its person', { ...blank, kind: 'decline', list: BBQ }],
     ['a choose card without rows', { ...blank, kind: 'choose', question: 'Which?' }],
     ['a choose card without its question', { ...blank, kind: 'choose', rows: [{ id: 'l3', name: 'Lidl' }] }],
     ['texts that are not text', { ...blank, kind: 'create_list', texts: [5] }],

@@ -1,5 +1,5 @@
 import { waitFor } from '../cards/index.ts';
-import type { ListedItem } from '../cards/types.ts';
+import type { CardKind, ListedItem, Waiting } from '../cards/types.ts';
 import { addItem, itemPage, listOne, renameItem, setItemDeleted, setItemDone } from '../db/index.ts';
 import type { DbResult, ItemRow, Keyset, MembershipRow, Stream } from '../db/types.ts';
 import type { HandleStore, Page } from '../handles/types.ts';
@@ -25,9 +25,9 @@ import { ITEM_ID, LIST_ID, MAX_IDS, MAX_TITLES } from './constants.ts';
  * those items, since `resolve` swaps each handle for its title before the tool runs. There is no copy
  * tool; a move is that copy, then a delete.
  *
- * **Marks** (step 7b, design points 4 and 8): a title holding a marked handle makes `add_items` and
- * `rename_item` wait for a card showing the text as it will be written, and binning a marked item
- * waits for a card showing every item. Ticking and restoring never wait.
+ * **Marks** (task 56 step 2): every write here waits for a card when any handle in its input is marked,
+ * an item's, the list's or one in a title. The card shows every item of the call, marked or not, and
+ * each title as it will be written.
  *
  * **Step 7c:** `rename_item` renames many items in one call (the owner's batch), so "fix the typos"
  * waits on one card listing every rename. An item's handle keeps its list's id, and a card that names
@@ -106,6 +106,7 @@ export const listItems: Tool<{
       additionalProperties: false,
     },
   },
+  listKeepsMark: true,
   async run({ listId, bin, query, after }, { db, handles }) {
     const stream = bin ? 'bin' : 'live';
     const search = query === null ? null : trimmed(query);
@@ -193,10 +194,10 @@ export const addItems: Tool<{ listId: string; titles: string[] }> = {
       additionalProperties: false,
     },
   },
-  // Copying an item the quarantined model saw, or saving its text, waits: the card shows each title
-  // as it will be written, whoever can read the list.
-  card: ({ listId, titles }, handles, marks) => {
-    if (!marks.text) return null;
+  // Copying an item the quarantined model saw, or saving its text, waits, and so does adding to a marked
+  // list: the card shows each title as it will be written, whoever can read the list.
+  card: ({ listId, titles }, handles, marked) => {
+    if (!marked) return null;
     const list = handles.named('list', listId);
     return list ? waitFor('add_items', { list, texts: titles.map((title) => trimmed(title) as string) }) : { lookUp: 'list_lists' };
   },
@@ -270,9 +271,9 @@ export const renameItemTool: Tool<{ renames: { itemId: string; name: string }[] 
     }
     return null;
   },
-  // A title holding a marked handle waits: one card pairs each item, with its list, with its new title.
-  card: ({ renames }, handles, marks) => {
-    if (!marks.text) return null;
+  // One card pairs each item, with its list, with its new title.
+  card: ({ renames }, handles, marked) => {
+    if (!marked) return null;
     const listed = listedItems(renames.map(({ itemId }) => itemId), handles);
     if ('lookUp' in listed) return listed;
     return waitFor('rename_item', { items: listed.items, texts: renames.map(({ name }) => trimmed(name) as string) });
@@ -313,7 +314,8 @@ export const setItemsDone: Tool<{ itemIds: string[]; done: boolean }> = {
     name: 'set_items_done',
     strict: true,
     description:
-      `Ticks 1 to ${MAX_IDS} items off as bought (\`done\`: true) or back to buy (\`done\`: false). ` +
+      `Ticks 1 to ${MAX_IDS} items off as bought (\`done\`: true) or back to buy (\`done\`: false): change ` +
+      'several items in one call, items of different lists too. ' +
       'Returns one result per handle: [{ itemId, itemName, status, code, message }]; ' +
       "`itemId` and `itemName` each hold the item's handle: write `itemName` in a reply to show " +
       "the item's title. Always use `itemName` to refer to the item in your reply, instead of the " +
@@ -331,6 +333,8 @@ export const setItemsDone: Tool<{ itemIds: string[]; done: boolean }> = {
     },
   },
   check: ({ itemIds }) => idCount(itemIds),
+  card: ({ itemIds, done }, handles, marked) =>
+    marked ? itemsCard(done ? 'tick_items' : 'untick_items', itemIds, handles) : null,
   run: ({ itemIds, done }, { db }, raw) => eachItem(itemIds, raw, (itemId) => setItemDone(db, itemId, done)),
 };
 
@@ -341,7 +345,8 @@ export const setItemsDeleted: Tool<{ itemIds: string[]; deleted: boolean }> = {
     strict: true,
     description:
       `Puts 1 to ${MAX_IDS} items in their list's bin (\`deleted\`: true) or restores them ` +
-      '(`deleted`: false). An item stays in the bin for 30 days. Returns one result per handle: [{ ' +
+      '(`deleted`: false): change several items in one call, items of different lists too. ' +
+      'An item stays in the bin for 30 days. Returns one result per handle: [{ ' +
       "itemId, itemName, status, code, message }]; `itemId` and `itemName` " +
       "each hold the item's handle: write `itemName` in a reply to show the item's title. Always use " +
       "`itemName` to refer to the item in your reply, instead of the user's words, because user's " +
@@ -359,12 +364,8 @@ export const setItemsDeleted: Tool<{ itemIds: string[]; deleted: boolean }> = {
     },
   },
   check: ({ itemIds }) => idCount(itemIds),
-  // Binning waits when any item is marked, and the card shows them all; restoring never waits.
-  card: ({ itemIds, deleted }, handles) => {
-    if (!deleted || !itemIds.some((itemId) => handles.marked('item', itemId))) return null;
-    const listed = listedItems(itemIds, handles);
-    return 'lookUp' in listed ? listed : waitFor('delete_items', { items: listed.items });
-  },
+  card: ({ itemIds, deleted }, handles, marked) =>
+    marked ? itemsCard(deleted ? 'delete_items' : 'restore_items', itemIds, handles) : null,
   run: ({ itemIds, deleted }, { db }, raw) => eachItem(itemIds, raw, (itemId) => setItemDeleted(db, itemId, deleted)),
 };
 
@@ -383,6 +384,12 @@ export function listedItems(itemIds: string[], handles: HandleStore): { items: L
     items.push({ id: item.id, name: item.name, list: item.list });
   }
   return { items };
+}
+
+/** A card listing every item of a call, or the read that would let it name one. */
+function itemsCard(kind: CardKind, itemIds: string[], handles: HandleStore): Waiting {
+  const listed = listedItems(itemIds, handles);
+  return 'lookUp' in listed ? listed : waitFor(kind, { items: listed.items });
 }
 
 function idCount(itemIds: string[]): string | null {

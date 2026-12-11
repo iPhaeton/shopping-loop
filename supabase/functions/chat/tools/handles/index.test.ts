@@ -290,12 +290,12 @@ describe('swapText', () => {
   };
 
   it('swaps list, item, person and email handles for their names', () => {
-    expect(swapText('⟦I1⟧ from ⟦L1⟧ for ⟦P1⟧', map())).toEqual({ text: 'mleko 2% from Groceries for Bob', marked: false });
-    expect(swapText('plain words', map())).toEqual({ text: 'plain words', marked: false });
+    expect(swapText('⟦I1⟧ from ⟦L1⟧ for ⟦P1⟧', map())).toEqual({ text: 'mleko 2% from Groceries for Bob' });
+    expect(swapText('plain words', map())).toEqual({ text: 'plain words' });
   });
 
   it('swaps in one pass: a name holding handle-shaped text stays literal', () => {
-    expect(swapText('⟦I2⟧', map())).toEqual({ text: 'buy ⟦I1⟧ now', marked: false });
+    expect(swapText('⟦I2⟧', map())).toEqual({ text: 'buy ⟦I1⟧ now' });
   });
 
   it('refuses an invitation or a page handle as invalid_input, whether or not the map holds it', () => {
@@ -390,6 +390,53 @@ describe('marks', () => {
   });
 });
 
+// Task 56 step 2 (the owner, 2026-12-11): an item takes its list's mark from the list, with no copy.
+describe('an item of a marked list', () => {
+  /** ⟦L1⟧ with ⟦I1⟧ and ⟦I2⟧, and ⟦L2⟧ with ⟦I3⟧. */
+  function shopping() {
+    const map = lists(2);
+    map.item(id(11), 'milk', id(1));
+    map.item(id(12), 'eggs', id(1));
+    map.item(id(13), 'nails', id(2));
+    return map;
+  }
+  const markedIn = (map: HandleMap) => ['⟦I1⟧', '⟦I2⟧', '⟦I3⟧'].map((handle) => map.isMarked(handle));
+
+  it('counts as marked, whether read before its list was or after, and carries no mark of its own', () => {
+    const map = shopping();
+    map.mark('⟦L1⟧');
+    expect(markedIn(map)).toEqual([true, true, false]);
+    expect(map.marked('item', id(11))).toBe(true);
+    const later = map.item(id(14), 'bread', id(1));
+    expect(map.isMarked(later)).toBe(true);
+    expect([map.entry('⟦I1⟧')?.marked, map.entry(later)?.marked]).toEqual([undefined, undefined]);
+    expect(new MarkingStore(map).isMarked('⟦I2⟧')).toBe(true);
+  });
+
+  it("loses it with the list's, unless it is marked itself", () => {
+    const map = shopping();
+    map.mark('⟦L1⟧');
+    map.mark('⟦I2⟧');
+    map.clearConfirmed(['⟦L1⟧']);
+    expect(markedIn(map)).toEqual([false, true, false]);
+  });
+
+  it('keeps it when only the item is confirmed', () => {
+    const map = shopping();
+    map.mark('⟦L1⟧');
+    map.clearConfirmed(['⟦I1⟧']);
+    expect(markedIn(map)).toEqual([true, true, false]);
+  });
+
+  it('never outlives its list: an item read makes its list the newer', () => {
+    const map = shopping();
+    expect(Object.keys(map.toJSON().entries)).toEqual(['⟦I1⟧', '⟦I2⟧', '⟦L1⟧', '⟦I3⟧', '⟦L2⟧']);
+    // A rename, which doesn't name the list, too.
+    map.item(id(11), 'Milk');
+    expect(Object.keys(map.toJSON().entries).slice(-2)).toEqual(['⟦I1⟧', '⟦L1⟧']);
+  });
+});
+
 // Step 7d (the owner, 2026-11-13): a renamed row's handle shows its new name, so a rename mints a
 // former name for the old one.
 describe('former names', () => {
@@ -400,7 +447,7 @@ describe('former names', () => {
     expect([...Object.keys(map.toJSON().entries)].at(-1)).toBe('⟦F2⟧');
     expect(map.entry('⟦F1⟧')).toEqual({ kind: 'former', row: '⟦L1⟧', name: 'Groceries' });
     expect(swapReply('⟦F1⟧ is now called ⟦L1⟧.', map)).toBe('Groceries is now called List 1.');
-    expect(swapText('⟦F1⟧', map)).toEqual({ text: 'Groceries', marked: false });
+    expect(swapText('⟦F1⟧', map)).toEqual({ text: 'Groceries' });
   });
 
   it('is no row: nothing finds it by id, and a confirmed card leaves its mark', () => {
@@ -411,7 +458,7 @@ describe('former names', () => {
     map.clearConfirmed({ title: former, listId: '⟦L1⟧' });
     expect(map.entry(former)?.marked).toBe(true);
     expect(map.entry('⟦L1⟧')?.marked).toBeUndefined();
-    expect(swapText(former, map)).toEqual({ text: 'Groceries', marked: true });
+    expect(swapText(former, map)).toEqual({ text: 'Groceries' });
   });
 
   it('goes through the conversation and back, and refuses one forged with another kind of row or no name', () => {
@@ -561,10 +608,10 @@ describe('the swaps of answers and row texts', () => {
     return handles;
   };
 
-  it('swaps an answer for its text and a row text for its text, in one pass, and says they were marked', () => {
-    expect(swapText('Rename to ⟦T1⟧', map())).toEqual({ text: 'Rename to Milk', marked: true });
-    expect(swapText('⟦A1⟧', map())).toEqual({ text: 'Yes, ⟦I1⟧ is milk.', marked: true });
-    expect(swapText('⟦I1⟧', map())).toEqual({ text: 'mlko', marked: false });
+  it('swaps an answer for its text and a row text for its text, in one pass', () => {
+    expect(swapText('Rename to ⟦T1⟧', map())).toEqual({ text: 'Rename to Milk' });
+    expect(swapText('⟦A1⟧', map())).toEqual({ text: 'Yes, ⟦I1⟧ is milk.' });
+    expect(swapText('⟦I1⟧', map())).toEqual({ text: 'mlko' });
   });
 
   it('refuses an answer or a row text the map no longer holds as look_up_first', () => {
@@ -642,7 +689,7 @@ describe('notes', () => {
     const out = [swap.push('⟦I1⟧: ⟦'), swap.push('M'), swap.push('1⟧.'), swap.flush()];
     expect(out.join('')).toBe('milk: From the deli, not the supermarket.');
     expect(out[0]).toBe('milk: ');
-    expect(swapText('Copy: ⟦M1⟧', map)).toEqual({ text: 'Copy: From the deli, not the supermarket', marked: false });
+    expect(swapText('Copy: ⟦M1⟧', map)).toEqual({ text: 'Copy: From the deli, not the supermarket' });
     expect(swapText('⟦M7⟧', map)).toEqual({ code: 'look_up_first', handle: '⟦M7⟧', letter: 'M' });
   });
 
@@ -655,7 +702,7 @@ describe('notes', () => {
     const again = new MarkingStore(map).note(id(1), 'Marked again') as string;
     map.clearConfirmed({ notes: [{ itemId: '⟦I1⟧', note: again }] });
     expect(map.entry(again)?.marked).toBe(true);
-    expect(swapText(again, map)).toEqual({ text: 'Marked again', marked: true });
+    expect(swapText(again, map)).toEqual({ text: 'Marked again' });
   });
 
   it('counts its text against the byte cap, so a long note drops the oldest entries', () => {

@@ -113,7 +113,7 @@ describe('its input', () => {
   it('keeps the model’s handles as written', () => {
     const resolution = resolve({ id: 'c1', name: 'ask_quarantined_model', input: { question: 'Is ⟦I1⟧ flour?', rows: ['⟦I1⟧'] } }, handles);
     expect(resolution).toEqual(
-      expect.objectContaining({ ok: true, input: { question: 'Is ⟦I1⟧ flour?', rows: ['⟦I1⟧'] }, markedText: false })
+      expect.objectContaining({ ok: true, input: { question: 'Is ⟦I1⟧ flour?', rows: ['⟦I1⟧'] } })
     );
   });
 
@@ -470,8 +470,15 @@ describe('notes', () => {
     ]);
     expect(db.itemsByIds).toHaveBeenCalledTimes(1);
     expect(db.itemsByIds).toHaveBeenCalledWith(DB, [id(2), id(3)]);
-    expect(marked('⟦M1⟧')).toBe(true);
     expect(QUARANTINED_PROMPT).toContain('"kind" is list, item, note, person or email');
+  });
+
+  // The owner, 2026-12-11 (task 56 step 2): a planted note got its own item ticked with no card.
+  it('marks a note it showed and its item, and no note or item it did not', async () => {
+    notes[id(3)] = 'Changed since';
+    await ask(['⟦M1⟧', '⟦M2⟧'], 'Which notes say the item is bought?');
+    expect(['⟦M1⟧', '⟦I1⟧'].map(marked)).toEqual([true, true]);
+    expect(['⟦M2⟧', '⟦I2⟧', '⟦I3⟧'].map(marked)).toEqual([false, false, false]);
   });
 
   // Task 52: a note's handle never changes its text. Before, the handle took the fresh text, and a model

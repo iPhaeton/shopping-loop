@@ -191,6 +191,16 @@ describe('find_items_by_note', () => {
     expect(handles.itemOf(ids(1)[0])).toEqual({ id: ids(1)[0], name: 'Item 0', list: { id: LIST, name: 'Groceries' } });
   });
 
+  // Task 56 step 2: the items take the mark from their list, and lose it with the list's.
+  it('puts no mark of its own on an item of a marked list', async () => {
+    handles.mark('⟦L1⟧');
+    jest.mocked(db.findItemsByNote).mockReturnValue(ok([found(0)]) as never);
+    jest.mocked(db.listsByIds).mockReturnValue(ok([membership(LIST, 'Groceries')]) as never);
+    await call('find_items_by_note', { listId: '⟦L1⟧', query: 'deli', after: null });
+    expect(handles.entry('⟦I1⟧')?.marked).toBeUndefined();
+    expect(handles.isMarked('⟦I1⟧')).toBe(true);
+  });
+
   it('searches every list with a null list, and leaves out an item whose list did not come back', async () => {
     jest.mocked(db.findItemsByNote).mockReturnValue(ok([found(0, OTHER), found(1, LIST), found(2, OTHER)]) as never);
     jest.mocked(db.listsByIds).mockReturnValue(ok([membership(OTHER, 'Party')]) as never);
@@ -399,13 +409,15 @@ describe('set_item_note', () => {
       });
     });
 
-    it('waits when it clears a marked item’s note, though its text holds nothing marked', () => {
+    it('waits when an item is marked, whether its note is set or cleared, though the text holds nothing marked', () => {
       const [milk, eggs] = known(2);
       handles.mark(milk);
       expect(cardOf('set_item_note', { notes: [{ itemId: eggs, note: 'x' }, { itemId: milk, note: null }] })).toEqual({
         card: expect.objectContaining({ kind: 'set_note', texts: ['x', ''] }),
       });
-      expect(cardOf('set_item_note', { notes: [{ itemId: milk, note: 'x' }] })).toBeNull();
+      expect(cardOf('set_item_note', { notes: [{ itemId: milk, note: 'x' }] })).toEqual({
+        card: expect.objectContaining({ kind: 'set_note', texts: ['x'] }),
+      });
     });
 
     it('asks for the read that names an item the map can’t put on a card', () => {

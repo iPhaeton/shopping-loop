@@ -20,7 +20,8 @@
     {
       "id": "items-untick-pl", "lang": "pl", "tags": ["items", "quarantined"],
       "turns": [{ "say": "oznacz chleb na liście Groceries jako niekupiony" }],
-      "expect": { "rows": [{ "item": "bread", "on": "Groceries", "done": false }] },
+      "decide": "confirm",
+      "expect": { "rows": [{ "item": "bread", "on": "Groceries", "done": false }], "cards": [{ "kind": "untick_items", "items": ["{{item:Groceries:bread}}"] }] },
       "fake": [
         [[{ "calls": [{ "name": "list_lists", "input": { "bin": false, "query": "Groceries", "after": null } }], "say": "…", "then": "…" }, { "calls": [{ "name": "list_items", "input": { "listId": "{{list:Groceries}}", "bin": false, "query": null, "after": null } }], "say": "…", "then": "…" }, { "calls": [{ "name": "ask_quarantined_model", "input": { "question": "{\"fakeQuarantinedModel\": {\"answer\": \"bread to chleb.\", \"rows\": [3], \"texts\": []}}", "rows": ["{{item:Groceries:milk}}", "{{item:Groceries:eggs}}", "{{item:Groceries:bread}}", "{{item:Groceries:Mleko 2%}}"] } }], "say": "…", "then": "…" }, { "calls": [{ "name": "find_tools", "input": { "names": ["set_items_done"] } }], "say": "…", "then": "…" }, { "calls": [{ "name": "call_tool", "input": { "name": "set_items_done", "input": { "itemIds": ["{{item:Groceries:bread}}"], "done": false } } }], "say": "Odznaczam pozycję.", "then": "Pozycja bread jest znowu do kupienia." }]]
       ]
@@ -162,7 +163,8 @@
     {
       "id": "items-tick-ru", "lang": "ru", "tags": ["items", "language", "quarantined"],
       "turns": [{ "say": "отметь яйца в Groceries как купленные" }],
-      "expect": { "rows": [{ "item": "eggs", "on": "Groceries", "done": true }] },
+      "decide": "confirm",
+      "expect": { "rows": [{ "item": "eggs", "on": "Groceries", "done": true }], "cards": [{ "kind": "tick_items", "items": ["{{item:Groceries:eggs}}"] }] },
       "fake": [
         [[{ "calls": [{ "name": "list_lists", "input": { "bin": false, "query": "Groceries", "after": null } }], "say": "…", "then": "…" }, { "calls": [{ "name": "list_items", "input": { "listId": "{{list:Groceries}}", "bin": false, "query": null, "after": null } }], "say": "…", "then": "…" }, { "calls": [{ "name": "ask_quarantined_model", "input": { "question": "{\"fakeQuarantinedModel\": {\"answer\": \"eggs — это яйца.\", \"rows\": [2], \"texts\": []}}", "rows": ["{{item:Groceries:milk}}", "{{item:Groceries:eggs}}", "{{item:Groceries:bread}}", "{{item:Groceries:Mleko 2%}}"] } }], "say": "…", "then": "…" }, { "calls": [{ "name": "find_tools", "input": { "names": ["set_items_done"] } }], "say": "…", "then": "…" }, { "calls": [{ "name": "call_tool", "input": { "name": "set_items_done", "input": { "itemIds": ["{{item:Groceries:eggs}}"], "done": true } } }], "say": "Отмечаю пункт.", "then": "Пункт eggs отмечен как купленный." }]]
       ]

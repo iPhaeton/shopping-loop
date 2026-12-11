@@ -10,11 +10,10 @@ export type Ran = { result: ToolResult; wrote: boolean; action?: DeviceAction };
 /**
  * A call after `resolve`: its input with every handle turned into a real id or a name, ready for its
  * card and its run; or why it cannot run, as the result the model reads. `invalid` marks a call the
- * model got wrong — no such tool, or an input refused — which its `status` event says. `markedText`
- * (step 7b) says whether a text argument held a marked handle, which can make its card wait.
+ * model got wrong — no such tool, or an input refused — which its `status` event says.
  */
 export type Resolution =
-  | { ok: true; call: ToolCall; input: unknown; markedText: boolean }
+  | { ok: true; call: ToolCall; input: unknown }
   | { ok: false; call: ToolCall; content: unknown; isError: boolean; invalid: boolean };
 
 export type Resolved = Extract<Resolution, { ok: true }>;

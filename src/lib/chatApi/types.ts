@@ -37,7 +37,7 @@ export type ChatRequest = {
 
 /**
  * Step 6's six, step 7b's eight (which wait only when a mark says so), step 7c's choose card, and task
- * 49 step 4's `set_note`, which also waits only on a mark.
+ * 49 step 4's `set_note` and task 56 step 2's five, which also wait only on a mark.
  */
 export type ChatCardKind =
   | 'invite'
@@ -55,6 +55,11 @@ export type ChatCardKind =
   | 'rename_list'
   | 'create_list'
   | 'set_note'
+  | 'tick_items'
+  | 'untick_items'
+  | 'restore_items'
+  | 'restore_list'
+  | 'decline'
   | 'choose';
 
 export type ChatNamed = { id: string; name: string };

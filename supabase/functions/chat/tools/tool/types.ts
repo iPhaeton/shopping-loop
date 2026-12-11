@@ -1,5 +1,5 @@
 import type { ToolSpec } from '../../adapters/types.ts';
-import type { Marks, Waiting } from '../cards/types.ts';
+import type { Waiting } from '../cards/types.ts';
 import type { Db } from '../db/types.ts';
 import type { HandleStore, Letter } from '../handles/types.ts';
 import type { JsonSchema } from '../schema/types.ts';
@@ -39,10 +39,15 @@ export type Tool<Input = never> = {
   lookUp?: Partial<Record<Letter, string>>;
   /**
    * Set on the calls that can wait for the user's tap (`cards/index.ts`): the card for this input,
-   * named from the map; `null` when this input runs at once. `marks.text` says whether a text argument
-   * held a marked handle (step 7b, design point 8).
+   * named from the map; `null` when this input runs at once. `marked` says whether any handle in the
+   * model's input is (task 56 step 2): every call that changes the user's data waits then.
    */
-  card?: (input: Input, handles: HandleStore, marks: Marks) => Waiting | null;
+  card?: (input: Input, handles: HandleStore, marked: boolean) => Waiting | null;
+  /**
+   * Set on the two reads of a list's items, `list_items` and `find_items_by_note` (task 56 step 2): a
+   * mark on the list their `listId` names does not spread to what they return (`runTool`).
+   */
+  listKeepsMark?: true;
   /** `raw` is the model's own input, handles and all: `add_items` echoes its titles. */
   run: (input: Input, context: ToolContext, raw: unknown) => Promise<ToolOutput>;
 };

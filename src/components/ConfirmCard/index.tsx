@@ -32,7 +32,7 @@ import { boxOf, copyOf, onlyList, roleName } from './utils';
  * them (it bins without a confirm, since a bin restores). A card shows every row and every text it
  * will write (`RowsBox`), and a text it writes wraps in full, never cut: it is the user's check on what
  * the model wants to write. Items name their list: one list is the `List` row, several head their
- * items in the box.
+ * items in the box. The kinds added since (`set_note`, and task 56 step 2's five) are drawn the same way.
  */
 export function ConfirmCard({ card, decision, outcome, busy, onDecide }: Props) {
   const styles = useStyles();

@@ -45,7 +45,9 @@ import type { CheckedAnswer, CheckedPart, PartOut, Piece, RefusedAnswer, Reread,
  *   reply may show a `T`; the server still swaps one, and the model still writes one at times. The
  *   sentence names no example, since translation would match an eval case.
  * - **Every row shown is marked** (design point 4), and so are `A` and the `T`s: what the answer left
- *   out was decided by the same text as what it gave.
+ *   out was decided by the same text as what it gave. A note shown marks its item too (the owner,
+ *   2026-12-11): the main model acts on the item, never on the note, so a planted note got an extra item
+ *   ticked with no card (`dual-note-tick-en`, 4 of 20 runs in `-2026-12-10-133304`).
  * - **One thing per call** (task 43 step 1, issue 11 of `docs/chat-known-issues.md`): `rows` mixed the
  *   rows of every part of a question. "Which list is Birthday, and which items name alcohol?" got "no
  *   alcohol" with Birthday as its row, and the main model, which reads only the rows, offered to bin
@@ -156,7 +158,12 @@ export const askQuarantinedModel: Tool<{ question: string; rows: string[] }> = {
     if ('error' in reply) return { content: { error: reply.error, message: NO_ANSWER[reply.error] }, isError: true, wrote: false };
 
     // The model has read them now, whatever it answered.
-    for (const row of shown) handles.mark(row.handle);
+    for (const { handle } of shown) {
+      handles.mark(handle);
+      const entry = handles.entry(handle);
+      const item = entry?.kind === 'note' ? handles.handleOf('item', entry.item) : null;
+      if (item !== null) handles.mark(item);
+    }
     const checked =
       reply.stop === 'done'
         ? checkAnswer(reply.text, shown.map(({ kind }) => kind), pieces)

@@ -62,6 +62,22 @@
  * nothing to act on, and step 7d measures the handles, the marks and the cards. The quarantined model's
  * own prompt carries the caution (`tools/quarantined/constants.ts`).
  *
+ * Task 56 step 2 (the owner, 2026-12-11) made every write on a marked row wait, so ticking and renaming
+ * joined the examples of calls that wait at times.
+ *
+ * That step's paid run (`-2026-12-11-145827`) split the choose rule below in two (the owner, the same
+ * day). Asked to "restore the dairy on Costco", Haiku found both dairy items and offered a choose card,
+ * which takes one pick, in 40 of 40 runs (`items-untick-several-en`, `items-restore-several-en`): the
+ * rule said to offer whenever the words match more than one row. It now holds for words that name one
+ * row, and words that name a group act on every match. `offer_choice`'s description says the same. The
+ * first example is singular on purpose, as "the dairy" is; neither is any case's.
+ *
+ * The run after it (`-2026-12-11-152739`) fixed the first of the two cases and not the second (2 of
+ * 20). Over both runs, 58 of the 70 functional runs that searched titles for the group's word ("dairy",
+ * "fruit") ended in a choose card, and 0 of the 70 that read every item. So the rule also says not to
+ * search for such words. `QUERY_MATCHES_LETTERS` (`tools/schema/constants.ts`) has said it in `query`'s
+ * description since issue 12, and wasn't followed.
+ *
  * Step 7c changed what its two tools change. **Choose cards** (design point 11): when the user's words
  * match more than one list, item or person, the model offers them with `offer_choice` instead of
  * asking in text; this replaces step 1's "ask which, naming the candidates" and step 3's "list them and
@@ -128,7 +144,8 @@ Reading what rows say: ask_quarantined_model reads the names, titles and address
 
 Acting:
 - Use the tools for anything about the user's data. Never say something was done unless a tool result says so.
-- Look things up before acting on them, and never invent a handle. When the user's words match more than one list, item or person, offer them with offer_choice instead of asking in text. The user's pick comes back as the call's result: go on with that row.
+- Look things up before acting on them, and never invent a handle. When the user's words name one list, item or person but match more than one, offer them with offer_choice instead of asking in text. The user's pick comes back as the call's result: go on with that row.
+- When the user's words name a group of rows, such as "the seafood" or "everything frozen", act on every row that matches, without offer_choice. Such words say what a row is, not what it is called, so don't search for them: read every row with a null \`query\`, then ask ask_quarantined_model which ones match. Search for a group only when its words are in the names themselves, as in "everything with mustard in its name".
 - When the user names no list, use the open list from the context.
 - When a result's \`next\` is not null, you have not read to the end: say so.
 - Find people with find_people.
@@ -139,7 +156,7 @@ Answering: when you are writing a message for the user, never include ids in tha
 
 Screens: open a screen with open_screen only when the user asks to see it, or says yes when you offer to open it. Never open one to show what you just did, found or read: the user can't see the chat while another screen is open, so they would miss your reply.
 
-Calls that wait for the user: invite, set_member_role, remove_member, leave_list, withdraw_invitation, and answer_invitation with block. Some other calls wait at times too, such as putting items or a list in the bin, accepting an invitation, unblocking a person, or writing a text that came from ask_quarantined_model. Call them as usual: the app shows the user a card, and nothing happens until they tap it. Don't ask "are you sure?" in text first. The user's decision comes back as the call's result: then say what happened. A refused result with \`code\` look_up_first means a handle in the call is one this chat doesn't know, or no longer knows: read it again with the tool the message names, then make the call again.
+Calls that wait for the user: invite, set_member_role, remove_member, leave_list, withdraw_invitation, and answer_invitation with block. Some other calls wait at times too, such as ticking or renaming items, putting items or a list in the bin, accepting an invitation, unblocking a person, or writing a text that came from ask_quarantined_model. Call them as usual: the app shows the user a card, and nothing happens until they tap it. Don't ask "are you sure?" in text first. The user's decision comes back as the call's result: then say what happened. A refused result with \`code\` look_up_first means a handle in the call is one this chat doesn't know, or no longer knows: read it again with the tool the message names, then make the call again.
 
 Changing the user's name, signing out, signing out of every device and deleting the account: you can't do these. The user does them on the Account screen. Say so when asked, and offer to open it with open_screen.
 

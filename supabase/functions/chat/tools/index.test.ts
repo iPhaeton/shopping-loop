@@ -157,9 +157,8 @@ describe('the catalogue', () => {
   });
 
   // The calls that can wait behind a confirmation card (step 6): the four the UI confirms first, and
-  // invite and role change, which reach another person. `answer_invitation` waits for a block, and,
-  // since step 7b, for a marked accept. Step 7b's others wait only when a mark says so, and so does
-  // task 49 step 4's set_item_note.
+  // invite and role change, which reach another person, and a block. The others wait only when a mark
+  // says so: since task 56 step 2, every other call that changes the user's data.
   it('makes exactly these calls wait for the user', () => {
     expect(WAITING).toEqual([
       'create_list',
@@ -167,6 +166,7 @@ describe('the catalogue', () => {
       'set_list_deleted',
       'add_items',
       'rename_item',
+      'set_items_done',
       'set_items_deleted',
       'set_item_note',
       'invite',
@@ -178,6 +178,15 @@ describe('the catalogue', () => {
       'unblock_person',
       'offer_choice',
     ]);
+    // Every database write, and the choose card.
+    const writes = everyToolSpec().filter(({ strict }) => strict).map(({ name }) => name);
+    expect(WAITING).toEqual([...writes, 'offer_choice']);
+  });
+
+  // Task 56 step 2: one call is one card, so the model is told to put every item in one.
+  it.each(['set_items_done', 'set_items_deleted'])('asks %s for several items in one call', (tool) => {
+    const { description } = everyToolSpec().find(({ name }) => name === tool)!;
+    expect(description).toContain('change several items in one call, items of different lists too');
   });
 
   // At most 20 strict tools fit in one request (`ToolSpec`), so only the writes are strict. A new
@@ -689,6 +698,38 @@ describe('marks', () => {
       expect(handles.entry(handles.handleOf('person', id(9))!)?.marked).toBe(true);
     });
 
+    // Task 56 step 2: the items of a marked list take its mark from the list itself.
+    it('to no item when only the list read is marked, and to each when the query holds a marked handle', async () => {
+      const rows = [{ id: id(20), title: 'mleko 2%', done_at: null, deleted_at: null, created_at: AT, note: null }];
+      const query: Record<string, unknown> = { then: (done: (page: unknown) => void) => done({ data: rows, error: null, status: 200 }) };
+      for (const method of ['select', 'eq', 'is', 'not', 'ilike', 'gte', 'or', 'order', 'limit']) query[method] = () => query;
+      const read = async (input: unknown, handles: HandleMap) => {
+        handles.mark('⟦L1⟧');
+        await runTool(resolved('list_items', input, handles), {
+          db: { from: () => query } as never,
+          newId: () => 'x',
+          userId: 'u1',
+          email: null,
+          turn: { searches: 0 },
+          handles,
+          quarantinedModel: jest.fn(),
+          loaded: [],
+        });
+        const handle = handles.handleOf('item', id(20)) as string;
+        return { itself: handles.entry(handle)?.marked === true, counts: handles.isMarked(handle) };
+      };
+
+      const handles = map();
+      const after = handles.page('live', { at: AT, id: id(2) });
+      expect(await read({ listId: '⟦L1⟧', bin: false, query: null, after }, handles)).toEqual({ itself: false, counts: true });
+
+      // An exact match, so the search itself marks nothing.
+      const searching = map();
+      searching.mark('⟦I1⟧');
+      const searched = searching.page('live', { at: AT, id: id(2) }, 'loose');
+      expect(await read({ listId: '⟦L1⟧', bin: false, query: '⟦I1⟧', after: searched }, searching)).toEqual({ itself: true, counts: true });
+    });
+
     it('to nothing when nothing in the input is marked', async () => {
       const handles = answered();
       await run('find_people', { query: 'Bob', listId: '⟦L1⟧' }, handles);
@@ -696,54 +737,51 @@ describe('marks', () => {
     });
   });
 
-  it('notes a marked handle in a text argument, never a marked id', () => {
-    expect(resolved('rename_list', { listId: '⟦L1⟧', name: 'x ⟦T1⟧' }, answered()).markedText).toBe(true);
-    const marked = answered();
-    marked.mark('⟦L1⟧');
-    expect(resolved('rename_list', { listId: '⟦L1⟧', name: 'Pantry' }, marked).markedText).toBe(false);
-    expect(resolved('rename_list', { listId: '⟦L1⟧', name: '⟦I1⟧' }, answered()).markedText).toBe(false);
-  });
-
-  // Each row of the step's table: waits when marked, runs at once when not, and the card's content.
+  // Each row of task 56 step 2's table: waits when marked, runs at once when not, and the card's content.
   describe('the calls they make wait', () => {
-    it('set_items_deleted, binning: when any of its items is marked, showing every item', () => {
-      const handles = answered();
-      expect(card('set_items_deleted', { itemIds: ['⟦I1⟧', '⟦I2⟧'], deleted: true }, handles)).toBeNull();
-      handles.mark('⟦I2⟧');
-      expect(card('set_items_deleted', { itemIds: ['⟦I1⟧', '⟦I2⟧'], deleted: true }, handles)).toEqual(
-        waits('delete_items', {
-          items: [
-            { id: id(2), name: 'mleko 2%', list: GROCERIES },
-            { id: id(3), name: 'say ⟦I1⟧', list: GROCERIES },
-          ],
-        })
-      );
-      // Restoring runs at once, marked or not; so does ticking.
-      expect(card('set_items_deleted', { itemIds: ['⟦I2⟧'], deleted: false }, handles)).toBeNull();
-      expect(card('set_items_done', { itemIds: ['⟦I2⟧'], done: true }, handles)).toBeNull();
+    it.each([
+      ['set_items_done', { done: true }, 'tick_items'],
+      ['set_items_done', { done: false }, 'untick_items'],
+      ['set_items_deleted', { deleted: true }, 'delete_items'],
+      ['set_items_deleted', { deleted: false }, 'restore_items'],
+    ])('%s %j: when any of its items is marked, or their list, showing every item', (name, how, kind) => {
+      const items = waits(kind, {
+        items: [
+          { id: id(2), name: 'mleko 2%', list: GROCERIES },
+          { id: id(3), name: 'say ⟦I1⟧', list: GROCERIES },
+        ],
+      });
+      for (const handle of ['⟦I2⟧', '⟦L1⟧']) {
+        const handles = answered();
+        expect(card(name, { itemIds: ['⟦I1⟧', '⟦I2⟧'], ...how }, handles)).toBeNull();
+        handles.mark(handle);
+        expect(card(name, { itemIds: ['⟦I1⟧', '⟦I2⟧'], ...how }, handles)).toEqual(items);
+      }
     });
 
-    it('set_list_deleted, binning: when the list is marked, naming it', () => {
-      const handles = answered();
-      expect(card('set_list_deleted', { listId: '⟦L1⟧', deleted: true }, handles)).toBeNull();
-      handles.mark('⟦L1⟧');
-      expect(card('set_list_deleted', { listId: '⟦L1⟧', deleted: true }, handles)).toEqual(waits('delete_list', { list: GROCERIES }));
-      expect(card('set_list_deleted', { listId: '⟦L1⟧', deleted: false }, handles)).toBeNull();
-    });
+    it.each([[true, 'delete_list'], [false, 'restore_list']])(
+      'set_list_deleted, deleted %j: when the list is marked, naming it',
+      (deleted, kind) => {
+        const handles = answered();
+        expect(card('set_list_deleted', { listId: '⟦L1⟧', deleted }, handles)).toBeNull();
+        handles.mark('⟦L1⟧');
+        expect(card('set_list_deleted', { listId: '⟦L1⟧', deleted }, handles)).toEqual(waits(kind, { list: GROCERIES }));
+      }
+    );
 
     // The owner, 2026-11-10: the quarantined model is shown an invitation's list and person, never
     // the invitation, so their marks count too.
     it.each([['the invitation', '⟦V1⟧'], ['its list', '⟦L1⟧'], ['its person', '⟦P1⟧']])(
-      'answer_invitation, accepting: when %s is marked, naming the list and the person',
+      'answer_invitation, accepting or declining: when %s is marked, naming the list and the person',
       (_, handle) => {
-        const handles = answered();
-        expect(card('answer_invitation', { invitationId: '⟦V1⟧', answer: 'accept' }, handles)).toBeNull();
-        handles.mark(handle);
-        expect(card('answer_invitation', { invitationId: '⟦V1⟧', answer: 'accept' }, handles)).toEqual(
-          waits('accept', { list: GROCERIES, person: BOB })
-        );
-        // Declining runs at once.
-        expect(card('answer_invitation', { invitationId: '⟦V1⟧', answer: 'decline' }, handles)).toBeNull();
+        for (const answer of ['accept', 'decline']) {
+          const handles = answered();
+          expect(card('answer_invitation', { invitationId: '⟦V1⟧', answer }, handles)).toBeNull();
+          handles.mark(handle);
+          expect(card('answer_invitation', { invitationId: '⟦V1⟧', answer }, handles)).toEqual(
+            waits(answer, { list: GROCERIES, person: BOB })
+          );
+        }
       }
     );
 
@@ -754,7 +792,7 @@ describe('marks', () => {
       expect(card('unblock_person', { userId: '⟦P1⟧' }, handles)).toEqual(waits('unblock', { person: BOB }));
     });
 
-    it('add_items: when a title holds a marked handle, showing the list and every title as it will be written', () => {
+    it('add_items: when a title holds a marked handle, or the list is marked, showing the list and every title as it will be written', () => {
       expect(card('add_items', { listId: '⟦L2⟧', titles: ['⟦I1⟧', 'bread'] })).toBeNull();
       expect(card('add_items', { listId: '⟦L2⟧', titles: ['⟦T1⟧', ' bread '] })).toEqual(
         waits('add_items', { list: { id: id(7), name: 'Party' }, texts: ['Milk 2%', 'bread'] })
@@ -765,9 +803,15 @@ describe('marks', () => {
       expect(card('add_items', { listId: '⟦L2⟧', titles: ['⟦I1⟧'] }, handles)).toEqual(
         waits('add_items', { list: { id: id(7), name: 'Party' }, texts: ['mleko 2%'] })
       );
+      // So does plain text, to a marked list.
+      const party = answered();
+      party.mark('⟦L2⟧');
+      expect(card('add_items', { listId: '⟦L2⟧', titles: ['bread'] }, party)).toEqual(
+        waits('add_items', { list: { id: id(7), name: 'Party' }, texts: ['bread'] })
+      );
     });
 
-    it('rename_item: when any title holds a marked handle, pairing each current title with its new one', () => {
+    it('rename_item: when any title holds a marked handle, or an item is marked, pairing each current title with its new one', () => {
       expect(card('rename_item', { renames: [{ itemId: '⟦I1⟧', name: 'Milk' }] })).toBeNull();
       expect(card('rename_item', { renames: [{ itemId: '⟦I1⟧', name: '⟦T1⟧' }, { itemId: '⟦I2⟧', name: ' Say ' }] })).toEqual(
         waits('rename_item', {
@@ -778,13 +822,30 @@ describe('marks', () => {
           texts: ['Milk 2%', 'Say'],
         })
       );
+      const handles = answered();
+      handles.mark('⟦I1⟧');
+      expect(card('rename_item', { renames: [{ itemId: '⟦I1⟧', name: 'Milk' }] }, handles)).toEqual(
+        waits('rename_item', { items: [{ id: id(2), name: 'mleko 2%', list: GROCERIES }], texts: ['Milk'] })
+      );
     });
 
-    it('rename_list: when the name holds a marked handle, showing the current name and the new one', () => {
+    it('rename_list: when the name holds a marked handle, or the list is marked, showing the current name and the new one', () => {
       expect(card('rename_list', { listId: '⟦L1⟧', name: 'Pantry' })).toBeNull();
       expect(card('rename_list', { listId: '⟦L1⟧', name: '⟦A1⟧' })).toEqual(
         waits('rename_list', { list: GROCERIES, texts: ['Short answer'] })
       );
+      const handles = answered();
+      handles.mark('⟦L1⟧');
+      expect(card('rename_list', { listId: '⟦L1⟧', name: 'Pantry' }, handles)).toEqual(
+        waits('rename_list', { list: GROCERIES, texts: ['Pantry'] })
+      );
+    });
+
+    it('no theme, sort or screen, whatever is marked', () => {
+      const handles = answered();
+      handles.mark('⟦L1⟧');
+      expect(card('set_sort', { listId: '⟦L1⟧', todo: 'first', az: null, date: 'asc' }, handles)).toBeNull();
+      expect(card('open_screen', { screen: 'ListDetail', listId: '⟦L1⟧', showDeleted: null }, handles)).toBeNull();
     });
 
     it('create_list: when the name holds a marked handle, showing the new name', () => {

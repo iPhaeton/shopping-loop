@@ -64,7 +64,7 @@ function tools(writes = false) {
 }
 
 /** Every call through as the model wrote it: the loop's own tests need no handles. */
-const passThrough: Resolve = (call) => ({ ok: true, call, input: call.input, markedText: false });
+const passThrough: Resolve = (call) => ({ ok: true, call, input: call.input });
 
 /** Every call as the model named it: the loop's own tests call every tool directly (task 53's tests use `unwrap`). */
 const direct: Unwrap = (call) => ({ ok: true, call });
@@ -1189,10 +1189,102 @@ describe('marks', () => {
     expect(markOf(second.done?.conversation, '⟦I3⟧')).toBe(true);
   });
 
-  it('leave a write of plain text to run at once', async () => {
-    const { first, db } = await paused(at('c1', 'rename_item', { renames: [{ itemId: '⟦I1⟧', name: 'Flour' }] }));
-    expect(first.events.some((event) => event.type === 'confirm')).toBe(false);
-    expect(db.rpc).toHaveBeenCalledWith('rename_item', { p_item_id: item(1), p_title: 'Flour' });
+  // Task 56 step 2: a marked item waits whatever is done to it, plain words included.
+  it('make a rename of a marked item to plain words wait, and leave one of an unmarked item to run at once', async () => {
+    const marked = await paused(at('c1', 'rename_item', { renames: [{ itemId: '⟦I1⟧', name: 'Flour' }] }));
+    expect(marked.first.events.some((event) => event.type === 'confirm')).toBe(true);
+    expect(marked.db.rpc).not.toHaveBeenCalled();
+
+    const plain = await paused(at('c1', 'rename_item', { renames: [{ itemId: '⟦I3⟧', name: 'Bread' }] }));
+    expect(plain.first.events.some((event) => event.type === 'confirm')).toBe(false);
+    expect(plain.db.rpc).toHaveBeenCalledWith('rename_item', { p_item_id: item(3), p_title: 'Bread' });
+  });
+
+  it('make ticking several items one card when one is marked: cancelled, none is ticked; confirmed, all are', async () => {
+    const tick = at('c1', 'set_items_done', { itemIds: ['⟦I3⟧', '⟦I1⟧'], done: true });
+    const decide = async (decision: 'confirm' | 'cancel') => {
+      const { adapter, db, first } = await paused(tick);
+      const confirm = first.events.find((event) => event.type === 'confirm');
+      expect(confirm).toEqual({
+        type: 'confirm',
+        data: {
+          calls: [
+            expect.objectContaining({
+              kind: 'tick_items',
+              items: [
+                { id: item(3), name: 'chleb', list: GROCERIES },
+                { id: item(1), name: 'mąka', list: GROCERIES },
+              ],
+            }),
+          ],
+        },
+      });
+      expect(db.rpc).not.toHaveBeenCalled();
+      await turn({ adapter, resolve: db.resolve, runTool: db.runTool, cardFor, conversation: first.done!.conversation, decisions: { c1: decision } });
+      return db.rpc.mock.calls;
+    };
+    expect(await decide('cancel')).toEqual([]);
+    expect(await decide('confirm')).toEqual([
+      ['set_item_done', { p_item_id: item(3), p_done: true }],
+      ['set_item_done', { p_item_id: item(1), p_done: true }],
+    ]);
+  });
+});
+
+// Task 56 step 2 (the owner, 2026-12-11): an item counts as marked while its list is, and a confirmed card
+// on items clears their list's mark, so a list found by part of its name asks once.
+describe('a marked list', () => {
+  const LIST = '0b6f6d3e-6a43-4a8c-9a59-1f1f6f1f6f1f';
+  const item = (n: number) => `7c1d2e3f-4a5b-4c6d-8e7f-${String(n).padStart(12, '0')}`;
+  /** ⟦L1⟧, marked, with ⟦I1⟧ and ⟦I2⟧ read on it, and ⟦I3⟧, which is marked itself. */
+  const HANDLES = () => {
+    const map = new HandleMap();
+    map.handle('list', LIST, 'Birthday party');
+    for (const n of [1, 2, 3]) map.item(item(n), `Item ${n}`, LIST);
+    map.mark('⟦L1⟧');
+    map.mark('⟦I3⟧');
+    return { handles: map.toJSON(), answers: [] };
+  };
+  const tick = (id: string, ...itemIds: string[]): ToolCall => ({ id, name: 'set_items_done', input: { itemIds, done: true } });
+  const waitsOn = (events: ChatEvent[]) =>
+    events.flatMap((event) => (event.type === 'confirm' ? event.data.calls.map(({ id }) => id) : []));
+  const ticked = (rpc: jest.Mock) => rpc.mock.calls.map(([, args]) => (args as { p_item_id: string }).p_item_id);
+
+  function database() {
+    const rpc = jest.fn(async (_fn: string, _args?: object) => ({ data: null, error: null, status: 204 }));
+    return { ...registryOver({ rpc, from: jest.fn() }), rpc };
+  }
+
+  /** Pauses on a tick of ⟦I1⟧, answers its card, and lets the model make `after`'s calls. */
+  async function ticking(decision: 'confirm' | 'cancel', after: ToolCall[][]) {
+    const { adapter } = scripted([
+      { stop: 'tools', calls: [tick('c1', '⟦I1⟧')] },
+      ...after.map((calls) => ({ stop: 'tools' as const, calls })),
+      { stop: 'done' },
+    ]);
+    const db = database();
+    const first = await turn({ adapter, ...db, cardFor, conversation: conversationOf({ transcript: [], ...HANDLES() }) });
+    expect(waitsOn(first.events)).toEqual(['c1']);
+    const second = await turn({ adapter, ...db, cardFor, conversation: first.done!.conversation, decisions: { c1: decision } });
+    return { db, second };
+  }
+
+  it('makes the first tick wait; once confirmed, a tick on its other items runs at once', async () => {
+    const { db, second } = await ticking('confirm', [[tick('c2', '⟦I2⟧')]]);
+    expect(waitsOn(second.events)).toEqual([]);
+    expect(ticked(db.rpc)).toEqual([item(1), item(2)]);
+  });
+
+  it('leaves an item marked itself waiting after its list is cleared', async () => {
+    const { db, second } = await ticking('confirm', [[tick('c2', '⟦I3⟧')]]);
+    expect(waitsOn(second.events)).toEqual(['c2']);
+    expect(ticked(db.rpc)).toEqual([item(1)]);
+  });
+
+  it('stays marked when the card is cancelled', async () => {
+    const { db, second } = await ticking('cancel', [[tick('c2', '⟦I2⟧')]]);
+    expect(waitsOn(second.events)).toEqual(['c2']);
+    expect(db.rpc).not.toHaveBeenCalled();
   });
 });
 

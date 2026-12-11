@@ -350,7 +350,8 @@ describe('answer_invitation', () => {
   });
 });
 
-// Task 36 step 6: only a block waits, as the Notifications screen confirms only a block.
+// Task 36 step 6: only a block always waits, as the Notifications screen confirms only a block. An
+// accept and a decline wait on a mark (`tools/index.test.ts`).
 describe("answer_invitation's card", () => {
   const at = (answer: string) => {
     const resolution = resolve({ id: 'call_1', name: 'answer_invitation', input: { invitationId: invited(), answer } }, handles);
@@ -361,7 +362,7 @@ describe("answer_invitation's card", () => {
     expect(at('block')).toEqual({ card: { kind: 'block', list: null, person: { id: ACTOR, name: 'Bob' }, role: null, items: null, texts: null, question: null, rows: null } });
   });
 
-  it('an accept or a decline runs at once', () => {
+  it('an accept or a decline runs at once when nothing is marked', () => {
     expect(at('accept')).toBeNull();
     expect(at('decline')).toBeNull();
   });

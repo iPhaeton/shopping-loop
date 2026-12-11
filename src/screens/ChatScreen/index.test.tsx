@@ -705,13 +705,20 @@ describe('confirmation cards', () => {
       ['rename_item', { list: null, person: null, items: [onGroceries('kefirr', 1)], texts: ['Kefir'] }, 'Rename an item', ['Groceries', 'kefirr', 'Kefir'], 'Rename the item', 'Keep the current name', 'Rename'],
       ['rename_list', { list: { id: 'l3', name: 'Zakupy' }, person: null, texts: ['Shopping'] }, 'Rename a list', ['Zakupy', 'New name', 'Shopping'], 'Rename Zakupy to Shopping', 'Keep the name Zakupy', 'Rename'],
       ['create_list', { list: null, person: null, texts: ['Mushroom risotto'] }, 'Create a list', ['Name', 'Mushroom risotto'], 'Create the list Mushroom risotto', "Don't create the list", 'Create'],
+      // Task 56 step 2's five.
+      ['tick_items', { list: null, person: null, items: [onGroceries('Cheddar', 1), onGroceries('Yogurt', 2)] }, 'Tick off 2 items', ['Groceries', 'Cheddar', 'Yogurt'], 'Tick off the 2 items', "Don't tick off the items", 'Tick off'],
+      ['tick_items', { list: null, person: null, items: [onGroceries('Cheddar', 1)] }, 'Tick off an item', ['Groceries', 'Cheddar'], 'Tick off the item', "Don't tick off the item", 'Tick off'],
+      ['untick_items', { list: null, person: null, items: [onGroceries('Cheddar', 1), onGroceries('Yogurt', 2)] }, 'Untick 2 items', ['Groceries', 'Cheddar', 'Yogurt'], 'Untick the 2 items', "Don't untick the items", 'Untick'],
+      ['restore_items', { list: null, person: null, items: [onGroceries('Cheddar', 1), onGroceries('Yogurt', 2)] }, 'Restore 2 items', ['Groceries', 'Cheddar', 'Yogurt'], 'Restore the 2 items', "Don't restore the items", 'Restore'],
+      ['restore_list', { list: BBQ, person: null }, 'Restore a list', ['Weekend BBQ'], 'Restore Weekend BBQ', "Don't restore Weekend BBQ", 'Restore'],
+      ['decline', { list: BBQ, person: MAYA }, 'Decline an invitation', ['Maya', 'Weekend BBQ'], 'Decline the invitation to Weekend BBQ from Maya', "Don't decline the invitation to Weekend BBQ", 'Decline'],
     ] as const)('draws a %s card from its data, and answers it', async (kind, more, title, shown, yes, no, visible) => {
       chatIs({ phase: 'awaiting', entries: [card(kind, more as Partial<NonNullable<ChatEntry['card']>>)] });
       await renderScreen();
 
       expect(screen.getByText(title)).toBeOnTheScreen();
       for (const text of shown) expect(screen.getByText(text)).toBeOnTheScreen();
-      // None of the eight is the danger button: the UI asks nothing before any of them.
+      // None of them is the danger button: the UI asks nothing before any of them.
       expect(screen.getByRole('button', { name: yes })).toHaveTextContent(visible);
 
       await fireEvent.press(screen.getByRole('button', { name: yes }));

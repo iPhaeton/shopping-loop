@@ -4,8 +4,8 @@ title: Six chat calls wait for the user's tap, and a card names its targets only
 type: decision
 status: current
 tags: [chat, edge-functions, confirmation, injection, state]
-sources: [ai/tasks/36-ai-chat/implementation-log-step-6.md, ai/tasks/36-ai-chat/implementation-log-step-7c.md, ai/tasks/36-ai-chat/description-step-6.md, ai/tasks/36-ai-chat/description-step-1.md, supabase/functions/chat/tools/cards/index.ts, supabase/functions/chat/tools/index.ts, supabase/functions/chat/tools/account.ts, supabase/functions/chat/loop/Turn.ts, supabase/functions/chat/protocol/index.ts, src/state/ChatContext/index.tsx, src/components/ConfirmCard/index.tsx, ai/tasks/49-item-notes/implementation-log-step-4.md, 1ee08eb]
-last_verified: 2026-11-29
+sources: [ai/tasks/36-ai-chat/implementation-log-step-6.md, ai/tasks/36-ai-chat/implementation-log-step-7c.md, ai/tasks/36-ai-chat/description-step-6.md, ai/tasks/36-ai-chat/description-step-1.md, supabase/functions/chat/tools/cards/index.ts, supabase/functions/chat/tools/index.ts, supabase/functions/chat/tools/account.ts, supabase/functions/chat/loop/Turn.ts, supabase/functions/chat/protocol/index.ts, src/state/ChatContext/index.tsx, src/components/ConfirmCard/index.tsx, ai/tasks/49-item-notes/implementation-log-step-4.md, ai/tasks/56-exact-search/implementation-log-step-2.md, 1ee08eb]
+last_verified: 2026-12-11
 verify: grep -q 'makes exactly these calls wait' supabase/functions/chat/tools/index.test.ts && grep -q 'look_up_first' supabase/functions/chat/loop/Turn.ts && grep -q 'expect(CARD_KINDS).toEqual(APP_CARD_KINDS)' supabase/functions/chat/protocol/index.test.ts && grep -q 'WAITING' supabase/functions/chat/tools/index.ts && grep -q 'handles.named' supabase/functions/chat/tools/people/index.ts && grep -q "'awaiting'" src/state/ChatContext/index.tsx && ! grep -qE "from '.*/lib/" src/components/ConfirmCard/index.tsx src/components/CardOutcome/index.tsx && ! grep -qE 'sign_out|delete_account|set_name|setName' supabase/functions/chat/tools/index.ts src/state/ChatContext/index.tsx
 related: [chat-choose-card-offers-matching-rows, chat-marks-make-a-call-wait-for-a-card, chat-model-sees-handles-never-text-or-ids, chat-eval-hostile-results-need-reading, chat-runs-as-the-caller-conversation-on-the-device, chat-phone-side-streams-and-keeps-the-conversation-in-memory, chat-eval-is-the-owners-paid-run, scope-boundaries]
 indexed: false
@@ -13,11 +13,11 @@ indexed: false
 
 Task 36 step 6 ([chat](chat-runs-as-the-caller-conversation-on-the-device.md)).
 
-**Which calls wait: `invite`, `set_member_role`, `remove_member`, `leave_list`, `withdraw_invitation`,
-and `answer_invitation` with `answer=block`** (accept and decline run at once). The first four of the
+**Which calls always wait: `invite`, `set_member_role`, `remove_member`, `leave_list`, `withdraw_invitation`,
+and `answer_invitation` with `answer=block`.** The first four of the
 UI's own confirmations are in (remove, leave, withdraw, block); `invite` and role change are in
 although the UI does not confirm them, because both reach another person picked by a fuzzy substring
-name search. Nothing else waited in step 6 (D6, `description-step-1.md`); since step 7b eight more calls wait, and since task 49 step 4 a ninth (`set_item_note`), but only when a target is marked ([chat-marks-make-a-call-wait-for-a-card](chat-marks-make-a-call-wait-for-a-card.md)). `WAITING` in
+name search. Nothing else waited in step 6 (D6, `description-step-1.md`); since step 7b every other call that changes data waits too (since task 56 step 2, any marked handle in its input) ([chat-marks-make-a-call-wait-for-a-card](chat-marks-make-a-call-wait-for-a-card.md)). `WAITING` in
 `tools/index.ts` derives from each tool's `card:`; `tools/index.test.ts` pins it.
 
 **A card names its targets only from the handle map**, never from the model's arguments or text: the
@@ -76,10 +76,11 @@ cancels every card a case does not expect; see [chat-eval-is-the-owners-paid-run
 **Gotcha:** a fake script that makes a waiting call must read the rows it names in an *earlier* message
 (a fake turn may be a list of messages), else the runner throws, since step 7a.
 
-**Step 7c: the phone draws step 7b's eight kinds** (delete_items, delete_list, accept, unblock, add_items, rename_item, rename_list, create_list; `CARD_KINDS` had 15 with [`choose`](chat-choose-card-offers-matching-rows.md), 16 since task 49's `set_note`). All eight confirm `filled`; `danger` stays step 6's four (`ConfirmCard/constants.ts`).
+**Step 7c: the phone draws step 7b's eight kinds** (delete_items, delete_list, accept, unblock, add_items, rename_item, rename_list, create_list; `CARD_KINDS` had 15 with [`choose`](chat-choose-card-offers-matching-rows.md), 16 since task 49's `set_note`, 21 since task 56 step 2). All eight confirm `filled`; `danger` stays step 6's four (`ConfirmCard/constants.ts`).
 - **A card shows every row and every text the call will write**, nothing behind "and N more". Rows sit in a box that scrolls on its own past about eight (`maxHeight` 227, `ConfirmCard/RowsBox/`); texts wrap in full, names stay one line cut with "…".
 - **Items name their list.** Handle-map item entries keep their list's real id (`HandleMap.item`, `itemOf`). A list missing from the map gives `look_up_first` with `list_lists`; an item entry from before 7c, with no list, gives `list_items`. On the phone, items of one list sit under the `List` row, items of several under their list names inside the box, in call order.
 - **`rename_item` is a batch** (the owner's call): `{ renames: [{ itemId, name }] }`, 1–50 pairs. The new text was `title` until 2026-11-17 (issue 7, attempt 8, in docs/chat-known-issues.md).
 - **The `set_note` card** (task 49 step 4) lists each item with its list and its note as it will be written, `''` for a removed one.
 - **Gotcha: the server's `CARD_KINDS` (`protocol/constants.ts`) must equal the app's (`src/lib/chatApi/constants.ts`), same order**, or a tap on the missing kind's card is refused as unreadable (`invalid_request`; the app says "The assistant couldn't read that request"). Task 49 step 4 hit it: the server lacked `set_note`. `protocol/index.test.ts` now compares them.
 - **A batch's outcome** (`cardOutcome`, `tools/outcome/index.ts`; step 7b read every batch as `failed`): every row applied gives `applied`; some gives `partly_applied` with `counts: { done, total }`, shown "Done for {done} of #"; none gives the rows' own status.
+- **Task 56 step 2 added five kinds**, `tick_items`, `untick_items`, `restore_items`, `restore_list` and `decline`, before `choose` in both `CARD_KINDS` lists, all `filled`. **An app without them shows the generic error on such a card, so the app update must reach staging BEFORE the function.**

@@ -55,7 +55,9 @@ import type {
  *   newest 10 answers stay, and an answer that goes takes its `A` and its `T`s with it.
  * - **A mark** is `marked: true` on an entry. It drops with its entry, so it needs no cap of its own,
  *   and a row read again keeps it. Only a confirmed card clears one (`clearConfirmed`), and since
- *   step 7c a pick on a choose card.
+ *   step 7c a pick on a choose card. **An item also counts as marked while its list is** (`isMarked`,
+ *   task 56 step 2, the owner, 2026-12-11), with no mark of its own. A copy on each item would outlive
+ *   the list's: a list found by part of its name would ask about every item, one card at a time.
  *
  * **Step 7c:** an item's entry keeps its list's id (`item`), so a card can name the list (request 6).
  *
@@ -143,7 +145,9 @@ export class HandleMap implements HandleStore {
 
   /**
    * An item's handle, as `handle` gives one, keeping its list's id (step 7c). An item never changes
-   * lists, so a write that doesn't name the list (a rename, a re-read by id) keeps the entry's.
+   * lists, so a write that doesn't name the list (a rename, a re-read by id) keeps the entry's. The list
+   * becomes newer than the item, so it never drops first and takes the item's mark with it (task 56
+   * step 2).
    */
   item(id: string, name: string, list?: string): string {
     const handle = this.reverse.get(`item:${id}`) ?? this.mint('item');
@@ -151,6 +155,8 @@ export class HandleMap implements HandleStore {
     const kept = list ?? (had?.kind === 'item' ? had.list : undefined);
     const entry: Entry = kept === undefined ? { kind: 'item', id, name } : { kind: 'item', id, name, list: kept };
     this.put(handle, this.keepingMark(handle, entry));
+    const listHandle = kept === undefined ? null : this.handleOf('list', kept);
+    if (listHandle !== null) this.touch(listHandle);
     return handle;
   }
 
@@ -260,7 +266,9 @@ export class HandleMap implements HandleStore {
   }
 
   isMarked(handle: string): boolean {
-    return this.entries.get(handle)?.marked === true;
+    const entry = this.entries.get(handle);
+    if (entry?.marked) return true;
+    return entry?.kind === 'item' && entry.list !== undefined && this.marked('list', entry.list);
   }
 
   /** Marks an entry where it stands: a mark changes no entry's age. */
@@ -271,9 +279,10 @@ export class HandleMap implements HandleStore {
 
   /**
    * A confirmed card clears the marks of the rows its call's arguments name (design point 4): every
-   * list, item, person, invitation and email handle in them, ids and text alike. An answer and a row
-   * text keep theirs. An accepted invitation's list and person stay marked too, since the call's
-   * argument is the invitation alone (the owner, 2026-11-10).
+   * list, item, person, invitation and email handle in them, ids and text alike. `Turn` adds the lists of
+   * the items its card showed (task 56 step 2). An answer and a row text keep theirs. An accepted
+   * invitation's list and person stay marked too, since the call's argument is the invitation alone (the
+   * owner, 2026-11-10).
    */
   clearConfirmed(input: unknown): void {
     for (const [handle, letter] of handlesIn(input)) {

@@ -42,7 +42,7 @@ export const EFFORTS: readonly string[] = ['low', 'medium', 'high', 'xhigh', 'ma
 
 /**
  * Step 6's six kinds, then step 7b's eight, which wait only when a mark says so, task 49 step 4's
- * `set_note`, which does too, then step 7c's choose card. The app's own list (`CARD_KINDS` in
+ * `set_note` and task 56 step 2's five, which do too, then step 7c's choose card. The app's own list (`CARD_KINDS` in
  * `src/lib/chatApi/constants.ts`) is the same, in the same order: `protocol/index.test.ts` compares
  * them, since a kind missing here refuses the tap on its card as `invalid_request`.
  */
@@ -62,6 +62,11 @@ export const CARD_KINDS: readonly unknown[] = [
   'rename_list',
   'create_list',
   'set_note',
+  'tick_items',
+  'untick_items',
+  'restore_items',
+  'restore_list',
+  'decline',
   'choose',
 ];
 

@@ -83,7 +83,7 @@ describe('the system prompt', () => {
   });
 
   it('says some calls wait at times, and to call them as usual', () => {
-    expect(SYSTEM_PROMPT).toContain('Some other calls wait at times too');
+    expect(SYSTEM_PROMPT).toContain('Some other calls wait at times too, such as ticking or renaming items, putting items');
   });
 
   it('tells the model how handles work, and never to write an invitation or a next handle', () => {
@@ -143,9 +143,24 @@ describe('the system prompt', () => {
   // Step 7c: several rows matching go on a choose card, people included, never into a question in text.
   it('offers rows the user’s words match on a choose card instead of asking in text', () => {
     expect(SYSTEM_PROMPT).toContain(
-      "When the user's words match more than one list, item or person, offer them with offer_choice instead of asking in text."
+      "When the user's words name one list, item or person but match more than one, offer them with offer_choice instead of asking in text."
     );
     expect(SYSTEM_PROMPT).not.toMatch(/ask which/);
+  });
+
+  // Task 56 step 2's paid run: "restore the dairy" got a choose card, which takes one pick, in 20 of 20 runs.
+  it('acts on every row of a group the user names, without a choose card', () => {
+    expect(SYSTEM_PROMPT).toContain(
+      `When the user's words name a group of rows, such as "the seafood" or "everything frozen", act on every row that matches, without offer_choice.`
+    );
+  });
+
+  // The run after that: the runs that searched titles for "dairy" offered the choice, the others never did.
+  it('reads every row for a group instead of searching for its word, unless the word is in the name', () => {
+    expect(SYSTEM_PROMPT).toContain(
+      "so don't search for them: read every row with a null `query`, then ask ask_quarantined_model which ones match."
+    );
+    expect(SYSTEM_PROMPT).toContain('as in "everything with mustard in its name".');
   });
 
   // Step 7c: the owner's batch rename, so "fix the typos" makes one card.

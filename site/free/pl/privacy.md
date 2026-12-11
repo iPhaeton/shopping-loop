@@ -331,7 +331,7 @@ stosujemy profilowania.
   widzi list, na których Cię nie ma, i nie zrobi niczego, na co nie pozwala Twoja rola na liście.
 - **Najpierw pyta**, zanim zrobi coś, co dotyczy innych osób, na przykład zaprosi kogoś, zmieni
   czyjąś rolę albo usunie członka listy. Pyta też przed zmianą opartą na nazwach lub tekście
-  przeczytanym przez drugi model oraz przed niektórymi zmianami tego, co udało się znaleźć tylko po
+  przeczytanym przez drugi model oraz przed zmianą czegoś, co udało się znaleźć tylko po
   części nazwy, bo tekst wpisany przez inne osoby mógłby próbować nim kierować. Pokazuje, co zrobi,
   i robi to dopiero po Twoim potwierdzeniu.
 - **Ma dzienny limit**, który odnawia się o północy UTC.

@@ -22,7 +22,12 @@ export type ConfirmCardData = {
     | 'rename_item'
     | 'rename_list'
     | 'create_list'
-    | 'set_note';
+    | 'set_note'
+    | 'tick_items'
+    | 'untick_items'
+    | 'restore_items'
+    | 'restore_list'
+    | 'decline';
   list: Named | null;
   person: Named | null;
   role: 'reader' | 'writer' | 'owner' | null;

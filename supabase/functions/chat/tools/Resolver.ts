@@ -10,13 +10,10 @@ import type { Refusal } from './types.ts';
 /**
  * Walks a schema-valid input beside its schema, turning each handle into what it stands for, and
  * keeps the first id problem and the first text problem: an id's comes first (`resolve`, step 2).
- * `markedText` (step 7b, design point 8) records whether any handle swapped into a text argument was
- * marked: the four calls that write text into a list then wait for a card.
  */
 export class Resolver {
   idProblem: Refusal | null = null;
   textProblem: Refusal | null = null;
-  markedText = false;
 
   // deno-lint-ignore no-explicit-any
   constructor(private readonly tool: Tool<any>, private readonly handles: HandleStore) {}
@@ -50,10 +47,7 @@ export class Resolver {
     if ('enum' in schema && schema.enum) return value;
 
     const swapped = swapText(value, this.handles);
-    if ('text' in swapped) {
-      this.markedText ||= swapped.marked;
-      return swapped.text;
-    }
+    if ('text' in swapped) return swapped.text;
     this.textProblem ??=
       swapped.code === 'invalid_input'
         ? {

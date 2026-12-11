@@ -309,7 +309,7 @@ We make no decisions about you by automated means alone, and we don't profile yo
   lists you aren't on, or do anything your role on a list doesn't allow.
 - **It asks you first** before anything that reaches other people, such as inviting someone,
   changing someone's role or removing a member. It also asks before a change that rests on names
-  or text the second model read, and before some changes to something it found by only part of its
+  or text the second model read, and before a change to something it found by only part of its
   name, since text other people typed could try to steer it. It shows what it will do, and does it
   only when you confirm.
 - **It has a daily limit**, which resets at midnight UTC.

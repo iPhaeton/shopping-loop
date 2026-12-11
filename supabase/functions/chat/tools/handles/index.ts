@@ -17,23 +17,19 @@ export function parseMemory(handles: unknown, answers: unknown): { handles: Hand
  * become their names, an `A` its answer's text and a `T` its row text (step 7b). A `V` or an `N` has
  * no text to give, so it is `invalid_input`; a handle the map doesn't hold is `look_up_first`. The
  * pass never reads again what it put in, so a name that itself holds handle-shaped text stays
- * literal. `marked` says whether any handle swapped in was marked (design point 8's text check).
+ * literal.
  */
 export function swapText(text: string, handles: HandleStore): Swapped {
   // `as`, so that TypeScript does not narrow it to `null` past the callback that sets it.
   let problem = null as Swapped | null;
-  let marked = false;
   const swapped = text.replace(HANDLE, (handle: string, letter: Letter) => {
     const said = handles.textOf(handle);
     if (letter === 'V' || letter === 'N') problem ??= { code: 'invalid_input', handle, letter };
     else if (said === null) problem ??= { code: 'look_up_first', handle, letter };
-    else {
-      marked ||= handles.entry(handle)?.marked === true;
-      return said;
-    }
+    else return said;
     return handle;
   });
-  return problem ?? { text: swapped, marked };
+  return problem ?? { text: swapped };
 }
 
 /**

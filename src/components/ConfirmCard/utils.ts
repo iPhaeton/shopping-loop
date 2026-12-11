@@ -1,5 +1,6 @@
 import { plural, t } from '@lingui/core/macro';
 
+import { BULLETS } from './constants';
 import type { BoxGroup, ConfirmCardData, Named } from './types';
 
 export function roleName(role: NonNullable<ConfirmCardData['role']>): string {
@@ -23,8 +24,8 @@ export function onlyList(card: ConfirmCardData): Named | null {
 }
 
 /**
- * A card's box (task 36 step 7c): a delete's items or an add's titles as bullets, a rename's pairs,
- * in call order; items from several lists in one group per list, in the order the call first names
+ * A card's box (task 36 step 7c): a delete's items (and a tick's, an untick's and a restore's) or an
+ * add's titles as bullets, a rename's pairs, in call order; items from several lists in one group per list, in the order the call first names
  * each. A note card (task 49 step 4) pairs each item's title with its note, as a rename does. `null`
  * for a kind without rows.
  */
@@ -34,14 +35,15 @@ export function boxOf(card: ConfirmCardData): BoxGroup[] | null {
   if (card.kind === 'add_items') {
     return [{ key: 'texts', heading: null, rows: texts.map((text, index) => ({ key: String(index), text, from: null, note: false })) }];
   }
-  if (card.kind !== 'delete_items' && card.kind !== 'rename_item' && card.kind !== 'set_note') return null;
+  const pairs = card.kind === 'rename_item' || card.kind === 'set_note';
+  if (!pairs && !BULLETS.includes(card.kind)) return null;
   const groups = new Map<string, BoxGroup>();
   for (const [index, item] of items.entries()) {
     const group = groups.get(item.list.id) ?? { key: item.list.id, heading: item.list.name, rows: [] };
     group.rows.push(
-      card.kind === 'delete_items'
-        ? { key: String(index), text: item.name, from: null, note: false }
-        : { key: String(index), text: texts[index] ?? '', from: item.name, note: card.kind === 'set_note' }
+      pairs
+        ? { key: String(index), text: texts[index] ?? '', from: item.name, note: card.kind === 'set_note' }
+        : { key: String(index), text: item.name, from: null, note: false }
     );
     groups.set(item.list.id, group);
   }
@@ -58,14 +60,18 @@ export function copyOf(card: ConfirmCardData, shownList: Named | null) {
   // Plain identifiers, as Lingui's placeholders need.
   const person = card.person?.name ?? '';
   const list = shownList?.name ?? '';
+  // The same name, under the placeholder of a message the Lists screen already has.
+  const listName = list;
   const name = card.texts?.[0] ?? '';
   const count = card.kind === 'add_items' ? (card.texts?.length ?? 0) : (card.items?.length ?? 0);
 
-  // Shared by the two deletes and the two renames: the same button, the same words.
+  // Shared by the two deletes, the two renames and the two restores: the same button, the same words.
   const deleteYes = t({ comment: 'Button (verb) on an AI assistant confirmation card: deletes the items or the list, which can be restored from the deleted ones. Fits about 12 characters (11 in Cyrillic), half of a row.', message: 'Delete' });
   const deleteDoing = t({ comment: 'The Delete button of an AI assistant confirmation card once tapped, while the deletion is on its way. Fits about 12 characters (11 in Cyrillic).', message: 'Deleting…' });
   const renameYes = t({ comment: 'Button (verb) on an AI assistant confirmation card: renames the items or the list. Fits about 12 characters (11 in Cyrillic), half of a row.', message: 'Rename' });
   const renameDoing = t({ comment: 'The Rename button of an AI assistant confirmation card once tapped, while the new names are on their way. Fits about 12 characters (11 in Cyrillic).', message: 'Renaming…' });
+  const restoreYes = t({ comment: 'Button (verb) on an AI assistant confirmation card: takes the deleted items or the deleted list out of the bin. Fits about 12 characters (11 in Cyrillic), half of a row.', message: 'Restore' });
+  const restoreDoing = t({ comment: 'The Restore button of an AI assistant confirmation card once tapped, while restoring is on its way. Fits about 12 characters (11 in Cyrillic).', message: 'Restoring…' });
 
   switch (card.kind) {
     case 'invite':
@@ -149,6 +155,15 @@ export function copyOf(card: ConfirmCardData, shownList: Named | null) {
         yesLabel: t({ comment: "VoiceOver only: the button that confirms accepting an invitation on an AI assistant card. {list} is a list's name and {person} the name of the person who sent the invitation, as typed: never inflect either. The person's gender is unknown.", message: `Accept the invitation to ${list} from ${person}` }),
         noLabel: t({ comment: "VoiceOver only: the Cancel button of an AI assistant card that would accept an invitation. {list} is a list's name as typed: never inflect it.", message: `Don't accept the invitation to ${list}` }),
       };
+    case 'decline':
+      return {
+        title: t({ comment: 'Heading of an AI assistant confirmation card: the assistant asks to decline an invitation to a list. Nothing happens until the user taps.', message: 'Decline an invitation' }),
+        yes: t({ comment: 'Button (verb) on an AI assistant confirmation card: declines the invitation. Fits about 12 characters (11 in Cyrillic), half of a row.', message: 'Decline' }),
+        doing: t({ comment: 'The Decline button of an AI assistant confirmation card once tapped, while declining is on its way. Fits about 12 characters (11 in Cyrillic).', message: 'Declining…' }),
+        note: null,
+        yesLabel: t({ comment: "VoiceOver only: the button that confirms declining an invitation on an AI assistant card. {list} is a list's name and {person} the name of the person who sent the invitation, as typed: never inflect either. The person's gender is unknown.", message: `Decline the invitation to ${list} from ${person}` }),
+        noLabel: t({ comment: "VoiceOver only: the Cancel button of an AI assistant card that would decline an invitation. {list} is a list's name as typed: never inflect it.", message: `Don't decline the invitation to ${list}` }),
+      };
     case 'unblock':
       return {
         title: t({ comment: 'Heading of an AI assistant confirmation card: the assistant asks to unblock a person the user blocked. Nothing happens until the user taps.', message: 'Unblock a person' }),
@@ -193,6 +208,42 @@ export function copyOf(card: ConfirmCardData, shownList: Named | null) {
         note: null,
         yesLabel: t({ comment: "VoiceOver only: the button that confirms the notes of # items on an AI assistant card, as the card shows them.", message: plural(count, { one: 'Save the note', other: 'Save the # notes' }) }),
         noLabel: t({ comment: 'VoiceOver only: the Cancel button of an AI assistant card that would change the notes of # items: they keep the notes they have.', message: plural(count, { one: 'Keep the current note', other: 'Keep the current notes' }) }),
+      };
+    case 'tick_items':
+      return {
+        title: t({ comment: 'Heading of an AI assistant confirmation card: the assistant asks to mark # items as bought. Nothing happens until the user taps.', message: plural(count, { one: 'Tick off an item', other: 'Tick off # items' }) }),
+        yes: t({ comment: 'Button (verb) on an AI assistant confirmation card: marks the items as bought. Fits about 12 characters (11 in Cyrillic), half of a row.', message: 'Tick off' }),
+        doing: t({ comment: 'The Tick off button of an AI assistant confirmation card once tapped, while the items are being marked as bought. Fits about 12 characters (11 in Cyrillic).', message: 'Ticking off…' }),
+        note: null,
+        yesLabel: t({ comment: 'VoiceOver only: the button that confirms marking # items as bought on an AI assistant card.', message: plural(count, { one: 'Tick off the item', other: 'Tick off the # items' }) }),
+        noLabel: t({ comment: 'VoiceOver only: the Cancel button of an AI assistant card that would mark # items as bought.', message: plural(count, { one: "Don't tick off the item", other: "Don't tick off the items" }) }),
+      };
+    case 'untick_items':
+      return {
+        title: t({ comment: 'Heading of an AI assistant confirmation card: the assistant asks to mark # bought items as not bought again. Nothing happens until the user taps.', message: plural(count, { one: 'Untick an item', other: 'Untick # items' }) }),
+        yes: t({ comment: 'Button (verb) on an AI assistant confirmation card: marks the bought items as not bought again. Fits about 12 characters (11 in Cyrillic), half of a row.', message: 'Untick' }),
+        doing: t({ comment: 'The Untick button of an AI assistant confirmation card once tapped, while the items are being marked as not bought. Fits about 12 characters (11 in Cyrillic).', message: 'Unticking…' }),
+        note: null,
+        yesLabel: t({ comment: 'VoiceOver only: the button that confirms marking # bought items as not bought on an AI assistant card.', message: plural(count, { one: 'Untick the item', other: 'Untick the # items' }) }),
+        noLabel: t({ comment: 'VoiceOver only: the Cancel button of an AI assistant card that would mark # bought items as not bought.', message: plural(count, { one: "Don't untick the item", other: "Don't untick the items" }) }),
+      };
+    case 'restore_items':
+      return {
+        title: t({ comment: 'Heading of an AI assistant confirmation card: the assistant asks to take # deleted items out of the bin, back onto their list. Nothing happens until the user taps.', message: plural(count, { one: 'Restore an item', other: 'Restore # items' }) }),
+        yes: restoreYes,
+        doing: restoreDoing,
+        note: null,
+        yesLabel: t({ comment: 'VoiceOver only: the button that confirms restoring # deleted items on an AI assistant card.', message: plural(count, { one: 'Restore the item', other: 'Restore the # items' }) }),
+        noLabel: t({ comment: 'VoiceOver only: the Cancel button of an AI assistant card that would restore # deleted items.', message: plural(count, { one: "Don't restore the item", other: "Don't restore the items" }) }),
+      };
+    case 'restore_list':
+      return {
+        title: t({ comment: 'Heading of an AI assistant confirmation card: the assistant asks to take a deleted list out of the bin. Nothing happens until the user taps.', message: 'Restore a list' }),
+        yes: restoreYes,
+        doing: restoreDoing,
+        note: null,
+        yesLabel: t({ comment: "VoiceOver only: the button that confirms restoring a deleted list on an AI assistant card. {listName} is the list's name as typed: never inflect it.", message: `Restore ${listName}` }),
+        noLabel: t({ comment: "VoiceOver only: the Cancel button of an AI assistant card that would restore a deleted list. {list} is a list's name as typed: never inflect it.", message: `Don't restore ${list}` }),
       };
     case 'create_list':
       return {

@@ -8,8 +8,8 @@ import { CHOICE_LETTERS, CHOOSE_TOOL, MAX_CHOICE_QUESTION, MAX_CHOICES, MIN_CHOI
 import type { ChooseInput, Chosen } from './types.ts';
 
 /**
- * Choose cards (task 36 step 7c, design point 11): when the user's words match more than one row
- * ("which Lidl?"), the main model offers the candidates on a card instead of asking in text.
+ * Choose cards (task 36 step 7c, design point 11): when the user's words name one row but match
+ * several ("which Lidl?"), the main model offers the candidates on a card instead of asking in text.
  *
  * - **The call always waits.** Its card shows the question, its handles swapped as in a reply, and
  *   each row by its name from the map, with its real id. Handles stay on the server.
@@ -26,8 +26,9 @@ export const offerChoice: Tool<ChooseInput> = {
     name: CHOOSE_TOOL,
     strict: false,
     description:
-      "Shows the user a card to pick one row from, when the user's words match more than one list, item " +
-      `or person ("which Lidl?"). \`rows\`: ${MIN_CHOICES} to ${MAX_CHOICES} handles of lists, items or ` +
+      "Shows the user a card to pick one row from, when the user's words name one list, item or person " +
+      'but match more than one ("which Lidl?"). When they name a group of rows, such as "the seafood", act ' +
+      `on every match instead. \`rows\`: ${MIN_CHOICES} to ${MAX_CHOICES} handles of lists, items or ` +
       'people, each once; the card shows each by its name. `question`: 1 to ' +
       `${MAX_CHOICE_QUESTION} characters, in the user's language; a handle in it shows as its name. The ` +
       'turn waits for the tap. Returns { status: chosen, row } with the handle of the row the user picked, ' +

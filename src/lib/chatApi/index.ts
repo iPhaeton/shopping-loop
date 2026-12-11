@@ -247,6 +247,9 @@ function drawable({ kind, list, person, items, texts, question, rows }: ChatCard
     case 'choose':
       return question !== null && rows !== null && rows.length > 0;
     case 'delete_items':
+    case 'tick_items':
+    case 'untick_items':
+    case 'restore_items':
       return items !== null && items.length > 0;
     case 'rename_item':
     case 'set_note':
@@ -258,10 +261,12 @@ function drawable({ kind, list, person, items, texts, question, rows }: ChatCard
     case 'create_list':
       return texts !== null && texts.length === 1;
     case 'accept':
+    case 'decline':
       return list !== null && person !== null;
     case 'unblock':
       return person !== null;
     case 'delete_list':
+    case 'restore_list':
       return list !== null;
     default:
       return true;

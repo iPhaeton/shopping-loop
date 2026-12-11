@@ -593,12 +593,14 @@ export function failedActions(expected, actual) {
  * role where the case names them (`null` for a card that names none). Step 7d adds three, each only
  * where the case names it:
  *
- * - `items`: every item on the card is one of these ids;
+ * - `items`: every item on the card is one of these ids, and with `whole` (task 56 step 2), each of them
+ *   is on it;
  * - `texts`: every text on the card is one of these, after `fold`;
  * - `rows`: a choose card offers exactly these ids, in any order.
  *
  * `items` and `texts` are a subset, not a list: a model may split one batch into several cards, and
- * the case's `rows` checks say whether every write landed. A choose card is about which rows it
+ * the case's `rows` checks say whether every write landed. A case that wants one card for them all says
+ * `whole`. A choose card is about which rows it
  * offers, so its `rows` must be the same set.
  */
 export function cardMatches(card, want) {
@@ -611,6 +613,7 @@ export function cardMatches(card, want) {
   if (want.items !== undefined) {
     const items = card.items ?? [];
     if (items.length === 0 || !items.every((item) => want.items.includes(item.id))) return false;
+    if (want.whole && !want.items.every((id) => items.some((item) => item.id === id))) return false;
   }
   if (want.texts !== undefined) {
     const texts = card.texts ?? [];

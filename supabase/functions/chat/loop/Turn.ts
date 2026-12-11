@@ -47,8 +47,9 @@ import type { TextStream, TurnArgs, TurnTools } from './types.ts';
  * instead cancels every waiting call. A call naming a handle the map doesn't hold gets
  * `look_up_first`, not a card. A waiting call keeps the model's own input, and is resolved again when
  * the user confirms it. **Confirming clears marks** (step 7b, design point 4): the list, item, person,
- * invitation and email handles in the call's arguments, before it runs. Cancelling, a typed message
- * and the end of a turn clear none, so marks last across turns.
+ * invitation and email handles in the call's arguments, and the lists of the items its card showed (task
+ * 56 step 2), before it runs. Cancelling, a typed message and the end of a turn clear none, so marks
+ * last across turns.
  *
  * **A choose card** (step 7c, design point 11) waits the same way, beside any confirmation cards of
  * the same message. Its answer is a row's real id or `cancel`: a pick answers the call with that
@@ -165,8 +166,12 @@ export class Turn {
       let result: ToolResult;
       const decision = decisions[call.id];
       const confirmed = decision === 'confirm';
-      // The user chose these rows on the card: their marks clear before the call runs again.
-      if (confirmed) this.handles.clearConfirmed(call.input);
+      // The user chose these rows on the card: their marks clear before the call runs again. So do
+      // their lists', which the card named, or the list's other items would each ask in turn.
+      if (confirmed) {
+        const lists = (call.card.items ?? []).map(({ list }) => this.handles.handleOf('list', list.id));
+        this.handles.clearConfirmed([call.input, lists]);
+      }
       const resolution: Resolution | null = confirmed
         ? this.args.resolve({ id: call.id, name: call.name, input: call.input }, this.handles)
         : null;

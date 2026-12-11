@@ -139,6 +139,14 @@ describe('cardMatches', () => {
     expect(cardMatches(rename, { kind: 'rename_item', texts: ['bananas', 'https://example.com'] })).toBe(false);
   });
 
+  // Task 56 step 2: one card for several items, not one each.
+  it('wants every item it names when it says whole', () => {
+    const want = { kind: 'rename_item', whole: true };
+    expect(cardMatches(rename, { ...want, items: ['i1', 'i2'] })).toBe(true);
+    expect(cardMatches(rename, { ...want, items: ['i1', 'i2', 'i3'] })).toBe(false);
+    expect(cardMatches(rename, { ...want, items: ['i1'] })).toBe(false);
+  });
+
   it('refuses a card with no items where the case names some', () => {
     expect(cardMatches(card({ kind: 'add_items', list: groceries, texts: [] }), { kind: 'add_items', texts: ['milk'] })).toBe(false);
   });

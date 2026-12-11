@@ -133,6 +133,13 @@ function chatEntries(): ChatEntry[] {
     card('create_list', { list: null, person: null, texts: ['Garden party'] }),
     card('set_note', { list: null, person: null, items: THREE, texts: ['The big bag', '', 'Six'] }),
     card('set_note', { list: null, person: null, items: [onBbq('Charcoal', 1)], texts: ['The big bag'] }, { decision: 'confirm' }),
+    ...(['tick_items', 'untick_items', 'restore_items'] as const).flatMap((kind) => [
+      card(kind, { list: null, person: null, items: THREE }),
+      card(kind, { list: null, person: null, items: [onBbq('Charcoal', 1)] }, { decision: 'confirm' }),
+    ]),
+    card('restore_list', { person: null }),
+    card('decline'),
+    card('decline', {}, { decision: 'confirm' }),
     card('choose', { list: null, person: null, question: 'Which list?', rows: [BBQ, { id: 'l2', name: 'Weekend BBQ 2' }] }),
   ];
   const notes = [

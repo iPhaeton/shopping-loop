@@ -1,6 +1,7 @@
 /**
  * Step 6's six kinds always wait. Step 7b's eight wait only when a mark says so (`cards/index.ts`), and
- * so does task 49 step 4's `set_note`. Step 7c's choose card always waits, for a pick rather than a yes.
+ * so do task 49 step 4's `set_note` and task 56 step 2's five. Step 7c's choose card always waits, for a
+ * pick rather than a yes.
  */
 export type CardKind =
   | 'invite'
@@ -18,6 +19,11 @@ export type CardKind =
   | 'rename_list'
   | 'create_list'
   | 'set_note'
+  | 'tick_items'
+  | 'untick_items'
+  | 'restore_items'
+  | 'restore_list'
+  | 'decline'
   | 'choose';
 export type Named = { id: string; name: string };
 
@@ -46,10 +52,6 @@ export type Card = {
 
 /**
  * A waiting tool's answer for one call: its card, or the read tool that would put a missing name in
- * the map. `null` from a tool's `card` means this call does not wait (`answer_invitation`'s decline,
- * or a step 7b call with nothing marked).
+ * the map. `null` from a tool's `card` means this call does not wait: nothing in it is marked.
  */
 export type Waiting = { card: Omit<Card, 'id'> } | { lookUp: string };
-
-/** What `resolve` learned about a call's marks, for its card: whether its text held a marked handle. */
-export type Marks = { text: boolean };

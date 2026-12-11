@@ -14,6 +14,11 @@ export const CARD_KINDS: readonly unknown[] = [
   'rename_list',
   'create_list',
   'set_note',
+  'tick_items',
+  'untick_items',
+  'restore_items',
+  'restore_list',
+  'decline',
   'choose',
 ];
 export const ROLES: readonly unknown[] = ['reader', 'writer', 'owner'];

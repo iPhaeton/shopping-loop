@@ -17,14 +17,15 @@ confirmation, which the owner accepted on 2026-11-08, and why. Point numbers ref
   rows, but it has no tools. It answers with the rows it picks and a text, and the main model gets
   only their handles (point 3).
 - **Marks.** Every row the quarantined model was shown is marked, and so is every answer it gives.
-  Since task 56 (2026-12-11), so is every row a search found by only part of its name. A tool's output
-  carries the marks of its inputs. A mark stays until the user picks or confirms that row on a card
-  (point 4).
+  Since task 56 (2026-12-11), so is every row a search found by only part of its name, and the item of
+  every note the quarantined model was shown. A tool's output carries the marks of its inputs, and an
+  item also counts as marked while its list is. A mark stays until the user picks or confirms that row
+  on a card (point 4). Confirming a card about items also clears the mark on their lists.
 - **Cards.** A card is the confirmation the phone shows before a call runs. Six calls always wait
-  for one: invite, role change, remove a member, leave a list, withdraw an invitation, and block. The
-  other actions in point 4's list, such as deleting lists and items, wait only when they hold a
-  marked handle. A call that writes marked text into a list, as an item's title or a list's name,
-  waits too (point 8).
+  for one: invite, role change, remove a member, leave a list, withdraw an invitation, and block.
+  Since task 56 every other call that changes the user's data waits when it holds a marked handle: a
+  row it acts on, or one inside the text it writes. Until then ticking, restoring and declining never
+  waited, and adding or renaming waited only for marked text.
 
 Each gap below is a way around these defences.
 
@@ -40,9 +41,9 @@ nothing tracks that.
 
 **Why it is accepted.** The user named the row, and planted text only decides whether the action
 happens. The six actions above still always wait for a card. The rest are deleting lists and items,
-which go to the bin and can be restored from there, accepting an invitation, unblocking a person, and
-copying or moving items. Closing the gap would mean a card for every such action after any question to the
-quarantined model.
+which go to the bin and can be restored from there, accepting an invitation, unblocking a person,
+copying or moving items, and the other changes to lists and items. Closing the gap would mean a card
+for every such action after any question to the quarantined model.
 
 ## 2. A row recognised after its marked handle was dropped
 

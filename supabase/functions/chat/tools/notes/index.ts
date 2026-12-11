@@ -25,8 +25,8 @@ import { MAX_NOTE_QUERY, MAX_NOTE_READS, MAX_NOTE_WRITES, MIN_NOTE_QUERY, NOTE_Q
  *   gives item handles alone (D11). It is a read: a match is a fact from the database, not a model's
  *   judgment, so planted text can only make its own item match. No card and no mark of its own.
  * - `set_item_note` writes notes, as `rename_item` writes titles (D7): a batch, run one by one, each the
- *   app's own single-row call. A note holding a marked handle waits for a card, and so does clearing a
- *   marked item's note, as binning one does.
+ *   app's own single-row call. It waits for a card when any handle in its input is marked, an item's or
+ *   one in a note (task 56 step 2).
  *
  * **A note's handle never changes its text** (task 52, `HandleMap.note`): a changed note gets a new
  * handle and the old one keeps the old text, so a reply can say what a note was and is, and a note
@@ -123,6 +123,7 @@ export const findItemsByNoteTool: Tool<{ listId: string | null; query: string; a
       additionalProperties: false,
     },
   },
+  listKeepsMark: true,
   // The database's own limits, on the query as it will be sent: after the swap, untrimmed.
   check: ({ query }) => {
     const length = Array.from(query).length;
@@ -220,12 +221,10 @@ export const setItemNoteTool: Tool<{ notes: { itemId: string; note: string | nul
     }
     return null;
   },
-  // A note holding a marked handle waits, and so does clearing a marked item's note, as binning a
-  // marked item does: one card lists each item, with its list, and its note as it will be written,
-  // `''` for one removed (a blank note is never written, so the empty text can mean nothing else).
-  card: ({ notes }, handles, marks) => {
-    const clearsMarked = notes.some(({ itemId, note }) => noteOf(note) === null && handles.marked('item', itemId));
-    if (!marks.text && !clearsMarked) return null;
+  // One card lists each item, with its list, and its note as it will be written, `''` for one removed
+  // (a blank note is never written, so the empty text can mean nothing else).
+  card: ({ notes }, handles, marked) => {
+    if (!marked) return null;
     const listed = listedItems(notes.map(({ itemId }) => itemId), handles);
     if ('lookUp' in listed) return listed;
     return waitFor('set_note', { items: listed.items, texts: notes.map(({ note }) => noteOf(note) ?? '') });

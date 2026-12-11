@@ -6,8 +6,9 @@ import type { Answer, Entry, HandleStore, NamedKind, NewAnswer, RowKind } from '
  * The spread of marks (task 36 step 7b, design point 4): `runTool` hands a tool this view of the map
  * when any handle in the call's input is marked, and every handle the tool's output mints or reuses
  * through it is marked too. A tool's output then carries the marks of its inputs, whatever the tool:
- * the items of a marked list, the new item an add with a marked title made, the next page of a
- * marked read.
+ * the people on a marked list, the new item an add with a marked title made, the next page of a marked
+ * read. The items of a marked list are not marked through it: they take the mark from their list
+ * (`HandleMap.isMarked`, task 56 step 2).
  *
  * `handleOf` marks too: a tool that names a row it already holds puts that handle in its output.
  */
@@ -71,6 +72,10 @@ export class MarkingStore implements HandleStore {
 
   marked(kind: RowKind, id: string): boolean {
     return this.map.marked(kind, id);
+  }
+
+  isMarked(handle: string): boolean {
+    return this.map.isMarked(handle);
   }
 
   mark(handle: string): void {

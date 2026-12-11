@@ -204,7 +204,7 @@ export const answerInvitation: Tool<{ invitationId: string; answer: Answer }> = 
       additionalProperties: false,
     },
   },
-  card: ({ invitationId, answer }, handles) => invitationCard(invitationId, answer, handles),
+  card: ({ invitationId, answer }, handles, marked) => invitationCard(invitationId, answer, handles, marked),
   async run({ invitationId, answer }, { db, handles }) {
     const call: Record<Answer, () => PromiseLike<DbResult>> = {
       accept: () => acceptInvitation(db, invitationId),
@@ -325,9 +325,8 @@ export const unblockPerson: Tool<{ userId: string }> = {
     },
   },
   lookUp: { P: 'list_blocked_people' },
-  // Unblocking a person the quarantined model saw waits (step 7b), with a card naming them.
-  card: ({ userId }, handles) => {
-    if (!handles.marked('person', userId)) return null;
+  card: ({ userId }, handles, marked) => {
+    if (!marked) return null;
     const person = handles.named('person', userId);
     return person ? waitFor('unblock', { person }) : { lookUp: 'list_blocked_people' };
   },
@@ -340,19 +339,16 @@ export const unblockPerson: Tool<{ userId: string }> = {
  *
  * An accept waits when the invitation, its list or its person is marked (step 7b, the owner,
  * 2026-11-10): an invitation has no text of its own, so the quarantined model is shown its list and
- * its person, and their marks are what planted text in them leaves. The card names both. A decline
- * never waits.
+ * its person, and their marks are what planted text in them leaves. The card names both. So does a
+ * decline (task 56 step 2).
  */
-function invitationCard(invitationId: string, answer: Answer, handles: HandleStore): Waiting | null {
-  if (answer === 'decline') return null;
+function invitationCard(invitationId: string, answer: Answer, handles: HandleStore, marked: boolean): Waiting | null {
   const invitation = handles.invitationOf(invitationId);
   if (!invitation) return { lookUp: 'list_notifications' };
   if (answer === 'block') return waitFor('block', { person: invitation.person });
-  const marked =
-    handles.marked('invitation', invitationId) ||
-    handles.marked('list', invitation.list.id) ||
-    handles.marked('person', invitation.person.id);
-  return marked ? waitFor('accept', { list: invitation.list, person: invitation.person }) : null;
+  const waits =
+    marked || handles.marked('list', invitation.list.id) || handles.marked('person', invitation.person.id);
+  return waits ? waitFor(answer, { list: invitation.list, person: invitation.person }) : null;
 }
 
 function badCursor(): ToolOutput {

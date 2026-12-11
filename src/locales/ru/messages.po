@@ -52,6 +52,21 @@ msgstr "{count, plural, one {Удалить # товар} few {Удалить # 
 msgid "{count, plural, one {Don't add the item} other {Don't add the items}}"
 msgstr "{count, plural, one {Не добавлять # товар} few {Не добавлять # товара} many {Не добавлять # товаров} other {Не добавлять # товара}}"
 
+#. VoiceOver only: the Cancel button of an AI assistant card that would restore # deleted items.
+#: src/components/ConfirmCard/utils.ts
+msgid "{count, plural, one {Don't restore the item} other {Don't restore the items}}"
+msgstr ""
+
+#. VoiceOver only: the Cancel button of an AI assistant card that would mark # items as bought.
+#: src/components/ConfirmCard/utils.ts
+msgid "{count, plural, one {Don't tick off the item} other {Don't tick off the items}}"
+msgstr ""
+
+#. VoiceOver only: the Cancel button of an AI assistant card that would mark # bought items as not bought.
+#: src/components/ConfirmCard/utils.ts
+msgid "{count, plural, one {Don't untick the item} other {Don't untick the items}}"
+msgstr ""
+
 #. VoiceOver only: the Cancel button of an AI assistant card that would rename # items: they keep the names they have.
 #: src/components/ConfirmCard/utils.ts
 msgid "{count, plural, one {Keep the current name} other {Keep the current names}}"
@@ -77,10 +92,40 @@ msgstr "{count, plural, one {Переименовать # товар} few {Пе�
 msgid "{count, plural, one {Rename the item} other {Rename the # items}}"
 msgstr "{count, plural, one {Переименовать # товар} few {Переименовать # товара} many {Переименовать # товаров} other {Переименовать # товара}}"
 
+#. Heading of an AI assistant confirmation card: the assistant asks to take # deleted items out of the bin, back onto their list. Nothing happens until the user taps.
+#: src/components/ConfirmCard/utils.ts
+msgid "{count, plural, one {Restore an item} other {Restore # items}}"
+msgstr ""
+
+#. VoiceOver only: the button that confirms restoring # deleted items on an AI assistant card.
+#: src/components/ConfirmCard/utils.ts
+msgid "{count, plural, one {Restore the item} other {Restore the # items}}"
+msgstr ""
+
 #. VoiceOver only: the button that confirms the notes of # items on an AI assistant card, as the card shows them.
 #: src/components/ConfirmCard/utils.ts
 msgid "{count, plural, one {Save the note} other {Save the # notes}}"
 msgstr "{count, plural, =1 {Сохранить заметку} one {Сохранить # заметку} few {Сохранить # заметки} many {Сохранить # заметок} other {Сохранить # заметки}}"
+
+#. Heading of an AI assistant confirmation card: the assistant asks to mark # items as bought. Nothing happens until the user taps.
+#: src/components/ConfirmCard/utils.ts
+msgid "{count, plural, one {Tick off an item} other {Tick off # items}}"
+msgstr ""
+
+#. VoiceOver only: the button that confirms marking # items as bought on an AI assistant card.
+#: src/components/ConfirmCard/utils.ts
+msgid "{count, plural, one {Tick off the item} other {Tick off the # items}}"
+msgstr ""
+
+#. Heading of an AI assistant confirmation card: the assistant asks to mark # bought items as not bought again. Nothing happens until the user taps.
+#: src/components/ConfirmCard/utils.ts
+msgid "{count, plural, one {Untick an item} other {Untick # items}}"
+msgstr ""
+
+#. VoiceOver only: the button that confirms marking # bought items as not bought on an AI assistant card.
+#: src/components/ConfirmCard/utils.ts
+msgid "{count, plural, one {Untick the item} other {Untick the # items}}"
+msgstr ""
 
 #. Title when a search of a list's items loaded so far finds nothing; the rest are still to load. # is how many were searched.
 #: src/lib/searchCopy/index.ts
@@ -711,22 +756,36 @@ msgstr "Сегодня весь день «День»"
 msgid "Day from {time}"
 msgstr "День с {time}"
 
+#. Button (verb) on an AI assistant confirmation card: declines the invitation. Fits about 12 characters (11 in Cyrillic), half of a row.
 #. Button (verb) on an invitation: says no to it. Fits about 12 characters, half of a row.
+#: src/components/ConfirmCard/utils.ts
 #: src/screens/NotificationsScreen/NotificationCard/index.tsx
 msgid "Decline"
 msgstr "Отклонить"
+
+#. Heading of an AI assistant confirmation card: the assistant asks to decline an invitation to a list. Nothing happens until the user taps.
+#: src/components/ConfirmCard/utils.ts
+msgid "Decline an invitation"
+msgstr ""
 
 #. VoiceOver only: the Decline button on an invitation. {listName} is the list's name as typed: never inflect it.
 #: src/screens/NotificationsScreen/NotificationCard/index.tsx
 msgid "Decline invitation to {listName}"
 msgstr "Отклонить приглашение в «{listName}»"
 
+#. VoiceOver only: the button that confirms declining an invitation on an AI assistant card. {list} is a list's name and {person} the name of the person who sent the invitation, as typed: never inflect either. The person's gender is unknown.
+#: src/components/ConfirmCard/utils.ts
+msgid "Decline the invitation to {list} from {person}"
+msgstr ""
+
 #. Under an invitation this person declined (a state, not a button). Short, small print.
 #: src/screens/NotificationsScreen/NotificationCard/index.tsx
 msgid "Declined"
 msgstr "Отклонено"
 
+#. The Decline button of an AI assistant confirmation card once tapped, while declining is on its way. Fits about 12 characters (11 in Cyrillic).
 #. The Decline button while the answer is being sent. Fits about 12 characters.
+#: src/components/ConfirmCard/utils.ts
 #: src/screens/NotificationsScreen/NotificationCard/index.tsx
 msgid "Declining…"
 msgstr "Отклонение…"
@@ -808,6 +867,11 @@ msgstr "Не блокировать пользователя {person}"
 msgid "Don't create the list"
 msgstr "Не создавать список"
 
+#. VoiceOver only: the Cancel button of an AI assistant card that would decline an invitation. {list} is a list's name as typed: never inflect it.
+#: src/components/ConfirmCard/utils.ts
+msgid "Don't decline the invitation to {list}"
+msgstr ""
+
 #. VoiceOver only: the Cancel button of an invitation's AI assistant card. {person} is a person's name as they typed it: never inflect it. Their gender is unknown.
 #: src/components/ConfirmCard/utils.ts
 msgid "Don't invite {person}"
@@ -817,6 +881,11 @@ msgstr "Не приглашать пользователя {person}"
 #: src/components/ChooseCard/index.tsx
 msgid "Don't pick any"
 msgstr "Ничего не выбирать"
+
+#. VoiceOver only: the Cancel button of an AI assistant card that would restore a deleted list. {list} is a list's name as typed: never inflect it.
+#: src/components/ConfirmCard/utils.ts
+msgid "Don't restore {list}"
+msgstr ""
 
 #. VoiceOver only: the Cancel button of an unblock's AI assistant card. {person} is a person's name as they typed it: never inflect it. Their gender is unknown; avoid an adjective such as 'blocked', which shows it in some languages.
 #: src/components/ConfirmCard/utils.ts
@@ -1550,6 +1619,11 @@ msgstr "Сохранение…"
 msgid "Resend code"
 msgstr "Отправить код повторно"
 
+#. Button (verb) on an AI assistant confirmation card: takes the deleted items or the deleted list out of the bin. Fits about 12 characters (11 in Cyrillic), half of a row.
+#: src/components/ConfirmCard/utils.ts
+msgid "Restore"
+msgstr ""
+
 #. VoiceOver only: the button that takes a deleted item out of the bin. {itemName} is an item's name as the person typed it: never inflect it.
 #: src/components/ItemRow/index.tsx
 msgid "Restore {itemName}"
@@ -1557,15 +1631,27 @@ msgstr "Восстановить «{itemName}»"
 
 #. Takes a deleted list out of the bin: what VoiceOver reads for the icon on the Lists screen, and the visible label of the button on the list's own screen. {listName} is the list's name as typed: never inflect it.
 #. Takes a deleted list out of the bin: what VoiceOver reads for the icon on the Lists screen, and the visible label of the button on the list's own screen. {listName} is the list's name as typed: never inflect it.
+#. VoiceOver only: the button that confirms restoring a deleted list on an AI assistant card. {listName} is the list's name as typed: never inflect it.
+#: src/components/ConfirmCard/utils.ts
 #: src/components/ListRow/index.tsx
 #: src/screens/ListDetailScreen/index.tsx
 msgid "Restore {listName}"
 msgstr "Восстановить «{listName}»"
 
+#. Heading of an AI assistant confirmation card: the assistant asks to take a deleted list out of the bin. Nothing happens until the user taps.
+#: src/components/ConfirmCard/utils.ts
+msgid "Restore a list"
+msgstr ""
+
 #. Button: takes the deleted list or item out of the bin and sends the waiting change.
 #: src/components/BlockedBanner/index.tsx
 msgid "Restore and keep my change"
 msgstr "Восстановить и сохранить изменение"
+
+#. The Restore button of an AI assistant confirmation card once tapped, while restoring is on its way. Fits about 12 characters (11 in Cyrillic).
+#: src/components/ConfirmCard/utils.ts
+msgid "Restoring…"
+msgstr ""
 
 #. A row label on an AI assistant confirmation card, before the role a person is invited with.
 #: src/components/ConfirmCard/index.tsx
@@ -2009,6 +2095,16 @@ msgstr "Этот список в корзине. При восстановлен
 msgid "This signs every device out, not just this one."
 msgstr "Выход будет выполнен на всех устройствах, а не только на этом."
 
+#. Button (verb) on an AI assistant confirmation card: marks the items as bought. Fits about 12 characters (11 in Cyrillic), half of a row.
+#: src/components/ConfirmCard/utils.ts
+msgid "Tick off"
+msgstr ""
+
+#. The Tick off button of an AI assistant confirmation card once tapped, while the items are being marked as bought. Fits about 12 characters (11 in Cyrillic).
+#: src/components/ConfirmCard/utils.ts
+msgid "Ticking off…"
+msgstr ""
+
 #. VoiceOver only: a sort order in force, items still to do before done ones.
 #: src/lib/searchCopy/index.ts
 msgid "to do first"
@@ -2131,6 +2227,16 @@ msgstr "Разблокировка…"
 #: src/screens/NotificationsScreen/NotificationCard/index.tsx
 msgid "Unread"
 msgstr "Не прочитано"
+
+#. Button (verb) on an AI assistant confirmation card: marks the bought items as not bought again. Fits about 12 characters (11 in Cyrillic), half of a row.
+#: src/components/ConfirmCard/utils.ts
+msgid "Untick"
+msgstr ""
+
+#. The Untick button of an AI assistant confirmation card once tapped, while the items are being marked as not bought. Fits about 12 characters (11 in Cyrillic).
+#: src/components/ConfirmCard/utils.ts
+msgid "Unticking…"
+msgstr ""
 
 #. A link under the code field: goes back to type a different email address.
 #: src/screens/SignInScreen/index.tsx

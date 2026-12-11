@@ -28,7 +28,8 @@ export type RowKind = Exclude<Kind, 'page' | 'answer' | 'text' | 'former' | 'not
  *   `answers`. A row text is a short text the quarantined model gave for one row, with that row's
  *   handle. Both have no id: they are no database row.
  * - `marked` (step 7b, design point 4): the quarantined model was shown the row, or the entry came
- *   out of a call whose input held a marked handle. Some calls on a marked row wait for a card.
+ *   out of a call whose input held a marked handle. A call that changes the user's data waits for a
+ *   card when its input holds a marked handle (task 56 step 2).
  * - An item's `list` (step 7c) is its list's real id, so a card can name the list. Items never change
  *   lists (a move is a copy, then a delete). An entry from before step 7c has none.
  * - A former name (step 7d, the owner, 2026-11-13) is the name a list or an item had before a rename,
@@ -86,9 +87,9 @@ export type NewAnswer = {
 /** A page entry's keyset, as a paging tool takes its `after`. */
 export type Page = { stream: CursorStream; at: string; id: string; part?: Part };
 
-/** What a text argument became, or why it cannot be used. `marked` when a handle swapped in it was. */
+/** What a text argument became, or why it cannot be used. */
 export type Swapped =
-  | { text: string; marked: boolean }
+  | { text: string }
   | { code: 'invalid_input' | 'look_up_first'; handle: string; letter: Letter };
 
 /**
@@ -138,8 +139,13 @@ export interface HandleStore {
    * `null` for an invitation, a page, or a handle the map doesn't hold.
    */
   textOf(handle: string): string | null;
-  /** Whether the map holds this row, by its kind and id, with a mark. */
+  /** `isMarked`, for a row by its kind and id. */
   marked(kind: RowKind, id: string): boolean;
+  /**
+   * Whether a handle's entry is marked: itself, or, for an item, through its list (task 56 step 2). Such
+   * an item has no mark of its own, so clearing the list's clears it too.
+   */
+  isMarked(handle: string): boolean;
   /** Marks the entry a handle names; nothing for a handle the map doesn't hold. */
   mark(handle: string): void;
   /** A kept answer by its `A` handle, or `null`. */

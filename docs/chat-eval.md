@@ -598,7 +598,8 @@ way, the card gets the case's `decide` when it shows:
   that tool, and is optional in a run that didn't. A call refused as invalid doesn't count.
 
 A model may split a batch into several cards, so `items` and `texts` are a subset; the case's `rows`
-checks say whether every write landed. `decide` answers the cards a case expects: `confirm`,
+checks say whether every write landed. With `"whole": true` (since task 56 step 2, 2026-12-11) the card
+must list every one of its `items`, for a case that wants one card for them all. `decide` answers the cards a case expects: `confirm`,
 `cancel`, or one per kind. A choose card is answered only by `decide.choose`, a row's placeholder or
 `cancel`.
 

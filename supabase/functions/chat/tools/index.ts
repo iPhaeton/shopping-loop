@@ -45,9 +45,9 @@ import type { Ran, Resolution, Resolved, Unwrapped } from './types.ts';
  * everywhere, deleting the account and changing the name**, which the user does on Account (task 36
  * step 6: request 6, and the owner's word for the name).
  * Six calls wait behind a confirmation card (`cards/index.ts`): invite, role change, remove a member, leave
- * a list, withdraw an invitation, and a block. Since step 7b eight more wait when a mark says so:
- * binning items or a list, accepting an invitation, unblocking, and the four calls that write text
- * into a list; since task 49 step 4, a ninth, `set_item_note`. Everything else runs at once.
+ * a list, withdraw an invitation, and a block. Since task 56 step 2 every other call that changes the
+ * user's data waits when a handle in its input is marked (`cardFor`). Everything else runs at once: the
+ * reads, and the theme, the sort and the screens.
  *
  * Task 49 step 4's three note tools follow the item tools: `read_notes` and `find_items_by_note`
  * (reads) and `set_item_note` (a strict write).
@@ -224,10 +224,8 @@ export const WAITING: readonly string[] = TOOLS.filter(({ card }) => card).map((
  * 4. **The tool's own `check`**, on the swapped input: not blank, and a name or title at most 100
  *    characters once its handles are names (design point 10).
  *
- * Step 7b: `markedText` records whether a text argument held a marked handle, which makes the four
- * calls that write text into a list wait for a card (design point 8), and `set_item_note` since task 49
- * step 4. `ask_quarantined_model` keeps
- * its handles (`Tool.keepsHandles`): it turns them into the quarantined model's row numbers itself.
+ * `ask_quarantined_model` keeps its handles (`Tool.keepsHandles`, step 7b): it turns them into the
+ * quarantined model's row numbers itself.
  *
  * The tools themselves take real ids and real text, as before. A paused call keeps the model's input
  * in `pending` and is resolved again when the user confirms it.
@@ -239,18 +237,16 @@ export function resolve(call: ToolCall, handles: HandleStore): Resolution {
   const problem = validate(input, tool.spec.inputSchema);
   if (problem) return refused(call, { error: 'invalid_input', message: problem });
 
-  let markedText = false;
   if (!tool.keepsHandles) {
     const resolver = new Resolver(tool, handles);
     input = resolver.value(input, tool.spec.inputSchema, 'input');
     const failed = resolver.idProblem ?? resolver.textProblem;
     if (failed) return { ok: false, call, ...failed };
-    markedText = resolver.markedText;
   }
 
   const checked = tool.check?.(input) ?? null;
   if (checked) return refused(call, { error: 'invalid_input', message: checked });
-  return { ok: true, call, input, markedText };
+  return { ok: true, call, input };
 }
 
 /**
@@ -268,11 +264,13 @@ function fromFirstPage(input: unknown, schema: JsonSchema): unknown {
 
 /**
  * A resolved call's card, or the read that would let it have one, or `null` when it runs at once.
- * The card names its targets from the map (`cards/index.ts`), and a step 7b card waits only on a mark.
+ * The card names its targets from the map (`cards/index.ts`). But for the six calls that always wait, a
+ * call waits only when a handle in the model's input is marked, an id or one in a text alike: the test
+ * `runTool` spreads marks by (task 56 step 2, the owner, 2026-12-11).
  */
-export function cardFor({ call, input, markedText }: Resolved, handles: HandleStore): Waiting | null {
+export function cardFor({ call, input }: Resolved, handles: HandleStore): Waiting | null {
   const tool = registry.find(({ spec }) => spec.name === call.name);
-  return tool?.card?.(input, handles, { text: markedText }) ?? null;
+  return tool?.card?.(input, handles, holdsMark(call.input, handles)) ?? null;
 }
 
 /**
@@ -287,12 +285,13 @@ export function cardFor({ call, input, markedText }: Resolved, handles: HandleSt
  *
  * **It spreads marks** (step 7b, design point 4): when any handle in the model's input is marked — an
  * id, a handle inside text, a `next` — the tool gets a view of the map that marks every handle its
- * output mints or reuses.
+ * output mints or reuses. A read of a list's items is let off for the list itself (`Tool.listKeepsMark`):
+ * its items take the mark from the list, and lose it with the list's (`HandleMap.isMarked`).
  */
 export async function runTool({ call, input }: Resolved, context: ToolContext): Promise<Ran> {
   const tool = registry.find(({ spec }) => spec.name === call.name)!;
-  const marked = handlesIn(call.input).some((handle) => context.handles.entry(handle)?.marked === true);
-  const handles = marked ? new MarkingStore(context.handles) : context.handles;
+  const spreading = tool.listKeepsMark ? withoutList(call.input) : call.input;
+  const handles = holdsMark(spreading, context.handles) ? new MarkingStore(context.handles) : context.handles;
 
   try {
     const output = await tool.run(input, { ...context, handles }, call.input);
@@ -309,9 +308,15 @@ export async function runTool({ call, input }: Resolved, context: ToolContext): 
   }
 }
 
-/** Every handle anywhere in a call's input: ids, handles inside text, and `next`. */
-function handlesIn(input: unknown): string[] {
-  return [...JSON.stringify(input ?? null).matchAll(HANDLE)].map(([handle]) => handle);
+/** Whether any handle anywhere in a call's input is marked: ids, handles inside text, and `next`. */
+function holdsMark(input: unknown, handles: HandleStore): boolean {
+  return [...JSON.stringify(input ?? null).matchAll(HANDLE)].some(([handle]) => handles.isMarked(handle));
+}
+
+/** A read's input but for the list it reads. */
+function withoutList(input: unknown): unknown {
+  const { listId: _, ...rest } = input as Record<string, unknown>;
+  return rest;
 }
 
 /**

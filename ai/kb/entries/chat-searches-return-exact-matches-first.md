@@ -43,5 +43,5 @@ when `exact` is false (measured on local PostgREST: `50%` matched only `… 50%_
 - **Open finding: Haiku sometimes re-checks a search's rows with the quarantined model, which drops true matches.**
   3 of 20 runs of `items-bin-containing-many-en` (`-2026-12-11-135650`) asked it which of the 105 rows contain "the word
   milk"; in 2 it left out "buttermilk" or "milkshake", so they stayed. All 20 read both pages. The case is right: don't
-  drop those titles from it.
+  drop those titles from it. The owner decided on 2026-12-11 NOT to add a sentence about it to `list_items`' description ("No, leave it out"): do not re-propose it.
 - `,` `(` `)` `"` in a plain (non-`or`) value need no quoting. A `*` cannot be escaped (see above).
