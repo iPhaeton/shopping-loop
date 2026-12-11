@@ -39,7 +39,7 @@ const HANDLE = /⟦[A-Z][1-9][0-9]*⟧/gu;
 const SEARCHES = {
   list_items: { exact: true, holds: (row, input, at) => row.kind === 'item' && at.idOf(input.listId) === row.list && Boolean(input.bin) === row.deleted },
   list_lists: { exact: true, holds: (row, input, at) => row.kind === 'list' && at.member(row.id) && Boolean(input.bin) === row.deleted },
-  list_notifications: { exact: false, holds: (row, _input, at) => (row.kind === 'list' && at.notified(row.id)) || row.kind === 'person' },
+  list_notifications: { exact: true, holds: (row, _input, at) => (row.kind === 'list' && at.notified(row.id)) || row.kind === 'person' },
   list_members: { exact: true, holds: (row, input, at) => row.kind === 'person' && at.onList(at.idOf(input.listId), row.id) },
   find_people: { exact: true, holds: (row) => row.kind === 'person' },
   list_blocked_people: { exact: true, holds: (row, _input, at) => row.kind === 'person' && at.blocked(row.id) },

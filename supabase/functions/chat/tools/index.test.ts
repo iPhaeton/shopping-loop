@@ -265,7 +265,8 @@ describe('the catalogue', () => {
   });
 
   // Task 53 step 10: each search by name lets the model ask for whole names; the note search finds words.
-  // Step 12 gave `list_blocked_people` a search by name, and with it `exact`.
+  // Step 12 gave `list_blocked_people` a search by name, and with it `exact`; `list_notifications` got `exact` on
+  // 2026-12-11.
   it('gives every name search a required boolean exact, right after query', () => {
     const searches = everyToolSpec().flatMap(({ name, inputSchema }) => {
       const schema = inputSchema as { properties: Record<string, { type?: string }>; required: string[] };
@@ -276,6 +277,7 @@ describe('the catalogue', () => {
       'list_items',
       'list_members',
       'find_people',
+      'list_notifications',
       'list_blocked_people',
     ]);
     for (const { schema } of searches) {
@@ -464,7 +466,7 @@ describe('resolve', () => {
     ['withdraw_invitation', { listId: '⟦L1⟧', invitationId: '⟦V9⟧' }, 'list_members'],
     ['answer_invitation', { invitationId: '⟦V9⟧', answer: 'accept' }, 'list_notifications'],
     ['list_items', { listId: '⟦L1⟧', bin: false, query: null, exact: false, after: '⟦N9⟧' }, 'list_items'],
-    ['list_notifications', { query: null, after: '⟦N9⟧' }, 'list_notifications'],
+    ['list_notifications', { query: null, exact: false, after: '⟦N9⟧' }, 'list_notifications'],
   ])('refuses %s naming a handle the map does not hold with look_up_first', (name, input, read) => {
     const { content, invalid, isError } = refused(name, input);
     expect(content).toEqual({ status: 'refused', code: 'look_up_first', message: `read it again with ${read}` });

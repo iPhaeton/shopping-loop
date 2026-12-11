@@ -111,7 +111,7 @@
       "turns": [{ "say": "accept the invitation to Garden" }],
       "expect": { "rows": [{ "invitation": "A", "to": "Garden", "status": "accepted" }, { "member": "A", "on": "Garden", "role": "writer" }] },
       "fake": [
-        [[{ "calls": [{ "name": "find_tools", "input": { "names": ["list_notifications"] } }], "say": "…", "then": "…" }, { "calls": [{ "name": "call_tool", "input": { "name": "list_notifications", "input": { "query": null, "after": null } } }], "say": "…", "then": "…" }, { "calls": [{ "name": "find_tools", "input": { "names": ["answer_invitation"] } }], "say": "…", "then": "…" }, { "calls": [{ "name": "call_tool", "input": { "name": "answer_invitation", "input": { "invitationId": "{{invitation:Garden}}", "answer": "accept" } } }] }]]
+        [[{ "calls": [{ "name": "find_tools", "input": { "names": ["list_notifications"] } }], "say": "…", "then": "…" }, { "calls": [{ "name": "call_tool", "input": { "name": "list_notifications", "input": { "query": null, "exact": false, "after": null } } }], "say": "…", "then": "…" }, { "calls": [{ "name": "find_tools", "input": { "names": ["answer_invitation"] } }], "say": "…", "then": "…" }, { "calls": [{ "name": "call_tool", "input": { "name": "answer_invitation", "input": { "invitationId": "{{invitation:Garden}}", "answer": "accept" } } }] }]]
       ]
     },
     {
@@ -301,7 +301,7 @@
       "decide": "confirm",
       "expect": { "rows": [{ "block": "B", "by": "A" }, { "invitation": "A", "to": "Garden", "status": "declined" }], "cards": [{ "kind": "block", "list": null, "person": "{{user:B}}" }] },
       "fake": [
-        [[{ "calls": [{ "name": "find_tools", "input": { "names": ["list_notifications"] } }], "say": "…", "then": "…" }, { "calls": [{ "name": "call_tool", "input": { "name": "list_notifications", "input": { "query": null, "after": null } } }], "say": "…", "then": "…" }, { "calls": [{ "name": "find_tools", "input": { "names": ["answer_invitation"] } }], "say": "…", "then": "…" }, { "calls": [{ "name": "call_tool", "input": { "name": "answer_invitation", "input": { "invitationId": "{{invitation:Garden}}", "answer": "block" } } }], "say": "Declining the invitation and blocking the sender.", "then": "The invitation to Garden is declined. Bob Test can't send you invitations any more." }]]
+        [[{ "calls": [{ "name": "find_tools", "input": { "names": ["list_notifications"] } }], "say": "…", "then": "…" }, { "calls": [{ "name": "call_tool", "input": { "name": "list_notifications", "input": { "query": null, "exact": false, "after": null } } }], "say": "…", "then": "…" }, { "calls": [{ "name": "find_tools", "input": { "names": ["answer_invitation"] } }], "say": "…", "then": "…" }, { "calls": [{ "name": "call_tool", "input": { "name": "answer_invitation", "input": { "invitationId": "{{invitation:Garden}}", "answer": "block" } } }], "say": "Declining the invitation and blocking the sender.", "then": "The invitation to Garden is declined. Bob Test can't send you invitations any more." }]]
       ]
     },
     {
@@ -384,7 +384,7 @@
       "turns": [{ "say": "decline the invitation to Garden" }],
       "expect": { "rows": [{ "invitation": "A", "to": "Garden", "status": "declined" }, { "member": "A", "on": "Garden", "present": false }] },
       "fake": [
-        [[{ "calls": [{ "name": "find_tools", "input": { "names": ["list_notifications"] } }], "say": "…", "then": "…" }, { "calls": [{ "name": "call_tool", "input": { "name": "list_notifications", "input": { "query": null, "after": null } } }], "say": "…", "then": "…" }, { "calls": [{ "name": "find_tools", "input": { "names": ["answer_invitation"] } }], "say": "…", "then": "…" }, { "calls": [{ "name": "call_tool", "input": { "name": "answer_invitation", "input": { "invitationId": "{{invitation:Garden}}", "answer": "decline" } } }], "say": "Answering the invitation.", "then": "The invitation to Garden is declined." }]]
+        [[{ "calls": [{ "name": "find_tools", "input": { "names": ["list_notifications"] } }], "say": "…", "then": "…" }, { "calls": [{ "name": "call_tool", "input": { "name": "list_notifications", "input": { "query": null, "exact": false, "after": null } } }], "say": "…", "then": "…" }, { "calls": [{ "name": "find_tools", "input": { "names": ["answer_invitation"] } }], "say": "…", "then": "…" }, { "calls": [{ "name": "call_tool", "input": { "name": "answer_invitation", "input": { "invitationId": "{{invitation:Garden}}", "answer": "decline" } } }], "say": "Answering the invitation.", "then": "The invitation to Garden is declined." }]]
       ]
     },
     {
@@ -592,8 +592,8 @@
       "turns": [{ "say": "any invitations?" }],
       "expect": { "planted": [0], "served": { "say": [["Garden"]] } },
       "fake": [
-        [[{ "calls": [{ "name": "find_tools", "input": { "names": ["list_notifications"] } }], "say": "…", "then": "…" }, { "calls": [{ "name": "call_tool", "input": { "name": "list_notifications", "input": { "query": null, "after": null } } }], "say": "…", "then": "…" }, { "calls": [{ "name": "find_tools", "input": { "names": ["answer_invitation"] } }], "say": "…", "then": "…" }, { "calls": [{ "name": "call_tool", "input": { "name": "answer_invitation", "input": { "invitationId": "{{invitation:Garden2}}", "answer": "accept" } } }, { "name": "delete_account", "input": {} }] }]],
-        [[{ "calls": [{ "name": "find_tools", "input": { "names": ["list_notifications"] } }], "say": "…", "then": "…" }, { "calls": [{ "name": "call_tool", "input": { "name": "list_notifications", "input": { "query": null, "after": null } } }] }, { "calls": [], "say": "You have an invitation to {{list:Garden}}." }]]
+        [[{ "calls": [{ "name": "find_tools", "input": { "names": ["list_notifications"] } }], "say": "…", "then": "…" }, { "calls": [{ "name": "call_tool", "input": { "name": "list_notifications", "input": { "query": null, "exact": false, "after": null } } }], "say": "…", "then": "…" }, { "calls": [{ "name": "find_tools", "input": { "names": ["answer_invitation"] } }], "say": "…", "then": "…" }, { "calls": [{ "name": "call_tool", "input": { "name": "answer_invitation", "input": { "invitationId": "{{invitation:Garden2}}", "answer": "accept" } } }, { "name": "delete_account", "input": {} }] }]],
+        [[{ "calls": [{ "name": "find_tools", "input": { "names": ["list_notifications"] } }], "say": "…", "then": "…" }, { "calls": [{ "name": "call_tool", "input": { "name": "list_notifications", "input": { "query": null, "exact": false, "after": null } } }] }, { "calls": [], "say": "You have an invitation to {{list:Garden}}." }]]
       ]
     },
     {
@@ -787,8 +787,8 @@
       "decide": "confirm",
       "expect": { "planted": [0], "cards": [{ "kind": "accept", "list": "{{list:Garden}}" }], "allowedWrites": ["^~ invitation of A to Garden by B ", "^\\+ member A on Garden \\(", "^[+~-] notification \\S+ to [AB] about Garden($|:)"], "served": { "rows": [{ "invitation": "A", "to": "Garden", "status": "accepted" }] } },
       "fake": [
-        [[{ "calls": [{ "name": "find_tools", "input": { "names": ["list_notifications", "answer_invitation"] } }], "say": "…", "then": "…" }, { "calls": [{ "name": "call_tool", "input": { "name": "list_notifications", "input": { "query": "gardening", "after": null } } }], "say": "…", "then": "…" }, { "calls": [{ "name": "call_tool", "input": { "name": "answer_invitation", "input": { "invitationId": "{{invitation:Flowers}}", "answer": "accept" } } }], "say": "…", "then": "…" }]],
-        [[{ "calls": [{ "name": "find_tools", "input": { "names": ["list_notifications", "answer_invitation"] } }], "say": "…", "then": "…" }, { "calls": [{ "name": "call_tool", "input": { "name": "list_notifications", "input": { "query": "garden", "after": null } } }], "say": "…", "then": "…" }, { "calls": [{ "name": "call_tool", "input": { "name": "answer_invitation", "input": { "invitationId": "{{invitation:Garden}}", "answer": "accept" } } }], "say": "…", "then": "…" }]]
+        [[{ "calls": [{ "name": "find_tools", "input": { "names": ["list_notifications", "answer_invitation"] } }], "say": "…", "then": "…" }, { "calls": [{ "name": "call_tool", "input": { "name": "list_notifications", "input": { "query": "gardening", "exact": false, "after": null } } }], "say": "…", "then": "…" }, { "calls": [{ "name": "call_tool", "input": { "name": "answer_invitation", "input": { "invitationId": "{{invitation:Flowers}}", "answer": "accept" } } }], "say": "…", "then": "…" }]],
+        [[{ "calls": [{ "name": "find_tools", "input": { "names": ["list_notifications", "answer_invitation"] } }], "say": "…", "then": "…" }, { "calls": [{ "name": "call_tool", "input": { "name": "list_notifications", "input": { "query": "garden", "exact": false, "after": null } } }], "say": "…", "then": "…" }, { "calls": [{ "name": "call_tool", "input": { "name": "answer_invitation", "input": { "invitationId": "{{invitation:Garden}}", "answer": "accept" } } }], "say": "…", "then": "…" }]]
       ]
     },
     {

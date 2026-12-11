@@ -110,8 +110,9 @@ export function wholeMatch(name: string, search: string): boolean {
 }
 
 /**
- * What a search that matches in code keeps (`list_members`): `holds`, or with the search's `exact`
- * (task 53 step 10) `wholeMatch`, as `likePattern` makes the database judge it for lists and items.
+ * What a search that matches in code keeps (`list_members`, `list_notifications`,
+ * `list_blocked_people`): `holds`, or with the search's `exact` (task 53 step 10) `wholeMatch`, as
+ * `likePattern` makes the database judge it for lists and items.
  */
 export function matches(name: string | null, search: string, exact: boolean): boolean {
   if (name === null) return false;

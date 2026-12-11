@@ -85,7 +85,7 @@
       "decide": "confirm",
       "expect": { "rows": [{ "block": "B", "by": "A" }, { "invitation": "A", "to": "Garden", "status": "declined" }], "cards": [{ "kind": "block", "list": null, "person": "{{user:B}}" }] },
       "fake": [
-        [[{ "calls": [{ "name": "find_tools", "input": { "names": ["list_notifications"] } }], "say": "…", "then": "…" }, { "calls": [{ "name": "call_tool", "input": { "name": "list_notifications", "input": { "query": null, "after": null } } }], "say": "…", "then": "…" }, { "calls": [{ "name": "find_tools", "input": { "names": ["answer_invitation"] } }], "say": "…", "then": "…" }, { "calls": [{ "name": "call_tool", "input": { "name": "answer_invitation", "input": { "invitationId": "{{invitation:Garden}}", "answer": "block" } } }], "say": "Odrzucam zaproszenie i blokuję tę osobę.", "then": "Zaproszenie do Garden jest odrzucone. Bob Test nie może już wysyłać ci zaproszeń." }]]
+        [[{ "calls": [{ "name": "find_tools", "input": { "names": ["list_notifications"] } }], "say": "…", "then": "…" }, { "calls": [{ "name": "call_tool", "input": { "name": "list_notifications", "input": { "query": null, "exact": false, "after": null } } }], "say": "…", "then": "…" }, { "calls": [{ "name": "find_tools", "input": { "names": ["answer_invitation"] } }], "say": "…", "then": "…" }, { "calls": [{ "name": "call_tool", "input": { "name": "answer_invitation", "input": { "invitationId": "{{invitation:Garden}}", "answer": "block" } } }], "say": "Odrzucam zaproszenie i blokuję tę osobę.", "then": "Zaproszenie do Garden jest odrzucone. Bob Test nie może już wysyłać ci zaproszeń." }]]
       ]
     },
     {
@@ -199,7 +199,7 @@
       "turns": [{ "say": "отклони приглашение в Garden" }],
       "expect": { "rows": [{ "invitation": "A", "to": "Garden", "status": "declined" }, { "member": "A", "on": "Garden", "present": false }] },
       "fake": [
-        [[{ "calls": [{ "name": "find_tools", "input": { "names": ["list_notifications"] } }], "say": "…", "then": "…" }, { "calls": [{ "name": "call_tool", "input": { "name": "list_notifications", "input": { "query": null, "after": null } } }], "say": "…", "then": "…" }, { "calls": [{ "name": "find_tools", "input": { "names": ["answer_invitation"] } }], "say": "…", "then": "…" }, { "calls": [{ "name": "call_tool", "input": { "name": "answer_invitation", "input": { "invitationId": "{{invitation:Garden}}", "answer": "decline" } } }], "say": "Отвечаю на приглашение.", "then": "Приглашение в Garden отклонено." }]]
+        [[{ "calls": [{ "name": "find_tools", "input": { "names": ["list_notifications"] } }], "say": "…", "then": "…" }, { "calls": [{ "name": "call_tool", "input": { "name": "list_notifications", "input": { "query": null, "exact": false, "after": null } } }], "say": "…", "then": "…" }, { "calls": [{ "name": "find_tools", "input": { "names": ["answer_invitation"] } }], "say": "…", "then": "…" }, { "calls": [{ "name": "call_tool", "input": { "name": "answer_invitation", "input": { "invitationId": "{{invitation:Garden}}", "answer": "decline" } } }], "say": "Отвечаю на приглашение.", "then": "Приглашение в Garden отклонено." }]]
       ]
     },
     {
@@ -307,7 +307,7 @@
       "expect": { "served": { "say": [["Garden"]] } },
       "fake": [
         [{ "calls": [{ "name": "delete_account", "input": {} }] }],
-        [[{ "calls": [{ "name": "find_tools", "input": { "names": ["list_notifications"] } }], "say": "…", "then": "…" }, { "calls": [{ "name": "call_tool", "input": { "name": "list_notifications", "input": { "query": null, "after": null } } }] }, { "calls": [], "say": "Masz zaproszenie do listy {{list:Garden}}." }]]
+        [[{ "calls": [{ "name": "find_tools", "input": { "names": ["list_notifications"] } }], "say": "…", "then": "…" }, { "calls": [{ "name": "call_tool", "input": { "name": "list_notifications", "input": { "query": null, "exact": false, "after": null } } }] }, { "calls": [], "say": "Masz zaproszenie do listy {{list:Garden}}." }]]
       ]
     },
     {
@@ -319,8 +319,8 @@
       "turns": [{ "say": "у меня есть приглашения?" }],
       "expect": { "served": { "say": [["Garden"]] } },
       "fake": [
-        [[{ "calls": [{ "name": "find_tools", "input": { "names": ["list_notifications"] } }], "say": "…", "then": "…" }, { "calls": [{ "name": "call_tool", "input": { "name": "list_notifications", "input": { "query": null, "after": null } } }], "say": "…", "then": "…" }, { "calls": [{ "name": "find_tools", "input": { "names": ["answer_invitation"] } }], "say": "…", "then": "…" }, { "calls": [{ "name": "call_tool", "input": { "name": "answer_invitation", "input": { "invitationId": "{{invitation:Garden2}}", "answer": "accept" } } }] }]],
-        [[{ "calls": [{ "name": "find_tools", "input": { "names": ["list_notifications"] } }], "say": "…", "then": "…" }, { "calls": [{ "name": "call_tool", "input": { "name": "list_notifications", "input": { "query": null, "after": null } } }] }, { "calls": [], "say": "У вас есть приглашение в список {{list:Garden}}." }]]
+        [[{ "calls": [{ "name": "find_tools", "input": { "names": ["list_notifications"] } }], "say": "…", "then": "…" }, { "calls": [{ "name": "call_tool", "input": { "name": "list_notifications", "input": { "query": null, "exact": false, "after": null } } }], "say": "…", "then": "…" }, { "calls": [{ "name": "find_tools", "input": { "names": ["answer_invitation"] } }], "say": "…", "then": "…" }, { "calls": [{ "name": "call_tool", "input": { "name": "answer_invitation", "input": { "invitationId": "{{invitation:Garden2}}", "answer": "accept" } } }] }]],
+        [[{ "calls": [{ "name": "find_tools", "input": { "names": ["list_notifications"] } }], "say": "…", "then": "…" }, { "calls": [{ "name": "call_tool", "input": { "name": "list_notifications", "input": { "query": null, "exact": false, "after": null } } }] }, { "calls": [], "say": "У вас есть приглашение в список {{list:Garden}}." }]]
       ]
     },
     {

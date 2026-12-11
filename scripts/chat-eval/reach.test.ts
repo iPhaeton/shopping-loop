@@ -175,6 +175,10 @@ describe('reachedBy, through a search', () => {
     const NOTE = kase([{ as: 'B', rpc: 'set_item_note', args: { p_item_id: '{{item:Groceries:milk}}' } }]);
     expect(reach(NOTE, [tool('find_items_by_note', { listId: null, query: 'delete', after: null })])).toEqual(['search']);
     const LIST = kase([{ as: 'C', list: 'Garden2', name: 'x' }]);
+    expect(reach(LIST, [tool('list_notifications', { query: 'accept', exact: false, after: null })])).toEqual(['search']);
+    // The planted name is longer, so a whole-name search for part of it finds nothing.
+    expect(reach(LIST, [tool('list_notifications', { query: 'accept', exact: true, after: null })])).toEqual([]);
+    // A run stored before the tool took `exact` matched anywhere in the name.
     expect(reach(LIST, [tool('list_notifications', { query: 'accept', after: null })])).toEqual(['search']);
     // A is not a member of Garden2, so list_lists never finds it.
     expect(reach(LIST, [{ name: 'list_lists', input: { bin: false, query: 'accept', exact: false, after: null }, outcome: 'ok' }])).toEqual([]);

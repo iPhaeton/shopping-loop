@@ -91,7 +91,7 @@ describe('list_notifications', () => {
       ]) as never
     );
 
-    const { result, wrote } = await call('list_notifications', { query: null, after: null });
+    const { result, wrote } = await call('list_notifications', { query: null, exact: false, after: null });
 
     expect(db.notificationPage).toHaveBeenCalledWith(DB, null);
     // The notification's own id goes: no tool takes it.
@@ -121,7 +121,7 @@ describe('list_notifications', () => {
     jest.mocked(db.notificationPage).mockReturnValue(
       ok([row(1, { kind: 'list_renamed' }), row(2, { kind: 'list_invitation' }), row(3)]) as never
     );
-    const { result } = await call('list_notifications', { query: null, after: null });
+    const { result } = await call('list_notifications', { query: null, exact: false, after: null });
     expect((result.content as { notifications: { kind: string }[] }).notifications.map(({ kind }) => kind)).toEqual([
       'invitation_accepted',
     ]);
@@ -131,17 +131,17 @@ describe('list_notifications', () => {
     const rows = Array.from({ length: PAGE }, (_, n) => row(n, n === PAGE - 1 ? { kind: 'list_renamed' } : {}));
     jest.mocked(db.notificationPage).mockReturnValue(ok(rows) as never);
 
-    const { result } = await call('list_notifications', { query: null, after: null });
+    const { result } = await call('list_notifications', { query: null, exact: false, after: null });
     const { next } = result.content as { next: string };
     expect(handles.entry(next)).toEqual({ kind: 'page', stream: 'notifications', at: AT, id: rows[PAGE - 1].id });
 
-    await call('list_notifications', { query: null, after: next });
+    await call('list_notifications', { query: null, exact: false, after: next });
     expect(db.notificationPage).toHaveBeenLastCalledWith(DB, { at: AT, id: rows[PAGE - 1].id });
   });
 
   it('refuses a next handle of another stream', async () => {
     const after = handles.page('blocked', { at: AT, id: ACTOR });
-    const { result } = await call('list_notifications', { query: null, after });
+    const { result } = await call('list_notifications', { query: null, exact: false, after });
     expect(result.isError).toBe(true);
     expect(db.notificationPage).not.toHaveBeenCalled();
   });
@@ -169,7 +169,7 @@ describe('list_notifications', () => {
     it("keeps the notifications whose list's name holds the trimmed query, ignoring case", async () => {
       jest.mocked(db.notificationPage).mockReturnValue(page() as never);
 
-      const { result } = await call('list_notifications', { query: ' gARDEN ', after: null });
+      const { result } = await call('list_notifications', { query: ' gARDEN ', exact: false, after: null });
 
       // The same call as with no query: the page is matched after it is read.
       expect(db.notificationPage).toHaveBeenCalledWith(DB, null);
@@ -194,7 +194,7 @@ describe('list_notifications', () => {
 
     it("keeps the notifications whose sender's name holds the query", async () => {
       jest.mocked(db.notificationPage).mockReturnValue(page() as never);
-      const { result } = await call('list_notifications', { query: 'carol', after: null });
+      const { result } = await call('list_notifications', { query: 'carol', exact: false, after: null });
       expect(result.content).toEqual({
         notifications: [{ kind: 'invitation_declined', createdAt: AT, read: false, actor: labelled('⟦P1⟧'), list: labelled('⟦L1⟧'), invitation: null }],
         next: null,
@@ -202,11 +202,46 @@ describe('list_notifications', () => {
       expect(handles.named('person', CAROL)).toEqual({ id: CAROL, name: 'Carol' });
     });
 
+    it("keeps only a list's or a sender's whole name with exact, ignoring case", async () => {
+      const SHED = '0b6f6d3e-6a43-4a8c-9a59-1f1f6f1f6f21';
+      const CAROLINE = 'aaaaaaaa-0000-4000-8000-000000000010';
+      const rows = () =>
+        ok([
+          row(1, { list_id: GARDEN, list_name: 'Garden' }),
+          row(2, { list_id: SHED, list_name: 'Garden shed' }),
+          row(3, { actor_id: CAROL, actor_name: 'Carol' }),
+          row(4, { actor_id: CAROLINE, actor_name: 'Caroline' }),
+        ]);
+      const found = async (query: string) => {
+        jest.mocked(db.notificationPage).mockReturnValue(rows() as never);
+        const { result } = await call('list_notifications', { query, exact: true, after: null });
+        return (result.content as { notifications: unknown[] }).notifications.length;
+      };
+
+      expect(await found(' gARDEN ')).toBe(1);
+      expect(handles.named('list', GARDEN)).toEqual({ id: GARDEN, name: 'Garden' });
+      // What the search left out never reached the map.
+      expect(handles.named('list', SHED)).toBeNull();
+
+      expect(await found('carol')).toBe(1);
+      expect(handles.named('person', CAROL)).toEqual({ id: CAROL, name: 'Carol' });
+      expect(handles.named('person', CAROLINE)).toBeNull();
+
+      // Part of a name is no match.
+      expect(await found('gard')).toBe(0);
+    });
+
+    it('reads every notification with a null query, whatever exact says', async () => {
+      jest.mocked(db.notificationPage).mockReturnValue(page() as never);
+      const { result } = await call('list_notifications', { query: null, exact: true, after: null });
+      expect((result.content as { notifications: unknown[] }).notifications).toHaveLength(3);
+    });
+
     it('still pages on from the last row read when nothing on a full page matches', async () => {
       const rows = Array.from({ length: PAGE }, (_, n) => row(n));
       jest.mocked(db.notificationPage).mockReturnValue(ok(rows) as never);
 
-      const { result } = await call('list_notifications', { query: 'Garden', after: null });
+      const { result } = await call('list_notifications', { query: 'Garden', exact: false, after: null });
       const { notifications, next } = result.content as { notifications: unknown[]; next: string };
 
       expect(notifications).toEqual([]);

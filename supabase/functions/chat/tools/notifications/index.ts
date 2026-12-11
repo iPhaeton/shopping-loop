@@ -13,7 +13,7 @@ import type { HandleStore, Page } from '../handles/types.ts';
 import { AFTER } from '../lists/constants.ts';
 import { writeStatus } from '../outcome/index.ts';
 import { nullable } from '../schema/index.ts';
-import { handleFields, holds, listFields, matches, nextOf, readFailed, trimmed, userFields, written } from '../tool/index.ts';
+import { handleFields, listFields, matches, nextOf, readFailed, trimmed, userFields, written } from '../tool/index.ts';
 import type { Tool, ToolOutput } from '../tool/types.ts';
 import { ANSWERS, INVITATION_ID, KINDS, USER_ID } from './constants.ts';
 import type { Answer, NotificationRow } from './types.ts';
@@ -28,7 +28,7 @@ import type { Answer, NotificationRow } from './types.ts';
  * bell stays until the screen is opened (task 36 step 3, request 2).
  */
 
-export const listNotifications: Tool<{ query: string | null; after: Page | null }> = {
+export const listNotifications: Tool<{ query: string | null; exact: boolean; after: Page | null }> = {
   summary: "Reads the user's notifications: invitations to lists, and others' answers to the user's invitations.",
   spec: {
     name: 'list_notifications',
@@ -47,7 +47,7 @@ export const listNotifications: Tool<{ query: string | null; after: Page | null 
       'list_invitation, invitation_accepted or invitation_declined; ' +
       '`invitation` is set on a list_invitation only. `status` is pending, accepted or declined; a ' +
       'pending invitation can be answered only while `available` is true. `next` is null on the last ' +
-      'page; otherwise pass it as `after` to read the next page, with the same `query`.',
+      'page; otherwise pass it as `after` to read the next page, with the same `query` and `exact`.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -58,13 +58,21 @@ export const listNotifications: Tool<{ query: string | null; after: Page | null 
             'Ignores case but not accents. The page is searched, so a page may match nothing while `next` ' +
             'is not null. null reads them all.'
         ),
+        // The whole-name search task 53 step 10 gave the other name searches (the owner, 2026-12-11).
+        exact: {
+          type: 'boolean',
+          description:
+            "true finds only notifications whose list's or sender's whole name is `query`, ignoring case; false " +
+            'also finds names that contain it. Use true when the user gave the whole name, and search again with ' +
+            'false if it finds nothing. Ignored when `query` is null.',
+        },
         after: AFTER,
       },
-      required: ['query', 'after'],
+      required: ['query', 'exact', 'after'],
       additionalProperties: false,
     },
   },
-  async run({ query, after }, { db, handles }) {
+  async run({ query, exact, after }, { db, handles }) {
     if (after !== null && after.stream !== 'notifications') return badCursor();
 
     const page = await notificationPage(db, after && { at: after.at, id: after.id });
@@ -75,7 +83,9 @@ export const listNotifications: Tool<{ query: string | null; after: Page | null 
     const rows = (page.data ?? []) as NotificationRow[];
     const search = query === null ? null : trimmed(query);
     const shown =
-      search === null ? rows : rows.filter((row) => holds(row.list_name, search) || holds(row.actor_name, search));
+      search === null
+        ? rows
+        : rows.filter((row) => matches(row.list_name, search, exact) || matches(row.actor_name, search, exact));
     return {
       content: {
         notifications: shown.flatMap((row) => notification(row, handles)),
