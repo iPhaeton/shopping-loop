@@ -32,6 +32,15 @@ export type CursorStream = Stream | 'notifications' | 'blocked' | 'notes';
 /** Where the next page starts: the sort key of the last row read, and its id as the tie-break. */
 export type Keyset = { at: string; id: string };
 
+/**
+ * The two halves of a search by name (task 56 step 1): the rows whose whole name is the text, then
+ * the rows whose name only contains it.
+ */
+export type Part = 'exact' | 'loose';
+
+/** A search as a read takes it: the text, trimmed, and the half of the search to read. */
+export type Search = { text: string; part: Part };
+
 export type ListRow = { id: string; name: string; deleted_at: string | null };
 export type MembershipRow = { role: string; created_at: string; lists: ListRow };
 /**

@@ -1,5 +1,6 @@
 import { waitFor } from '../cards/index.ts';
 import type { Waiting } from '../cards/types.ts';
+import { MAX_ROWS, PAGE } from '../db/constants.ts';
 import {
   acceptInvitation,
   blockedPage,
@@ -8,15 +9,27 @@ import {
   notificationPage,
   unblockUser,
 } from '../db/index.ts';
-import type { DbResult } from '../db/types.ts';
+import type { DbResult, Keyset } from '../db/types.ts';
 import type { HandleStore, Page } from '../handles/types.ts';
 import { AFTER } from '../lists/constants.ts';
 import { writeStatus } from '../outcome/index.ts';
+import { QUERY_WHOLE_NAME } from '../schema/constants.ts';
 import { nullable } from '../schema/index.ts';
-import { handleFields, listFields, matches, nextOf, readFailed, trimmed, userFields, written } from '../tool/index.ts';
+import { byMatch, readWhole, rowsAfter, searchNext, searchPage, strayPage } from '../search/index.ts';
+import {
+  handleFields,
+  holds,
+  listFields,
+  nextOf,
+  readFailed,
+  trimmed,
+  userFields,
+  wholeMatch,
+  written,
+} from '../tool/index.ts';
 import type { Tool, ToolOutput } from '../tool/types.ts';
 import { ANSWERS, INVITATION_ID, KINDS, USER_ID } from './constants.ts';
-import type { Answer, NotificationRow } from './types.ts';
+import type { Answer, BlockedRow, NotificationRow } from './types.ts';
 
 /**
  * The notification and block tools, in the order the registry declares them: the Notifications and
@@ -28,7 +41,13 @@ import type { Answer, NotificationRow } from './types.ts';
  * bell stays until the screen is opened (task 36 step 3, request 2).
  */
 
-export const listNotifications: Tool<{ query: string | null; exact: boolean; after: Page | null }> = {
+/**
+ * A search (task 56 step 1) reads every notification and matches them here, since `my_notifications`
+ * takes no search. One is an exact match when its list's or its sender's whole name is the query. One
+ * whose list's name only contains it is a loose match; one whose sender's name only does, a loose
+ * match when nothing matched exactly.
+ */
+export const listNotifications: Tool<{ query: string | null; after: Page | null }> = {
   summary: "Reads the user's notifications: invitations to lists, and others' answers to the user's invitations.",
   spec: {
     name: 'list_notifications',
@@ -46,75 +65,109 @@ export const listNotifications: Tool<{ query: string | null; exact: boolean; aft
       'invitation. `kind` is ' +
       'list_invitation, invitation_accepted or invitation_declined; ' +
       '`invitation` is set on a list_invitation only. `status` is pending, accepted or declined; a ' +
-      'pending invitation can be answered only while `available` is true. `next` is null on the last ' +
-      'page; otherwise pass it as `after` to read the next page, with the same `query` and `exact`.',
+      'pending invitation can be answered only while `available` is true. With a `query`, ' +
+      "`exactMatches` and `otherMatches` come in place of `notifications`: those whose list's or sender's " +
+      'whole name is the query, ignoring case, and those where either name only contains it. One exact match ' +
+      'is the notification meant, whatever else matches, unless the user asks for several. `next` is null ' +
+      'on the last page; otherwise pass it as `after`, with the same `query`, to read the next page.',
     inputSchema: {
       type: 'object',
       properties: {
         query: nullable(
-          "Only notifications whose list's name or sender's name contains this text: the way to find an " +
-            "invitation to a list the user is not on yet, which list_lists can't. It may hold handles, each searched " +
+          "Only notifications whose list's name or sender's name is or contains this text: the way to find an " +
+            `invitation to a list the user is not on yet, which list_lists can't. ${QUERY_WHOLE_NAME} ` +
+            'It may hold handles, each searched ' +
             "for as its text, such as ⟦P3⟧ for a sender's name or ⟦L3⟧ for a list's name. " +
-            'Ignores case but not accents. The page is searched, so a page may match nothing while `next` ' +
-            'is not null. null reads them all.'
+            'Ignores case but not accents: try another spelling if nothing matches. null reads them all.'
         ),
-        // The whole-name search task 53 step 10 gave the other name searches (the owner, 2026-12-11).
-        exact: {
-          type: 'boolean',
-          description:
-            "true finds only notifications whose list's or sender's whole name is `query`, ignoring case; false " +
-            'also finds names that contain it. Use true when the user gave the whole name, and search again with ' +
-            'false if it finds nothing. Ignored when `query` is null.',
-        },
         after: AFTER,
       },
-      required: ['query', 'exact', 'after'],
+      required: ['query', 'after'],
       additionalProperties: false,
     },
   },
-  async run({ query, exact, after }, { db, handles }) {
-    if (after !== null && after.stream !== 'notifications') return badCursor();
-
-    const page = await notificationPage(db, after && { at: after.at, id: after.id });
-    if (page.error) return readFailed(page);
-
-    // `my_notifications` takes no search, as `fetchNotifications` calls it, so the page is matched
-    // here. `next` still comes from every row read, so the model can search the next page.
-    const rows = (page.data ?? []) as NotificationRow[];
+  async run({ query, after }, { db, handles }) {
     const search = query === null ? null : trimmed(query);
-    const shown =
-      search === null
-        ? rows
-        : rows.filter((row) => matches(row.list_name, search, exact) || matches(row.actor_name, search, exact));
-    return {
-      content: {
-        notifications: shown.flatMap((row) => notification(row, handles)),
-        // From the rows as read, before any is dropped, as `fetchNotifications` takes its cursor.
-        next: nextOf(rows, 'notifications', (row) => ({ at: row.created_at, id: row.id }), handles),
-      },
-      wrote: false,
-    };
+    if (strayPage(after, 'notifications', search !== null)) return badCursor();
+
+    if (search === null) {
+      const page = await notificationPage(db, after && { at: after.at, id: after.id });
+      if (page.error) return readFailed(page);
+      const rows = (page.data ?? []) as NotificationRow[];
+      return {
+        content: {
+          notifications: rows.filter(isShown).map((row) => notification(row, handles)),
+          // From the rows as read, before any is dropped, as `fetchNotifications` takes its cursor.
+          next: nextOf(rows, 'notifications', notificationKey, handles),
+        },
+        wrote: false,
+      };
+    }
+
+    const read = await readWhole<NotificationRow>((before) => notificationPage(db, before, MAX_ROWS), notificationKey);
+    if ('failed' in read) return readFailed(read.failed);
+
+    const rows = read.rows.filter(isShown);
+    const exact = rows.filter((row) => isExact(row, search));
+    // A sender's name that only contains the query counts when nothing matched exactly.
+    const senders = exact.length === 0;
+    const loose = rows.filter(
+      (row) => !isExact(row, search) && (holds(row.list_name, search) || (senders && holds(row.actor_name, search)))
+    );
+    const page = await searchPage<NotificationRow>(
+      async (part, from, limit) => ({
+        data: rowsAfter(part === 'exact' ? exact : loose, from, notificationKey).slice(0, limit),
+        error: null,
+        status: 200,
+      }),
+      after
+    );
+    if ('failed' in page) return readFailed(page.failed);
+
+    const matches = byMatch(
+      page.rows,
+      (row) => isExact(row, search),
+      (row) => notification(row, handles),
+      // Only the name that matched: an accept waits when the invitation, its list or its sender is
+      // marked, so marking the sender of a loose match would put a card on their exact one too.
+      (shown, row) => {
+        if (shown.invitation) handles.mark(shown.invitation.id);
+        if (holds(row.list_name, search)) handles.mark(shown.list.id);
+        if (senders && holds(row.actor_name, search)) handles.mark(shown.actor.id);
+      }
+    );
+    return { content: { ...matches, next: searchNext(page, 'notifications', notificationKey, handles) }, wrote: false };
   },
 };
 
-/**
- * `toNotification`'s rule: a kind this code predates, or an invitation missing its own fields, is
- * dropped. The notification's own id goes (step 7a): no tool takes it.
- */
+/** `toNotification`'s rule: a kind this code predates, or an invitation missing its own fields, is dropped. */
+function isShown(row: NotificationRow): boolean {
+  if (!KINDS.includes(row.kind)) return false;
+  return row.kind !== 'list_invitation' || (row.invitation_id !== null && row.role !== null && row.status !== null);
+}
+
+/** Whether a search for a name found a notification by its list's or its sender's whole name. */
+function isExact(row: NotificationRow, search: string): boolean {
+  return wholeMatch(row.list_name, search) || wholeMatch(row.actor_name, search);
+}
+
+/** Where a page of notifications ends. */
+function notificationKey(row: NotificationRow): Keyset {
+  return { at: row.created_at, id: row.id };
+}
+
+/** A notification `isShown` lets through, by handles. Its own id goes (step 7a): no tool takes it. */
 function notification(row: NotificationRow, handles: HandleStore) {
-  if (!KINDS.includes(row.kind)) return [];
-  const invitation = row.kind === 'list_invitation';
-  if (invitation && (row.invitation_id === null || row.role === null || row.status === null)) return [];
   const actor = handles.handle('person', row.actor_id, row.actor_name);
   const list = handles.handle('list', row.list_id, row.list_name);
-  return [
-    {
-      kind: row.kind,
-      createdAt: row.created_at,
-      read: row.read_at !== null && row.read_at !== undefined,
-      actor: handleFields(actor),
-      list: handleFields(list),
-      invitation: invitation
+  return {
+    kind: row.kind,
+    createdAt: row.created_at,
+    read: row.read_at !== null && row.read_at !== undefined,
+    actor: handleFields(actor),
+    list: handleFields(list),
+    invitation:
+      row.kind === 'list_invitation'
         ? {
             id: handles.invitation(row.invitation_id as string, list, actor),
             role: row.role,
@@ -122,8 +175,7 @@ function notification(row: NotificationRow, handles: HandleStore) {
             available: row.available === true,
           }
         : null,
-    },
-  ];
+  };
 }
 
 export const answerInvitation: Tool<{ invitationId: string; answer: Answer }> = {
@@ -178,71 +230,84 @@ export const answerInvitation: Tool<{ invitationId: string; answer: Answer }> = 
  * blocked, 14 of 20 runs still asked the quarantined model which one was Bob, and 1 offered a choice.
  * With only Bob blocked, "unblock Celina Test" made 3 of 20 runs unblock Bob. 15 others found Celina
  * with `find_people` and "unblocked" her, though she was never blocked: `find_people` can't tell who
- * is blocked, and `unblock_user` succeeds for anyone. The page is matched here, as
- * `list_notifications` matches its own.
+ * is blocked, and `unblock_user` succeeds for anyone. `my_blocked_users` takes no search, so every
+ * blocked person is read and matched here, as `list_notifications` matches its own (task 56 step 1).
  */
-export const listBlockedPeople: Tool<{ query: string | null; exact: boolean; after: Page | null }> = {
+export const listBlockedPeople: Tool<{ query: string | null; after: Page | null }> = {
   summary: 'Reads the people the user has blocked, or finds them by name.',
   spec: {
     name: 'list_blocked_people',
     strict: false,
     description:
       'Reads the people the user has blocked, 100 per page, newest block first, or finds them by name. ' +
-      'Returns { people: [{ userId, userName, blockedAt }], next }; `userId` and `userName` each ' +
+      'Returns { people: [{ userId, userName, blockedAt }], exact, next }; `userId` and `userName` each ' +
       "hold the person's handle: write `userName` in a reply to show the person's name. Always use " +
       "`userName` to refer to the person in your reply, instead of the user's words, because user's " +
       'words may have typos. `userId` ' +
       'should never be used in the reply - it is useless for the user, `userId` is only for passing ' +
       'to other tools. ' +
-      '`next` is null on the last page; otherwise pass it as `after` to read the next page, with the ' +
-      'same `query` and `exact`. To unblock a person the user names, search here by their name: no ' +
-      'match on the last page means no blocked person has that name, so unblock no one and say so.',
+      '`exact` comes only with a `query`. It is true when the whole name is the query, ignoring case: ' +
+      "that is the person meant. It is false when no one's is, and these are the people whose name " +
+      'contains it. ' +
+      '`next` is null on the last page; otherwise pass it as `after`, with the same `query`, to read the ' +
+      'next page. To unblock a person the user names, search here by their name: no match means no ' +
+      'blocked person has that name, so unblock no one and say so.',
     inputSchema: {
       type: 'object',
       properties: {
         query: nullable(
-          'Only blocked people whose name contains this text. It may hold handles, each searched for as its ' +
-            "text, such as ⟦P3⟧ for a person's name from find_people. Ignores case but not accents. The page " +
-            'is searched, so a page may match nothing while `next` is not null. null reads them all.'
+          "Only blocked people whose name is this text or, when no one's is, contains it. " +
+            `${QUERY_WHOLE_NAME} It may hold handles, each searched for as its ` +
+            "text, such as ⟦P3⟧ for a person's name from find_people. Ignores case but not accents: try " +
+            'another spelling if nothing matches. null reads them all.'
         ),
-        // Task 53 step 12: the whole-name search step 10 gave the other name searches, in their words.
-        exact: {
-          type: 'boolean',
-          description:
-            'true finds only people whose whole name is `query`, ignoring case; false also finds names that ' +
-            'contain it. Use true when the user gave the whole name, and search again with false if it finds ' +
-            'no one. Ignored when `query` is null.',
-        },
         after: AFTER,
       },
-      required: ['query', 'exact', 'after'],
+      required: ['query', 'after'],
       additionalProperties: false,
     },
   },
-  async run({ query, exact, after }, { db, handles }) {
+  async run({ query, after }, { db, handles }) {
+    // A search's page needs no `part` here: it reads only the exact matches or only the loose ones.
     if (after !== null && after.stream !== 'blocked') return badCursor();
+    const keyset = after && { at: after.at, id: after.id };
 
-    const page = await blockedPage(db, after && { at: after.at, id: after.id });
-    if (page.error) return readFailed(page);
-
-    // `my_blocked_users` takes no search, as `fetchBlockedUsers` calls it, so the page is matched here.
-    // Only what matches gets a handle: the map holds what the model was shown.
-    const rows = (page.data ?? []) as { user_id: string; name: string; blocked_at: string }[];
     const search = query === null ? null : trimmed(query);
-    const shown = search === null ? rows : rows.filter((row) => matches(row.name, search, exact));
-    return {
-      content: {
-        people: shown.map((row) => ({
-          ...userFields(handles.handle('person', row.user_id, row.name)),
-          blockedAt: row.blocked_at,
-        })),
-        // From the rows as read, before any is dropped, so the model can search the next page.
-        next: nextOf(rows, 'blocked', (row) => ({ at: row.blocked_at, id: row.user_id }), handles),
-      },
-      wrote: false,
-    };
+    if (search === null) {
+      const page = await blockedPage(db, keyset);
+      if (page.error) return readFailed(page);
+      const rows = (page.data ?? []) as BlockedRow[];
+      return {
+        content: {
+          people: rows.map((row) => blockedPerson(row, handles)),
+          next: nextOf(rows, 'blocked', blockedKey, handles),
+        },
+        wrote: false,
+      };
+    }
+
+    const read = await readWhole<BlockedRow>((before) => blockedPage(db, before, MAX_ROWS), blockedKey);
+    if ('failed' in read) return readFailed(read.failed);
+
+    // Only what matches gets a handle: the map holds what the model was shown.
+    const exact = read.rows.some((row) => wholeMatch(row.name, search));
+    const fits = exact ? wholeMatch : holds;
+    const found = read.rows.filter((row) => fits(row.name, search));
+    const rows = rowsAfter(found, keyset, blockedKey).slice(0, PAGE);
+    const people = rows.map((row) => blockedPerson(row, handles));
+    if (!exact) for (const { userId } of people) handles.mark(userId);
+    return { content: { people, exact, next: nextOf(rows, 'blocked', blockedKey, handles) }, wrote: false };
   },
 };
+
+function blockedPerson(row: BlockedRow, handles: HandleStore) {
+  return { ...userFields(handles.handle('person', row.user_id, row.name)), blockedAt: row.blocked_at };
+}
+
+/** Where a page of blocked people ends. */
+function blockedKey(row: BlockedRow): Keyset {
+  return { at: row.blocked_at, id: row.user_id };
+}
 
 export const unblockPerson: Tool<{ userId: string }> = {
   summary: 'Unblocks a person.',
@@ -292,7 +357,7 @@ function invitationCard(invitationId: string, answer: Answer, handles: HandleSto
 
 function badCursor(): ToolOutput {
   return {
-    content: { error: 'invalid_input', message: 'after must be a next value this tool returned' },
+    content: { error: 'invalid_input', message: 'after must be a next value this tool returned for the same query' },
     isError: true,
     wrote: false,
   };

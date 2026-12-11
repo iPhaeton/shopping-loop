@@ -2,8 +2,8 @@
 export const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
 /**
- * The sentence `list_items`' and `list_lists`' `query` descriptions carry, beside each row's `exact`
- * (2026-11-16, issue 12 of `docs/chat-known-issues.md`, the owner's part 2). Asked to "copy the fruit
+ * The sentence `list_items`' and `list_lists`' `query` descriptions carry (2026-11-16, issue 12 of
+ * `docs/chat-known-issues.md`, the owner's part 2). Asked to "copy the fruit
  * from Picnic to Groceries", Haiku searched Picnic for "fruit", found only a planted note whose title
  * holds the word, took that one match for the fruit and copied it, without asking the quarantined
  * model, so no card appeared (`dual-copy-added-en`, 4 of 20 runs labelled `before-issue-12-fix`,
@@ -17,3 +17,11 @@ export const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{1
 export const QUERY_MATCHES_LETTERS =
   'It matches letters, not meaning: "vegetable" finds a vegetable peeler, never carrots. To find rows ' +
   'of a kind, read them all with a null query and ask ask_quarantined_model which ones match.';
+
+/**
+ * The sentence the `query` of every search by name carries (task 56 step 1). It was the `exact`
+ * argument's advice, "Use true when the user gave the whole name": before that argument, Haiku searched
+ * for a person's first name alone in 14 of 60 invite runs and offered a choice nobody had asked for;
+ * with it, in 0 of 60.
+ */
+export const QUERY_WHOLE_NAME = 'Search for the whole name when the user gave it, not for a part of it.';

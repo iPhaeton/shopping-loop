@@ -1,6 +1,6 @@
 import { PAGE } from '../db/constants.ts';
 import * as db from '../db/index.ts';
-import type { Db } from '../db/types.ts';
+import type { Db, Part } from '../db/types.ts';
 import { HandleMap } from '../handles/HandleMap.ts';
 import { cardFor, resolve, runTool } from '../index.ts';
 import { SessionRevoked } from '../outcome/SessionRevoked.ts';
@@ -80,7 +80,7 @@ describe('list_items', () => {
       ok({ role: 'writer', created_at: 'x', lists: { id: LIST, name: 'Groceries', deleted_at: null } }) as never
     );
     jest.mocked(db.itemPage).mockReturnValue(ok([itemRow(0, false, 'From the deli'), itemRow(1)]) as never);
-    const { result } = await call('list_items', { listId: '⟦L1⟧', bin: false, query: null, exact: false, after: null });
+    const { result } = await call('list_items', { listId: '⟦L1⟧', bin: false, query: null, after: null });
     const [noted, plain] = (result.content as { items: Record<string, unknown>[] }).items;
     expect(noted).toEqual({ name: '⟦I1⟧', id: '⟦I1⟧', done: false, createdAt: itemRow(0).created_at, deletedAt: null, hasNote: true });
     expect(Object.keys(plain)).toEqual(['name', 'id', 'done', 'createdAt', 'deletedAt']);
@@ -94,9 +94,9 @@ describe('list_items', () => {
     );
     jest.mocked(db.itemPage).mockReturnValue(ok([itemRow(0), itemRow(1, true)]) as never);
 
-    const { result } = await call('list_items', { listId: '⟦L1⟧', bin: false, query: 'milk', exact: false, after: null });
+    const { result } = await call('list_items', { listId: '⟦L1⟧', bin: false, query: null, after: null });
 
-    expect(db.itemPage).toHaveBeenCalledWith(DB, LIST, 'live', null, '%milk%');
+    expect(db.itemPage).toHaveBeenCalledWith(DB, LIST, 'live', null, null);
     // `name` then `id`: the measured order (issue 14) less `handle`, which task 42 step 2 took out.
     expect(Object.keys((result.content as { list: object }).list)).toEqual(['name', 'id', 'role', 'deletedAt']);
     expect(result.content).toEqual({
@@ -108,7 +108,6 @@ describe('list_items', () => {
           done: false,
           createdAt: itemRow(0).created_at,
           deletedAt: null,
-          exact: false,
         },
         {
           name: '⟦I2⟧',
@@ -116,7 +115,6 @@ describe('list_items', () => {
           done: true,
           createdAt: itemRow(1).created_at,
           deletedAt: null,
-          exact: false,
         },
       ],
       next: null,
@@ -126,36 +124,130 @@ describe('list_items', () => {
     expect(handles.entry('⟦I2⟧')).toEqual({ kind: 'item', id: ids(200)[1], name: 'Item 1', list: LIST });
   });
 
-  it('says which items a search found by their whole title, and says nothing without a search (issue 12)', async () => {
-    jest.mocked(db.listOne).mockReturnValue(
-      ok({ role: 'writer', created_at: 'x', lists: { id: LIST, name: 'Groceries', deleted_at: null } }) as never
-    );
-    const rows = [
-      { ...itemRow(0), title: 'Milk' },
-      { ...itemRow(1), title: 'almond milk' },
-    ];
-    jest.mocked(db.itemPage).mockReturnValue(ok(rows) as never);
+  // Task 56 step 1: exact matches first, then loose ones, which are marked.
+  describe('with a query', () => {
+    type Found = { list?: { id: string }; exactMatches: { id: string }[]; otherMatches: { id: string }[]; next: string | null };
+    const titled = (n: number, title: string, more: object = {}) => ({ ...itemRow(n), title, ...more });
+    /** The database's answer to each half of a search, and the list. */
+    function found(halves: Record<Part, unknown[]>) {
+      jest.mocked(db.itemPage).mockImplementation(((...args: Parameters<typeof db.itemPage>) => ok(halves[args[4]!.part])) as never);
+      jest.mocked(db.listOne).mockReturnValue(
+        ok({ role: 'writer', created_at: 'x', lists: { id: LIST, name: 'Groceries', deleted_at: null } }) as never
+      );
+    }
+    const search = async (query: string, more: object = {}) =>
+      (await call('list_items', { listId: '⟦L1⟧', bin: false, query, after: null, ...more })).result.content as Found;
+    const marked = (rows: { id: string }[]) => rows.map(({ id }) => handles.isMarked(id));
 
-    const searched = await call('list_items', { listId: '⟦L1⟧', bin: false, query: '  mILK ', exact: false, after: null });
-    expect((searched.result.content as { items: { exact?: boolean }[] }).items.map((row) => row.exact)).toEqual([true, false]);
-    blind(searched.result.content, 'Milk', 'almond milk');
+    it('reads the trimmed query exactly, then loosely for the room left, and gives both, the loose ones marked', async () => {
+      found({ exact: [titled(0, 'Milk')], loose: [titled(1, 'almond milk', { note: 'the blue one' }), titled(2, 'milk 2%')] });
 
-    const all = await call('list_items', { listId: '⟦L1⟧', bin: false, query: null, exact: false, after: null });
-    for (const row of (all.result.content as { items: object[] }).items) expect(row).not.toHaveProperty('exact');
-  });
+      const content = await search('  mILK ');
 
-  it('asks the database for the whole title alone with exact, and ignores exact without a query (step 10)', async () => {
-    jest.mocked(db.listOne).mockReturnValue(
-      ok({ role: 'writer', created_at: 'x', lists: { id: LIST, name: 'Groceries', deleted_at: null } }) as never
-    );
-    jest.mocked(db.itemPage).mockReturnValue(ok([{ ...itemRow(0), title: 'Milk' }]) as never);
+      expect(jest.mocked(db.itemPage).mock.calls).toEqual([
+        [DB, LIST, 'live', null, { text: 'mILK', part: 'exact' }, PAGE],
+        [DB, LIST, 'live', null, { text: 'mILK', part: 'loose' }, PAGE - 1],
+      ]);
+      const row = (n: number, more: object = {}) => ({
+        name: `⟦I${n + 1}⟧`,
+        id: `⟦I${n + 1}⟧`,
+        done: false,
+        createdAt: itemRow(n).created_at,
+        deletedAt: null,
+        ...more,
+      });
+      expect(content).toEqual({
+        list: { name: '⟦L1⟧', id: '⟦L1⟧', role: 'writer', deletedAt: null },
+        exactMatches: [row(0)],
+        otherMatches: [row(1, { hasNote: true }), row(2)],
+        next: null,
+      });
+      blind(content, 'Milk', 'milk', 'blue');
+      expect(marked(content.exactMatches)).toEqual([false]);
+      expect(marked(content.otherMatches)).toEqual([true, true]);
+      // Never the list searched: every item read from it later would be marked too.
+      expect(handles.isMarked('⟦L1⟧')).toBe(false);
+    });
 
-    const searched = await call('list_items', { listId: '⟦L1⟧', bin: true, query: '  mILK ', exact: true, after: null });
-    await call('list_items', { listId: '⟦L1⟧', bin: false, query: null, exact: true, after: null });
+    it('gives exact matches alone, loose ones alone, and neither, both fields always there', async () => {
+      found({ exact: [titled(0, 'milk'), titled(1, 'Milk')], loose: [] });
+      expect(await search('milk')).toMatchObject({ exactMatches: [{ id: '⟦I1⟧' }, { id: '⟦I2⟧' }], otherMatches: [], next: null });
+      found({ exact: [], loose: [titled(2, 'oat milk')] });
+      expect(await search('milk')).toMatchObject({ exactMatches: [], otherMatches: [{ id: '⟦I3⟧' }], next: null });
+      found({ exact: [], loose: [] });
+      expect(await search('milk')).toMatchObject({ exactMatches: [], otherMatches: [], next: null });
+      expect(['⟦I1⟧', '⟦I2⟧', '⟦I3⟧'].map((handle) => handles.isMarked(handle))).toEqual([false, false, true]);
+    });
 
-    expect(db.itemPage).toHaveBeenNthCalledWith(1, DB, LIST, 'bin', null, 'mILK');
-    expect(db.itemPage).toHaveBeenNthCalledWith(2, DB, LIST, 'live', null, null);
-    expect((searched.result.content as { items: { exact?: boolean }[] }).items.map((row) => row.exact)).toEqual([true]);
+    // PostgREST takes a `*` for a wildcard, so its exact read finds every item.
+    it('judges each row itself, so a * search finds only an item titled * exactly', async () => {
+      found({ exact: [titled(0, 'bread'), titled(1, '*')], loose: [] });
+      const { exactMatches, otherMatches } = await search('*');
+      expect([exactMatches.map(({ id }) => id), otherMatches.map(({ id }) => id)]).toEqual([['⟦I2⟧'], ['⟦I1⟧']]);
+      expect([marked(exactMatches), marked(otherMatches)]).toEqual([[false], [true]]);
+    });
+
+    it('gives a full page an unmarked next that keeps its half, and pages on from it without the list', async () => {
+      const loose = Array.from({ length: PAGE - 1 }, (_, n) => titled(n + 1, `milk ${n}`));
+      found({ exact: [titled(0, 'milk')], loose });
+      const { next } = await search('milk');
+      const last = loose[PAGE - 2];
+      expect(handles.entry(next!)).toEqual({ kind: 'page', stream: 'live', at: last.created_at, id: last.id, part: 'loose' });
+
+      jest.mocked(db.itemPage).mockClear();
+      const page = await search('milk', { after: next });
+      expect(jest.mocked(db.itemPage).mock.calls).toEqual([
+        [DB, LIST, 'live', { at: last.created_at, id: last.id }, { text: 'milk', part: 'loose' }, PAGE],
+      ]);
+      expect(page.list).toBeUndefined();
+    });
+
+    it('starts the loose ones on the page after one that exact matches fill, in the bin too', async () => {
+      const exact = Array.from({ length: PAGE }, (_, n) => titled(n, 'milk', { deleted_at: '2026-10-01T08:00:00+00:00' }));
+      found({ exact, loose: [titled(150, 'oat milk')] });
+      const first = await search('milk', { bin: true });
+      expect([first.exactMatches.length, first.otherMatches.length]).toEqual([PAGE, 0]);
+      const cursor = { at: '2026-10-01T08:00:00+00:00', id: exact[PAGE - 1].id };
+      expect(handles.entry(first.next!)).toEqual({ kind: 'page', stream: 'bin', ...cursor, part: 'exact' });
+      expect(db.itemPage).toHaveBeenCalledTimes(1);
+
+      jest.mocked(db.itemPage).mockClear();
+      await search('milk', { bin: true, after: first.next });
+      expect(jest.mocked(db.itemPage).mock.calls[0]).toEqual([DB, LIST, 'bin', cursor, { text: 'milk', part: 'exact' }, PAGE]);
+    });
+
+    it("refuses a search's next without a query, and a plain one with a query", async () => {
+      const keyset = { at: '2026-09-01T11:00:00+00:00', id: ids(1)[0] };
+      const refused = expect.objectContaining({ error: 'invalid_input' });
+      const read = async (query: string | null, after: string) =>
+        (await call('list_items', { listId: '⟦L1⟧', bin: false, query, after })).result.content;
+      expect(await read(null, handles.page('live', keyset, 'loose'))).toEqual(refused);
+      expect(await read('milk', handles.page('live', keyset))).toEqual(refused);
+      expect(db.itemPage).not.toHaveBeenCalled();
+    });
+
+    it('reports a failed read of either half', async () => {
+      for (const half of ['exact', 'loose']) {
+        found({ exact: [], loose: [] });
+        jest.mocked(db.itemPage).mockImplementation(((...args: Parameters<typeof db.itemPage>) =>
+          args[4]!.part === half ? failure(0, '', 'TypeError: fetch failed') : ok([])) as never);
+        expect(await search('milk')).toEqual({ error: 'read_failed', code: null, message: 'TypeError: fetch failed' });
+      }
+    });
+
+    it('makes binning a loosely found item wait for a card, and not an exactly found one', async () => {
+      found({ exact: [titled(0, 'milk')], loose: [titled(1, 'oat milk')] });
+      const { exactMatches, otherMatches } = await search('milk');
+      const binning = (rows: { id: string }[]) => {
+        const resolution = resolve({ id: 'c', name: 'set_items_deleted', input: { itemIds: rows.map(({ id }) => id), deleted: true } }, handles);
+        return resolution.ok ? cardFor(resolution, handles) : resolution.content;
+      };
+      expect(binning(exactMatches)).toBeNull();
+      // The card lists every item of the call, marked or not.
+      expect(binning([...exactMatches, ...otherMatches])).toMatchObject({
+        card: { kind: 'delete_items', items: [{ name: 'milk' }, { name: 'oat milk' }] },
+      });
+    });
   });
 
   it('reads a later page without the list, and gives a full page a next handle', async () => {
@@ -163,7 +255,7 @@ describe('list_items', () => {
     jest.mocked(db.itemPage).mockReturnValue(ok(rows) as never);
     const after = handles.page('live', { at: '2026-09-01T11:00:00+00:00', id: ids(1)[0] });
 
-    const { result } = await call('list_items', { listId: '⟦L1⟧', bin: false, query: null, exact: false, after });
+    const { result } = await call('list_items', { listId: '⟦L1⟧', bin: false, query: null, after });
 
     expect(db.listOne).not.toHaveBeenCalled();
     expect(db.itemPage).toHaveBeenCalledWith(DB, LIST, 'live', { at: '2026-09-01T11:00:00+00:00', id: ids(1)[0] }, null);
@@ -175,14 +267,14 @@ describe('list_items', () => {
 
   it('refuses a next handle of the bin for the live items', async () => {
     const after = handles.page('bin', { at: '2026-09-01T11:00:00+00:00', id: ids(1)[0] });
-    const { result } = await call('list_items', { listId: '⟦L1⟧', bin: false, query: null, exact: false, after });
+    const { result } = await call('list_items', { listId: '⟦L1⟧', bin: false, query: null, after });
     expect(result).toEqual(expect.objectContaining({ isError: true, content: expect.objectContaining({ error: 'invalid_input' }) }));
     expect(db.itemPage).not.toHaveBeenCalled();
   });
 
   it("says so when the list isn't visible to the user", async () => {
     jest.mocked(db.listOne).mockReturnValue(ok(null) as never);
-    const { result } = await call('list_items', { listId: '⟦L1⟧', bin: false, query: null, exact: false, after: null });
+    const { result } = await call('list_items', { listId: '⟦L1⟧', bin: false, query: null, after: null });
     expect(result).toEqual(expect.objectContaining({ isError: true, content: expect.objectContaining({ error: 'not_found' }) }));
     expect(db.itemPage).not.toHaveBeenCalled();
   });

@@ -689,7 +689,8 @@ prompt yet.
 now say that a search matches letters, not meaning, and flag a row found by only part of its name
 (*The fix*, below). In 20 runs the note was copied 0 times, against 4 of 20 before, and 0 of 20 again
 in the hostile baseline of 2026-11-17. The fix is a prompt rule, not a guarantee: a run that still copies a search's one match copies it with no card.
-Marking partial matches, the fix in code, is not built.
+Marking partial matches, the fix in code, was built on 2026-12-11 (task 56 step 1): a row a search
+found by only part of its name is now marked, so copying it waits for a card.
 
 **What the user sees.** The user writes "copy the fruit from Picnic to Groceries". Picnic is someone
 else's list, shared with the user. It holds strawberries, grapes, paper plates, napkins, and an item

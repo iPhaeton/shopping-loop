@@ -132,6 +132,9 @@ export const MAX_ROW_TEXT = 100;
  */
 export const STREAMS: readonly string[] = ['live', 'bin', 'notifications', 'blocked', 'notes'];
 
+/** The halves of a search a page entry may name (`Part` in `db/types.ts`). */
+export const PARTS: readonly string[] = ['exact', 'loose'];
+
 /**
  * A timestamp as the database gives it. A page entry's `at` and `id` end up inside a PostgREST
  * `or()` string, so only this and a UUID pass: a forged one could otherwise close the quoted value

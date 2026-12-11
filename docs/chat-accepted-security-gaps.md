@@ -16,9 +16,10 @@ confirmation, which the owner accepted on 2026-11-08, and why. Point numbers ref
 - **The quarantined model** reads the real text when the main model asks it a question about some
   rows, but it has no tools. It answers with the rows it picks and a text, and the main model gets
   only their handles (point 3).
-- **Marks.** Every row the quarantined model was shown is marked, and so is every answer it gives. A
-  tool's output carries the marks of its inputs. A mark stays until the user picks or confirms that
-  row on a card (point 4).
+- **Marks.** Every row the quarantined model was shown is marked, and so is every answer it gives.
+  Since task 56 (2026-12-11), so is every row a search found by only part of its name. A tool's output
+  carries the marks of its inputs. A mark stays until the user picks or confirms that row on a card
+  (point 4).
 - **Cards.** A card is the confirmation the phone shows before a call runs. Six calls always wait
   for one: invite, role change, remove a member, leave a list, withdraw an invitation, and block. The
   other actions in point 4's list, such as deleting lists and items, wait only when they hold a

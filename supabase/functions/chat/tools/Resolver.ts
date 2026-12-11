@@ -74,7 +74,10 @@ export class Resolver {
       this.idProblem ??= this.lookUp(letter);
       return handle;
     }
-    if (entry.kind === 'page') return { stream: entry.stream, at: entry.at, id: entry.id };
+    if (entry.kind === 'page') {
+      const { stream, at, id, part } = entry;
+      return part === undefined ? { stream, at, id } : { stream, at, id, part };
+    }
     // An id schema's pattern names a row's letter, so an answer or a row text never gets here.
     return 'id' in entry ? entry.id : handle;
   }

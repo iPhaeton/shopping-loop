@@ -1,10 +1,11 @@
 import { waitFor } from '../cards/index.ts';
-import { insertList, likePattern, listCounts, listPage, renameList, setListDeleted } from '../db/index.ts';
-import type { MembershipRow } from '../db/types.ts';
+import { insertList, listCounts, listPage, renameList, setListDeleted } from '../db/index.ts';
+import type { Keyset, MembershipRow, Stream } from '../db/types.ts';
 import type { Page } from '../handles/types.ts';
 import { writeStatus } from '../outcome/index.ts';
-import { QUERY_MATCHES_LETTERS } from '../schema/constants.ts';
+import { QUERY_MATCHES_LETTERS, QUERY_WHOLE_NAME } from '../schema/constants.ts';
 import { nullable } from '../schema/index.ts';
+import { byMatch, searchNext, searchPage, strayPage } from '../search/index.ts';
 import { list, listFields, nameProblem, nextOf, readFailed, trimmed, wholeMatch } from '../tool/index.ts';
 import type { Tool, ToolOutput } from '../tool/types.ts';
 import { AFTER, LIST_ID } from './constants.ts';
@@ -18,21 +19,21 @@ import { AFTER, LIST_ID } from './constants.ts';
  * waits for a card naming it. Restoring never waits.
  */
 
-export const listLists: Tool<{ bin: boolean; query: string | null; exact: boolean; after: Page | null }> = {
+export const listLists: Tool<{ bin: boolean; query: string | null; after: Page | null }> = {
   spec: {
     name: 'list_lists',
     strict: false,
     description:
       "Reads the user's lists, 100 per page, in the order the app shows them: live lists by when the " +
       'user joined, oldest first; the bin (`bin`: true) by when each list was deleted, newest first. ' +
-      'Returns { lists: [{ id, name, role, deletedAt, exact }], next }; `id` and ' +
+      'Returns { lists: [{ id, name, role, deletedAt }], next }; `id` and ' +
       "`name` each hold the list's handle: write `name` in a reply to show the list's name. " +
       '`id` should never be used in the reply - it is useless for the user, ' +
       '`id` is only for passing to ' +
-      'other tools. `exact` comes ' +
-      'only with a `query`: true when the whole name ' +
-      'is the query, ignoring case; false when the name only holds it, so the list may not be the one ' +
-      'meant. `next` is null on the last page; otherwise pass it as `after` ' +
+      'other tools. With a `query`, `exactMatches` and `otherMatches` come in place of `lists`: the lists ' +
+      'whose whole name is the query, ignoring case, and the lists whose name only contains it. One exact ' +
+      'match is the list meant, whatever else matches, unless the user asks for several. ' +
+      '`next` is null on the last page; otherwise pass it as `after`, with the same `query`, ' +
       'to read the next page. The first page of live lists also returns `counts`: { owned, total }, ' +
       'the live lists the user owns and is on, which the list limits count.',
     inputSchema: {
@@ -42,51 +43,46 @@ export const listLists: Tool<{ bin: boolean; query: string | null; exact: boolea
         // "It never finds people." (task 53 step 9, the owner, 2026-12-08): after loading `list_members`, Haiku
         // at times searched lists for the person it meant to find with it.
         query: nullable(
-          'Only lists whose name contains this text. It never finds people. It may hold handles, each searched for ' +
+          `Only lists whose name is or contains this text. ${QUERY_WHOLE_NAME} It never finds people. ` +
+            'It may hold handles, each searched for ' +
             "as its text, such as ⟦A3⟧ for an answer's text. Ignores case but not " +
             `accents: try another spelling if nothing matches. ${QUERY_MATCHES_LETTERS} null reads every list.`
         ),
-        // Task 53 step 10 (the owner, 2026-12-09): the model knew whether a row matched whole (`exact` in the
-        // result) but could not ask for only those.
-        exact: {
-          type: 'boolean',
-          description:
-            'true finds only lists whose whole name is `query`, ignoring case; false also finds names that ' +
-            'contain it. Use true when the user gave the whole name, and search again with false if it finds ' +
-            'nothing. Ignored when `query` is null.',
-        },
         after: AFTER,
       },
-      required: ['bin', 'query', 'exact', 'after'],
+      required: ['bin', 'query', 'after'],
       additionalProperties: false,
     },
   },
-  async run({ bin, query, exact, after }, { db, handles }) {
+  async run({ bin, query, after }, { db, handles }) {
     const stream = bin ? 'bin' : 'live';
-    if (after !== null && after.stream !== stream) return badCursor();
-
     const search = query === null ? null : trimmed(query);
-    const keyset = after && { at: after.at, id: after.id };
-    const page = await listPage(db, stream, keyset, search === null ? null : likePattern(search, exact));
-    if (page.error) return readFailed(page);
+    if (strayPage(after, stream, search !== null)) return badCursor();
 
-    const rows = page.data as MembershipRow[];
-    const content: Record<string, unknown> = {
-      lists: rows.map((row) =>
-        search === null ? list(row, handles) : { ...list(row, handles), exact: wholeMatch(row.lists.name, search) }
-      ),
-      next: nextOf(
-        rows,
-        stream,
-        (row) =>
-          stream === 'live'
-            ? { at: row.created_at, id: row.lists.id }
-            : { at: row.lists.deleted_at as string, id: row.lists.id },
-        handles
-      ),
-    };
+    const content: Record<string, unknown> = {};
+    if (search === null) {
+      const page = await listPage(db, stream, after && { at: after.at, id: after.id }, null);
+      if (page.error) return readFailed(page);
+      const rows = page.data as MembershipRow[];
+      content.lists = rows.map((row) => list(row, handles));
+      content.next = nextOf(rows, stream, (row) => keyOf(row, stream), handles);
+    } else {
+      const page = await searchPage<MembershipRow>(
+        (part, from, limit) => listPage(db, stream, from, { text: search, part }, limit),
+        after
+      );
+      if ('failed' in page) return readFailed(page.failed);
+      const matches = byMatch(
+        page.rows,
+        (row) => wholeMatch(row.lists.name, search),
+        (row) => list(row, handles),
+        ({ id }) => handles.mark(id)
+      );
+      Object.assign(content, matches);
+      content.next = searchNext(page, stream, (row) => keyOf(row, stream), handles);
+    }
 
-    if (stream === 'live' && keyset === null) {
+    if (stream === 'live' && after === null) {
       const counts = await listCounts(db);
       if (counts.error) return readFailed(counts);
       const [row] = (counts.data ?? []) as { owned?: number; total?: number }[];
@@ -95,6 +91,11 @@ export const listLists: Tool<{ bin: boolean; query: string | null; exact: boolea
     return { content, wrote: false };
   },
 };
+
+/** Where a page of a stream ends: the column `listPage` orders it by, and the list's id. */
+function keyOf({ created_at, lists }: MembershipRow, stream: Stream): Keyset {
+  return { at: stream === 'live' ? created_at : (lists.deleted_at as string), id: lists.id };
+}
 
 export const createList: Tool<{ name: string }> = {
   summary: 'Creates a new list the user owns.',
@@ -200,7 +201,7 @@ export const setListDeletedTool: Tool<{ listId: string; deleted: boolean }> = {
 
 export function badCursor(): ToolOutput {
   return {
-    content: { error: 'invalid_input', message: 'after must be a next value this tool returned for the same bin' },
+    content: { error: 'invalid_input', message: 'after must be a next value this tool returned for the same bin and query' },
     isError: true,
     wrote: false,
   };

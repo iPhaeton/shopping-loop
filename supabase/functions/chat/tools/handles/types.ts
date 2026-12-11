@@ -1,5 +1,5 @@
 import type { Named } from '../cards/types.ts';
-import type { CursorStream, Keyset } from '../db/types.ts';
+import type { CursorStream, Keyset, Part } from '../db/types.ts';
 
 /** What a handle names. Each kind has its own letter (`LETTER`). */
 export type Kind = 'list' | 'item' | 'person' | 'invitation' | 'email' | 'page' | 'answer' | 'text' | 'former' | 'note';
@@ -22,7 +22,8 @@ export type RowKind = Exclude<Kind, 'page' | 'answer' | 'text' | 'former' | 'not
  * - An email's `id` is the user's own, and its `name` the address.
  * - An invitation holds the handles of its list and its person, never their ids or names.
  * - A page is a tool's `next`: the stream and the keyset stay here, and the model gets only the
- *   handle, so no real id reaches it and `next` names no row.
+ *   handle, so no real id reaches it and `next` names no row. The `next` of a search of lists, items or
+ *   notifications also keeps the half of the search its last row is in (`part`, task 56 step 1).
  * - An answer (step 7b) is the quarantined model's answer: its text lives in the conversation's
  *   `answers`. A row text is a short text the quarantined model gave for one row, with that row's
  *   handle. Both have no id: they are no database row.
@@ -43,7 +44,7 @@ export type Entry = (
   | { kind: 'item'; id: string; name: string; list?: string }
   | { kind: 'email'; id: string; name: string }
   | { kind: 'invitation'; id: string; list: string; person: string }
-  | { kind: 'page'; stream: CursorStream; at: string; id: string }
+  | { kind: 'page'; stream: CursorStream; at: string; id: string; part?: Part }
   | { kind: 'answer' }
   | { kind: 'text'; row: string; text: string }
   | { kind: 'former'; row: string; name: string }
@@ -83,7 +84,7 @@ export type NewAnswer = {
 };
 
 /** A page entry's keyset, as a paging tool takes its `after`. */
-export type Page = { stream: CursorStream; at: string; id: string };
+export type Page = { stream: CursorStream; at: string; id: string; part?: Part };
 
 /** What a text argument became, or why it cannot be used. `marked` when a handle swapped in it was. */
 export type Swapped =
@@ -103,7 +104,8 @@ export interface HandleStore {
    */
   item(id: string, name: string, list?: string): string;
   invitation(id: string, list: string, person: string): string;
-  page(stream: CursorStream, keyset: Keyset): string;
+  /** A `next`: `part` is the half of a search its last row is in, for a search that has two. */
+  page(stream: CursorStream, keyset: Keyset, part?: Part): string;
   /**
    * A new handle for the name a list or an item had before a rename (step 7d): `row` is the renamed
    * row's handle. One per rename; it carries a mark as any minted handle does.

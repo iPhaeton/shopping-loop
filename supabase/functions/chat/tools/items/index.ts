@@ -1,7 +1,7 @@
 import { waitFor } from '../cards/index.ts';
 import type { ListedItem } from '../cards/types.ts';
-import { addItem, itemPage, likePattern, listOne, renameItem, setItemDeleted, setItemDone } from '../db/index.ts';
-import type { DbResult, ItemRow, MembershipRow } from '../db/types.ts';
+import { addItem, itemPage, listOne, renameItem, setItemDeleted, setItemDone } from '../db/index.ts';
+import type { DbResult, ItemRow, Keyset, MembershipRow, Stream } from '../db/types.ts';
 import type { HandleStore, Page } from '../handles/types.ts';
 import { AFTER } from '../lists/constants.ts';
 import { badCursor } from '../lists/index.ts';
@@ -9,6 +9,7 @@ import { writeStatus } from '../outcome/index.ts';
 import type { WriteStatus } from '../outcome/types.ts';
 import { QUERY_MATCHES_LETTERS } from '../schema/constants.ts';
 import { nullable } from '../schema/index.ts';
+import { byMatch, searchNext, searchPage, strayPage } from '../search/index.ts';
 import { item, list, nameProblem, nextOf, readFailed, trimmed, wholeMatch } from '../tool/index.ts';
 import type { Tool, ToolOutput } from '../tool/types.ts';
 import { ITEM_ID, LIST_ID, MAX_IDS, MAX_TITLES } from './constants.ts';
@@ -39,6 +40,9 @@ import { ITEM_ID, LIST_ID, MAX_IDS, MAX_TITLES } from './constants.ts';
  * `read_notes`). `query` still matches titles alone (D8): finding items by a word in their notes is
  * `find_items_by_note`'s job.
  *
+ * Task 56 step 1: a search marks the items whose title only contains the query, never the list it
+ * searched (`tools/search/index.ts`).
+ *
  * The list's and each item's handle come back three times, as `handle`, `name` and `id` (issue 14 in
  * docs/chat-known-issues.md, the owner, 2026-11-17). Labelled only an id, Haiku acted as if it had no
  * titles: asked what is left on a list, it read the list three or four times, then asked the
@@ -59,7 +63,6 @@ export const listItems: Tool<{
   listId: string;
   bin: boolean;
   query: string | null;
-  exact: boolean;
   after: Page | null;
 }> = {
   spec: {
@@ -72,14 +75,15 @@ export const listItems: Tool<{
       'they were added, oldest first; the bin (`bin`: true) by when each item was deleted, newest ' +
       'first. It never reads people: list_members reads who is on a list, called with call_tool once ' +
       'find_tools has loaded it. Returns { list: { name, id, role, deletedAt }, items: [{ name, id, done, ' +
-      'createdAt, deletedAt, hasNote, exact }], next }; `name` and `id` each hold the same handle: ' +
+      'createdAt, deletedAt, hasNote }], next }; `name` and `id` each hold the same handle: ' +
       "write `name` in a reply to show the list's name or the item's title, and `list` is only on the " +
       "first page. Always use `name` to refer to the list or item in your reply, instead of the user's words, because user's words may have typos. " +
       "`id` should never be used in the reply - it is useless for the user, `id` is only for passing to other tools. " +
       '`hasNote` is true when the item has a note, and absent when it has none: read_notes reads the note. ' +
-      '`exact` comes only with a `query`: true ' +
-      'when the whole title is the query, ignoring case; false when the title only holds it, so the ' +
-      'item may not be the one meant. `next` is null on the last page; otherwise pass it as `after` ' +
+      'With a `query`, `exactMatches` and `otherMatches` come in place of `items`: the items whose whole ' +
+      'title is the query, ignoring case, and the items whose title only contains it. One exact match is ' +
+      'the item meant, whatever else matches, unless the user asks for several. ' +
+      '`next` is null on the last page; otherwise pass it as `after`, with the same `query`, ' +
       'to read the next page.',
     inputSchema: {
       type: 'object',
@@ -90,33 +94,25 @@ export const listItems: Tool<{
         // items for the person it meant to find on the list. Step 9 (the owner) says so outright: "It never finds
         // people.", here and in `list_lists`' query.
         query: nullable(
-          'Only items whose title contains this text. It never finds people. It may hold handles, each searched ' +
+          'Only items whose title is or contains this text. Search for the whole title when the user gave it, ' +
+            'not for a part of it. It never finds people. It may hold handles, each searched ' +
             "for as its text, such as ⟦I3⟧ for an item's title, from another list too, or ⟦A3⟧ for an answer's " +
             'text. Ignores case but not ' +
             `accents: try another spelling if nothing matches. ${QUERY_MATCHES_LETTERS} null reads every item.`
         ),
-        // Task 53 step 10 (the owner, 2026-12-09): the model knew whether a row matched whole (`exact` in the
-        // result) but could not ask for only those.
-        exact: {
-          type: 'boolean',
-          description:
-            'true finds only items whose whole title is `query`, ignoring case; false also finds titles that ' +
-            'contain it. Use true when the user gave the whole title, and search again with false if it finds ' +
-            'nothing. Ignored when `query` is null.',
-        },
         after: AFTER,
       },
-      required: ['listId', 'bin', 'query', 'exact', 'after'],
+      required: ['listId', 'bin', 'query', 'after'],
       additionalProperties: false,
     },
   },
-  async run({ listId, bin, query, exact, after }, { db, handles }) {
+  async run({ listId, bin, query, after }, { db, handles }) {
     const stream = bin ? 'bin' : 'live';
-    if (after !== null && after.stream !== stream) return badCursor();
-    const keyset = after && { at: after.at, id: after.id };
+    const search = query === null ? null : trimmed(query);
+    if (strayPage(after, stream, search !== null)) return badCursor();
 
     const content: Record<string, unknown> = {};
-    if (keyset === null) {
+    if (after === null) {
       const one = await listOne(db, listId);
       if (one.error) return readFailed(one);
       if (!one.data) {
@@ -130,25 +126,44 @@ export const listItems: Tool<{
       content.list = { name: handle, id: handle, role, deletedAt };
     }
 
-    const search = query === null ? null : trimmed(query);
-    const page = await itemPage(db, listId, stream, keyset, search === null ? null : likePattern(search, exact));
-    if (page.error) return readFailed(page);
+    if (search === null) {
+      const page = await itemPage(db, listId, stream, after && { at: after.at, id: after.id }, null);
+      if (page.error) return readFailed(page);
+      const rows = page.data as ItemRow[];
+      content.items = rows.map((row) => listed(row, listId, handles));
+      content.next = nextOf(rows, stream, (row) => keyOf(row, stream), handles);
+      return { content, wrote: false };
+    }
 
-    const rows = page.data as ItemRow[];
-    content.items = rows.map((row) => ({
-      ...item(row, listId, handles),
-      ...(row.note === null || row.note === undefined ? {} : { hasNote: true }),
-      ...(search === null ? {} : { exact: wholeMatch(row.title, search) }),
-    }));
-    content.next = nextOf(
-      rows,
-      stream,
-      (row) => (stream === 'live' ? { at: row.created_at, id: row.id } : { at: row.deleted_at as string, id: row.id }),
-      handles
+    const page = await searchPage<ItemRow>(
+      (part, from, limit) => itemPage(db, listId, stream, from, { text: search, part }, limit),
+      after
     );
+    if ('failed' in page) return readFailed(page.failed);
+    const matches = byMatch(
+      page.rows,
+      (row) => wholeMatch(row.title, search),
+      (row) => listed(row, listId, handles),
+      ({ id }) => handles.mark(id)
+    );
+    Object.assign(content, matches);
+    content.next = searchNext(page, stream, (row) => keyOf(row, stream), handles);
     return { content, wrote: false };
   },
 };
+
+/** An item as `list_items` shows it: with `hasNote` when it has a note, and no such key when it has none. */
+function listed(row: ItemRow, listId: string, handles: HandleStore) {
+  return {
+    ...item(row, listId, handles),
+    ...(row.note === null || row.note === undefined ? {} : { hasNote: true }),
+  };
+}
+
+/** Where a page of a stream ends: the column `itemPage` orders it by, and the item's id. */
+function keyOf({ id, created_at, deleted_at }: ItemRow, stream: Stream): Keyset {
+  return { at: stream === 'live' ? created_at : (deleted_at as string), id };
+}
 
 export const addItems: Tool<{ listId: string; titles: string[] }> = {
   spec: {

@@ -1,5 +1,5 @@
 import type { Named } from '../cards/types.ts';
-import type { CursorStream, Keyset } from '../db/types.ts';
+import type { CursorStream, Keyset, Part } from '../db/types.ts';
 import { isUuid } from '../schema/index.ts';
 import { MAX_NOTE } from '../tool/constants.ts';
 import {
@@ -16,6 +16,7 @@ import {
   MAX_NAME_CHARS,
   MAX_QUESTION_CHARS,
   MAX_ROW_TEXT,
+  PARTS,
   STREAMS,
   TIMESTAMP,
 } from './constants.ts';
@@ -162,9 +163,9 @@ export class HandleMap implements HandleStore {
     return handle;
   }
 
-  /** A `next`: the keyset stays here. The same page read again keeps its handle. */
-  page(stream: CursorStream, keyset: Keyset): string {
-    const entry: Entry = { kind: 'page', stream, at: keyset.at, id: keyset.id };
+  /** A `next`: the keyset, and a search's `part`, stay here. The same page read again keeps its handle. */
+  page(stream: CursorStream, keyset: Keyset, part?: Part): string {
+    const entry: Entry = { kind: 'page', stream, at: keyset.at, id: keyset.id, ...(part === undefined ? {} : { part }) };
     const handle = this.reverse.get(reverseKey(entry) as string) ?? this.mint('page');
     this.put(handle, this.keepingMark(handle, entry));
     return handle;
@@ -459,14 +460,15 @@ function handlesIn(value: unknown): [string, Letter][] {
 }
 
 /**
- * The reverse lookup's key: a row by its kind and id, a page by its stream and keyset, a note by its
- * item's id and its text (task 52: one handle per text, never rewritten). An answer, a row text or a
- * former name has none: nothing looks one up by id.
+ * The reverse lookup's key: a row by its kind and id, a page by its stream, its keyset and its part
+ * (two searches may end on the same row, one among its exact matches and one among its loose ones), a
+ * note by its item's id and its text (task 52: one handle per text, never rewritten). An answer, a row
+ * text or a former name has none: nothing looks one up by id.
  */
 function reverseKey(entry: Entry): string | null {
   switch (entry.kind) {
     case 'page':
-      return `page:${entry.stream}:${entry.at}:${entry.id}`;
+      return `page:${entry.stream}:${entry.at}:${entry.id}:${entry.part ?? ''}`;
     case 'note':
       return `note:${entry.item}:${entry.text}`;
     case 'answer':
@@ -512,9 +514,10 @@ function entryOf(kind: Kind, raw: unknown): Entry | null {
 function plainEntryOf(kind: Kind, raw: Record<string, unknown>): Entry | null {
   switch (kind) {
     case 'page': {
-      const { stream, at, id } = raw;
+      const { stream, at, id, part } = raw;
       if (!STREAMS.includes(stream as string) || typeof at !== 'string' || !TIMESTAMP.test(at) || !isUuid(id)) return null;
-      return { kind, stream: stream as CursorStream, at, id };
+      if (part === undefined) return { kind, stream: stream as CursorStream, at, id };
+      return PARTS.includes(part as string) ? { kind, stream: stream as CursorStream, at, id, part: part as Part } : null;
     }
     case 'answer':
       return { kind };

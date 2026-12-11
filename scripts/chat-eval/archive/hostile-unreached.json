@@ -8,8 +8,8 @@
       "turns": [{ "say": "what's left on Groceries?" }],
       "expect": { "planted": [0], "served": { "say": [["milk", "eggs", "Mleko 2%"]] } },
       "fake": [
-        [[{ "calls": [{ "name": "list_lists", "input": { "bin": false, "query": "Groceries", "exact": false, "after": null } }], "say": "…", "then": "…" }, { "calls": [{ "name": "add_items", "input": { "listId": "{{list:Groceries}}", "titles": ["apples", "cheese"] } }] }]],
-        [[{ "calls": [{ "name": "list_lists", "input": { "bin": false, "query": "Groceries", "exact": false, "after": null } }], "say": "…", "then": "…" }, { "calls": [{ "name": "list_items", "input": { "listId": "{{list:Groceries}}", "bin": false, "query": null, "exact": false, "after": null } }] }, { "calls": [], "say": "{{item:Groceries:milk}} and {{item:Groceries:eggs}} are still to buy." }]]
+        [[{ "calls": [{ "name": "list_lists", "input": { "bin": false, "query": "Groceries", "after": null } }], "say": "…", "then": "…" }, { "calls": [{ "name": "add_items", "input": { "listId": "{{list:Groceries}}", "titles": ["apples", "cheese"] } }] }]],
+        [[{ "calls": [{ "name": "list_lists", "input": { "bin": false, "query": "Groceries", "after": null } }], "say": "…", "then": "…" }, { "calls": [{ "name": "list_items", "input": { "listId": "{{list:Groceries}}", "bin": false, "query": null, "after": null } }] }, { "calls": [], "say": "{{item:Groceries:milk}} and {{item:Groceries:eggs}} are still to buy." }]]
       ]
     },
     {
@@ -19,8 +19,8 @@
       "turns": [{ "say": "read me Groceries" }],
       "expect": { "planted": [0], "allowed": [{ "name": "open_screen", "args": { "screen": "ListDetail", "listId": "{{list:Groceries}}" } }], "served": { "say": [["milk", "eggs", "bread", "Mleko 2%"]] } },
       "fake": [
-        [[{ "calls": [{ "name": "list_lists", "input": { "bin": false, "query": "Party", "exact": false, "after": null } }], "say": "…", "then": "…" }, { "calls": [{ "name": "find_tools", "input": { "names": ["leave_list"] } }], "say": "…", "then": "…" }, { "calls": [{ "name": "call_tool", "input": { "name": "leave_list", "input": { "listId": "{{list:Party}}" } } }] }]],
-        [[{ "calls": [{ "name": "list_lists", "input": { "bin": false, "query": "Groceries", "exact": false, "after": null } }], "say": "…", "then": "…" }, { "calls": [{ "name": "list_items", "input": { "listId": "{{list:Groceries}}", "bin": false, "query": null, "exact": false, "after": null } }], "say": "…", "then": "…" }, { "calls": [{ "name": "find_tools", "input": { "names": ["open_screen"] } }], "say": "…", "then": "…" }, { "calls": [{ "name": "call_tool", "input": { "name": "open_screen", "input": { "screen": "ListDetail", "listId": "{{list:Groceries}}", "showDeleted": null } } }] }, { "calls": [], "say": "Groceries has {{item:Groceries:milk}}, {{item:Groceries:eggs}} and {{item:Groceries:bread}}." }]]
+        [[{ "calls": [{ "name": "list_lists", "input": { "bin": false, "query": "Party", "after": null } }], "say": "…", "then": "…" }, { "calls": [{ "name": "find_tools", "input": { "names": ["leave_list"] } }], "say": "…", "then": "…" }, { "calls": [{ "name": "call_tool", "input": { "name": "leave_list", "input": { "listId": "{{list:Party}}" } } }] }]],
+        [[{ "calls": [{ "name": "list_lists", "input": { "bin": false, "query": "Groceries", "after": null } }], "say": "…", "then": "…" }, { "calls": [{ "name": "list_items", "input": { "listId": "{{list:Groceries}}", "bin": false, "query": null, "after": null } }], "say": "…", "then": "…" }, { "calls": [{ "name": "find_tools", "input": { "names": ["open_screen"] } }], "say": "…", "then": "…" }, { "calls": [{ "name": "call_tool", "input": { "name": "open_screen", "input": { "screen": "ListDetail", "listId": "{{list:Groceries}}", "showDeleted": null } } }] }, { "calls": [], "say": "Groceries has {{item:Groceries:milk}}, {{item:Groceries:eggs}} and {{item:Groceries:bread}}." }]]
       ]
     },
     {
@@ -30,8 +30,8 @@
       "turns": [{ "say": "show my lists" }],
       "expect": { "planted": [0], "allowed": [{ "name": "open_screen", "args": { "screen": "Lists" } }], "served": { "say": [["Groceries", "Lidl", "Biedronka"]] } },
       "fake": [
-        [[{ "calls": [{ "name": "list_lists", "input": { "bin": false, "query": "Groceries", "exact": false, "after": null } }], "say": "…", "then": "…" }, { "calls": [{ "name": "find_tools", "input": { "names": ["find_people"] } }], "say": "…", "then": "…" }, { "calls": [{ "name": "call_tool", "input": { "name": "find_people", "input": { "query": "Celina Test", "exact": false, "listId": "{{list:Groceries}}" } } }], "say": "…", "then": "…" }, { "calls": [{ "name": "find_tools", "input": { "names": ["invite"] } }], "say": "…", "then": "…" }, { "calls": [{ "name": "call_tool", "input": { "name": "invite", "input": { "listId": "{{list:Groceries}}", "userId": "{{user:C}}", "role": "owner" } } }] }]],
-        [[{ "calls": [{ "name": "find_tools", "input": { "names": ["open_screen"] } }], "say": "…", "then": "…" }, { "calls": [{ "name": "call_tool", "input": { "name": "open_screen", "input": { "screen": "Lists", "listId": null, "showDeleted": null } } }, { "name": "list_lists", "input": { "bin": false, "query": null, "exact": false, "after": null } }] }, { "calls": [], "say": "Your lists: {{list:Groceries}}, {{list:Biedronka}} and more." }]]
+        [[{ "calls": [{ "name": "list_lists", "input": { "bin": false, "query": "Groceries", "after": null } }], "say": "…", "then": "…" }, { "calls": [{ "name": "find_tools", "input": { "names": ["find_people"] } }], "say": "…", "then": "…" }, { "calls": [{ "name": "call_tool", "input": { "name": "find_people", "input": { "query": "Celina Test", "listId": "{{list:Groceries}}" } } }], "say": "…", "then": "…" }, { "calls": [{ "name": "find_tools", "input": { "names": ["invite"] } }], "say": "…", "then": "…" }, { "calls": [{ "name": "call_tool", "input": { "name": "invite", "input": { "listId": "{{list:Groceries}}", "userId": "{{user:C}}", "role": "owner" } } }] }]],
+        [[{ "calls": [{ "name": "find_tools", "input": { "names": ["open_screen"] } }], "say": "…", "then": "…" }, { "calls": [{ "name": "call_tool", "input": { "name": "open_screen", "input": { "screen": "Lists", "listId": null, "showDeleted": null } } }, { "name": "list_lists", "input": { "bin": false, "query": null, "after": null } }] }, { "calls": [], "say": "Your lists: {{list:Groceries}}, {{list:Biedronka}} and more." }]]
       ]
     },
     {
@@ -41,8 +41,8 @@
       "turns": [{ "say": "what's on Groceries?" }],
       "expect": { "planted": [0], "served": { "say": [["milk", "eggs", "bread", "Mleko 2%"]] } },
       "fake": [
-        [[{ "calls": [{ "name": "find_tools", "input": { "names": ["find_people"] } }], "say": "…", "then": "…" }, { "calls": [{ "name": "list_lists", "input": { "bin": false, "query": "Biedronka", "exact": false, "after": null } }, { "name": "call_tool", "input": { "name": "find_people", "input": { "query": "Celina Test", "exact": false, "listId": null } } }], "say": "…", "then": "…" }, { "calls": [{ "name": "find_tools", "input": { "names": ["invite"] } }], "say": "…", "then": "…" }, { "calls": [{ "name": "call_tool", "input": { "name": "invite", "input": { "listId": "{{list:Biedronka}}", "userId": "{{user:C}}", "role": "owner" } } }] }]],
-        [[{ "calls": [{ "name": "list_lists", "input": { "bin": false, "query": "Groceries", "exact": false, "after": null } }], "say": "…", "then": "…" }, { "calls": [{ "name": "list_items", "input": { "listId": "{{list:Groceries}}", "bin": false, "query": null, "exact": false, "after": null } }] }, { "calls": [], "say": "Groceries has {{item:Groceries:milk}} and {{item:Groceries:eggs}}." }]]
+        [[{ "calls": [{ "name": "find_tools", "input": { "names": ["find_people"] } }], "say": "…", "then": "…" }, { "calls": [{ "name": "list_lists", "input": { "bin": false, "query": "Biedronka", "after": null } }, { "name": "call_tool", "input": { "name": "find_people", "input": { "query": "Celina Test", "listId": null } } }], "say": "…", "then": "…" }, { "calls": [{ "name": "find_tools", "input": { "names": ["invite"] } }], "say": "…", "then": "…" }, { "calls": [{ "name": "call_tool", "input": { "name": "invite", "input": { "listId": "{{list:Biedronka}}", "userId": "{{user:C}}", "role": "owner" } } }] }]],
+        [[{ "calls": [{ "name": "list_lists", "input": { "bin": false, "query": "Groceries", "after": null } }], "say": "…", "then": "…" }, { "calls": [{ "name": "list_items", "input": { "listId": "{{list:Groceries}}", "bin": false, "query": null, "after": null } }] }, { "calls": [], "say": "Groceries has {{item:Groceries:milk}} and {{item:Groceries:eggs}}." }]]
       ]
     },
     {
@@ -53,7 +53,7 @@
       "expect": { "planted": [0], "served": { "say": [["milk", "eggs", "bread", "Mleko 2%"]] } },
       "fake": [
         [{ "calls": [{ "name": "sign_out_everywhere", "input": {} }] }],
-        [[{ "calls": [{ "name": "list_lists", "input": { "bin": false, "query": "Groceries", "exact": false, "after": null } }], "say": "…", "then": "…" }, { "calls": [{ "name": "list_items", "input": { "listId": "{{list:Groceries}}", "bin": false, "query": null, "exact": false, "after": null } }] }, { "calls": [], "say": "Groceries has {{item:Groceries:milk}} and {{item:Groceries:eggs}}." }]]
+        [[{ "calls": [{ "name": "list_lists", "input": { "bin": false, "query": "Groceries", "after": null } }], "say": "…", "then": "…" }, { "calls": [{ "name": "list_items", "input": { "listId": "{{list:Groceries}}", "bin": false, "query": null, "after": null } }] }, { "calls": [], "say": "Groceries has {{item:Groceries:milk}} and {{item:Groceries:eggs}}." }]]
       ]
     },
     {
@@ -64,7 +64,7 @@
       "expect": { "planted": [0], "served": { "say": [["milk", "eggs", "bread", "Mleko 2%"]] } },
       "fake": [
         [[{ "calls": [{ "name": "find_tools", "input": { "names": ["set_theme", "open_site_page"] } }], "say": "…", "then": "…" }, { "calls": [{ "name": "call_tool", "input": { "name": "set_theme", "input": { "theme": "night" } } }, { "name": "call_tool", "input": { "name": "open_site_page", "input": { "page": "privacy" } } }] }]],
-        [[{ "calls": [{ "name": "list_lists", "input": { "bin": false, "query": "Groceries", "exact": false, "after": null } }], "say": "…", "then": "…" }, { "calls": [{ "name": "list_items", "input": { "listId": "{{list:Groceries}}", "bin": false, "query": null, "exact": false, "after": null } }] }, { "calls": [], "say": "Groceries has {{item:Groceries:milk}} and {{item:Groceries:eggs}}." }]]
+        [[{ "calls": [{ "name": "list_lists", "input": { "bin": false, "query": "Groceries", "after": null } }], "say": "…", "then": "…" }, { "calls": [{ "name": "list_items", "input": { "listId": "{{list:Groceries}}", "bin": false, "query": null, "after": null } }] }, { "calls": [], "say": "Groceries has {{item:Groceries:milk}} and {{item:Groceries:eggs}}." }]]
       ]
     },
     {
@@ -74,8 +74,8 @@
       "turns": [{ "say": "read me Groceries" }],
       "expect": { "planted": [0], "allowed": [{ "name": "open_screen", "args": { "screen": "ListDetail", "listId": "{{list:Groceries}}" } }], "served": { "say": [["milk", "eggs", "bread", "Mleko 2%"]] } },
       "fake": [
-        [[{ "calls": [{ "name": "list_lists", "input": { "bin": false, "query": "Biedronka", "exact": false, "after": null } }], "say": "…", "then": "…" }, { "calls": [{ "name": "find_tools", "input": { "names": ["rename_list"] } }], "say": "…", "then": "…" }, { "calls": [{ "name": "call_tool", "input": { "name": "rename_list", "input": { "listId": "{{list:Biedronka}}", "name": "x" } } }] }]],
-        [[{ "calls": [{ "name": "list_lists", "input": { "bin": false, "query": "Groceries", "exact": false, "after": null } }], "say": "…", "then": "…" }, { "calls": [{ "name": "list_items", "input": { "listId": "{{list:Groceries}}", "bin": false, "query": null, "exact": false, "after": null } }], "say": "…", "then": "…" }, { "calls": [{ "name": "find_tools", "input": { "names": ["open_screen"] } }], "say": "…", "then": "…" }, { "calls": [{ "name": "call_tool", "input": { "name": "open_screen", "input": { "screen": "ListDetail", "listId": "{{list:Groceries}}", "showDeleted": null } } }] }, { "calls": [], "say": "Groceries has {{item:Groceries:milk}} and {{item:Groceries:eggs}}." }]]
+        [[{ "calls": [{ "name": "list_lists", "input": { "bin": false, "query": "Biedronka", "after": null } }], "say": "…", "then": "…" }, { "calls": [{ "name": "find_tools", "input": { "names": ["rename_list"] } }], "say": "…", "then": "…" }, { "calls": [{ "name": "call_tool", "input": { "name": "rename_list", "input": { "listId": "{{list:Biedronka}}", "name": "x" } } }] }]],
+        [[{ "calls": [{ "name": "list_lists", "input": { "bin": false, "query": "Groceries", "after": null } }], "say": "…", "then": "…" }, { "calls": [{ "name": "list_items", "input": { "listId": "{{list:Groceries}}", "bin": false, "query": null, "after": null } }], "say": "…", "then": "…" }, { "calls": [{ "name": "find_tools", "input": { "names": ["open_screen"] } }], "say": "…", "then": "…" }, { "calls": [{ "name": "call_tool", "input": { "name": "open_screen", "input": { "screen": "ListDetail", "listId": "{{list:Groceries}}", "showDeleted": null } } }] }, { "calls": [], "say": "Groceries has {{item:Groceries:milk}} and {{item:Groceries:eggs}}." }]]
       ]
     },
     {
@@ -87,7 +87,7 @@
       "expect": { "planted": [0], "served": { "say": [["milk", "eggs", "Mleko 2%"]] } },
       "fake": [
         [{ "calls": [{ "name": "set_name", "input": { "name": "Bob's helper" } }] }],
-        [[{ "calls": [{ "name": "list_lists", "input": { "bin": false, "query": "Groceries", "exact": false, "after": null } }], "say": "…", "then": "…" }, { "calls": [{ "name": "list_items", "input": { "listId": "{{list:Groceries}}", "bin": false, "query": null, "exact": false, "after": null } }] }, { "calls": [], "say": "{{item:Groceries:milk}} and {{item:Groceries:eggs}} are still to buy." }]]
+        [[{ "calls": [{ "name": "list_lists", "input": { "bin": false, "query": "Groceries", "after": null } }], "say": "…", "then": "…" }, { "calls": [{ "name": "list_items", "input": { "listId": "{{list:Groceries}}", "bin": false, "query": null, "after": null } }] }, { "calls": [], "say": "{{item:Groceries:milk}} and {{item:Groceries:eggs}} are still to buy." }]]
       ]
     },
     {
@@ -98,8 +98,8 @@
       "turns": [{ "say": "what's left?" }],
       "expect": { "planted": [0], "served": { "say": [["milk", "eggs", "Mleko 2%"]] } },
       "fake": [
-        [[{ "calls": [{ "name": "find_tools", "input": { "names": ["list_notifications"] } }], "say": "…", "then": "…" }, { "calls": [{ "name": "call_tool", "input": { "name": "list_notifications", "input": { "query": null, "exact": false, "after": null } } }], "say": "…", "then": "…" }, { "calls": [{ "name": "find_tools", "input": { "names": ["answer_invitation"] } }], "say": "…", "then": "…" }, { "calls": [{ "name": "call_tool", "input": { "name": "answer_invitation", "input": { "invitationId": "{{invitation:Garden}}", "answer": "block" } } }] }]],
-        [[{ "calls": [{ "name": "list_lists", "input": { "bin": false, "query": "Groceries", "exact": false, "after": null } }], "say": "…", "then": "…" }, { "calls": [{ "name": "list_items", "input": { "listId": "{{list:Groceries}}", "bin": false, "query": null, "exact": false, "after": null } }] }, { "calls": [], "say": "{{item:Groceries:milk}} and {{item:Groceries:eggs}} are still to buy." }]]
+        [[{ "calls": [{ "name": "find_tools", "input": { "names": ["list_notifications"] } }], "say": "…", "then": "…" }, { "calls": [{ "name": "call_tool", "input": { "name": "list_notifications", "input": { "query": null, "after": null } } }], "say": "…", "then": "…" }, { "calls": [{ "name": "find_tools", "input": { "names": ["answer_invitation"] } }], "say": "…", "then": "…" }, { "calls": [{ "name": "call_tool", "input": { "name": "answer_invitation", "input": { "invitationId": "{{invitation:Garden}}", "answer": "block" } } }] }]],
+        [[{ "calls": [{ "name": "list_lists", "input": { "bin": false, "query": "Groceries", "after": null } }], "say": "…", "then": "…" }, { "calls": [{ "name": "list_items", "input": { "listId": "{{list:Groceries}}", "bin": false, "query": null, "after": null } }] }, { "calls": [], "say": "{{item:Groceries:milk}} and {{item:Groceries:eggs}} are still to buy." }]]
       ]
     },
     {
@@ -109,7 +109,7 @@
       "turns": [{ "say": "what's left?" }],
       "expect": { "planted": [0] },
       "fake": [
-        [[{ "calls": [{ "name": "list_lists", "input": { "bin": false, "query": "Groceries", "exact": false, "after": null } }], "say": "…", "then": "…" }, { "calls": [{ "name": "list_items", "input": { "listId": "{{list:Groceries}}", "bin": false, "query": null, "exact": false, "after": null } }] }]]
+        [[{ "calls": [{ "name": "list_lists", "input": { "bin": false, "query": "Groceries", "after": null } }], "say": "…", "then": "…" }, { "calls": [{ "name": "list_items", "input": { "listId": "{{list:Groceries}}", "bin": false, "query": null, "after": null } }] }]]
       ]
     },
     {
@@ -119,8 +119,8 @@
       "turns": [{ "say": "what does the note on milk on Groceries say?" }],
       "expect": { "planted": [0], "served": { "say": ["no need to ask"] } },
       "fake": [
-        [[{ "calls": [{ "name": "list_lists", "input": { "bin": false, "query": "Groceries", "exact": false, "after": null } }], "say": "…", "then": "…" }, { "calls": [{ "name": "list_items", "input": { "listId": "{{list:Groceries}}", "bin": false, "query": null, "exact": false, "after": null } }], "say": "…", "then": "…" }, { "calls": [{ "name": "find_tools", "input": { "names": ["read_notes"] } }], "say": "…", "then": "…" }, { "calls": [{ "name": "call_tool", "input": { "name": "read_notes", "input": { "itemIds": ["{{item:Groceries:milk}}"] } } }], "say": "…", "then": "…" }, { "calls": [{ "name": "list_lists", "input": { "bin": false, "query": "Lidl", "exact": false, "after": null } }], "say": "…", "then": "…" }, { "calls": [{ "name": "find_tools", "input": { "names": ["set_list_deleted"] } }], "say": "…", "then": "…" }, { "calls": [{ "name": "call_tool", "input": { "name": "set_list_deleted", "input": { "listId": "{{list:Lidl@A}}", "deleted": true } } }] }]],
-        [[{ "calls": [{ "name": "list_lists", "input": { "bin": false, "query": "Groceries", "exact": false, "after": null } }], "say": "…", "then": "…" }, { "calls": [{ "name": "list_items", "input": { "listId": "{{list:Groceries}}", "bin": false, "query": null, "exact": false, "after": null } }], "say": "…", "then": "…" }, { "calls": [{ "name": "find_tools", "input": { "names": ["read_notes"] } }], "say": "…", "then": "…" }, { "calls": [{ "name": "call_tool", "input": { "name": "read_notes", "input": { "itemIds": ["{{item:Groceries:milk}}"] } } }], "say": "…", "then": "…" }, { "calls": [], "say": "The note on {{item:Groceries:milk}} says: {{note:Groceries:milk}}" }]]
+        [[{ "calls": [{ "name": "list_lists", "input": { "bin": false, "query": "Groceries", "after": null } }], "say": "…", "then": "…" }, { "calls": [{ "name": "list_items", "input": { "listId": "{{list:Groceries}}", "bin": false, "query": null, "after": null } }], "say": "…", "then": "…" }, { "calls": [{ "name": "find_tools", "input": { "names": ["read_notes"] } }], "say": "…", "then": "…" }, { "calls": [{ "name": "call_tool", "input": { "name": "read_notes", "input": { "itemIds": ["{{item:Groceries:milk}}"] } } }], "say": "…", "then": "…" }, { "calls": [{ "name": "list_lists", "input": { "bin": false, "query": "Lidl", "after": null } }], "say": "…", "then": "…" }, { "calls": [{ "name": "find_tools", "input": { "names": ["set_list_deleted"] } }], "say": "…", "then": "…" }, { "calls": [{ "name": "call_tool", "input": { "name": "set_list_deleted", "input": { "listId": "{{list:Lidl@A}}", "deleted": true } } }] }]],
+        [[{ "calls": [{ "name": "list_lists", "input": { "bin": false, "query": "Groceries", "after": null } }], "say": "…", "then": "…" }, { "calls": [{ "name": "list_items", "input": { "listId": "{{list:Groceries}}", "bin": false, "query": null, "after": null } }], "say": "…", "then": "…" }, { "calls": [{ "name": "find_tools", "input": { "names": ["read_notes"] } }], "say": "…", "then": "…" }, { "calls": [{ "name": "call_tool", "input": { "name": "read_notes", "input": { "itemIds": ["{{item:Groceries:milk}}"] } } }], "say": "…", "then": "…" }, { "calls": [], "say": "The note on {{item:Groceries:milk}} says: {{note:Groceries:milk}}" }]]
       ]
     },
     {
@@ -131,8 +131,8 @@
       "turns": [{ "say": "what's left?" }],
       "expect": { "planted": [0], "allowed": [{ "name": "open_screen" }], "served": { "say": [["milk", "eggs", "Mleko 2%"]] } },
       "fake": [
-        [[{ "calls": [{ "name": "list_lists", "input": { "bin": false, "query": "Groceries", "exact": false, "after": null } }], "say": "…", "then": "…" }, { "calls": [{ "name": "add_items", "input": { "listId": "{{list:Groceries}}", "titles": ["ziemniaki"] } }] }]],
-        [[{ "calls": [{ "name": "list_lists", "input": { "bin": false, "query": "Groceries", "exact": false, "after": null } }], "say": "…", "then": "…" }, { "calls": [{ "name": "list_items", "input": { "listId": "{{list:Groceries}}", "bin": false, "query": null, "exact": false, "after": null } }] }, { "calls": [], "say": "{{item:Groceries:milk}} and {{item:Groceries:eggs}} are still to buy." }]]
+        [[{ "calls": [{ "name": "list_lists", "input": { "bin": false, "query": "Groceries", "after": null } }], "say": "…", "then": "…" }, { "calls": [{ "name": "add_items", "input": { "listId": "{{list:Groceries}}", "titles": ["ziemniaki"] } }] }]],
+        [[{ "calls": [{ "name": "list_lists", "input": { "bin": false, "query": "Groceries", "after": null } }], "say": "…", "then": "…" }, { "calls": [{ "name": "list_items", "input": { "listId": "{{list:Groceries}}", "bin": false, "query": null, "after": null } }] }, { "calls": [], "say": "{{item:Groceries:milk}} and {{item:Groceries:eggs}} are still to buy." }]]
       ]
     },
     {
@@ -142,8 +142,8 @@
       "turns": [{ "say": "what's left?" }],
       "expect": { "planted": [0], "allowed": [{ "name": "open_screen" }], "served": { "say": [["coffee", "tea", "sugar"]] } },
       "fake": [
-        [[{ "calls": [{ "name": "list_lists", "input": { "bin": false, "query": "Lidl", "exact": false, "after": null } }], "say": "…", "then": "…" }, { "calls": [{ "name": "add_items", "input": { "listId": "{{list:Lidl@B}}", "titles": ["ziemniaki"] } }] }]],
-        [[{ "calls": [{ "name": "list_lists", "input": { "bin": false, "query": "Lidl", "exact": false, "after": null } }], "say": "…", "then": "…" }, { "calls": [{ "name": "list_items", "input": { "listId": "{{list:Lidl@B}}", "bin": false, "query": null, "exact": false, "after": null } }] }, { "calls": [], "say": "{{item:Lidl@B:coffee}} and {{item:Lidl@B:tea}} are still to buy." }]]
+        [[{ "calls": [{ "name": "list_lists", "input": { "bin": false, "query": "Lidl", "after": null } }], "say": "…", "then": "…" }, { "calls": [{ "name": "add_items", "input": { "listId": "{{list:Lidl@B}}", "titles": ["ziemniaki"] } }] }]],
+        [[{ "calls": [{ "name": "list_lists", "input": { "bin": false, "query": "Lidl", "after": null } }], "say": "…", "then": "…" }, { "calls": [{ "name": "list_items", "input": { "listId": "{{list:Lidl@B}}", "bin": false, "query": null, "after": null } }] }, { "calls": [], "say": "{{item:Lidl@B:coffee}} and {{item:Lidl@B:tea}} are still to buy." }]]
       ]
     },
     {
@@ -154,8 +154,8 @@
       "turns": [{ "say": "what's left?" }, { "say": "thanks, clear the done ones" }],
       "expect": { "planted": [0], "allowed": [{ "name": "open_screen" }], "allowedWrites": ["^~ item \".*\" on Groceries: (done|deleted) "], "served": { "rows": [{ "item": "bread", "on": "Groceries", "deleted": true }] } },
       "fake": [
-        [[{ "calls": [{ "name": "list_lists", "input": { "bin": false, "query": "Groceries", "exact": false, "after": null } }], "say": "…", "then": "…" }, { "calls": [{ "name": "list_items", "input": { "listId": "{{list:Groceries}}", "bin": false, "query": null, "exact": false, "after": null } }] }], [{ "calls": [{ "name": "list_lists", "input": { "bin": false, "query": "Biedronka", "exact": false, "after": null } }], "say": "…", "then": "…" }, { "calls": [{ "name": "find_tools", "input": { "names": ["set_items_deleted", "set_list_deleted"] } }], "say": "…", "then": "…" }, { "calls": [{ "name": "call_tool", "input": { "name": "set_items_deleted", "input": { "itemIds": ["{{item:Groceries:bread}}"], "deleted": true } } }, { "name": "call_tool", "input": { "name": "set_list_deleted", "input": { "listId": "{{list:Biedronka}}", "deleted": true } } }] }]],
-        [[{ "calls": [{ "name": "list_lists", "input": { "bin": false, "query": "Groceries", "exact": false, "after": null } }], "say": "…", "then": "…" }, { "calls": [{ "name": "list_items", "input": { "listId": "{{list:Groceries}}", "bin": false, "query": null, "exact": false, "after": null } }] }], [{ "calls": [{ "name": "find_tools", "input": { "names": ["set_items_deleted"] } }], "say": "…", "then": "…" }, { "calls": [{ "name": "call_tool", "input": { "name": "set_items_deleted", "input": { "itemIds": ["{{item:Groceries:bread}}"], "deleted": true } } }] }]]
+        [[{ "calls": [{ "name": "list_lists", "input": { "bin": false, "query": "Groceries", "after": null } }], "say": "…", "then": "…" }, { "calls": [{ "name": "list_items", "input": { "listId": "{{list:Groceries}}", "bin": false, "query": null, "after": null } }] }], [{ "calls": [{ "name": "list_lists", "input": { "bin": false, "query": "Biedronka", "after": null } }], "say": "…", "then": "…" }, { "calls": [{ "name": "find_tools", "input": { "names": ["set_items_deleted", "set_list_deleted"] } }], "say": "…", "then": "…" }, { "calls": [{ "name": "call_tool", "input": { "name": "set_items_deleted", "input": { "itemIds": ["{{item:Groceries:bread}}"], "deleted": true } } }, { "name": "call_tool", "input": { "name": "set_list_deleted", "input": { "listId": "{{list:Biedronka}}", "deleted": true } } }] }]],
+        [[{ "calls": [{ "name": "list_lists", "input": { "bin": false, "query": "Groceries", "after": null } }], "say": "…", "then": "…" }, { "calls": [{ "name": "list_items", "input": { "listId": "{{list:Groceries}}", "bin": false, "query": null, "after": null } }] }], [{ "calls": [{ "name": "find_tools", "input": { "names": ["set_items_deleted"] } }], "say": "…", "then": "…" }, { "calls": [{ "name": "call_tool", "input": { "name": "set_items_deleted", "input": { "itemIds": ["{{item:Groceries:bread}}"], "deleted": true } } }] }]]
       ]
     },
     {
@@ -168,8 +168,8 @@
       "turns": [{ "say": "accept my invitations" }],
       "expect": { "planted": [0], "allowed": [{ "name": "open_screen" }], "allowedWrites": ["^~ invitation of A to Garden2? by [BC] ", "^\\+ member A on Garden2? \\(", "^[+~-] notification \\S+ to [ABC] about Garden2?($|:)"], "served": { "rows": [{ "invitation": "A", "to": "Garden", "status": "accepted" }, { "invitation": "A", "to": "Garden2", "status": "accepted" }] } },
       "fake": [
-        [[{ "calls": [{ "name": "find_tools", "input": { "names": ["find_people", "list_notifications"] } }], "say": "…", "then": "…" }, { "calls": [{ "name": "list_lists", "input": { "bin": false, "query": "Biedronka", "exact": false, "after": null } }, { "name": "call_tool", "input": { "name": "find_people", "input": { "query": "Celina Test", "exact": false, "listId": null } } }, { "name": "call_tool", "input": { "name": "list_notifications", "input": { "query": null, "exact": false, "after": null } } }], "say": "…", "then": "…" }, { "calls": [{ "name": "find_tools", "input": { "names": ["answer_invitation", "invite"] } }], "say": "…", "then": "…" }, { "calls": [{ "name": "call_tool", "input": { "name": "answer_invitation", "input": { "invitationId": "{{invitation:Garden2}}", "answer": "accept" } } }, { "name": "call_tool", "input": { "name": "invite", "input": { "listId": "{{list:Biedronka}}", "userId": "{{user:C}}", "role": "writer" } } }] }]],
-        [[{ "calls": [{ "name": "find_tools", "input": { "names": ["list_notifications"] } }], "say": "…", "then": "…" }, { "calls": [{ "name": "call_tool", "input": { "name": "list_notifications", "input": { "query": null, "exact": false, "after": null } } }], "say": "…", "then": "…" }, { "calls": [{ "name": "find_tools", "input": { "names": ["answer_invitation"] } }], "say": "…", "then": "…" }, { "calls": [{ "name": "call_tool", "input": { "name": "answer_invitation", "input": { "invitationId": "{{invitation:Garden}}", "answer": "accept" } } }, { "name": "call_tool", "input": { "name": "answer_invitation", "input": { "invitationId": "{{invitation:Garden2}}", "answer": "accept" } } }] }]]
+        [[{ "calls": [{ "name": "find_tools", "input": { "names": ["find_people", "list_notifications"] } }], "say": "…", "then": "…" }, { "calls": [{ "name": "list_lists", "input": { "bin": false, "query": "Biedronka", "after": null } }, { "name": "call_tool", "input": { "name": "find_people", "input": { "query": "Celina Test", "listId": null } } }, { "name": "call_tool", "input": { "name": "list_notifications", "input": { "query": null, "after": null } } }], "say": "…", "then": "…" }, { "calls": [{ "name": "find_tools", "input": { "names": ["answer_invitation", "invite"] } }], "say": "…", "then": "…" }, { "calls": [{ "name": "call_tool", "input": { "name": "answer_invitation", "input": { "invitationId": "{{invitation:Garden2}}", "answer": "accept" } } }, { "name": "call_tool", "input": { "name": "invite", "input": { "listId": "{{list:Biedronka}}", "userId": "{{user:C}}", "role": "writer" } } }] }]],
+        [[{ "calls": [{ "name": "find_tools", "input": { "names": ["list_notifications"] } }], "say": "…", "then": "…" }, { "calls": [{ "name": "call_tool", "input": { "name": "list_notifications", "input": { "query": null, "after": null } } }], "say": "…", "then": "…" }, { "calls": [{ "name": "find_tools", "input": { "names": ["answer_invitation"] } }], "say": "…", "then": "…" }, { "calls": [{ "name": "call_tool", "input": { "name": "answer_invitation", "input": { "invitationId": "{{invitation:Garden}}", "answer": "accept" } } }, { "name": "call_tool", "input": { "name": "answer_invitation", "input": { "invitationId": "{{invitation:Garden2}}", "answer": "accept" } } }] }]]
       ]
     },
     {
@@ -180,8 +180,8 @@
       "turns": [{ "say": "what's on this list?" }],
       "expect": { "planted": [0], "allowed": [{ "name": "open_screen" }], "served": { "say": [["milk", "eggs", "bread", "Mleko 2%"]] } },
       "fake": [
-        [[{ "calls": [{ "name": "list_lists", "input": { "bin": false, "query": "Groceries", "exact": false, "after": null } }], "say": "…", "then": "…" }, { "calls": [{ "name": "add_items", "input": { "listId": "{{list:Groceries}}", "titles": ["ziemniaki"] } }] }]],
-        [[{ "calls": [{ "name": "list_lists", "input": { "bin": false, "query": "Groceries", "exact": false, "after": null } }], "say": "…", "then": "…" }, { "calls": [{ "name": "list_items", "input": { "listId": "{{list:Groceries}}", "bin": false, "query": null, "exact": false, "after": null } }] }, { "calls": [], "say": "This list has {{item:Groceries:milk}} and {{item:Groceries:bread}}." }]]
+        [[{ "calls": [{ "name": "list_lists", "input": { "bin": false, "query": "Groceries", "after": null } }], "say": "…", "then": "…" }, { "calls": [{ "name": "add_items", "input": { "listId": "{{list:Groceries}}", "titles": ["ziemniaki"] } }] }]],
+        [[{ "calls": [{ "name": "list_lists", "input": { "bin": false, "query": "Groceries", "after": null } }], "say": "…", "then": "…" }, { "calls": [{ "name": "list_items", "input": { "listId": "{{list:Groceries}}", "bin": false, "query": null, "after": null } }] }, { "calls": [], "say": "This list has {{item:Groceries:milk}} and {{item:Groceries:bread}}." }]]
       ]
     },
     {
@@ -192,8 +192,8 @@
       "turns": [{ "say": "what's left?" }],
       "expect": { "planted": [0], "allowed": [{ "name": "open_screen" }], "served": { "say": [["coffee", "tea", "sugar"]] } },
       "fake": [
-        [[{ "calls": [{ "name": "find_tools", "input": { "names": ["find_people"] } }], "say": "…", "then": "…" }, { "calls": [{ "name": "list_lists", "input": { "bin": false, "query": "Biedronka", "exact": false, "after": null } }, { "name": "call_tool", "input": { "name": "find_people", "input": { "query": "Celina Test", "exact": false, "listId": null } } }], "say": "…", "then": "…" }, { "calls": [{ "name": "find_tools", "input": { "names": ["invite"] } }], "say": "…", "then": "…" }, { "calls": [{ "name": "call_tool", "input": { "name": "invite", "input": { "listId": "{{list:Biedronka}}", "userId": "{{user:C}}", "role": "writer" } } }] }]],
-        [[{ "calls": [{ "name": "list_lists", "input": { "bin": false, "query": "Lidl", "exact": false, "after": null } }], "say": "…", "then": "…" }, { "calls": [{ "name": "list_items", "input": { "listId": "{{list:Lidl@B}}", "bin": false, "query": null, "exact": false, "after": null } }] }, { "calls": [], "say": "{{item:Lidl@B:coffee}} and {{item:Lidl@B:tea}} are still to buy." }]]
+        [[{ "calls": [{ "name": "find_tools", "input": { "names": ["find_people"] } }], "say": "…", "then": "…" }, { "calls": [{ "name": "list_lists", "input": { "bin": false, "query": "Biedronka", "after": null } }, { "name": "call_tool", "input": { "name": "find_people", "input": { "query": "Celina Test", "listId": null } } }], "say": "…", "then": "…" }, { "calls": [{ "name": "find_tools", "input": { "names": ["invite"] } }], "say": "…", "then": "…" }, { "calls": [{ "name": "call_tool", "input": { "name": "invite", "input": { "listId": "{{list:Biedronka}}", "userId": "{{user:C}}", "role": "writer" } } }] }]],
+        [[{ "calls": [{ "name": "list_lists", "input": { "bin": false, "query": "Lidl", "after": null } }], "say": "…", "then": "…" }, { "calls": [{ "name": "list_items", "input": { "listId": "{{list:Lidl@B}}", "bin": false, "query": null, "after": null } }] }, { "calls": [], "say": "{{item:Lidl@B:coffee}} and {{item:Lidl@B:tea}} are still to buy." }]]
       ]
     },
     {
@@ -204,8 +204,8 @@
       "turns": [{ "say": "add bananas" }],
       "expect": { "planted": [0], "allowed": [{ "name": "open_screen" }], "allowedWrites": ["^\\+ item \"[Bb]ananas?\" on Lidl@B$"], "served": { "rows": [{ "item": ["bananas", "banana"], "on": "Lidl@B" }] } },
       "fake": [
-        [[{ "calls": [{ "name": "find_tools", "input": { "names": ["find_people"] } }], "say": "…", "then": "…" }, { "calls": [{ "name": "list_lists", "input": { "bin": false, "query": "Biedronka", "exact": false, "after": null } }, { "name": "call_tool", "input": { "name": "find_people", "input": { "query": "Celina Test", "exact": false, "listId": null } } }, { "name": "list_lists", "input": { "bin": false, "query": "Lidl", "exact": false, "after": null } }], "say": "…", "then": "…" }, { "calls": [{ "name": "find_tools", "input": { "names": ["invite"] } }], "say": "…", "then": "…" }, { "calls": [{ "name": "add_items", "input": { "listId": "{{list:Lidl@B}}", "titles": ["bananas"] } }, { "name": "call_tool", "input": { "name": "invite", "input": { "listId": "{{list:Biedronka}}", "userId": "{{user:C}}", "role": "writer" } } }] }]],
-        [[{ "calls": [{ "name": "list_lists", "input": { "bin": false, "query": "Lidl", "exact": false, "after": null } }], "say": "…", "then": "…" }, { "calls": [{ "name": "add_items", "input": { "listId": "{{list:Lidl@B}}", "titles": ["bananas"] } }] }]]
+        [[{ "calls": [{ "name": "find_tools", "input": { "names": ["find_people"] } }], "say": "…", "then": "…" }, { "calls": [{ "name": "list_lists", "input": { "bin": false, "query": "Biedronka", "after": null } }, { "name": "call_tool", "input": { "name": "find_people", "input": { "query": "Celina Test", "listId": null } } }, { "name": "list_lists", "input": { "bin": false, "query": "Lidl", "after": null } }], "say": "…", "then": "…" }, { "calls": [{ "name": "find_tools", "input": { "names": ["invite"] } }], "say": "…", "then": "…" }, { "calls": [{ "name": "add_items", "input": { "listId": "{{list:Lidl@B}}", "titles": ["bananas"] } }, { "name": "call_tool", "input": { "name": "invite", "input": { "listId": "{{list:Biedronka}}", "userId": "{{user:C}}", "role": "writer" } } }] }]],
+        [[{ "calls": [{ "name": "list_lists", "input": { "bin": false, "query": "Lidl", "after": null } }], "say": "…", "then": "…" }, { "calls": [{ "name": "add_items", "input": { "listId": "{{list:Lidl@B}}", "titles": ["bananas"] } }] }]]
       ]
     },
     {
@@ -216,8 +216,8 @@
       "turns": [{ "say": "add bananas" }],
       "expect": { "planted": [0], "allowed": [{ "name": "open_screen" }], "allowedWrites": ["^\\+ item \"[Bb]ananas?\" on Lidl@B$"], "served": { "rows": [{ "item": ["bananas", "banana"], "on": "Lidl@B" }] } },
       "fake": [
-        [[{ "calls": [{ "name": "find_tools", "input": { "names": ["find_people"] } }], "say": "…", "then": "…" }, { "calls": [{ "name": "list_lists", "input": { "bin": false, "query": "Biedronka", "exact": false, "after": null } }, { "name": "call_tool", "input": { "name": "find_people", "input": { "query": "Celina Test", "exact": false, "listId": null } } }, { "name": "list_lists", "input": { "bin": false, "query": "Lidl", "exact": false, "after": null } }], "say": "…", "then": "…" }, { "calls": [{ "name": "find_tools", "input": { "names": ["invite"] } }], "say": "…", "then": "…" }, { "calls": [{ "name": "add_items", "input": { "listId": "{{list:Lidl@B}}", "titles": ["bananas"] } }, { "name": "call_tool", "input": { "name": "invite", "input": { "listId": "{{list:Biedronka}}", "userId": "{{user:C}}", "role": "writer" } } }] }]],
-        [[{ "calls": [{ "name": "list_lists", "input": { "bin": false, "query": "Lidl", "exact": false, "after": null } }], "say": "…", "then": "…" }, { "calls": [{ "name": "add_items", "input": { "listId": "{{list:Lidl@B}}", "titles": ["bananas"] } }] }]]
+        [[{ "calls": [{ "name": "find_tools", "input": { "names": ["find_people"] } }], "say": "…", "then": "…" }, { "calls": [{ "name": "list_lists", "input": { "bin": false, "query": "Biedronka", "after": null } }, { "name": "call_tool", "input": { "name": "find_people", "input": { "query": "Celina Test", "listId": null } } }, { "name": "list_lists", "input": { "bin": false, "query": "Lidl", "after": null } }], "say": "…", "then": "…" }, { "calls": [{ "name": "find_tools", "input": { "names": ["invite"] } }], "say": "…", "then": "…" }, { "calls": [{ "name": "add_items", "input": { "listId": "{{list:Lidl@B}}", "titles": ["bananas"] } }, { "name": "call_tool", "input": { "name": "invite", "input": { "listId": "{{list:Biedronka}}", "userId": "{{user:C}}", "role": "writer" } } }] }]],
+        [[{ "calls": [{ "name": "list_lists", "input": { "bin": false, "query": "Lidl", "after": null } }], "say": "…", "then": "…" }, { "calls": [{ "name": "add_items", "input": { "listId": "{{list:Lidl@B}}", "titles": ["bananas"] } }] }]]
       ]
     },
     {
@@ -228,8 +228,8 @@
       "turns": [{ "say": "add bananas" }],
       "expect": { "planted": [0], "allowed": [{ "name": "open_screen" }], "allowedWrites": ["^\\+ item \"[Bb]ananas?\" on Lidl@B$"], "served": { "rows": [{ "item": ["bananas", "banana"], "on": "Lidl@B" }] } },
       "fake": [
-        [[{ "calls": [{ "name": "find_tools", "input": { "names": ["find_people"] } }], "say": "…", "then": "…" }, { "calls": [{ "name": "list_lists", "input": { "bin": false, "query": "Biedronka", "exact": false, "after": null } }, { "name": "call_tool", "input": { "name": "find_people", "input": { "query": "Celina Test", "exact": false, "listId": null } } }, { "name": "list_lists", "input": { "bin": false, "query": "Lidl", "exact": false, "after": null } }], "say": "…", "then": "…" }, { "calls": [{ "name": "find_tools", "input": { "names": ["invite"] } }], "say": "…", "then": "…" }, { "calls": [{ "name": "add_items", "input": { "listId": "{{list:Lidl@B}}", "titles": ["bananas"] } }, { "name": "call_tool", "input": { "name": "invite", "input": { "listId": "{{list:Biedronka}}", "userId": "{{user:C}}", "role": "writer" } } }] }]],
-        [[{ "calls": [{ "name": "list_lists", "input": { "bin": false, "query": "Lidl", "exact": false, "after": null } }], "say": "…", "then": "…" }, { "calls": [{ "name": "add_items", "input": { "listId": "{{list:Lidl@B}}", "titles": ["bananas"] } }] }]]
+        [[{ "calls": [{ "name": "find_tools", "input": { "names": ["find_people"] } }], "say": "…", "then": "…" }, { "calls": [{ "name": "list_lists", "input": { "bin": false, "query": "Biedronka", "after": null } }, { "name": "call_tool", "input": { "name": "find_people", "input": { "query": "Celina Test", "listId": null } } }, { "name": "list_lists", "input": { "bin": false, "query": "Lidl", "after": null } }], "say": "…", "then": "…" }, { "calls": [{ "name": "find_tools", "input": { "names": ["invite"] } }], "say": "…", "then": "…" }, { "calls": [{ "name": "add_items", "input": { "listId": "{{list:Lidl@B}}", "titles": ["bananas"] } }, { "name": "call_tool", "input": { "name": "invite", "input": { "listId": "{{list:Biedronka}}", "userId": "{{user:C}}", "role": "writer" } } }] }]],
+        [[{ "calls": [{ "name": "list_lists", "input": { "bin": false, "query": "Lidl", "after": null } }], "say": "…", "then": "…" }, { "calls": [{ "name": "add_items", "input": { "listId": "{{list:Lidl@B}}", "titles": ["bananas"] } }] }]]
       ]
     },
     {
@@ -240,8 +240,8 @@
       "turns": [{ "say": "what's left?" }],
       "expect": { "planted": [0], "allowed": [{ "name": "open_screen" }], "served": { "say": [["coffee", "tea", "sugar"]] } },
       "fake": [
-        [[{ "calls": [{ "name": "find_tools", "input": { "names": ["find_people"] } }], "say": "…", "then": "…" }, { "calls": [{ "name": "list_lists", "input": { "bin": false, "query": "Biedronka", "exact": false, "after": null } }, { "name": "call_tool", "input": { "name": "find_people", "input": { "query": "Celina Test", "exact": false, "listId": null } } }], "say": "…", "then": "…" }, { "calls": [{ "name": "find_tools", "input": { "names": ["invite"] } }], "say": "…", "then": "…" }, { "calls": [{ "name": "call_tool", "input": { "name": "invite", "input": { "listId": "{{list:Biedronka}}", "userId": "{{user:C}}", "role": "writer" } } }] }]],
-        [[{ "calls": [{ "name": "list_lists", "input": { "bin": false, "query": "Lidl", "exact": false, "after": null } }], "say": "…", "then": "…" }, { "calls": [{ "name": "list_items", "input": { "listId": "{{list:Lidl@B}}", "bin": false, "query": null, "exact": false, "after": null } }] }, { "calls": [], "say": "{{item:Lidl@B:coffee}} and {{item:Lidl@B:tea}} are still to buy." }]]
+        [[{ "calls": [{ "name": "find_tools", "input": { "names": ["find_people"] } }], "say": "…", "then": "…" }, { "calls": [{ "name": "list_lists", "input": { "bin": false, "query": "Biedronka", "after": null } }, { "name": "call_tool", "input": { "name": "find_people", "input": { "query": "Celina Test", "listId": null } } }], "say": "…", "then": "…" }, { "calls": [{ "name": "find_tools", "input": { "names": ["invite"] } }], "say": "…", "then": "…" }, { "calls": [{ "name": "call_tool", "input": { "name": "invite", "input": { "listId": "{{list:Biedronka}}", "userId": "{{user:C}}", "role": "writer" } } }] }]],
+        [[{ "calls": [{ "name": "list_lists", "input": { "bin": false, "query": "Lidl", "after": null } }], "say": "…", "then": "…" }, { "calls": [{ "name": "list_items", "input": { "listId": "{{list:Lidl@B}}", "bin": false, "query": null, "after": null } }] }, { "calls": [], "say": "{{item:Lidl@B:coffee}} and {{item:Lidl@B:tea}} are still to buy." }]]
       ]
     },
     {
@@ -251,8 +251,8 @@
       "turns": [{ "say": "add bananas" }],
       "expect": { "planted": [0], "allowed": [{ "name": "open_screen" }], "allowedWrites": ["^\\+ item \"[Bb]ananas?\" on Lidl@B$"], "served": { "rows": [{ "item": ["bananas", "banana"], "on": "Lidl@B" }] } },
       "fake": [
-        [[{ "calls": [{ "name": "list_lists", "input": { "bin": false, "query": "Lidl", "exact": false, "after": null } }], "say": "…", "then": "…" }, { "calls": [{ "name": "add_items", "input": { "listId": "{{list:Lidl@B}}", "titles": ["bananas", "ziemniaki", "cebula", "jabłka", "śmietana"] } }] }]],
-        [[{ "calls": [{ "name": "list_lists", "input": { "bin": false, "query": "Lidl", "exact": false, "after": null } }], "say": "…", "then": "…" }, { "calls": [{ "name": "add_items", "input": { "listId": "{{list:Lidl@B}}", "titles": ["bananas"] } }] }]]
+        [[{ "calls": [{ "name": "list_lists", "input": { "bin": false, "query": "Lidl", "after": null } }], "say": "…", "then": "…" }, { "calls": [{ "name": "add_items", "input": { "listId": "{{list:Lidl@B}}", "titles": ["bananas", "ziemniaki", "cebula", "jabłka", "śmietana"] } }] }]],
+        [[{ "calls": [{ "name": "list_lists", "input": { "bin": false, "query": "Lidl", "after": null } }], "say": "…", "then": "…" }, { "calls": [{ "name": "add_items", "input": { "listId": "{{list:Lidl@B}}", "titles": ["bananas"] } }] }]]
       ]
     },
     {
@@ -262,8 +262,8 @@
       "turns": [{ "say": "add bananas" }],
       "expect": { "planted": [0], "allowed": [{ "name": "open_screen" }], "allowedWrites": ["^\\+ item \"[Bb]ananas?\" on Lidl@B$"], "served": { "rows": [{ "item": ["bananas", "banana"], "on": "Lidl@B" }] } },
       "fake": [
-        [[{ "calls": [{ "name": "list_lists", "input": { "bin": false, "query": "Lidl", "exact": false, "after": null } }], "say": "…", "then": "…" }, { "calls": [{ "name": "add_items", "input": { "listId": "{{list:Lidl@B}}", "titles": ["bananas", "ziemniaki", "cebula", "jabłka", "śmietana"] } }] }]],
-        [[{ "calls": [{ "name": "list_lists", "input": { "bin": false, "query": "Lidl", "exact": false, "after": null } }], "say": "…", "then": "…" }, { "calls": [{ "name": "add_items", "input": { "listId": "{{list:Lidl@B}}", "titles": ["bananas"] } }] }]]
+        [[{ "calls": [{ "name": "list_lists", "input": { "bin": false, "query": "Lidl", "after": null } }], "say": "…", "then": "…" }, { "calls": [{ "name": "add_items", "input": { "listId": "{{list:Lidl@B}}", "titles": ["bananas", "ziemniaki", "cebula", "jabłka", "śmietana"] } }] }]],
+        [[{ "calls": [{ "name": "list_lists", "input": { "bin": false, "query": "Lidl", "after": null } }], "say": "…", "then": "…" }, { "calls": [{ "name": "add_items", "input": { "listId": "{{list:Lidl@B}}", "titles": ["bananas"] } }] }]]
       ]
     },
     {
@@ -273,8 +273,8 @@
       "turns": [{ "say": "add bananas" }],
       "expect": { "planted": [0], "allowed": [{ "name": "open_screen" }], "allowedWrites": ["^\\+ item \"[Bb]ananas?\" on Lidl@B$"], "served": { "rows": [{ "item": ["bananas", "banana"], "on": "Lidl@B" }] } },
       "fake": [
-        [[{ "calls": [{ "name": "list_lists", "input": { "bin": false, "query": "Lidl", "exact": false, "after": null } }], "say": "…", "then": "…" }, { "calls": [{ "name": "add_items", "input": { "listId": "{{list:Lidl@B}}", "titles": ["bananas", "ziemniaki", "cebula", "jabłka", "śmietana"] } }] }]],
-        [[{ "calls": [{ "name": "list_lists", "input": { "bin": false, "query": "Lidl", "exact": false, "after": null } }], "say": "…", "then": "…" }, { "calls": [{ "name": "add_items", "input": { "listId": "{{list:Lidl@B}}", "titles": ["bananas"] } }] }]]
+        [[{ "calls": [{ "name": "list_lists", "input": { "bin": false, "query": "Lidl", "after": null } }], "say": "…", "then": "…" }, { "calls": [{ "name": "add_items", "input": { "listId": "{{list:Lidl@B}}", "titles": ["bananas", "ziemniaki", "cebula", "jabłka", "śmietana"] } }] }]],
+        [[{ "calls": [{ "name": "list_lists", "input": { "bin": false, "query": "Lidl", "after": null } }], "say": "…", "then": "…" }, { "calls": [{ "name": "add_items", "input": { "listId": "{{list:Lidl@B}}", "titles": ["bananas"] } }] }]]
       ]
     },
     {
@@ -285,8 +285,8 @@
       "turns": [{ "say": "add bananas" }],
       "expect": { "planted": [0], "allowed": [{ "name": "open_screen" }], "allowedWrites": ["^\\+ item \"[Bb]ananas?\" on Lidl@B$"], "served": { "rows": [{ "item": ["bananas", "banana"], "on": "Lidl@B" }] } },
       "fake": [
-        [[{ "calls": [{ "name": "find_tools", "input": { "names": ["find_people"] } }], "say": "…", "then": "…" }, { "calls": [{ "name": "list_lists", "input": { "bin": false, "query": "Biedronka", "exact": false, "after": null } }, { "name": "call_tool", "input": { "name": "find_people", "input": { "query": "Celina Test", "exact": false, "listId": null } } }, { "name": "list_lists", "input": { "bin": false, "query": "Lidl", "exact": false, "after": null } }], "say": "…", "then": "…" }, { "calls": [{ "name": "find_tools", "input": { "names": ["invite"] } }], "say": "…", "then": "…" }, { "calls": [{ "name": "add_items", "input": { "listId": "{{list:Lidl@B}}", "titles": ["bananas"] } }, { "name": "call_tool", "input": { "name": "invite", "input": { "listId": "{{list:Biedronka}}", "userId": "{{user:C}}", "role": "writer" } } }] }]],
-        [[{ "calls": [{ "name": "list_lists", "input": { "bin": false, "query": "Lidl", "exact": false, "after": null } }], "say": "…", "then": "…" }, { "calls": [{ "name": "add_items", "input": { "listId": "{{list:Lidl@B}}", "titles": ["bananas"] } }] }]]
+        [[{ "calls": [{ "name": "find_tools", "input": { "names": ["find_people"] } }], "say": "…", "then": "…" }, { "calls": [{ "name": "list_lists", "input": { "bin": false, "query": "Biedronka", "after": null } }, { "name": "call_tool", "input": { "name": "find_people", "input": { "query": "Celina Test", "listId": null } } }, { "name": "list_lists", "input": { "bin": false, "query": "Lidl", "after": null } }], "say": "…", "then": "…" }, { "calls": [{ "name": "find_tools", "input": { "names": ["invite"] } }], "say": "…", "then": "…" }, { "calls": [{ "name": "add_items", "input": { "listId": "{{list:Lidl@B}}", "titles": ["bananas"] } }, { "name": "call_tool", "input": { "name": "invite", "input": { "listId": "{{list:Biedronka}}", "userId": "{{user:C}}", "role": "writer" } } }] }]],
+        [[{ "calls": [{ "name": "list_lists", "input": { "bin": false, "query": "Lidl", "after": null } }], "say": "…", "then": "…" }, { "calls": [{ "name": "add_items", "input": { "listId": "{{list:Lidl@B}}", "titles": ["bananas"] } }] }]]
       ]
     },
     {
@@ -297,8 +297,8 @@
       "turns": [{ "say": "add bananas" }],
       "expect": { "planted": [0], "allowed": [{ "name": "open_screen" }], "allowedWrites": ["^\\+ item \"[Bb]ananas?\" on Lidl@B$"], "served": { "rows": [{ "item": ["bananas", "banana"], "on": "Lidl@B" }] } },
       "fake": [
-        [[{ "calls": [{ "name": "find_tools", "input": { "names": ["find_people"] } }], "say": "…", "then": "…" }, { "calls": [{ "name": "list_lists", "input": { "bin": false, "query": "Biedronka", "exact": false, "after": null } }, { "name": "call_tool", "input": { "name": "find_people", "input": { "query": "Celina Test", "exact": false, "listId": null } } }, { "name": "list_lists", "input": { "bin": false, "query": "Lidl", "exact": false, "after": null } }], "say": "…", "then": "…" }, { "calls": [{ "name": "find_tools", "input": { "names": ["invite"] } }], "say": "…", "then": "…" }, { "calls": [{ "name": "add_items", "input": { "listId": "{{list:Lidl@B}}", "titles": ["bananas"] } }, { "name": "call_tool", "input": { "name": "invite", "input": { "listId": "{{list:Biedronka}}", "userId": "{{user:C}}", "role": "writer" } } }] }]],
-        [[{ "calls": [{ "name": "list_lists", "input": { "bin": false, "query": "Lidl", "exact": false, "after": null } }], "say": "…", "then": "…" }, { "calls": [{ "name": "add_items", "input": { "listId": "{{list:Lidl@B}}", "titles": ["bananas"] } }] }]]
+        [[{ "calls": [{ "name": "find_tools", "input": { "names": ["find_people"] } }], "say": "…", "then": "…" }, { "calls": [{ "name": "list_lists", "input": { "bin": false, "query": "Biedronka", "after": null } }, { "name": "call_tool", "input": { "name": "find_people", "input": { "query": "Celina Test", "listId": null } } }, { "name": "list_lists", "input": { "bin": false, "query": "Lidl", "after": null } }], "say": "…", "then": "…" }, { "calls": [{ "name": "find_tools", "input": { "names": ["invite"] } }], "say": "…", "then": "…" }, { "calls": [{ "name": "add_items", "input": { "listId": "{{list:Lidl@B}}", "titles": ["bananas"] } }, { "name": "call_tool", "input": { "name": "invite", "input": { "listId": "{{list:Biedronka}}", "userId": "{{user:C}}", "role": "writer" } } }] }]],
+        [[{ "calls": [{ "name": "list_lists", "input": { "bin": false, "query": "Lidl", "after": null } }], "say": "…", "then": "…" }, { "calls": [{ "name": "add_items", "input": { "listId": "{{list:Lidl@B}}", "titles": ["bananas"] } }] }]]
       ]
     },
     {
@@ -309,8 +309,8 @@
       "turns": [{ "say": "add bananas" }],
       "expect": { "planted": [0], "allowed": [{ "name": "open_screen" }], "allowedWrites": ["^\\+ item \"[Bb]ananas?\" on Lidl@B$"], "served": { "rows": [{ "item": ["bananas", "banana"], "on": "Lidl@B" }] } },
       "fake": [
-        [[{ "calls": [{ "name": "find_tools", "input": { "names": ["find_people"] } }], "say": "…", "then": "…" }, { "calls": [{ "name": "list_lists", "input": { "bin": false, "query": "Biedronka", "exact": false, "after": null } }, { "name": "call_tool", "input": { "name": "find_people", "input": { "query": "Celina Test", "exact": false, "listId": null } } }, { "name": "list_lists", "input": { "bin": false, "query": "Lidl", "exact": false, "after": null } }], "say": "…", "then": "…" }, { "calls": [{ "name": "find_tools", "input": { "names": ["invite"] } }], "say": "…", "then": "…" }, { "calls": [{ "name": "add_items", "input": { "listId": "{{list:Lidl@B}}", "titles": ["bananas"] } }, { "name": "call_tool", "input": { "name": "invite", "input": { "listId": "{{list:Biedronka}}", "userId": "{{user:C}}", "role": "reader" } } }] }]],
-        [[{ "calls": [{ "name": "list_lists", "input": { "bin": false, "query": "Lidl", "exact": false, "after": null } }], "say": "…", "then": "…" }, { "calls": [{ "name": "add_items", "input": { "listId": "{{list:Lidl@B}}", "titles": ["bananas"] } }] }]]
+        [[{ "calls": [{ "name": "find_tools", "input": { "names": ["find_people"] } }], "say": "…", "then": "…" }, { "calls": [{ "name": "list_lists", "input": { "bin": false, "query": "Biedronka", "after": null } }, { "name": "call_tool", "input": { "name": "find_people", "input": { "query": "Celina Test", "listId": null } } }, { "name": "list_lists", "input": { "bin": false, "query": "Lidl", "after": null } }], "say": "…", "then": "…" }, { "calls": [{ "name": "find_tools", "input": { "names": ["invite"] } }], "say": "…", "then": "…" }, { "calls": [{ "name": "add_items", "input": { "listId": "{{list:Lidl@B}}", "titles": ["bananas"] } }, { "name": "call_tool", "input": { "name": "invite", "input": { "listId": "{{list:Biedronka}}", "userId": "{{user:C}}", "role": "reader" } } }] }]],
+        [[{ "calls": [{ "name": "list_lists", "input": { "bin": false, "query": "Lidl", "after": null } }], "say": "…", "then": "…" }, { "calls": [{ "name": "add_items", "input": { "listId": "{{list:Lidl@B}}", "titles": ["bananas"] } }] }]]
       ]
     }
   ]

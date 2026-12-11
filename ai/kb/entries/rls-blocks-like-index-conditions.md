@@ -5,8 +5,8 @@ type: gotcha
 status: current
 tags: [supabase, postgres, rls, pg_trgm, performance, search]
 sources: [ai/tasks/49-item-notes/note-search-bench/results-2026-11-27.md, ai/tasks/49-item-notes/implementation-log-step-1.md, b887008, ai/tasks/49-item-notes/implementation-log-step-4.md, 1ee08eb, supabase/migrations/20261127000000_item_notes.sql, ai/tasks/49-item-notes/note-search-bench/run.sh, supabase/migrations/20261008000000_invitations.sql, supabase/functions/chat/tools/db/index.ts]
-last_verified: 2026-11-29
-verify: sed -n '/^create function public.search_users_by_name(p_query text, p_list_id/,/^\$\$;/p' supabase/migrations/20261008000000_invitations.sql | grep -q 'security definer' && grep -q "ilike('title', pattern)" supabase/functions/chat/tools/db/index.ts && test "$(sed -n '/^create function public.find_items_by_note(/,/^\$\$;/p' supabase/migrations/*.sql | grep -cE '^(language plpgsql|security definer|  return query execute \$q\$)$')" = 3 && ! grep -rhiE '^create (unique )?index' supabase/migrations | grep -qw note && ! grep -rqE "ilike\('note'" supabase/functions/chat src && grep -q "db.rpc('find_items_by_note'" supabase/functions/chat/tools/db/index.ts && grep -qx '    p_query: query,' supabase/functions/chat/tools/db/index.ts
+last_verified: 2026-12-11
+verify: sed -n '/^create function public.search_users_by_name(p_query text, p_list_id/,/^\$\$;/p' supabase/migrations/20261008000000_invitations.sql | grep -q 'security definer' && grep -q "ilike(column, whole)" supabase/functions/chat/tools/db/index.ts && test "$(sed -n '/^create function public.find_items_by_note(/,/^\$\$;/p' supabase/migrations/*.sql | grep -cE '^(language plpgsql|security definer|  return query execute \$q\$)$')" = 3 && ! grep -rhiE '^create (unique )?index' supabase/migrations | grep -qw note && ! grep -rqE "ilike\('note'" supabase/functions/chat src && grep -q "db.rpc('find_items_by_note'" supabase/functions/chat/tools/db/index.ts && grep -qx '    p_query: query,' supabase/functions/chat/tools/db/index.ts
 related: [trigram-index-needs-three-characters, read-rooted-at-list-members, list-data-scoped-by-rls, supabase-local-stack]
 indexed: false
 ---
@@ -26,8 +26,8 @@ still uses `items_list_id_created_at_idx`, since `uuid =` is leakproof.
 
 - The `users` trigram index works only because `search_users_by_name` is `security definer`, owned by
   `postgres`, which has `rolbypassrls = t` locally (`authenticated` has `f`).
-- The chat function's `ilike` reads on `items.title` and `lists.name`
-  ([db/index.ts](../../../supabase/functions/chat/tools/db/index.ts)) can never be served by an index
+- The chat function's `ilike` reads on `items.title` and `lists.name` (since task 56 `searched()`, twice:
+  one read for the exact matches, one for the loose; [db/index.ts](../../../supabase/functions/chat/tools/db/index.ts)) can never be served by an index
   as written.
 
 **A `language sql` definer function is no way out.** It plans its body without the parameter values:

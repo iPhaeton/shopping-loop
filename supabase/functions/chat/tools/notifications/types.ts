@@ -15,4 +15,7 @@ export type NotificationRow = {
   available: boolean | null;
 };
 
+/** A row of `my_blocked_users`. */
+export type BlockedRow = { user_id: string; name: string; blocked_at: string };
+
 export type Answer = (typeof ANSWERS)[number];

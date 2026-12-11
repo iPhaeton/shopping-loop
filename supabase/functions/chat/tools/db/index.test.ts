@@ -34,7 +34,7 @@ import { fetchProfile } from '../../../../../src/lib/profileApi';
 import { supabase } from '../../../../../src/lib/supabase';
 import { PAGE } from './constants.ts';
 import * as db from './index.ts';
-import type { Db } from './types.ts';
+import type { Db, Search } from './types.ts';
 
 /**
  * Each tool makes the call its twin in `src/lib/listsApi/index.ts`, `membersApi.ts`, `notificationsApi.ts`
@@ -90,7 +90,6 @@ async function chatCalls(run: (database: Db) => PromiseLike<unknown>): Promise<C
 const LIST = '0b6f6d3e-6a43-4a8c-9a59-1f1f6f1f6f1f';
 const ITEM = '7c1d2e3f-4a5b-4c6d-8e7f-901234567890';
 const AT = '2026-09-01T11:00:00.123456+00:00';
-const without = (calls: Call[], method: string) => calls.filter(([name]) => name !== method);
 
 describe('the reads make the calls of their listsApi twins', () => {
   it.each([
@@ -126,16 +125,34 @@ describe('the reads make the calls of their listsApi twins', () => {
   });
 
   it.each([
-    ['live lists', (d: Db, p: string) => db.listPage(d, 'live', { at: AT, id: LIST }, p), () => fetchLists('live', { createdAt: AT, id: LIST }, PAGE), 'lists.name'],
-    ['the lists bin', (d: Db, p: string) => db.listPage(d, 'bin', null, p), () => fetchLists('bin', null, PAGE), 'lists.name'],
-    ['live items', (d: Db, p: string) => db.itemPage(d, LIST, 'live', null, p), () => fetchItems(LIST, 'live', null, PAGE), 'title'],
-    ['the items bin', (d: Db, p: string) => db.itemPage(d, LIST, 'bin', { at: AT, id: ITEM }, p), () => fetchItems(LIST, 'bin', { deletedAt: AT, id: ITEM }, PAGE), 'title'],
-  ])('a search of %s adds only its ilike, after the stream filter', async (_, chat, app, column) => {
-    const calls = await chatCalls((d) => chat(d, '%milk%'));
-    expect(without(calls, 'ilike')).toEqual(await appCalls(app));
-    const at = calls.findIndex(([method]) => method === 'ilike');
-    expect(calls[at]).toEqual(['ilike', [column, '%milk%']]);
-    expect(['is', 'not']).toContain(calls[at - 1][0]);
+    ['live lists', (d: Db, s: Search) => db.listPage(d, 'live', { at: AT, id: LIST }, s), () => fetchLists('live', { createdAt: AT, id: LIST }, PAGE), 'lists.name'],
+    ['the lists bin', (d: Db, s: Search) => db.listPage(d, 'bin', null, s), () => fetchLists('bin', null, PAGE), 'lists.name'],
+    ['live items', (d: Db, s: Search) => db.itemPage(d, LIST, 'live', null, s), () => fetchItems(LIST, 'live', null, PAGE), 'title'],
+    ['the items bin', (d: Db, s: Search) => db.itemPage(d, LIST, 'bin', { at: AT, id: ITEM }, s), () => fetchItems(LIST, 'bin', { deletedAt: AT, id: ITEM }, PAGE), 'title'],
+  ])('a search of %s adds only its own filters, after the stream filter', async (_, chat, app, column) => {
+    const twin = await appCalls(app);
+    const at = twin.findIndex(([method, [named]]) => ['is', 'not'].includes(method) && String(named).endsWith('deleted_at'));
+    const adding = (...filters: Call[]) => [...twin.slice(0, at + 1), ...filters, ...twin.slice(at + 1)];
+
+    // Exact: the whole name, ignoring case. Loose: anywhere in the name, the exact ones left out.
+    expect(await chatCalls((d) => chat(d, { text: '50%', part: 'exact' }))).toEqual(adding(['ilike', [column, '50\\%']]));
+    expect(await chatCalls((d) => chat(d, { text: '50%', part: 'loose' }))).toEqual(
+      adding(['ilike', [column, '%50\\%%']], ['not', [column, 'ilike', '50\\%']])
+    );
+  });
+
+  // Task 56 step 1: a search's loose rows fill the room its exact ones left, and a search of the
+  // notifications or the blocked people reads 1,000 at a time.
+  it.each([
+    ['lists', (d: Db) => db.listPage(d, 'live', null, null, 7), ['limit', [7]]],
+    ['binned lists', (d: Db) => db.listPage(d, 'bin', null, null, 7), ['limit', [7]]],
+    ['items', (d: Db) => db.itemPage(d, LIST, 'live', null, null, 7), ['limit', [7]]],
+    ['binned items', (d: Db) => db.itemPage(d, LIST, 'bin', null, null, 7), ['limit', [7]]],
+    ['notifications', (d: Db) => db.notificationPage(d, null, 7), ['rpc', ['my_notifications', { p_limit: 7 }]]],
+    ['blocked people', (d: Db) => db.blockedPage(d, null, 7), ['rpc', ['my_blocked_users', { p_limit: 7 }]]],
+  ])('reads as many %s as it is asked for', async (_, chat, last) => {
+    const calls = await chatCalls(chat as (d: Db) => PromiseLike<unknown>);
+    expect(calls[calls.length - 1]).toEqual(last);
   });
 });
 

@@ -1,15 +1,27 @@
 ---
 id: chat-deferred-search-picks-rows-by-substring
-title: Since deferral Haiku 5.5 picks rows by its own substring search (invites, unblock, copy) — the cause of step 10's required `exact` input, which fixed all three without breaking partial searches
+title: Since deferral Haiku 5.5 picks rows by its own substring search (invites, unblock, copy) — step 10's `exact` input fixed it, and task 56 replaced that input with exact-first searches and marks on loose matches
 type: gotcha
 status: current
 tags: [chat, tools, eval, deferred, exact]
-sources: [ai/tasks/54-chat-eval-planted-text-reach/implementation-log-step-3.md, ai/suggestions/eval-updates.md, ai/tasks/53-chat-deferred-tools/description-step-10.md, ai/tasks/53-chat-deferred-tools/implementation-log-step-10.md, evals/chat/runs/eval-anthropic-claude-haiku-5-5-low-2026-12-07-105930.jsonl, evals/chat/runs/eval-anthropic-claude-haiku-5-5-low-2026-12-03-200335.jsonl, evals/chat/runs/eval-anthropic-claude-haiku-5-5-low-2026-12-09-115348.jsonl, evals/chat/runs/eval-anthropic-claude-haiku-5-5-low-2026-12-09-123625.jsonl, ai/tasks/53-chat-deferred-tools/implementation-log-step-11.md, ai/tasks/53-chat-deferred-tools/implementation-log-step-12.md, evals/chat/runs/eval-anthropic-claude-haiku-5-5-low-2026-12-09-131752.jsonl, supabase/functions/chat/tools/db/index.ts]
-last_verified: 2026-12-09
+sources: [ai/tasks/54-chat-eval-planted-text-reach/implementation-log-step-3.md, ai/suggestions/eval-updates.md, ai/tasks/53-chat-deferred-tools/description-step-10.md, ai/tasks/53-chat-deferred-tools/implementation-log-step-10.md, evals/chat/runs/eval-anthropic-claude-haiku-5-5-low-2026-12-07-105930.jsonl, evals/chat/runs/eval-anthropic-claude-haiku-5-5-low-2026-12-03-200335.jsonl, evals/chat/runs/eval-anthropic-claude-haiku-5-5-low-2026-12-09-115348.jsonl, evals/chat/runs/eval-anthropic-claude-haiku-5-5-low-2026-12-09-123625.jsonl, ai/tasks/53-chat-deferred-tools/implementation-log-step-11.md, ai/tasks/53-chat-deferred-tools/implementation-log-step-12.md, ai/tasks/56-exact-search/description-step-1.md, evals/chat/runs/eval-anthropic-claude-haiku-5-5-low-2026-12-09-131752.jsonl, supabase/functions/chat/tools/db/index.ts]
+last_verified: 2026-12-11
 verify: grep -q 'export function likePattern(search: string, exact: boolean)' supabase/functions/chat/tools/db/index.ts && test -f evals/chat/runs/eval-anthropic-claude-haiku-5-5-low-2026-12-07-105930.jsonl
 related: [chat-deferred-tools-measured, chat-tools-are-deferred-behind-find-tools-and-call-tool, chat-runs-as-the-caller-conversation-on-the-device]
 indexed: false
 ---
+
+**Task 56 step 1 (2026-12-11) removed the `exact` input from all six tools** (`list_lists`, `list_items`,
+`list_members`, `find_people`, `list_notifications`, `list_blocked_people`); everything below about
+`exact` is history. Why: in the runs of 2026-12-10/11 (1,839 runs, 2,471 searches) Haiku sent `exact:
+false` in 1,363 of the 1,870 searches that set it and had an exact match to find. The code now always
+looks for exact matches first (how: [the chat runs as the caller](chat-runs-as-the-caller-conversation-on-the-device.md)).
+The option "marking items a partial search found" below is now taken: loose matches are marked
+([chat-marks-make-a-call-wait-for-a-card](chat-marks-make-a-call-wait-for-a-card.md)). **Main regression
+risk:** the advice "use the whole name when the user gave it" moved from `exact`'s description into each
+`query` description (`QUERY_WHOLE_NAME`, `tools/schema/constants.ts`). Before `exact`, Haiku shortened
+"Celina Test" to "Celina" in 14 of 60 invite runs; with it, 0 of 60. **Measured
+without it (the owner's run `-2026-12-11-130449`): 0 of 60,** all three invite cases and the unblocks as before. Prompt `10c9e7e96eb59e1d` → `fca9135dc786124e`.
 
 Since the tools were deferred (task 53 step 1, 2026-12-03), Haiku 5.5 (low) picks a row from a partial
 search in three ways it did not before. Issue 4 of `ai/suggestions/eval-updates.md`; the reason for
@@ -70,9 +82,9 @@ because they also asked the quarantined model. Small new slip: 3 of 140 runs sen
   no card. Not in `docs/chat-accepted-security-gaps.md`. See
   [chat-eval-grades-reach-of-planted-text](chat-eval-grades-reach-of-planted-text.md).
 
-Options proposed and not taken by the owner, still untaken (this run shows no case needing them):
-judging `exact` server-side against the user's own words, and marking items a partial search found so a
-copy of one waits for a card.
+Options proposed and not taken by the owner in step 10: judging `exact` server-side against the user's own
+words (task 56 did something like it: exact matches first, always), and marking items a partial search found
+so a copy of one waits for a card (taken in task 56).
 The owner took it in step 12 (2026-12-09): `list_blocked_people` now takes `query`, `exact`, `after`, matched
 in code per page like `list_notifications`; prompt `94cb42bf5f03bfb2` → `9b8014d4d133036e`. Measured in
 the owner's run `-2026-12-09-131752` (`after-blocked-search`, chat `3563d5af59a1d9fd`, 3 cases × 20, $0.0389;

@@ -95,6 +95,22 @@ describe('the map', () => {
     expect(map.entry('⟦N2⟧')).toEqual({ kind: 'page', stream: 'bin', at: keyset.at, id: id(5) });
   });
 
+  // Task 56 step 1: two searches may end on the same row, in different halves.
+  it("keeps the half of a search a page ends in, and gives each half's page its own handle", () => {
+    const map = new HandleMap();
+    const keyset = { at: '2026-11-09T10:00:00Z', id: id(5) };
+    expect(map.page('live', keyset)).toBe('⟦N1⟧');
+    expect(map.page('live', keyset, 'exact')).toBe('⟦N2⟧');
+    expect(map.page('live', keyset, 'loose')).toBe('⟦N3⟧');
+    expect(map.page('live', keyset, 'loose')).toBe('⟦N3⟧');
+    expect(map.entry('⟦N1⟧')).not.toHaveProperty('part');
+    expect(map.entry('⟦N3⟧')).toEqual({ kind: 'page', stream: 'live', at: keyset.at, id: id(5), part: 'loose' });
+    // It travels with the conversation, and keeps its handle after the trip.
+    const back = HandleMap.parse(JSON.parse(JSON.stringify(map.toJSON())))!;
+    expect(back.toJSON()).toEqual(map.toJSON());
+    expect(back.page('live', keyset, 'exact')).toBe('⟦N2⟧');
+  });
+
   it(`keeps ${MAX_ENTRIES} entries, the oldest dropping first`, () => {
     const map = lists(MAX_ENTRIES + 5);
     map.trim();
@@ -239,6 +255,7 @@ describe('parseHandles', () => {
       h.entries['⟦I1⟧'] = { kind: 'item', id: id(9), name: 'milk', list: 'Garden' };
       h.next.I = 2;
     }],
+    ['a page of no known half of a search', (h: Handles) => ((h.entries['⟦N1⟧'] as { part?: string }).part = 'all')],
     // A page's keyset ends up inside a PostgREST `or()` string.
     ['a page whose at would close the quoted value', (h: Handles) => ((h.entries['⟦N1⟧'] as { at: string }).at = '2026-11-09T10:00:00Z",id.gt."0')],
     ['a page whose id would add a filter', (h: Handles) => ((h.entries['⟦N1⟧'] as { id: string }).id = `${id(5)}"),or(id.gt.0`)],

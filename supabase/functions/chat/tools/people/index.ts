@@ -11,8 +11,9 @@ import {
   withdrawInvitation,
 } from '../db/index.ts';
 import type { HandleStore } from '../handles/types.ts';
+import { QUERY_WHOLE_NAME } from '../schema/constants.ts';
 import { nullable, orNull } from '../schema/index.ts';
-import { matches, readFailed, trimmed, userFields, written } from '../tool/index.ts';
+import { holds, readFailed, trimmed, userFields, wholeMatch, written } from '../tool/index.ts';
 import type { Tool } from '../tool/types.ts';
 import { INVITATION_ID, LIST_ID, MAX_SEARCHES, MIN_QUERY, ROLE, USER_ID } from './constants.ts';
 import type { InvitationRow, MemberRow } from './types.ts';
@@ -27,7 +28,7 @@ import type { InvitationRow, MemberRow } from './types.ts';
  * database still decides.
  */
 
-export const listMembers: Tool<{ listId: string; query: string | null; exact: boolean }> = {
+export const listMembers: Tool<{ listId: string; query: string | null }> = {
   summary: 'Reads who is on a list, and who has been invited to it.',
   spec: {
     name: 'list_members',
@@ -35,38 +36,33 @@ export const listMembers: Tool<{ listId: string; query: string | null; exact: bo
     description:
       'Reads who is on a list and, for an owner, who has been invited and not answered yet. Returns ' +
       '{ members: [{ userId, userName, role, you }], invitations: [{ invitationId, userId, ' +
-      'userName, role, createdAt }] }; `userId` and `userName` each hold the ' +
+      'userName, role, createdAt }], exact }; `userId` and `userName` each hold the ' +
       "person's handle: write `userName` in a reply to show the person's name. Always use " +
       "`userName` to refer to the person in your reply, instead of the user's words, because user's " +
       'words may have typos. `userId` should ' +
       'never be used in the reply - it is useless for the user, `userId` is only for passing to ' +
       'other tools. `invitationId` is the ' +
       "invitation's handle, and `you` is true on the user's own row. `invitations` is empty unless " +
-      'the user owns the list.',
+      'the user owns the list. `exact` comes only with a `query`. It is true when the whole name is the ' +
+      "query, ignoring case: that is the person meant. It is false when no one's is, and these are the " +
+      'people whose name contains it.',
     inputSchema: {
       type: 'object',
       properties: {
         listId: LIST_ID,
         query: nullable(
-          'Only people whose name contains this text, members and invitations alike. It may hold handles, each ' +
+          "Only people whose name is this text or, when no one's is, contains it, members and invitations alike. " +
+            `${QUERY_WHOLE_NAME} It may hold handles, each ` +
             "searched for as its text, such as ⟦P3⟧ for a person's name from find_people or another list, or ⟦A3⟧ " +
             "for an answer's text. " +
             'Ignores case but not accents: try another spelling if nothing matches. null reads everyone.'
         ),
-        // Task 53 step 10 (the owner, 2026-12-09): every search tool lets the model ask for whole names only.
-        exact: {
-          type: 'boolean',
-          description:
-            'true finds only people whose whole name is `query`, ignoring case; false also finds names that ' +
-            'contain it. Use true when the user gave the whole name, and search again with false if it finds ' +
-            'no one. Ignored when `query` is null.',
-        },
       },
-      required: ['listId', 'query', 'exact'],
+      required: ['listId', 'query'],
       additionalProperties: false,
     },
   },
-  async run({ listId, query, exact }, { db, userId, handles }) {
+  async run({ listId, query }, { db, userId, handles }) {
     const roster = await membersOf(db, listId);
     if (roster.error) return readFailed(roster);
 
@@ -90,55 +86,68 @@ export const listMembers: Tool<{ listId: string; query: string | null; exact: bo
     }
 
     // The roster is read whole, as `fetchMembers` reads it, and matched here on the name the model's
-    // handle stands for. Only what matches gets a handle: the map holds what the model was shown.
+    // handle stands for, members and invitations together: one exact match among either is the person
+    // meant (task 56 step 1). Only what matches gets a handle: the map holds what the model was shown.
     const search = query === null ? null : trimmed(query);
-    const shown = search === null ? rows : rows.filter((row) => matches(row.name ?? row.email, search, exact));
-    if (search !== null) invitations = invitations.filter((row) => matches(row.name, search, exact));
+    const exact =
+      search !== null &&
+      (rows.some((row) => wholeMatch(shownName(row), search)) || invitations.some((row) => wholeMatch(row.name, search)));
+    const fits = exact ? wholeMatch : holds;
+    const shown = search === null ? rows : rows.filter((row) => fits(shownName(row), search));
+    if (search !== null) invitations = invitations.filter((row) => fits(row.name, search));
 
-    // `displayNameFor` in `SharingScreen`: the email only stands in for a missing name.
     const members = shown.map((row) => ({
-      ...userFields(handles.handle('person', row.user_id, row.name ?? row.email)),
+      ...userFields(handles.handle('person', row.user_id, shownName(row))),
       role: row.role,
       you: row.user_id === userId,
     }));
     // The list came in as a handle, so the map holds it; an invitation's entry names it by that handle.
     const list = handles.handleOf('list', listId) as string;
-    return {
-      content: {
-        members,
-        invitations: invitations.map((row) => {
-          const person = handles.handle('person', row.user_id, row.name);
-          return {
-            invitationId: handles.invitation(row.invitation_id, list, person),
-            ...userFields(person),
-            role: row.role,
-            createdAt: row.created_at,
-          };
-        }),
-      },
-      wrote: false,
-    };
+    const invited = invitations.map((row) => {
+      const person = handles.handle('person', row.user_id, row.name);
+      return {
+        invitationId: handles.invitation(row.invitation_id, list, person),
+        ...userFields(person),
+        role: row.role,
+        createdAt: row.created_at,
+      };
+    });
+    if (search === null) return { content: { members, invitations: invited }, wrote: false };
+
+    if (!exact) {
+      for (const each of members) handles.mark(each.userId);
+      for (const each of invited) {
+        handles.mark(each.userId);
+        handles.mark(each.invitationId);
+      }
+    }
+    return { content: { members, invitations: invited, exact }, wrote: false };
   },
 };
 
-export const findPeople: Tool<{ query: string; exact: boolean; listId: string | null }> = {
+/** `displayNameFor` in `SharingScreen`: the email only stands in for a missing name. */
+function shownName(row: MemberRow): string {
+  return row.name ?? row.email;
+}
+
+export const findPeople: Tool<{ query: string; listId: string | null }> = {
   summary: 'Finds other people by name.',
   spec: {
     name: 'find_people',
     strict: false,
     description:
-      'Finds up to 5 other people by name only: those whose name contains `query`, or with `exact` true ' +
-      'the one whose name is `query`. `query` needs at least ' +
+      "Finds up to 5 other people by name only: the person whose whole name is `query` or, when no one's " +
+      'is, those whose name contains it. `query` needs at least ' +
       `${MIN_QUERY} characters; at most ${MAX_SEARCHES} searches a turn. With a list the user owns, ` +
       'its members and the people already invited to it are left out. Returns { people: [{ userId, ' +
-      'userName, exact }] }: `userId` and `userName` each hold the ' +
+      'userName }], exact }: `userId` and `userName` each hold the ' +
       "person's handle: write `userName` in a reply to show the person's name. Always use " +
       "`userName` to refer to the person in your reply, instead of the user's words, because user's " +
       'words may have typos. `userId` should ' +
       'never be used in the reply - it is useless for the user, `userId` is only for passing to ' +
       'other tools. `exact` is true ' +
-      'when the whole name is `query`, ignoring case. One exact match is the person meant, even when ' +
-      'other names contain `query`.',
+      "when the whole name is `query`, ignoring case: that is the person meant. It is false when no one's " +
+      'is, and these are the people whose name contains it.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -150,30 +159,22 @@ export const findPeople: Tool<{ query: string; exact: boolean; listId: string | 
         query: {
           type: 'string',
           description:
-            `The name, or part of it, at least ${MIN_QUERY} characters. It may hold handles, each searched ` +
+            `The person's name, at least ${MIN_QUERY} characters: the whole name when the user gave it, not a ` +
+            'part of it. It may hold handles, each searched ' +
             "for as its text, such as ⟦P3⟧ for a person's name, the user's own from get_account too.",
-        },
-        // Task 53 step 10 (the owner, 2026-12-09): asked to invite a person by their full name, Haiku searched
-        // by the first name alone in 14 of 60 runs since the tools were deferred, against 1 in about 300 before.
-        exact: {
-          type: 'boolean',
-          description:
-            'true finds only the person whose whole name is `query`, ignoring case; false also finds people ' +
-            'whose name contains it. Use true when the user gave the whole name, and search again with false ' +
-            'if it finds no one.',
         },
         listId: orNull(
           { type: 'string', pattern: LIST_ID.pattern },
           'The list the person is to be invited to, or null when not inviting.'
         ),
       },
-      required: ['query', 'exact', 'listId'],
+      required: ['query', 'listId'],
       additionalProperties: false,
     },
   },
   check: ({ query }) =>
     query.trim().length < MIN_QUERY ? `query must have at least ${MIN_QUERY} characters` : null,
-  async run({ query, exact, listId }, { db, turn, handles }) {
+  async run({ query, listId }, { db, turn, handles }) {
     if (turn.searches >= MAX_SEARCHES) {
       return {
         content: {
@@ -186,29 +187,21 @@ export const findPeople: Tool<{ query: string; exact: boolean; listId: string | 
     }
     turn.searches += 1;
 
-    const found = await searchPeople(db, query.trim(), listId);
+    const search = query.trim();
+    const found = await searchPeople(db, search, listId);
     if (found.error) return readFailed(found);
     const rows = (found.data ?? []) as { user_id: string; name: string }[];
     // The search is a substring one, so a full name typed finds longer names too ("Celina Test" finds
     // "Celina Tester"), and every model but Sonnet asked which one was meant (task 36 step 4, run 3).
-    const typed = nameKey(query);
-    // With `exact` (step 10), only the person whose name is the query: names are unique ignoring case, so
-    // one at most. The search is the database's (`search_users_by_name`, 5 rows ordered by name), so the
-    // exact person is missed when 5 other names hold theirs and sort before it.
-    const people = rows
-      .filter((row) => !exact || nameKey(row.name) === typed)
-      .map((row) => ({
-        ...userFields(handles.handle('person', row.user_id, row.name)),
-        exact: nameKey(row.name) === typed,
-      }));
-    return { content: { people }, wrote: false };
+    // Names are unique ignoring case, so a whole match is the one person meant, and the rest go (task
+    // 56 step 1). The database returns 5 rows, a whole match first (`search_users_by_name`).
+    const exact = rows.some((row) => wholeMatch(row.name, search));
+    const shown = exact ? rows.filter((row) => wholeMatch(row.name, search)) : rows;
+    const people = shown.map((row) => userFields(handles.handle('person', row.user_id, row.name)));
+    if (!exact) for (const { userId } of people) handles.mark(userId);
+    return { content: { people, exact }, wrote: false };
   },
 };
-
-/** A name as `search_users_by_name` compares it: trimmed and lower case. */
-function nameKey(name: string): string {
-  return name.trim().toLowerCase();
-}
 
 /**
  * A card on one list and one person, named from the map. `resolve` has already refused a handle the

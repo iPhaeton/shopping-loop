@@ -1,5 +1,5 @@
 import { ITEM_COLUMNS, MEMBERSHIP_COLUMNS, PAGE } from './constants.ts';
-import type { Db, Keyset, Stream } from './types.ts';
+import type { Db, Keyset, Query, Search, Stream } from './types.ts';
 
 /**
  * Every read and write the tools make, each the same call its twin in `src/lib/listsApi/index.ts`,
@@ -8,9 +8,10 @@ import type { Db, Keyset, Stream } from './types.ts';
  * roles, the limits and `session_still_valid()` apply unchanged. The model can do nothing the person
  * cannot do by tapping. `db/index.test.ts` records both and compares them.
  *
- * Two differences, both deliberate. Pages are `PAGE` rows, not the app's 400 items. And a read may
- * carry a search, an `ilike` in the query itself: never a match over a fetched page, since
- * PostgREST's `max_rows` cuts a response at 1,000 rows without saying so, and a list can pass that.
+ * Two differences, both deliberate. Pages are `PAGE` rows, not the app's 400 items. And a read of
+ * lists or items may carry a search, in the query itself (`searched`): never a match over a fetched
+ * page, since PostgREST's `max_rows` cuts a response at 1,000 rows without saying so, and a list can
+ * pass that.
  *
  * `Db` is structural, so this module imports nothing from supabase-js and Jest can record it.
  */
@@ -22,28 +23,42 @@ import type { Db, Keyset, Stream } from './types.ts';
  * is Postgres's default `LIKE` escape, so `%`, `_` and `\` match themselves. `ilike` folds case, not
  * accents — the app's own search folds both (`fold` in `src/state/arrange/index.ts`) — so the model may
  * have to retry with another spelling.
+ *
+ * A `*` can't be escaped: PostgREST turns it into `%`. So a search that holds one may match more rows
+ * "exactly" than it should, and the tools check each row themselves (`byMatch` in `tools/search/index.ts`).
  */
 export function likePattern(search: string, exact: boolean): string {
   const escaped = search.replace(/[\\%_]/g, '\\$&');
   return exact ? escaped : `%${escaped}%`;
 }
 
+/**
+ * A read narrowed to one half of a search by name (task 56 step 1): the rows whose whole name is the
+ * text, or the rows whose name contains it and isn't it.
+ */
+function searched(query: Query, column: string, search: Search | null): Query {
+  if (search === null) return query;
+  const whole = likePattern(search.text, true);
+  if (search.part === 'exact') return query.ilike(column, whole);
+  return query.ilike(column, likePattern(search.text, false)).not(column, 'ilike', whole);
+}
+
 /** `listsApi`'s `liveListPage` and `binListPage`: rooted at `list_members`, never at `lists`. */
-export function listPage(db: Db, stream: Stream, after: Keyset | null, pattern: string | null) {
+export function listPage(db: Db, stream: Stream, after: Keyset | null, search: Search | null, limit = PAGE) {
   if (stream === 'live') {
     let query = db.from('list_members').select(MEMBERSHIP_COLUMNS).is('lists.deleted_at', null);
-    if (pattern !== null) query = query.ilike('lists.name', pattern);
+    query = searched(query, 'lists.name', search);
     if (after) {
       // Quoted, because a timestamp carries `:` and `+`, both reserved inside a logic tree.
       query = query
         .gte('created_at', after.at)
         .or(`created_at.gt."${after.at}",and(created_at.eq."${after.at}",list_id.gt."${after.id}")`);
     }
-    return query.order('created_at').order('list_id').limit(PAGE);
+    return query.order('created_at').order('list_id').limit(limit);
   }
 
   let query = db.from('list_members').select(MEMBERSHIP_COLUMNS).not('lists.deleted_at', 'is', null);
-  if (pattern !== null) query = query.ilike('lists.name', pattern);
+  query = searched(query, 'lists.name', search);
   if (after) {
     query = query
       .lte('lists.deleted_at', after.at)
@@ -51,30 +66,37 @@ export function listPage(db: Db, stream: Stream, after: Keyset | null, pattern: 
         referencedTable: 'lists',
       });
   }
-  return query.order('lists(deleted_at)', { ascending: false }).order('list_id', { ascending: false }).limit(PAGE);
+  return query.order('lists(deleted_at)', { ascending: false }).order('list_id', { ascending: false }).limit(limit);
 }
 
 /** `listsApi`'s `liveItemPage` and `binItemPage`: the one read rooted at `items`. */
-export function itemPage(db: Db, listId: string, stream: Stream, after: Keyset | null, pattern: string | null) {
+export function itemPage(
+  db: Db,
+  listId: string,
+  stream: Stream,
+  after: Keyset | null,
+  search: Search | null,
+  limit = PAGE
+) {
   if (stream === 'live') {
     let query = db.from('items').select(ITEM_COLUMNS).eq('list_id', listId).is('deleted_at', null);
-    if (pattern !== null) query = query.ilike('title', pattern);
+    query = searched(query, 'title', search);
     if (after) {
       query = query
         .gte('created_at', after.at)
         .or(`created_at.gt."${after.at}",and(created_at.eq."${after.at}",id.gt."${after.id}")`);
     }
-    return query.order('created_at').order('id').limit(PAGE);
+    return query.order('created_at').order('id').limit(limit);
   }
 
   let query = db.from('items').select(ITEM_COLUMNS).eq('list_id', listId).not('deleted_at', 'is', null);
-  if (pattern !== null) query = query.ilike('title', pattern);
+  query = searched(query, 'title', search);
   if (after) {
     query = query
       .lte('deleted_at', after.at)
       .or(`deleted_at.lt."${after.at}",and(deleted_at.eq."${after.at}",id.lt."${after.id}")`);
   }
-  return query.order('deleted_at', { ascending: false }).order('id', { ascending: false }).limit(PAGE);
+  return query.order('deleted_at', { ascending: false }).order('id', { ascending: false }).limit(limit);
 }
 
 /**
@@ -171,8 +193,9 @@ export function invitationsOf(db: Db, listId: string) {
 }
 
 /**
- * `searchUsers`: at most 5 other named accounts whose name contains `query`. With a list the caller
- * owns, its members and pending invitees are left out; the database ignores a list it does not own.
+ * `searchUsers`: at most 5 other named accounts whose name contains `query`, one whose whole name it is
+ * first (task 56 step 1). With a list the caller owns, its members and pending invitees are left out;
+ * the database ignores a list it does not own.
  */
 export function searchPeople(db: Db, query: string, listId: string | null) {
   return db.rpc(
@@ -202,10 +225,10 @@ export function leaveList(db: Db, listId: string) {
 }
 
 /** `fetchNotifications`: a page, newest first, keyset on `(created_at, id)`. Marks nothing read. */
-export function notificationPage(db: Db, before: Keyset | null) {
+export function notificationPage(db: Db, before: Keyset | null, limit = PAGE) {
   return db.rpc(
     'my_notifications',
-    before ? { p_before_at: before.at, p_before_id: before.id, p_limit: PAGE } : { p_limit: PAGE }
+    before ? { p_before_at: before.at, p_before_id: before.id, p_limit: limit } : { p_limit: limit }
   );
 }
 
@@ -223,10 +246,10 @@ export function blockInviter(db: Db, invitationId: string) {
 }
 
 /** `fetchBlockedUsers`: a page, newest block first, keyset on `(blocked_at, user_id)`. */
-export function blockedPage(db: Db, before: Keyset | null) {
+export function blockedPage(db: Db, before: Keyset | null, limit = PAGE) {
   return db.rpc(
     'my_blocked_users',
-    before ? { p_before_at: before.at, p_before_id: before.id, p_limit: PAGE } : { p_limit: PAGE }
+    before ? { p_before_at: before.at, p_before_id: before.id, p_limit: limit } : { p_limit: limit }
   );
 }
 

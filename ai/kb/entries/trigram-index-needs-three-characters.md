@@ -5,8 +5,8 @@ type: gotcha
 status: current
 tags: [supabase, postgres, pg_trgm, performance, search]
 sources: [ai/tasks/18-share-by-name/implementation-log-step-1.md, ai/tasks/18-share-by-name/implementation-log-step-2.md, ai/tasks/18-share-by-name/seed-1m-users.sql, ai/tasks/18-share-by-name/seed-1m-users-output.txt, supabase/migrations/20260922000000_share_by_name.sql, supabase/migrations/20260923000000_set_name_min_length.sql, src/components/UserAutocomplete/index.tsx, ai/tasks/20-ux/implementation-log-step-5.md, ai/tasks/28-invitations/implementation-log-step-1.md, 47965d5, supabase/migrations/20261008000000_invitations.sql, src/lib/membersApi/index.ts, ai/tasks/47-invite-by-email/implementation-log-step-4.md, ai/tasks/49-item-notes/implementation-log-step-1.md, b887008, supabase/migrations/20261127000000_item_notes.sql]
-last_verified: 2026-11-29
-verify: grep -q 'const MIN_QUERY_LENGTH = 3;' src/components/UserAutocomplete/constants.ts && grep -q 'using gin (lower(name) gin_trgm_ops)' supabase/migrations/20260922000000_share_by_name.sql && grep -q 'char_length(trimmed) < 3' supabase/migrations/20260923000000_set_name_min_length.sql && grep -q '^drop function public.search_users_by_name(text);' supabase/migrations/20261008000000_invitations.sql && test "$(cat supabase/migrations/*.sql | grep -E '^create (or replace )?function public\.search_users_by_name\(' | tail -1)" = 'create function public.search_users_by_name(p_query text, p_list_id uuid default null)' && sed -n '/^create function public.search_users_by_name(p_query text, p_list_id/,/^\$\$;/p' supabase/migrations/20261008000000_invitations.sql | grep -q "lower(u.name) like '%' || lower(" && sed -n '/^create function public.find_items_by_note(/,/^\$\$;/p' supabase/migrations/20261127000000_item_notes.sql | grep -A1 'char_length(p_query) not between 3 and 100 then' | grep -q "errcode = '22023'"
+last_verified: 2026-12-11
+verify: grep -q 'const MIN_QUERY_LENGTH = 3;' src/components/UserAutocomplete/constants.ts && grep -q 'using gin (lower(name) gin_trgm_ops)' supabase/migrations/20260922000000_share_by_name.sql && grep -q 'char_length(trimmed) < 3' supabase/migrations/20260923000000_set_name_min_length.sql && grep -q '^drop function public.search_users_by_name(text);' supabase/migrations/20261008000000_invitations.sql && test "$(cat supabase/migrations/*.sql | grep -E '^create (or replace )?function public\.search_users_by_name\(' | tail -1)" = 'create or replace function public.search_users_by_name(p_query text, p_list_id uuid default null)' && grep -q 'order by (lower(u.name) = lower(trim(p_query))) desc, u.name' supabase/migrations/20261211000000_search_users_exact_first.sql && sed -n '/^create function public.search_users_by_name(p_query text, p_list_id/,/^\$\$;/p' supabase/migrations/20261008000000_invitations.sql | grep -q "lower(u.name) like '%' || lower(" && sed -n '/^create function public.find_items_by_note(/,/^\$\$;/p' supabase/migrations/20261127000000_item_notes.sql | grep -A1 'char_length(p_query) not between 3 and 100 then' | grep -q "errcode = '22023'"
 related: [scope-boundaries, read-rooted-at-list-members, session-still-valid-guards-writes, supabase-local-stack, rls-blocks-like-index-conditions]
 indexed: false
 ---
@@ -47,6 +47,15 @@ caller does not own is ignored, so a list id cannot probe a roster. `UserAutocom
 `listId` through `searchUsers` ([src/lib/membersApi/index.ts](../../../src/lib/membersApi/index.ts)). The filter
 is one hashed subplan and costs nothing measurable (`jor` about 8–11 ms warm at 1M users); the
 trigram probe is unchanged.
+
+**Whole-name match first (task 56 step 1, 2026-12-11, migration `20261211000000_search_users_exact_first`):**
+the function redefines itself with `create or replace`, same signature, and only its `order by` changed:
+`(lower(u.name) = lower(trim(p_query))) desc, u.name`, still `limit 5`. Before, the first five names
+alphabetically could cut the exact person off (proven locally: "a zqx 1".."a zqx 5" and "ZqX", a search for
+"zqx" lost "ZqX"). Names are unique ignoring case, so at most one row sorts first. The app's own people
+search calls the same function and gets the order too. Applied locally only; staging and production lack it
+(harmless without it: the chat's `find_people` can just miss an exact person the 5-row limit cut off).
+The last `create` of the function is now that migration's, not the invitations one.
 
 **The gotcha for a future change is now this: do not lower `MIN_QUERY_LENGTH` below 3, and do not
 add a second search entry point that allows a shorter query, without re-reading this entry.** The

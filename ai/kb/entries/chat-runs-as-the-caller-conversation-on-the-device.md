@@ -7,7 +7,7 @@ tags: [chat, edge-functions, supabase, rls, ai_usage, ilike]
 sources: [ai/tasks/44-chat-open-screen-only-when-asked/description-step-1.md, ai/tasks/36-ai-chat/implementation-log-step-7c.md, supabase/functions/chat/adapters/anthropicMessages/index.ts, supabase/functions/chat/adapters/anthropic.ts, https://platform.claude.com/docs/en/build-with-claude/structured-outputs.md, supabase/functions/chat/tools/device/index.ts, supabase/functions/chat/tools/index.ts, supabase/functions/chat/tools/people/index.ts, supabase/functions/chat/tools/notifications/index.ts, ai/tasks/36-ai-chat/description-step-3.md, ai/tasks/36-ai-chat/description-step-1.md, supabase/functions/chat/index.ts, supabase/functions/chat/protocol/index.ts, supabase/functions/chat/prompt/index.ts, supabase/functions/chat/tools/db/index.test.ts, supabase/migrations/20261027000000_ai_usage.sql, ai/tasks/36-ai-chat/implementation-log-step-1.md, ai/tasks/49-item-notes/implementation-log-step-4.md, 1ee08eb]
 last_verified: 2026-12-11
 verify: test -f supabase/functions/chat/tools/db/index.test.ts && grep -q 'conversation_outdated' supabase/functions/chat/protocol/index.ts && grep -q 'promptVersion' supabase/functions/chat/prompt/index.ts && grep -q '^alter table public.ai_usage enable row level security;' supabase/migrations/20261027000000_ai_usage.sql && grep -q '^revoke all on public.ai_usage from anon, authenticated;' supabase/migrations/20261027000000_ai_usage.sql && test "$(grep -c '^grant execute on function public\.[a-z_]*(.*) to service_role;' supabase/migrations/20261027000000_ai_usage.sql)" = 2 && ! grep -q 'postgres_changes' supabase/functions/chat/index.ts && grep -q 'strict: tool.strict' supabase/functions/chat/adapters/anthropicMessages/index.ts && grep -q 'makes exactly the database writes strict' supabase/functions/chat/tools/index.test.ts && test "$(cat supabase/functions/chat/tools/*/index.ts | grep -c 'strict: true')" -le 20 && grep -q 'only when the user asks to see a screen' supabase/functions/chat/tools/device/index.ts && grep -q SCREENS_ONLY_WHEN_ASKED supabase/functions/chat/prompt/index.test.ts
-related: [chat-tools-are-deferred-behind-find-tools-and-call-tool, anthropic-is-the-chats-processor, chat-quarantined-model-reads-typed-text-the-main-model-never-sees, chat-confirmation-cards-name-only-what-was-read, chat-phone-side-streams-and-keeps-the-conversation-in-memory, chat-eval-is-the-owners-paid-run, edge-functions-local-dev-loop, writes-retry-from-an-outbox, deletion-is-a-tombstone, session-still-valid-guards-writes, supabase-default-grants-defeat-revokes, list-data-scoped-by-rls]
+related: [chat-searches-return-exact-matches-first, chat-tools-are-deferred-behind-find-tools-and-call-tool, anthropic-is-the-chats-processor, chat-quarantined-model-reads-typed-text-the-main-model-never-sees, chat-confirmation-cards-name-only-what-was-read, chat-phone-side-streams-and-keeps-the-conversation-in-memory, chat-eval-is-the-owners-paid-run, edge-functions-local-dev-loop, writes-retry-from-an-outbox, deletion-is-a-tombstone, session-still-valid-guards-writes, supabase-default-grants-defeat-revokes, list-data-scoped-by-rls]
 indexed: false
 ---
 
@@ -49,12 +49,9 @@ message.
 the stream with `error 42501` and no `done`. Verified over HTTP by `/auth/v1/logout?scope=others`
 from a second session during a fake turn's `waitMs`.
 
-**Tool searches are `.ilike(column, likePattern(text))` in the query**, never a filter over a fetched
-page (`max_rows`: [max-rows-is-a-silent-ceiling](max-rows-is-a-silent-ceiling.md)). `likePattern(search, exact)`
-backslash-escapes `\`, `%`, `_`; it wraps in `%…%` only when the search's `exact` is false (measured on
-local PostgREST: `50%` matched only `… 50%_off`, not `… 5000`). With `exact` true (task 53 step 10) it
-returns the escaped text alone: a case-insensitive whole-value equality, accents kept, the column
-untrimmed. `list_members` (roster read whole), `find_people` (the RPC's 5 rows), `list_blocked_people` and `list_notifications` (per page; `next` counts rows read, so a page may match nothing; a notification matches by its list's or its sender's name) match in code, `exact` included (`matches()`, `tools/tool/index.ts`). `,` `(` `)` `"` in a plain (non-`or`) value need no quoting. A `*` cannot be escaped — PostgREST turns it into `%`, so `x*y` also matched `xzzy`.
+**Tool searches are `.ilike` in the query**, never a filter over a fetched page (`max_rows`:
+[max-rows-is-a-silent-ceiling](max-rows-is-a-silent-ceiling.md)); since task 56 they find exact matches
+first, with no `exact` input: [chat-searches-return-exact-matches-first](chat-searches-return-exact-matches-first.md).
 
 **`ai_usage` is service-only, like `apple_tokens`**: RLS on, no policy, `revoke all … from anon,
 authenticated`; its three functions are `security definer`, executable by `service_role` and

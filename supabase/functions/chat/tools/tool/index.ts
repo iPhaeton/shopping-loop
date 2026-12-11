@@ -93,8 +93,8 @@ export function trimmed(value: string): string | null {
 
 /**
  * Whether `name` holds `search`, as `ilike` with `likePattern` (`db/index.ts`) judges it: case folded,
- * accents kept. For reads whose database call takes no search, so the rows are matched after the
- * read: a roster, read whole, and a notification page, whose `next` comes from every row read.
+ * accents kept. For reads whose database call takes no search, so the rows are read whole and matched
+ * after: a roster, the notifications, the blocked people.
  */
 export function holds(name: string | null, search: string): boolean {
   return name !== null && name.toLowerCase().includes(search.toLowerCase());
@@ -102,21 +102,11 @@ export function holds(name: string | null, search: string): boolean {
 
 /**
  * Whether `name` is the whole of `search`, `search` already trimmed: case folded, accents kept, as
- * `holds` judges a part. A search's `exact` (issue 12): a row found by part of its name may not be the
- * one meant. `find_people` makes the same comparison with its own `nameKey`.
+ * `holds` judges a part. It makes a row an exact match (`tools/search/index.ts`): a row found by part
+ * of its name may not be the one meant (issue 12).
  */
-export function wholeMatch(name: string, search: string): boolean {
-  return name.trim().toLowerCase() === search.toLowerCase();
-}
-
-/**
- * What a search that matches in code keeps (`list_members`, `list_notifications`,
- * `list_blocked_people`): `holds`, or with the search's `exact` (task 53 step 10) `wholeMatch`, as
- * `likePattern` makes the database judge it for lists and items.
- */
-export function matches(name: string | null, search: string, exact: boolean): boolean {
-  if (name === null) return false;
-  return exact ? wholeMatch(name, search) : holds(name, search);
+export function wholeMatch(name: string | null, search: string): boolean {
+  return name !== null && name.trim().toLowerCase() === search.toLowerCase();
 }
 
 /**

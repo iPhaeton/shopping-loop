@@ -1,5 +1,5 @@
 import type { Named } from '../cards/types.ts';
-import type { CursorStream, Keyset } from '../db/types.ts';
+import type { CursorStream, Keyset, Part } from '../db/types.ts';
 import type { Answer, Entry, HandleStore, NamedKind, NewAnswer, RowKind } from './types.ts';
 
 /**
@@ -26,8 +26,8 @@ export class MarkingStore implements HandleStore {
     return this.marking(this.map.invitation(id, list, person));
   }
 
-  page(stream: CursorStream, keyset: Keyset): string {
-    return this.marking(this.map.page(stream, keyset));
+  page(stream: CursorStream, keyset: Keyset, part?: Part): string {
+    return this.marking(this.map.page(stream, keyset, part));
   }
 
   former(row: string, name: string): string {

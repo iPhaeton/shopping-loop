@@ -264,28 +264,22 @@ describe('the catalogue', () => {
     }
   });
 
-  // Task 53 step 10: each search by name lets the model ask for whole names; the note search finds words.
-  // Step 12 gave `list_blocked_people` a search by name, and with it `exact`; `list_notifications` got `exact` on
-  // 2026-12-11.
-  it('gives every name search a required boolean exact, right after query', () => {
-    const searches = everyToolSpec().flatMap(({ name, inputSchema }) => {
-      const schema = inputSchema as { properties: Record<string, { type?: string }>; required: string[] };
-      return schema.properties.exact ? [{ name, schema }] : [];
-    });
-    expect(searches.map(({ name }) => name)).toEqual([
-      'list_lists',
-      'list_items',
-      'list_members',
-      'find_people',
-      'list_notifications',
-      'list_blocked_people',
-    ]);
-    for (const { schema } of searches) {
-      expect(schema.properties.exact.type).toBe('boolean');
-      expect(schema.required).toContain('exact');
-      const keys = Object.keys(schema.properties);
-      expect(keys[keys.indexOf('query') + 1]).toBe('exact');
+  // Task 56 step 1: every search by name looks for exact matches first, so none takes `exact` any more.
+  // Its advice, "use true when the user gave the whole name", is in each `query` instead.
+  it('takes no exact anywhere, and asks for the whole name in the query of every search by name', () => {
+    for (const { inputSchema } of everyToolSpec()) {
+      expect((inputSchema as { properties: object }).properties).not.toHaveProperty('exact');
     }
+    const queryOf = (name: string) => {
+      const { inputSchema } = everyToolSpec().find((tool) => tool.name === name)!;
+      return (inputSchema as { properties: Record<string, { description?: string }> }).properties.query.description;
+    };
+    for (const name of ['list_lists', 'list_members', 'list_notifications', 'list_blocked_people']) {
+      expect(queryOf(name)).toContain('Search for the whole name when the user gave it, not for a part of it.');
+    }
+    expect(queryOf('list_items')).toContain('Search for the whole title when the user gave it, not for a part of it.');
+    expect(queryOf('find_people')).toContain('the whole name when the user gave it, not a part of it.');
+    expect(queryOf('find_items_by_note')).not.toContain('whole');
   });
 
   // Task 53 step 9: after loading `list_members`, Haiku called `list_items` with the inputs meant for it.
@@ -419,11 +413,11 @@ describe('resolve', () => {
   it("searches for the text a person's or an answer's handle in a query stands for, with no card", () => {
     const handles = map();
     handles.remember({ question: 'q', text: 'Bob Test', rows: [], texts: [] });
-    expect(resolved('find_people', { query: '⟦P1⟧', exact: false, listId: null }, handles).input).toEqual({ query: 'Bob', exact: false, listId: null });
-    const answer = resolved('find_people', { query: '⟦A1⟧', exact: false, listId: null }, handles);
-    expect(answer.input).toEqual({ query: 'Bob Test', exact: false, listId: null });
+    expect(resolved('find_people', { query: '⟦P1⟧', listId: null }, handles).input).toEqual({ query: 'Bob', listId: null });
+    const answer = resolved('find_people', { query: '⟦A1⟧', listId: null }, handles);
+    expect(answer.input).toEqual({ query: 'Bob Test', listId: null });
     expect(cardFor(answer, handles)).toBeNull();
-    expect(resolved('list_items', { listId: '⟦L1⟧', bin: false, query: '⟦I1⟧', exact: false, after: null }, handles).input).toMatchObject({
+    expect(resolved('list_items', { listId: '⟦L1⟧', bin: false, query: '⟦I1⟧', after: null }, handles).input).toMatchObject({
       query: 'mleko 2%',
     });
   });
@@ -433,14 +427,13 @@ describe('resolve', () => {
       itemIds: [id(2), id(3)],
       done: true,
     });
-    expect(resolved('list_items', { listId: '⟦L1⟧', bin: false, query: null, exact: false, after: '⟦N1⟧' }).input).toEqual({
+    expect(resolved('list_items', { listId: '⟦L1⟧', bin: false, query: null, after: '⟦N1⟧' }).input).toEqual({
       listId: id(1),
       bin: false,
       query: null,
-      exact: false,
       after: { stream: 'live', at: AT, id: id(2) },
     });
-    expect(resolved('find_people', { query: 'Bob', exact: false, listId: null }).input).toEqual({ query: 'Bob', exact: false, listId: null });
+    expect(resolved('find_people', { query: 'Bob', listId: null }).input).toEqual({ query: 'Bob', listId: null });
   });
 
   it('keeps the model’s own call beside the input, for pending and for add_items’ echo', () => {
@@ -465,8 +458,8 @@ describe('resolve', () => {
     ['unblock_person', { userId: '⟦P9⟧' }, 'list_blocked_people'],
     ['withdraw_invitation', { listId: '⟦L1⟧', invitationId: '⟦V9⟧' }, 'list_members'],
     ['answer_invitation', { invitationId: '⟦V9⟧', answer: 'accept' }, 'list_notifications'],
-    ['list_items', { listId: '⟦L1⟧', bin: false, query: null, exact: false, after: '⟦N9⟧' }, 'list_items'],
-    ['list_notifications', { query: null, exact: false, after: '⟦N9⟧' }, 'list_notifications'],
+    ['list_items', { listId: '⟦L1⟧', bin: false, query: null, after: '⟦N9⟧' }, 'list_items'],
+    ['list_notifications', { query: null, after: '⟦N9⟧' }, 'list_notifications'],
   ])('refuses %s naming a handle the map does not hold with look_up_first', (name, input, read) => {
     const { content, invalid, isError } = refused(name, input);
     expect(content).toEqual({ status: 'refused', code: 'look_up_first', message: `read it again with ${read}` });
@@ -480,7 +473,7 @@ describe('resolve', () => {
       titles: ['mleko 2%', 'say ⟦I1⟧', 'more mleko 2% for Bob'],
     });
     expect(resolved('rename_list', { listId: '⟦L2⟧', name: '⟦L1⟧ copy' }).input).toEqual({ listId: id(7), name: 'Groceries copy' });
-    expect(resolved('list_items', { listId: '⟦L1⟧', bin: false, query: '⟦I1⟧', exact: false, after: null }).input).toEqual(
+    expect(resolved('list_items', { listId: '⟦L1⟧', bin: false, query: '⟦I1⟧', after: null }).input).toEqual(
       expect.objectContaining({ query: 'mleko 2%' })
     );
   });
@@ -528,6 +521,42 @@ describe('resolve', () => {
     expect(refused('rename_item', { renames: [{ itemId: '⟦I1⟧', name: '   ' }] }).content).toEqual({
       error: 'invalid_input',
       message: 'renames[0].name must not be empty',
+    });
+  });
+
+  // After task 56 step 1's paid run: Haiku left `after` out of 28 of 155 list_lists calls, each refused.
+  it('reads the first page when a paging read leaves out its after, and changes nothing else', () => {
+    const reads: [string, Record<string, unknown>][] = [
+      ['list_lists', { bin: false, query: 'Groceries' }],
+      ['list_items', { listId: '⟦L1⟧', bin: true, query: null }],
+      ['find_items_by_note', { listId: null, query: 'deli' }],
+      ['list_notifications', { query: 'Groceries' }],
+      ['list_blocked_people', { query: null }],
+    ];
+    // Every tool with an `after`, so a new one joins this list.
+    const paging = everyToolSpec().filter(({ inputSchema }) => 'after' in (inputSchema as { properties: object }).properties);
+    expect(reads.map(([name]) => name).sort()).toEqual(paging.map(({ name }) => name).sort());
+
+    for (const [name, input] of reads) {
+      const without = resolved(name, input);
+      expect(without.input).toEqual(resolved(name, { ...input, after: null }).input);
+      // The call stays as the model wrote it.
+      expect(without.call.input).toEqual(input);
+    }
+    expect(resolved('list_lists', { bin: false, query: null, after: '⟦N1⟧' }).input).toMatchObject({ after: { stream: 'live' } });
+  });
+
+  it('still refuses a read that leaves out anything else, or sends no object', () => {
+    expect(refused('list_lists', { bin: false }).content).toEqual({ error: 'invalid_input', message: 'input.query is missing' });
+    expect(refused('list_items', {}).content).toEqual({ error: 'invalid_input', message: 'input.listId is missing' });
+    expect(refused('list_lists', { bin: false, query: null, after: 'x' }).invalid).toBe(true);
+    for (const input of [null, 'x', []]) {
+      expect(refused('list_lists', input).content).toEqual({ error: 'invalid_input', message: 'input must be an object' });
+    }
+    // A tool with no pages takes no after.
+    expect(refused('find_people', { query: 'Bob', listId: null, after: null }).content).toEqual({
+      error: 'invalid_input',
+      message: 'input.after is not an input of this tool',
     });
   });
 
@@ -614,9 +643,10 @@ describe('marks', () => {
   });
 
   describe('runTool spreads them', () => {
+    // Another Bob, an exact match of "Bob": a loose one is marked by the search itself (task 56 step 1).
     const DB = {
       rpc: async (fn: string) => ({
-        data: fn === 'search_users_by_name' ? [{ user_id: id(8), name: 'Bobby' }] : [{ user_id: id(9), name: 'Eve', blocked_at: AT }],
+        data: fn === 'search_users_by_name' ? [{ user_id: id(8), name: 'Bob' }] : [{ user_id: id(9), name: 'Eve', blocked_at: AT }],
         error: null,
         status: 200,
       }),
@@ -636,9 +666,10 @@ describe('marks', () => {
     it('to every handle the output mints or reuses, when an id in the input is marked', async () => {
       const handles = map();
       handles.mark('⟦L1⟧');
-      const ran = await run('find_people', { query: 'Bob', exact: false, listId: '⟦L1⟧' }, handles);
+      const ran = await run('find_people', { query: 'Bob', listId: '⟦L1⟧' }, handles);
       expect(ran.result.content).toEqual({
-        people: [{ userId: '⟦P2⟧', userName: '⟦P2⟧', exact: false }],
+        people: [{ userId: '⟦P2⟧', userName: '⟦P2⟧' }],
+        exact: true,
       });
       expect(handles.entry('⟦P2⟧')?.marked).toBe(true);
     });
@@ -646,7 +677,7 @@ describe('marks', () => {
     it('when a handle inside text is marked', async () => {
       const handles = map();
       handles.mark('⟦P1⟧');
-      await run('find_people', { query: '⟦P1⟧', exact: false, listId: null }, handles);
+      await run('find_people', { query: '⟦P1⟧', listId: null }, handles);
       expect(handles.entry('⟦P2⟧')?.marked).toBe(true);
     });
 
@@ -654,13 +685,13 @@ describe('marks', () => {
       const handles = map();
       const page = handles.page('blocked', { at: AT, id: id(4) });
       handles.mark(page);
-      await run('list_blocked_people', { query: null, exact: false, after: page }, handles);
+      await run('list_blocked_people', { query: null, after: page }, handles);
       expect(handles.entry(handles.handleOf('person', id(9))!)?.marked).toBe(true);
     });
 
     it('to nothing when nothing in the input is marked', async () => {
       const handles = answered();
-      await run('find_people', { query: 'Bob', exact: false, listId: '⟦L1⟧' }, handles);
+      await run('find_people', { query: 'Bob', listId: '⟦L1⟧' }, handles);
       expect(handles.entry('⟦P2⟧')?.marked).toBeUndefined();
     });
   });

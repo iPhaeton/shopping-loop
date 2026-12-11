@@ -9,6 +9,7 @@ import { HANDLE } from './handles/constants.ts';
 import { MarkingStore } from './handles/MarkingStore.ts';
 import type { HandleStore } from './handles/types.ts';
 import { addItems, listItems, renameItemTool, setItemsDeleted, setItemsDone } from './items/index.ts';
+import { AFTER } from './lists/constants.ts';
 import { createList, listLists, renameListTool, setListDeletedTool } from './lists/index.ts';
 import { findItemsByNoteTool, readNotes, setItemNoteTool } from './notes/index.ts';
 import { answerInvitation, listBlockedPeople, listNotifications, unblockPerson } from './notifications/index.ts';
@@ -25,6 +26,7 @@ import {
 import { askQuarantinedModel } from './quarantined/index.ts';
 import { Resolver } from './Resolver.ts';
 import { validate } from './schema/index.ts';
+import type { JsonSchema } from './schema/types.ts';
 import type { Tool, ToolContext } from './tool/types.ts';
 import type { Ran, Resolution, Resolved, Unwrapped } from './types.ts';
 
@@ -211,7 +213,8 @@ export const WAITING: readonly string[] = TOOLS.filter(({ card }) => card).map((
  *
  * 1. **The schema check**, on the model's own input: no tool by that name is `unknown_tool`, and an
  *    input the schema refuses is `invalid_input`. An id property takes the handle pattern of its kind,
- *    so a raw UUID or a handle of another kind is refused here: the main model never has an id.
+ *    so a raw UUID or a handle of another kind is refused here: the main model never has an id. One
+ *    input is let off: a read with no `after` gets the first page (`fromFirstPage`).
  * 2. **Id arguments** take one handle each and become its real id; `after` becomes its page's keyset.
  *    A handle the map doesn't hold, never read or dropped since, is `look_up_first`, naming the read
  *    that gives it again.
@@ -232,14 +235,14 @@ export const WAITING: readonly string[] = TOOLS.filter(({ card }) => card).map((
 export function resolve(call: ToolCall, handles: HandleStore): Resolution {
   const tool = registry.find(({ spec }) => spec.name === call.name);
   if (!tool) return refused(call, { error: 'unknown_tool', message: `There is no tool named ${call.name}.` });
-  const problem = validate(call.input, tool.spec.inputSchema);
+  let input = fromFirstPage(call.input, tool.spec.inputSchema);
+  const problem = validate(input, tool.spec.inputSchema);
   if (problem) return refused(call, { error: 'invalid_input', message: problem });
 
-  let input = call.input;
   let markedText = false;
   if (!tool.keepsHandles) {
     const resolver = new Resolver(tool, handles);
-    input = resolver.value(call.input, tool.spec.inputSchema, 'input');
+    input = resolver.value(input, tool.spec.inputSchema, 'input');
     const failed = resolver.idProblem ?? resolver.textProblem;
     if (failed) return { ok: false, call, ...failed };
     markedText = resolver.markedText;
@@ -248,6 +251,19 @@ export function resolve(call: ToolCall, handles: HandleStore): Resolution {
   const checked = tool.check?.(input) ?? null;
   if (checked) return refused(call, { error: 'invalid_input', message: checked });
   return { ok: true, call, input, markedText };
+}
+
+/**
+ * A paging read's input, with the first page's `after`, null, where the model left `after` out. Once
+ * task 56 step 1 took `exact` out of the searches, Haiku left it out of 28 of 155 `list_lists` calls
+ * (1 of 808 before) and the schema check refused each, which cost a call and said nothing the model
+ * needed. The schema still requires it, so the model is asked for it as before, and a tool always
+ * gets one.
+ */
+function fromFirstPage(input: unknown, schema: JsonSchema): unknown {
+  if (!('properties' in schema) || schema.properties.after !== AFTER) return input;
+  if (typeof input !== 'object' || input === null || Array.isArray(input) || 'after' in input) return input;
+  return { ...input, after: null };
 }
 
 /**
