@@ -49,7 +49,7 @@ export const listLists: Tool<{ bin: boolean; query: string | null; after: Page |
         ),
         after: AFTER,
       },
-      required: ['bin', 'query', 'after'],
+      required: ['bin'],
       additionalProperties: false,
     },
   },

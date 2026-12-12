@@ -5,9 +5,9 @@ type: decision
 status: current
 tags: [chat, tools, search, exact, task-56]
 sources: [ai/tasks/56-exact-search/description-step-1.md, supabase/functions/chat/tools/search/index.ts, supabase/functions/chat/tools/db/index.ts, supabase/functions/chat/tools/tool/index.ts, supabase/functions/chat/tools/index.ts, ai/tasks/56-exact-search/implementation-log-step-1-missing-after.md]
-last_verified: 2026-12-11
-verify: test -f supabase/functions/chat/tools/search/index.ts && grep -q "ilike(column, whole)" supabase/functions/chat/tools/db/index.ts && grep -q 'export function wholeMatch(name: string | null, search: string)' supabase/functions/chat/tools/tool/index.ts && grep -q 'export async function readWhole' supabase/functions/chat/tools/search/index.ts && grep -q 'function fromFirstPage' supabase/functions/chat/tools/index.ts
-related: [chat-runs-as-the-caller-conversation-on-the-device, chat-deferred-search-picks-rows-by-substring, chat-marks-make-a-call-wait-for-a-card, max-rows-is-a-silent-ceiling]
+last_verified: 2026-12-12
+verify: test -f supabase/functions/chat/tools/search/index.ts && grep -q "ilike(column, whole)" supabase/functions/chat/tools/db/index.ts && grep -q 'export function wholeMatch(name: string | null, search: string)' supabase/functions/chat/tools/tool/index.ts && grep -q 'export async function readWhole' supabase/functions/chat/tools/search/index.ts
+related: [chat-nullable-inputs-may-be-left-out, chat-runs-as-the-caller-conversation-on-the-device, chat-deferred-search-picks-rows-by-substring, chat-marks-make-a-call-wait-for-a-card, max-rows-is-a-silent-ceiling]
 indexed: false
 ---
 
@@ -37,9 +37,10 @@ when `exact` is false (measured on local PostgREST: `50%` matched only `… 50%_
   match in code (a notification matches by its list's or its sender's name). So a page cannot match nothing
   while `next` is not null. `matches()` is gone; `wholeMatch` (`tools/tool/index.ts`) takes a null name.
   `list_members` reads its roster whole and `find_people` takes the RPC's 5 rows.
-- **A missing `after` is read as the first page** (`fromFirstPage`, `tools/index.ts`), though every paging
-  tool's schema still requires it: with `exact` gone, Haiku left it out of 28 of 155 `list_lists` calls
-  (1 of 808 before), each refused. Tolerated in code, so the prompt version, and open conversations, stay.
+- **A missing `after` is read as the first page.** With `exact` gone, Haiku left it out of 28 of 155
+  `list_lists` calls (1 of 808 before), each refused. Task 56's `fromFirstPage` tolerated it; task 57
+  replaced it with `withNulls`, which reads any left-out nullable field as null:
+  [chat-nullable-inputs-may-be-left-out](chat-nullable-inputs-may-be-left-out.md).
 - **Open finding: Haiku sometimes re-checks a search's rows with the quarantined model, which drops true matches.**
   3 of 20 runs of `items-bin-containing-many-en` (`-2026-12-11-135650`) asked it which of the 105 rows contain "the word
   milk"; in 2 it left out "buttermilk" or "milkshake", so they stayed. All 20 read both pages. The case is right: don't

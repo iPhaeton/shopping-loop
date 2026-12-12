@@ -546,9 +546,11 @@ may be a list of messages sent in order, which is how it reads in one message an
 and `call_tool`. Any other tool is loaded in a message of its own, `{ "calls": [{ "name":
 "find_tools", "input": { "names": ["rename_list"] } }], "say": "…", "then": "…" }`, before the first
 message that calls it. It is then called as `{ "name": "call_tool", "input": { "name": "rename_list",
-"input": { … } } }`. A direct call of it is refused as `unknown_tool`, and so is a call in the same
-message as its load (as `not_loaded`). `expect.calls` and the report count each call under the tool
-it names.
+"input": { … } } }`. A direct call of it is refused as `unknown_tool`. Since task 57 a call in the
+same message as its load, or with no load at all, runs like any other (it was refused as
+`not_loaded`, a code only older runs hold), but scripts still load first, as the model is told to.
+A field that takes null may be left out of a script's input, which is the same as null; the scripts'
+explicit nulls stay valid. `expect.calls` and the report count each call under the tool it names.
 
 Two placeholders name what the quarantined model gave:
 

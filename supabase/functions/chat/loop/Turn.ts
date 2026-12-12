@@ -63,10 +63,12 @@ import type { TextStream, TurnArgs, TurnTools } from './types.ts';
  * call it names from there on — its `status`, its card, its waiting call and its device action all
  * name the real tool — and its result answers the `call_tool` call by its id. The conversation's
  * loaded tools (`loaded`) come in with it, `find_tools` adds to them, and every `done` carries them,
- * a paused turn's too. A message's calls are checked against the set as the message found it.
+ * a paused turn's too. A message's calls are checked against the set as the message found it: one
+ * naming a tool not in it runs all the same (task 57), and only a refusal of its input says so.
  *
  * **A copied call** (task 53 step 7): a call whose tool, once unwrapped, and input equal an earlier
- * call's in the same message does not run, wait or resolve. It gets `duplicate_call`, and its `status` is
+ * call's in the same message does not run, wait or resolve. The inputs are compared with their
+ * left-out nullable fields as null (task 57), as `unwrap` hands them on. It gets `duplicate_call`, and its `status` is
  * `invalid`. The first call goes on as any other, and the same call in a later message runs again.
  */
 export class Turn {
@@ -304,8 +306,10 @@ export class Turn {
 
   /** The model's calls: each refused, made to wait on a card, or run; a copy of an earlier one refused unrun. */
   private async runCalls(calls: ToolCall[]): Promise<{ results: ToolResult[]; waiting: PendingCall[] }> {
-    // In order, so a read earlier in the message counts for a waiting call after it. A tool loaded by
-    // this message counts only from the next one: the model wrote these calls without its definition.
+    // In order, so a read earlier in the message counts for a waiting call after it. A deferred tool
+    // this message's calls did not find loaded, even one a `find_tools` in it loads, still runs (task 57,
+    // the owner, 2026-12-12), but `unwrap` marks it `unloaded`: the model wrote its input without the
+    // definition, and a refusal of that input says so (`resolve`).
     const results: ToolResult[] = [];
     const waiting: PendingCall[] = [];
     const loadedBefore = [...this.loaded];
@@ -322,7 +326,7 @@ export class Turn {
         continue;
       }
       made.add(key);
-      const resolution = unwrapped.ok ? this.args.resolve(unwrapped.call, this.handles) : unwrapped;
+      const resolution = unwrapped.ok ? this.args.resolve(unwrapped.call, this.handles, unwrapped.unloaded) : unwrapped;
       // From here on the call is the one it names: its real tool, and the model's own input to it.
       const { name, input } = resolution.call;
       const invalid = !resolution.ok && resolution.invalid;

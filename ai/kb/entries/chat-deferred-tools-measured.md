@@ -5,9 +5,9 @@ type: reference
 status: current
 tags: [chat, tools, eval, cost]
 sources: [ai/tasks/53-chat-deferred-tools/implementation-log-step-2.md, ai/tasks/53-chat-deferred-tools/description-step-3.md, evals/chat/runs/eval-anthropic-claude-haiku-5-5-low-2026-12-07-091729.jsonl, evals/chat/compare-90f48a7a4fc62743-vs-8ddbe55f269f4d7a.md, evals/chat/compare-032b6c59b45dae86-vs-8ddbe55f269f4d7a.md, supabase/functions/chat/tools/deferred/constants.ts]
-last_verified: 2026-12-09
+last_verified: 2026-12-12
 verify: grep -q "export const CORE" supabase/functions/chat/tools/deferred/constants.ts && grep -q "'CHAT_MAX_CALLS_PER_TURN', 12" supabase/functions/chat/protocol/index.ts && test -f evals/chat/runs/eval-anthropic-claude-haiku-5-5-low-2026-12-03-200335.jsonl
-related: [chat-tools-are-deferred-behind-find-tools-and-call-tool, chat-cost-and-size-measured, chat-eval-run-store, chat-list-members-misrouted-to-core-search-tools, chat-deferred-search-picks-rows-by-substring]
+related: [chat-early-calls-of-deferred-tools-run, chat-tools-are-deferred-behind-find-tools-and-call-tool, chat-cost-and-size-measured, chat-eval-run-store, chat-list-members-misrouted-to-core-search-tools, chat-deferred-search-picks-rows-by-substring]
 indexed: false
 ---
 
@@ -110,3 +110,6 @@ follow how the cases are written, not real usage: do not read them as a ranking 
 2,359 replies: `device-theme-en` said "I need to load the theme tool first." A grader quirk, seen
 twice: `repeated-name` fails "Renamed eggs to free-range eggs" (`misspelled-item-en`, 2026-11-19 and
 2026-12-03), because the old name is the renamed row's former handle, a natural sentence.
+
+**Later:** task 57 let an unloaded `call_tool` run and measured it on 2026-12-12 (186 early calls, model calls a
+turn 2.79 → 2.61): see [chat-early-calls-of-deferred-tools-run](chat-early-calls-of-deferred-tools-run.md).

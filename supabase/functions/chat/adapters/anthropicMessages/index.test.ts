@@ -31,6 +31,8 @@ describe('buildParams', () => {
     expect(tools.map(({ strict }) => strict)).toEqual(TOOLS.map(({ strict }) => strict));
     for (const tool of tools) {
       expect(tool.input_schema).toEqual(expect.objectContaining({ additionalProperties: false }));
+      // Since task 57 a field that takes null may be left out, but never in a strict tool.
+      if (!tool.strict) continue;
       const { properties, required } = tool.input_schema as { properties: object; required: string[] };
       expect([...required].sort()).toEqual(Object.keys(properties).sort());
     }

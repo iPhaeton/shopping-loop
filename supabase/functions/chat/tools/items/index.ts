@@ -102,7 +102,7 @@ export const listItems: Tool<{
         ),
         after: AFTER,
       },
-      required: ['listId', 'bin', 'query', 'after'],
+      required: ['listId', 'bin'],
       additionalProperties: false,
     },
   },

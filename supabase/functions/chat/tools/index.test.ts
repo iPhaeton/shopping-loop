@@ -9,6 +9,9 @@ import { addItems, listItems } from './items/index.ts';
 import { listLists } from './lists/index.ts';
 import { askQuarantinedModel } from './quarantined/index.ts';
 import { QUARANTINED_PROMPT } from './quarantined/constants.ts';
+import { LEFT_OUT_IS_NULL } from './schema/constants.ts';
+import { takesNull } from './schema/index.ts';
+import type { JsonSchema } from './schema/types.ts';
 import type { Resolution, Resolved } from './types.ts';
 
 const id = (n: number) => `aaaaaaaa-0000-4000-8000-${String(n).padStart(12, '0')}`;
@@ -40,6 +43,22 @@ function refused(name: string, input: unknown, handles = map()) {
   const resolution = resolve(call(name, input), handles) as Extract<Resolution, { ok: false }>;
   expect(resolution.ok).toBe(false);
   return resolution;
+}
+
+/** Every property of every tool's input, at every depth, as `<tool> input.<path>`, its schema and whether it is required. */
+function fields(): { at: string; schema: JsonSchema; required: boolean }[] {
+  const found: { at: string; schema: JsonSchema; required: boolean }[] = [];
+  const walk = (schema: JsonSchema, at: string) => {
+    if ('anyOf' in schema) return;
+    if (schema.type === 'array') walk(schema.items, `${at}[]`);
+    if (schema.type !== 'object' || !('properties' in schema)) return;
+    for (const [key, property] of Object.entries(schema.properties)) {
+      found.push({ at: `${at}.${key}`, schema: property, required: schema.required.includes(key) });
+      walk(property, `${at}.${key}`);
+    }
+  };
+  for (const { name, inputSchema } of everyToolSpec()) walk(inputSchema, `${name} input`);
+  return found;
 }
 
 describe('the catalogue', () => {
@@ -213,11 +232,27 @@ describe('the catalogue', () => {
     ]);
   });
 
-  it('declares every input required, as strict tool use needs', () => {
-    for (const { inputSchema } of everyToolSpec()) {
-      const { properties, required } = inputSchema as { properties: object; required: string[] };
-      expect([...required].sort()).toEqual(Object.keys(properties).sort());
-    }
+  // Task 57 (the owner, 2026-12-12): a field that takes null may be left out, and reads as null. A new
+  // nullable field still listed in `required` fails here. `set_item_note`'s note stays required, since
+  // its null removes the note: a field forgotten would delete it.
+  it('requires every input but the ones that take null, at every depth, but for set_item_note’s note', () => {
+    const odd = fields().filter(({ schema, required }) => takesNull(schema) === required);
+    expect(odd.map(({ at }) => at)).toEqual(['set_item_note input.notes[].note']);
+  });
+
+  it('says on every optional input that leaving it out is the same as null', () => {
+    const silent = fields().filter(({ schema }) => takesNull(schema) && !schema.description?.endsWith(LEFT_OUT_IS_NULL));
+    expect(silent.map(({ at }) => at)).toEqual(['set_item_note input.notes[].note']);
+  });
+
+  // OpenAI-compatible strict mode wants every property required, and Anthropic allows at most 24
+  // optional ones across a request's strict tools (`ToolSpec`).
+  it('gives no strict tool an optional input', () => {
+    const strict = everyToolSpec()
+      .filter(({ strict }) => strict)
+      .map(({ name }) => `${name} input`);
+    const optional = fields().filter(({ at, required }) => !required && strict.some((tool) => at.startsWith(`${tool}.`)));
+    expect(optional).toEqual([]);
   });
 
   // Step 7a: an id property takes the handle pattern of its kind, never `format: uuid`.
@@ -303,6 +338,7 @@ describe('the catalogue', () => {
 // Task 53: each row of `unwrap`'s table.
 describe('unwrap', () => {
   const via = (input: unknown): ToolCall => ({ id: 'c9', name: 'call_tool', input });
+  const INVITE = { listId: '⟦L1⟧', userId: '⟦P1⟧', role: 'writer' };
   const refusal = (result: ReturnType<typeof unwrap>) => {
     if (result.ok) throw new Error('unwrapped');
     expect(result.invalid).toBe(true);
@@ -334,25 +370,32 @@ describe('unwrap', () => {
     );
   });
 
-  it('unwraps a call_tool naming a core tool, loaded or not, under the same id', () => {
+  it('unwraps a call_tool naming a core tool, loaded or not, under the same id, its left-out nullable fields as null', () => {
     expect(unwrap(via({ name: 'list_lists', input: { bin: false } }), [])).toEqual({
       ok: true,
-      call: { id: 'c9', name: 'list_lists', input: { bin: false } },
+      call: { id: 'c9', name: 'list_lists', input: { bin: false, query: null, after: null } },
     });
   });
 
-  it('refuses a call_tool naming a deferred tool not loaded yet as not_loaded', () => {
-    expect(refusal(unwrap(via({ name: 'invite', input: {} }), ['find_people']))).toEqual({
-      name: 'invite',
-      id: 'c9',
-      error: 'not_loaded',
-      message: 'invite is not loaded. Load it with find_tools first, then call it in your next message.',
+  // Task 57 (the owner, 2026-12-12): it runs, marked, so a refusal of its input can say why (`resolve`).
+  it('unwraps a call_tool naming a deferred tool not loaded yet, marked unloaded', () => {
+    expect(unwrap(via({ name: 'invite', input: INVITE }), ['find_people'])).toEqual({
+      ok: true,
+      call: { id: 'c9', name: 'invite', input: INVITE },
+      unloaded: true,
+    });
+    expect(unwrap(via({ name: 'set_sort', input: { date: 'asc' } }), [])).toEqual({
+      ok: true,
+      call: { id: 'c9', name: 'set_sort', input: { listId: null, todo: null, az: null, date: 'asc' } },
+      unloaded: true,
     });
   });
 
   it('unwraps a call_tool naming a loaded deferred tool, its input as the model wrote it', () => {
-    const input = { listId: '⟦L1⟧', userId: '⟦P1⟧', role: 'writer' };
-    expect(unwrap(via({ name: 'invite', input }), ['invite'])).toEqual({ ok: true, call: { id: 'c9', name: 'invite', input } });
+    expect(unwrap(via({ name: 'invite', input: INVITE }), ['invite'])).toEqual({
+      ok: true,
+      call: { id: 'c9', name: 'invite', input: INVITE },
+    });
   });
 
   it('refuses a direct call of a deferred tool, loaded or not, as unknown_tool', () => {
@@ -411,10 +454,16 @@ describe('unwrap', () => {
     }
   });
 
-  it('passes a direct call of a core tool, find_tools or an unknown tool as it came', () => {
-    for (const name of ['list_lists', 'find_tools', 'sign_out']) {
+  it('passes a direct call of find_tools or an unknown tool as it came, and of a core tool with its left-out nullable fields as null', () => {
+    for (const name of ['find_tools', 'sign_out']) {
       expect(unwrap(call(name, { a: 1 }), [])).toEqual({ ok: true, call: call(name, { a: 1 }) });
     }
+    // A key no schema knows stays, for the schema check to refuse by name, and a required one left out stays out.
+    expect(unwrap(call('list_items', { listId: '⟦L1⟧', a: 1 }), [])).toEqual({
+      ok: true,
+      call: call('list_items', { listId: '⟦L1⟧', query: null, after: null, a: 1 }),
+    });
+    expect(unwrap(call('list_lists', 'x'), [])).toEqual({ ok: true, call: call('list_lists', 'x') });
   });
 });
 
@@ -534,30 +583,42 @@ describe('resolve', () => {
   });
 
   // After task 56 step 1's paid run: Haiku left `after` out of 28 of 155 list_lists calls, each refused.
-  it('reads the first page when a paging read leaves out its after, and changes nothing else', () => {
-    const reads: [string, Record<string, unknown>][] = [
-      ['list_lists', { bin: false, query: 'Groceries' }],
-      ['list_items', { listId: '⟦L1⟧', bin: true, query: null }],
-      ['find_items_by_note', { listId: null, query: 'deli' }],
-      ['list_notifications', { query: 'Groceries' }],
-      ['list_blocked_people', { query: null }],
+  // Task 57 (the owner, 2026-12-12); task 56 had let off `after` alone (`fromFirstPage`).
+  it('reads every nullable field the model left out as null, and changes nothing else', () => {
+    const calls: [string, Record<string, unknown>, Record<string, null>][] = [
+      ['list_lists', { bin: false, query: 'Groceries' }, { after: null }],
+      ['list_lists', { bin: false }, { query: null, after: null }],
+      ['list_items', { listId: '⟦L1⟧', bin: true }, { query: null, after: null }],
+      ['find_items_by_note', { query: 'deli' }, { listId: null, after: null }],
+      ['list_members', { listId: '⟦L1⟧' }, { query: null }],
+      ['find_people', { query: 'Bob' }, { listId: null }],
+      ['list_notifications', {}, { query: null, after: null }],
+      ['list_blocked_people', { query: null }, { after: null }],
+      ['set_sort', { date: 'asc' }, { listId: null, todo: null, az: null }],
+      ['open_screen', { screen: 'Account' }, { listId: null, showDeleted: null }],
     ];
-    // Every tool with an `after`, so a new one joins this list.
-    const paging = everyToolSpec().filter(({ inputSchema }) => 'after' in (inputSchema as { properties: object }).properties);
-    expect(reads.map(([name]) => name).sort()).toEqual(paging.map(({ name }) => name).sort());
+    // Every tool with an optional input, so a new one joins this list.
+    const optional = new Set(fields().flatMap(({ at, required }) => (required ? [] : [at.split(' ')[0]])));
+    expect([...new Set(calls.map(([name]) => name))].sort()).toEqual([...optional].sort());
 
-    for (const [name, input] of reads) {
+    for (const [name, input, nulls] of calls) {
       const without = resolved(name, input);
-      expect(without.input).toEqual(resolved(name, { ...input, after: null }).input);
-      // The call stays as the model wrote it.
+      expect(without.input).toEqual(resolved(name, { ...input, ...nulls }).input);
+      expect(without.input).toMatchObject(nulls);
+      // The call stays as it came.
       expect(without.call.input).toEqual(input);
     }
-    expect(resolved('list_lists', { bin: false, query: null, after: '⟦N1⟧' }).input).toMatchObject({ after: { stream: 'live' } });
+    expect(resolved('list_lists', { bin: false, after: '⟦N1⟧' }).input).toMatchObject({ query: null, after: { stream: 'live' } });
   });
 
-  it('still refuses a read that leaves out anything else, or sends no object', () => {
-    expect(refused('list_lists', { bin: false }).content).toEqual({ error: 'invalid_input', message: 'input.query is missing' });
+  it('still refuses an input that leaves out a required field, or sends no object', () => {
+    expect(refused('list_lists', {}).content).toEqual({ error: 'invalid_input', message: 'input.bin is missing' });
     expect(refused('list_items', {}).content).toEqual({ error: 'invalid_input', message: 'input.listId is missing' });
+    // Its null removes the note, so it is never read into a call.
+    expect(refused('set_item_note', { notes: [{ itemId: '⟦I1⟧' }] }).content).toEqual({
+      error: 'invalid_input',
+      message: 'input.notes[0].note is missing',
+    });
     expect(refused('list_lists', { bin: false, query: null, after: 'x' }).invalid).toBe(true);
     for (const input of [null, 'x', []]) {
       expect(refused('list_lists', input).content).toEqual({ error: 'invalid_input', message: 'input must be an object' });
@@ -567,6 +628,38 @@ describe('resolve', () => {
       error: 'invalid_input',
       message: 'input.after is not an input of this tool',
     });
+  });
+
+  // Task 57: a deferred tool its message did not find loaded runs, and only a refused input says so.
+  it('says an input refused for a tool not loaded was written without its schema, and changes nothing else', () => {
+    const SAID =
+      'was not loaded when you called it, so you wrote this input without its schema: read the schema in the ' +
+      'find_tools result that loads it before you call it again.';
+    const unloaded = (name: string, input: unknown) => resolve(call(name, input), map(), true);
+    const INVITE = { listId: '⟦L1⟧', userId: '⟦P1⟧', role: 'reader' };
+
+    expect(unloaded('invite', { listId: '⟦L1⟧', userId: '⟦P1⟧' })).toEqual(
+      expect.objectContaining({ content: { error: 'invalid_input', message: `input.role is missing. invite ${SAID}` }, invalid: true })
+    );
+    // A tool's own check, on the swapped input.
+    expect(unloaded('set_sort', { listId: null, todo: 'first', date: 'asc' })).toEqual(
+      expect.objectContaining({
+        content: {
+          error: 'invalid_input',
+          message: `todo must be null when listId is null: the lists have no to-do sort. set_sort ${SAID}`,
+        },
+      })
+    );
+    // Loaded, the same input is refused as before.
+    expect(refused('invite', { listId: '⟦L1⟧', userId: '⟦P1⟧' }).content).toEqual({
+      error: 'invalid_input',
+      message: 'input.role is missing',
+    });
+    // A handle never read, and a right input, give what they would loaded.
+    for (const input of [{ ...INVITE, listId: '⟦L9⟧' }, INVITE]) {
+      expect(unloaded('invite', input)).toEqual(resolve(call('invite', input), map()));
+    }
+    expect(unloaded('invite', INVITE).ok).toBe(true);
   });
 
   it('refuses an unknown tool and an input its schema refuses, as calls the model got wrong', () => {

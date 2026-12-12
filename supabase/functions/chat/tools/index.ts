@@ -9,7 +9,6 @@ import { HANDLE } from './handles/constants.ts';
 import { MarkingStore } from './handles/MarkingStore.ts';
 import type { HandleStore } from './handles/types.ts';
 import { addItems, listItems, renameItemTool, setItemsDeleted, setItemsDone } from './items/index.ts';
-import { AFTER } from './lists/constants.ts';
 import { createList, listLists, renameListTool, setListDeletedTool } from './lists/index.ts';
 import { findItemsByNoteTool, readNotes, setItemNoteTool } from './notes/index.ts';
 import { answerInvitation, listBlockedPeople, listNotifications, unblockPerson } from './notifications/index.ts';
@@ -25,8 +24,7 @@ import {
 } from './people/index.ts';
 import { askQuarantinedModel } from './quarantined/index.ts';
 import { Resolver } from './Resolver.ts';
-import { validate } from './schema/index.ts';
-import type { JsonSchema } from './schema/types.ts';
+import { validate, withNulls } from './schema/index.ts';
 import type { Tool, ToolContext } from './tool/types.ts';
 import type { Ran, Resolution, Resolved, Unwrapped } from './types.ts';
 
@@ -125,9 +123,19 @@ export function deferredNames(): string[] {
  * its `status` names the real tool. A `call_tool` call becomes a call of the tool it names, with the
  * **same id**, so its result answers the `call_tool` call; anything else passes as it is, except a
  * direct call of a deferred tool, a `find_tools` call naming a tool already in `tools`, and one naming
- * only tools already loaded. `loaded` is the conversation's loaded set as the message found it:
- * a `find_tools` earlier in the same message loads nothing for it, since the model wrote the call
+ * only tools already loaded. `loaded` is the conversation's loaded set as the message found it: a
+ * `find_tools` earlier in the same message loads nothing for it, since the model wrote the call
  * without the definition. Every refusal is `invalid`.
+ *
+ * **A deferred tool not in `loaded` runs all the same** (task 57, the owner, 2026-12-12), marked
+ * `unloaded`, so a refusal of its input says the schema was not read (`resolve`). Until then it was
+ * refused as `not_loaded`, a code only older runs hold: in the 2026-12-10 baseline 191 of the 1,226 runs
+ * that loaded a tool made such a call, 184 in the same message as its `find_tools`, and 113 of the
+ * inputs were right, each resent unchanged a message later. The loaded set guards nothing: `resolve`
+ * checks every input, and `cardFor` puts the same cards on it. Calling it does not load it.
+ *
+ * Every call it passes on to a known tool has its left-out nullable fields filled in (`withNulls`), so
+ * a copy with `after: null` and one without are one call (`callKey`), and a paused call keeps them all.
  *
  * | the model's call | gives |
  * | --- | --- |
@@ -135,7 +143,7 @@ export function deferredNames(): string[] {
  * | `call_tool` naming `call_tool` or `find_tools` | `invalid_input` |
  * | `call_tool` naming no tool | `unknown_tool` |
  * | `call_tool` naming a core tool | that call, as if made directly |
- * | `call_tool` naming a deferred tool not in `loaded` | `not_loaded` |
+ * | `call_tool` naming a deferred tool not in `loaded` | that call, `unloaded` |
  * | `call_tool` naming a loaded deferred tool | that call |
  * | a direct call naming a deferred tool | `unknown_tool` |
  * | `find_tools` naming a tool in `tools` (a core tool, `find_tools`, `call_tool`) | `invalid_input` |
@@ -144,7 +152,7 @@ export function deferredNames(): string[] {
  *
  * A refused `call_tool` names the tool it asked for, or `call_tool` when no name can be read. The
  * direct-call refusal lives here, never in `resolve`: a confirmed call is resolved again by its real
- * name (`Turn.applyDecisions`), and the loaded check is not repeated then.
+ * name (`Turn.applyDecisions`).
  */
 export function unwrap(call: ToolCall, loaded: readonly string[]): Unwrapped {
   if (call.name === FIND_TOOL) {
@@ -163,7 +171,7 @@ export function unwrap(call: ToolCall, loaded: readonly string[]): Unwrapped {
     // it. A call that also loads a new tool runs, and answers `already_loaded` for the rest.
     const again =
       Array.isArray(names) && names.length > 0 && names.every((name) => typeof name === 'string' && loaded.includes(name));
-    if (!again) return { ok: true, call };
+    if (!again) return { ok: true, call: filled(call) };
     // Every name the call gave, each once: the model asked for all of them.
     const named = [...new Set(names as string[])];
     const one = named.length === 1;
@@ -177,7 +185,7 @@ export function unwrap(call: ToolCall, loaded: readonly string[]): Unwrapped {
     });
   }
   if (call.name !== CALL_TOOL) {
-    if (!deferredTools.some(({ spec }) => spec.name === call.name)) return { ok: true, call };
+    if (!deferredTools.some(({ spec }) => spec.name === call.name)) return { ok: true, call: filled(call) };
     return refused(call, {
       error: 'unknown_tool',
       message: `There is no tool named ${call.name} in your tool list. Load it with find_tools, then call it with call_tool.`,
@@ -195,13 +203,14 @@ export function unwrap(call: ToolCall, loaded: readonly string[]): Unwrapped {
   if (!registry.some(({ spec }) => spec.name === name)) {
     return refused(inner, { error: 'unknown_tool', message: `There is no tool named ${name}.` });
   }
-  if (!CORE.includes(inner.name) && !loaded.includes(inner.name)) {
-    return refused(inner, {
-      error: 'not_loaded',
-      message: `${name} is not loaded. Load it with find_tools first, then call it in your next message.`,
-    });
-  }
-  return { ok: true, call: inner };
+  if (!CORE.includes(inner.name) && !loaded.includes(inner.name)) return { ok: true, call: filled(inner), unloaded: true };
+  return { ok: true, call: filled(inner) };
+}
+
+/** A call with its tool's left-out nullable fields as null (`withNulls`); a call of no known tool as it came. */
+function filled(call: ToolCall): ToolCall {
+  const tool = registry.find(({ spec }) => spec.name === call.name);
+  return tool ? { ...call, input: withNulls(call.input, tool.spec.inputSchema) } : call;
 }
 
 /** The tools whose calls can wait for the user's tap: every one with a `card`, `offer_choice` included. */
@@ -211,10 +220,10 @@ export const WAITING: readonly string[] = TOOLS.filter(({ card }) => card).map((
  * A call's arguments made real (task 36 step 7a, design point 8): one function, so the card check and
  * the run see the same input. In order:
  *
- * 1. **The schema check**, on the model's own input: no tool by that name is `unknown_tool`, and an
- *    input the schema refuses is `invalid_input`. An id property takes the handle pattern of its kind,
- *    so a raw UUID or a handle of another kind is refused here: the main model never has an id. One
- *    input is let off: a read with no `after` gets the first page (`fromFirstPage`).
+ * 1. **The schema check**, on the model's own input with every nullable field it left out as null
+ *    (`withNulls`, task 57): no tool by that name is `unknown_tool`, and an input the schema refuses is
+ *    `invalid_input`. An id property takes the handle pattern of its kind, so a raw UUID or a handle of
+ *    another kind is refused here: the main model never has an id.
  * 2. **Id arguments** take one handle each and become its real id; `after` becomes its page's keyset.
  *    A handle the map doesn't hold, never read or dropped since, is `look_up_first`, naming the read
  *    that gives it again.
@@ -229,11 +238,29 @@ export const WAITING: readonly string[] = TOOLS.filter(({ card }) => card).map((
  *
  * The tools themselves take real ids and real text, as before. A paused call keeps the model's input
  * in `pending` and is resolved again when the user confirms it.
+ *
+ * `unloaded`: the call names a deferred tool its message did not find loaded (`unwrap`). An
+ * `invalid_input` refusal of it says so, for the model wrote that input without the tool's schema
+ * (task 57). 184 of the baseline's 191 such calls came in the same message as the `find_tools` whose
+ * result holds the schema, so the refusal points there: a second load would be `already_loaded`.
  */
-export function resolve(call: ToolCall, handles: HandleStore): Resolution {
+export function resolve(call: ToolCall, handles: HandleStore, unloaded = false): Resolution {
+  const resolution = resolveLoaded(call, handles);
+  if (!unloaded || resolution.ok) return resolution;
+  const content = resolution.content as { error?: unknown; message?: unknown };
+  if (content.error !== 'invalid_input') return resolution;
+  // A refusal's own message has no full stop of its own.
+  const message =
+    `${content.message}. ${call.name} was not loaded when you called it, so you wrote this input without its ` +
+    'schema: read the schema in the find_tools result that loads it before you call it again.';
+  return { ...resolution, content: { ...content, message } };
+}
+
+/** `resolve`, whatever the loaded set. */
+function resolveLoaded(call: ToolCall, handles: HandleStore): Resolution {
   const tool = registry.find(({ spec }) => spec.name === call.name);
   if (!tool) return refused(call, { error: 'unknown_tool', message: `There is no tool named ${call.name}.` });
-  let input = fromFirstPage(call.input, tool.spec.inputSchema);
+  let input = withNulls(call.input, tool.spec.inputSchema);
   const problem = validate(input, tool.spec.inputSchema);
   if (problem) return refused(call, { error: 'invalid_input', message: problem });
 
@@ -247,19 +274,6 @@ export function resolve(call: ToolCall, handles: HandleStore): Resolution {
   const checked = tool.check?.(input) ?? null;
   if (checked) return refused(call, { error: 'invalid_input', message: checked });
   return { ok: true, call, input };
-}
-
-/**
- * A paging read's input, with the first page's `after`, null, where the model left `after` out. Once
- * task 56 step 1 took `exact` out of the searches, Haiku left it out of 28 of 155 `list_lists` calls
- * (1 of 808 before) and the schema check refused each, which cost a call and said nothing the model
- * needed. The schema still requires it, so the model is asked for it as before, and a tool always
- * gets one.
- */
-function fromFirstPage(input: unknown, schema: JsonSchema): unknown {
-  if (!('properties' in schema) || schema.properties.after !== AFTER) return input;
-  if (typeof input !== 'object' || input === null || Array.isArray(input) || 'after' in input) return input;
-  return { ...input, after: null };
 }
 
 /**
@@ -319,13 +333,10 @@ function withoutList(input: unknown): unknown {
   return rest;
 }
 
-/**
- * A call the model got wrong: no such tool, an input refused, or (task 53) a deferred tool called
- * before it was loaded. Its `status` event says so.
- */
+/** A call the model got wrong: no such tool, or an input refused. Its `status` event says so. */
 function refused(
   call: ToolCall,
-  content: { error: 'unknown_tool' | 'invalid_input' | 'not_loaded'; message: string }
+  content: { error: 'unknown_tool' | 'invalid_input'; message: string }
 ): Extract<Resolution, { ok: false }> {
   return { ok: false, call, content, isError: true, invalid: true };
 }

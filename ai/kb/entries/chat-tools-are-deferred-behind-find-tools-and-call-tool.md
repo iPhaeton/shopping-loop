@@ -4,10 +4,10 @@ title: The AI chat sends 7 tool specs, not 32 — 25 tools are deferred behind f
 type: decision
 status: current
 tags: [chat, tools, edge-functions, cost, prompt-version]
-sources: [ai/tasks/53-chat-deferred-tools/description-step-1.md, ai/tasks/53-chat-deferred-tools/description-step-2.md, ai/tasks/53-chat-deferred-tools/description-step-3.md, ai/tasks/53-chat-deferred-tools/implementation-log-step-1.md, ai/tasks/53-chat-deferred-tools/implementation-log-step-6.md, ai/tasks/53-chat-deferred-tools/implementation-log-step-7.md, supabase/functions/chat/tools/index.ts, supabase/functions/chat/tools/deferred/constants.ts, supabase/functions/chat/loop/Turn.ts, supabase/functions/chat/protocol/index.ts]
-last_verified: 2026-12-08
+sources: [ai/tasks/53-chat-deferred-tools/description-step-1.md, ai/tasks/53-chat-deferred-tools/description-step-2.md, ai/tasks/53-chat-deferred-tools/description-step-3.md, ai/tasks/53-chat-deferred-tools/implementation-log-step-1.md, ai/tasks/53-chat-deferred-tools/implementation-log-step-6.md, ai/tasks/53-chat-deferred-tools/implementation-log-step-7.md, ai/tasks/57-unloaded-calls-optional-nulls/implementation-log-step-1.md, supabase/functions/chat/tools/index.ts, supabase/functions/chat/tools/deferred/constants.ts, supabase/functions/chat/loop/Turn.ts, supabase/functions/chat/protocol/index.ts]
+last_verified: 2026-12-12
 verify: grep -q "export const CORE" supabase/functions/chat/tools/deferred/constants.ts && grep -q 'everyToolSpec' supabase/functions/chat/index.ts && grep -q 'loadedBefore' supabase/functions/chat/loop/Turn.ts && grep -q "error: 'duplicate_call'" supabase/functions/chat/loop/Turn.ts && grep -q 'deferred' supabase/functions/chat/protocol/index.ts
-related: [chat-runs-as-the-caller-conversation-on-the-device, chat-eval-is-the-owners-paid-run, chat-confirmation-cards-name-only-what-was-read, anthropic-is-the-chats-processor, chat-deferred-tools-measured, chat-list-members-misrouted-to-core-search-tools]
+related: [chat-early-calls-of-deferred-tools-run, chat-nullable-inputs-may-be-left-out, chat-runs-as-the-caller-conversation-on-the-device, chat-eval-is-the-owners-paid-run, chat-confirmation-cards-name-only-what-was-read, anthropic-is-the-chats-processor, chat-deferred-tools-measured, chat-list-members-misrouted-to-core-search-tools]
 indexed: false
 ---
 
@@ -24,7 +24,7 @@ the two tools' descriptions did. `FIND_INTRO` ends "The deferred tools:" before 
 `list_members` slip: [chat-list-members-misrouted-to-core-search-tools](chat-list-members-misrouted-to-core-search-tools.md). The loop unwraps a `call_tool` into the real call, same id, first thing in
 `Turn.runCalls`, so statuses, cards, `PendingCall` and device `action` events all name the real tool;
 the result answers the `call_tool` call by its id. A direct call of a deferred tool is `unknown_tool`;
-`call_tool` naming one not loaded is `not_loaded` (invalid). A `find_tools` naming a tool already sent
+`call_tool` naming one not loaded yet runs anyway ([chat-early-calls-of-deferred-tools-run](chat-early-calls-of-deferred-tools-run.md)). A `find_tools` naming a tool already sent
 (a core tool, `find_tools`, `call_tool`) is refused in `unwrap`, before the schema check, with "X is
 already in your tool list: call it directly" (owner, 2026-12-03): the schema's enum refusal lists only
 the 25 deferred names, and in the first paid run Haiku asked for `list_items` four times over on it.
@@ -89,14 +89,13 @@ cannot be read back from it. `checkConversation` takes `deferred` (`deferredName
 `protocol/` does not import the registry. A device that edits the set gains nothing: the model might
 call a tool whose description it has not read, and `resolve()` still checks the input. Nothing unloads.
 
-**A tool counts as loaded only from the message after its `find_tools`.** `Turn.runCalls` snapshots the
-set once per model message (`loadedBefore`), so a `call_tool` in the same message is `not_loaded`: the
-model wrote it without the definition, which carries behaviour the prompt does not (e.g. `rename_item`'s
-`formerName` sentence, issue 7 in `docs/chat-known-issues.md`). In the first paid run
-(2026-12-03) 9 of the 56 runs that loaded a tool still called it in the same message, so `FIND_INTRO`
-states the rule outright. On a resumed paused turn `applyDecisions` resolves a confirmed call by its
-real name and does not repeat the check. Still the commonest refusal: all 25 and 30 refused `list_members`
-calls in step 6's and 7's passes ([per case](chat-list-members-misrouted-to-core-search-tools.md)).
+**Early calls run (owner, 2026-12-12, task 57; replaces task 53's `not_loaded` refusal).** `Turn.runCalls`
+still snapshots the set once per model message (`loadedBefore`), but a `call_tool` of a deferred tool
+outside it runs, and a refused input is told it was written without the schema: see
+[chat-early-calls-of-deferred-tools-run](chat-early-calls-of-deferred-tools-run.md). `not_loaded`
+appears only in stored runs before it (all 25 and 30 refused `list_members` calls in step 6's and 7's
+passes, [per case](chat-list-members-misrouted-to-core-search-tools.md)). On a resumed paused turn
+`applyDecisions` resolves a confirmed call by its real name and does not repeat the check.
 **Classify a refusal only from the verbose log** (`docker logs supabase_edge_runtime_shopping-list`): the run
 file keeps an `invalid` flag, not the reason, and a guess from the input once blamed a missing `query`
 wrongly. Only `duplicate_call` can be inferred from the file.
@@ -111,7 +110,7 @@ the owner's call; the candidates are in [chat-deferred-tools-measured](chat-defe
 `strict: true` on their specs (hashed into `promptVersion()`), but the 14 deferred ones never reach a
 provider as strict, so the 20-strict-tool cap applies to the 7 sent (`tools/index.test.ts` asserts it).
 
-**Eval fake scripts must load before calling.** A deferred tool is loaded in a message of its own,
+**Eval fake scripts load in a message of their own** (a call earlier would run, but the scripts keep the order). A deferred tool is loaded
 `{ "calls": [{ "name": "find_tools", "input": { "names": [...] } }], "say": "…", "then": "…" }` (the
 `"…"` keeps the tool descriptions out of the reply the language and handle-talk checks read), then
 called as `call_tool`. `expect.calls` counts statuses, so real names; stored run `calls` keep

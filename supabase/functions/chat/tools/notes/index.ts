@@ -119,7 +119,7 @@ export const findItemsByNoteTool: Tool<{ listId: string | null; query: string; a
         },
         after: AFTER,
       },
-      required: ['listId', 'query', 'after'],
+      required: ['query'],
       additionalProperties: false,
     },
   },
@@ -196,10 +196,12 @@ export const setItemNoteTool: Tool<{ notes: { itemId: string; note: string | nul
             type: 'object',
             properties: {
               itemId: { ...ITEM_ID, description: 'An item handle from a tool result.' },
-              note: orNull(
-                { type: 'string' },
-                `The new note, as the user gave it, at most ${MAX_NOTE} characters; null removes the note.`
-              ),
+              // Not `orNull`, and still required (task 57): every other nullable field may be left out and
+              // reads as null, but here null removes the note, so a field forgotten would delete it.
+              note: {
+                anyOf: [{ type: 'string' }, { type: 'null' }],
+                description: `The new note, as the user gave it, at most ${MAX_NOTE} characters; null removes the note.`,
+              },
             },
             required: ['itemId', 'note'],
             additionalProperties: false,

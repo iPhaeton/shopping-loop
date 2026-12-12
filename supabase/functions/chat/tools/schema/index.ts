@@ -1,6 +1,6 @@
 import { KIND_WORD, PATTERN_LETTER } from '../handles/constants.ts';
 import type { Letter } from '../handles/types.ts';
-import { UUID } from './constants.ts';
+import { LEFT_OUT_IS_NULL, UUID } from './constants.ts';
 import type { JsonSchema } from './types.ts';
 
 /**
@@ -24,14 +24,49 @@ export function handleLetter(schema: JsonSchema): Letter | null {
   return (PATTERN_LETTER.exec(schema.pattern)?.[1] as Letter | undefined) ?? null;
 }
 
-/** A string, or null: how an optional input is declared, since every property is required. */
+/** A string, or null: how an optional text input is declared. */
 export function nullable(description: string): JsonSchema {
   return orNull({ type: 'string' }, description);
 }
 
-/** `schema`, or null: a nullable id, choice or flag. */
+/**
+ * `schema`, or null: a nullable id, choice, flag or text. Since task 57 (the owner, 2026-12-12) such a
+ * field is left out of its object's `required`, and a field left out is read as null (`withNulls`);
+ * the description says so. `tools/index.test.ts` checks that every nullable field is optional, but for
+ * `set_item_note`'s `note`, whose null removes the note: that one is declared by hand, still required.
+ */
 export function orNull(schema: JsonSchema, description: string): JsonSchema {
-  return { anyOf: [schema, { type: 'null' }], description };
+  return { anyOf: [schema, { type: 'null' }], description: `${description} ${LEFT_OUT_IS_NULL}` };
+}
+
+/** Whether `schema` takes null: `orNull`'s shape, or a bare null. */
+export function takesNull(schema: JsonSchema): boolean {
+  if ('anyOf' in schema) return schema.anyOf.some(takesNull);
+  return 'type' in schema && schema.type === 'null';
+}
+
+/**
+ * `value` with every property it leaves out that its object does not require, and whose schema takes
+ * null, set to null, in nested objects and in arrays of objects too (task 57). A tool always gets every
+ * field. Anything else, a value of the wrong type included, comes back as it is, for `validate` to judge.
+ * Only objects and arrays are walked into: no `anyOf` in a tool's input holds an object.
+ */
+export function withNulls(value: unknown, schema: JsonSchema): unknown {
+  if ('anyOf' in schema) return value;
+  if (schema.type === 'array') return Array.isArray(value) ? value.map((item) => withNulls(item, schema.items)) : value;
+  if (schema.type !== 'object' || !('properties' in schema)) return value;
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) return value;
+  const record = value as Record<string, unknown>;
+  const filled: Record<string, unknown> = {};
+  for (const [key, property] of Object.entries(schema.properties)) {
+    if (key in record) filled[key] = withNulls(record[key], property);
+    else if (!schema.required.includes(key) && takesNull(property)) filled[key] = null;
+  }
+  // Keys the schema doesn't know stay, so `validate` refuses them by name.
+  for (const key of Object.keys(record)) {
+    if (!(key in filled)) filled[key] = record[key];
+  }
+  return filled;
 }
 
 /** The first way `value` breaks `schema`, as a sentence naming the path, or `null` when it fits. */

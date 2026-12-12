@@ -24,8 +24,11 @@ export type TurnTools = Pick<ToolContext, 'handles' | 'quarantinedModel' | 'load
 
 /** `unwrap` in `tools/index.ts` (task 53): a call as the tool it names, given the tools loaded before its message. */
 export type Unwrap = (call: ToolCall, loaded: readonly string[]) => Unwrapped;
-/** `resolve`, `cardFor` and `runTool` in `tools/index.ts`, each given the turn's map. */
-export type Resolve = (call: ToolCall, handles: HandleStore) => Resolution;
+/**
+ * `resolve`, `cardFor` and `runTool` in `tools/index.ts`, each given the turn's map. `unloaded`: the
+ * call names a deferred tool its message did not find loaded (task 57), which a refusal then says.
+ */
+export type Resolve = (call: ToolCall, handles: HandleStore, unloaded?: boolean) => Resolution;
 export type CardFor = (resolved: Resolved, handles: HandleStore) => Waiting | null;
 export type RunTool = (resolved: Resolved, turn: TurnTools) => Promise<Ran>;
 

@@ -1550,37 +1550,66 @@ describe('deferred tools', () => {
     expect(done?.conversation.loaded).toEqual(['rename_list', 'set_theme']);
   });
 
-  it('refuses a tool loaded in the same message, and one never loaded, as not_loaded', async () => {
+  // Task 57 (the owner, 2026-12-12): until then both were refused as `not_loaded`.
+  it('runs a tool loaded in the same message, and one never loaded, and the call loads neither', async () => {
+    const REMOVE = { listId: '⟦L1⟧', userId: '⟦P1⟧' };
     const { adapter, seen } = scripted([
-      { stop: 'tools', calls: [load('c1', 'invite'), via('c2', 'invite', INVITE), via('c3', 'remove_member', { listId: '⟦L1⟧', userId: '⟦P1⟧' })] },
+      { stop: 'tools', calls: [load('c1', 'invite'), via('c2', 'invite', INVITE), via('c3', 'remove_member', REMOVE)] },
+      { stop: 'tools', calls: [load('c4', 'remove_member')] },
+      { stop: 'done', text: 'Invited.' },
+    ]);
+    const db = database();
+    const first = await turn({ adapter, ...db, conversation: conversationOf({ transcript: [], handles: HANDLES }) });
+
+    expect(statuses(first.events)).toEqual([{ tool: 'find_tools' }, { tool: 'invite' }, { tool: 'remove_member' }]);
+    expect(first.events.find(({ type }) => type === 'confirm')).toEqual({
+      type: 'confirm',
+      data: {
+        calls: [
+          expect.objectContaining({ id: 'c2', kind: 'invite', person: { id: BOB, name: 'Bob' } }),
+          expect.objectContaining({ id: 'c3', kind: 'remove_member' }),
+        ],
+      },
+    });
+    // Only `find_tools` loads a tool.
+    expect(first.done?.conversation.loaded).toEqual(['invite']);
+
+    const second = await turn({ adapter, ...db, conversation: first.done!.conversation, decisions: { c2: 'confirm', c3: 'cancel' } });
+    expect(called(db.rpc, 'invite_to_list')).toBe(1);
+    expect(called(db.rpc, 'remove_member')).toBe(0);
+    expect(resultsOf(seen[1]).map(({ callId }) => callId)).toEqual(['c1', 'c2', 'c3']);
+    expect(resultsOf(seen[1])[1]).toEqual({ callId: 'c2', content: { status: 'applied', code: null, message: null }, isError: false });
+    // The tool called before its load is loaded for real later, never `already_loaded`.
+    expect(resultsOf(seen[2])).toEqual([
+      {
+        callId: 'c4',
+        content: { tools: [expect.objectContaining({ name: 'remove_member', inputSchema: expect.any(Object) })] },
+        isError: false,
+      },
+    ]);
+    expect(second.done?.conversation.loaded).toEqual(['invite', 'remove_member']);
+  });
+
+  it('says a refused input of a tool not loaded yet was written without its schema', async () => {
+    const { adapter, seen } = scripted([
+      { stop: 'tools', calls: [load('c1', 'invite'), via('c2', 'invite', { listId: '⟦L1⟧', userId: '⟦P1⟧' })] },
       { stop: 'done', text: 'Loaded.' },
     ]);
     const db = database();
-    const { events, done } = await turn({ adapter, ...db, conversation: conversationOf({ transcript: [], handles: HANDLES }) });
+    const { events } = await turn({ adapter, ...db, conversation: conversationOf({ transcript: [], handles: HANDLES }) });
 
-    expect(statuses(events)).toEqual([
-      { tool: 'find_tools' },
-      { tool: 'invite', invalid: true },
-      { tool: 'remove_member', invalid: true },
-    ]);
-    expect(resultsOf(seen[1]).slice(1)).toEqual([
-      {
-        callId: 'c2',
-        content: { error: 'not_loaded', message: 'invite is not loaded. Load it with find_tools first, then call it in your next message.' },
-        isError: true,
+    expect(statuses(events)).toEqual([{ tool: 'find_tools' }, { tool: 'invite', invalid: true }]);
+    expect(resultsOf(seen[1])[1]).toEqual({
+      callId: 'c2',
+      content: {
+        error: 'invalid_input',
+        message:
+          'input.role is missing. invite was not loaded when you called it, so you wrote this input without its ' +
+          'schema: read the schema in the find_tools result that loads it before you call it again.',
       },
-      {
-        callId: 'c3',
-        content: {
-          error: 'not_loaded',
-          message: 'remove_member is not loaded. Load it with find_tools first, then call it in your next message.',
-        },
-        isError: true,
-      },
-    ]);
+      isError: true,
+    });
     expect(called(db.rpc, 'invite_to_list')).toBe(0);
-    expect(events.some(({ type }) => type === 'confirm')).toBe(false);
-    expect(done?.conversation.loaded).toEqual(['invite']);
   });
 
   it('refuses a direct call of a deferred tool, loaded or not', async () => {
@@ -1642,6 +1671,26 @@ describe('deferred tools', () => {
 
     expect(statuses(events)).toEqual([{ tool: 'list_lists' }, { tool: 'list_lists', invalid: true }, { tool: 'list_lists' }]);
     expect(runTool.mock.calls.map(([{ call }]) => call.id)).toEqual(['c1', 'c3']);
+    expect(resultsOf(seen[1])[1]).toEqual({ callId: 'c2', content: DUPLICATE_CALL, isError: true });
+  });
+
+  // Task 57: compared with their left-out nullable fields as null, as `unwrap` hands them on.
+  it('counts a call that leaves out a nullable field as a copy of one that sends it null', async () => {
+    const { adapter, seen } = scripted([
+      {
+        stop: 'tools',
+        calls: [at('c1', 'list_lists', { bin: false, query: 'Groceries' }), via('c2', 'list_lists', { bin: false, query: 'Groceries', after: null })],
+      },
+      { stop: 'done', text: 'Read.' },
+    ]);
+    const runTool = jest.fn<ReturnType<RunTool>, Parameters<RunTool>>(async ({ call }) => ({
+      result: { callId: call.id, content: { ran: call.name }, isError: false },
+      wrote: false,
+    }));
+    const { events } = await turn({ adapter, ...database(), runTool, conversation: conversationOf({ transcript: [], handles: HANDLES }) });
+
+    expect(statuses(events)).toEqual([{ tool: 'list_lists' }, { tool: 'list_lists', invalid: true }]);
+    expect(runTool.mock.calls.map(([{ call }]) => call.id)).toEqual(['c1']);
     expect(resultsOf(seen[1])[1]).toEqual({ callId: 'c2', content: DUPLICATE_CALL, isError: true });
   });
 

@@ -77,7 +77,7 @@ export const setSort = deviceTool<{
         az: orNull({ type: 'string', enum: DIRECTION }, 'asc, desc, or null for off.'),
         date: { type: 'string', enum: DIRECTION, description: 'asc or desc; never off.' },
       },
-      required: ['listId', 'todo', 'az', 'date'],
+      required: ['date'],
       additionalProperties: false,
     },
   },
@@ -120,7 +120,7 @@ export const openScreen = deviceTool<{
           "true opens the screen's bin instead of its live rows. Lists and ListDetail only; null elsewhere."
         ),
       },
-      required: ['screen', 'listId', 'showDeleted'],
+      required: ['screen'],
       additionalProperties: false,
     },
   },

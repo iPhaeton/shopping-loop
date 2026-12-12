@@ -25,3 +25,11 @@ export const QUERY_MATCHES_LETTERS =
  * with it, in 0 of 60.
  */
 export const QUERY_WHOLE_NAME = 'Search for the whole name when the user gave it, not for a part of it.';
+
+/**
+ * The sentence every nullable field's description ends with (task 57, the owner, 2026-12-12): such a
+ * field is optional, and `withNulls` reads one left out as null. In the 2026-12-10 baseline 13 of the
+ * 78 wrong early `call_tool` inputs were wrong only for leaving such fields out, and after task 56 Haiku
+ * left `after` out of 28 of 155 `list_lists` calls. `orNull` adds it; `AFTER` carries it as a literal.
+ */
+export const LEFT_OUT_IS_NULL = 'Leaving it out is the same as null.';

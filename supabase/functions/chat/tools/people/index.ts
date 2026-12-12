@@ -58,7 +58,7 @@ export const listMembers: Tool<{ listId: string; query: string | null }> = {
             'Ignores case but not accents: try another spelling if nothing matches. null reads everyone.'
         ),
       },
-      required: ['listId', 'query'],
+      required: ['listId'],
       additionalProperties: false,
     },
   },
@@ -168,7 +168,7 @@ export const findPeople: Tool<{ query: string; listId: string | null }> = {
           'The list the person is to be invited to, or null when not inviting.'
         ),
       },
-      required: ['query', 'listId'],
+      required: ['query'],
       additionalProperties: false,
     },
   },
