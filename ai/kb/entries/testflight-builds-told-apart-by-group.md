@@ -4,7 +4,7 @@ title: TestFlight builds are told apart only by their group and the STAGING pill
 type: environment
 status: current
 tags: [eas, testflight, app-store-connect, ios, release, staging]
-sources: [ai/tasks/35-testflight-staging/implementation-log-step-3.md, eas.json, README.md, ai/suggestions/testflight-note-via-asc-api.md, ai/suggestions/app-store-release-free.md, ai/tasks/50-ota-updates/implementation-log-step-1.md, ai/tasks/50-ota-updates/implementation-log-step-2.md]
+sources: [ai/tasks/35-testflight-staging/implementation-log-step-3.md, eas.json, README.md, ai/suggestions/testflight-note-via-asc-api.md, ai/tasks/50-ota-updates/implementation-log-step-1.md, ai/tasks/50-ota-updates/implementation-log-step-2.md]
 last_verified: 2026-11-30
 verify: node -e "const j=require('./eas.json'), b=j.build, s=j.submit; process.exit(b.testflight.environment==='preview'&&b.testflight.autoIncrement===true&&b.testflight.channel==='staging'&&b.production.environment==='production'&&JSON.stringify(s.testflight.ios.groups)==='[\"Staging\"]'&&JSON.stringify(s.production.ios.groups)==='[\"Production check\"]'?0:1)" && ! grep -rqE 'what-to-test|whatToTest|changelog' eas.json package.json scripts
 related: [native-build-toolchain, supabase-target-picked-at-runtime, supabase-local-stack, ios-device-build-skips-provisioning-flags, suggestions-are-proposals, ota-updates-publish-through-the-script]

@@ -22,8 +22,8 @@ real, so nothing tells you this. **The app has no icon of its own.**
 **Why it matters:** an App Store submission needs a real icon. Anything that wants "the app's
 icon" — the website, a store listing, a screenshot frame — must not take it from `assets/icon.png`.
 
-**"The icon is already fine" is about its format only.** `ai/suggestions/app-store-release.md`
-(§ 4.1) says so, and the file does pass the store's format rules — 1024×1024, no alpha
+**"The icon is already fine" is about its format only.** The App Store release plan said so, and
+the file does pass the store's format rules — 1024×1024, no alpha
 (`sips -g pixelWidth -g pixelHeight -g hasAlpha assets/icon.png`). The artwork is still the template,
 so a release checklist that ticks the icon off on that line is wrong.
 

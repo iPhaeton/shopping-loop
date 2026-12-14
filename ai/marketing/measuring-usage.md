@@ -1,8 +1,7 @@
 # Measuring whether the free app is used
 
-**Status: guidance, not a decision.** Written for the free-first release in
-[app-store-release-free.md](../suggestions/app-store-release-free.md), whose last section says to
-add a subscription "once usage justifies it". This is how to tell.
+**Status: guidance, not a decision.** Written for the free-first release, whose plan says to add a
+subscription "once usage justifies it". This is how to tell.
 
 **Date:** 2026-10-11, written against commit `322e939`. The SQL below was run on the local
 database that day; re-check column names if a Supabase upgrade lands before you use it.

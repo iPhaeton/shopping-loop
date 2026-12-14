@@ -59,8 +59,7 @@ The links open the browser through `Linking.openURL`;
 an in-app `expo-web-browser` sheet was rejected because a new native module means a dev-client
 rebuild, which only the user does.
 
-`site/payed/` is a second set of pages. Building it (`--src site/payed`) needs its own `index.md`
-and `404.md`, and `pl/` pages for the footer's links. The public contact address on every page is
+The public contact address on every page is
 [support@shopping-loop.com](support-address-and-mail-domains.md). After a task changes what the app
 stores or does, update the English and Polish privacy and terms pages to match. **The site is live,
 so such a change is published before the feature reaches production** — the privacy policy

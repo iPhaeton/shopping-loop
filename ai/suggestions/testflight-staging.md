@@ -218,7 +218,7 @@ checked in its `--help` and the `eas.json` submit schema.
 6. **`README.md` § "Two databases, chosen by where the app is running":** three databases, as in the
    table at the top, plus the deploy commands for both projects, one line about the marker, and the
    two `eas build` commands with their `--what-to-test` notes.
-7. **[app-store-release-free.md](app-store-release-free.md):**
+7. **The free release plan:**
    - 4.2: the `testflight` profile and the `preview` environment.
    - 4.3: production is now the new project, and its setup was redone.
    - Phase 4: test in TestFlight against staging, then smoke-test one production build against
@@ -315,7 +315,7 @@ functions and the Apple secrets. The block rename does not change its content, s
   undo that.
 - **Free-plan pausing now applies to two projects.** A project with too little activity for 7 days
   pauses until restored by hand. Staging will pause between test rounds, which is harmless.
-  Production's risk is unchanged: decision 0.3 of [app-store-release-free.md](app-store-release-free.md).
+  Production's risk is unchanged: the release plan left its Supabase plan an open decision.
 - **Apple sign-in is shared.** Both projects use the same bundle ID, so to Apple they are one app.
   Deleting an Apple-linked test account on staging revokes that Apple ID's consent for the app. For
   a while, that person's next Apple sign-in on production gets the returning sheet with no email

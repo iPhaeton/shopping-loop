@@ -22,8 +22,8 @@ expects next and whenever `AppState` turns `active`.
 implementer:
 
 - location is a permission prompt for a cosmetic feature;
-- it adds a data type to the App Privacy questionnaire that `ai/suggestions/app-store-release.md`
-  plans to answer (email, name, user content, user ID, purchases — no location);
+- it adds a data type to the App Privacy questionnaire, whose planned answers are email, name, user
+  content, user ID and purchases — no location;
 - it would need this same fallback anyway, for a denied permission and for web;
 - the zone works offline, on web, and **synchronously at cold start**, so the theme gate waits on
   nothing new.

@@ -5,7 +5,7 @@
  *
  *   npm run site:build                     site/free → site/dist
  *   npm run site:build -- --draft          builds with placeholders left, marked, for a preview
- *   npm run site:build -- --src site/payed builds another set (it needs its own index.md and 404.md)
+ *   npm run site:build -- --src <dir>      builds another set (it needs its own index.md and 404.md)
  *
  * Refuses to write anything while a `[[TODO` is left (unless `--draft`), while a link between pages
  * points at no page or no heading, or without `index.md` and `404.md`. Pages needs the 404 page:

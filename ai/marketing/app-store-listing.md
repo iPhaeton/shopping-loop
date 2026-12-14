@@ -1,8 +1,6 @@
 # App Store listing — version 1.0
 
-**Status:** draft for the first submission
-([app-store-release-free.md](../suggestions/app-store-release-free.md), Phase 5 step 6). Not yet
-entered in App Store Connect. After that, App Store Connect holds the live text: when you change
+**Status:** draft for the first submission. Not yet entered in App Store Connect. After that, App Store Connect holds the live text: when you change
 it there, change it here too, so the next version starts from what is live.
 
 **Date:** 2026-10-24, written against commit `9c89ec7`. Every feature claim was checked against

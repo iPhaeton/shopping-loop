@@ -190,7 +190,7 @@ Shared lists are the app's natural way to spread, but an invite reaches only an 
 - **Website search traffic.** The site is not yet in Bing or DuckDuckGo as of 2026-11-14, and
   Search Console setup is pending. Volume will be low and slow. Keep it running, but don't expect
   the first stranger from it.
-- **Google Ads.** The account in [google-ads.md](../marketing/google-ads.md) has no campaigns.
+- **Google Ads.** The account has no campaigns.
   Apple Ads targets App Store searchers directly, so it is the better first paid test.
 
 ## Measure
