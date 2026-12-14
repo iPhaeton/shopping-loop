@@ -1,6 +1,6 @@
 # Task 54, step 2 — implementation log: move the never-reached cases out, check the handle rule for free
 
-2026-12-09, local, branch `feat/ai-chat-voice` after `e3ac780` (the owner's commit of step 1), nothing committed.
+2026-12-09, local, branch `feat/ai-chat-voice` after `2f09ac7` (the owner's commit of step 1), nothing committed.
 Built from [description-step-2.md](description-step-2.md) as the owner changed it the same day (the rule counts paid
 runs since 2026-11-20; three dead cases stay) and the plan the owner approved. No chat-function code changed.
 

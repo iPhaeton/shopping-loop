@@ -4,7 +4,7 @@ title: Anthropic is the AI chat's processor under a DPA nobody signs, with SCCs 
 type: decision
 status: current
 tags: [chat, anthropic, privacy, gdpr, minors, consent, site]
-sources: [ai/tasks/36-ai-chat/implementation-log-step-8.md, supabase/functions/chat/adapters/anthropic.ts, src/components/ConsentSheet/index.tsx, src/state/ChatContext/constants.ts, ai/tasks/49-item-notes/implementation-log-step-4.md, 1ee08eb, ai/tasks/49-item-notes/implementation-log-step-5.md, f993586]
+sources: [ai/tasks/36-ai-chat/implementation-log-step-8.md, supabase/functions/chat/adapters/anthropic.ts, src/components/ConsentSheet/index.tsx, src/state/ChatContext/constants.ts, ai/tasks/49-item-notes/implementation-log-step-4.md, ae909e2, ai/tasks/49-item-notes/implementation-log-step-5.md, 368db0f]
 last_verified: 2026-11-29
 verify: ! grep -rq inference_geo supabase/functions/chat && ! grep -q 'in the USA' src/components/ConsentSheet/index.tsx && grep -q 'CONSENT_VERSION = 4' src/state/ChatContext/constants.ts && grep -q 'Anthropic stores' site/free/privacy.md && s=$(grep -o "It always sends your messages to Anthropic, a US company\. It also sends list names, item titles and notes, [^\"]*" src/components/ConsentSheet/index.tsx) && tr '\n' ' ' < site/free/privacy.md | grep -qF "$s" && tr '\n' ' ' < site/free/support.md | grep -qF "${s#*company. }" && tr '\n' ' ' < site/free/pl/privacy.md | grep -q 'do Anthropic, amerykańskiej firmy\. Wysyła też nazwy list, nazwy pozycji i ich notatki oraz imiona'
 related: [chat-runs-as-the-caller-conversation-on-the-device, site-pages-markdown-conventions, scope-boundaries]

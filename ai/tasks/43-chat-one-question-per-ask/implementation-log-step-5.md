@@ -1,6 +1,6 @@
 # Task 43, step 5: implementation log
 
-Written 2026-12-07. Branch `feat/ai-chat-voice`, on top of `5a20919` with step 4 uncommitted; not committed at the
+Written 2026-12-07. Branch `feat/ai-chat-voice`, on top of `966109a` with step 4 uncommitted; not committed at the
 time of writing. Prompt `f2144b981b67a00d` → `d027f5d1d103502e`, computed through `jiti` as in step 3's log.
 
 ## What changed

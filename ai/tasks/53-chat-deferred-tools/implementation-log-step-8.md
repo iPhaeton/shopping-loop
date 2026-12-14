@@ -1,6 +1,6 @@
 # Step 8 — implementation log: `list_members`' `query` may be left out
 
-2026-12-08, local, branch `fix/ai-chat-list-items`, after `a1b2191`, with step 7 uncommitted. Nothing committed:
+2026-12-08, local, branch `fix/ai-chat-list-items`, after `bbb341f`, with step 7 uncommitted. Nothing committed:
 the owner commits.
 
 - **Description:** [description-step-8.md](description-step-8.md).
@@ -96,7 +96,7 @@ The reason this step was made is wrong; see the description's correction.
 2026-12-08, the owner: "Revert the change you made." The agent had recommended it, since the step's reason was
 wrong.
 
-- **Code:** the four files went back to `HEAD` (`bf8812a`) with `git checkout`. Their diff held only this step's
+- **Code:** the four files went back to `HEAD` (`a1e8c58`) with `git checkout`. Their diff held only this step's
   changes:
   - `tools/people/index.ts`: `query` required again, and "null reads everyone." again;
   - `tools/people/index.test.ts`: the new test removed;

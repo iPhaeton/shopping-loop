@@ -1,6 +1,6 @@
 # Step 4 — implementation log: inviting by email address in the app
 
-Done 2026-11-23, local stack only, on top of `b54eeae` (step 3). **Nothing is committed.**
+Done 2026-11-23, local stack only, on top of `557a4d8` (step 3). **Nothing is committed.**
 
 ## User decisions (2026-11-23, AskUserQuestion)
 

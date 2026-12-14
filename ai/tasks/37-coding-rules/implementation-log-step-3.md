@@ -1,7 +1,7 @@
 # Step 3 — implementation log: Rule 2, types
 
 Date: 2026-11-06. Spec: [description-step-3.md](description-step-3.md). Branch `refactor/coding-rules`, on
-top of `d249d9f` (the owner's commit of step 2). Nothing committed. The owner staged the step before
+top of `4d8f636` (the owner's commit of step 2). Nothing committed. The owner staged the step before
 decision 3's correction, which sits unstaged on top.
 
 User requests and answers, verbatim, in order:

@@ -1,7 +1,7 @@
 # Step 4 — implementation log: Rule 5 and `useStyles`, constants and styles
 
 Date: 2026-11-06. Spec: [description-step-4.md](description-step-4.md). Branch `refactor/coding-rules`, on
-top of `e8764f7` (the owner's commit of step 3). Nothing committed.
+top of `0327dcb` (the owner's commit of step 3). Nothing committed.
 
 User requests and answers, verbatim, in order:
 

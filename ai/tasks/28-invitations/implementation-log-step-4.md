@@ -1,7 +1,7 @@
 # Step 4 — implementation log (2026-10-09): blocking in the app
 
 Block and its confirm on Notifications, the `Blocked people` header pill, a paged
-`BlockedPeopleScreen`, and Account's Blocked people card. Built on step 3 (commit `5ab9b85`). Copy and
+`BlockedPeopleScreen`, and Account's Blocked people card. Built on step 3 (commit `d3e2d05`). Copy and
 a11y labels are step 2's table verbatim. No migration: `block_inviter`, `unblock_user` and
 `my_blocked_users` are step 1's. **Not done: the Maestro runs and the phone screenshots.** The
 simulator thrashed the Mac again even with Docker capped at 2.5 GB (see Problems hit), and the user

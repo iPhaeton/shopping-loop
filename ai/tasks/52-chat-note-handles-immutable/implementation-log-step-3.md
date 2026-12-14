@@ -1,6 +1,6 @@
 # Step 3 — implementation log: the former note only when asked
 
-Done 2026-12-01, against local, on branch `feat/ai-chat-voice` after `dfed13d`; uncommitted (steps 2 and 3 partly
+Done 2026-12-01, against local, on branch `feat/ai-chat-voice` after `c8db2ba`; uncommitted (steps 2 and 3 partly
 staged by the owner) when this log was written. Built as [description-step-3.md](description-step-3.md), which was
 written after the build.
 

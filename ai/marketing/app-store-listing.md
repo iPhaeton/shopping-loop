@@ -3,7 +3,7 @@
 **Status:** draft for the first submission. Not yet entered in App Store Connect. After that, App Store Connect holds the live text: when you change
 it there, change it here too, so the next version starts from what is live.
 
-**Date:** 2026-10-24, written against commit `9c89ec7`. Every feature claim was checked against
+**Date:** 2026-10-24, written against commit `a18a5d5`. Every feature claim was checked against
 the app's interface text (`src/locales/en/messages.po`, `src/locales/pl/messages.po`), the site's
 home page and the Privacy Policy. When a feature changes, re-check the description.
 

@@ -1,6 +1,6 @@
 # Step 4 follow-up — implementation log (2026-10-09): unblocking restores suppressed invitations
 
-After step 4 was committed (`0508f98`). No description file: the user asked for the change in chat.
+After step 4 was committed (`c639ae5`). No description file: the user asked for the change in chat.
 Applied to the local stack only (`npx supabase migration up --local`). Not pushed to cloud, not
 committed. No `/librarian` run: step 5 deposits, and this log is one of its inputs.
 

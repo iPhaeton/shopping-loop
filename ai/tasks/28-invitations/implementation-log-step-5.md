@@ -5,12 +5,12 @@ mockup or config changed. Nothing committed.
 
 ## Inputs handed to the planner
 
-- **Logs, in landing order:** `implementation-log-step-1.md` (47965d5), `-2.md` (d82484d),
-  `-3.md` (5ab9b85), `-4.md` (0508f98), `-4-unblock.md` (2916e6e).
+- **Logs, in landing order:** `implementation-log-step-1.md` (d201611), `-2.md` (88d75d9),
+  `-3.md` (d3e2d05), `-4.md` (c639ae5), `-4-unblock.md` (2ab292c).
   - Step 1 landed before step 2.
   - The planner was told the later log wins, and that `-4-unblock.md` overrides steps 1 and 4 on
     what an unblock restores.
-- **Base:** `80e58d0` ("Invitations preparation"), the parent of `28-invitations-1`.
+- **Base:** `923a1ab` ("Invitations preparation"), the parent of `28-invitations-1`.
 - Nothing else: no description files, no suggestion.
 
 ## Planner

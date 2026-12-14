@@ -34,7 +34,7 @@ reason.
 
 ## Render blocks
 
-Every JSX block over 10 lines nested in a component. Line numbers are at `301db77`:
+Every JSX block over 10 lines nested in a component. Line numbers are at `fa88e98`:
 
 | file | block | lines |
 |---|---|---|

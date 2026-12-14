@@ -1,6 +1,6 @@
 # Step 2 — implementation log: the Microphone in the chat
 
-Done 2026-11-24 on `feat/ai-chat-voice`, from `948673a`. The owner committed the first version as `aa328b0`. After
+Done 2026-11-24 on `feat/ai-chat-voice`, from `62b2463`. The owner committed the first version as `aa328b0`. After
 the owner's phone passes, two fixes followed in the working tree: handing the iOS audio session back, and the
 main-region rule. Verified by tests, on web by the agent, and on the iPhone 13 by the owner ("All checks are fine").
 

@@ -4,7 +4,7 @@ Done 2026-11-27 to 2026-11-28, against local. The assistant reads notes (`read_n
 by a word in their notes (`find_items_by_note`), asks what notes mean (`ask_quarantined_model` takes
 note rows), and sets, copies and clears notes (`set_item_note`, behind the new `set_note` card when
 marked text steers it). `list_items` says `hasNote`. The main model sees a note only as a handle,
-`⟦M…⟧`. No migration, no `ai/kb/` edit. The owner committed the step as `1ee08eb`
+`⟦M…⟧`. No migration, no `ai/kb/` edit. The owner committed the step as `ae909e2`
 (`49-item-notes-4`); the eval follow-ups after it (**The translate case**) were uncommitted when this
 log was written.
 
@@ -14,7 +14,7 @@ under `node --experimental-transform-types`; the method reproduced `7e981ef8d8d1
 
 | version | what changed | paid runs on it |
 |---|---|---|
-| `7e981ef8d8d1c690` | before step 4 (owner's commit `3e9aec4` "Eval before note tools", code `be0dcef75db9a265`) | the baseline |
+| `7e981ef8d8d1c690` | before step 4 (owner's commit `5fb80a8` "Eval before note tools", code `be0dcef75db9a265`) | the baseline |
 | `4545f2f948c9a9d8` | the three tools, the descriptions, the quarantined prompt's notes | `note-tools` |
 | `8ad0d0a14089a345` | + "write `text` in a reply" clause on `ask_quarantined_model`'s `texts` (removed) | `show-text`: stopped by the owner, header only |
 | `f4526434988a942e` | clause removed; + the main model says in the question what the answer must hold | `answer-holds-it`: `notes-translate-en` |

@@ -7,11 +7,11 @@ Date: 2026-10-07. No code, mockup or config changed. Only `ai/kb/` changed, writ
 
 - **The command:** `/librarian deposit 26`, with step 1 changed as `description-step-5.md` asks.
   - The planner got the four logs (`implementation-log-step-{1,2,3,4}.md`), told they are one task's deposit, where the later log wins.
-  - It got the base, `5fd4a8b`: the parent of `b4cafe0 26-apple-1`. HEAD was `78f86a4`.
+  - It got the base, `ee0e269`: the parent of `3961b39 26-apple-1`. HEAD was `475e63b`.
   - It got nothing else.
-- **The planner's interleaving note.** `git diff 5fd4a8b` also carries two commits that are not task 26. The workers were told to ignore both:
-  - `012e3a4`, task 27's description;
-  - `0d027d1`, the support-address KB deposit.
+- **The planner's interleaving note.** `git diff ee0e269` also carries two commits that are not task 26. The workers were told to ignore both:
+  - `2c1d45a`, task 27's description;
+  - `ca6fd98`, the support-address KB deposit.
 - **Planner: `Mode: groups`.** Its report was saved verbatim to the session scratchpad (`librarian-plan-step-26.md`) before any worker ran.
 - **The planner's counts:**
   - 3 new;
@@ -118,5 +118,5 @@ Date: 2026-10-07. No code, mockup or config changed. Only `ai/kb/` changed, writ
 ## Owed
 
 - **`shoppingloop-is-the-visible-name-only`** holds one line R2 inferred and no log measured: an App ID that Xcode creates again would again be named "XC …". Keep or cut at the next touch.
-- **`expo-crypto-undefined-under-jest`** lacks `implementation-log-step-2.md` in `sources:`. That log covers the `digestStringAsync` mock (`b15d384` changed `jest.setup.ts`). T1 was not told which log, so it left it out.
+- **`expo-crypto-undefined-under-jest`** lacks `implementation-log-step-2.md` in `sources:`. That log covers the `digestStringAsync` mock (`1193228` changed `jest.setup.ts`). T1 was not told which log, so it left it out.
 - **No other entry is owed.** There is no deposit after this step.

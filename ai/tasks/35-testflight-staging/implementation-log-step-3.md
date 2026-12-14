@@ -1,6 +1,6 @@
 # Step 3 — implementation log: the `testflight` profile, its groups, the first TestFlight build
 
-Date: 2026-10-23. Spec: [description-step-3.md](description-step-3.md). Base: `a8c1056` (step 2).
+Date: 2026-10-23. Spec: [description-step-3.md](description-step-3.md). Base: `60eedbe` (step 2).
 
 User requests after the spec, verbatim, in order:
 

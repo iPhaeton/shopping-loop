@@ -1,6 +1,6 @@
 # Step 1 — implementation log: a note's handle never changes its text
 
-Done 2026-12-01, against local, on branch `feat/ai-chat-voice` after `0d748f9`; uncommitted when this log was written.
+Done 2026-12-01, against local, on branch `feat/ai-chat-voice` after `da46a55`; uncommitted when this log was written.
 Built as [description-step-1.md](description-step-1.md), with the deviations below. Issue 19 of
 `docs/chat-known-issues.md` records the bug, the fix and the measurement; the owner has not marked it fixed.
 
@@ -67,7 +67,7 @@ Prompt versions computed with `promptVersion(SYSTEM_PROMPT, toolSpecs(), QUARANT
 4. **The owner's first run (`…-180302.jsonl`) answered every request `503 BOOT_ERROR`**: 20 runs graded `error`, $0.
    Relaunched minutes later, clean. Cause not investigated.
 5. **Typecheck:** the KB recipe for chat's pure modules (`edge-functions-local-dev-loop`) reports
-   `tools/device/index.test.ts(68,24)` TS2339 `properties` on `JsonSchema`. Present on `0d748f9` too (checked on a
+   `tools/device/index.test.ts(68,24)` TS2339 `properties` on `JsonSchema`. Present on `da46a55` too (checked on a
    `git archive` copy, whose six other errors are its missing `src/`). Not this task's.
 
 ## Verification

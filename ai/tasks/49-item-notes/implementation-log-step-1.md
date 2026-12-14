@@ -1,6 +1,6 @@
 # Step 1 — implementation log: item notes, the database
 
-2026-11-27. Worktree `.claude/worktrees/49`, branch `worktree-49` (from `feat/ai-chat-voice` at 7ae34c4).
+2026-11-27. Worktree `.claude/worktrees/49`, branch `worktree-49` (from `feat/ai-chat-voice` at 8f76171).
 Not committed. Local only.
 
 ## What changed

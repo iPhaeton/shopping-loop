@@ -12,7 +12,7 @@ User requests (2026-11-11), verbatim, in order:
 (choose cards), `outcome()` (batch outcomes), cards naming an item's list. If
 [implementation-log-step-7c.md](../36-ai-chat/implementation-log-step-7c.md) does not record Part B done, stop and
 ask the owner. Code below is named by its statements, not line numbers (Part B moves them); the facts are as of
-`e2aac04`. Whatever Part B adds to `runTurn` moves by the same rules: its state into private fields, its code into
+`b836045`. Whatever Part B adds to `runTurn` moves by the same rules: its state into private fields, its code into
 the method holding the code around it.
 
 ## Where it stands

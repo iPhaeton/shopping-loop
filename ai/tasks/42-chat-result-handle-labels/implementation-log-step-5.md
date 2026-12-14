@@ -1,6 +1,6 @@
 # Task 42, step 5: implementation log
 
-Written 2026-11-18. Branch `feat/chat-issue-14`, on top of `9112fb4`; not committed at the time of writing. Prompt
+Written 2026-11-18. Branch `feat/chat-issue-14`, on top of `ef4c0a8`; not committed at the time of writing. Prompt
 unchanged (`c0bd80572187ef73`): only eval cases changed.
 
 ## What changed

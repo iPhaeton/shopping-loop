@@ -1,6 +1,6 @@
 # Step 2 — implementation log: pull to refresh on five screens
 
-2026-11-26, worktree `.claude/worktrees/48`, branch `worktree-48`, on top of step 1 (commit `445f037`).
+2026-11-26, worktree `.claude/worktrees/48`, branch `worktree-48`, on top of step 1 (commit `4b3eb39`).
 Not committed.
 
 ## Owner's decisions, in conversation

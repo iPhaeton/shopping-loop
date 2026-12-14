@@ -3,7 +3,7 @@
 **Status:** proposal, not an approved step. Kept at the owner's request on 2026-10-23, when task 35
 step 3 dropped the note.
 
-**Date:** 2026-10-23, written against commit `a8c1056` plus step 3's uncommitted `eas.json`.
+**Date:** 2026-10-23, written against commit `60eedbe` plus step 3's uncommitted `eas.json`.
 
 **What this is.** Task 35 step 3 meant to label every TestFlight build with a note: `STAGING: test
 database, test accounts only.` on `testflight` builds, `PRODUCTION: real users' database. Owner's

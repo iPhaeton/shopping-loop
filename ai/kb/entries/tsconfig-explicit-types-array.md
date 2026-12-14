@@ -4,7 +4,7 @@ title: tsconfig needs an explicit types array or jest globals go unresolved, and
 type: gotcha
 status: current
 tags: [typescript, testing, config, deno]
-sources: [ai/tasks/1/implementation-log-step-1.md, 6ef87a2, ai/tasks/26-apple-sign-in/implementation-log-step-3.md, 9421c3c]
+sources: [ai/tasks/1/implementation-log-step-1.md, 6ef87a2, ai/tasks/26-apple-sign-in/implementation-log-step-3.md, 2f1b1f2]
 last_verified: 2026-12-03
 verify: tr -d '[:space:]' < tsconfig.json | grep -qE '"types":\[[^]]*"jest"' && x="$(tr -d '[:space:]' < tsconfig.json | grep -oE '"exclude":\[[^]]*\]')" && for d in node_modules babel.config.js metro.config.js jest.config.js android ios supabase/functions; do echo "$x" | grep -q "\"$d\"" || exit 1; done
 related: [rntl-14-api-changes]
@@ -42,7 +42,7 @@ so reformatting either array across several lines does not trip it.
 `supabase/functions`, and Jest strips types. At task 53 step 1, 14 type errors (test contexts missing
 a new required `ToolContext.loaded`, a `.properties` read on the `JsonSchema` union) passed both. A
 scratch tsconfig found them: strict, `allowImportingTsExtensions`, `moduleResolution: bundler`,
-`types: ["jest"]`, include `supabase/functions/chat/**/*.ts`. At cc93c39 it reports 32 errors, all
+`types: ["jest"]`, include `supabase/functions/chat/**/*.ts`. At 0c700e4 it reports 32 errors, all
 baseline (Deno globals, `process` in `src/lib/supabaseTarget`, `npm:` imports, `unknown` catch
 variables in `adapters/anthropic.ts` and `openai-compatible.ts`), so tell a new one apart from those.
 

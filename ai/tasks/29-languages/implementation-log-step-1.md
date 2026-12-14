@@ -2,7 +2,7 @@
 
 Lingui 6.9.1 wired into Metro, Babel, Jest and the CLI; the plural polyfills; `pickLocale` (D2);
 `supportedLocales` in `app.json`; the dev-only pseudo-locale and deep-link switch; `SetNameScreen`
-converted. English unchanged: every existing suite passes unedited. Built on `55432c1`. Uncommitted.
+converted. English unchanged: every existing suite passes unedited. Built on `d384e34`. Uncommitted.
 
 **Not done: every simulator verification (3–6) and the `supportedLocales` tag search.** The agent's
 Xcode build drove the 8 GB Mac's load to ~160 and the Mac was restarted mid-build; the user then

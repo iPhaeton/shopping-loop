@@ -916,7 +916,7 @@ set). Each replaced its case's one run. Neither is chance:
     what a match is, and Haiku may carry that over to people. 1/3 against 8/10 is too few runs to
     tell.
 - **Between the old and new runs only `prompt.ts` changed** in `supabase/functions/`
-  (`git diff fcaa642 HEAD`). So the same cases on the old prompt would separate the prompt from
+  (`git diff 7746b91 HEAD`). So the same cases on the old prompt would separate the prompt from
   chance. Cost: Haiku 9 runs, about $0.005; Sonnet 3, about $0.03.
 - The counter misses Sonnet's "zmieniałam" and the split "żebym je odhaczyła" (a word between
   "żebym" and the verb).
@@ -924,7 +924,7 @@ set). Each replaced its case's one run. Neither is chance:
 **The check on the old prompt** (the agent, on the owner's go-ahead, request 15, 2026-10-29
 15:51–15:53Z).
 - **Steps:**
-  - `prompt.ts` was set to `fcaa642`'s and the runtime restarted. The keys stayed:
+  - `prompt.ts` was set to `7746b91`'s and the runtime restarted. The keys stayed:
     `CHAT_ANTHROPIC_API_KEY`, `CHAT_SCALEWAY_*`, no `CHAT_PROVIDER`.
   - Both runs went to `--out eval/old-prompt-check/`, so the day's reports hold one prompt.
   - Then `git checkout HEAD -- …/prompt.ts` and a second restart, with no source newer than the

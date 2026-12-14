@@ -1,6 +1,6 @@
 # Task 57, step 1: a deferred tool runs before it is loaded, and a field that takes null may be left out
 
-Requested by the owner on 2026-12-12, in conversation, on branch `feat/ai-chat-voice` after commit `d03ee4a`. The two
+Requested by the owner on 2026-12-12, in conversation, on branch `feat/ai-chat-voice` after commit `fc2451c`. The two
 changes are the owner's; "agent's detail" marks what the owner has not seen and may overrule at review. Paths are from
 `supabase/functions/chat/` unless they start with another top folder.
 

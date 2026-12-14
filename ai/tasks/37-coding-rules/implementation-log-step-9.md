@@ -1,7 +1,7 @@
 # Step 9 — implementation log: edge functions, and closing the task
 
-Date: 2026-11-06. Spec: [description-step-9.md](description-step-9.md). Branch `refactor/coding-rules`, on top of `04034fe`
-(the last commit of step 7). Commits `0c769b6` moves, `4a2a35d` types and constants, `535124f` named functions, and this log.
+Date: 2026-11-06. Spec: [description-step-9.md](description-step-9.md). Branch `refactor/coding-rules`, on top of `cce2d3d`
+(the last commit of step 7). Commits `95a6021` moves, `08a4d3d` types and constants, `0cee7d0` named functions, and this log.
 Nothing pushed, nothing deployed. **Step 8 was not done, and has no log.**
 
 User requests and answers, verbatim, in order:
@@ -28,7 +28,7 @@ User requests and answers, verbatim, in order:
 - **Allow-list:** 116 entries gone (55 `rule2-type`, 51 `rule5`, 10 `rule1-named`), 13 changed `baseline` for a real reason.
   284 listed become 168, 276 baseline become 147.
 
-`--report`, before (`04034fe`) and after (`535124f`):
+`--report`, before (`cce2d3d`) and after (`0cee7d0`):
 
 | rule | `src` | `supabase` before | `supabase` after | baseline before | baseline after |
 |---|---|---|---|---|---|
@@ -44,7 +44,7 @@ User requests and answers, verbatim, in order:
    2 and 5 hold under `supabase/functions`; Rule 1 does not yet hold in `src/state/*Context/index.tsx`. Task 37's sentence
    "every rule holding across its scope" is therefore not true yet.
 2. **The final allow-list went to the owner** in the closing message: all 21 reasoned entries.
-3. **The whole gate on a clean checkout of `535124f`:** see verification 13.
+3. **The whole gate on a clean checkout of `0cee7d0`:** see verification 13.
 4. This log.
 5. **The owner's to run:** `/librarian deposit 37`, and the staging deployment. The owner declined a simulator pass. `feat/ai-chat`
    no longer merges.
@@ -93,20 +93,20 @@ User requests and answers, verbatim, in order:
 
 ## Verification
 
-Baseline at `04034fe`, before any edit, and the same checks after each unit. Metro stopped during every Jest run.
+Baseline at `cce2d3d`, before any edit, and the same checks after each unit. Metro stopped during every Jest run.
 
 1. **Gate, after each unit:** `typecheck` and `--noUnusedLocals` clean; 76 suites, 1,761 tests; `i18n:check` passes and both diffs
    empty; `kb:audit` 0 errors (warnings 29, 27, 23); `kb:check` 0 errors; `rules:check` 0 to fix; web export builds. No `.po` changed.
 2. **Types under `supabase/functions`:** the hand-run `tsc` clean, and the npm-bound entry points through a throwaway tsconfig clean,
    with `openai`'s types copied from the edge runtime's Deno cache, as `node_modules` has none.
-3. **Import cycles:** 1 group at `04034fe`, 0 after, across 507 files, suites and `import type` counted. `cycles.cjs` now reads the edge tree.
+3. **Import cycles:** 1 group at `cce2d3d`, 0 after, across 507 files, suites and `import type` counted. `cycles.cjs` now reads the edge tree.
 4. **Request matrix:** 77 requests to all four functions, ids and times normalised, deterministic across two baseline runs, and
    byte-identical after every unit. It covers refusals before the stream, every read tool, each moved limit, device actions, writes,
    cards confirmed, cancelled and left, invitations, blocks, the quota and a session revoked mid-turn.
 5. **`node scripts/chat-eval.mjs`, the free self-test:** `SELF-TEST OK` after every unit, lines identical to the baseline but for
    timings: functional 47/47, harm 16/72, card 17/72. This also proves the runner's imports load under Node.
 6. **`promptVersion()`:** `00e75d4585694b1e` throughout. The JSON it hashes is byte-identical.
-7. **Moved code against `04034fe`:** 223 comments on both sides, 15 changed in path text only. Every other line differing is an added
+7. **Moved code against `cce2d3d`:** 223 comments on both sides, 15 changed in path text only. Every other line differing is an added
    `export`, a hoisted function or its call, or `PING`.
 8. **Suites:** only import, `jest.mock` and `requireActual` lines, relative depth, comment path text, and decision 6.
 9. **The check can fail,** each plant restored by SHA-256:
@@ -121,7 +121,7 @@ Baseline at `04034fe`, before any edit, and the same checks after each unit. Met
     and no stored token went through the function: `POST /functions/v1/delete-account` 204, `delete_account: 204` in the runtime log,
     every row gone, nothing sent to Apple. A plain account's direct call answers 400 `apple_not_linked`.
 12. **Rules:** no `types.ts` or `constants.ts` under `supabase/functions` imports an `index`. `--report` as above.
-13. **Clean clone of `535124f`, `node_modules` copied in:** `typecheck`, `--noUnusedLocals`, `i18n:check`, `rules:check`, web export,
+13. **Clean clone of `0cee7d0`, `node_modules` copied in:** `typecheck`, `--noUnusedLocals`, `i18n:check`, `rules:check`, web export,
     hand-run `tsc` and cycles pass, and no locale file changes. Jest on a cold cache: 13 failed in 10 suites, all 406 of those suites'
     tests passing alone. Warm: 1 failed (`ChatContext`), its 42 passing alone. Warm again: 76 suites, 1,761 passed.
     `kb:audit` had 2 errors, `postgrest-jwt-issued-at-future` and `supabase-local-stack`, reading gitignored `supabase/.temp/`, and
@@ -138,7 +138,7 @@ Baseline at `04034fe`, before any edit, and the same checks after each unit. Met
   `TIMEOUT_MS` moved unchanged, by verification 7.
 - **`deno` is not on PATH,** so no `deno check` ran. The local runtime's boot and `tsc` stand in for it.
 - **No deployment,** so the hosted bundler has not seen the new layout. The first staging deploy is the proof.
-- **An oversized chat request:** at `04034fe` and after, a body over 1 MB through local Kong waits about 150 s and answers 504, not the
+- **An oversized chat request:** at `cce2d3d` and after, a body over 1 MB through local Kong waits about 150 s and answers 504, not the
   function's 400, since the function answers before reading the body. Not this step's to change, and unknown on cloud.
 - **Nothing in task 37 has run on a phone:** every step's logs say so, and the owner declined a simulator pass. That leaves step 6's
   `RimGradient` inside `<Defs>` unverified on iOS, and `HillEdge` and `ThemedStatusBar` unseen in a browser.

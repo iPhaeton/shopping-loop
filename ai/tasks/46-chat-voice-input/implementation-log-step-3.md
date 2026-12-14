@@ -1,6 +1,6 @@
 # Step 3 — implementation log: voice in every language
 
-Spec: [description-step-3.md](description-step-3.md). Done 2026-11-24/25 on `feat/ai-chat-voice`, from `ba70b6d`.
+Spec: [description-step-3.md](description-step-3.md). Done 2026-11-24/25 on `feat/ai-chat-voice`, from `5ca9717`.
 Procedure: [translation-workflow](../../kb/entries/translation-workflow.md). Paid run by the owner, in their terminal.
 Verified by tests and checks, by `plutil -lint` of the prebuilt strings files, and on the iPhone 13 by the owner
 (Polish). Nothing committed.
@@ -15,8 +15,8 @@ User requests and answers, verbatim, in order:
 
 ## Part 1: step 2's messages, already translated
 
-Nothing to run. Task 36 step 9's paid run (`ba70b6d`, $1.57; [its log](../36-ai-chat/implementation-log-step-9.md)
-§ The run) came after step 2's `a7e51fe`. `translate.mjs` sends every empty `msgstr`, so it translated task 46's voice
+Nothing to run. Task 36 step 9's paid run (`5ca9717`, $1.57; [its log](../36-ai-chat/implementation-log-step-9.md)
+§ The run) came after step 2's `788cb4c`. `translate.mjs` sends every empty `msgstr`, so it translated task 46's voice
 messages with the chat's. Before this step: 0 empty `msgstr` in all 20 shipped catalogs (`pseudo` is always empty).
 
 ## Part 2: the iOS permission prompts

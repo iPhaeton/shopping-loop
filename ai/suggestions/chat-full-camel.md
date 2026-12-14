@@ -3,7 +3,7 @@
 **Status:** proposal, not an approved step. Adopting any part of it needs a new
 `ai/tasks/<n>/description-step-<n>.md` first.
 
-**Date:** 2026-12-14, written against commit `2e79f66` on `feat/ai-chat-voice`.
+**Date:** 2026-12-14, written against commit `fa34a86` on `feat/ai-chat-voice`.
 
 **Source:** the owner asked how hard it would be to implement CaMeL in full, rather than the
 reduced form of it that [backlog/chat-refactoring.md](../../backlog/chat-refactoring.md) describes and

@@ -4,7 +4,7 @@ title: Writing a Lingui message — never `t(plural())`, plural values as plain 
 type: convention
 status: current
 tags: [i18n, lingui, ui, copy]
-sources: [ai/tasks/37-coding-rules/implementation-log-step-6.md, ai/tasks/29-languages/implementation-log-step-1.md, ai/tasks/29-languages/implementation-log-step-2.md, ai/tasks/29-languages/implementation-log-step-4.md, ai/tasks/29-languages/implementation-log-step-5.md, 3a8145b, e80388c, 7a05a9d, d151e7f]
+sources: [ai/tasks/37-coding-rules/implementation-log-step-6.md, ai/tasks/29-languages/implementation-log-step-1.md, ai/tasks/29-languages/implementation-log-step-2.md, ai/tasks/29-languages/implementation-log-step-4.md, ai/tasks/29-languages/implementation-log-step-5.md, 2674b0a, 868b797, 4286ff7, d7d66a4]
 last_verified: 2026-11-24
 verify: ! grep -rq --exclude-dir=locales 't(plural' src App.tsx && ! grep -rqE --exclude-dir=locales "import \{[^}]*\bplural\b[^}]*\} from '@lingui/react/macro'" src App.tsx && ! grep -q 'defaultComponent=' App.tsx && grep -q 'useLingui();' src/state/ThemeContext/index.tsx && grep -q 'useLingui();' src/navigation/RootNavigator/index.tsx && grep -q 'useLingui();' src/components/SortButtons/SortButton/index.tsx && grep -q "context: 'short'" src/components/RolePicker/index.tsx
 related: [translation-workflow, server-messages-recognised-on-the-phone, queries-go-through-a11y-labels, languages-are-checked-on-web]

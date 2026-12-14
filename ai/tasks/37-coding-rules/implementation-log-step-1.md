@@ -1,8 +1,8 @@
 # Step 1 — implementation log: the rules and their checker
 
 Date: 2026-11-06. Spec: [description-step-1.md](description-step-1.md). Branch `refactor/coding-rules`,
-forked from `feat/ai-chat-dual` at `58934fc` (the owner's commit of the task files, one past the spec's
-baseline `301db77`; no code differs). Nothing committed. No file under `src/` or `supabase/` changed.
+forked from `feat/ai-chat-dual` at `b83fbf3` (the owner's commit of the task files, one past the spec's
+baseline `fa88e98`; no code differs). Nothing committed. No file under `src/` or `supabase/` changed.
 
 User requests and answers, verbatim, in order:
 
@@ -96,7 +96,7 @@ required: `AccountLocale` has none. `TABLE` and the like are excluded by needing
 - My plan's "about 1,000 entries" and "`rule3-styles` may be 42" were estimates; they came to 890 and 41.
   `layout` came to 51, not the 55 I expected, because four files in `src/components/` are `.ts` modules.
 - The working tree was clean at branch time: the owner had committed the task files and the
-  `jest-cold-cache-timeouts` fix as `58934fc` moments before.
+  `jest-cold-cache-timeouts` fix as `b83fbf3` moments before.
 
 ## Verification
 

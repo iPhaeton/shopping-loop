@@ -1,6 +1,6 @@
 # Task 43, step 3: implementation log
 
-Written 2026-12-07. Branch `feat/ai-chat-voice`, on top of `f4c5655`; not committed at the time of writing.
+Written 2026-12-07. Branch `feat/ai-chat-voice`, on top of `4b6b523`; not committed at the time of writing.
 Prompt `4a0806b9e55fc0a5` → `6498730fe3c0b60b`. The old version is the `record.prompt` of
 `evals/chat/runs/eval-anthropic-claude-haiku-5-5-low-2026-12-07-105930.jsonl`. The new one was computed with
 `promptVersion()` over `SYSTEM_PROMPT`, `everyToolSpec()` and `QUARANTINED_PROMPT`, loaded through `jiti`.

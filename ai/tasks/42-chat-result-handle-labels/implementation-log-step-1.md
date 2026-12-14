@@ -1,6 +1,6 @@
 # Task 42, step 1: implementation log
 
-Written 2026-11-18. Code on branch `feat/chat-issue-14`, on top of `6146363`; not committed at the time of writing.
+Written 2026-11-18. Code on branch `feat/chat-issue-14`, on top of `bef8854`; not committed at the time of writing.
 Prompt `934adde8fa4718a3` → `4c3a3e48c41fb497` (chat version `801a610f2b3a031f` in the passing fake self-test).
 
 ## What changed
@@ -87,7 +87,7 @@ typecheck after was clean.
 
 
 - **The paid comparison** (task description, *Measuring*): the whole main set (67 of 83 cases call
-  these tools), side A on `6146363`, side B on this code, same day, `--repeat 20`. Each launch waits
+  these tools), side A on `bef8854`, side B on this code, same day, `--repeat 20`. Each launch waits
   for the owner's go-ahead.
 - `site/free`: nothing to change; what the chat reads and stores is unchanged.
 

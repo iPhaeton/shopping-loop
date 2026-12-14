@@ -7,7 +7,7 @@ Each provider's body moves into a hook in its folder, leaving a thin wrapper. Th
 as step 7, but on the code where timing is the behaviour, so it comes last and gets its own step
 (D9). Smallest first, one commit each.
 
-| order | provider | to | lines at `301db77` | named nested | `useCallback` | `useRef` | effects |
+| order | provider | to | lines at `fa88e98` | named nested | `useCallback` | `useRef` | effects |
 |---|---|---|---|---|---|---|---|
 | 1 | `SortProvider` | `useSortValue` | 93 | 0 | 1 | 2 | 1 |
 | 2 | `NotificationsProvider` | `useNotificationsValue` | 104 | 2 | 1 | 3 | 3 |

@@ -2,7 +2,7 @@
 
 Every string the app shows or speaks now goes through Lingui. English is unchanged: the 1052 existing
 tests pass, and the only suite edits are reference changes (`LISTS_FULL` → `listsFull()`). Built on
-`3a8145b`. Uncommitted.
+`2674b0a`. Uncommitted.
 
 **No simulator, at the user's request** ("Do not test on simulator"). Every screenshot is from web in
 Chromium (Playwright, 390×844) against the local stack. A dev-only web language switch was added for
@@ -272,7 +272,7 @@ A component whose child is typed `string` (`BarSentence`) takes `t(...)`, not `<
    - the `To Do First` sort face;
    - the small invite role picker;
    - `Yes, delete my account`.
-7. **English unchanged on web.** `en-before-*` (on `3a8145b`, before any edit) and `en-after-*` of
+7. **English unchanged on web.** `en-before-*` (on `2674b0a`, before any edit) and `en-after-*` of
    Lists, List detail (Groceries) and Notifications, as maya3, with maya3's unread state restored in
    between. Pixel diff:
    - **Lists:** 0 px.

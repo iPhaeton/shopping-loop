@@ -5,7 +5,7 @@ type: environment
 status: current
 indexed: false
 tags: [environment, shell, node, nvm, psql, cocoapods, homebrew]
-sources: [ai/tasks/47-invite-by-email/implementation-log-step-1.md, ai/tasks/48-item-nudge-and-pull-to-refresh/implementation-log-step-1.md, 445f037]
+sources: [ai/tasks/47-invite-by-email/implementation-log-step-1.md, ai/tasks/48-item-nudge-and-pull-to-refresh/implementation-log-step-1.md, 4b3eb39]
 last_verified: 2026-11-29
 verify: test -s ~/.nvm/nvm.sh && test -x ~/.nvm/versions/node/v24.11.0/bin/node && test -x ~/.nvm/versions/node/v24.11.0/bin/npm && test -x /opt/homebrew/bin/psql && /opt/homebrew/bin/psql --version | grep -q ' 14\.' && test -x /opt/homebrew/bin/pod && test -x /usr/local/bin/docker
 related: [native-build-toolchain, supabase-local-stack, playwright-mcp-saves-under-the-main-checkout]

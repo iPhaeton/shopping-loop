@@ -4,7 +4,7 @@ title: Two concurrent updateUser calls lose a user_metadata key — GoTrue merge
 type: gotcha
 status: current
 tags: [auth, supabase, apple, i18n, concurrency]
-sources: [ai/tasks/29-languages/implementation-log-step-6.md, 1b1ded3, src/lib/userMetadata.ts, src/lib/appleSignIn/index.ts]
+sources: [ai/tasks/29-languages/implementation-log-step-6.md, 79e15a6, src/lib/userMetadata.ts, src/lib/appleSignIn/index.ts]
 last_verified: 2026-11-06
 verify: grep -q 'queue.then(() => supabase.auth.updateUser({ data }))' src/lib/userMetadata.ts && test -z "$(grep -rl 'updateUser(' src | grep -v '\.test\.' | grep -vx 'src/lib/userMetadata.ts')" && grep -q 'saveUserMetadata({ full_name: name })' src/lib/appleSignIn/index.ts
 related: [email-language-is-the-saved-account-locale]

@@ -4,7 +4,7 @@ title: Jest's RefreshControl mock renders a bare RCTRefreshControl, so a pull is
 type: gotcha
 status: current
 tags: [testing, rntl, jest, pull-to-refresh]
-sources: [ai/tasks/48-item-nudge-and-pull-to-refresh/implementation-log-step-2.md, c0f2c87]
+sources: [ai/tasks/48-item-nudge-and-pull-to-refresh/implementation-log-step-2.md, bb2f99d]
 last_verified: 2026-11-29
 verify: grep -q 'return <RCTRefreshControl />;' node_modules/@react-native/jest-preset/jest/mocks/RefreshControl.js && for f in ListsScreen ListDetailScreen NotificationsScreen SharingScreen BlockedPeopleScreen; do grep -q "'RCTRefreshControl'" src/screens/$f/index.test.tsx || exit 1; done
 related: [rntl-14-api-changes, queries-go-through-a11y-labels]

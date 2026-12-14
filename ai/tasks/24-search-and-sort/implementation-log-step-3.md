@@ -1,6 +1,6 @@
 # Step 3 — implementation log: search and sort the live rows, on the device
 
-2026-10-03. Scope: `description-step-3.md`. Steps 1 and 2 landed first (`3ccf224`, `0d11495`).
+2026-10-03. Scope: `description-step-3.md`. Steps 1 and 2 landed first (`3ccf224`, `57cf70c`).
 
 ## Outcome
 

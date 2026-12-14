@@ -4,7 +4,7 @@ title: The sign-in code email's language is the account's saved user_metadata.lo
 type: decision
 status: current
 tags: [i18n, auth, email, otp, supabase]
-sources: [ai/tasks/29-languages/implementation-log-step-6.md, 1b1ded3, src/state/SessionContext/index.tsx, src/state/useAccountLocale.ts, App.tsx, src/components/AccountLocale/index.tsx]
+sources: [ai/tasks/29-languages/implementation-log-step-6.md, 79e15a6, src/state/SessionContext/index.tsx, src/state/useAccountLocale.ts, App.tsx, src/components/AccountLocale/index.tsx]
 last_verified: 2026-11-06
 verify: grep -q '^  useAccountLocale();' src/components/AccountLocale/index.tsx && grep -q '<AccountLocale />' App.tsx && ! grep -qE '^import .*useAccountLocale|^ *useAccountLocale\(\)' src/state/SessionContext/index.tsx && grep -q 'isAppLocale(locale) && { data: { locale } }' src/state/SessionContext/index.tsx && grep -q 'isAppLocale(active)' src/state/useAccountLocale.ts && grep -q 'saveUserMetadata({ locale: active })' src/state/useAccountLocale.ts
 related: [user-metadata-writes-are-serialized, otp-email-templates-carry-the-code]

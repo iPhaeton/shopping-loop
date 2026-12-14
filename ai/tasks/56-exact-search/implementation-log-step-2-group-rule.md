@@ -1,6 +1,6 @@
 # Step 2 — implementation log: a group the user names gets no choose card
 
-2026-12-11, local, branch `feat/ai-chat-voice`, after `a5aa9e9`. Not committed: the owner commits. Nothing on staging.
+2026-12-11, local, branch `feat/ai-chat-voice`, after `d84b197`. Not committed: the owner commits. Nothing on staging.
 
 - **Asked for by the owner** ("Yes, fix the rule"), after step 2's paid run (`-2026-12-11-145827`, 200 runs, $0.24, report
   `evals/chat/eval-anthropic-claude-haiku-5-5-low-2026-12-11-f2e67687b2388e5a.md`).

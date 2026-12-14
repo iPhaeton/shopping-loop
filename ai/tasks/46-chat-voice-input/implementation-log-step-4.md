@@ -1,10 +1,10 @@
 # Step 4 — implementation log: what the public pages say about voice
 
-Spec: [description-step-4.md](description-step-4.md). Done 2026-11-25 on `feat/ai-chat-voice`, from `136704c`. Draft
+Spec: [description-step-4.md](description-step-4.md). Done 2026-11-25 on `feat/ai-chat-voice`, from `4ac53d2`. Draft
 legal text in three `site/free` pages. No app code, no paid run, nothing uploaded to Cloudflare Pages, nothing
 committed. **The owner reviews the wording and decides what is published, and when.**
 
-Needs, both met: step 2 (voice built) and task 36 step 8 (`948673a`, the assistant on the pages).
+Needs, both met: step 2 (voice built) and task 36 step 8 (`62b2463`, the assistant on the pages).
 
 User requests and answers, verbatim, in order:
 

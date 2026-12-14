@@ -13,7 +13,7 @@ verbatim. Every table below is generated from it. The local run, for comparison:
     1,000 with one write per 10 s (busy);
   - joins 20/s; setup concurrency 10; sign-ins paced at 5/s (`--sign-in-rate`).
   - Exit 0.
-- Script: `scripts/load-test.mjs` as of `5bcbc48` (`--sign-in-rate`), plus the then-uncommitted
+- Script: `scripts/load-test.mjs` as of `fbe5873` (`--sign-in-rate`), plus the then-uncommitted
   `setupCall` and pacing-sleep fix described in
   [implementation-log-step-1.md](implementation-log-step-1.md).
 - Project:

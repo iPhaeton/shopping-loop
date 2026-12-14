@@ -43,7 +43,7 @@ grader, the store and the chat function are unchanged.
 
 - **Type check:** `Object.entries` of a side's records gave `unknown`, and `find` results possibly `undefined`; cast in
   the test.
-- **The real store already holds both baselines** (functional and, committed meanwhile as `93fb8e4`, hostile), on one
+- **The real store already holds both baselines** (functional and, committed meanwhile as `92b5aa2`, hostile), on one
   version, so no real comparison is possible yet; the end-to-end check used a copy under a made-up version.
 
 ## Verification

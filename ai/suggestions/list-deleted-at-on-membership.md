@@ -5,7 +5,7 @@
 [scope-boundaries](../kb/entries/scope-boundaries.md) is unaffected. Several KB entries' `verify:`
 lines pin the current query strings and would need the librarian afterwards (see the last section).
 
-**Date:** 2026-10-04, written against commit `9e9e397`.
+**Date:** 2026-10-04, written against commit `c7d2804`.
 
 **Sourced from** a 2026-10-04 conversation that walked through how `fetchLists` reads both streams.
 All numbers are from the task-24 step-2 measurements

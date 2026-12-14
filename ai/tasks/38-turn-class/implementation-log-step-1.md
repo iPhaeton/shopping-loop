@@ -1,9 +1,9 @@
 # Step 1 — implementation log: the chat turn as a `Turn` class
 
 Spec: [description-step-1.md](description-step-1.md). Done 2026-11-26 in the worktree `.claude/worktrees/38`, branch
-`worktree-38` from `5beed58` (`feat/ai-chat-voice`). Nothing committed, no paid run, no deployment.
+`worktree-38` from `32bc988` (`feat/ai-chat-voice`). Nothing committed, no paid run, no deployment.
 
-Precondition met: task 36 step 7c Part B is committed (`11da447`, its log's § Part B).
+Precondition met: task 36 step 7c Part B is committed (`2fa1c3f`, its log's § Part B).
 
 User requests and answers, verbatim, in order:
 
@@ -36,8 +36,8 @@ there). Also untouched is the owner's [backlog/chat-refactoring.md](../../../bac
 
 ## Decisions where the spec left room
 
-1. **The code had moved since `e2aac04`.** `loop/index.ts` gained `firstTextMs` (`2be865e`, task 36 step 10) and
-   verbose logging (`b388a89`); the spec's `text` helper no longer exists. `firstTextMs` became a private field
+1. **The code had moved since `b836045`.** `loop/index.ts` gained `firstTextMs` (`9e3113d`, task 36 step 10) and
+   verbose logging (`d0b27f3`); the spec's `text` helper no longer exists. `firstTextMs` became a private field
    keeping its comment. `streamText` sets it (`??=`) and `turnLine` reads it.
 2. **`CallAnswer`** is named in `adapters/types.ts`, as the spec allows: `recordCall(answer)` needs a parameter type,
    and Rule 2 keeps types in `types.ts`.

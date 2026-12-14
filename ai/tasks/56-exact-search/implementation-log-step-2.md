@@ -1,6 +1,6 @@
 # Step 2 — implementation log: every write on a marked row waits for a card
 
-2026-12-11, local, branch `feat/ai-chat-voice`, after `a5aa9e9`. Nothing committed: the owner commits. Nothing on staging.
+2026-12-11, local, branch `feat/ai-chat-voice`, after `d84b197`. Nothing committed: the owner commits. Nothing on staging.
 
 - **Description:** [description-step-2.md](description-step-2.md). Planned in plan mode, and the owner approved the plan.
 - **Prompt:** `fca9135dc786124e` became `a7fad94d5e25fc94`. Open conversations end with `conversation_outdated`.

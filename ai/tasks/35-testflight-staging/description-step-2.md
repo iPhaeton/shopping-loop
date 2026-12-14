@@ -3,7 +3,7 @@
 User requests: as in [description-step-1.md](description-step-1.md); this step answers no. 4, "A
 visible marker in TestFlight builds is needed". The owner accepted the suggestion's design ("That is
 a good solution"). Source: `ai/suggestions/testflight-staging.md` § "The staging marker (D4)" at
-`c4a4576`. Prepared 2026-10-22, **not started**.
+`ad7541c`. Prepared 2026-10-22, **not started**.
 
 **Depends on step 1:** `PRODUCTION_URL` needs `<PROD>`, the ref recorded in step 1's log.
 

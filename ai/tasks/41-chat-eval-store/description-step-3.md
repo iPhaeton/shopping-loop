@@ -43,7 +43,7 @@ runtime; check the hash on disk with the command; run with `--label`; `git resto
 `git restore`, not the suggestion's `git checkout <commit> --`: restore's default no-overlay mode removes the files
 added since, and leaves the index alone; checkout keeps them, so the hash would never match. `_shared` because the hash
 covers it. Also: what stays current (cases, grader, test rows, config, database); the migrations caveat; the
-`repeatedHandle` caveat before `e515bfc`; one case file at a time; run the older side first, since the report shows the
+`repeatedHandle` caveat before `d081fb4`; one case file at a time; run the older side first, since the report shows the
 newest version only, and copy the day's report aside after it until a comparison report (item 7) exists.
 
 The intro's functional count goes to 48.
@@ -63,5 +63,5 @@ Items 6 and 7; any paid run, item 8's "before" included; committing unless asked
 Unit tests (`codeHashOf` equals `codeHash`; `history.test.ts` on a temporary git repo: two commits each found by its
 hash, a commit before the folders skipped, an uncommitted edit finds nothing, a `.test.ts`/`.md` change doesn't split
 commits); `npm test`, `npm run typecheck`, `npm run rules:check`, `npm run kb:check`; the command on the real
-repository (no argument gives `f329efb2c05c7c2f` and HEAD; `e515bfc`'s hash finds `e515bfc`); the documented steps in a
+repository (no argument gives `f329efb2c05c7c2f` and HEAD; `d081fb4`'s hash finds `d081fb4`); the documented steps in a
 scratchpad clone; the free self-test of the main set (functional 48/48).

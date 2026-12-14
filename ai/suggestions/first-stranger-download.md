@@ -2,7 +2,7 @@
 
 **Status:** proposal, not an approved step. Kept at the owner's request on 2026-11-14.
 
-**Date:** 2026-11-14, written against commit `6b53597` on `main`. The store has 1.0.1, live since
+**Date:** 2026-11-14, written against commit `281a43e` on `main`. The store has 1.0.1, live since
 2026-11-10.
 
 **Goal.** As of 2026-11-14, only people the owner told about the app personally have downloaded

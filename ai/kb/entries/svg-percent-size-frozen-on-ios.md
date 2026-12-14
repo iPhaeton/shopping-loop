@@ -4,7 +4,7 @@ title: On iOS, a react-native-svg drawing sized "100%" keeps its first-layout si
 type: gotcha
 status: current
 tags: [ui, svg, ios, layout, react-native-svg]
-sources: [ai/tasks/20-ux/implementation-log-step-4.md, ai/tasks/20-ux/implementation-log-step-5.md, ai/tasks/20-ux/implementation-log-step-6.md, src/components/SkyFill/index.tsx, a7416fd]
+sources: [ai/tasks/20-ux/implementation-log-step-4.md, ai/tasks/20-ux/implementation-log-step-5.md, ai/tasks/20-ux/implementation-log-step-6.md, src/components/SkyFill/index.tsx, 9d636b3]
 last_verified: 2026-11-06
 verify: grep -q 'onLayout=' src/components/SkyFill/index.tsx && grep -q '<Svg width={size.width} height={size.height}' src/components/SkyFill/index.tsx && ! grep -rqE '^ +height="100%"|<Svg[^>]*height="100%"' src --include='*.tsx'
 related: [absolute-decoration-needs-pointer-events-on-its-wrapper, phone-is-the-product]
@@ -32,7 +32,7 @@ jump every time the region grew, for example when a sync banner appeared.
 **When percent is still fine:** for a width that never changes after mount, beside a numeric
 height. `Sky`'s own drawing, `Band`'s wave and `Horizon`'s hill are `width="100%"` with a fixed
 height and a `viewBox`; the app is portrait-only, so a row's or a screen's width does not move. No
-drawing is sized by a percent **height** any more — `Ground`, the last, went in `a7416fd` — and
+drawing is sized by a percent **height** any more — `Ground`, the last, went in `9d636b3` — and
 task 20 step 5's full-screen art (`Landscape`, `ScreenSky`, `HorizonFooter`) takes numbers from
 `useWindowDimensions`. The `verify:` keeps a percent height out of `src/`.
 

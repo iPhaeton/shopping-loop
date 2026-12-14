@@ -249,7 +249,7 @@ below).
 - max-rows-is-a-silent-ceiling;
 - supabase-local-stack.
 
-The only commit on those paths since 2026-10-26 is `e9dbe7f`: step 1's work, committed 2026-10-28
+The only commit on those paths since 2026-10-26 is `a8bfa95`: step 1's work, committed 2026-10-28
 after those entries were verified on 2026-10-27. This step touched none of them except the code
 behind the chat entry. They went to `kb-writer` to re-check (below).
 

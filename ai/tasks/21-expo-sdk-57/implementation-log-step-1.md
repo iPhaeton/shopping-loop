@@ -279,11 +279,11 @@ were being synced. This is the likely cause of the slow Maestro driver and the l
    both platforms. The rim is `Band.tsx`'s `bandRim` gradient, `stopColor={colors.bandRim}` with
    `stopOpacity={0.2}` → `0`, plus the same gradient in `Horizon.tsx`.
 
-   **The user made the rim fainter by hand during step 3 and committed it in `d58a9cf`
+   **The user made the rim fainter by hand during step 3 and committed it in `cc7e5a0`
    ("20-ux-3"), the same commit that added the step-3 screenshots.** The screenshots were taken
    before that edit. The step-3 log still describes rows "visibly separated by its rim despite
-   sharing one color". Once `b66e076` made the band colours bounce, adjacent rows never share a
-   colour, so a strong rim is no longer needed. No commit since `d58a9cf` changed any rim value
+   sharing one color". Once `74d6c50` made the band colours bounce, adjacent rows never share a
+   colour, so a strong rim is no longer needed. No commit since `cc7e5a0` changed any rim value
    (`git log -G'bandRim|stopOpacity'`). So SDK 57 renders exactly what is committed.
 
    First drafted here as an SDK 57 regression, from comparing only against those screenshots.
@@ -358,7 +358,7 @@ were being synced. This is the likely cause of the slow Maestro driver and the l
   exception: Android's unknown-zone error is now a plain `RangeError`, not
   `JSRangeErrorException` (see "Hermes V1, re-measured").
 - **Band rims are faint by design.** The user made them fainter in step 3 and committed that in
-  `d58a9cf`. That commit's `ai/tasks/20-ux/screenshots/step-3/lists-*` shots still show the
+  `cc7e5a0`. That commit's `ai/tasks/20-ux/screenshots/step-3/lists-*` shots still show the
   older, brighter rim, so comparing against them makes the current rim look like a rendering
   regression. This session made exactly that mistake (open question 1). Anyone checking Lists
   visually should know the step-3 Lists screenshots are stale for the rim.

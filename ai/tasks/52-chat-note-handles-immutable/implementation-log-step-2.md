@@ -1,6 +1,6 @@
 # Step 2 — implementation log: follow-ups to step 1's measurement
 
-Done 2026-12-01, against local, on branch `feat/ai-chat-voice` after `dfed13d`; uncommitted (the owner had staged it)
+Done 2026-12-01, against local, on branch `feat/ai-chat-voice` after `c8db2ba`; uncommitted (the owner had staged it)
 when this log was written. Built as [description-step-2.md](description-step-2.md), which was written after the build.
 
 | version | prompt | code | runs |

@@ -1,7 +1,7 @@
 # Step 6 — implementation log: Rule 1, helpers and render blocks
 
 Date: 2026-11-06. Spec: [description-step-6.md](description-step-6.md). Branch `refactor/coding-rules`, on
-top of `5434497` (the owner's commit of step 5). Nothing committed.
+top of `8da2691` (the owner's commit of step 5). Nothing committed.
 
 User requests and answers, verbatim, in order:
 

@@ -2,7 +2,7 @@
 
 **Status:** proposal, not an approved step. Written at the owner's request on 2026-11-22.
 
-**Date:** 2026-11-22, written against commit `85dd49e` on `main`.
+**Date:** 2026-11-22, written against commit `f6a29c4` on `main`.
 
 **Goal.** An owner wants someone on a list who is not in the app yet, and knows their email
 address.

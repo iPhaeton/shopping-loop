@@ -3,7 +3,7 @@
 Every server message that can reach a screen is now recognised on the phone and shown from the
 catalog. This covers database `raise`s, GoTrue errors and Edge Function answers. Text the app does not
 recognise shows as it arrives (D11). English is byte for byte (D5): no existing suite was edited, and
-1,097 tests pass. No migration, and no Edge Function change. Built on `e80388c`. Uncommitted.
+1,097 tests pass. No migration, and no Edge Function change. Built on `868b797`. Uncommitted.
 
 **No simulator, at the user's request** ("No testing on simulator"). The browser checks ran on web in
 Chromium (Playwright, 390×844) against the local stack, through step 2's `__setDevLocale` switch.

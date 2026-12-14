@@ -29,8 +29,8 @@ one step's log.
    says, and not this file):
    - "Plan the deposit for task 29, steps 1–6. Follow your charter and `ai/kb/CHARTER.md`."
    - The six log paths, `ai/tasks/29-languages/implementation-log-step-1.md` through `-step-6.md`.
-   - The diff base, `55432c1` ("i18n tasks"). It is the last commit before step 1's work, so
-     `git diff --stat 55432c1` covers the whole task, committed or not.
+   - The diff base, `d384e34` ("i18n tasks"). It is the last commit before step 1's work, so
+     `git diff --stat d384e34` covers the whole task, committed or not.
    - "Where two logs disagree, the later step's log is current, because later steps rework earlier ones.
      For example, step 1's log says every non-English catalog compiles to English, and step 4 fills
      them."

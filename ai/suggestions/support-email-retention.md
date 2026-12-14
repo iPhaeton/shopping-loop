@@ -5,7 +5,7 @@ their own Google account, the way support mail itself was set up
 ([support-address-and-mail-domains](../kb/entries/support-address-and-mail-domains.md)). Once it
 runs, hand the librarian the facts under "After setup" so that entry records it.
 
-**Date:** 2026-10-18, written against commit `317eb86`.
+**Date:** 2026-10-18, written against commit `f7bc83d`.
 
 ## The promise
 

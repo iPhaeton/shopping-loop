@@ -4,7 +4,7 @@ title: After an Apple revoke the device keeps showing its returning-user sheet, 
 type: gotcha
 status: current
 tags: [auth, apple, ios, gotrue, simulator, deletion]
-sources: [ai/tasks/26-apple-sign-in/implementation-log-step-2.md, ai/tasks/26-apple-sign-in/implementation-log-step-3.md, ai/tasks/26-apple-sign-in/implementation-log-step-4.md, b15d384, 9421c3c, 42cd547, ai/tasks/29-languages/implementation-log-step-2.md, ai/tasks/29-languages/implementation-log-step-3.md, e80388c, 2c0d4df]
+sources: [ai/tasks/26-apple-sign-in/implementation-log-step-2.md, ai/tasks/26-apple-sign-in/implementation-log-step-3.md, ai/tasks/26-apple-sign-in/implementation-log-step-4.md, 1193228, 2f1b1f2, 0eada7c, ai/tasks/29-languages/implementation-log-step-2.md, ai/tasks/29-languages/implementation-log-step-3.md, 868b797, 12b9c0d]
 last_verified: 2026-11-06
 verify: grep -q '^email_optional = false' supabase/config.toml && grep -q 'status === 500 && !carriesEmail(identityToken)' src/lib/appleSignIn/index.ts && grep -q "invoke('reset-apple-sign-in'" src/lib/appleSignIn/index.ts && test "$(grep -c 'signInAsync(' src/lib/appleSignIn/index.ts)" = 1 && grep -q 'const minutes = 5;' src/lib/appleSignIn/index.ts && grep -qF "other: 'Sign in with Apple needs a few minutes to reset. Try again in # minutes.'" src/lib/appleSignIn/index.ts && grep -qx 'msgid "{minutes, plural, other {Sign in with Apple needs a few minutes to reset. Try again in # minutes.}}"' src/locales/en/messages.po && grep -A1 '^\[functions.reset-apple-sign-in\]' supabase/config.toml | grep -q '^verify_jwt = false'
 related: [apple-refresh-token-revoked-before-account-deletion, edge-functions-local-dev-loop]

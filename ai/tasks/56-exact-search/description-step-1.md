@@ -1,6 +1,6 @@
 # Task 56, step 1: the search tools find exact matches first and mark loose ones
 
-Requested by the owner on 2026-12-11, in conversation, on branch `feat/ai-chat-voice` after commit `a3f7c56`, chat prompt
+Requested by the owner on 2026-12-11, in conversation, on branch `feat/ai-chat-voice` after commit `664aba7`, chat prompt
 `10c9e7e96eb59e1d`. The design was agreed there. Where the text says "agent's detail", the owner has not seen it and may
 overrule it at review. Step 2 ([description-step-2.md](description-step-2.md)) makes every write on a marked row wait for
 a card.

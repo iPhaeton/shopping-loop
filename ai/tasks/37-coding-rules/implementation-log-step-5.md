@@ -1,7 +1,7 @@
 # Step 5 — implementation log: Rules 3 and 4, hooks and components
 
 Date: 2026-11-06. Spec: [description-step-5.md](description-step-5.md). Branch `refactor/coding-rules`, on
-top of `b45cc33` (the owner's commit of step 4). Nothing committed.
+top of `4ba5ed3` (the owner's commit of step 4). Nothing committed.
 
 User requests and answers, verbatim, in order:
 

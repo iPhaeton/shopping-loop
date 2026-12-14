@@ -1,6 +1,6 @@
 # Task 53, step 1: deferred tools, loaded by name with `find_tools` and called through `call_tool`
 
-Requested 2026-12-02 in conversation, on branch `feat/ai-chat-voice` after commit `aa61845` (task 52), prompt
+Requested 2026-12-02 in conversation, on branch `feat/ai-chat-voice` after commit `2b9e28e` (task 52), prompt
 `8ad45c2a7add8b8c` (`await promptVersion(SYSTEM_PROMPT, toolSpecs(), QUARANTINED_PROMPT)` under
 `node --experimental-transform-types`). The owner first proposed a router call that picks the system prompt and the
 tools before each turn; the conversation turned that into this design. Step 2 measures it on paid runs.

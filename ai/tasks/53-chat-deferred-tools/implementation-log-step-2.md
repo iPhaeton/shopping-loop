@@ -3,9 +3,9 @@
 Runs 2026-12-03, log 2026-12-04, local stack, branch `feat/ai-chat-voice`. Claude Haiku 5.5 at `low`, the main and
 the quarantined model both. Commits:
 
-- `16196b9`: step 1;
-- `a01cab4`: the first run's results;
-- `020b07f`: the two fixes below;
+- `a8dde5e`: step 1;
+- `d99ea15`: the first run's results;
+- `16a4ab6`: the two fixes below;
 - `30710d2`: the 20-run pass, its reports and both comparison reports.
 
 Nothing is left uncommitted.
@@ -15,7 +15,7 @@ Nothing is left uncommitted.
 - **No before/after pair at `--repeat 3`.** The owner: 3 runs a case can't compare two chats. `compare.mjs` agrees:
   0 of 3 against 3 of 3 gives p = 0.1, so nothing could be flagged.
 - **The new chat only, starting with one run per case "to see the change works".** The old chat (code
-  `8f4a71f3d8155392`, commits `aa61845`–`cc93c39`) runs later only if the owner asks. It has not been run.
+  `8f4a71f3d8155392`, commits `2b9e28e`–`0c700e4`) runs later only if the owner asks. It has not been run.
 - **Why a fair comparison needs the old chat run again**, for whoever picks this up:
   - On that version only 13 cases (3 notes, 10 dictation) have current runs, 20 each, from 2026-12-01/02.
   - The last full set is `before-note-tools`, run 2026-11-27 on code `be0dcef75db9a265`. It predates task 49 step 4's

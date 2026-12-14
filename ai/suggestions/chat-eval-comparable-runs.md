@@ -251,7 +251,7 @@ comparison, check whether `supabase/migrations` changed since the older commit
 that produce that output the same way.
 
 - The repeated-name check (`repeatedHandle` in `grade.mjs`) reads the handle map. Before the rename
-  fix of 2026-11-13 (commit `e515bfc`), a renamed row's former name had no handle of its own.
+  fix of 2026-11-13 (commit `d081fb4`), a renamed row's former name had no handle of its own.
 - So on a "before" older than that, the check can only flag a name repeated within three words, and
   finds fewer.
 

@@ -11,7 +11,7 @@ User requests, verbatim, in order:
    so that it is seen in testflight?"
 6. "Prepare the tasks"
 
-Source: `ai/suggestions/testflight-staging.md` at `c4a4576`. Reasons, alternatives and risks live
+Source: `ai/suggestions/testflight-staging.md` at `ad7541c`. Reasons, alternatives and risks live
 there; this description is the spec. Prepared 2026-10-22, **not started**: the step begins on the
 owner's go-ahead, after P1.
 

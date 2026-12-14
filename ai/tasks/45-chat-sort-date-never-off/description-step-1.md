@@ -1,6 +1,6 @@
 # Task 45, step 1: `set_sort`'s `date` is never off (issue 16)
 
-Requested 2026-11-19 in conversation, on branch `feat/chat-issue-14` after commit `8295de3` (task 44, prompt
+Requested 2026-11-19 in conversation, on branch `feat/chat-issue-14` after commit `c550772` (task 44, prompt
 `892cb68a5c69b11d`): "Suggest a fix for issue 16", then "Yes" to the suggestion below.
 
 ## Why

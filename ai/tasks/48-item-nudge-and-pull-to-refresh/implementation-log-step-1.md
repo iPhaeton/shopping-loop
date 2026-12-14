@@ -1,6 +1,6 @@
 # Step 1 — implementation log: the change message names the item
 
-2026-11-26. Worktree `.claude/worktrees/48`, branch `worktree-48` (from `feat/ai-chat-voice` at 579221a).
+2026-11-26. Worktree `.claude/worktrees/48`, branch `worktree-48` (from `feat/ai-chat-voice` at 3a19f49).
 Not committed.
 
 ## What changed

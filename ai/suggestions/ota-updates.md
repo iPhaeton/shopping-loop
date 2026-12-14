@@ -3,7 +3,7 @@
 **Status:** proposal, not an approved step. Kept at the owner's request on 2026-11-14.
 Became task 50 on 2026-11-29; `ai/tasks/50-ota-updates/` supersedes this where they differ.
 
-**Date:** 2026-11-14, written against commit `3178f39` on `main`. 1.0.1 has been live since
+**Date:** 2026-11-14, written against commit `7bc299f` on `main`. 1.0.1 has been live since
 2026-11-10. SDK `expo ~57.0.25`.
 
 **Why.** No `expo-updates` is installed, so every change ships as a store build plus App Store

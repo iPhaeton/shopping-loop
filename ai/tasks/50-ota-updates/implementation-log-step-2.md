@@ -1,6 +1,6 @@
 # Step 2 — implementation log: the first TestFlight build with `expo-updates`, one `staging` update, one rollback
 
-Done 2026-11-30 on `feat/ai-chat-voice`, at `8526f4f` (step 1's commit). The update path works end to
+Done 2026-11-30 on `feat/ai-chat-voice`, at `3bfe326` (step 1's commit). The update path works end to
 end on the iPhone 13: TestFlight build 11 took a `staging` update on its second launch and returned to
 its own bundle two launches after a rollback. No file in the repo changed except this log. Nothing
 committed.
@@ -20,7 +20,7 @@ committed.
 
 ## The build
 
-- Id `601d7116-65dc-4012-8ae1-be74e5765f91`, **2.0.0 (11)**, profile `testflight`, from `8526f4f`
+- Id `601d7116-65dc-4012-8ae1-be74e5765f91`, **2.0.0 (11)**, profile `testflight`, from `3bfe326`
   (clean tree checked before). Created 10:57:03Z, finished 11:02:07Z (294 s build, 7 s queue).
 - `eas build:view <id> --json`: `updateChannel.name` `staging`, `runtime.version` and
   `fingerprint.hash` both `52240b78c337f71583f004887f07e8ae2f6eb082`. `eas build:list --json`
@@ -41,8 +41,8 @@ committed.
   - the upload loaded the `preview` variables, uploaded `assetmap.json`, 1 bundle and 2 assets
     (21 reused, 23 in all), and computed the fingerprint itself;
   - group **`bb4ccbba-b63b-4447-a890-f35a339f2042`**, iOS update `01a22c38-9ec0-7737-8db3-108da7a502c2`,
-    runtime `52240b78…`, message "Task 50 step 2: test update (8526f4f)". The commit is shown as
-    `8526f4f…*`: eas-cli marks the dirty tree (the throwaway edit), so the message's hash does not
+    runtime `52240b78…`, message "Task 50 step 2: test update (3bfe326)". The commit is shown as
+    `3bfe326…*`: eas-cli marks the dirty tree (the throwaway edit), so the message's hash does not
     describe the bundle exactly.
   - **`--skip-bundler` needed nothing beyond step 1's export.** No prompt, no warning, no extra flag.
 - Straight after: `git checkout -- src/components/StagingMarker/index.tsx`; `git diff --exit-code

@@ -25,8 +25,8 @@ User requests after the spec's three, verbatim, in order:
 
 | file | change |
 |---|---|
-| `scripts/load-test.mjs` | New in `b3f584c`: `run` and `cleanup`, per the spec. `5bcbc48`: `--sign-in-rate` (default 5/s) paces `setup`'s password sign-ins; the 429 message and the header comment name "token refreshes". After that, uncommitted when this was written: `setupCall` retries a PGRST303 "JWT issued at future" up to 3 times, 1 s apart, and the `[setup] … households` line prints the count; `Math.max(0, …)` on the pacing sleep stops Node's `TimeoutNegativeWarning`. |
-| `ai/tasks/34-load-test/results-local-2026-10-22.{md,json}` | `2d37294`. |
+| `scripts/load-test.mjs` | New in `1523fe3`: `run` and `cleanup`, per the spec. `fbe5873`: `--sign-in-rate` (default 5/s) paces `setup`'s password sign-ins; the 429 message and the header comment name "token refreshes". After that, uncommitted when this was written: `setupCall` retries a PGRST303 "JWT issued at future" up to 3 times, 1 s apart, and the `[setup] … households` line prints the count; `Math.max(0, …)` on the pacing sleep stops Node's `TimeoutNegativeWarning`. |
+| `ai/tasks/34-load-test/results-local-2026-10-22.{md,json}` | `0e2ab27`. |
 | `ai/tasks/34-load-test/results-cloud-2026-10-22.{md,json}` | New. |
 
 No app source, tests, migrations, translations, mockups or site pages changed, and nothing in

@@ -52,12 +52,12 @@ deployed; nothing committed.
 
 - `npx jest scripts/chat-eval`: 127/127 (was 123). `npm test`: 86 suites, 2,196 tests. `npm run typecheck`: 0
   errors. `npm run rules:check`: 0 to fix.
-- **The command on this repository:** no argument gives `f329efb2c05c7c2f` and 6 commits, `fd9f207` newest;
-  `ec93e6ceba1904a9` gives `e515bfc` alone, "supabase/migrations is the same as at e515bfc", and the steps;
+- **The command on this repository:** no argument gives `f329efb2c05c7c2f` and 6 commits, `23c0e7c` newest;
+  `ec93e6ceba1904a9` gives `d081fb4` alone, "supabase/migrations is the same as at d081fb4", and the steps;
   `0000000000000000` gives no match (exit 1); `xyz` the usage.
-- **The steps, in a scratchpad clone:** `git restore --source=e515bfc -- <dirs>` gave `ec93e6ceba1904a9` and deleted
+- **The steps, in a scratchpad clone:** `git restore --source=d081fb4 -- <dirs>` gave `ec93e6ceba1904a9` and deleted
   the tracked files added since (e.g. `chat/adapters/verbose/*`), index untouched; `git restore -- <dirs>` gave
-  `f329efb2c05c7c2f` and a clean status; `git checkout e515bfc -- <dirs>` gave `06b4154762a88d64`, no commit's.
+  `f329efb2c05c7c2f` and a clean status; `git checkout d081fb4 -- <dirs>` gave `06b4154762a88d64`, no commit's.
 - **Free self-test:** stack started with `CHAT_PROVIDER=fake`, no key (`printenv` exit 1 in the shell and the edge
   runtime). Main set, `--out <scratchpad> --label step3`: the new case passed (`list_lists, list_items, rename_item`,
   no write); the one `WORKER_LIMIT` error above; `--case items-dairy-tick-en --case refusals-binned-item-rename-en`

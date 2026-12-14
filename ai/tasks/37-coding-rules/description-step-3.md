@@ -43,5 +43,5 @@ Every folder with a type, each gaining a `types.ts`.
 2. `npm run rules:check` reports 0 for Rule 2 under `src/` and `App.tsx`, and the allow-list holds no
    baseline Rule 2 entry outside `supabase/functions`.
 3. `npx expo export --platform web` from before and after this step gives byte-identical output, which
-   `diff -r` confirms. Two exports of one tree were identical at `301db77`, and types erase, so any
+   `diff -r` confirms. Two exports of one tree were identical at `fa88e98`, and types erase, so any
    difference is a value that moved by accident.

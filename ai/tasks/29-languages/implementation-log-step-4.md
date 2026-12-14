@@ -3,8 +3,8 @@
 Spec: [description-step-4.md](description-step-4.md). Decisions D1–D14: [description-step-1.md](description-step-1.md).
 
 **Commits.** The user committed in three steps:
-- `14bb94b` *29-i18n-4 glossary*: the script, tests, smoke test, SDK, `glossary.json`;
-- `7a05a9d` *29-i18n-4 translations*;
+- `9ced79e` *29-i18n-4 glossary*: the script, tests, smoke test, SDK, `glossary.json`;
+- `4286ff7` *29-i18n-4 translations*;
 - `eace9f6` *29-i18n-4 review*: the review report, the `SortButtons` comment fix, repeatable `--locale`.
 
 This log and `screenshots/step-4/` are uncommitted. `/librarian deposit 29` was not run (step 7).
@@ -249,9 +249,9 @@ fact items still to do go last, and done items come first, as its VoiceOver sibl
    lines = 20 × 285 `msgstr` + 20 compiled lines).
 5. **Catalogs:** `npm run i18n:compile` succeeded inside every run. `npm run i18n:check`: PASS sync, PASS
    compiled.
-6. **The suite:** `npm test`: 49 suites, **1,163 tests** (1,097 + 24 + 42). `git diff --stat 2c0d4df -- '*.test.*'`
+6. **The suite:** `npm test`: 49 suites, **1,163 tests** (1,097 + 24 + 42). `git diff --stat 12b9c0d -- '*.test.*'`
    lists only the 5 new files. `npm run typecheck` is clean.
-7. **KB audit:** `npm run kb:audit` fails 6 entries, the same 6 as at `2c0d4df` (audited in a temporary worktree):
+7. **KB audit:** `npm run kb:audit` fails 6 entries, the same 6 as at `12b9c0d` (audited in a temporary worktree):
    - account-deletion-forces-signed-out-and-clears-twice;
    - apple-revoke-leaves-an-email-less-returning-sheet;
    - queries-go-through-a11y-labels;
@@ -276,7 +276,7 @@ fact items still to do go last, and done items come first, as its VoiceOver sibl
 
 ## State left
 
-- **Commits:** the user's `14bb94b`, `7a05a9d` and `eace9f6`. **Uncommitted:** this log and `screenshots/step-4/`
+- **Commits:** the user's `9ced79e`, `4286ff7` and `eace9f6`. **Uncommitted:** this log and `screenshots/step-4/`
   (4 PNGs).
 - **Services:** web server, Supabase (data kept, no rows changed: sign-in only) and Docker (`docker desktop
   stop`) are stopped, and the browser is closed. Mailpit holds one more code email for maya3.

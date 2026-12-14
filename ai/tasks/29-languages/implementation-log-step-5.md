@@ -2,7 +2,7 @@
 
 Spec: [description-step-5.md](description-step-5.md). Decisions D1–D14: [description-step-1.md](description-step-1.md).
 
-**Commit.** The user committed the step as `d151e7f` *29-i18n-5*. It holds the code, the catalogs, the review
+**Commit.** The user committed the step as `d7d66a4` *29-i18n-5*. It holds the code, the catalogs, the review
 rounds and the screenshots. This log was written afterwards, on the user's request at the start of step 6, from
 the session's records. It is uncommitted. `/librarian deposit 29` was not run (step 7).
 
@@ -262,8 +262,8 @@ fix would leave English untouched.
   - `npx jest`: 49 suites, 1,163 tests pass;
   - `npm run typecheck` is clean;
   - `npm run i18n:check` passes;
-  - `git diff --stat 42ed80b -- '*.test.*'` shows only `po.test.ts`;
-  - `npm run kb:audit` shows the same 6 failing entries as at `42ed80b`, checked in a worktree:
+  - `git diff --stat 1f089e6 -- '*.test.*'` shows only `po.test.ts`;
+  - `npm run kb:audit` shows the same 6 failing entries as at `1f089e6`, checked in a worktree:
     account-deletion-forces-signed-out-and-clears-twice, apple-revoke-leaves-an-email-less-returning-sheet,
     queries-go-through-a11y-labels, screens-take-navigation-props, session-revoked-write-redirects and
     session-still-valid-guards-writes.

@@ -1,6 +1,6 @@
 # Step 2 — implementation log: the in-app `STAGING` marker
 
-Date: 2026-10-23. Spec: [description-step-2.md](description-step-2.md). Base: `08ab6e5` (step 1).
+Date: 2026-10-23. Spec: [description-step-2.md](description-step-2.md). Base: `e365fac` (step 1).
 
 User requests after the spec, verbatim, in order:
 

@@ -1,6 +1,6 @@
 # Step 1 — implementation log: searches find exact matches first and mark loose ones
 
-2026-12-11, local, branch `feat/ai-chat-voice`, after `a3f7c56`. Nothing committed: the owner commits. Nothing on staging.
+2026-12-11, local, branch `feat/ai-chat-voice`, after `664aba7`. Nothing committed: the owner commits. Nothing on staging.
 
 - **Description:** [description-step-1.md](description-step-1.md). Planned in plan mode, and the owner approved the plan.
 - **Prompt:** `10c9e7e96eb59e1d` became `fca9135dc786124e`. Open conversations end with `conversation_outdated`.

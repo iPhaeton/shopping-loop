@@ -6,7 +6,7 @@ with `--estimate` and give the owner its cost.
 
 ## Runs
 
-1. **Before.** The selection on step 1's parent commit (`aa61845`, prompt `8ad45c2a7add8b8c`), label
+1. **Before.** The selection on step 1's parent commit (`2b9e28e`, prompt `8ad45c2a7add8b8c`), label
    `before-deferred-tools`, unless the owner accepts an existing run on that version instead. Propose the whole
    set (functional, gender, hostile) at `--repeat 3 --parallel 4`; the owner picks the selection.
 2. **After.** The same selection on step 1's code, label `after-deferred-tools`.

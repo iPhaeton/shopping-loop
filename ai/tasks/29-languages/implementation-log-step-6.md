@@ -9,7 +9,7 @@ and checked a code email on the phone. `/librarian deposit 29` was not run (step
 390×844) against the local stack, and the email in local Mailpit. There was no native or Maestro run.
 
 **Also this session:** [implementation-log-step-5.md](implementation-log-step-5.md) was written first. The user
-had committed step 5 (`d151e7f`) without it, and step 7 stops on a missing log.
+had committed step 5 (`d7d66a4`) without it, and step 7 stops on a missing log.
 
 ## What was built
 
@@ -218,13 +218,13 @@ The tone matches the step-4 glossary: de "du", cs formal, hu informal, ru capita
      [email.template]
      [email.template.confirmation]
     -subject = "Your ShoppingLoop sign-in code"
-    -content = "<task 27's otp-code.html, as committed at d151e7f>"
+    -content = "<task 27's otp-code.html, as committed at d7d66a4>"
     +subject = "{{ $l := or .Data.locale \"en\" }}{{ if eq $l \"de\" }}Dein Anmeldecode für ShoppingLoop{{ else if eq $l \"fr\" }}Votre code de connexion ShoppingLoop{{ else if eq $l \"es\" }}Tu código para iniciar sesión en ShoppingLoop{{ else if eq $l \"it\" }}Il tuo codice di accesso a ShoppingLoop{{ else if eq $l \"pt-PT\" }}O seu código para iniciar sessão na ShoppingLoop{{ else if eq $l \"sv\" }}Din inloggningskod för ShoppingLoop{{ else if eq $l \"nb\" }}Påloggingskoden din for ShoppingLoop{{ else if eq $l \"fi\" }}ShoppingLoop-kirjautumiskoodisi{{ else if eq $l \"pl\" }}Twój kod logowania do ShoppingLoop{{ else if eq $l \"cs\" }}Váš přihlašovací kód pro ShoppingLoop{{ else if eq $l \"sk\" }}Váš prihlasovací kód pre ShoppingLoop{{ else if eq $l \"sl\" }}Vaša koda za prijavo v ShoppingLoop{{ else if eq $l \"hr\" }}Vaš kôd za prijavu u ShoppingLoop{{ else if eq $l \"hu\" }}A ShoppingLoop bejelentkezési kódod{{ else if eq $l \"sr-Cyrl\" }}Ваш код за пријаву на ShoppingLoop{{ else if eq $l \"sr-Latn\" }}Vaš kod za prijavu na ShoppingLoop{{ else if eq $l \"be\" }}Ваш код для ўваходу ў ShoppingLoop{{ else if eq $l \"ru\" }}Ваш код для входа в ShoppingLoop{{ else if eq $l \"uk\" }}Ваш код для входу в ShoppingLoop{{ else if eq $l \"bg\" }}Вашият код за вход в ShoppingLoop{{ else }}Your ShoppingLoop sign-in code{{ end }}"
     +content = "<this step's generated otp-code.html>"
      content_path = "./supabase/templates/otp-code.html"
      [email.template.magic_link]
     -subject = "Your ShoppingLoop sign-in code"
-    -content = "<task 27's otp-code.html, as committed at d151e7f>"
+    -content = "<task 27's otp-code.html, as committed at d7d66a4>"
     +subject = "<the same as confirmation's>"
     +content = "<this step's generated otp-code.html>"
      content_path = "./supabase/templates/otp-code.html"

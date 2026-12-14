@@ -5,7 +5,7 @@ which is the spec, in three steps: the two projects, the marker, and TestFlight 
 has started. This page keeps the reasons and the alternatives. The cloud setup in "Setting up the
 production project" is operations, run command by command on the owner's go-ahead.
 
-**Date:** 2026-10-21, written against commit `b6d362b`. Revised 2026-10-22 against `9a9dfa2`: the
+**Date:** 2026-10-21, written against commit `945f048`. Revised 2026-10-22 against `7299c84`: the
 visible staging marker (D4) moved from "Not covered" into scope.
 
 **What this is.** Today there is one cloud Supabase project, `gvosanjceygakbubjfkv` (eu-west-1).

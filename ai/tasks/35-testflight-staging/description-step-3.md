@@ -3,7 +3,7 @@
 User requests: as in [description-step-1.md](description-step-1.md). This step answers request 1's
 TestFlight half, and no. 5: "Can the staging build be also reflected in the build number or version
 so that it is seen in testflight?". Source: `ai/suggestions/testflight-staging.md` § "Telling the
-builds apart in TestFlight (D4)" and § "What changes in the repo" item 2, at `c4a4576`. Prepared
+builds apart in TestFlight (D4)" and § "What changes in the repo" item 2, at `ad7541c`. Prepared
 2026-10-22, **not started**.
 
 **Depends on steps 1 and 2.** EAS `preview` must hold staging's values, and the first TestFlight

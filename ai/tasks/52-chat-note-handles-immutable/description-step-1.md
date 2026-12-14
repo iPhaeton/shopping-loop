@@ -1,6 +1,6 @@
 # Task 52, step 1: a note's handle never changes its text
 
-Requested 2026-12-01 in conversation, on branch `feat/ai-chat-voice` after commit `0d748f9` (task 51), prompt
+Requested 2026-12-01 in conversation, on branch `feat/ai-chat-voice` after commit `da46a55` (task 51), prompt
 `3a7d3cd8bee2d7d8` (unchanged since task 49 step 4; recomputed by `promptVersion(SYSTEM_PROMPT, toolSpecs(),
 QUARANTINED_PROMPT)` under `node --experimental-transform-types`). The owner proposed immutable handles for every
 kind; the agent recommended notes only; the owner answered "Yes".

@@ -182,7 +182,7 @@ The last Sharing and Account spacing fixes each moved elements by 1–2pt.
   native).
 - **Fast Refresh did not reach the iOS dev client after edits.** No reload arrived; relaunching
   through `open-app.yaml` picked up the changes each time.
-- **The local stack holds 1,000,000 generated users** (commit `a572bd3` "Db scripts").
+- **The local stack holds 1,000,000 generated users** (commit `4dbf14c` "Db scripts").
   - `search_users_by_name` takes ~3.5 s cold and hit the authenticated role's 8 s `statement_timeout`
     under build load (500 / 57014). Warm, 245 ms.
   - "Jor" returns "Aaliyah Jordan 107351"… — names that sort before the seeded Jordan/Jorge/Jorja — so

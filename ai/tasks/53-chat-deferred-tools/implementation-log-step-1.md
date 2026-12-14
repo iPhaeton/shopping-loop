@@ -1,18 +1,18 @@
 # Step 1 — implementation log: deferred tools, loaded with `find_tools`, called through `call_tool`
 
-Done 2026-12-03, against local, on branch `feat/ai-chat-voice` after `cc93c39`; uncommitted when this log was written.
+Done 2026-12-03, against local, on branch `feat/ai-chat-voice` after `0c700e4`; uncommitted when this log was written.
 Built as [description-step-1.md](description-step-1.md); the owner confirmed "as written" on 2026-12-03 over a
 hybrid (Anthropic's beta `tool_addition` system message on Anthropic, `call_tool` elsewhere), which stays open for a
 later step: `find_tools`, the catalogue, the loaded set and the scripts' loads would carry over.
 
 | | prompt | `tools` sent | characters of `tools` JSON |
 |---|---|---|---|
-| before (`cc93c39`, same as `aa61845`) | `8ad45c2a7add8b8c` | 30 | 30,811 |
+| before (`0c700e4`, same as `2b9e28e`) | `8ad45c2a7add8b8c` | 30 | 30,811 |
 | after | `af8139951d0b1f26` | 7 | 11,226 |
 
 Prompt versions: `await promptVersion(SYSTEM_PROMPT, everyToolSpec(), QUARANTINED_PROMPT)` (before:
 `toolSpecs()`) under `node --experimental-transform-types`, from a scratch script. The description's 30,780 was
-measured another way; the same measure gives 30,811 at `cc93c39`. Saved: 19,585 characters (64%) off every call's
+measured another way; the same measure gives 30,811 at `0c700e4`. Saved: 19,585 characters (64%) off every call's
 prefix. The seven sent: `list_lists` 1,771, `list_items` 2,113, `add_items` 1,118, `ask_quarantined_model` 2,314,
 `offer_choice` 846, `find_tools` 2,555 (25-line catalogue, longest line 122), `call_tool` 501. The system prompt is
 unchanged (6,822).
@@ -88,7 +88,7 @@ unchanged (6,822).
   alone and in the three-worker run. No screen was touched.
 - `npm run typecheck` and `npm run rules:check` (0 to fix). `typecheck` excludes `supabase/functions`, so the chat
   function was checked with a scratch `tsconfig` (strict, `allowImportingTsExtensions`): 31 errors, all present at
-  `cc93c39` (32 there: `Deno`, `process`, `unknown` in the adapters' catch blocks); none in a changed line.
+  `0c700e4` (32 there: `Deno`, `process`, `unknown` in the adapters' catch blocks); none in a changed line.
 - `npm run kb:audit`: 0 errors.
 - Free fake run, local stack restarted with `CHAT_PROVIDER=fake` (the owner's yes, 2026-12-03; it had run
   `anthropic` with the owner's key, which left the container and is theirs to load again for step 2):
@@ -117,6 +117,6 @@ Through `kb-writer`:
 - **Updated:** `chat-runs-as-the-caller-conversation-on-the-device` (strict: only `add_items` is sent strict; the
   limits bind a new core tool, never a deferred one, a sentence fixed by hand after the writer flagged it),
   `chat-eval-is-the-owners-paid-run` (a link) and `tsconfig-explicit-types-array` (nothing type-checks the chat
-  function; the scratch `tsconfig` and its 32 baseline errors at `cc93c39`).
+  function; the scratch `tsconfig` and its 32 baseline errors at `0c700e4`).
 - Checked, no change: `chat-confirmation-cards-name-only-what-was-read` (its prompt version is history) and
   `anthropic-is-the-chats-processor` (no tool-list or strict claim).

@@ -155,7 +155,7 @@ unverified on cloud; the turn-line test covers it locally.
 
 ## The TestFlight build and the phone checklist — not done
 
-No build was made: EAS's newest iOS build on 2026-11-25 is `testflight` build 7, 1.1.0, 2026-11-23 (`460b143`). The
+No build was made: EAS's newest iOS build on 2026-11-25 is `testflight` build 7, 1.1.0, 2026-11-23 (`ce8aaa1`). The
 owner was given the command and the checklist, then closed the step (request 9). **For the owner, still to do:**
 
 ```sh

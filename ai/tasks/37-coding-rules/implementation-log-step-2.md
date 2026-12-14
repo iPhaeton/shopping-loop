@@ -1,7 +1,7 @@
 # Step 2 — implementation log: every file into its folder
 
 Date: 2026-11-06. Spec: [description-step-2.md](description-step-2.md). Branch `refactor/coding-rules`, on
-top of `ddaf93d` (the owner's commit of step 1). Nothing committed: the 130 renames are staged by `git mv`,
+top of `65dc8de` (the owner's commit of step 1). Nothing committed: the 130 renames are staged by `git mv`,
 everything else is unstaged.
 
 User requests and answers, verbatim, in order:
@@ -48,7 +48,7 @@ The throwaway scripts stayed in the scratchpad. Nothing under `supabase/function
 ## `last_verified`: the plan was wrong
 
 The plan bumped all 66, reasoning that a passing `verify:` earns the date. The audit then fell from 20
-warnings to 10, where the step expected growth. All 20 of the warnings at `ddaf93d` were on entries in the
+warnings to 10, where the step expected growth. All 20 of the warnings at `65dc8de` were on entries in the
 66: each said a linked file had changed since the fact was last read, and the bump discharged them with
 nobody reading. `verify:` covers what it greps, and ground-moved exists for the prose it does not.
 

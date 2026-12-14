@@ -1,6 +1,6 @@
 # Task 42, step 3: implementation log
 
-Written 2026-11-18. Branch `feat/chat-issue-14`, on top of `6de925f`; not committed at the time of writing. Prompt
+Written 2026-11-18. Branch `feat/chat-issue-14`, on top of `6a90a9e`; not committed at the time of writing. Prompt
 `247808829897c0c2` → `c4367a0dbf489c0a` (`promptVersion(SYSTEM_PROMPT, toolSpecs(), QUARANTINED_PROMPT)`, the value
 `chat/index.ts` computes; it includes the owner's `list_items` edit).
 
@@ -40,7 +40,7 @@ useless for the user, `<id label>` is only for passing to other tools." In `crea
 - The scripted replace left one line in `notifications/index.ts` opening with `'` and closing with `"`; found in the
   diff before any run, fixed by splitting the line.
 - The KB entry and issue 14 still said no paid eval had run on `247808829897c0c2`; the owner's `after-remove-handle`
-  run (committed in `6de925f`, report `evals/chat/eval-anthropic-claude-haiku-5-5-low-2026-11-18-fd40d3e65e852644.md`)
+  run (committed in `6a90a9e`, report `evals/chat/eval-anthropic-claude-haiku-5-5-low-2026-11-18-fd40d3e65e852644.md`)
   made that wrong. Both now record it. Raw replies (`rawReply` in `evals/chat/runs/*-2026-11-18-190400.jsonl` and
   `-190850.jsonl`) showed the four list failures were a typed name plus a handle, not two handles.
 

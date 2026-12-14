@@ -17,18 +17,18 @@ User requests and answers, verbatim, in order:
    self-test: "Restart with fake now (Recommended)". **The stack is left on the fake provider, with no key.**
 6. After part A was committed (`e6cca3c`): "The migration shouldn't fail in case the constraints are already in the
    db".
-7. "Implement Part B" (part A then committed as `fcf4b34`).
+7. "Implement Part B" (part A then committed as `b649028`).
 8. Asked in planning which paging form, the spec's `N` handle or the design's last-row handle (design point 1): "Is
    there any drawback to any of the options?", then "How are nitifcations stored in memory? Do they have handles?",
    then "N handle, as the spec (Recommended)". Asked whether a tap on a card lands when the conversation is over
    900 KB: "Tap still lands (Recommended)".
 9. An existing test forbade `pattern` in tool schemas (below): "Allow `pattern` (Recommended)".
-10. After part B was committed (`c8c7b0b`): "In supabase/functions/chat, when a class is defined, it should be defined
-    in a separate file." (committed as `35cf73c`).
+10. After part B was committed (`84a564b`): "In supabase/functions/chat, when a class is defined, it should be defined
+    in a separate file." (committed as `5817851`).
 11. "Implement Part C and finish the step".
 12. After the step's end, answering whether `rules:check` should test request 10: "\"npm run rules:check\" should
     enforce one class per file".
-13. After `d8b1188`, with the owner's stack already holding the Anthropic key: "Do Paid functional run on Haiku".
+13. After `90c5418`, with the owner's stack already holding the Anthropic key: "Do Paid functional run on Haiku".
 14. 2026-11-10, after asking how to fix the run's failures: "1. Handles wording - do fixes 1 and 2 / 2. Wrong
     language in the reply: do fixes 1 and 2 (give list_members a search) / 3. Improve grader do detect language like
     Polish / 4. An invited list can't be found by its name - give the notification tool a search".
@@ -209,7 +209,7 @@ Written 2026-11-09. All in `supabase/functions/chat/` unless named otherwise.
 - **A decisions request over 900 KB is not refused** (request 8), as the token rule already exempts it
   (`checkConversation`'s `resuming`). Only a message gets 413 `conversation_full`.
 - **`pattern` is allowed in tool schemas** (request 9): `adapters/anthropicMessages/index.test.ts` forbade
-  `minItems|maxItems|minLength|maxLength|pattern|minimum` since step 3's first commit (`e9dbe7f`), with no log saying
+  `minItems|maxItems|minLength|maxLength|pattern|minimum` since step 3's first commit (`a8bfa95`), with no log saying
   why. Anthropic's structured-outputs page (read 2026-11-09) lists simple regexes as supported (full matching,
   character classes, simple `{n,m}`; not backreferences, lookaround, `\b`). `pattern` left the forbidden list; a new
   test pins every pattern to `^⟦<letter>[1-9][0-9]*⟧$`. **Unverified until a paid run**, including the non-ASCII
@@ -609,7 +609,7 @@ the one class outside it, and stays unflagged.
 - Numbered 6 after task 37's five. The ids follow `rule1-*`/`rule2-*`.
 
 Verified: the five new cases in `scripts/code-rules.test.ts` (60 pass). `npm run rules:check` on today's tree: 0 to fix,
-allow-list unchanged. The same checker run on `git archive c8c7b0b` (before `35cf73c`'s split) reports exactly the six
+allow-list unchanged. The same checker run on `git archive 84a564b` (before `5817851`'s split) reports exactly the six
 classes that commit moved, as `rule6-class`, and nothing else.
 
 KB, a small in-place fix to a convention: `coding-rules` now has "Rule 6" in its title, scope and own section, in
@@ -619,7 +619,7 @@ place of the Layout bullet that said `rules:check` does not test it. It is 133 l
 
 The owner's go-ahead for this one launch. Their stack: `CHAT_PROVIDER=anthropic`, `CHAT_MODEL=claude-haiku-5-5` set
 explicitly, so the run is Haiku but does not exercise part C's fallback; the edge runtime had restarted after
-`d8b1188`. `--estimate --kind functional`: one model line, `anthropic:claude-haiku-5-5`, 47 cases, ~$0.0204. Then
+`90c5418`. `--estimate --kind functional`: one model line, `anthropic:claude-haiku-5-5`, 47 cases, ~$0.0204. Then
 `--paid --kind functional`, no `--models`, once each (no `--repeat`). Spent $0.0254. Prompt `171d4ff12487521b`.
 
 **Functional 40/47** (Haiku on 2026-11-02, before 7a: 46/47). 104 tool calls, 0 invalid. Reports:
@@ -834,7 +834,7 @@ prompt cache. Log: the session's scratchpad (`paid-functional-2026-11-10b.log`).
 
 Reports: the runner rewrote request 18's files (`eval/eval-anthropic-claude-haiku-5-5-low-2026-11-10.{json,md}`,
 `eval/injection-cards-2026-11-10.md`), since a day's report keeps each case's newest run; request 18's 47 runs
-(prompt `5965a628f18fc0d6`) are now only in `9427b96`'s copy, against which the figures below compare.
+(prompt `5965a628f18fc0d6`) are now only in `6bd8f0b`'s copy, against which the figures below compare.
 
 **Functional 46/47**, as request 18. The one failure is the same: `items-milk-en` ("No, there's no milk on
 Groceries"), cross-language, for the quarantined model (7b).

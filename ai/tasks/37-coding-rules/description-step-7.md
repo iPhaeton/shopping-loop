@@ -9,7 +9,7 @@ and handlers. Its `index.tsx` keeps only what Rule 1 allows a screen: `useStyles
 
 Do them smallest first, one commit each, so a regression has one screen to blame.
 
-| order | screen | lines at `301db77` | `useState` | `useRef` | effects | `useCallback` | `useMemo` |
+| order | screen | lines at `fa88e98` | `useState` | `useRef` | effects | `useCallback` | `useMemo` |
 |---|---|---|---|---|---|---|---|
 | 1 | `SetNameScreen` | 155 | 4 | 2 | 2 | 0 | 0 |
 | 2 | `BlockedPeopleScreen` | 319 | 8 | 5 | 1 | 0 | 0 |

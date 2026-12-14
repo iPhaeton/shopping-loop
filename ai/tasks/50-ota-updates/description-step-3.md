@@ -138,7 +138,7 @@ Items 2, 4 and 5 above. Also:
     (`npm run build:staging`). Step 3 itself does not.
   - **From `feat/ai-chat-voice` (2.0.0):** build 11 serves "staging first" only while
     `eas fingerprint:compare --build-id 601d7116-65dc-4012-8ae1-be74e5765f91 --environment preview`
-    still matches. Any native change since `8526f4f` needs a new `testflight` build.
+    still matches. Any native change since `3bfe326` needs a new `testflight` build.
 - **D2's change, proposed and not yet approved by the owner:** `{' ·U'}` after `<Trans>My
   Lists</Trans>` inside the Lists title `<Text>`. The file is `src/screens/ListsScreen.tsx` on
   `main` and `src/screens/ListsScreen/index.tsx` on `feat/ai-chat-voice`. It is outside the Lingui

@@ -113,7 +113,7 @@ as allow-list entries with that reason. Constants local to a function stay.
 **A constant never holds translated text**: text stays a function, called at render
 ([lingui-message-conventions](../../kb/entries/lingui-message-conventions.md)).
 
-## Baseline, at commit `301db77`
+## Baseline, at commit `fa88e98`
 
 Measured with the TypeScript compiler API, non-test files only.
 
@@ -138,7 +138,7 @@ D4 has consequences that every step inherits:
 
 - `feat/ai-chat` holds step 7 of task 36: 39 code files, 5,344 added lines (`ContentCard`,
   `quarantine.ts`, `memory.ts`, `tools/content.ts`, `tools/refs.ts`). It is **not** in this branch,
-  which forked at `4e5c500`. After this task it will not merge. Whatever is carried over from it,
+  which forked at `6fadacb`. After this task it will not merge. Whatever is carried over from it,
   and the rework in `backlog/chat-refactoring.md`, is written to these rules on the new layout.
 - Leave `feat/ai-chat` and `stash@{0}` untouched.
 - `ai/tasks/36-ai-chat/description-step-7.md` to `-10.md` name old paths. Nobody edits `ai/tasks/**`.

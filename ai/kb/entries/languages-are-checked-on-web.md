@@ -4,7 +4,7 @@ title: Languages were checked on web only — `__setDevLocale` switches the cata
 type: environment
 status: current
 tags: [i18n, web, playwright, verification, ios, maestro]
-sources: [ai/tasks/29-languages/implementation-log-step-1.md, ai/tasks/29-languages/implementation-log-step-2.md, ai/tasks/29-languages/implementation-log-step-5.md, 3a8145b, e80388c, d151e7f]
+sources: [ai/tasks/29-languages/implementation-log-step-1.md, ai/tasks/29-languages/implementation-log-step-2.md, ai/tasks/29-languages/implementation-log-step-5.md, 2674b0a, 868b797, d7d66a4]
 last_verified: 2026-11-24
 indexed: false
 verify: grep -q "if (Platform.OS === 'web') exposeDevLocaleSwitch(apply);" src/i18n/index.ts && grep -q '^if (__DEV__) {' src/i18n/index.ts && grep -q 'openLink: shopping-list://dev/locale/' .maestro/flows/set-locale.yaml && ! grep -rq adjustsFontSizeToFit node_modules/react-native-web/dist

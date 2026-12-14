@@ -1,6 +1,6 @@
 # Step 10 — implementation log: the search tools take `exact`
 
-2026-12-09, local, branch `feat/ai-chat-voice`, after `969f1fb`. Nothing committed: the owner commits.
+2026-12-09, local, branch `feat/ai-chat-voice`, after `4ad0b9f`. Nothing committed: the owner commits.
 
 - **Description:** [description-step-10.md](description-step-10.md).
 - **Prompt:** `e6ecf26ba011aa75` became `94cb42bf5f03bfb2`, by

@@ -1,6 +1,6 @@
 # Step 4 — implementation log: each search tool names its own handle examples
 
-2026-12-07, local, branch `feat/ai-chat-voice`, after `b179afb`. Nothing committed: the owner commits.
+2026-12-07, local, branch `feat/ai-chat-voice`, after `51f1beb`. Nothing committed: the owner commits.
 
 - **Description:** [description-step-4.md](description-step-4.md): the diagnosis with its numbers, and the six
   sentences.

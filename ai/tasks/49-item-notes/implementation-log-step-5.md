@@ -2,7 +2,7 @@
 
 Done 2026-11-28. The public site in `site/free` names item notes. Staging has steps 1 and 4: the
 `item_notes` migration (with task 48's `nudge_item_id` before it) and the `chat` function as of
-`8fc17e2`. Production untouched. No `ai/kb/` edit, nothing committed.
+`ced94e7`. Production untouched. No `ai/kb/` edit, nothing committed.
 
 **Not done in this step: the phone checks on staging (§3 of the description).** The owner chose to
 build the app with EAS instead and said to write the log first ("I want to build the app with eas.

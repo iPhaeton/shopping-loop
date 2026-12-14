@@ -1,6 +1,6 @@
 # Task 42, step 2: implementation log
 
-Written 2026-11-18. Code on branch `feat/chat-issue-14`, on top of `199c6cc`; not committed at the time of writing.
+Written 2026-11-18. Code on branch `feat/chat-issue-14`, on top of `ad70e9e`; not committed at the time of writing.
 Prompt `5a8b572d88b699bb` → `247808829897c0c2` (chat version `5dbf428b7822962c`, code `fd40d3e65e852644`, in the
 passing fake self-test).
 

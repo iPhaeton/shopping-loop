@@ -46,7 +46,7 @@ src/state/ChatContext.test.tsx:29               SortContext           useSorts
 src/state/ChatContext.test.tsx:30               ThemeContext          useTheme
 ```
 
-(Paths are from `301db77`. Step 2 moved these files: use `path-map.json`.) Re-point each at the hook's
+(Paths are from `fa88e98`. Step 2 moved these files: use `path-map.json`.) Re-point each at the hook's
 file. Also look for suites that import a real provider and spy on it.
 
 ## Rule 4 — components

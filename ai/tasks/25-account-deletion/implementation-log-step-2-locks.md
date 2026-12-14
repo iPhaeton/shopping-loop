@@ -1,6 +1,6 @@
 # Step 2 follow-up — implementation log: locking the list row on owner changes
 
-2026-10-05, after step 2 was committed (b928761). No description file: the user asked for the change in chat.
+2026-10-05, after step 2 was committed (bff7a08). No description file: the user asked for the change in chat.
 **No app code changed.** Applied to the local stack only (`npx supabase migration up --local`). Not pushed to cloud,
 not committed.
 

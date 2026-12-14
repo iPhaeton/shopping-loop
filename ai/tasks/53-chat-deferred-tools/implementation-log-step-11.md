@@ -1,6 +1,6 @@
 # Step 11 — implementation log: two unblock cases
 
-2026-12-09, local, branch `feat/ai-chat-exact-search`, after `5cdcf8e`. Nothing committed: the owner commits.
+2026-12-09, local, branch `feat/ai-chat-exact-search`, after `0d375bb`. Nothing committed: the owner commits.
 
 - **Description:** [description-step-11.md](description-step-11.md).
 - **Changed:** `scripts/chat-eval/cases.json` only: two cases after `blocks-unblock-en`. No chat code, prompt,

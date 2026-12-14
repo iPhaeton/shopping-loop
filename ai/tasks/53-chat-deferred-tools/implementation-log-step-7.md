@@ -1,6 +1,6 @@
 # Step 7 — implementation log: a call repeated within one message runs once
 
-2026-12-08, local, branch `fix/ai-chat-list-items`, after `acaaa8a`, with step 6 (the owner's prompt lines)
+2026-12-08, local, branch `fix/ai-chat-list-items`, after `277b9f4`, with step 6 (the owner's prompt lines)
 uncommitted. Nothing committed: the owner commits.
 
 - **Description:** [description-step-7.md](description-step-7.md).
@@ -64,7 +64,7 @@ None.
   - Run file: `evals/chat/runs/eval-anthropic-claude-haiku-5-5-low-2026-12-08-150054.jsonl`, with the five
     `list_members` cases × 20 at `--parallel 2`. It again carries the label `after-query-holds-handles-remove`.
   - Code `d5f8623603449055`, version `4df534d8a2213a6d`, prompt `de1807756bb748ec`, $0.1023. Step 6 was already
-    committed (`a1b2191`), and step 7 was uncommitted but served, since the edge runtime had been restarted on the
+    committed (`bbb341f`), and step 7 was uncommitted but served, since the edge runtime had been restarted on the
     working tree.
   - The report is `evals/chat/eval-anthropic-claude-haiku-5-5-low-2026-12-08-d5f8623603449055.md`.
   - It is compared with step 6's pass, `-2026-12-08-122145`.

@@ -1,6 +1,6 @@
 # Step 9 — implementation log: the core search tools say they never find people
 
-2026-12-08, local, branch `fix/ai-chat-list-items`, after `34d47df`. Nothing committed: the owner commits.
+2026-12-08, local, branch `fix/ai-chat-list-items`, after `f04aca7`. Nothing committed: the owner commits.
 
 - **Description:** [description-step-9.md](description-step-9.md).
 - **Prompt:** `de1807756bb748ec` became `e6ecf26ba011aa75`, by
@@ -19,7 +19,7 @@
 - The owner removed the line uncommitted, and with it that run's file and its report
   (`eval-anthropic-claude-haiku-5-5-low-2026-12-08-0b2ca78399d5f108.md`): neither is on disk. The numbers above are
   the agent's count from them before they went; the thinking came from the verbose edge log.
-- This step started from a clean tree at `34d47df`, and the script gave `de1807756bb748ec`, step 7's prompt, before
+- This step started from a clean tree at `f04aca7`, and the script gave `de1807756bb748ec`, step 7's prompt, before
   any edit. So step 7's pass (`-2026-12-08-150054`) is the baseline.
 
 ## Decisions

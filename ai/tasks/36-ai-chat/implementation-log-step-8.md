@@ -52,7 +52,7 @@ the owner's local evals. They join the pages before any decision moves real user
 | it asks first: six actions always, and changes resting on what the second model read | `chat/tools/index.ts:36–39`; `chat-marks-make-a-call-wait-for-a-card` (KB). The pages give the first group's examples and describe the second as "a change that rests on names or text the second model read" |
 | it can't change the name, sign out or delete the account | `chat/tools/index.ts:33–35` |
 | Anthropic gets no user identifier | no `metadata`/`user_id` in `chat/adapters/anthropic.ts` or `anthropicMessages/index.ts` (grep) |
-| the age limit | App Store rating 13+ (commit `bca60a4`, "Update age rating to 13+", 2026-11-09); `site/free` privacy "under 13", terms "at least 13" |
+| the age limit | App Store rating 13+ (commit `2da0625`, "Update age rating to 13+", 2026-11-09); `site/free` privacy "under 13", terms "at least 13" |
 
 **The spec's "not meant for children under 16"** is `site/payed`'s line, a second page set that isn't published. The
 live pages and the store say 13. `site/payed` was left untouched.

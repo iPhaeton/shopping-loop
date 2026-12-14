@@ -7,7 +7,7 @@ User requests, verbatim, in order:
    the KB.
 2. "Create a task to implement that"
 
-Source: [ai/suggestions/ota-updates.md](../../suggestions/ota-updates.md) at `4933446`. Its reasons,
+Source: [ai/suggestions/ota-updates.md](../../suggestions/ota-updates.md) at `b648c9b`. Its reasons,
 costs and alternatives stand. This description is the spec and wins wherever the two differ (next
 section). Prepared 2026-11-29, **not started**: the step begins on the owner's go-ahead.
 
@@ -36,7 +36,7 @@ Task 50 in three steps:
   serves the old inlined values". Every export clears it (D6).
 - **The first build carrying it is 1.1.0, not 1.0.2.** `eas build:list`, 2026-11-29: the latest
   `production` build is 1.0.1 build 5 (2026-11-09). 1.1.0 exists only as TestFlight build 7
-  (2026-11-23, `460b143`), which has no `expo-updates` and can never receive an update. TestFlight
+  (2026-11-23, `ce8aaa1`), which has no `expo-updates` and can never receive an update. TestFlight
   builds 8–10 are 2.0.0, from the chat branches. The owner may pick another version (step 3).
 - **`eas update:configure` is not run.** Hand edits instead (D1).
 

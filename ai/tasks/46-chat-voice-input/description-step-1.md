@@ -1,6 +1,6 @@
 # Task 46, step 1 — Speaking to the chat: requests, decisions, and the mockups
 
-Requested 2026-11-20 in conversation, on branch `feat/ai-chat-dual` after commit `dde1485`, after the owner read
+Requested 2026-11-20 in conversation, on branch `feat/ai-chat-dual` after commit `5619a06`, after the owner read
 [ai/suggestions/chat-voice.md](../../suggestions/chat-voice.md). The suggestion is a proposal; this description is the
 scope ([suggestions-are-proposals](../../kb/entries/suggestions-are-proposals.md)).
 

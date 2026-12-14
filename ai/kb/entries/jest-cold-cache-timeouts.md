@@ -28,7 +28,7 @@ reboot and got 4 failures, among them `SharingScreen.test.tsx`'s first test. The
 489/489 with nothing changed. That log calls it load flakiness; a cold cache is the likelier cause.
 
 **Warm runs time out too, since the suite grew.** At 75 suites and 1,706 tests on the 8 GB Mac, three
-full runs in a row on 2026-11-06 (commit `301db77`) failed 14, 4 and 1 tests. The second and third
+full runs in a row on 2026-11-06 (commit `fa88e98`) failed 14, 4 and 1 tests. The second and third
 ran on a warm cache with nothing else running, failed in different places, and every failure was
 `Exceeded timeout of 5000 ms`. The three suites the second run failed passed 104/104 alone, in 4 s.
 

@@ -1,6 +1,6 @@
 # Step 7 — implementation log: Rule 1, screen hooks
 
-Date: 2026-11-06. Spec: [description-step-7.md](description-step-7.md). Branch `refactor/coding-rules`, on top of `0789cc7`
+Date: 2026-11-06. Spec: [description-step-7.md](description-step-7.md). Branch `refactor/coding-rules`, on top of `e25ecc3`
 (the owner's commit of step 6). Ten commits, one per unit, nothing pushed.
 
 User requests and answers, verbatim, in order:
@@ -53,7 +53,7 @@ four lambdas that became functions.
     is an invitation that lands quietly before `Invite` is pressed, so `run` shows the database's `they have already been
     invited`.
 11. **`git grep -n 'useNavigation(' -- src/screens` prints one line, not nothing:** the sentence in `ListsScreen/index.test.tsx`'s
-    header comment, there at `0789cc7`. No code.
+    header comment, there at `e25ecc3`. No code.
 
 ## For the steps ahead
 
@@ -102,21 +102,21 @@ four lambdas that became functions.
 1. **The gate, after every unit:** `npm run typecheck`, `npx tsc --noEmit --noUnusedLocals`, `npx jest --silent`,
    `npm run i18n:check` and both of the gate's `git diff`s, `npm run kb:audit`, `npm run rules:check`, `npx expo export --platform
    web`. Each timeout passed alone. Final tree, Metro stopped: typecheck and `--noUnusedLocals` clean; 76 suites, 1,761 tests, all pass;
-   `i18n:check` 0, both diffs against `0789cc7` empty; `kb:audit` 99 entries, 0 errors, 25 warnings; `kb:check` 0 and 0; rules 0 to fix,
+   `i18n:check` 0, both diffs against `e25ecc3` empty; `kb:audit` 99 entries, 0 errors, 25 warnings; `kb:check` 0 and 0; rules 0 to fix,
    276 baseline, 284 listed; export builds; `npx jest scripts/translate scripts/code-rules` 83 pass.
-2. **Effect order, mechanically.** Each screen's `use…()` calls in order at `0789cc7` against `index.tsx` then its hook, nested
+2. **Effect order, mechanically.** Each screen's `use…()` calls in order at `e25ecc3` against `index.tsx` then its hook, nested
    functions excluded: the same on all nine, but for the hook's own `useLingui()` (six screens) and `renderItem`'s `useCallback`
    (two).
-3. **No test changed:** `git diff --stat 0789cc7 -- '*.test.*'` prints nothing. No hook-level test.
+3. **No test changed:** `git diff --stat e25ecc3 -- '*.test.*'` prints nothing. No hook-level test.
 4. **Rules:** no state hook in any `src/screens/*/index.tsx`.
-5. **Moved code,** every line at `0789cc7` against the tree, whitespace aside. 21 lines only at `0789cc7`, not imports: the two
+5. **Moved code,** every line at `e25ecc3` against the tree, whitespace aside. 21 lines only at `e25ecc3`, not imports: the two
    `renderItem` blocks, four lambdas' heads and tails, `renameList(list.id, name)`. 98 only in the tree: signatures, `return`s and
-   destructures, `submitRename`, `changeQuery`, `selectUser`, the two types. All read. **Comments:** 2,030 at `0789cc7`, 2,032 now,
+   destructures, `submitRename`, `changeQuery`, `selectUser`, the two types. All read. **Comments:** 2,030 at `e25ecc3`, 2,032 now,
    none lost, the two added being the types' docs.
-6. **`memo`, a counter planted in `ListRow` and `ItemRow`, restored after.** The same at `0789cc7` (twice), after `ListsScreen`, after
+6. **`memo`, a counter planted in `ListRow` and `ItemRow`, restored after.** The same at `e25ecc3` (twice), after `ListsScreen`, after
    `ListDetailScreen`, after `useItemRow`: load 4, mode switch 0 and 0, search 1, clear 4, open 5, tick 10, untick 10, rename bar 0 and
    0; on 405 items, open 157, tick 304, untick 304, rename bar 0. A plain re-render costs no row. A write costs every row, at
-   `0789cc7` too: see KB.
+   `e25ecc3` too: see KB.
 7. **Browser, 390×844, local database, Day and Night, 220 pages a pass.**
    - **Byte-identical on all 220,** `before1` against `before2`, `after1` and `after2`, compared by a script reading whole files. The
      four `*-page-one` pages have that one spacer normalised, nothing else.

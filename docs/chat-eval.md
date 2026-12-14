@@ -368,7 +368,7 @@ The order of the sides doesn't matter, and both stay in the store. To put the tw
   the ones it was written for, and both sides record the same migrations, so the version can't show
   it. The command says whether `supabase/migrations` changed since the commit. If it did, say so with
   the results.
-- **The repeated-name check reads the function's own output.** Before commit `e515bfc` (2026-11-13),
+- **The repeated-name check reads the function's own output.** Before commit `d081fb4` (2026-11-13),
   a renamed row's former name had no handle of its own, so on an older "before" the check
   (`repeatedHandle` in [grade.mjs](../scripts/chat-eval/grade.mjs)) can only find a name repeated
   within three words, and finds fewer.

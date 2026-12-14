@@ -1,6 +1,6 @@
 # Step 12 — implementation log: `list_blocked_people` searches by name
 
-2026-12-09, local, branch `feat/ai-chat-exact-search`, after `5cdcf8e`; step 11 is not committed either. Nothing
+2026-12-09, local, branch `feat/ai-chat-exact-search`, after `0d375bb`; step 11 is not committed either. Nothing
 committed: the owner commits.
 
 - **Description:** [description-step-12.md](description-step-12.md). Planned in plan mode, and the owner approved

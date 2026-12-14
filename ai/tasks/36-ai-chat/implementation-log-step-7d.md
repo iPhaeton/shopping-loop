@@ -519,7 +519,7 @@ reads first. `dual-answer-reply-en` writes the answer with `{{answer:last}}` in 
      - *Seen, passing:*
        - `people-remove-ru` #3 raw "Bob Test ⟦P1⟧ удалён", shown "Bob Test Bob Test удалён": the user's word beside
          the handle, which the Handles rule forbids. On `3cb5b89e` too: `people-add-and-invite-en` "Groceries ⟦L1⟧ …
-         Celina Test ⟦P1⟧" (in the report as committed in d8395dd). The case has no `notRepeated`.
+         Celina Test ⟦P1⟧" (in the report as committed in 450ecdc). The case has no `notRepeated`.
        - `followup-tick-en`: turn 1 ("what's on Groceries?") asked the quarantined model, against "Never use it only to
          show rows", which items are still to buy. Its answer: "Milk, eggs, bread and Mleko 2% are listed, but the data
          has no done or to-buy status for any of them, so I can't say which are ticked off." The main model, which

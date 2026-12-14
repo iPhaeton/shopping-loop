@@ -1,6 +1,6 @@
 # Task 57, step 1: implementation log
 
-2026-12-12, branch `feat/ai-chat-voice` after `d03ee4a`, uncommitted. Built by the plan the owner approved that day.
+2026-12-12, branch `feat/ai-chat-voice` after `fc2451c`, uncommitted. Built by the plan the owner approved that day.
 Paths are from `supabase/functions/chat/` unless they start with another top folder. Prompt `3563d5af59a1d9fd`
 (baseline) → **`618d7f90862b217d`** (code `4371c52349b780c6`, from the fake self-test's report). Open conversations
 end with `conversation_outdated`.

@@ -4,7 +4,7 @@ title: `npm run ios -- --device` never lets Xcode create a provisioning profile 
 type: gotcha
 status: current
 tags: [ios, signing, xcode, expo, apple-developer, device]
-sources: [node_modules/expo/node_modules/@expo/cli/build/src/run/ios/XcodeBuild.js, node_modules/expo/node_modules/@expo/cli/build/src/run/ios/codeSigning/configureCodeSigning.js, .expo/xcodebuild.log, ai/tasks/26-apple-sign-in/implementation-log-step-2.md, b15d384]
+sources: [node_modules/expo/node_modules/@expo/cli/build/src/run/ios/XcodeBuild.js, node_modules/expo/node_modules/@expo/cli/build/src/run/ios/codeSigning/configureCodeSigning.js, .expo/xcodebuild.log, ai/tasks/26-apple-sign-in/implementation-log-step-2.md, 1193228]
 last_verified: 2026-10-07
 verify: F=node_modules/expo/node_modules/@expo/cli/build/src/run/ios/codeSigning/configureCodeSigning.js && grep -A3 '^async function ensureDeviceIsCodeSignedForDeploymentAsync' "$F" | grep -q 'return null;' && grep -q "'-allowProvisioningUpdates'" node_modules/expo/node_modules/@expo/cli/build/src/run/ios/XcodeBuild.js && (! test -f ios/ShoppingLoop.xcodeproj/project.pbxproj || grep -qE 'DEVELOPMENT_TEAM = "?YZ75T58P4Z"?;' ios/ShoppingLoop.xcodeproj/project.pbxproj)
 related: [native-build-toolchain]

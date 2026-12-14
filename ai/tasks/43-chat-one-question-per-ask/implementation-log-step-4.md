@@ -1,6 +1,6 @@
 # Task 43, step 4: implementation log
 
-Written 2026-12-07. Branch `feat/ai-chat-voice`, on top of `5a20919` (step 3, committed by the owner); not committed at
+Written 2026-12-07. Branch `feat/ai-chat-voice`, on top of `966109a` (step 3, committed by the owner); not committed at
 the time of writing.
 
 Prompt `6498730fe3c0b60b` → `f2144b981b67a00d`, computed with `promptVersion()` loaded through `jiti`, as in step 3's
@@ -31,10 +31,10 @@ log.
   refuses one that is not a string or is over the cap.
 - `adapters/fake/index.ts`: `inParts`, used on all three answer paths. The doc there and in `constants.ts` is updated.
 - `scripts/chat-eval/cases.json`:
-  - Restored from `f4c5655`, which unwraps step 3's 25 `questions` arrays.
+  - Restored from `4b6b523`, which unwraps step 3's 25 `questions` arrays.
   - `dictated-correction-bin-en`'s fake answer is `{ parts: [sunscreen → [1], snacks → [3]] }`.
 - Tests:
-  - `tools/quarantined/index.test.ts`, restored from `f4c5655` and then adapted:
+  - `tools/quarantined/index.test.ts`, restored from `4b6b523` and then adapted:
     - `askRaw` gives the raw result. `ask` unwraps a one-part answer to `{ …part, missing }`, so step 2's assertions
       read as before.
     - `inParts` and `whole` build answers, and `questionOf` reads the question the model was given.

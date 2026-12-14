@@ -1,6 +1,6 @@
 # Step 2 — implementation log: a group the user names is not searched for
 
-2026-12-11, local, branch `feat/ai-chat-voice`, after `a5aa9e9`. Not committed: the owner commits. Nothing on staging. Follows
+2026-12-11, local, branch `feat/ai-chat-voice`, after `d84b197`. Not committed: the owner commits. Nothing on staging. Follows
 [implementation-log-step-2-group-rule.md](implementation-log-step-2-group-rule.md), on the owner's word ("Yes, extend the rule").
 
 - **Prompt:** `fdac788e0afa6b78` became `fde742c04cb3c134`. Open conversations end with `conversation_outdated`.

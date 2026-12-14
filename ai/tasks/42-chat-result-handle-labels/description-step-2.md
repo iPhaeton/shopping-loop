@@ -1,6 +1,6 @@
 # Task 42, step 2: no chat tool result labels a handle `handle`
 
-Requested 2026-11-18 in conversation, after step 1 and the owner's prompt line "never include ids" (commit `199c6cc`,
+Requested 2026-11-18 in conversation, after step 1 and the owner's prompt line "never include ids" (commit `ad70e9e`,
 prompt `5a8b572d88b699bb`). The owner's words: "In every chat tool, remove the field "handle" from the results,
 including "itemHandle", "listHandle", etc."
 

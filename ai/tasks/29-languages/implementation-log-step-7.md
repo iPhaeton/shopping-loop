@@ -6,13 +6,13 @@
 ## Before starting
 
 - Six logs present (`implementation-log-step-1.md` … `-step-6.md`); each ends with `## KB candidates`.
-- `git status --short` at HEAD `43e5195` ("29-i18n-6 fix person name in polish"): empty.
-- Planner hand-off exactly as §1 of the description: the task-29 sentence, the six log paths, diff base `55432c1`, the
+- `git status --short` at HEAD `ff5b28e` ("29-i18n-6 fix person name in polish"): empty.
+- Planner hand-off exactly as §1 of the description: the task-29 sentence, the six log paths, diff base `d384e34`, the
   later-log-wins rule with its step-1/step-4 example. Nothing else.
 
 ## The plan
 
-`Mode: groups`, base `55432c1`. The plan was saved verbatim to the session scratchpad
+`Mode: groups`, base `d384e34`. The plan was saved verbatim to the session scratchpad
 (`librarian-plan-step-29.md`) before any worker was spawned. Four risky groups ran together (R1 links to an entry R2
 creates), then six review-on-touch groups together. No worker died, so there was nothing to resume.
 
@@ -131,7 +131,7 @@ Workers flagged, outside their plan's scope:
   through `serverMessage` (R2). writes-retry-from-an-outbox was corrected for the same point by T2.
 - T2, T3 and T5 added no `sources`, since review-on-touch workers get no log path or sha.
 
-In no log, so not deposited: commit `43e5195` hand-edited 11 `pl` `msgstr`s about a person's name from "nazwa" to "imię"
+In no log, so not deposited: commit `ff5b28e` hand-edited 11 `pl` `msgstr`s about a person's name from "nazwa" to "imię"
 (list and item names keep "nazwa"). `glossary.json` has no "name" term, so a `--force` on those ids in `pl` would revert them.
 This is the same kind of owner pick as the ru/be ones that translation-workflow records.
 
@@ -150,7 +150,7 @@ On the owner's "yes", one `librarian-worker` group (F1, owning INDEX.md) fixed a
 - translation-workflow: the `pl` person's-name rule ("imię" for a person, "nazwa" for a list or item) beside the ru/be picks;
   `verify:` checks `6YtxFj` and `m1pcIJ` in `src/locales/pl/messages.ts`. The ids and text it points to:
 
-  | id | English | pl (commit `43e5195`) |
+  | id | English | pl (commit `ff5b28e`) |
   |---|---|---|
   | `6YtxFj` | Name | Imię |
   | `q8yluz` | Your name | Twoje imię |

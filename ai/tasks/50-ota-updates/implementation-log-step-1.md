@@ -1,6 +1,6 @@
 # Step 1 — implementation log: `expo-updates` configured, a checked publish script, README and privacy pages
 
-Done 2026-11-30 on `feat/ai-chat-voice`, from `864ab7e`. `expo-updates` installed and configured, both
+Done 2026-11-30 on `feat/ai-chat-voice`, from `8b2ff2b`. `expo-updates` installed and configured, both
 EAS build profiles have a channel, `scripts/publish-update.mjs` exists and passed both dry runs, and
 the README and both privacy pages say what changed. No build, no prebuild, nothing published. No
 `ai/kb/` edit, nothing committed.
@@ -127,7 +127,7 @@ None in the implementation. Harness notes:
    `updates {"url":"https://u.expo.dev/05e0f82d-6f00-4175-96bd-fd5991c7a0e4"}`.
 4. **Fingerprint:** `eas fingerprint:generate -p ios --environment preview` gave
    **`52240b78c337f71583f004887f07e8ae2f6eb082`** on 2026-11-30, from this step's uncommitted tree
-   over `864ab7e`. Step 2 compares its build against this with `eas fingerprint:compare`. Any native
+   over `8b2ff2b`. Step 2 compares its build against this with `eas fingerprint:compare`. Any native
    change before that build changes it.
 5. **Checks:**
    - `npm test`: 96 suites, 2,681 tests pass.

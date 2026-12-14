@@ -2,7 +2,7 @@
 
 **Status:** proposal, not an approved step. Kept at the owner's request on 2026-11-14.
 
-**Date:** 2026-11-14, written against commit `3178f39` on `main`. The store has 1.0.1, live since
+**Date:** 2026-11-14, written against commit `7bc299f` on `main`. The store has 1.0.1, live since
 2026-11-10, listed as "ShoppingLoop: Grocery List".
 
 **Now.** Primary category **Shopping**, no secondary. From the iTunes Lookup API, `genres` for

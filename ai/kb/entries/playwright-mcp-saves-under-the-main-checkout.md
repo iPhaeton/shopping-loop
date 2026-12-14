@@ -5,7 +5,7 @@ type: environment
 status: current
 indexed: false
 tags: [environment, playwright, mcp, screenshots, worktree]
-sources: [ai/tasks/49-item-notes/implementation-log-step-4.md, 1ee08eb, ai/tasks/49-item-notes/implementation-log-step-5.md, f993586]
+sources: [ai/tasks/49-item-notes/implementation-log-step-4.md, ae909e2, ai/tasks/49-item-notes/implementation-log-step-5.md, 368db0f]
 last_verified: 2026-11-29
 verify: git check-ignore -q .playwright-mcp/shot.png
 related: [agent-shell-has-a-bare-path]

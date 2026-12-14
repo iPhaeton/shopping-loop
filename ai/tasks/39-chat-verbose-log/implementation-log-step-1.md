@@ -1,6 +1,6 @@
 # Step 1 — implementation log: a verbose log of both chat models
 
-Done 2026-11-13 on `feat/ai-chat-dual`, after `e515bfc`. Not committed; the owner commits.
+Done 2026-11-13 on `feat/ai-chat-dual`, after `d081fb4`. Not committed; the owner commits.
 
 ## Delivered
 

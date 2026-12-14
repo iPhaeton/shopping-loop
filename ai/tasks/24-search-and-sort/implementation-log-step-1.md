@@ -112,7 +112,7 @@ deleted`). `*-search-resting` replaces them as the design for rest; the four fil
 
 | # | question | answer | status |
 |---|---|---|---|
-| — | item rows | **One flat band per row** (`ItemRow` → `bandAt(index)`), as the app draws since `a7416fd` "Fix list item colours". The resting `list-detail-screen-quiet-horizon*.png` predates that commit: one pale ground with hairlines, stale | user, 2026-10-02 |
+| — | item rows | **One flat band per row** (`ItemRow` → `bandAt(index)`), as the app draws since `9d636b3` "Fix list item colours". The resting `list-detail-screen-quiet-horizon*.png` predates that commit: one pale ground with hairlines, stale | user, 2026-10-02 |
 | 1 | header button (was "magnifier") | Round `IconButton`, 36, 1 pt ring `outline`, glyph `text` @18 (as `Back`). Lists: left of `Account`, gap 12. List detail: left of `Rename`/`Share`, gap 12. **Glyph names the other mode:** `PlusIcon` in search mode, `SearchIcon` in create mode. Live mode only; hidden in bin mode | user, 2026-10-02 |
 | 2 | search panel | **Holds the slot by default**, every time the screen opens. Mode is screen-local state, kept across a trip into the bin and back, never stored. Field on the `AddBar` surface: leading `SearchIcon` `textMuted` @18, query 17 sans `text`, then a clear × (`CloseIcon` `textMuted` @18 in a 44 pt target) only while the query is non-empty. No `Cancel`: there is no panel to close. **Switching to create mode keeps the query and the sort.** **The query filters in both modes** (fifth round): an item added that doesn't match drops out of view. Tapping Plus focuses the Create/Add input | user, 2026-10-02 |
 | 3 | sort controls | Below the field, 8 pt gap, 20 pt sides: **a row of equal-width toggle buttons in priority order** (Lists `A–Z` · `Date`, List detail `To Do` · `A–Z` · `Date`), gap 8, 36 tall, radius full. On = `primary` fill, `onPrimary` 15.5 NS500. Off = `surface` fill, `surfaceOutline` 1 pt border, `text` 15.5 NS400. Equal widths, so a changing face never moves its neighbours. Panel = 52 + 8 + 36 = 96 pt | user, 2026-10-02 |
@@ -260,7 +260,7 @@ Create mode is the resting mockups' geometry, plus the header button.
 
 - phone-is-the-product: the eighteen new mockups and the state each shows (table above). The resting
   `lists-screen-quiet-horizon*` / `list-detail-screen-quiet-horizon*` now picture create mode, not rest; rest is search
-  mode. `list-detail-screen-quiet-horizon*.png`'s rows also predate `a7416fd`: the app draws a band per item row, and so
+  mode. `list-detail-screen-quiet-horizon*.png`'s rows also predate `9d636b3`: the app draws a band per item row, and so
   do the new List detail mockups.
 - phone-is-the-product, or a new entry: mockups are drawn by `ai/ux/source/` (`render.sh <out> <scene>...`), an HTML
   harness calibrated to within 0.67 pt of the 17e simulator. iOS sits a `lineHeight`-constrained serif title 1.33 pt
